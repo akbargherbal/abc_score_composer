@@ -1,4 +1,4 @@
-classical arabic, melismatic, tarab, symphonic metal, Maqam Kurd, mood: "somber, night dread", 84 BPM
+classical arabic, melismatic, tarab, symphonic metal, Maqam Kurd, mood: "somber, night dread", 76 BPM
 
 [Intro | single clean guitar | close-mic'd, plate reverb, short decay]
 

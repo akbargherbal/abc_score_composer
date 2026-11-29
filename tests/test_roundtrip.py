@@ -220,7 +220,9 @@ class CraftTests(unittest.TestCase):
         for name in ("07-score.txt", "11-score.txt", "16-score.txt"):
             data = self._inspect(os.path.join(self.FIXTURES, name))
             self.assertTrue(data["craft"]["flags"], name)
-            self.assertGreaterEqual(len(data["craft"]["flags"]), 3, name)
+            # Target-calibrated register checks no longer flag a verse whose actual
+        # range is wide; the structural checks still fire.
+        self.assertGreaterEqual(len(data["craft"]["flags"]), 2, name)
         # The bad scores are rejected by the craft checks, not by abc2midi.
         seven = self._inspect(os.path.join(self.FIXTURES, "07-score.txt"))
         self.assertTrue(seven["ok"])

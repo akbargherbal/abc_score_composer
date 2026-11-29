@@ -242,9 +242,9 @@ def pct_block(values) -> dict:
 # (references/corpus.md), so any number would be invented.  An author may still
 # set it explicitly.
 DEFAULT_TARGETS = {
-    "chorus_lift": 3,
-    "call_response": 0.6,
-    "vocal_span": 20,
+    "chorus_lift": 0,
+    "call_response": 0.69,
+    "vocal_span": 24,
     "max_phrase_seconds": 12,
     "maqam_fit": 0.8,
 }
@@ -642,6 +642,11 @@ def parse_abc(path_or_text: str, is_text: bool = False) -> dict:
             bar_text = bar_text.strip()
             if not bar_text:
                 continue
+            # An inline [M:x/y] at the start of a bar changes the meter for
+            # that bar and the rest of the stream.
+            im_bar = re.match(r"^\[?M:(\d+)/(\d+)\]?", bar_text)
+            if im_bar:
+                meter = (int(im_bar.group(1)), int(im_bar.group(2)))
             parsed = _parse_bar(bar_text, key_info, meter, unit_beats, current_section)
             if parsed is None:
                 # A standalone meter change inside the bar stream.

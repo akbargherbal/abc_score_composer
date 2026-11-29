@@ -113,6 +113,36 @@ def validate_chord(ch: str) -> str:
     return ch
 
 
+def normalize_chords(ch, beats: Fraction) -> list[dict]:
+    """A bar's `ch` as [{'beat': Fraction, 'symbol': str}].
+
+    A string is one chord on beat 0.  A list may hold ``{'beat', 'symbol'}``
+    dicts or ``[beat, symbol]`` pairs, so two chords can share a bar (the
+    reference does this).  A chord beat must be inside the bar.
+    """
+    if ch in (None, ""):
+        return []
+    items = ch if isinstance(ch, list) else [{"beat": 0, "symbol": ch}]
+    out = []
+    for item in items:
+        if isinstance(item, dict):
+            beat, symbol = item.get("beat", 0), item.get("symbol")
+        elif isinstance(item, (list, tuple)) and len(item) == 2:
+            beat, symbol = item
+        else:
+            raise CompileError("bad_chord", f"bad chord entry {item!r}")
+        try:
+            beat = as_fraction(beat)
+        except Exception:
+            raise CompileError("bad_chord", f"bad chord beat {beat!r}")
+        if beat < 0 or beat >= beats:
+            raise CompileError("bad_chord",
+                               f"chord beat {beat} is outside the {beats}-beat bar")
+        out.append({"beat": beat, "symbol": validate_chord(symbol)})
+    out.sort(key=lambda x: x["beat"])
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Voice-string parsing
 # ---------------------------------------------------------------------------
@@ -594,7 +624,7 @@ def merge_fill(skeleton: dict, fill: dict) -> dict:
             bars[i]["voc"] = "rest" if voc in (None, "") else str(voc)
             bars[i]["ins"] = "rest" if ins in (None, "") else str(ins)
             if ch is not None:
-                bars[i]["ch"] = str(ch)
+                bars[i]["ch"] = ch
             if syl is not None:
                 bars[i]["syl"] = syl
     return merged
@@ -651,7 +681,11 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         out_bars = []
         for bi, rawbar in enumerate(sec_bars):
             try:
-                ch = validate_chord(rawbar.get("ch"))
+                bar_meter = (parse_meter(rawbar.get("meter"))
+                             if rawbar.get("meter") else sec["meter"])
+                beats = bar_beats(bar_meter)
+                bar_chords = normalize_chords(rawbar.get("ch"), beats)
+                ch = bar_chords[0]["symbol"] if bar_chords else ""
                 voc_events = expand_voice(rawbar.get("voc", "rest"), motifs, "voc",
                                           key_info, vocals_oct)
                 if rawbar.get("voc") in (None, "", "rest"):
@@ -693,6 +727,20 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                             "section": sec["id"], "bar": bi + 1,
                             "beats": float(freed),
                         })
+
+                if bar_chords:
+                    bounds = {Fraction(0)}
+                    pos = Fraction(0)
+                    for ev in voc_events:
+                        pos += ev["dur"]
+                        bounds.add(pos)
+                    late = [c for c in bar_chords if c["beat"] not in bounds]
+                    if late:
+                        raise CompileError(
+                            "bad_chord",
+                            f"chord at beat {late[0]['beat']} does not start on an "
+                            f"event boundary", sec["id"], bi,
+                        )
 
                 vsum = sum((e["dur"] for e in voc_events), Fraction(0))
                 isum = sum((e["dur"] for e in ins_events), Fraction(0))
@@ -763,6 +811,9 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
 
                 out_bars.append({
                     "ch": ch,
+                    "chords": bar_chords,
+                    "meter": f"{bar_meter[0]}/{bar_meter[1]}",
+                    "beats": beats,
                     "voc": voc_events,
                     "ins": ins_events,
                     "syls": syls,
@@ -838,6 +889,25 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             f"smallest duration {g} beats is finer than 1/32; use 0.125 or larger",
         )
 
+    # 1/16 is the preferred grid.  Sub-1/16 values are legal inside a melisma
+    # (several notes on one syllable) or with an explicit opt-in; otherwise
+    # they are a rhythm-planning warning, not a silent whole-file downgrade.
+    sub_16 = [e for e in all_events if 0 < e["dur"] < Fraction(1, 4)]
+    if sub_16 and not meta.get("allow_1_32"):
+        group_sizes: dict = {}
+        for e in all_events:
+            gid = e.get("group")
+            if gid is not None and e["type"] == "note":
+                group_sizes[gid] = group_sizes.get(gid, 0) + 1
+        outside = [e for e in sub_16
+                   if e.get("group") is None or group_sizes.get(e["group"], 0) < 2]
+        if outside:
+            msg = (f"{len(outside)} note(s) below 0.25 beats need L:1/32; "
+                   f"use 0.25-beat values or set meta.allow_1_32")
+            warnings.append({"code": "grid", "msg": msg})
+            if strict:
+                raise CompileError("grid", msg)
+
     # Every duration must land on an integer grid unit.
     for d in durs:
         u = d * units_per_beat
@@ -884,12 +954,22 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             parts.append(int(pu))
         return parts
 
-    def render_events(events, ch, voice, beats, units_per_beat, key_info):
+    def render_events(events, chords, voice, beats, units_per_beat, key_info):
         out = []
-        if voice == "Vocal" and ch:
-            out.append(f'"{ch}"')
+        ci = 0
+        position = Fraction(0)
+
+        def place(at):
+            nonlocal ci
+            while (voice == "Vocal" and ci < len(chords)
+                   and chords[ci]["beat"] == at):
+                out.append(f'"{chords[ci]["symbol"]}"')
+                ci += 1
+
+        place(Fraction(0))
         had_event = False
         for ev in events:
+            place(position)
             if ev["type"] == "rest":
                 for pu in unit_parts(ev["dur"], units_per_beat, "rest"):
                     out.append("z" + ("" if pu == 1 else str(pu)))
@@ -903,32 +983,44 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                         txt += "-"
                     out.append(txt)
                 had_event = True
+            position += ev["dur"]
         if not had_event:
             for pu in unit_parts(beats, units_per_beat, "rest"):
                 out.append("z" + ("" if pu == 1 else str(pu)))
         return "".join(out)
 
     def is_silent(bar, voice):
-        if voice == "Vocal" and bar["ch"]:
+        if voice == "Vocal" and (bar.get("chords") or bar["ch"]):
             return False
         return not any(ev["type"] == "note" for ev in bar[voice_key(voice)])
 
-    def make_tokens(bars, voice, beats):
+    def bar_chords(b):
+        if b.get("chords") is not None:
+            return b["chords"]
+        return [{"beat": Fraction(0), "symbol": b["ch"]}] if b.get("ch") else []
+
+    def make_tokens(bars, voice, initial_meter):
         tokens = []
         run = 0
+        current_meter = initial_meter
         for b in bars:
-            if is_silent(b, voice):
+            bar_meter = parse_meter(b.get("meter") or f"{initial_meter[0]}/{initial_meter[1]}")
+            changed = bar_meter != current_meter
+            if is_silent(b, voice) and not changed:
                 run += 1
-            else:
-                if run:
-                    while run > 4:
-                        tokens.append(("Z4", 4, []))
-                        run -= 4
-                    tokens.append(("Z" + ("" if run == 1 else str(run)), run, []))
-                    run = 0
-                txt = render_events(b[voice_key(voice)], b["ch"], voice, beats,
-                                    units_per_beat, key_info)
-                tokens.append((txt, 1, [b]))
+                continue
+            if run:
+                while run > 4:
+                    tokens.append(("Z4", 4, []))
+                    run -= 4
+                tokens.append(("Z" + ("" if run == 1 else str(run)), run, []))
+                run = 0
+            txt = render_events(b[voice_key(voice)], bar_chords(b), voice,
+                                b.get("beats"), units_per_beat, key_info)
+            if changed:
+                txt = f"[M:{bar_meter[0]}/{bar_meter[1]}]" + txt
+                current_meter = bar_meter
+            tokens.append((txt, 1, [b]))
         if run:
             while run > 4:
                 tokens.append(("Z4", 4, []))
@@ -968,7 +1060,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 mline = f"M:{sec_meter[0]}/{sec_meter[1]}"
                 body_lines.append(mline)
                 validation_lines.append(mline)
-            tokens = make_tokens(sec["bars"], voice, sec_beats)
+            tokens = make_tokens(sec["bars"], voice, sec["meter"])
             lines = format_tokens(tokens)
             for line, nbars in lines:
                 text = "|".join(t for t, _, _ in line) + "|"
@@ -1094,6 +1186,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         "meta": {
             "key": key_out, "maqam": meta.get("maqam"), "meter": f"{meter[0]}/{meter[1]}",
             "tempo": tempo, "grid": f"1/{l_den}", "targets": meta.get("targets", {}),
+            "flag_exceptions": meta.get("flag_exceptions", []),
         },
         "bars": bar_cursor,
         "sections": section_report,

@@ -132,10 +132,13 @@ def derive_line_map(v_bars: list[dict], tonic_pc: int) -> list[dict]:
 
 def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                   compiler_report: dict | None = None,
-                  thresholds: dict | None = None) -> dict:
+                  thresholds: dict | None = None,
+                  target: dict | None = None) -> dict:
     th = dict(DEFAULTS)
     if thresholds:
         th.update({k: v for k, v in thresholds.items() if k in th})
+    target_metrics = (target or {}).get("metrics") or {}
+    target_span_min = (target_metrics.get("vocal_span") or {}).get("min")
 
     flags: list[str] = []
 
@@ -162,8 +165,25 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                                          int(th["min_phrase_notes"]))
     register_range = (max(verse_medians) - min(verse_medians)
                       if len(verse_medians) >= 2 else None)
-    if (register_range is not None
-            and register_range < th["verse_register_range_min"]):
+    # The target's high, narrow-median verse is valid.  Only flag a verse whose
+    # actual range is narrower than the target's observed minimum.  Without a
+    # profile, fall back to the old phrase-median heuristic.
+    verse_bars = []
+    for sec in sections:
+        lab = str(sec.get("label") or "").lower()
+        if lab.startswith("verse"):
+            start = int(sec.get("start_bar", 1)) - 1
+            verse_bars.extend(v_bars[start:start + int(sec.get("bars", 0))])
+    verse_pitches = [ev["midi"] for b in verse_bars for ev in b["events"]
+                     if ev["type"] == "note"]
+    verse_actual_range = (max(verse_pitches) - min(verse_pitches)
+                          if verse_pitches else None)
+    if target_span_min is not None and verse_actual_range is not None:
+        if verse_actual_range < target_span_min:
+            flag(f"register flat: verse range {verse_actual_range:.0f} st is below "
+                 f"the target's {target_span_min:.0f} st; widen the verse")
+    elif (register_range is not None
+          and register_range < th["verse_register_range_min"]):
         flag(f"register flat: verse line medians span {register_range:.0f} st; "
              f"lift the ajuz 4-7 semitones")
 
@@ -190,7 +210,11 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
     bad_lengths = sorted({int(r["bars"]) for r in lyric_lines
                           if str(r.get("kind") or "").lower() in ("verse", "chorus")
                           and int(r["bars"]) not in allowed})
-    if bad_lengths:
+    # Source-line breaks in an external ABC are a transcription artefact; they
+    # do not tell us how many bars a hemistich was meant to take.  Only judge
+    # them when the compiler report carries the real line map.
+    unusual = bool(bad_lengths) and not all(b == 1 for b in bad_lengths)
+    if bad_lengths and (compiler_report or unusual):
         flag(f"lyric line lengths {bad_lengths} bars are outside {allowed}; "
              f"a hemistich should be 2 or 4 bars")
 
@@ -224,23 +248,32 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                 flag(f"bayt {i // 2 + 1} in {entries[0]['section']} ends both "
                      f"halves on the same degree; vary the ajuz cadence")
 
-    # Pair lines into bayts and check the 8-bar budget.
-    for sec in craft_sections:
-        sec_id = sec.get("id") or sec.get("label")
-        entries = [r for r in lyric_lines if r.get("section") == sec_id]
-        if sec["label"].lower().startswith(("intro", "outro", "interlude")):
-            continue
-        for i in range(0, len(entries) - 1, 2):
-            total = int(entries[i]["bars"]) + int(entries[i + 1]["bars"])
-            if total != int(th["bayt_bars"]):
-                flag(f"bayt {i // 2 + 1} in {sec['label']} spans {total} bars; "
-                     f"sadr {entries[i]['bars']} + ajuz {entries[i + 1]['bars']} "
-                     f"should be {th['bayt_bars']}")
+    # Pair lines into bayts and check the 8-bar budget.  A bridge or a section
+    # with a metric break is not an 8-bar bayt, and an external ABC's source
+    # line breaks are not a reliable line map.
+    if compiler_report:
+        for sec in craft_sections:
+            sec_id = sec.get("id") or sec.get("label")
+            label = str(sec.get("label") or "").lower()
+            if label.startswith(("intro", "outro", "interlude", "bridge")):
+                continue
+            if (sec.get("meter_changes") or sec.get("metric_break")
+                    or sec.get("meter") not in (None, "", compiler_report.get("meta", {}).get("meter"))):
+                continue
+            entries = [r for r in lyric_lines if r.get("section") == sec_id]
+            for i in range(0, len(entries) - 1, 2):
+                total = int(entries[i]["bars"]) + int(entries[i + 1]["bars"])
+                if total != int(th["bayt_bars"]):
+                    flag(f"bayt {i // 2 + 1} in {sec['label']} spans {total} bars; "
+                         f"sadr {entries[i]['bars']} + ajuz {entries[i + 1]['bars']} "
+                         f"should be {th['bayt_bars']}")
 
     metrics = {
         "long_note_share": round(long_share, 2) if long_share is not None else None,
         "verse_register_range": (round(register_range, 1)
-                                 if register_range is not None else None),
+                                  if register_range is not None else None),
+        "verse_actual_range": (round(verse_actual_range, 1)
+                               if verse_actual_range is not None else None),
         "line_lengths": [int(r["bars"]) for r in lyric_lines
                          if str(r.get("kind") or "").lower() in ("verse", "chorus")],
         "breath_misses": breath_misses,

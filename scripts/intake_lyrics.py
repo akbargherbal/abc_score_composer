@@ -45,6 +45,9 @@ ARABIC_LETTER_RE = re.compile(r"[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]")
 WORD_RE = re.compile(r"[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF" + DIACRITIC_RANGE + r"\u0640]+")
 
 HEADER_RE = re.compile(r"^\s*\[([^\]|]+?)(?:\s*\|\s*([^\]]*))?\]\s*$")
+# A brief may carry the reference score after the words.  Stop at the first
+# ABC header or "SCORE n:" marker instead of reading the score as lyrics.
+STOP_RE = re.compile(r"^\s*(?:X:|SCORE\b|V:|M:|L:|Q:|K:|%)", re.I)
 MAQAM_TONIC = {
     "kurd": ("D", "m"), "hijaz": ("D", "m"), "nahawand": ("D", "m"),
     "bayati": ("D", "m"), "saba": ("D", "m"), "huzam": ("E", "m"),
@@ -222,6 +225,10 @@ def parse_style(block: str, profile: dict | None,
             style["instrument_tags"].append(tag)
     if mood:
         style["mood_tags"] = [m.strip() for m in re.split(r"[,/]", mood) if m.strip()]
+    # A vocal-forward brief asks for a sparse mix under the singer.
+    style["vocal_forward"] = bool(re.search(
+        r"vocal[\s-]*forward|voice[\s-]*led|voice[\s-]*forward|clean mix",
+        raw, re.I))
     # The LoRA target profile, not the all-style corpus, sets the default pace.
     # A tempo in the brief still wins.
     target_defaults = (target or {}).get("defaults") or {}
@@ -397,21 +404,132 @@ def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
     return out
 
 
-def build_skeleton(out: dict) -> dict:
+def build_plan_sections(out: dict, plan: dict, key: str,
+                        loop: list[str]) -> list[dict]:
+    """Build Blueprint sections from a form_plan/1 document.
+
+    The plan names the section order, bar budget, instrumental bars and any
+    copy/tag structure.  Lyric lines come from the prompt's matching section;
+    syllables are spread over the plan's vocal bars, not a fixed 4 per line.
+    """
+    line_by_id = {r["id"]: r for r in out.get("lines") or []}
+    source_sections = out.get("sections") or []
+    by_name = {s["key"]: s for s in source_sections}
+    built: dict[str, dict] = {}
+    sections: list[dict] = []
+
+    for pos, p in enumerate(plan.get("sections") or []):
+        sid = str(p.get("id") or f"section_{pos + 1}")
+        kind = p.get("kind") or normalize_kind(p.get("source") or sid)
+        src = by_name.get(p.get("source") or "")
+        if src is None:
+            src = next((s for s in source_sections if s["kind"] == kind), None)
+        recs = [line_by_id[x] for x in (src["lines"] if src else [])]
+
+        total_bars = int(p.get("bars") or 0)
+        before = max(0, int(p.get("instrumental_before") or 0))
+        after = max(0, int(p.get("instrumental_after") or 0))
+        vocal_bars = max(0, total_bars - before - after)
+        if total_bars <= 0:
+            total_bars = before + after + max(4, sum(r["est_bars"] for r in recs))
+            vocal_bars = max(0, total_bars - before - after)
+
+        # Split the vocal bars across the lyric lines by syllable share.
+        allocations: list[tuple[dict, int]] = []
+        if recs and vocal_bars:
+            total_syl = sum(r["count"] for r in recs) or 1
+            remaining = vocal_bars
+            for i, rec in enumerate(recs):
+                if i == len(recs) - 1:
+                    n = remaining
+                else:
+                    n = max(1, round(vocal_bars * rec["count"] / total_syl))
+                    n = min(n, remaining - (len(recs) - i - 1))
+                allocations.append((rec, n))
+                remaining -= n
+
+        bars: list[dict] = []
+        for _ in range(before):
+            bars.append({"ch": loop[len(bars) % len(loop)]})
+        for rec, nbars in allocations:
+            for rng in bar_syllable_ranges(rec["id"], rec["count"], nbars):
+                bar = {"ch": loop[len(bars) % len(loop)], "syl": rng}
+                bars.append(bar)
+        while len(bars) < total_bars:
+            bars.append({"ch": loop[len(bars) % len(loop)]})
+        # A plan may ask for one bar in a different meter (the reference has a
+        # 1/4 bar inside a 2/4 bridge).
+        for change in p.get("meter_changes") or []:
+            at = int(change.get("bar") or 0) - 1
+            if 0 <= at < len(bars) and change.get("meter"):
+                bars[at]["meter"] = change["meter"]
+        if p.get("metric_break"):
+            at = int(p["metric_break"].get("bar") or 0) - 1
+            if 0 <= at < len(bars) and p["metric_break"].get("meter"):
+                bars[at]["meter"] = p["metric_break"]["meter"]
+
+        entry = {"id": sid, "kind": kind, "bars": bars}
+        if p.get("cues"):
+            entry["cues"] = p["cues"]
+        if p.get("copy_from"):
+            src_id = str(p["copy_from"])
+            src_sec = built.get(src_id)
+            if src_sec:
+                src_len = len(src_sec["bars"])
+                tag_from = int(p.get("tag_from_bar") or (total_bars + 1))
+                for i in range(min(total_bars, len(bars))):
+                    # Bars before the tag copy the source one-for-one; the tag
+                    # wraps the source's bars so the model has a concrete
+                    # starting point it can override.
+                    j = i if i < tag_from - 1 and i < src_len else i % src_len
+                    source_bar = src_sec["bars"][j]
+                    copied = {"from": src_id, "take": [j]}
+                    if source_bar.get("syl") is not None:
+                        copied["syl"] = source_bar["syl"]
+                    bars[i] = copied
+        sections.append(entry)
+        built[sid] = entry
+    return sections
+
+
+def build_skeleton(out: dict, target: dict | None = None,
+                   form_plan: dict | None = None) -> dict:
     """Fill the mechanical parts: sections, bars, ch, and syl ranges."""
     style = out.get("style") or {}
     key = style.get("suggested_key") or "Dm"
     loop = chord_loop(key)
+    targets = dict(DEFAULT_TARGETS)
+    vocal_range = None
+    if target:
+        defaults = target.get("defaults") or {}
+        bands = target.get("bands") or {}
+        if defaults.get("vocal_span_max") is not None:
+            targets["vocal_span"] = int(defaults["vocal_span_max"])
+        if (bands.get("call_response_min") or {}).get("min") is not None:
+            targets["call_response"] = bands["call_response_min"]["min"]
+        if (style.get("vocal_forward")
+                and (bands.get("ins_under_vocal_max") or {}).get("max") is not None):
+            targets["ins_under_vocal"] = round(
+                bands["ins_under_vocal_max"]["max"] * 0.5, 2)
+        if defaults.get("vocal_range_default") or defaults.get("vocal_range"):
+            vocal_range = list(defaults.get("vocal_range_default")
+                               or defaults["vocal_range"])
     meta = {
         "key": key,
         "maqam": (style.get("maqam") or "").lower() or None,
         "meter": style.get("meter_default") or "4/4",
         "tempo": style.get("tempo_default") or style.get("tempo_hint") or 90,
         "vocal_octave": 0,
-        "targets": dict(DEFAULT_TARGETS),
+        "targets": targets,
     }
+    if vocal_range:
+        meta["vocal_range"] = vocal_range
     if meta["maqam"] is None:
         meta.pop("maqam")
+
+    if form_plan:
+        sections = build_plan_sections(out, form_plan, key, loop)
+        return {"meta": meta, "motifs": {}, "sections": sections}
 
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
     sections = []
@@ -474,6 +592,9 @@ def main() -> int:
     ap.add_argument("--skeleton", default=None,
                     help="write the mechanical Blueprint skeleton here "
                          "(default: blueprint_skeleton.json beside -o)")
+    ap.add_argument("--form-plan", default=None,
+                    help="form_plan/1 JSON: section order, bar budgets, "
+                         "instrumental bars and copy/tag structure")
     ap.add_argument("--seeds", type=int, default=0,
                     help="print at most N optional phrase seeds (0=off, cap 3)")
     ap.add_argument("--phrase-bank", default=None,
@@ -507,6 +628,18 @@ def main() -> int:
             target = load_json(target_path)
         except Exception:
             target = None
+
+    form_plan = None
+    if args.form_plan:
+        try:
+            form_plan = load_json(args.form_plan)
+        except Exception as exc:
+            print(f"bad form plan {args.form_plan}: {exc}", file=sys.stderr)
+            return 2
+        if form_plan.get("schema") not in (None, "form_plan/1"):
+            print(f"unsupported form plan schema: {form_plan.get('schema')}",
+                  file=sys.stderr)
+            return 2
 
     lines = text.split("\n")
     first_header = None
@@ -546,6 +679,8 @@ def main() -> int:
         line = raw_line.strip()
         if not line:
             continue
+        if STOP_RE.match(line):
+            break
         hm = HEADER_RE.match(line)
         if hm:
             start_section(hm.group(1), hm.group(2) or "")
@@ -636,6 +771,16 @@ def main() -> int:
             },
             "top_forms": [f["form"] for f in profile["sections"]["forms"][:4]],
         }
+    target_reference = {}
+    if target:
+        lengths = ((target.get("metrics") or {}).get("section_lengths") or {})
+        if lengths.get("values"):
+            target_reference = {
+                "form": {k: v.get("median") for k, v in lengths["values"].items()},
+                "status": lengths.get("status"),
+                "n": lengths.get("n"),
+                "source": target.get("source"),
+            }
 
     out = {
         "style": style,
@@ -643,7 +788,10 @@ def main() -> int:
         "lines": line_records,
         "totals": totals,
         "reference": reference,
+        "target_reference": target_reference,
     }
+    if form_plan:
+        out["form_plan"] = form_plan
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
@@ -652,7 +800,7 @@ def main() -> int:
 
     skeleton_path = args.skeleton or os.path.join(
         os.path.dirname(os.path.abspath(args.out)), "blueprint_skeleton.json")
-    skeleton = build_skeleton(out)
+    skeleton = build_skeleton(out, target, form_plan)
     with open(skeleton_path, "w", encoding="utf-8") as f:
         # The skeleton is machine-read; compact JSON keeps the agent's context
         # small while staying valid and easy to diff by section.
@@ -667,7 +815,7 @@ def main() -> int:
     print(f"SECTIONS {totals['sections']}  LINES {totals['lines']}  "
           f"BAYTS {totals['bayts']}  SYLLABLES {totals['syllables']}  "
           f"EST_BARS {totals['est_bars']}")
-    print(f"SKELETON {skeleton_path}  (fill only voc/ins)")
+    print(f"SKELETON {skeleton_path}  (fill voc/ins/ch/syl; ch is a starting progression)")
     for sec in sections:
         print(f"\n[{sec['name']}] key={sec['key']} kind={sec['kind']} "
               f"lines={sec['line_count']} bayts={sec['bayts']} syl={sec['syllables']} "
@@ -696,6 +844,11 @@ def main() -> int:
         if pace.get("min") is not None:
             print(f"  target pace {pace['min']}-{pace['max']} syl/s "
                   f"(provisional, from {', '.join(target.get('source') or [])})")
+        if target_reference.get("form"):
+            form = " ".join(f"{k} {v}" for k, v in target_reference["form"].items())
+            print(f"  target form (n={target_reference.get('n')}, "
+                  f"{target_reference.get('status')}): {form}")
+            print("  pass --form-plan to use a form other than the prompt's headers")
     if reference:
         print(f"\nREFERENCE tempo p50={reference['tempo_p50']}  "
               f"bars p50={reference['bars_per_song_p50']}  "

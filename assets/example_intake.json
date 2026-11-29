@@ -1,6 +1,6 @@
 {
   "style": {
-    "raw": "classical arabic, melismatic, tarab, symphonic metal, Maqam Kurd, mood: \"somber, night dread\", 84 BPM",
+    "raw": "classical arabic, melismatic, tarab, symphonic metal, Maqam Kurd, mood: \"somber, night dread\", 76 BPM",
     "tags": [
       "classical arabic",
       "melismatic",
@@ -9,11 +9,11 @@
       "Maqam Kurd",
       "mood: \"somber",
       "night dread\"",
-      "84 BPM"
+      "76 BPM"
     ],
     "maqam": "Kurd",
     "mood": "somber, night dread",
-    "tempo_hint": 84,
+    "tempo_hint": 76,
     "vocal_tags": [
       "melismatic",
       "tarab"
@@ -26,7 +26,7 @@
       "night dread"
     ],
     "suggested_key": "Dm",
-    "tempo_default": 84,
+    "tempo_default": 76,
     "meter_default": "2/4"
   },
   "sections": [

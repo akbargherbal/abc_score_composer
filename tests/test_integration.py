@@ -237,8 +237,8 @@ class AssetTests(unittest.TestCase):
     def test_card_words(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")
         data = measure_footprint.measure(BASE, "test", binary)
-        self.assertEqual(data["card_ok_words"], 13)
-        self.assertEqual(data["card_fail_words"], 32)
+        self.assertEqual(data["card_ok_words"], 26)
+        self.assertEqual(data["card_fail_words"], 45)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

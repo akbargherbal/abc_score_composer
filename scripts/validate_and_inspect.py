@@ -298,6 +298,32 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     chorus_med = median_for("chorus")
     lift = (chorus_med - verse_med) if verse_med is not None and chorus_med is not None else None
 
+    def peak_for(label: str):
+        vals = []
+        for s in sections:
+            lab = s["label"].lower()
+            if not (lab == label or lab.startswith(label + "_") or lab.startswith(label + " ")):
+                continue
+            for b in v_bars[s["start_bar"] - 1:s["start_bar"] - 1 + s["bars"]]:
+                vals.extend(ev["midi"] for ev in b["events"] if ev["type"] == "note")
+        return max(vals) if vals else None
+
+    def density_for(label: str):
+        notes = beats = 0
+        for s in sections:
+            lab = s["label"].lower()
+            if not (lab == label or lab.startswith(label + "_") or lab.startswith(label + " ")):
+                continue
+            for b in v_bars[s["start_bar"] - 1:s["start_bar"] - 1 + s["bars"]]:
+                beats += float(b.get("beats", 0))
+                notes += sum(1 for ev in b["events"] if ev["type"] == "note")
+        return (notes / beats) if beats else None
+
+    verse_peak = peak_for("verse")
+    chorus_peak = peak_for("chorus")
+    verse_density = density_for("verse")
+    chorus_density = density_for("chorus")
+
     # Chord changes per bar (first chord in each bar).
     chord_seq = [b["chords"][0] for b in v_bars if b["chords"]]
     changes = sum(1 for a, b in zip(chord_seq, chord_seq[1:]) if a != b)
@@ -321,6 +347,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     targets = {}
     maqam = None
     comp_report = None
+    accepted_flags = []
     if report_path and os.path.exists(report_path):
         try:
             comp_report = load_json(report_path)
@@ -331,6 +358,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         alignment = comp_report.get("alignment")
         targets = (comp_report.get("meta") or {}).get("targets") or {}
         maqam = (comp_report.get("meta") or {}).get("maqam")
+        accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
         if melisma is not None:
             melisma = {"rate": melisma, "notes": comp_report.get("vocal_notes"),
                        "syllables": comp_report.get("syllables"), "source": "report"}
@@ -361,9 +389,20 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             craft_th["long_note_share_max"] = bands["long_note_share_max"]["max"]
         if (bands.get("rhythm_variety_min") or {}).get("min") is not None:
             craft_th["rhythm_variety_min"] = bands["rhythm_variety_min"]["min"]
-    craft = analyse_craft(v_bars, sections, hdr["key"], comp_report, craft_th)
+    craft = analyse_craft(v_bars, sections, hdr["key"], comp_report, craft_th, target)
     # Variety signals: flags only, never part of ok/hard_fail or the craft gate.
     variety = analyse_variety(v_bars, i_bars, sections, hdr["key"], comp_report, craft_th)
+
+    def is_accepted(text: str) -> bool:
+        for item in accepted_flags:
+            key = str((item or {}).get("flag") or "")
+            if key and key.lower() in text.lower():
+                return True
+        return False
+
+    if craft.get("flags"):
+        craft["flags"] = [f for f in craft["flags"] if not is_accepted(f)]
+    variety["flags"] = [f for f in variety.get("flags", []) if not is_accepted(f)]
 
     # Pace: sung seconds per lyric line and syllables per second of the sung
     # span.  A compiled score carries the syllable count.  An external ABC can
@@ -423,9 +462,18 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             f"{pace_band['min']}-{pace_band['max']}; {pace['seconds_per_line']} s/line, "
             f"{pace['total_minutes']} min"
         )
-    # seconds_per_line is printed for context but never flagged on its own:
-    # a short excerpt or a song with instrumental bars has fewer words per
-    # minute than the full target poem.  Only syllables_per_second gates.
+    # seconds_per_lyric_line is a hard gate only when the line count is known
+    # from the compiler report or a w: line.  For a bare-ABC estimate it is
+    # context: a short excerpt or an instrumental intro changes the ratio.
+    line_band = pace.get("line_band") or {}
+    if (pace["seconds_per_line"] is not None
+            and pace.get("source") in ("report", "w:")
+            and line_band.get("min") is not None
+            and not (line_band["min"] <= pace["seconds_per_line"] <= line_band["max"])):
+        pace_flags.append(
+            f"{pace['seconds_per_line']} s/line is outside "
+            f"{line_band['min']}-{line_band['max']} ({pace['source']} lyric lines)"
+        )
 
     # If the file has no compiler report, a modal key still tells us the
     # intended family.  Dphr is the ABC spelling of the Kurd/Phrygian scale.
@@ -492,7 +540,12 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "chorus_lift": lift,
         "verse_median": round(verse_med, 2) if verse_med is not None else None,
         "chorus_median": round(chorus_med, 2) if chorus_med is not None else None,
+        "verse_peak": verse_peak,
+        "chorus_peak": chorus_peak,
+        "verse_density": round(verse_density, 3) if verse_density is not None else None,
+        "chorus_density": round(chorus_density, 3) if chorus_density is not None else None,
         "chord_changes_per_bar": chord_changes,
+        "chord_distinct": len(set(chord_seq)),
         "dominant_duration_share": dominant_dur,
         "longest_vocal_run": run,
         "melisma": melisma,
@@ -546,6 +599,74 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 band_flags.append(f"{key} {value} is {word} the corpus band")
     metrics["band_flags"] = band_flags
 
+    # Target comparison.  The LoRA profile, not the corpus, is the source of
+    # truth for range, motion, harmony and Ins density.  These deltas are
+    # actionable on the default card; corpus BAND notes stay verbose-only.
+    target_compare: list[dict] = []
+    if target:
+        tbands = target.get("bands") or {}
+
+        def compare(label: str, value, band: dict | None, *,
+                    actionable: bool = True) -> None:
+            if value is None or not band:
+                return
+            lo, hi = band.get("min"), band.get("max")
+            side = None
+            edge = None
+            if lo is not None and value < lo:
+                side, edge = "below", lo
+            elif hi is not None and value > hi:
+                side, edge = "above", hi
+            if side is None:
+                return
+            value_txt = f"{value:.2f}" if isinstance(value, float) else str(value)
+            edge_txt = f"{edge:.2f}" if isinstance(edge, float) else str(edge)
+            target_compare.append({
+                "metric": label,
+                "value": round(value, 3) if isinstance(value, float) else value,
+                "side": side,
+                "edge": edge,
+                "band": band,
+                "actionable": bool(actionable),
+                "text": (f"{label} {value_txt} "
+                         f"{'<' if side == 'below' else '>'} {edge_txt}"),
+            })
+
+        compare("range", span, tbands.get("vocal_span_max"))
+        compare("step", metrics["step_ratio"], tbands.get("step_ratio_max"))
+        compare("leap", metrics["leap_ratio"], tbands.get("leap_ratio_max"))
+        compare("repeat", metrics["repeat_ratio"], tbands.get("repeat_ratio_min"))
+        compare("rest", metrics["rest_ratio"], tbands.get("rest_ratio_min"))
+        compare("onsets", onset, tbands.get("onsets_per_beat_max"))
+        compare("ins_active", metrics["ins_active_ratio"],
+                tbands.get("ins_active_max"))
+        compare("ins_under_vocal", metrics["ins_under_vocal"],
+                tbands.get("ins_under_vocal_max"))
+        compare("call_response", call_ratio, tbands.get("call_response_min"))
+        compare("chords", metrics["chord_distinct"],
+                tbands.get("chord_distinct_min"))
+        whole_ratio = ((variety.get("metrics") or {})
+                       .get("rhythm_variety_whole") or {}).get("ratio")
+        compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"))
+        overlaps = [v["mean"] for v in ((variety.get("metrics") or {})
+                    .get("contour_overlap") or {}).values()]
+        if overlaps:
+            compare("contour", round(sum(overlaps) / len(overlaps), 3),
+                    tbands.get("contour_overlap_max"))
+        compare("syl/s", pace.get("syllables_per_second"),
+                tbands.get("syllables_per_second"))
+        compare("s/line", pace.get("seconds_per_line"),
+                tbands.get("seconds_per_lyric_line"),
+                actionable=pace.get("source") in ("report", "w:"))
+    metrics["target_compare"] = target_compare
+    metrics["target_loaded"] = bool(target)
+    actionable_deltas = [d for d in target_compare if d["actionable"]]
+    metrics["target_deltas"] = [
+        d["text"] for d in actionable_deltas if not is_accepted(d["text"])]
+    metrics["accepted_flags"] = accepted_flags
+    if accepted_flags:
+        flags.append("ACCEPTED " + ", ".join(str((x or {}).get("flag")) for x in accepted_flags))
+
     # Tamper evidence: a target that differs from DEFAULT_TARGETS, or was
     # added, is named.  Edited targets are still honoured below.
     edited = targets_edited(targets)
@@ -570,6 +691,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             metrics["targets"]["call_response_ok"] = ok
             if not ok:
                 flags.append(f"call-response {call_ratio:.2f} < target {targets['call_response']}")
+        if "ins_under_vocal" in targets and under_ratio is not None:
+            ok = under_ratio <= targets["ins_under_vocal"]
+            metrics["targets"]["ins_under_vocal_ok"] = ok
+            if not ok:
+                flags.append(
+                    f"Ins under vocal {under_ratio:.2f} > target "
+                    f"{targets['ins_under_vocal']} (vocal-forward mix)")
         if "vocal_span" in targets:
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
@@ -600,10 +728,20 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     if bars_with_vocal and under_ratio == 0:
         diags.append("Ins never sounds under the vocal; add a sustained root or muted riff in some vocal bars")
     if lift is not None and lift <= 0:
-        diags.append("chorus is not above the verse; lift the chorus register")
+        # A flat median is fine when the chorus lifts by peak or density (the
+        # target's final chorus reaches D6 and is denser than the verse).
+        peak_lift = (verse_peak is not None and chorus_peak is not None
+                     and chorus_peak > verse_peak)
+        dense = (verse_density is not None and chorus_density is not None
+                 and chorus_density > verse_density)
+        if not (peak_lift or dense):
+            diags.append("chorus is not above the verse; lift the chorus register "
+                         "by peak, tessitura or density")
     if maqam_fit is not None and maqam_fit < 0.8:
         diags.append(f"maqam fit {maqam_fit:.0%} for {maqam}; expected pitch classes "
                      f"{maqam_expected} from the tonic (0-11)")
+
+    diags = [d for d in diags if not is_accepted(d)]
 
     # Representability guard: durations abcjs cannot draw.  The compiler splits
     # them, so this should never fire; it protects against regressions and
@@ -635,7 +773,15 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     # abc2midi exits 0 even on errors, and a track-length warning is a real
     # voice-alignment problem. Treat both as hard failures.
     hard_fail = bool(errors) or bool(warnings)
-    target_fail = any(v is False for v in metrics.get("targets", {}).values() if isinstance(v, bool))
+    # Hard gates are bar sums, range, syllables, grid, bad_*, abc2midi and
+    # structural phrase limits.  Tessitura lift, Ins density and other style
+    # targets are reported but never hard-fail a build.
+    STYLE_TARGET_KEYS = {"chorus_lift", "call_response", "ins_under_vocal"}
+    target_fail = any(
+        k.endswith("_ok") and v is False
+        and k[:-3] not in STYLE_TARGET_KEYS
+        for k, v in metrics.get("targets", {}).items()
+    )
     if strict and target_fail:
         hard_fail = True
     # CRAFT is advisory by default.  A Blueprint can opt in to a hard gate by
@@ -675,6 +821,7 @@ def print_compact(m: dict, path: str) -> None:
     errors = m.get("errors") or []
     warnings = m.get("warnings") or []
     target_flags = [f for f in (m.get("flags") or []) if "corpus" not in f]
+    target_deltas = m.get("target_deltas") or []
     vflags = m.get("variety_flags") or []
     pflags = m.get("pace_flags") or []
     repeats = (m.get("variety") or {}).get("verbatim_repeats") or []
@@ -682,11 +829,16 @@ def print_compact(m: dict, path: str) -> None:
     nov = m.get("novelty") or {}
     # Compact cards stay quiet unless the score is close to the corpus.
     nov_line = nov.get("line") if nov.get("status") == "close" else None
-    if m.get("ok") and not cflags and not target_flags and not vflags and not pflags:
+    if (m.get("ok") and not cflags and not target_flags and not vflags
+            and not pflags):
         midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
                 else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
         print(f"OK {m['bars']} bars {m['meter']} {m['key']} {m['tempo']} BPM "
-              f"| {midi} | CRAFT OK")
+              f"| {midi} | CRAFT OK"
+              + (" | TARGET matches profile"
+                 if m.get("target_loaded") and not target_deltas else ""))
+        if target_deltas:
+            print("TARGET " + "; ".join(target_deltas[:3]))
         for item in repeats:
             print(f"INFO {item['section']} is bar-for-bar identical to "
                   f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
@@ -710,6 +862,8 @@ def print_compact(m: dict, path: str) -> None:
         print("CRAFT FLAGS " + "; ".join(cflags[:8]))
     if target_flags:
         print("TARGET FLAGS " + "; ".join(target_flags[:8]))
+    if target_deltas:
+        print("TARGET " + "; ".join(target_deltas[:3]))
     if vflags:
         print("VARIETY FLAGS " + "; ".join(vflags[:4]))
     if pflags:
@@ -796,6 +950,10 @@ def print_verbose(m: dict, path: str) -> None:
               f"ins {var.get('ins_variety')}  chords {var.get('chord_variety')}")
     if m.get("variety_flags"):
         print("VARIETY FLAGS " + "; ".join(m["variety_flags"][:6]))
+    if m.get("target_compare"):
+        print("TARGET (profile) " + "; ".join(
+            d["text"] + ("" if d["actionable"] else " (info)")
+            for d in m["target_compare"][:14]))
     if m.get("band_flags"):
         print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     if m["flags"]:

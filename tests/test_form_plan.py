@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""0.2.6 W2: a form plan can put the target form into the skeleton."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(BASE, "scripts")
+FORM = os.path.join(BASE, "tests", "fixtures", "form", "goldfish_form.json")
+LYRICS = os.path.join(BASE, "tests", "fixtures", "target", "lyrics_only.txt")
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from test_intake_kinds import make_fill, _dur, _syl_count  # noqa: E402
+
+
+def run(args, check=False):
+    p = subprocess.run([sys.executable] + args, capture_output=True,
+                       text=True, cwd=BASE)
+    if check and p.returncode != 0:
+        raise AssertionError(f"{args}\n{p.stdout}\n{p.stderr}")
+    return p
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def meter_bars_fill(skeleton):
+    """The shared mechanical fill, respecting per-bar meter changes."""
+    fill = make_fill(skeleton)
+    for sec in skeleton["sections"]:
+        rows = fill["fill"][sec["id"]]
+        for i, bar in enumerate(sec["bars"]):
+            if not bar.get("meter") or not bar.get("syl"):
+                continue
+            num, den = (int(x) for x in bar["meter"].split("/"))
+            beats = num * 4 / den
+            n = _syl_count(bar["syl"])
+            unit = 0.0625
+            while unit * 2 <= beats / n + 1e-9:
+                unit *= 2
+            durs = [0.0] * n
+            remaining = beats
+            k = 0
+            while remaining > 1e-9:
+                durs[k % n] += unit
+                remaining -= unit
+                k += 1
+            rows[i][0] = " ".join(f"1:{_dur(d)}" for d in durs)
+    return fill
+
+
+class FormPlanTests(unittest.TestCase):
+    def test_form_plan_reaches_compiler(self):
+        tmp = tempfile.mkdtemp(prefix="abc_form_")
+        intake = os.path.join(tmp, "intake.json")
+        skel = os.path.join(tmp, "skel.json")
+        run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", LYRICS,
+             "-o", intake, "--skeleton", skel, "--form-plan", FORM], check=True)
+        skeleton = load(skel)
+        lengths = {s["id"]: len(s["bars"]) for s in skeleton["sections"]}
+        self.assertEqual(lengths, {"intro": 17, "verse_1": 40, "chorus": 24,
+                                   "bridge": 9, "chorus_2": 42})
+        intro = skeleton["sections"][0]
+        self.assertTrue(all("syl" not in b for b in intro["bars"][:4]))
+        bridge = [s for s in skeleton["sections"] if s["id"] == "bridge"][0]
+        self.assertEqual(bridge["bars"][4]["meter"], "1/4")
+
+        fill = os.path.join(tmp, "fill.json")
+        with open(fill, "w", encoding="utf-8") as f:
+            json.dump(meter_bars_fill(skeleton), f)
+        abc = os.path.join(tmp, "song.abc")
+        rep = os.path.join(tmp, "song.report.json")
+        p = run([os.path.join(SCRIPTS, "compile_abc.py"), "--skeleton", skel,
+                 "--fill", fill, "-o", abc, "--report", rep,
+                 "--intake", intake, "--strict"])
+        self.assertEqual(p.returncode, 0, p.stdout)
+        report = load(rep)
+        self.assertEqual(report["bars"], 132)
+        self.assertEqual([s["kind"] for s in report["sections"]],
+                         ["intro", "verse", "chorus", "bridge", "chorus"])
+        text = open(abc, encoding="utf-8").read()
+        self.assertIn("[M:1/4]", text)
+
+    def test_intake_prints_target_form(self):
+        tmp = tempfile.mkdtemp(prefix="abc_form_print_")
+        out = os.path.join(tmp, "intake.json")
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", LYRICS,
+                 "-o", out])
+        self.assertIn("target form (n=1, measured)", p.stdout)
+        self.assertIn("intro 17", p.stdout)
+        self.assertNotIn("fill only voc/ins", p.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

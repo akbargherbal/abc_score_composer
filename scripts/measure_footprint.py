@@ -34,7 +34,7 @@ WORD_RE = re.compile(r"\S+", re.UNICODE)
 # and one compact target table in blueprint_schema.md, which the old
 # 0.2.2 + 150 B cap could not hold.
 BASELINE_0_2_3_MANDATORY_BYTES = 26605
-MANDATORY_GROWTH_LIMIT = 1500
+MANDATORY_GROWTH_LIMIT = 2500  # 0.2.6: form plans, per-bar chords/meter, target v2
 
 
 def words(text: str) -> int:
@@ -221,7 +221,7 @@ def novelty_line_bytes(root: str, abc: str, report: str, validation: str,
 def package_zip_bytes(root: str) -> int:
     """Size of a dist-style zip of the skill, without dist/, docs/ or .git/."""
     root = os.path.abspath(root)
-    skip_dirs = {".git", "dist", "docs", "__pycache__", ".pytest_cache",
+    skip_dirs = {".git", "dist", "docs", "skills", "__pycache__", ".pytest_cache",
                  ".opencode", "node_modules", ".venv"}
     tmp = tempfile.mkdtemp(prefix="abc_pkg_")
     try:

@@ -3,6 +3,9 @@ Provenance: copied verbatim from `fix_skill.zip` (`FIX_PLAN_v0.2.5.md`), the
 brief supplied for the 0.2.5 work. This is a historical planning document; it
 is not mandatory reading for the skill. Current status is in
 `docs/progress_v0.2.5.md`.
+
+SUPERSEDED: the authoritative plan for the next release is
+`docs/fix_plan_v0.2.6.md`, based on `docs/fact_check_feedback_0.2.5.md`.
 -->
 
 # Fix plan: abc-score-writer v0.2.4 -> v0.2.5

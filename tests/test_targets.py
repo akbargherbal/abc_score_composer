@@ -74,10 +74,10 @@ class TargetTests(unittest.TestCase):
         self.assertFalse(any(f.startswith("TARGET edited") for f in data["flags"]))
 
     def test_edited_vocal_span_is_flagged_and_honoured(self):
-        data, _ = self._compile_and_inspect({"vocal_span": 22})
-        self.assertIn("TARGET edited: vocal_span 20 -> 22", data["flags"])
+        data, _ = self._compile_and_inspect({"vocal_span": 26})
+        self.assertIn("TARGET edited: vocal_span 24 -> 26", data["flags"])
         self.assertEqual(data["targets_edited"],
-                         [{"key": "vocal_span", "default": 20, "value": 22}])
+                         [{"key": "vocal_span", "default": 24, "value": 26}])
 
     def test_explicit_melisma_is_added_flagged_and_honoured(self):
         data, _ = self._compile_and_inspect({"melisma": 5.0})

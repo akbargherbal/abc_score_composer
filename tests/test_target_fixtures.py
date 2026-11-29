@@ -65,6 +65,8 @@ class TargetFixtureTests(unittest.TestCase):
         p = run([os.path.join(SCRIPTS, "measure_targets.py"),
                  "--abc-dir", os.path.join(TARGET, "lora"),
                  "--lyrics", os.path.join(TARGET, "lyrics_only.txt"),
+                 "--sectioned", os.path.join(TARGET, "sectioned",
+                                             "goldfish_sectioned.abc"),
                  "--json"])
         self.assertEqual(p.returncode, 0, p.stderr)
         with open(os.path.join(ASSETS, "target_profile.json"),
@@ -77,15 +79,26 @@ class TargetFixtureTests(unittest.TestCase):
                   encoding="utf-8") as f:
             profile = json.load(f)
         self.assertEqual(profile["status"], "provisional")
-        self.assertEqual(profile["version"], "0.2.5")
+        self.assertEqual(profile["schema"], "target_profile/2")
+        self.assertEqual(profile["version"], "0.2.6")
         self.assertEqual(set(profile["source"]), set(LORA))
         self.assertIn("why", profile)
         for band in profile["bands"].values():
             self.assertIn("why", band)
         self.assertEqual(profile["defaults"]["meter"], "2/4")
         self.assertEqual(profile["defaults"]["tempo"], 74)
+        self.assertEqual(profile["defaults"]["vocal_range"], [62, 86])
+        self.assertEqual(profile["defaults"]["vocal_span_max"], 24)
         self.assertLessEqual(profile["bands"]["long_note_share_max"]["max"], 0.15)
         self.assertGreaterEqual(profile["bands"]["rhythm_variety_min"]["min"], 0.25)
+        for key in ("step_ratio_max", "leap_ratio_max", "repeat_ratio_min",
+                    "rest_ratio_min", "ins_active_max", "ins_under_vocal_max",
+                    "call_response_min", "chord_distinct_min"):
+            self.assertIn(key, profile["bands"])
+        self.assertEqual(profile["metrics"]["section_lengths"]["status"], "measured")
+        self.assertEqual(profile["metrics"]["verse_median"]["n"], 1)
+        self.assertEqual(profile["metrics"]["verse_median"]["evidence"], "one_file")
+        self.assertAlmostEqual(profile["metrics"]["chorus_peak"]["max"], 86)
 
 
 if __name__ == "__main__":
