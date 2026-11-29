@@ -49,7 +49,7 @@ metric break or a recomposed final chorus, pass `--form-plan plan.json`
  {"id":"chorus","kind":"chorus","source":"chorus","bars":24},
  {"id":"bridge","kind":"bridge","source":"verse_2","bars":9,
   "metric_break":{"bar":5,"meter":"1/4"}},
- {"id":"chorus_2","kind":"chorus","source":"chorus","bars":42,
+ {"id":"chorus_2","kind":"chorus","source":"chorus_2","bars":42,
   "copy_from":"chorus","tag_from_bar":41}]}
 ```
 

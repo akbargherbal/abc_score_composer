@@ -120,7 +120,7 @@ the Fill may override. `vocal_range` is `[60, 88]`, `vocal_span` 24 and
  {"id":"chorus","kind":"chorus","source":"chorus","bars":24},
  {"id":"bridge","kind":"bridge","source":"verse_2","bars":9,
   "metric_break":{"bar":5,"meter":"1/4"}},
- {"id":"chorus_2","kind":"chorus","source":"chorus","bars":42,
+ {"id":"chorus_2","kind":"chorus","source":"chorus_2","bars":42,
   "copy_from":"chorus","tag_from_bar":41}]}
 ```
 

@@ -88,6 +88,14 @@ class FormPlanTests(unittest.TestCase):
         text = open(abc, encoding="utf-8").read()
         self.assertIn("[M:1/4]", text)
 
+        # A recomposed final chorus carries its own lyric lines, not the
+        # source chorus's syl references.
+        final = [s for s in skeleton["sections"] if s["id"] == "chorus_2"][0]
+        refs = " ".join(str(b.get("syl")) for b in final["bars"])
+        self.assertIn("@chorus_2.L1", refs)
+        self.assertNotIn("@chorus.L1", refs)
+        self.assertNotIn("chorus_2.L1", p.stdout)
+
     def test_intake_prints_target_form(self):
         tmp = tempfile.mkdtemp(prefix="abc_form_print_")
         out = os.path.join(tmp, "intake.json")

@@ -542,11 +542,17 @@ def build_plan_sections(out: dict, plan: dict, key: str,
                 for i in range(min(total_bars, len(bars))):
                     # Bars before the tag copy the source one-for-one; the tag
                     # wraps the source's bars so the model has a concrete
-                    # starting point it can override.
+                    # starting point it can override.  The target section's
+                    # own syl/meter win: a recomposed final chorus must be able
+                    # to carry its own words, not the source's line references.
                     j = i if i < tag_from - 1 and i < src_len else i % src_len
                     source_bar = src_sec["bars"][j]
                     copied = {"from": src_id, "take": [j]}
-                    if source_bar.get("syl") is not None:
+                    if bars[i].get("meter"):
+                        copied["meter"] = bars[i]["meter"]
+                    if bars[i].get("syl") is not None:
+                        copied["syl"] = bars[i]["syl"]
+                    elif source_bar.get("syl") is not None:
                         copied["syl"] = source_bar["syl"]
                     bars[i] = copied
         sections.append(entry)
