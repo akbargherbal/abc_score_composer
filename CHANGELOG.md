@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.2.5
+
+Calibrated to the four LoRA transcriptions, not to the all-style corpus. No
+Blueprint schema change; all checks are offline and advisory. No claim is made
+about Suno ratings.
+
+### Added
+
+- `scripts/measure_targets.py` and `assets/target_profile.json`: a stdlib
+  harness that measures a folder of ABC files plus the lyrics and writes a
+  provisional profile (meter, tempo, sung seconds per line, syllables/second,
+  notes/second, notes/syllable, long-note share, whole-song rhythm variety,
+  longest run, minutes) with `source`, `status: provisional`, and `why`.
+- Intake and the inspector print PACE (sung seconds per line, syllables/second,
+  total minutes) and add an advisory PACE flag when syllables/second fall
+  outside the provisional band. Treat it like `DURATION`: fix the flagged line.
+- Whole-song `rhythm_variety` ratio (repeated sections counted once) alongside
+  the per-kind ratios, and an `INFO` line when a section is bar-for-bar
+  identical to another, pointing to the bar-level `from`/`take` override.
+- `tests/test_target_fixtures.py` pins the flags matrix and profile regeneration.
+
+### Changed
+
+- Default meter/tempo now come from the target profile (2/4, ~74 BPM when the
+  brief gives no tempo), not the corpus p50 (4/4, 93 BPM). `est_bars_for` still
+  budgets 4 bars per shatr / 8 per bayt; the meter and tempo set the pace. A
+  tempo in the brief still wins. Breath is capped at half a bar (1 beat in 2/4).
+- `long_note_share_min: 0.17` became a **ceiling** (`long_note_share_max:
+  0.10`, from `target_profile.json`). The low-share advice ("let the important
+  words ring"; "turn `:.5` into `:1`/`:2`") was removed from `SKILL.md` and
+  `references/vocal_craft.md`. The old floor could not tell the aimless-scalar
+  defect scores (3–9%) from the LoRA files (0–3%); their structural flags still
+  separate them.
+- `rhythm_variety_min` is 0.28 (LoRA 0.33–0.53, agent 0.155), whole-song as
+  well as per kind. The denominator is sung bars, so 2/4 and 4/4 compare.
+- Corpus p10–p90 band notes changed status from fix-list flags to informational
+  notes printed only under `--verbose`; they are never a reason to add or
+  remove a section.
+- The shipped example was re-authored in 2/4 with short notes (~1.35 notes per
+  syllable, 8% held) and its dependent golden files were regenerated. The
+  `test_roundtrip.py` assertions that pinned the 0.17 floor and the 07-score
+  "held for a beat" flag were updated deliberately; `test_intake_kinds.py`,
+  `test_representable.py`, and `test_roundtrip.py` fill overrides were adapted
+  to the 2/4 meter.
+
+### Not changed
+
+- Register/octave, `max_phrase_seconds` 12, drums, quarter tones, Ins content,
+  `%%MIDI`, corpus fingerprints and phrase bank, the 2-round patch limit, the
+  LLM judge, and the `chord_loop`. W6 (maqam label / chord loop) is left for
+  owner approval.
+
 ## 0.2.4
 
 ### Fixed

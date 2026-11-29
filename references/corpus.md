@@ -1,6 +1,19 @@
 # Corpus reference
 
-Mined from the 670 SheetSage2 files. Empty-vocal files are excluded from vocal statistics; off-meter bars are ignored for phrase lengths. The corpus has **no `w:` lyrics**, so melisma cannot be benchmarked from it.
+Mined from the 670 SheetSage2 files. Empty-vocal files are excluded from vocal statistics; off-meter bars are ignored for phrase lengths. The corpus has **no `w:` lyrics**, so melisma and text-setting cannot be benchmarked from it.
+
+## Target profile (0.2.5)
+
+The corpus mixes every style and has no words, so it cannot set the pace of a
+line. `assets/target_profile.json` does: it is measured on the owner's four
+SheetSage2 LoRA transcriptions of the same 28-line poem (2/4 or 4/4, 70–77 BPM,
+about 7–8 s per line, about 1.8–2.0 syllables/s, 0–3% long notes). It supplies
+the default meter/tempo, the long-note **ceiling** and the whole-song
+rhythm-variety **floor**. All three are provisional bands, not exact targets;
+regenerate them with `scripts/measure_targets.py --abc-dir <folder> --lyrics
+<words.txt> -o assets/target_profile.json` when more transcriptions arrive.
+The corpus keeps its role for structural statistics only, and its p10–p90 band
+flags are informational (verbose only), not a reason to add or remove sections.
 
 ## Deduplication (0.2.3)
 

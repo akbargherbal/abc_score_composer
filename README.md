@@ -13,11 +13,14 @@ inspector measure, and the model patches the Blueprint rather than the ABC.
 
 Version 0.2.x adds the missing **vocal craft** layer. The corpus can measure a
 transcription, but it has no lyrics, so it cannot tell whether a tune follows
-the words. `CRAFT` checks shatr/bayt length, breath, sadr/ajuz cadence, and
-long-note share. It is calibrated on four
-hand-labelled scores: one singable (`tests/fixtures/excellent.txt`) and three
-with the aimless-scalar defect (`07`, `11`, `16`). The rules, terminology, and
-a worked eight-bar bayt are in `references/vocal_craft.md`.
+the words. `CRAFT` checks shatr/bayt length, breath, sadr/ajuz cadence, register,
+and a long-note **ceiling**; its structural thresholds were calibrated on one
+singable score and three with the aimless-scalar defect. Since 0.2.5 the pace,
+long-note ceiling, and rhythm-variety floor come from
+`assets/target_profile.json`, measured on the owner's four LoRA transcriptions
+of the same poem, not from the corpus. The rules, terminology, and a worked
+eight-bar bayt are in `references/vocal_craft.md`; profile provenance is in
+`references/corpus.md`. All bands are provisional and advisory.
 
 ## Quick start
 
@@ -70,6 +73,23 @@ python3 scripts/mine_corpus.py --corpus /path/to/670_arabic_songs_abc_scores \
   --out assets/corpus_profile.json
 ```
 
+## Target profile (0.2.5)
+
+`assets/target_profile.json` is measured on the owner's four LoRA
+transcriptions of the same 28-line poem. It sets the default meter/tempo, the
+long-note ceiling, and the whole-song rhythm-variety floor; the corpus stays
+for structural statistics only. Regenerate it from a folder of ABC files and
+the words:
+
+```bash
+python3 scripts/measure_targets.py --abc-dir /path/to/transcriptions \
+  --lyrics words.txt -o assets/target_profile.json
+```
+
+Every band is wide, provisional, and named with its source in the JSON. The
+owner's real Style-block brief (`wolf_lyrics_style.txt`) was not in the fix
+pack, so intake was checked on the lyrics-only file.
+
 ## Optional abcsim assets (0.2.3)
 
 Three assets from `akbargherbal/abcsim` are shipped, all optional and read by
@@ -112,9 +132,9 @@ ABC2MIDI=/path/to/abc2midi python3 -m unittest discover -s tests -p 'test_*.py'
 
 The tests cover Arabic syllabification and sadr/ajuz roles, the unvocalized
 fallback, a full compile/validate round trip, the report `line_map`,
-bar-sum/chord/syllable rejection, craft separation on the four reference
-scores, a miner smoke test, novelty positive/negative/missing/corrupt
-controls, and the seed budget, schema guard, and 16-beat rule.
+bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
+profile regeneration, a miner smoke test, novelty controls, and the seed
+budget, schema guard, and 16-beat rule.
 
 ## Files
 
@@ -123,6 +143,7 @@ controls, and the seed budget, schema guard, and 16-beat rule.
 - `references/vocal_craft.md` — prosody, phrase, cadence, motif, register rules.
 - `references/corpus.md` — corpus percentiles, forms, chord loops, riffs, dedup note.
 - `assets/craft_thresholds.json` — provisional craft thresholds and calibration.
+- `assets/target_profile.json` — provisional LoRA pace/density bands and their source.
 - `assets/example_*` — a working 30-bar example (prompt, intake, skeleton, Blueprint, ABC).
 - `assets/phrase_bank.json` — 48 optional 8/16-beat vocal phrases (`phrase_bank/2`).
 - `assets/corpus_fingerprints.bin` — bottom-256 novelty sketch (630 KB, threshold 0.08).

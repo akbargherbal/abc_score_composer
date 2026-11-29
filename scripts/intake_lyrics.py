@@ -178,7 +178,8 @@ def syllabify_line(text: str) -> tuple[list[str], int, bool]:
     return tokens, len(tokens), estimated
 
 
-def parse_style(block: str, profile: dict | None) -> dict:
+def parse_style(block: str, profile: dict | None,
+                target: dict | None = None) -> dict:
     raw = " ".join(line.strip() for line in block.splitlines() if line.strip())
     tags = [t.strip(" .") for t in re.split(r",|\n", raw) if t.strip(" .")]
     maqam = None
@@ -221,9 +222,17 @@ def parse_style(block: str, profile: dict | None) -> dict:
             style["instrument_tags"].append(tag)
     if mood:
         style["mood_tags"] = [m.strip() for m in re.split(r"[,/]", mood) if m.strip()]
-    if profile:
-        tempo = style["tempo_hint"] or int(profile["tempos"]["percentiles"]["p50"] or 90)
-        style["tempo_default"] = tempo
+    # The LoRA target profile, not the all-style corpus, sets the default pace.
+    # A tempo in the brief still wins.
+    target_defaults = (target or {}).get("defaults") or {}
+    tempo = style["tempo_hint"]
+    if tempo is None:
+        tempo = target_defaults.get("tempo")
+    if tempo is None and profile:
+        tempo = int(profile["tempos"]["percentiles"]["p50"] or 90)
+    if tempo is not None:
+        style["tempo_default"] = int(tempo)
+    style["meter_default"] = target_defaults.get("meter") or "4/4"
     return style
 
 
@@ -257,8 +266,10 @@ def est_bars_for(syllables: int, tempo: int | None = None, role: str | None = No
 
     A very short line (eight syllables or fewer) gets two bars, the other
     convention the corpus uses.  Tempo is kept in the signature for callers
-    that already pass it, but it no longer changes the budget: the defect this
-    guards against was fitting a whole bayt into the space of one shatr.
+    that already pass it, but it does not change the budget: the bar count
+    keeps whole-bayt rules intact, and the meter and tempo set the pace.  With
+    the target profile's default 2/4 at about 74 BPM, four bars are about
+    6.5 seconds, which puts a 14-16 syllable line in the LoRA band.
     """
     return 2 if syllables <= 8 else 4
 
@@ -394,7 +405,7 @@ def build_skeleton(out: dict) -> dict:
     meta = {
         "key": key,
         "maqam": (style.get("maqam") or "").lower() or None,
-        "meter": "4/4",
+        "meter": style.get("meter_default") or "4/4",
         "tempo": style.get("tempo_default") or style.get("tempo_hint") or 90,
         "vocal_octave": 0,
         "targets": dict(DEFAULT_TARGETS),
@@ -458,6 +469,8 @@ def main() -> int:
     ap.add_argument("-o", "--out", default="intake.json")
     ap.add_argument("--profile", default=None,
                     help="corpus_profile.json (default: ../assets/corpus_profile.json)")
+    ap.add_argument("--target-profile", default=None,
+                    help="target_profile.json (default: ../assets/target_profile.json)")
     ap.add_argument("--skeleton", default=None,
                     help="write the mechanical Blueprint skeleton here "
                          "(default: blueprint_skeleton.json beside -o)")
@@ -485,6 +498,16 @@ def main() -> int:
         except Exception:
             profile = None
 
+    target_path = args.target_profile or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "assets",
+        "target_profile.json")
+    target = None
+    if os.path.exists(target_path):
+        try:
+            target = load_json(target_path)
+        except Exception:
+            target = None
+
     lines = text.split("\n")
     first_header = None
     for i, line in enumerate(lines):
@@ -492,8 +515,8 @@ def main() -> int:
             first_header = i
             break
     style_block = "\n".join(lines[:first_header] if first_header is not None else [])
-    style = parse_style(style_block, profile)
-    tempo = style.get("tempo_hint") or (int(profile["tempos"]["percentiles"]["p50"]) if profile and profile["tempos"]["percentiles"]["p50"] else 90)
+    style = parse_style(style_block, profile, target)
+    tempo = style.get("tempo_default") or style.get("tempo_hint") or 90
 
     sections = []
     line_records = []
@@ -656,6 +679,23 @@ def main() -> int:
             est = " estimated" if r["estimated"] else ""
             print(f"  {r['id']:18s} {r['role']:4s} bayt {r['bayt']} "
                   f"{r['count']:3d} syl  ~{r['est_bars']} bars{est}  {r['text'][:60]}")
+    meter_text = skeleton["meta"].get("meter", "4/4")
+    mm = re.match(r"(\d+)/(\d+)", str(meter_text))
+    beats_per_bar = (int(mm.group(1)) * 4 / int(mm.group(2))) if mm else 4.0
+    total_seconds = totals["est_bars"] * beats_per_bar * 60.0 / max(1, tempo)
+    line_seconds = total_seconds / totals["lines"] if totals["lines"] else None
+    syl_per_second = (totals["syllables"] / total_seconds
+                      if total_seconds and totals["syllables"] else None)
+    print(f"\nPACE meter={meter_text} tempo={tempo}  "
+          f"~{line_seconds:.1f} s/line  ~{total_seconds:.0f} s "
+          f"({total_seconds / 60.0:.1f} min)  "
+          f"{syl_per_second:.2f} syl/s")
+    if target:
+        bands = target.get("bands") or {}
+        pace = bands.get("syllables_per_second") or {}
+        if pace.get("min") is not None:
+            print(f"  target pace {pace['min']}-{pace['max']} syl/s "
+                  f"(provisional, from {', '.join(target.get('source') or [])})")
     if reference:
         print(f"\nREFERENCE tempo p50={reference['tempo_p50']}  "
               f"bars p50={reference['bars_per_song_p50']}  "

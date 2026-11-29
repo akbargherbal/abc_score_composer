@@ -8,10 +8,11 @@ instead of a sung bayt:
 * a shatr/bayt with the wrong number of bars,
 * no breath after a hemistich,
 * the sadr and ajuz closing on the same degree (or the sadr closing on 1),
-* almost no long notes, so no qafla is audible.
+* too many long notes, so the line drags instead of moving with the words.
 
 Everything is advisory.  Thresholds are provisional and live in
-``assets/craft_thresholds.json``.
+``assets/craft_thresholds.json``; the target bands come from
+``assets/target_profile.json`` (the LoRA transcriptions, not the corpus).
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ import statistics
 
 DEFAULTS = {
     "long_note_beats": 1.0,
-    "long_note_share_min": 0.17,
+    "long_note_share_max": 0.10,
     "verse_bars_mod": 4,
     "line_bars_allowed": [2, 4],
     "bayt_bars": 8,
@@ -29,7 +30,7 @@ DEFAULTS = {
     "phrase_break_beats": 1.5,
     "min_phrase_notes": 2,
     "verse_register_range_min": 12,
-    "rhythm_variety_min": 0.20,
+    "rhythm_variety_min": 0.28,
     "contour_overlap_max": 0.80,
 }
 
@@ -148,11 +149,16 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         if ev["type"] == "note" and float(ev["dur"]) >= float(th["long_note_beats"])
     )
     long_share = long_count / note_count if note_count else None
-    if long_share is not None and long_share < th["long_note_share_min"]:
-        flag(f"only {long_share:.0%} of vocal notes are held for a beat or more; "
-             f"let the important words ring")
+    if long_share is not None and long_share > float(th["long_note_share_max"]):
+        flag(f"{long_share:.0%} of vocal notes are held for a beat or more; "
+             f"the target is mostly short notes (about 1-1.3 notes per syllable), "
+             f"with a hold only at a cadence")
 
-    verse_medians = verse_phrase_medians(v_bars, float(th["phrase_break_beats"]),
+    # A rest that fills half a 2/4 bar is a real breath even though it is only
+    # one beat.  Scale the phrase break to the bar; 4/4 stays at 1.5 beats.
+    bar_beats = float(v_bars[0]["beats"]) if v_bars else 4.0
+    break_beats = max(0.5, min(float(th["phrase_break_beats"]), bar_beats * 0.5))
+    verse_medians = verse_phrase_medians(v_bars, break_beats,
                                          int(th["min_phrase_notes"]))
     register_range = (max(verse_medians) - min(verse_medians)
                       if len(verse_medians) >= 2 else None)
@@ -269,6 +275,20 @@ def _rhythm(bar: dict) -> tuple:
     return tuple((ev["type"][0], float(ev["dur"])) for ev in bar["events"])
 
 
+def rhythm_variety_ratio(bars: list[dict]) -> float | None:
+    """Distinct sung-bar rhythms divided by sung bars.
+
+    A bar is "sung" when it contains a note.  The denominator is sung bars,
+    not beats, so a 2/4 song and a 4/4 song with the same amount of variety
+    produce comparable ratios; the pattern itself is in quarter-note beats and
+    therefore still reflects the meter (a 2/4 bar has fewer slots than 4/4).
+    """
+    sung = [b for b in bars if any(ev["type"] == "note" for ev in b["events"])]
+    if not sung:
+        return None
+    return round(len({_rhythm(b) for b in sung}) / len(sung), 3)
+
+
 def _full(bar: dict) -> tuple:
     return tuple((ev["type"][0], float(ev["dur"]), ev.get("midi")) for ev in bar["events"])
 
@@ -331,13 +351,25 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
 
     # Exact repeats (a repeated chorus) are one piece of music, counted once.
     seen_secs: set = set()
+    seen_any: dict[tuple, str] = {}
+    verbatim_repeats: list[dict] = []
     dup_ranges: list[tuple[int, int]] = []
     rhythm_by_kind: dict[str, dict] = {}
     for sec in sections:
         kind = _kind_of(sec["label"])
         start = int(sec["start_bar"]) - 1
         bars = v_bars[start:start + int(sec["bars"])]
-        sig = (kind, tuple(_full(b) for b in bars))
+        full_sig = tuple(_full(b) for b in bars)
+        if bars:
+            if full_sig in seen_any:
+                verbatim_repeats.append({
+                    "section": sec["label"],
+                    "source": seen_any[full_sig],
+                    "bars": len(bars),
+                })
+            else:
+                seen_any[full_sig] = sec["label"]
+        sig = (kind, full_sig)
         if kind not in VARIETY_KINDS:
             continue
         if sig in seen_secs:
@@ -351,6 +383,17 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
     rhythm_variety = {k: {"distinct": len(v["patterns"]), "bars": v["bars"],
                           "ratio": round(len(v["patterns"]) / v["bars"], 3)}
                       for k, v in rhythm_by_kind.items() if v["bars"]}
+
+    # Whole-song ratio: repeated sections are counted once, like the per-kind
+    # ratios above, so a copied chorus is not rewarded for adding variety.
+    keep = [i for i in range(len(v_bars))
+            if not any(lo <= i < hi for lo, hi in dup_ranges)]
+    sung_all = [v_bars[i] for i in keep
+                if any(ev["type"] == "note" for ev in v_bars[i]["events"])]
+    whole_ratio = (round(len({_rhythm(b) for b in sung_all}) / len(sung_all), 3)
+                   if sung_all else None)
+    rhythm_whole = {"distinct": len({_rhythm(b) for b in sung_all}),
+                    "bars": len(sung_all), "ratio": whole_ratio}
 
     # Lines inside a repeated section are the same music; keep the first copy.
     # Identical lines inside one section are NOT merged: that is the template.
@@ -376,6 +419,13 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
             flags.append(f"{kind} rhythm variety {info['ratio']:.2f} < "
                          f"{th['rhythm_variety_min']}: {who} share rhythm patterns "
                          f"({info['distinct']} patterns in {info['bars']} bars)")
+
+    if (whole_ratio is not None
+            and whole_ratio < float(th["rhythm_variety_min"])):
+        flags.append(f"whole-song rhythm variety {whole_ratio:.2f} < "
+                     f"{th['rhythm_variety_min']}: the song shares rhythm patterns "
+                     f"({rhythm_whole['distinct']} patterns in "
+                     f"{rhythm_whole['bars']} sung bars)")
 
     contour_overlap: dict[str, dict] = {}
     for kind in VARIETY_KINDS:
@@ -441,6 +491,8 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
         "status": "provisional",
         "metrics": {
             "rhythm_variety": rhythm_variety,
+            "rhythm_variety_whole": rhythm_whole,
+            "verbatim_repeats": verbatim_repeats,
             "contour_overlap": contour_overlap,
             "cadence_variety": cadence_variety,
             "ins_variety": ins_variety,

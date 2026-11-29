@@ -33,24 +33,61 @@ def _syl_count(ref):
     return int(b) - int(a) + 1
 
 
+def _split_beats(n, beats):
+    """n note durations (in beats) that add up to the bar, power-of-two units."""
+    unit = 0.0625
+    while unit * 2 <= beats / n + 1e-9:
+        unit *= 2
+    durs = [0.0] * n
+    remaining = beats
+    i = 0
+    while remaining > 1e-9:
+        durs[i % n] += unit
+        remaining -= unit
+        i += 1
+    return durs
+
+
+def _line_of(ref):
+    return ref.rsplit(":", 1)[0]
+
+
 def make_fill(skeleton):
-    """A mechanical placeholder fill: one half-beat note per syllable."""
+    """A mechanical placeholder fill: short notes, one or more per syllable."""
+    num, den = (int(x) for x in skeleton["meta"].get("meter", "4/4").split("/"))
+    beats = num * 4 / den
+    breath = min(2.0, beats * 0.5)
     fill = {}
     for sec in skeleton["sections"]:
         if "same_as" in sec:
             continue
         rows = []
-        for bar in sec["bars"]:
+        bars = sec["bars"]
+        for i, bar in enumerate(bars):
+            nxt = bars[i + 1].get("syl") if i + 1 < len(bars) else None
+            line_end = bool(bar.get("syl")) and (
+                nxt is None or _line_of(nxt) != _line_of(bar["syl"]))
             if bar.get("syl"):
                 n = _syl_count(bar["syl"])
-                voc = " ".join(["1:.5"] * n)
-                if n < 8:
-                    voc += " r:%s" % (4 - n * 0.5)
+                room = beats - (breath if line_end else 0)
+                durs = _split_beats(n, room)
+                voc = " ".join("1:%s" % _dur(d) for d in durs)
+                if line_end and room < beats:
+                    voc += " r:%s" % _dur(beats - room)
             else:
                 voc = "rest"
             rows.append([voc, "rest"])
         fill[sec["id"]] = rows
     return {"meta": {}, "motifs": {}, "fill": fill}
+
+
+def _dur(beats):
+    """ABC length for a duration in beats (L:1/4 = one beat)."""
+    for den in (1, 2, 4, 8, 16, 32):
+        units = beats * den
+        if abs(units - round(units)) < 1e-9:
+            return str(int(round(units))) if den == 1 else f"{int(round(units))}/{den}"
+    return str(beats)
 
 
 class IntakeKindTests(unittest.TestCase):

@@ -111,6 +111,24 @@ def longest_vocal_run(bars: list[dict], tempo: int) -> dict:
     return {"beats": round(best, 2), "seconds": round(seconds, 2), "notes": notes}
 
 
+def sung_span_seconds(bars: list[dict], tempo: int) -> float:
+    """First vocal note onset to last vocal note end, in seconds."""
+    position = 0.0
+    first = None
+    last = None
+    for bar in bars:
+        for ev in bar["events"]:
+            dur = float(ev["dur"])
+            if ev["type"] == "note":
+                if first is None:
+                    first = position
+                last = position + dur
+            position += dur
+    if first is None or last is None:
+        return 0.0
+    return (last - first) * 60.0 / max(1, tempo)
+
+
 def parse_w_melisma(path: str) -> dict | None:
     """Fallback melisma count from a validation ABC with w: lines."""
     try:
@@ -178,7 +196,8 @@ def novelty_report(abc_path: str, bank_path: str | None = None) -> dict | None:
 def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  profile_path: str | None, abc2midi_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
-                 novelty_bank: str | None = None) -> dict:
+                 novelty_bank: str | None = None,
+                 target_profile_path: str | None = None) -> dict:
     parsed = parse_abc(abc_path)
     hdr = parsed["header"]
     v_bars = parsed["voices"].get("Vocal", [])
@@ -324,9 +343,89 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     craft_path = craft_thresholds_path or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "..", "assets", "craft_thresholds.json")
     craft_th = load_thresholds(craft_path)
+    # The LoRA target profile, when present, is the source of the pace,
+    # long-note ceiling, and whole-song rhythm-variety bands.  Regenerating
+    # target_profile.json updates the inspector without editing this file.
+    target_path = target_profile_path or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "assets",
+        "target_profile.json")
+    target = None
+    if target_path and os.path.exists(target_path):
+        try:
+            target = load_json(target_path)
+        except Exception:
+            target = None
+    if target:
+        bands = target.get("bands") or {}
+        if (bands.get("long_note_share_max") or {}).get("max") is not None:
+            craft_th["long_note_share_max"] = bands["long_note_share_max"]["max"]
+        if (bands.get("rhythm_variety_min") or {}).get("min") is not None:
+            craft_th["rhythm_variety_min"] = bands["rhythm_variety_min"]["min"]
     craft = analyse_craft(v_bars, sections, hdr["key"], comp_report, craft_th)
     # Variety signals: flags only, never part of ok/hard_fail or the craft gate.
     variety = analyse_variety(v_bars, i_bars, sections, hdr["key"], comp_report, craft_th)
+
+    # Pace: sung seconds per lyric line and syllables per second of the sung
+    # span.  A compiled score carries the syllable count.  An external ABC can
+    # carry w: lines.  Failing both, estimate syllables from the note count
+    # and the target's most melismatic notes-per-syllable ratio, and estimate
+    # lines from the target's average syllables per line.  Mark it "estimated" so a
+    # reader knows it is a shape check, not a count of the words in front of it.
+    span_seconds = sung_span_seconds(v_bars, hdr["Q"])
+    total_minutes = float(total_beats) * 60.0 / max(1, hdr["Q"]) / 60.0
+    syllable_count = None
+    lyric_lines = None
+    pace_source = None
+    if comp_report:
+        if comp_report.get("syllables"):
+            syllable_count = int(comp_report["syllables"])
+            pace_source = "report"
+        lm = comp_report.get("line_map")
+        if isinstance(lm, list) and lm:
+            lyric_lines = len(lm)
+    if syllable_count is None and melisma and melisma.get("syllables"):
+        syllable_count = int(melisma["syllables"])
+        pace_source = "w:"
+    if syllable_count is None and target and v_notes:
+        # Use the most melismatic target ratio, so a bare ABC with a few extra
+        # notes per syllable is not falsely reported as too fast.
+        nps = ((target.get("metrics") or {}).get("notes_per_syllable") or {}).get("max")
+        if not nps:
+            nps = ((target.get("metrics") or {}).get("notes_per_syllable") or {}).get("median")
+        lyrics = target.get("lyrics") or {}
+        if nps:
+            syllable_count = max(1, round(len(v_notes) / float(nps)))
+            pace_source = "estimated"
+            if lyrics.get("lines") and lyrics.get("syllables"):
+                per_line = float(lyrics["syllables"]) / float(lyrics["lines"])
+                if per_line:
+                    lyric_lines = max(1, round(syllable_count / per_line))
+    pace = {
+        "sung_seconds": round(span_seconds, 2),
+        "total_minutes": round(total_minutes, 2),
+        "syllables": syllable_count,
+        "lyric_lines": lyric_lines,
+        "seconds_per_line": (round(span_seconds / lyric_lines, 2)
+                             if lyric_lines and span_seconds else None),
+        "syllables_per_second": (round(syllable_count / span_seconds, 2)
+                                 if syllable_count and span_seconds else None),
+        "source": pace_source,
+        "band": (target or {}).get("bands", {}).get("syllables_per_second"),
+        "line_band": (target or {}).get("bands", {}).get("seconds_per_lyric_line"),
+    }
+    pace_flags: list[str] = []
+    pace_band = pace["band"] or {}
+    if (pace["syllables_per_second"] is not None
+            and pace_band.get("min") is not None
+            and not (pace_band["min"] <= pace["syllables_per_second"] <= pace_band["max"])):
+        pace_flags.append(
+            f"{pace['syllables_per_second']:.2f} syl/s is outside "
+            f"{pace_band['min']}-{pace_band['max']}; {pace['seconds_per_line']} s/line, "
+            f"{pace['total_minutes']} min"
+        )
+    # seconds_per_line is printed for context but never flagged on its own:
+    # a short excerpt or a song with instrumental bars has fewer words per
+    # minute than the full target poem.  Only syllables_per_second gates.
 
     # If the file has no compiler report, a modal key still tells us the
     # intended family.  Dphr is the ABC spelling of the Kurd/Phrygian scale.
@@ -404,11 +503,16 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "targets": targets,
         "sections": sections,
         "craft": craft,
+        "pace": pace,
+        "pace_flags": pace_flags,
         "chord_qualities": dict(qualities.most_common(10)),
     }
 
-    # Band flags and diagnostics.
+    # Band notes and diagnostics.  Corpus bands are all-style and do not
+    # describe the LoRA target; they are information, printed only with
+    # --verbose, never listed among things to fix.
     flags = []
+    band_flags = []
     diags = []
     bands = {
         "vocal_span": band("vocal_span"),
@@ -437,9 +541,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         if side:
             word = "below" if side == "low" else "above"
             if isinstance(value, float):
-                flags.append(f"{key} {value:.2f} is {word} the corpus p10-p90 band")
+                band_flags.append(f"{key} {value:.2f} is {word} the corpus p10-p90 band")
             else:
-                flags.append(f"{key} {value} is {word} the corpus band")
+                band_flags.append(f"{key} {value} is {word} the corpus band")
+    metrics["band_flags"] = band_flags
 
     # Tamper evidence: a target that differs from DEFAULT_TARGETS, or was
     # added, is named.  Edited targets are still honoured below.
@@ -571,15 +676,21 @@ def print_compact(m: dict, path: str) -> None:
     warnings = m.get("warnings") or []
     target_flags = [f for f in (m.get("flags") or []) if "corpus" not in f]
     vflags = m.get("variety_flags") or []
+    pflags = m.get("pace_flags") or []
+    repeats = (m.get("variety") or {}).get("verbatim_repeats") or []
     am = m.get("abc2midi") or {}
     nov = m.get("novelty") or {}
     # Compact cards stay quiet unless the score is close to the corpus.
     nov_line = nov.get("line") if nov.get("status") == "close" else None
-    if m.get("ok") and not cflags and not target_flags and not vflags:
+    if m.get("ok") and not cflags and not target_flags and not vflags and not pflags:
         midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
                 else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
         print(f"OK {m['bars']} bars {m['meter']} {m['key']} {m['tempo']} BPM "
               f"| {midi} | CRAFT OK")
+        for item in repeats:
+            print(f"INFO {item['section']} is bar-for-bar identical to "
+                  f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
+                  f"from/take override and explicit voc")
         if nov_line:
             print(nov_line)
         return
@@ -601,6 +712,12 @@ def print_compact(m: dict, path: str) -> None:
         print("TARGET FLAGS " + "; ".join(target_flags[:8]))
     if vflags:
         print("VARIETY FLAGS " + "; ".join(vflags[:4]))
+    if pflags:
+        print("PACE " + "; ".join(pflags[:2]))
+    for item in repeats:
+        print(f"INFO {item['section']} is bar-for-bar identical to "
+              f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
+              f"from/take override and explicit voc")
     if nov_line:
         print(nov_line)
 
@@ -616,6 +733,15 @@ def print_verbose(m: dict, path: str) -> None:
         print("abc2midi: NOT FOUND")
     print(f"FORM {m['bars']} bars  {m['meter']}  {m['key']}  {m['tempo']} BPM  "
           f"| " + " ".join(f"{s['label']} {s['bars']}" for s in m["sections"]))
+    pace = m.get("pace") or {}
+    if pace.get("syllables_per_second") is not None:
+        band = pace.get("band") or {}
+        band_text = (f"  band {band.get('min')}-{band.get('max')}"
+                     if band.get("min") is not None else "")
+        print(f"PACE {pace['seconds_per_line']} s/line  "
+              f"{pace['syllables_per_second']} syl/s  "
+              f"{pace['total_minutes']} min  "
+              f"(syllables from {pace['source']}){band_text}")
     rng = m["range"]
     print(f"VOCAL range {rng['low_name']}-{rng['high_name']} ({rng['span']} st; "
           f"p50 {m['bands']['vocal_span']['p50'] if m['bands'].get('vocal_span') else '?'}, "
@@ -670,6 +796,8 @@ def print_verbose(m: dict, path: str) -> None:
               f"ins {var.get('ins_variety')}  chords {var.get('chord_variety')}")
     if m.get("variety_flags"):
         print("VARIETY FLAGS " + "; ".join(m["variety_flags"][:6]))
+    if m.get("band_flags"):
+        print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     if m["flags"]:
         print("FLAGS " + "; ".join(m["flags"][:10]))
     if m["diagnostics"]:
@@ -696,6 +824,8 @@ def main() -> int:
     ap.add_argument("--abc2midi", default=None)
     ap.add_argument("--craft-thresholds", default=None,
                     help="craft_thresholds.json (default: ../assets/craft_thresholds.json)")
+    ap.add_argument("--target-profile", default=None,
+                    help="target_profile.json (default: ../assets/target_profile.json)")
     ap.add_argument("--novelty-bank", default=None,
                     help="corpus_fingerprints.bin (default: ../assets/corpus_fingerprints.bin)")
     ap.add_argument("--strict", action="store_true",
@@ -712,7 +842,8 @@ def main() -> int:
         r = build_report(args.abc, args.validation, args.report, profile,
                          args.abc2midi, strict=args.strict,
                          craft_thresholds_path=args.craft_thresholds,
-                         novelty_bank=args.novelty_bank)
+                         novelty_bank=args.novelty_bank,
+                         target_profile_path=args.target_profile)
     except Exception as exc:
         print(json.dumps({"ok": False, "errors": [f"parse: {exc}"]}))
         return 2

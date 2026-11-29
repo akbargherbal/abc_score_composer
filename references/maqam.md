@@ -3,6 +3,8 @@
 The compiler is 12-tone/MIDI-safe. A maqam is written as scale degrees; the
 compiler spells the accidentals against `meta.key`. This table is a practical
 starting point, not a theory exam. The **degrees** are what the score uses.
+`meta.maqam` picks the key and feeds the post-hoc `maqam_fit` check; it does not
+shape the melody by itself.
 
 | Maqam | Degrees 1-7 | Common tonic | Character / use |
 |---|---|---|---|

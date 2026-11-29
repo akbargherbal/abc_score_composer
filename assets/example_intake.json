@@ -26,7 +26,8 @@
       "night dread"
     ],
     "suggested_key": "Dm",
-    "tempo_default": 84
+    "tempo_default": 84,
+    "meter_default": "2/4"
   },
   "sections": [
     {

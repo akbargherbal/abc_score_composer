@@ -1,7 +1,7 @@
 {
-  "version": "0.2.4",
+  "version": "0.2.5",
   "status": "provisional",
-  "why": "The corpus has no lyrics, so it cannot measure text-setting. These four checks are calibrated on one singable score (excellent.txt) and three scores with the reported aimless-scalar defect (07, 11, 16). They are advisory, not corpus percentiles.",
+  "why": "The corpus has no lyrics, so it cannot measure text-setting. The line/bayt, breath, cadence, and register checks stay calibrated on one singable score (excellent.txt) and three scores with the reported aimless-scalar defect (07, 11, 16). The long-note and rhythm-variety bands are calibrated on the four LoRA transcriptions in assets/target_profile.json, not on the corpus. They are advisory, not corpus percentiles.",
   "calibration": {
     "long_note_share": {
       "excellent": 0.26,
@@ -14,11 +14,17 @@
       "07": [22, 17],
       "11": [26, 21],
       "16": [22, 17]
+    },
+    "target": {
+      "source": "assets/target_profile.json",
+      "long_note_share_max": 0.10,
+      "rhythm_variety_min": 0.28,
+      "note": "A ceiling, not a floor. The LoRA files hold 0-3% of notes; the corpus has about 7%; the agent's score has 61%."
     }
   },
   "thresholds": {
     "long_note_beats": 1.0,
-    "long_note_share_min": 0.17,
+    "long_note_share_max": 0.10,
     "verse_bars_mod": 4,
     "line_bars_allowed": [2, 4],
     "bayt_bars": 8,
@@ -26,11 +32,11 @@
     "phrase_break_beats": 1.5,
     "min_phrase_notes": 2,
     "verse_register_range_min": 12,
-    "rhythm_variety_min": 0.20,
+    "rhythm_variety_min": 0.28,
     "contour_overlap_max": 0.80
   },
   "variety": {
     "provisional": true,
-    "calibration": "uncalibrated"
+    "calibration": "whole-song ratio calibrated on the four LoRA files; per-kind ratio remains provisional"
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.4"
+version: "0.2.5"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -19,11 +19,10 @@ Blueprint; Python does the notation math and validation. Never hand-write ABC.
 
 **Loop:** `intake -> Blueprint -> compile -> inspect -> patch Blueprint -> release`
 
-After the first clean compile, fix every **variety flag** and every
+After the first clean compile, fix every **variety flag** and
 `TARGET edited`/`DURATION` flag by editing **only the flagged lines or bars**:
-at most **2** rounds. A round that touches unflagged bars is not cheap; avoid
-it. Authoring fixes (a syllable range, an octave slip) are exempt. If the same
-structural problem survives one round, stop and report it.
+at most **2** rounds. Authoring fixes are exempt. If the same structural
+problem survives one round, stop and report it.
 
 ## 1. Intake
 
@@ -77,16 +76,15 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
 Compile writes `song.abc` when bar sums and voice alignment pass.
 `--strict` requires `syl` on every vocal bar. The delivered ABC has no `w:`
 lines. A verse that is not whole bayts fails with `bad_verse_bars`; the
-compiler also inserts the missing breath (`r:1.5` after a sadr, `r:2` after an
-ajuz). Card: one line on success; `--verbose` prints the
-corpus card.
+compiler inserts the missing breath. Card: one line on success; `--verbose`
+prints the corpus card.
 
 - `ERRORS` are structural (`bar_sum`, `syl_mismatch`, `bad_chord`, `range`,
   `grid`, `bad_motif`, `bad_verse_bars`). Fix the Blueprint and recompile.
-- `FLAGS` are corpus extremes/target misses; musical, not syntax.
-- `CRAFT` checks line length, breath, cadence, long-note share, and register
-  range. Advisory unless `meta.targets.craft` is true and you pass `--strict`.
-- `NOVELTY` is advisory corpus similarity; it appears only when a melody is close to the corpus and never fails a build.
+- `FLAGS` are musical. Corpus-band notes are verbose-only, never a reason to add or remove sections.
+- `CRAFT` checks line length, breath, cadence, long-note ceiling, register, and PACE. Advisory unless `meta.targets.craft` is true and you pass `--strict`.
+- `VARIETY` adds a whole-song rhythm ratio; a bar-identical repeat prints `INFO`.
+- `NOVELTY` is advisory and never fails a build.
 - Any `abc2midi` `Error`/`Warning`, or `DURATION unrepresentable`, is a hard failure.
 
 ## 4. Patch the Blueprint, not the ABC
@@ -114,17 +112,18 @@ Deliver `song.abc` when:
 
 1. **Line shape:** one shatr = 4 bars, one bayt = 8; a short line (≤8 syllables) may take 2 bars.
 2. **Cadence:** sadr ends on `2`, `4`, or `5`; ajuz on `5`, or `1` only at a section end. Do not end both halves on the same degree.
-3. **Breath:** `r:1.5` at the sadr end, `r:2` at the bayt end.
+3. **Breath:** half a bar (`r:1` in 2/4; `r:1.5`/`r:2` in 4/4).
 4. **Motif:** state a 4–6 note cell, then repeat it with `vary:end-`, `+oct`, or `shift:<n>`; avoid literal copies.
-5. **Arc and rhythm:** start the verse low, lift the ajuz 4–7 semitones, save an octave for one climax. Hold key words and line endings; keep `:.25` turns rare.
+5. **Arc and rhythm:** start the verse low, lift the ajuz 4–7 semitones, save an octave for one climax. Use mostly short notes (1–1.3 per syllable); hold only a cadence word.
 
-**Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`, and cadences on `1`, `4`, `5`; if MAQAM fit is below 80%, a natural `2`/`3` probably replaced `b2`/`b3` (`references/maqam.md`).
+**Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`, and cadences on `1`, `4`, `5`; if MAQAM fit is below 80%, a natural `2`/`3` probably replaced `b2`/`b3` (`references/maqam.md`). The label only picks the key and feeds this check; it does not shape the melody.
 
 ## Corpus
 
-Medians: 149 bars, 93 BPM, 14 st vocal span, 1.17 onsets/beat, .45 rest, +1 st
-chorus lift. Common form: intro–verse–chorus–interlude–verse–chorus–outro.
-Details: `references/corpus.md`. Maqam spelling: `references/maqam.md`.
+All-style medians (not the target): 149 bars, 93 BPM, 14 st span, 1.17
+onsets/beat. Common form: intro–verse–chorus–verse–chorus–outro; interlude only
+if the brief asks. Pace comes from the LoRA target profile. Details:
+`references/corpus.md`. Maqam spelling: `references/maqam.md`.
 
 ## Rules
 

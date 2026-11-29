@@ -680,9 +680,12 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                         continue
                     role = (line_map.get(lid) or {}).get("role")
                     if role == "sadr":
-                        breath = max(breath, 1.5)
+                        # In 4/4 this is the usual r:1.5.  In 2/4 a full
+                        # 1.5-beat breath would leave only half a beat in the
+                        # bar, so cap the breath at half a bar (1 beat).
+                        breath = max(breath, min(1.5, float(beats) * 0.5))
                     elif role == "ajuz":
-                        breath = max(breath, 2.0)
+                        breath = max(breath, min(2.0, float(beats) * 0.5))
                 if breath and any(ev["type"] == "note" for ev in voc_events):
                     freed = ensure_breath(voc_events, breath)
                     if freed:

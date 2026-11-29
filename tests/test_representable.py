@@ -31,14 +31,19 @@ def load(path):
         return json.load(f)
 
 
-def blueprint_with_25_beats():
-    """The shipped example with 2.5-beat notes and rests in three verse bars."""
+def blueprint_with_unrepresentable():
+    """The shipped 2/4 example with 1.25-beat notes and rests in three bars.
+
+    1.25 beats is five 1/16 units, one of the durations abcjs cannot draw, so
+    the compiler must split it into tied 4+1 units.
+    """
     skeleton = load(os.path.join(ASSETS, "example_blueprint_skeleton.json"))
     fill = load(os.path.join(ASSETS, "example_fill.json"))
     rows = fill["fill"]["verse_1"]
-    rows[0] = ["1:2.5 b2:.5 1:.5 b2:.5", "rest"]
-    rows[1] = ["b3:.5 1:.5 b7-:.25 b2:.25 r:2.5", "1:4"]
-    rows[2] = ["b7-:1 (1:.5 b7-:.5) (b2:.5 1:.5) b7-:1", "r:2.5 b7-:1.5"]
+    rows[0] = ["1:1.25 b2:.25 1:.25 b2:.25", "rest"]
+    rows[1] = ["b3:.25 1:.25 b7-:.25 b2:.25 r:1", "1:2"]
+    rows[2] = ["b7-:.5 (1:.25 b7-:.25) (b2:.25 1:.25) b7-:.5",
+               "r:1.25 b7-:.75"]
     return compile_abc.merge_fill(skeleton, fill)
 
 
@@ -88,9 +93,9 @@ class RepresentableUnitTests(unittest.TestCase):
 
 class CompilerSplitTests(unittest.TestCase):
     def test_no_unrepresentable_tokens_and_bars_sum(self):
-        res = compile_it(blueprint_with_25_beats())
+        res = compile_it(blueprint_with_unrepresentable())
         abc = res["abc"]
-        self.assertIn("L:1/16", abc)
+        self.assertTrue("L:1/16" in abc or "L:1/32" in abc)
         body = [l for l in abc.splitlines()
                 if l and not re.match(r"^[A-Za-z]:", l) and not l.startswith("%")]
         durations = re.findall(r"[A-Gz][,']*(\d+)", "\n".join(body).replace('"', " "))
@@ -107,7 +112,7 @@ class CompilerSplitTests(unittest.TestCase):
         binary = validate_and_inspect.find_abc2midi(os.environ.get("ABC2MIDI"))
         if not binary:
             self.skipTest("abc2midi not available")
-        res = compile_it(blueprint_with_25_beats())
+        res = compile_it(blueprint_with_unrepresentable())
         tmp = tempfile.mkdtemp(prefix="abc_rep_")
         path = os.path.join(tmp, "song.abc")
         with open(path, "w", encoding="utf-8") as f:
@@ -133,7 +138,7 @@ class CompilerSplitTests(unittest.TestCase):
         return m
 
     def test_metrics_parity_with_and_without_split(self):
-        bp = blueprint_with_25_beats()
+        bp = blueprint_with_unrepresentable()
         split = compile_it(bp)
         original = compile_abc.split_duration
         compile_abc.split_duration = lambda frac: [Fraction(frac)]
@@ -173,7 +178,7 @@ class CompilerSplitTests(unittest.TestCase):
             self.assertEqual(ea, eb, voice)
 
     def test_inspector_guard_reports_unrepresentable(self):
-        bp = blueprint_with_25_beats()
+        bp = blueprint_with_unrepresentable()
         original = compile_abc.split_duration
         compile_abc.split_duration = lambda frac: [Fraction(frac)]
         try:
@@ -194,7 +199,7 @@ class AbcjsOptionalTests(unittest.TestCase):
         abcjs_dir = os.environ.get("ABCJS_DIR")
         if not abcjs_dir or not shutil.which("node"):
             self.skipTest("ABCJS_DIR unset or node missing")
-        res = compile_it(blueprint_with_25_beats())
+        res = compile_it(blueprint_with_unrepresentable())
         tmp = tempfile.mkdtemp(prefix="abc_js_")
         path = os.path.join(tmp, "song.abc")
         with open(path, "w", encoding="utf-8") as f:
