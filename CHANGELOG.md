@@ -40,6 +40,8 @@ claim is made about Suno ratings.
 - `tests/test_chord_profile.py`, `test_form_plan.py` pickup/vocal-bars case,
   and the 0.2.6 target/compare/craft/meter/grid/intake-stop tests. The suite is
   87 tests, 2 skipped.
+- `dist/abc-score-writer-0.2.6.{zip,skill}`: the extracted zip passes the same
+  87-test suite.
 
 ### Changed
 
