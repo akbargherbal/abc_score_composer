@@ -31,6 +31,9 @@ from abc_common import (  # noqa: E402
     DEFAULT_TARGETS, degree_to_midi, load_json, midi_to_name, parse_key,
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
+from lyric_duration import (  # noqa: E402
+    arabic_letters, duration_budget,
+)
 
 # Arabic short vowels and related marks.
 FATHA = "\u064E"
@@ -280,6 +283,146 @@ def est_bars_for(syllables: int, tempo: int | None = None, role: str | None = No
     6.5 seconds, which puts a 14-16 syllable line in the LoRA band.
     """
     return 2 if syllables <= 8 else 4
+
+
+def _section_total_bars(sec: dict) -> int:
+    """Bars a section contributes, including its instrumental head/tail."""
+    return (int(sec.get("est_bars") or 0)
+            + int(sec.get("instrumental_before") or 0)
+            + int(sec.get("instrumental_after") or 0))
+
+
+def _skeleton_bar_count(skeleton: dict) -> int:
+    """Compiled bar count, counting a same_as section at its source's length."""
+    by_id = {s.get("id"): s for s in skeleton.get("sections") or []}
+    total = 0
+    for sec in skeleton.get("sections") or []:
+        if sec.get("same_as"):
+            total += len((by_id.get(sec["same_as"]) or {}).get("bars") or [])
+        else:
+            total += len(sec.get("bars") or [])
+    return total
+
+
+def _section_records(sec: dict, line_by_id: dict) -> list[dict]:
+    return [line_by_id[x] for x in sec.get("lines") or [] if x in line_by_id]
+
+
+def _shared_sections(sections: list[dict]) -> tuple[list[dict], dict[str, list]]:
+    """Split sections into primaries and the copies build_skeleton marks same_as.
+
+    A later section with the same name, kind and line count copies the first
+    one's bars at compile time, so its own bar budget is not counted twice.
+    """
+    seen: dict[str, dict] = {}
+    primaries: list[dict] = []
+    followers: dict[str, list[dict]] = {}
+    for sec in sections:
+        base = str(sec.get("name") or sec.get("key") or "").strip().lower()
+        n_lines = len(sec.get("lines") or [])
+        src = seen.get(base)
+        if src and src["kind"] == sec.get("kind") and src["n"] == n_lines:
+            followers.setdefault(src["key"], []).append(sec)
+            continue
+        seen[base] = {"key": sec["key"], "kind": sec.get("kind"), "n": n_lines}
+        primaries.append(sec)
+    return primaries, followers
+
+
+def _sync_followers(followers: dict[str, list[dict]],
+                    primaries: list[dict]) -> None:
+    by_key = {s["key"]: s for s in primaries}
+    for src_key, copies in followers.items():
+        src = by_key.get(src_key)
+        if not src:
+            continue
+        for sec in copies:
+            sec["est_bars"] = int(src.get("est_bars") or 0)
+            sec["instrumental_before"] = int(src.get("instrumental_before") or 0)
+            sec["instrumental_after"] = int(src.get("instrumental_after") or 0)
+
+
+def _refresh_section_bars(sections: list[dict], line_by_id: dict) -> None:
+    for sec in sections:
+        recs = _section_records(sec, line_by_id)
+        if recs:
+            sec["est_bars"] = sum(int(r.get("est_bars") or 0) for r in recs)
+
+
+def fit_sections_to_bars(sections: list[dict], line_by_id: dict,
+                         cap_bars: int) -> dict:
+    """Keep the form under the lyric duration cap.
+
+    The 0.371 s/letter figure is a ceiling, not a length to hit: a shorter form
+    is fine and is left untouched.  Only a form that runs past the cap is
+    trimmed, first by dropping instrumental bars, then by narrowing an
+    intro/outro/bridge line from four bars to two.  Verse and chorus lines stay
+    at four bars so the shatr and bayt rules hold, and a same_as copy follows
+    its source.
+    """
+    primaries, followers = _shared_sections(sections)
+    # A same_as copy is still a real section in the compiled score, so it
+    # counts toward the total; it just follows its source's length.
+    before = sum(_section_total_bars(s) for s in sections)
+    over = before - int(cap_bars)
+    summary = {
+        "bars_before": before,
+        "cap_bars": int(cap_bars),
+        "trimmed": 0,
+        "over": 0,
+    }
+    if not primaries or over <= 0:
+        return summary
+    # One phrase of slack is inside the inspector's 10% tolerance; trimming a
+    # good form that close to the cap is worse than the tiny overshoot.
+    need = over
+    if need <= max(4, int(round(before * 0.10))):
+        return summary
+    for sec in primaries:
+        for field in ("instrumental_after", "instrumental_before"):
+            have = int(sec.get(field) or 0)
+            take = min(have, need)
+            if take:
+                sec[field] = have - take
+                need -= take
+            if need <= 0:
+                break
+        if need <= 0:
+            break
+    if need > 0:
+        for sec in reversed(primaries):
+            if sec.get("lines"):
+                continue
+            minimum = 1 if sec.get("kind") == "silence" else 2
+            have = int(sec.get("est_bars") or 0)
+            take = min(max(0, have - minimum), need)
+            if take:
+                sec["est_bars"] = have - take
+                need -= take
+            if need <= 0:
+                break
+    if need > 0:
+        flexible = []
+        for sec in primaries:
+            if (sec.get("kind") in ("verse", "chorus")
+                    or sec["key"] in followers):
+                continue
+            for rec in _section_records(sec, line_by_id):
+                if int(rec.get("est_bars") or 0) == 4:
+                    flexible.append((sec, rec))
+        flexible.sort(key=lambda pair: (
+            int(pair[1].get("letters") or 0), str(pair[1].get("id") or "")))
+        for _sec, rec in flexible:
+            if need < 2:
+                break
+            rec["est_bars"] = 2
+            need -= 2
+        if flexible:
+            _refresh_section_bars(primaries, line_by_id)
+    summary["trimmed"] = over - max(0, need)
+    summary["over"] = max(0, need)
+    _sync_followers(followers, primaries)
+    return summary
 
 
 def load_phrase_bank(path: str) -> dict | None:
@@ -630,13 +773,22 @@ def build_skeleton(out: dict, target: dict | None = None,
 
         bars = []
         if sec_lines:
+            # The duration fit pads the intro head and outro tail with
+            # instrumental bars.  Lyric lines keep their 2/4-bar budget.
+            for _ in range(int(sec.get("instrumental_before") or 0)):
+                idx = len(bars)
+                bars.append({"ch": loop[(idx // rhythm) % len(loop)]})
             for rec in sec_lines:
                 ranges = bar_syllable_ranges(rec["id"], rec["count"], rec["est_bars"])
                 for rng in ranges:
                     idx = len(bars)
                     bars.append({"ch": loop[(idx // rhythm) % len(loop)], "syl": rng})
+            for _ in range(int(sec.get("instrumental_after") or 0)):
+                idx = len(bars)
+                bars.append({"ch": loop[(idx // rhythm) % len(loop)]})
         else:
-            for i in range(max(1, int(sec.get("est_bars") or 4))):
+            total = max(1, _section_total_bars(sec))
+            for i in range(total):
                 bars.append({"ch": loop[(i // rhythm) % len(loop)]})
         if bars and sec["kind"] == "outro":
             tonic = re.sub(r"-?\d+$", "",
@@ -674,6 +826,9 @@ def main() -> int:
     ap.add_argument("--harmonic-rhythm", type=int, default=None,
                     help="bars per chord (default: profile, 2; explicit "
                          "progression default: 2)")
+    ap.add_argument("--no-fit-duration", action="store_true",
+                    help="keep the header-derived skeleton; do not trim it "
+                         "to the lyric duration cap")
     ap.add_argument("--seeds", type=int, default=0,
                     help="print at most N optional phrase seeds (0=off, cap 3)")
     ap.add_argument("--phrase-bank", default=None,
@@ -767,6 +922,8 @@ def main() -> int:
             "couplets": 0,
             "syllables": 0,
             "est_bars": 0,
+            "instrumental_before": 0,
+            "instrumental_after": 0,
         }
         sections.append(current)
 
@@ -802,6 +959,7 @@ def main() -> int:
             "text": text_line,
             "syllables": tokens,
             "count": count,
+            "letters": arabic_letters(text_line),
             "estimated": estimated,
             "ellipsis": ellipsis,
             "role": None,
@@ -838,16 +996,48 @@ def main() -> int:
         sec["est_bars"] = sum(r["est_bars"] for r in sec_records)
         if sec["kind"] in ("intro", "outro", "interlude"):
             empty_bars = {"interlude": 2, "silence": 1}.get(sec["kind"], 4)
-            sec["est_bars"] = max(4, sec["est_bars"]) if sec["lines"] else empty_bars
+            if sec["lines"]:
+                # A short intro/outro still wants four bars; make up the
+                # difference with instrumental bars so the section's budget
+                # matches the bars the skeleton actually builds.
+                deficit = max(0, 4 - sec["est_bars"])
+                sec["instrumental_after"] += deficit
+                sec["est_bars"] += deficit
+            else:
+                sec["est_bars"] = empty_bars
         if sec["kind"] in ("chorus", "verse") and sec["est_bars"] < 4:
             sec["est_bars"] = 4
         sec["bayts"] = sum(1 for r in sec_records if r["role"] == "ajuz")
+
+    # The score length is capped by the words (arabmaqamrock): N Arabic
+    # letters at 0.371 sung seconds per letter, converted to bars at this
+    # meter and tempo.  A shorter form is fine; an explicit plan is left alone.
+    meter_text = style.get("meter_default") or "4/4"
+    letters_total = sum(int(r.get("letters") or 0) for r in line_records)
+    budget = duration_budget(letters_total, tempo, meter_text)
+    fit_mode = "form_plan" if form_plan else (
+        "off" if args.no_fit_duration else "auto")
+    bars_before = sum(_section_total_bars(s) for s in sections)
+    line_by_id = {r["id"]: r for r in line_records}
+    if fit_mode == "auto" and letters_total:
+        fit = fit_sections_to_bars(sections, line_by_id, budget["cap_bars"])
+    else:
+        fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
+               "trimmed": 0, "over": 0}
+    budget.update({
+        "fit": fit_mode,
+        "skeleton_bars_before": fit["bars_before"],
+        "skeleton_bars": sum(_section_total_bars(s) for s in sections),
+        "trimmed": fit["trimmed"],
+        "over": fit["over"],
+    })
 
     totals = {
         "lines": len(line_records),
         "bayts": sum(1 for r in line_records if r["role"] == "ajuz"),
         "syllables": sum(r["count"] for r in line_records),
-        "est_bars": sum(s["est_bars"] for s in sections),
+        "letters": letters_total,
+        "est_bars": sum(_section_total_bars(s) for s in sections),
         "sections": len(sections),
         "estimated_lines": sum(1 for r in line_records if r["estimated"]),
     }
@@ -882,16 +1072,12 @@ def main() -> int:
         "sections": sections,
         "lines": line_records,
         "totals": totals,
+        "duration": budget,
         "reference": reference,
         "target_reference": target_reference,
     }
     if form_plan:
         out["form_plan"] = form_plan
-
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2, sort_keys=False)
-        f.write("\n")
 
     skeleton_path = args.skeleton or os.path.join(
         os.path.dirname(os.path.abspath(args.out)), "blueprint_skeleton.json")
@@ -899,6 +1085,14 @@ def main() -> int:
     loop, rhythm, progression_source = resolve_progression(
         target, key, progression, args.harmonic_rhythm)
     skeleton = build_skeleton(out, target, form_plan, loop=loop, rhythm=rhythm)
+    actual_bars = _skeleton_bar_count(skeleton)
+    totals["est_bars"] = actual_bars
+    budget["skeleton_bars"] = actual_bars
+    budget["bars_delta"] = actual_bars - int(budget["cap_bars"])
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2, sort_keys=False)
+        f.write("\n")
     with open(skeleton_path, "w", encoding="utf-8") as f:
         # The skeleton is machine-read; compact JSON keeps the agent's context
         # small while staying valid and easy to diff by section.
@@ -913,6 +1107,22 @@ def main() -> int:
     print(f"SECTIONS {totals['sections']}  LINES {totals['lines']}  "
           f"BAYTS {totals['bayts']}  SYLLABLES {totals['syllables']}  "
           f"EST_BARS {totals['est_bars']}")
+    fit_note = ""
+    if fit_mode == "form_plan":
+        fit_note = "  [form plan]"
+    elif fit_mode == "off":
+        fit_note = "  [duration cap off]"
+    elif budget["over"]:
+        fit_note = f"  [over cap by {budget['over']} bars]"
+    elif budget["trimmed"]:
+        fit_note = f"  [trimmed {budget['trimmed']} bars]"
+    print(f"DURATION letters={budget['letters']}  "
+          f"cap={budget['cap_seconds']:.0f} s "
+          f"({budget['cap_minutes']:.1f} min)  "
+          f"p95={budget['p95_seconds']:.0f} s  "
+          f"bars={budget['skeleton_bars']} "
+          f"(cap {budget['cap_bars']}, was "
+          f"{budget['skeleton_bars_before']}){fit_note}")
     print(f"SKELETON {skeleton_path}  (fill voc/ins/ch/syl; ch is a starting progression)")
     if progression_source.startswith("target:"):
         src = progression_source.split(":", 1)[1]
@@ -923,9 +1133,12 @@ def main() -> int:
         print("CHORDS fallback loop (target profile missing); pass --progression "
               "or --target-profile")
     for sec in sections:
+        total_bars = _section_total_bars(sec)
+        pad = total_bars - int(sec["est_bars"])
+        pad_text = f" (+{pad} inst)" if pad else ""
         print(f"\n[{sec['name']}] key={sec['key']} kind={sec['kind']} "
               f"lines={sec['line_count']} bayts={sec['bayts']} syl={sec['syllables']} "
-              f"bars~{sec['est_bars']}")
+              f"bars~{total_bars}{pad_text}")
         if sec["cues"]:
             print(f"  cues: {sec['cues']}")
         for lid in sec["lines"]:

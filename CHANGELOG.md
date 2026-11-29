@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.7
+
+The score length is now bounded by the words. No Blueprint schema break:
+existing Blueprints compile unchanged. All new checks are advisory.
+
+### Added
+
+- Lyric-driven duration cap: intake counts Arabic letters (`Lo`, U+0600–
+  U+06FF) and caps the skeleton at `0.371 s/letter` at the score's meter and
+  tempo (nearest four bars). It is a **maximum, not an exact length**: a short
+  form is untouched, an overlong one is trimmed in instrumental bars or short
+  intro/outro lines. The p95 fit `111.1 + 0.3126 × N` is a looser bound.
+  Verse/chorus lines, whole bayts and repeated sections stay intact;
+  `--form-plan` remains authoritative and `--no-fit-duration` opts out. The
+  compile report carries the cap, and the inspector's `DURATION` line flags
+  only an overrun beyond a 10% advisory tolerance.
+- `tests/test_lyric_duration.py`: 12 tests for letter counting, cap math,
+  trim/under-cap/small-overshoot cases, and the compile/inspect flag path.
+- `dist/abc-score-writer-0.2.7.{zip,skill}`: the extracted zip passes the same
+  99-test suite.
+
 ## 0.2.6
 
 Calibrated to the four LoRA transcriptions, not to the all-style corpus. No

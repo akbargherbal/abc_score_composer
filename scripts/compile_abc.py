@@ -1193,6 +1193,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         "vocal_notes": len(vocal_notes),
         "ins_notes": len(ins_notes),
         "syllables": syl_total,
+        "duration": (intake or {}).get("duration"),
         "melisma_rate": (len(vocal_notes) / syl_total) if syl_total else None,
         "vocal_range": [
             min((e["midi"] for e in vocal_notes), default=None),

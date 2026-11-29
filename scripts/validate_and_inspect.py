@@ -475,6 +475,30 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             f"{line_band['min']}-{line_band['max']} ({pace['source']} lyric lines)"
         )
 
+    # Lyric duration cap (arabmaqamrock): 0.371 s per Arabic letter is a
+    # maximum, not an exact length.  A shorter score is fine; only an overrun
+    # beyond the 10% phrase tolerance is flagged.  A bare ABC has no cap.
+    duration = None
+    duration_flags: list[str] = []
+    if comp_report and comp_report.get("duration"):
+        duration = dict(comp_report["duration"])
+        cap_s = float(duration.get("cap_seconds") or 0)
+        if cap_s > 0:
+            actual_s = float(total_beats) * 60.0 / max(1, hdr["Q"])
+            deviation = actual_s / cap_s - 1.0
+            duration.update({
+                "actual_seconds": round(actual_s, 2),
+                "actual_minutes": round(actual_s / 60.0, 2),
+                "deviation": round(deviation, 3),
+                "ok": deviation <= 0.10,
+            })
+            if not duration["ok"]:
+                duration_flags.append(
+                    f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) exceeds "
+                    f"lyric cap {cap_s:.0f} s ({deviation:+.0%}); trim the "
+                    f"form, not the tempo"
+                )
+
     # If the file has no compiler report, a modal key still tells us the
     # intended family.  Dphr is the ABC spelling of the Kurd/Phrygian scale.
     if not maqam:
@@ -558,6 +582,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "craft": craft,
         "pace": pace,
         "pace_flags": pace_flags,
+        "duration": duration,
+        "duration_flags": duration_flags,
         "chord_qualities": dict(qualities.most_common(10)),
     }
 
@@ -824,13 +850,14 @@ def print_compact(m: dict, path: str) -> None:
     target_deltas = m.get("target_deltas") or []
     vflags = m.get("variety_flags") or []
     pflags = m.get("pace_flags") or []
+    dflags = m.get("duration_flags") or []
     repeats = (m.get("variety") or {}).get("verbatim_repeats") or []
     am = m.get("abc2midi") or {}
     nov = m.get("novelty") or {}
     # Compact cards stay quiet unless the score is close to the corpus.
     nov_line = nov.get("line") if nov.get("status") == "close" else None
     if (m.get("ok") and not cflags and not target_flags and not vflags
-            and not pflags):
+            and not pflags and not dflags):
         midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
                 else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
         print(f"OK {m['bars']} bars {m['meter']} {m['key']} {m['tempo']} BPM "
@@ -868,6 +895,8 @@ def print_compact(m: dict, path: str) -> None:
         print("VARIETY FLAGS " + "; ".join(vflags[:4]))
     if pflags:
         print("PACE " + "; ".join(pflags[:2]))
+    if dflags:
+        print("DURATION " + "; ".join(dflags[:2]))
     for item in repeats:
         print(f"INFO {item['section']} is bar-for-bar identical to "
               f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
@@ -896,6 +925,15 @@ def print_verbose(m: dict, path: str) -> None:
               f"{pace['syllables_per_second']} syl/s  "
               f"{pace['total_minutes']} min  "
               f"(syllables from {pace['source']}){band_text}")
+    duration = m.get("duration") or {}
+    if duration.get("actual_seconds") is not None:
+        dev = float(duration.get("deviation") or 0)
+        dev_text = f"{abs(dev):.0%} under" if dev < 0 else f"{dev:+.0%} over"
+        print(f"DURATION {duration['actual_seconds']} s "
+              f"({duration['actual_minutes']} min) vs lyric cap "
+              f"{duration.get('cap_seconds')} s "
+              f"({duration.get('cap_minutes')} min), {dev_text}; "
+              f"p95 {duration.get('p95_seconds')} s")
     rng = m["range"]
     print(f"VOCAL range {rng['low_name']}-{rng['high_name']} ({rng['span']} st; "
           f"p50 {m['bands']['vocal_span']['p50'] if m['bands'].get('vocal_span') else '?'}, "

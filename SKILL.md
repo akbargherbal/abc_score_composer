@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.6"
+version: "0.2.7"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -36,6 +36,15 @@ alternate. Tashkeel is counted; unvocalized lines are `estimated`.
 The skeleton has sections, bars, `ch`, `syl` and `meta.targets` as **defaults**.
 `ch` is the target profile's chord vocabulary at a two-bar harmonic rhythm — a
 starting progression, not a fixed loop.
+
+**Lyric duration cap.** Intake counts Arabic letters (`Lo`, U+0600–U+06FF;
+tashkeel/digits excluded) and caps the skeleton at `0.371 × N` seconds at the
+score's meter/tempo (four-bar rounding) — arabmaqamrock's natural sung pace.
+This is a **maximum, not an exact length**: a shorter form is left untouched,
+an overlong one is trimmed in instrumental bars or short intro/outro lines.
+The four-bar shatr and eight-bar bayt stay intact. The printed `p95`
+(`111.1 + 0.3126 × N` s) is a looser bound. A form plan wins (cap reported, not
+enforced); `--no-fit-duration` keeps the header-derived form.
 
 **Form plan.** Lyric headers are the default. For a bridge, a longer intro, a
 metric break or a recomposed final chorus, pass `--form-plan plan.json`
@@ -105,8 +114,10 @@ unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
 - **Hard gates:** `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
   `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
   `bad_section`, `bad_verse_bars` (verses), `breath_space`, any `abc2midi`
-  error/warning, `DURATION unrepresentable`.
-- **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE.
+  error/warning, `DURATION unrepresentable` (not the lyric budget).
+- **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE,
+  lyric `DURATION` (over the `0.371 × N` cap only, 10% tolerance). Patch the
+  form — not the tempo — when it flags.
   Reported on the default card; fail only if `meta.targets.craft` is true with
   `--strict`. `TARGET` prints the top three deltas or `TARGET matches profile`;
   `--verbose` adds full comparison and `BAND (info)` corpus context. Corpus

@@ -19,9 +19,10 @@ singable score and three with the aimless-scalar defect. Since 0.2.6 the target
 profile (`assets/target_profile.json`, schema `target_profile/2`) sets range,
 tessitura, chord vocabulary, Ins density, melody ratios, pace and rhythm
 variety from the owner's four LoRA transcriptions, not from the corpus. The
-inspector prints the top target deltas on the default card. Form plans,
-per-bar meter, intra-bar chords and accepted style flags are optional Blueprint
-features. The rules, terminology, and a worked eight-bar bayt are in
+inspector prints the top target deltas on the default card. Since 0.2.7 the
+score length is also capped by the Arabic letter count in the lyrics. Form
+plans, per-bar meter, intra-bar chords and accepted style flags are optional
+Blueprint features. The rules, terminology, and a worked eight-bar bayt are in
 `references/vocal_craft.md`; profile provenance is in `references/corpus.md`.
 All bands are provisional and advisory.
 
@@ -55,6 +56,21 @@ comparison.
 
 The delivered `song.abc` mirrors the corpus: `V: Vocal` + `V: Ins`, no `w:`
 lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.
+
+### Lyric duration cap
+
+Intake derives a **maximum** score length from the words, following the
+arabmaqamrock method: `N` Arabic letters (Unicode `Lo` in U+0600–U+06FF, so
+tashkeel, punctuation and Latin text do not count) at a natural sung pace of
+`0.371 s/letter`. At the score's meter and tempo that becomes a bar ceiling
+rounded to a four-bar phrase. This is a cap, not an exact length: a shorter
+form is left alone, and an overlong one is trimmed in instrumental bars or
+short intro/outro lines so the four-bar shatr and eight-bar bayt stay intact.
+The `DURATION` line prints the cap, the looser p95 bound `111.1 + 0.3126 × N`
+seconds, and the skeleton bar count. An explicit `--form-plan` is authoritative
+(the cap is reported, not enforced), and `--no-fit-duration` keeps the
+header-derived form. The compiled score's report carries the cap, and the
+inspector's `DURATION` line flags only an overrun beyond a 10% tolerance.
 
 ## Install
 
@@ -150,7 +166,7 @@ bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
 profile regeneration, form plans and per-bar meter, intra-bar chords, target
 comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
 novelty controls, and the seed budget, schema guard, and 16-beat rule. The
-0.2.6 suite is 87 tests, 2 skipped.
+0.2.7 suite is 99 tests, 2 skipped.
 
 ## Files
 
