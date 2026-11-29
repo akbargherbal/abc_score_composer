@@ -2,18 +2,31 @@
 
 Mined from the 670 SheetSage2 files. Empty-vocal files are excluded from vocal statistics; off-meter bars are ignored for phrase lengths. The corpus has **no `w:` lyrics**, so melisma and text-setting cannot be benchmarked from it.
 
-## Target profile (0.2.5)
+## Target profile (0.2.6)
 
-The corpus mixes every style and has no words, so it cannot set the pace of a
+The corpus mixes every style and has no words, so it cannot set the target of a
 line. `assets/target_profile.json` does: it is measured on the owner's four
 SheetSage2 LoRA transcriptions of the same 28-line poem (2/4 or 4/4, 70–77 BPM,
-about 7–8 s per line, about 1.8–2.0 syllables/s, 0–3% long notes). It supplies
-the default meter/tempo, the long-note **ceiling** and the whole-song
-rhythm-variety **floor**. All three are provisional bands, not exact targets;
-regenerate them with `scripts/measure_targets.py --abc-dir <folder> --lyrics
-<words.txt> -o assets/target_profile.json` when more transcriptions arrive.
+about 7–8 s per line, about 1.8–2.0 syllables/s, 0–3% long notes). Schema
+`target_profile/2` supplies the default meter/tempo, vocal range and span
+(`[62, 86]`, 24 st), tessitura, chord vocabulary and progression, Ins density,
+melody ratios, and pace. It is the source for every target-relative flag; the
+corpus is context.
+
+The four files are thin evidence, so every band is wide, provisional, and named
+with its source. Section-dependent values (verse/chorus medians, chorus peak
+and density, section lengths, contour overlap) come from the one labelled
+`goldfish_sectioned.abc` and are marked `n=1` / `one_file`. They are not a
+four-file distribution. Regenerate with:
+
+```bash
+python3 scripts/measure_targets.py --abc-dir <folder> --lyrics <words.txt> \
+  --sectioned <labelled.abc> -o assets/target_profile.json
+```
+
 The corpus keeps its role for structural statistics only, and its p10–p90 band
-flags are informational (verbose only), not a reason to add or remove sections.
+notes are informational (verbose only), not a reason to add or remove
+sections.
 
 ## Deduplication (0.2.3)
 

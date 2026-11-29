@@ -2,10 +2,11 @@
 
 The corpus tells you what a finished Arabic pop transcription looks like. It
 cannot tell you whether the tune follows the words, because the corpus has no
-lyrics. Pace and note density come from `assets/target_profile.json`, measured
-on the owner's four LoRA transcriptions, not from the corpus. These notes cover
-the missing layer. They are written in Blueprint language: scale degrees,
-beats, bar counts, and lyric-line ids. Nothing here asks you to write ABC.
+lyrics. Range, tessitura, chord vocabulary, Ins density, melody ratios and pace
+come from `assets/target_profile.json`, measured on the owner's four LoRA
+transcriptions, not from the corpus. These notes cover the missing layer. They
+are written in Blueprint language: scale degrees, beats, bar counts, and
+lyric-line ids. Nothing here asks you to write ABC.
 
 The failure this prevents has a name in both traditions:
 
@@ -32,9 +33,17 @@ line write one row:
 | `verse_1.L2` | ajuz | 4 | `5` (or `1` at a section end) | same cell, varied ending | higher |
 
 Then the section is the sum of its rows: one bayt is eight bars, two shatrs.
-`intake_lyrics.py` already infers `role`, `bayt`, and a four-bar budget from
-the trailing `...` mark (or alternates when the mark is absent). Use its table
-as the skeleton; do not invent a different bar count.
+`intake_lyrics.py` infers `role`, `bayt`, and a four-bar budget from the
+trailing `...` mark (or alternates when the mark is absent). That budget is the
+default, not a law. A form plan may give the intro, bridge, or final chorus a
+different budget; a short line may take two bars. Use the intake table as the
+starting point and let the form plan override the section lengths.
+
+Before filling bars, write a **harmony plan**: choose 6–9 chords from the target
+vocabulary and a harmonic rhythm (the default is two bars per chord). The
+skeleton's `ch` is that starting progression; change a bar's `ch` when the
+melody or the words call for it. Two chords may share a bar with a `ch` list
+(see `blueprint_schema.md`).
 
 A chorus or outro may end on degree `1`. A verse sadr should not: if every
 phrase lands on the tonic the ear stops hearing where the sentence is going.
@@ -43,9 +52,11 @@ phrase lands on the tonic the ear stops hearing where the sentence is going.
 
 ### 1. Cut the melody to the line
 
-Four bars per shatr, eight per bayt. A very short line may take two bars, but
-never squeeze a whole bayt into four. The listener needs a stable amount of
-time per line to know which line is being sung.
+Four bars per shatr and eight per bayt is the default. A very short line may
+take two bars, and a form plan may give a section a longer intro or a bridge.
+Never squeeze a whole bayt into four. The listener needs a stable amount of
+time per line to know which line is being sung; the plan, not a fixed rule,
+sets that budget.
 
 ### 2. Close the sadr differently from the ajuz
 
@@ -76,11 +87,14 @@ transforms, or with a changed ending:
 Literal repetition is the other failure: the same phrase opening in every line
 sounds mechanical. Keep the cell recognisable, vary its tail or sequence it.
 
-### 5. Make a register arc, and contrast the rhythm
+### 5. Make an arc, and contrast the rhythm
 
-Start the verse low. Lift the second shatr by roughly four to seven semitones;
-save a full octave for one climax phrase. The chorus should sit above the verse
-median, but the whole song should still fit one singer (about 20 semitones).
+"Deep" is timbre, not an octave. A verse can sit high and narrow for tarab or
+operatic delivery; starting low is a default for a low-target style, not a law.
+The target's verse median is around D5 and its final chorus reaches D6. A
+chorus can lift by median, by peak, or by density — the target's median is flat
+and its lift is in the peak and the denser final chorus. The whole song should
+still fit one singer; the target's observed span is 24 semitones.
 
 Rhythm carries the same story. The target is mostly short notes, about 1 to
 1.3 per syllable, so the words keep moving; a held note is rare and belongs at
@@ -131,24 +145,38 @@ validate with `--strict`.
 
 | Metric | Good sign | Flag |
 |---|---|---|
-| line/bayt length | each hemistich 2 or 4 bars, each bayt 8 | a compressed or padded bayt |
+| line/bayt length | each hemistich 2 or 4 bars, each bayt 8, unless a form plan says otherwise | a compressed or padded bayt |
 | breath | a rest at every sadr/ajuz end | the line runs into the next one |
 | cadence | sadr not on `1`; ajuz on `5`/`1`; halves differ | both halves close alike |
 | long-notes | at most about 10% of notes are 1 beat or longer (LoRA 0–3%) | too many held notes; the line drags |
-| register | verse phrase medians span 12+ semitones | the verse is flat |
+| register | the verse's actual range is at least the target's minimum (12 st) | the verse is genuinely narrower than the target singer's range |
+| chorus lift | median, peak, tessitura or density lifts the chorus | none of the four lifts it |
+| Ins density | Ins is active in at most half the bars and under the vocal in at most a quarter | an ostinato under every vocal bar |
+| melody motion | repeat ≥ 0.25, step ≤ 0.55, leap ≤ 0.21, rest ≥ 0.23 | no motif returns, or the line is all steps/leaps |
+| contour | section-line overlap ≤ 0.38 (n=1) | every line follows the same contour |
+| chords | 6–9 distinct target chords, about 0.43 changes/bar | a four-chord loop or one chord per bar forever |
 
-Thresholds live in `assets/craft_thresholds.json`. They are **provisional**:
-the structural checks were calibrated on one singable reference score and three
-scores with the reported defect, and the long-note ceiling and rhythm-variety
-floor come from `assets/target_profile.json` (the LoRA transcriptions), not
-from the lyric-less corpus. Treat a flag as a question, not a syntax error.
+The target profile, not the corpus, sets tessitura, chord, Ins and melody
+bands. A high, narrow-median verse and a flat-median chorus with a D6 peak are
+valid target traits, not defects. Thresholds live in
+`assets/target_profile.json` and `assets/craft_thresholds.json`. They are
+**provisional**: the structural checks were calibrated on one singable
+reference score and three scores with the reported defect, and the target bands
+come from the four LoRA transcriptions. Section-derived values are one-file
+evidence (`n=1`). Treat a flag as a question, not a syntax error.
 
 ## Patching map
 
-| `CRAFT FLAG` | Blueprint change |
+| Flag | Blueprint change |
 |---|---|
-| line/bayt length | use the skeleton's `syl` ranges; each shatr is 4 bars and each bayt 8 |
+| line/bayt length | use the skeleton's `syl` ranges; a form plan can set another budget |
 | no breath | leave half a bar (`r:1` in 2/4); the compiler inserts it if absent |
 | sadr on `1` or same cadence | end the sadr on `2`, `4`, or `5`; vary the ajuz |
 | long-notes high | shorten `:1`/`:2` notes to `:.5` or `:.25`; keep one hold for a cadence |
-| register flat | lift the ajuz 4–7 semitones; keep the sadr low instead of moving the whole verse |
+| register flat | widen the verse's actual range; the target's minimum is 12 st, not a 12-st median gap |
+| chorus not above | lift the median, the peak, or the density; a final-chorus tag can do it |
+| Ins under every vocal bar | drop the ostinato in some vocal bars; answer the gaps instead |
+| repeat too low | bring the motif back with `vary:end-`, `+oct`, or `shift:<n>` |
+| contour overlap high | change the opening interval or the cadence of one section's lines |
+| chords too few | choose 6–9 chords from the target vocabulary; two bars per chord |
+| accepted style flag | declare it in `meta.flag_exceptions` with a reason, not by hiding an error |

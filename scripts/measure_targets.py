@@ -235,6 +235,7 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
 
     row = {
         "file": os.path.basename(path),
+        "key": header["key"]["raw"],
         "meter": meter,
         "tempo": tempo,
         "bars": len(v_bars),
@@ -260,6 +261,7 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
         "call_response": (round(call_num / vocal_silent, 3)
                           if vocal_silent else None),
         "chord_symbols": sorted(set(chord_seq)),
+        "chord_vocabulary": list(dict.fromkeys(chord_seq)),
         "chord_distinct": len(set(chord_seq)),
         "chord_changes_per_bar": round(chord_changes, 3) if chord_changes is not None else None,
     }
@@ -468,6 +470,16 @@ def build_profile(rows: list[dict], lyrics: dict | None,
     vocal_lows = [r["vocal_low"] for r in included if r.get("vocal_low") is not None]
     vocal_highs = [r["vocal_high"] for r in included if r.get("vocal_high") is not None]
     spans = [r["vocal_span"] for r in included if r.get("vocal_span") is not None]
+    keys = [r["key"] for r in included if r.get("key")]
+    progression = None
+    progression_source = None
+    for r in included:
+        if r.get("chord_vocabulary"):
+            # First-appearance order is a usable progression, not just a set.
+            # Cap at nine so the default stays inside the target's 6-9 range.
+            progression = list(r["chord_vocabulary"])[:9]
+            progression_source = r["file"]
+            break
 
     return {
         "schema": "target_profile/2",
@@ -493,6 +505,16 @@ def build_profile(rows: list[dict], lyrics: dict | None,
             "vocal_range_default": ([(min(vocal_lows) - 2), (max(vocal_highs) + 2)]
                                     if vocal_lows and vocal_highs else [48, 84]),
             "vocal_span_max": max(spans) if spans else 20,
+            "key": _mode(keys) or "Dm",
+            "progression": progression,
+            "progression_source": progression_source,
+            "harmonic_rhythm_bars": 2,
+            "progression_why": (
+                "First-appearance bar-level chord order in "
+                f"{progression_source or 'the target files'}; one-file evidence "
+                "for the order, while the vocabulary size is four-file evidence. "
+                "A default starting progression, not a fixed loop."
+            ) if progression else None,
             "vocal_range_why": "Observed minimum and maximum across the four LoRA "
                                "transcriptions.  A maximum, not a requirement: the "
                                "target sings most of the song in a narrower band.  "

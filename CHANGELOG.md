@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.2.6
+
+Calibrated to the four LoRA transcriptions, not to the all-style corpus. No
+Blueprint schema break: new fields are optional and existing Blueprints compile
+unchanged. All checks are offline and advisory unless a hard gate fails. No
+claim is made about Suno ratings.
+
+### Added
+
+- `target_profile/2`: range, tessitura, chord vocabulary/progression, Ins
+  density, melody ratios, contour and section metrics, each with `min`, `max`,
+  `median`, `values`, `n` and a `why` string. Section metrics are one-file
+  evidence (`n=1`) from `goldfish_sectioned.abc`; unmeasurable metrics are
+  `null`/`unlabelled`, never a corpus substitute.
+- `target_compare` in the inspector. The default card prints `TARGET` with the
+  top three actionable deltas (or `TARGET matches profile`); `--verbose` prints
+  the full comparison and keeps corpus `BAND (info)` notes as context.
+- `seconds_per_lyric_line` is gated when the line count comes from the compiler
+  report or a `w:` line. A bare-ABC estimate prints the band as context only.
+- `intake_lyrics.py --form-plan`: `form_plan/1` section order, bar budgets,
+  instrumental lead-in/out, pickup, per-bar meter, and a copied/tagged final
+  chorus. Syllables spread over the plan's vocal bars; a `[Verse 2]` can be a
+  `bridge`. The intake prints the target `reference_form` (one-file, labelled).
+- `intake_lyrics.py --progression` and `--harmonic-rhythm`. The default skeleton
+  now uses the target profile's first-appearance chord order at a two-bar
+  rhythm instead of the old four-chord loop; a missing profile falls back to
+  the old loop with a labelled `fallback loop` line.
+- Intra-bar chords: a bar's `ch` may be a string or a list of `{beat, symbol}`
+  dicts / `[beat, symbol]` pairs. Every symbol is validated; each chord is
+  emitted before the event at its beat.
+- Per-bar `meter` on a bar object, with `[M:...]` at the bar and back. The line
+  map uses the bar's actual beats.
+- Target-relative Ins, melody and contour gates: active Ins bars, under-vocal
+  doubling, call-response, repeat/step/leap/rest/onset ratios and section-line
+  contour overlap. They are actionable on the default card, not verbose-only.
+- `meta.flag_exceptions`: an accepted style flag prints `ACCEPTED` and does not
+  fail `--strict`. Hard errors cannot be accepted away.
+- `tests/test_chord_profile.py`, `test_form_plan.py` pickup/vocal-bars case,
+  and the 0.2.6 target/compare/craft/meter/grid/intake-stop tests. The suite is
+  87 tests, 2 skipped.
+
+### Changed
+
+- `meta.vocal_range` from intake is the target profile's widened range
+  (`[60, 88]`; observed target `[62, 86]`). `DEFAULT_TARGETS["vocal_span"]` is
+  24 (target observed maximum), `call_response` is 0.69, and `chorus_lift`
+  defaults to 0 (a flat median is valid when peak or density lifts).
+- Craft register is target-relative: it flags a verse whose actual range is
+  below the target's minimum, not a high narrow-median verse. The chorus-lift
+  check accepts a median, peak or density lift.
+- `--strict` fails only the hard list (bar sums, alignment, range, syllables,
+  grid, `bad_*`, `bad_verse_bars`, abc2midi, unrepresentable durations) plus
+  declared targets; CRAFT and style flags stay advisory unless
+  `meta.targets.craft` is true.
+- `L:1/16` is the preferred grid. A sub-1/16 value outside a melisma warns and
+  fails `--strict` with `grid` unless the Blueprint sets `meta.allow_1_32`;
+  melisma groups may use `L:1/32` without downgrading the whole file.
+- `intake_lyrics.py` stops at a trailing `SCORE` block or ABC header, matching
+  `measure_targets.count_lyrics`. The 28-line/399-syllable fixture no longer
+  reports 193 lines.
+- The shipped example uses the target progression; `example_intake.json`,
+  `example_blueprint_skeleton.json`, `example_blueprint.json` and
+  `example_song.abc` were regenerated. Recompiles are byte-identical.
+
+### Not changed
+
+- `corpus_profile.json`, the phrase bank, drums, quarter tones,
+  `max_phrase_seconds`, the 2-round patch limit, the no-LLM-judge rule, and the
+  Blueprint field meanings. No rating improvement is claimed.
+
 ## 0.2.5
 
 Calibrated to the four LoRA transcriptions, not to the all-style corpus. No

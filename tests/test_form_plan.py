@@ -97,6 +97,26 @@ class FormPlanTests(unittest.TestCase):
         self.assertIn("intro 17", p.stdout)
         self.assertNotIn("fill only voc/ins", p.stdout)
 
+    def test_plan_vocal_bars_and_pickup_are_honoured(self):
+        tmp = tempfile.mkdtemp(prefix="abc_form_pickup_")
+        plan = {"schema": "form_plan/1", "sections": [
+            {"id": "intro", "kind": "intro", "source": "intro",
+             "instrumental_before": 1, "pickup": 1, "vocal_bars": 4,
+             "instrumental_after": 1}]}
+        plan_path = os.path.join(tmp, "plan.json")
+        with open(plan_path, "w", encoding="utf-8") as f:
+            json.dump(plan, f)
+        intake = os.path.join(tmp, "intake.json")
+        skel = os.path.join(tmp, "skel.json")
+        run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", LYRICS,
+             "-o", intake, "--skeleton", skel, "--form-plan", plan_path],
+            check=True)
+        sec = load(skel)["sections"][0]
+        self.assertEqual(len(sec["bars"]), 7)
+        self.assertTrue(all("syl" not in b for b in sec["bars"][:2]))
+        self.assertEqual(sum(1 for b in sec["bars"] if "syl" in b), 4)
+        self.assertTrue(all("syl" not in b for b in sec["bars"][-1:]))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     DEFAULT_TARGETS, degree_to_midi, load_json, midi_to_name, parse_key,
 )
+from compile_abc import CompileError, validate_chord  # noqa: E402
 
 # Arabic short vowels and related marks.
 FATHA = "\u064E"
@@ -386,6 +387,57 @@ def chord_loop(key: str) -> list[str]:
     return [_chord_root(deg, info) + quality for deg, quality in specs]
 
 
+def _transpose_root(root: str, semitones: int, prefer_flats: bool) -> str:
+    pc = (parse_key(root)["tonic_pc"] + semitones) % 12
+    return re.sub(r"-?\d+$", "", midi_to_name(60 + pc, prefer_flats=prefer_flats))
+
+
+def transpose_chord(symbol: str, semitones: int, prefer_flats: bool) -> str:
+    """Transpose a chord root (and slash bass) by semitones, keeping quality."""
+    if not semitones:
+        return symbol
+    m = re.match(r"^([A-G][#b]?)(.*)$", symbol)
+    if not m:
+        return symbol
+    root, rest = m.group(1), m.group(2)
+    if "/" in rest:
+        quality, bass = rest.split("/", 1)
+        return (_transpose_root(root, semitones, prefer_flats) + quality + "/"
+                + _transpose_root(bass, semitones, prefer_flats))
+    return _transpose_root(root, semitones, prefer_flats) + rest
+
+
+def resolve_progression(target: dict | None, key: str,
+                        progression: list[str] | None = None,
+                        harmonic_rhythm: int | None = None
+                        ) -> tuple[list[str], int, str]:
+    """Choose the skeleton's starting progression.
+
+    An explicit ``--progression`` wins.  Otherwise the target profile's
+    first-appearance chord order is used at its harmonic rhythm.  If the
+    profile is missing, fall back to the old four-chord loop, clearly labelled.
+    """
+    fallback = chord_loop(key)
+    if progression:
+        return progression, max(1, int(harmonic_rhythm or 2)), "explicit"
+    defaults = (target or {}).get("defaults") or {}
+    prog = defaults.get("progression")
+    if prog:
+        src_key = defaults.get("key") or "Dm"
+        try:
+            semitones = (parse_key(key)["tonic_pc"]
+                         - parse_key(src_key)["tonic_pc"]) % 12
+            prefer_flats = parse_key(key)["prefer_flats"]
+        except Exception:
+            semitones, prefer_flats = 0, True
+        prog = [transpose_chord(str(ch), semitones, prefer_flats) for ch in prog]
+        rhythm = max(1, int(harmonic_rhythm
+                            or defaults.get("harmonic_rhythm_bars") or 2))
+        source = str(defaults.get("progression_source") or "target profile")
+        return prog, rhythm, f"target:{source}"
+    return fallback, max(1, int(harmonic_rhythm or 1)), "fallback"
+
+
 def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
     """Split a line's syllables over its bars, balancing the remainder."""
     bars = max(1, min(bars, count))
@@ -405,13 +457,14 @@ def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
 
 
 def build_plan_sections(out: dict, plan: dict, key: str,
-                        loop: list[str]) -> list[dict]:
+                        loop: list[str], rhythm: int = 1) -> list[dict]:
     """Build Blueprint sections from a form_plan/1 document.
 
     The plan names the section order, bar budget, instrumental bars and any
     copy/tag structure.  Lyric lines come from the prompt's matching section;
     syllables are spread over the plan's vocal bars, not a fixed 4 per line.
     """
+    rhythm = max(1, int(rhythm))
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
     source_sections = out.get("sections") or []
     by_name = {s["key"]: s for s in source_sections}
@@ -428,10 +481,15 @@ def build_plan_sections(out: dict, plan: dict, key: str,
 
         total_bars = int(p.get("bars") or 0)
         before = max(0, int(p.get("instrumental_before") or 0))
+        # `pickup` is an extra leading instrumental bar (an anacrusis
+        # placeholder).  It is added to the instrumental lead-in.
+        before += max(0, int(p.get("pickup") or 0))
         after = max(0, int(p.get("instrumental_after") or 0))
-        vocal_bars = max(0, total_bars - before - after)
+        plan_vocal = max(0, int(p.get("vocal_bars") or 0))
         if total_bars <= 0:
-            total_bars = before + after + max(4, sum(r["est_bars"] for r in recs))
+            vocal_bars = plan_vocal or max(4, sum(r["est_bars"] for r in recs))
+            total_bars = before + after + vocal_bars
+        else:
             vocal_bars = max(0, total_bars - before - after)
 
         # Split the vocal bars across the lyric lines by syllable share.
@@ -449,14 +507,18 @@ def build_plan_sections(out: dict, plan: dict, key: str,
                 remaining -= n
 
         bars: list[dict] = []
+
+        def chord_at(index: int) -> str:
+            return loop[(index // rhythm) % len(loop)]
+
         for _ in range(before):
-            bars.append({"ch": loop[len(bars) % len(loop)]})
+            bars.append({"ch": chord_at(len(bars))})
         for rec, nbars in allocations:
             for rng in bar_syllable_ranges(rec["id"], rec["count"], nbars):
-                bar = {"ch": loop[len(bars) % len(loop)], "syl": rng}
+                bar = {"ch": chord_at(len(bars)), "syl": rng}
                 bars.append(bar)
         while len(bars) < total_bars:
-            bars.append({"ch": loop[len(bars) % len(loop)]})
+            bars.append({"ch": chord_at(len(bars))})
         # A plan may ask for one bar in a different meter (the reference has a
         # 1/4 bar inside a 2/4 bridge).
         for change in p.get("meter_changes") or []:
@@ -493,11 +555,15 @@ def build_plan_sections(out: dict, plan: dict, key: str,
 
 
 def build_skeleton(out: dict, target: dict | None = None,
-                   form_plan: dict | None = None) -> dict:
+                   form_plan: dict | None = None,
+                   loop: list[str] | None = None,
+                   rhythm: int = 1) -> dict:
     """Fill the mechanical parts: sections, bars, ch, and syl ranges."""
     style = out.get("style") or {}
     key = style.get("suggested_key") or "Dm"
-    loop = chord_loop(key)
+    if loop is None:
+        loop, rhythm, _ = resolve_progression(target, key)
+    rhythm = max(1, int(rhythm))
     targets = dict(DEFAULT_TARGETS)
     vocal_range = None
     if target:
@@ -528,7 +594,7 @@ def build_skeleton(out: dict, target: dict | None = None,
         meta.pop("maqam")
 
     if form_plan:
-        sections = build_plan_sections(out, form_plan, key, loop)
+        sections = build_plan_sections(out, form_plan, key, loop, rhythm)
         return {"meta": meta, "motifs": {}, "sections": sections}
 
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
@@ -561,10 +627,11 @@ def build_skeleton(out: dict, target: dict | None = None,
             for rec in sec_lines:
                 ranges = bar_syllable_ranges(rec["id"], rec["count"], rec["est_bars"])
                 for rng in ranges:
-                    bars.append({"ch": loop[len(bars) % len(loop)], "syl": rng})
+                    idx = len(bars)
+                    bars.append({"ch": loop[(idx // rhythm) % len(loop)], "syl": rng})
         else:
             for i in range(max(1, int(sec.get("est_bars") or 4))):
-                bars.append({"ch": loop[i % len(loop)]})
+                bars.append({"ch": loop[(i // rhythm) % len(loop)]})
         if bars and sec["kind"] == "outro":
             tonic = re.sub(r"-?\d+$", "",
                            midi_to_name(parse_key(key)["tonic_midi"],
@@ -595,6 +662,12 @@ def main() -> int:
     ap.add_argument("--form-plan", default=None,
                     help="form_plan/1 JSON: section order, bar budgets, "
                          "instrumental bars and copy/tag structure")
+    ap.add_argument("--progression", default=None,
+                    help="space/comma-separated chord symbols for the skeleton, "
+                         "e.g. \"Dm C Bb Gm Am F A Gm7\" (default: target profile)")
+    ap.add_argument("--harmonic-rhythm", type=int, default=None,
+                    help="bars per chord (default: profile, 2; explicit "
+                         "progression default: 2)")
     ap.add_argument("--seeds", type=int, default=0,
                     help="print at most N optional phrase seeds (0=off, cap 3)")
     ap.add_argument("--phrase-bank", default=None,
@@ -640,6 +713,22 @@ def main() -> int:
             print(f"unsupported form plan schema: {form_plan.get('schema')}",
                   file=sys.stderr)
             return 2
+
+    progression = None
+    if args.progression:
+        tokens = [t for t in re.split(r"[\s,]+", args.progression.strip()) if t]
+        try:
+            progression = [validate_chord(t) for t in tokens]
+        except CompileError as exc:
+            print(f"bad progression: {exc}", file=sys.stderr)
+            return 2
+        if not progression:
+            print("bad progression: no chord symbols", file=sys.stderr)
+            return 2
+    if args.harmonic_rhythm is not None and args.harmonic_rhythm < 1:
+        print("bad --harmonic-rhythm: must be 1 or more bars per chord",
+              file=sys.stderr)
+        return 2
 
     lines = text.split("\n")
     first_header = None
@@ -800,7 +889,10 @@ def main() -> int:
 
     skeleton_path = args.skeleton or os.path.join(
         os.path.dirname(os.path.abspath(args.out)), "blueprint_skeleton.json")
-    skeleton = build_skeleton(out, target, form_plan)
+    key = style.get("suggested_key") or "Dm"
+    loop, rhythm, progression_source = resolve_progression(
+        target, key, progression, args.harmonic_rhythm)
+    skeleton = build_skeleton(out, target, form_plan, loop=loop, rhythm=rhythm)
     with open(skeleton_path, "w", encoding="utf-8") as f:
         # The skeleton is machine-read; compact JSON keeps the agent's context
         # small while staying valid and easy to diff by section.
@@ -816,6 +908,14 @@ def main() -> int:
           f"BAYTS {totals['bayts']}  SYLLABLES {totals['syllables']}  "
           f"EST_BARS {totals['est_bars']}")
     print(f"SKELETON {skeleton_path}  (fill voc/ins/ch/syl; ch is a starting progression)")
+    if progression_source.startswith("target:"):
+        src = progression_source.split(":", 1)[1]
+        print(f"CHORDS {len(loop)} target chords, {rhythm}-bar rhythm (from {src})")
+    elif progression_source == "explicit":
+        print(f"CHORDS {len(loop)} chords from --progression, {rhythm}-bar rhythm")
+    else:
+        print("CHORDS fallback loop (target profile missing); pass --progression "
+              "or --target-profile")
     for sec in sections:
         print(f"\n[{sec['name']}] key={sec['key']} kind={sec['kind']} "
               f"lines={sec['line_count']} bayts={sec['bayts']} syl={sec['syllables']} "

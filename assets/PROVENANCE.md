@@ -51,3 +51,23 @@ positive control for the novelty check; it is not used at composition time.
 
 `novelty_check.py` is MIT-licensed (Copyright (c) 2026 akbargherbal), the same
 license as this repository.
+
+## Target profile and target fixtures (not from abcsim)
+
+These files are not abcsim assets. They are the owner's target evidence and the
+regression fixtures built from it.
+
+| File | Role |
+|---|---|
+| `assets/target_profile.json` | `target_profile/2`, measured from the four LoRA transcriptions below. Regenerate with `scripts/measure_targets.py`; do not hand-edit. |
+| `tests/fixtures/target/lora/*.abc` | The four SheetSage2 LoRA transcriptions of the same 28-line poem (2/4 or 4/4, 70–77 BPM). These set the four-file bands. |
+| `tests/fixtures/target/sectioned/goldfish_sectioned.abc` | The labelled goldfish reference. It supplies the section-dependent metrics (`verse`/`chorus` medians, peak, density, lengths, contour overlap), which are one-file evidence (`n=1`). |
+| `tests/fixtures/target/agent/bear_agent_4-4_93bpm.abc` | The agent's 4/4 candidate-like score. It is the regression case for the target deltas (range, Ins density, repeat, chords), not a quality reference. |
+| `tests/fixtures/form/goldfish_form.json` | A `form_plan/1` fixture: intro 17, verse 40, chorus 24, bridge 9 with a 1/4 bar, final chorus 42. |
+| `tests/fixtures/target/lyrics_only.txt` | The 28-line/399-syllable lyric portion used for pace and the intake `SCORE` stop test. |
+
+The exact owner file `hilarious-goldfish.abc` was not in the fix pack, so the
+reference is inferred from exact metric agreement with the goldfish LoRA
+transcription. Section labels for the other three LoRA files are not available;
+that is why every section-derived value is marked `n=1` and no four-file
+section distribution is claimed.

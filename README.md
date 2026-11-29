@@ -15,18 +15,27 @@ Version 0.2.x adds the missing **vocal craft** layer. The corpus can measure a
 transcription, but it has no lyrics, so it cannot tell whether a tune follows
 the words. `CRAFT` checks shatr/bayt length, breath, sadr/ajuz cadence, register,
 and a long-note **ceiling**; its structural thresholds were calibrated on one
-singable score and three with the aimless-scalar defect. Since 0.2.5 the pace,
-long-note ceiling, and rhythm-variety floor come from
-`assets/target_profile.json`, measured on the owner's four LoRA transcriptions
-of the same poem, not from the corpus. The rules, terminology, and a worked
-eight-bar bayt are in `references/vocal_craft.md`; profile provenance is in
-`references/corpus.md`. All bands are provisional and advisory.
+singable score and three with the aimless-scalar defect. Since 0.2.6 the target
+profile (`assets/target_profile.json`, schema `target_profile/2`) sets range,
+tessitura, chord vocabulary, Ins density, melody ratios, pace and rhythm
+variety from the owner's four LoRA transcriptions, not from the corpus. The
+inspector prints the top target deltas on the default card. Form plans,
+per-bar meter, intra-bar chords and accepted style flags are optional Blueprint
+features. The rules, terminology, and a worked eight-bar bayt are in
+`references/vocal_craft.md`; profile provenance is in `references/corpus.md`.
+All bands are provisional and advisory.
 
 ## Quick start
 
 ```bash
 python3 scripts/intake_lyrics.py --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json
+
+# optional: a target form and a chosen harmony
+python3 scripts/intake_lyrics.py --in prompt.txt -o intake.json \
+  --skeleton blueprint_skeleton.json \
+  --form-plan form.json \
+  --progression "Dm C Bb Gm Am F A" --harmonic-rhythm 2
 
 python3 scripts/compile_abc.py \
   --skeleton blueprint_skeleton.json --fill fill.json -o song.abc \
@@ -39,8 +48,10 @@ python3 scripts/validate_and_inspect.py song.abc \
 ```
 
 Write `voc`/`ins` rows in `fill.json`; `ch` and `syl` default to the skeleton
-but may be overridden per bar. The inspector prints one line on success; add
-`--verbose` for the full card.
+but may be overridden per bar. The default `ch` is the target profile's chord
+vocabulary at a two-bar harmonic rhythm, not a fixed loop. The inspector prints
+one line on success; add `--verbose` for the full card and the target
+comparison.
 
 The delivered `song.abc` mirrors the corpus: `V: Vocal` + `V: Ins`, no `w:`
 lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.
@@ -73,21 +84,24 @@ python3 scripts/mine_corpus.py --corpus /path/to/670_arabic_songs_abc_scores \
   --out assets/corpus_profile.json
 ```
 
-## Target profile (0.2.5)
+## Target profile (0.2.6)
 
-`assets/target_profile.json` is measured on the owner's four LoRA
-transcriptions of the same 28-line poem. It sets the default meter/tempo, the
-long-note ceiling, and the whole-song rhythm-variety floor; the corpus stays
-for structural statistics only. Regenerate it from a folder of ABC files and
-the words:
+`assets/target_profile.json` (schema `target_profile/2`) is measured on the
+owner's four LoRA transcriptions of the same 28-line poem. It sets the default
+meter/tempo, vocal range and span, tessitura, chord vocabulary and progression,
+Ins density, melody ratios, and pace. Section-dependent metrics are one-file
+evidence (`n=1`) from `goldfish_sectioned.abc`; the four-file bands are marked
+provisional. The corpus stays for structural statistics only. Regenerate from a
+folder of ABC files, the words, and a labelled file:
 
 ```bash
 python3 scripts/measure_targets.py --abc-dir /path/to/transcriptions \
-  --lyrics words.txt -o assets/target_profile.json
+  --lyrics words.txt --sectioned labelled.abc \
+  -o assets/target_profile.json
 ```
 
 Every band is wide, provisional, and named with its source in the JSON. The
-owner's real Style-block brief (`wolf_lyrics_style.txt`) was not in the fix
+The owner's real Style-block brief (`wolf_lyrics_style.txt`) was not in the fix
 pack, so intake was checked on the lyrics-only file.
 
 ## Optional abcsim assets (0.2.3)
@@ -133,21 +147,23 @@ ABC2MIDI=/path/to/abc2midi python3 -m unittest discover -s tests -p 'test_*.py'
 The tests cover Arabic syllabification and sadr/ajuz roles, the unvocalized
 fallback, a full compile/validate round trip, the report `line_map`,
 bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
-profile regeneration, a miner smoke test, novelty controls, and the seed
-budget, schema guard, and 16-beat rule.
+profile regeneration, form plans and per-bar meter, intra-bar chords, target
+comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
+novelty controls, and the seed budget, schema guard, and 16-beat rule. The
+0.2.6 suite is 87 tests, 2 skipped.
 
 ## Files
 
 - `SKILL.md` — the workflow the model follows.
-- `references/blueprint_schema.md` — full Blueprint schema, `line_map`, and error codes.
-- `references/vocal_craft.md` — prosody, phrase, cadence, motif, register rules.
+- `references/blueprint_schema.md` — full Blueprint schema, `line_map`, form plans, and error codes.
+- `references/vocal_craft.md` — prosody, phrase, cadence, motif, register, harmony, and form.
 - `references/corpus.md` — corpus percentiles, forms, chord loops, riffs, dedup note.
 - `assets/craft_thresholds.json` — provisional craft thresholds and calibration.
-- `assets/target_profile.json` — provisional LoRA pace/density bands and their source.
+- `assets/target_profile.json` — `target_profile/2`: LoRA range, tessitura, harmony, Ins/melody bands, defaults, and source.
 - `assets/example_*` — a working 30-bar example (prompt, intake, skeleton, Blueprint, ABC).
 - `assets/phrase_bank.json` — 48 optional 8/16-beat vocal phrases (`phrase_bank/2`).
 - `assets/corpus_fingerprints.bin` — bottom-256 novelty sketch (630 KB, threshold 0.08).
 - `assets/corpus_profile.dedup.candidate.json` — deduped profile candidate, inspection only.
 - `assets/PROVENANCE.md` — abcsim tag/commit, source corpus, SHA-256 for every asset.
 - `scripts/novelty_check.py` — stdlib-only advisory novelty check.
-- `tests/fixtures/` — the one good and three defective reference scores, plus the `suno-0100.abc` novelty control.
+- `tests/fixtures/` — the reference scores, the form-plan fixture, the target/sectioned fixtures, and the novelty control.
