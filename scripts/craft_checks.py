@@ -222,11 +222,19 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         line_map = derive_line_map(v_bars, key_info["tonic_pc"])
     lyric_lines = [r for r in line_map if r.get("notes")]
 
+    verse_bars_off_grid = []
     for sec in craft_sections:
         if sec["label"].lower().startswith("verse"):
             if int(sec["bars"]) % int(th["verse_bars_mod"]) != 0:
-                flag(f"verse has {sec['bars']} bars, not whole bayts; "
-                     f"one shatr is 4 bars and one bayt is 8")
+                if compiler_report:
+                    flag(f"verse has {sec['bars']} bars, not whole bayts; "
+                         f"one shatr is 4 bars and one bayt is 8")
+                else:
+                    # An external ABC's source lines and meter breaks do not
+                    # give a verse map, so this is a measurement, not a flag.
+                    verse_bars_off_grid.append({
+                        "section": sec.get("id") or sec.get("label"),
+                        "bars": int(sec["bars"])})
 
     allowed = [int(x) for x in th["line_bars_allowed"]]
     bad_lengths = sorted({int(r["bars"]) for r in lyric_lines
@@ -334,6 +342,7 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         "section_end_not_held": section_end_not_held,
         "very_short_notes": very_short_notes,
         "very_short_bars": very_short_bars,
+        "verse_bars_off_grid": verse_bars_off_grid,
         "long_note_share": round(long_share, 2) if long_share is not None else None,
         "long_note_bars": long_bars,
         "verse_register_range": (round(register_range, 1)
