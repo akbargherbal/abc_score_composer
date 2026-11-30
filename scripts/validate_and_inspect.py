@@ -193,6 +193,23 @@ def novelty_report(abc_path: str, bank_path: str | None = None) -> dict | None:
         return None
 
 
+def format_comparison(value, edge) -> tuple[str, str]:
+    """Format a target comparison so equal 2-decimal strings never mislead.
+
+    ``rest 0.23 < 0.23`` happened because 0.2296 and 0.2300 both round to
+    ``0.23``.  Pass/fail still uses the full floats; only the display gains
+    decimals until the two strings differ.
+    """
+    if isinstance(value, float) or isinstance(edge, float):
+        v, e = float(value), float(edge)
+        for places in (2, 3, 4, 6):
+            value_txt, edge_txt = f"{v:.{places}f}", f"{e:.{places}f}"
+            if value_txt != edge_txt:
+                return value_txt, edge_txt
+        return f"{v:.6f}", f"{e:.6f}"
+    return str(value), str(edge)
+
+
 def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  profile_path: str | None, abc2midi_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
@@ -647,8 +664,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 side, edge = "above", hi
             if side is None:
                 return
-            value_txt = f"{value:.2f}" if isinstance(value, float) else str(value)
-            edge_txt = f"{edge:.2f}" if isinstance(edge, float) else str(edge)
+            value_txt, edge_txt = format_comparison(value, edge)
             target_compare.append({
                 "metric": label,
                 "value": round(value, 3) if isinstance(value, float) else value,
