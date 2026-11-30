@@ -273,6 +273,30 @@ def normalize_kind(name: str) -> str:
     return known_kind(name) or "verse"
 
 
+def line_length_outliers(records: list[dict], distance: int = 4,
+                         limit: int = 6) -> list[dict]:
+    """Lines at least `distance` syllables from the median, capped at `limit`."""
+    counts = sorted(int(r.get("count") or 0) for r in records)
+    if not counts:
+        return []
+    mid = len(counts) // 2
+    med = (counts[mid] if len(counts) % 2
+           else (counts[mid - 1] + counts[mid]) / 2)
+    out = []
+    for rec in records:
+        count = int(rec.get("count") or 0)
+        if abs(count - med) >= distance:
+            out.append({"id": rec["id"], "count": count, "median": med})
+    return out[:limit]
+
+
+def normalized_lyric_text(text: str) -> str:
+    """Text identity for the reuse hint: tashkeel stripped, spacing collapsed."""
+    text = unicodedata.normalize("NFC", text or "")
+    text = "".join(ch for ch in text if ch not in ALL_MARKS)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def est_bars_for(syllables: int, tempo: int | None = None, role: str | None = None) -> int:
     """Structural budget: one hemistich is four bars, one bayt is eight.
 
@@ -553,21 +577,40 @@ def transpose_chord(symbol: str, semitones: int, prefer_flats: bool) -> str:
 
 def resolve_progression(target: dict | None, key: str,
                         progression: list[str] | None = None,
-                        harmonic_rhythm: int | None = None
+                        harmonic_rhythm: int | None = None,
+                        maqam: str | None = None,
+                        generic: bool = False,
                         ) -> tuple[list[str], int, str]:
     """Choose the skeleton's starting progression.
 
-    An explicit ``--progression`` wins.  Otherwise the target profile's
-    first-appearance chord order is used at its harmonic rhythm.  If the
-    profile is missing, fall back to the old four-chord loop, clearly labelled.
+    An explicit ``--progression`` wins.  Otherwise a maqam-specific chord order
+    is used when the profile has one (Kurd today); every other maqam keeps the
+    first-appearance order.  ``generic=True`` restores that order, so the 0.2.8
+    output stays reachable.  If the profile is missing, fall back to the old
+    four-chord loop, clearly labelled.
     """
     fallback = chord_loop(key)
     if progression:
         return progression, max(1, int(harmonic_rhythm or 2)), "explicit"
     defaults = (target or {}).get("defaults") or {}
-    prog = defaults.get("progression")
+    by_maqam = ((target or {}).get("progression_by_maqam") or {})
+    entry = None
+    if not generic and maqam:
+        entry = by_maqam.get(str(maqam).lower())
+    prog = None
+    source = None
+    rhythm_default = None
+    if entry:
+        prog = entry.get("progression")
+        source = entry.get("source")
+        rhythm_default = entry.get("harmonic_rhythm_bars")
+    if not prog:
+        prog = defaults.get("progression")
+        source = defaults.get("progression_source")
+        rhythm_default = defaults.get("harmonic_rhythm_bars")
     if prog:
-        src_key = defaults.get("key") or "Dm"
+        src_key = ((entry or {}).get("key")
+                   or defaults.get("key") or "Dm")
         try:
             semitones = (parse_key(key)["tonic_pc"]
                          - parse_key(src_key)["tonic_pc"]) % 12
@@ -575,10 +618,8 @@ def resolve_progression(target: dict | None, key: str,
         except Exception:
             semitones, prefer_flats = 0, True
         prog = [transpose_chord(str(ch), semitones, prefer_flats) for ch in prog]
-        rhythm = max(1, int(harmonic_rhythm
-                            or defaults.get("harmonic_rhythm_bars") or 2))
-        source = str(defaults.get("progression_source") or "target profile")
-        return prog, rhythm, f"target:{source}"
+        rhythm = max(1, int(harmonic_rhythm or rhythm_default or 2))
+        return prog, rhythm, f"target:{source or 'target profile'}"
     return fallback, max(1, int(harmonic_rhythm or 1)), "fallback"
 
 
@@ -718,13 +759,16 @@ def build_skeleton(out: dict, target: dict | None = None,
                    form_plan: dict | None = None,
                    loop: list[str] | None = None,
                    rhythm: int = 1,
-                   recompose: set[str] | None = None) -> dict:
+                   recompose: set[str] | None = None,
+                   generic_progression: bool = False) -> dict:
     """Fill the mechanical parts: sections, bars, ch, and syl ranges."""
     recompose = recompose or set()
     style = out.get("style") or {}
     key = style.get("suggested_key") or "Dm"
     if loop is None:
-        loop, rhythm, _ = resolve_progression(target, key)
+        loop, rhythm, _ = resolve_progression(
+            target, key, maqam=style.get("maqam"),
+            generic=generic_progression)
     rhythm = max(1, int(rhythm))
     targets = dict(DEFAULT_TARGETS)
     vocal_range = None
@@ -846,6 +890,9 @@ def main() -> int:
     ap.add_argument("--harmonic-rhythm", type=int, default=None,
                     help="bars per chord (default: profile, 2; explicit "
                          "progression default: 2)")
+    ap.add_argument("--generic-progression", action="store_true",
+                    help="use the profile's generic first-appearance order, "
+                         "not the maqam-specific one (restores 0.2.8)")
     ap.add_argument("--no-fit-duration", action="store_true",
                     help="keep the header-derived skeleton; do not trim it "
                          "to the lyric duration cap")
@@ -1102,6 +1149,9 @@ def main() -> int:
         "reference": reference,
         "target_reference": target_reference,
     }
+    outliers = line_length_outliers(line_records)
+    if outliers:
+        out["outliers"] = outliers
     if form_plan:
         out["form_plan"] = form_plan
 
@@ -1109,9 +1159,11 @@ def main() -> int:
         os.path.dirname(os.path.abspath(args.out)), "blueprint_skeleton.json")
     key = style.get("suggested_key") or "Dm"
     loop, rhythm, progression_source = resolve_progression(
-        target, key, progression, args.harmonic_rhythm)
+        target, key, progression, args.harmonic_rhythm,
+        maqam=style.get("maqam"), generic=args.generic_progression)
     skeleton = build_skeleton(out, target, form_plan, loop=loop, rhythm=rhythm,
-                              recompose=recompose)
+                              recompose=recompose,
+                              generic_progression=args.generic_progression)
     actual_bars = _skeleton_bar_count(skeleton)
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars
@@ -1173,6 +1225,24 @@ def main() -> int:
             est = " estimated" if r["estimated"] else ""
             print(f"  {r['id']:18s} {r['role']:4s} bayt {r['bayt']} "
                   f"{r['count']:3d} syl  ~{r['est_bars']} bars{est}  {r['text'][:60]}")
+    for item in outliers:
+        print(f"INFO outlier {item['id']} {item['count']} syl vs median "
+              f"{item['median']:g}")
+    same_as = {str(s.get("id")) for s in skeleton.get("sections") or []
+               if s.get("same_as")}
+    seen_text: dict[str, dict] = {}
+    hints: list[str] = []
+    for rec in line_records:
+        key = normalized_lyric_text(rec.get("text") or "")
+        if not key:
+            continue
+        first = seen_text.get(key)
+        if first is None:
+            seen_text[key] = rec
+        elif first["section"] != rec["section"] and rec["section"] not in same_as:
+            hints.append(f"REUSE HINT {rec['id']} repeats {first['id']}")
+    for line in hints[:6]:
+        print(line)
     meter_text = skeleton["meta"].get("meter", "4/4")
     mm = re.match(r"(\d+)/(\d+)", str(meter_text))
     beats_per_bar = (int(mm.group(1)) * 4 / int(mm.group(2))) if mm else 4.0

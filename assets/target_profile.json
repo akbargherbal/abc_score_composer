@@ -64,6 +64,22 @@
       "why": "Observed maximum, not a requirement.  A span over it is a warning that the line leaves the target singer's comfortable range."
     }
   },
+  "progression_by_maqam": {
+    "kurd": {
+      "harmonic_rhythm_bars": 2,
+      "key": "Dm",
+      "progression": [
+        "Dm",
+        "Eb",
+        "Gm",
+        "C",
+        "Bb",
+        "F"
+      ],
+      "source": "six uploaded scores (Run A rounds 2-3, Run B round 3)",
+      "why": "Both runs rejected the major A and moved to a flat-second colour; this is the chord set they settled on. Replicated in two independent runs, but still awaiting the reviewers' pasted ABCs for confirmation. Pass --generic-progression to restore the 0.2.8 order."
+    }
+  },
   "defaults": {
     "bars_per_shatr": 4,
     "harmonic_rhythm_bars": 2,

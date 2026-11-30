@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.2.10
+
+Capability release. Default output is unchanged except for the Kurd default
+progression, which both regression runs asked for; `--generic-progression`
+restores 0.2.8.
+
+### Added
+
+- **T1 `scripts/author_fill.py`:** turns `{line id: degree string}` into Fill
+  rows by cutting the string at the skeleton bars that own the line. `--merge`
+  keeps `ins`/`ch`/`syl` and meta, `--breath` reserves the compiler's trailing
+  breath, a note that crosses a bar line errors with the bar, and a bar with
+  two lyric lines points to hand-written rows. The example `verse_1` round-trips
+  to the original rows and the output passes `compile_abc.py --check`.
+- **T2 line-length outliers:** intake prints one `INFO outlier <line> N syl vs
+  median M` per line four or more syllables from the median (capped at six) and
+  writes an optional `outliers` key. A uniform fixture is silent.
+- **T3 `REUSE HINT`:** intake names an exact tashkeel-stripped repeat across
+  different headers (`REUSE HINT chorus_2.L1 repeats verse_1.L1`), capped at six.
+  It does not alias sections automatically.
+- **T4 Kurd progression:** `target_profile.json` gains
+  `progression_by_maqam.kurd` (`Dm Eb Gm C Bb F`, source: the six uploaded
+  scores). `resolve_progression` selects it for Kurd; `--progression` still
+  wins and the new `--generic-progression` restores the 0.2.8 order.
+
+### Defaults changed
+
+- Kurd skeletons use the maqam progression above instead of the generic order
+  ending in `Am7, A`. Reason: both regression runs rejected the major A, and the
+  old order was one-file evidence. `--generic-progression` restores it.
+
+### Rules removed or loosened
+
+None.
+
+### Tests
+
+- 145 passing, 2 skipped (with `abc2midi` installed). New
+  `test_author_fill.py` and `test_defaults_golden.py`; the goldens were
+  generated from the untouched 0.2.8 tree before the 0.2.9 edits.
+
 ## 0.2.9
 
 Docs and agent-prompt release. No code path, schema, default output or hard gate

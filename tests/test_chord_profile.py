@@ -41,19 +41,43 @@ class ChordProfileTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         return load(skel), p.stdout
 
-    def test_default_uses_target_vocabulary_and_two_bar_rhythm(self):
+    def test_default_uses_maqam_progression_and_two_bar_rhythm(self):
         profile = load(os.path.join(ASSETS, "target_profile.json"))
-        expected = profile["defaults"]["progression"]
+        expected = profile["progression_by_maqam"]["kurd"]["progression"]
         self.assertGreaterEqual(len(expected), 6)
         self.assertLessEqual(len(expected), 9)
         skeleton, stdout = self._skeleton()
         got = chords(skeleton)
         self.assertTrue(set(got) <= set(expected), (set(got), set(expected)))
+        self.assertIn("Eb", got)
+        self.assertNotIn("A", got)
+        self.assertNotIn("Am7", got)
         self.assertGreaterEqual(len(set(got)), 6)
         # The default harmonic rhythm is two bars per chord.
         intro = skeleton["sections"][0]["bars"]
         self.assertEqual(intro[0]["ch"], intro[1]["ch"])
         self.assertIn("target chords", stdout)
+
+    def test_generic_progression_restores_the_old_order(self):
+        profile = load(os.path.join(ASSETS, "target_profile.json"))
+        expected = profile["defaults"]["progression"]
+        skeleton, stdout = self._skeleton("--generic-progression")
+        got = chords(skeleton)
+        self.assertTrue(set(got) <= set(expected), (set(got), set(expected)))
+        self.assertIn("target chords", stdout)
+
+    def test_non_kurd_maqam_keeps_the_generic_order(self):
+        tmp = tempfile.mkdtemp(prefix="abc_chords_bayati_")
+        skel = os.path.join(tmp, "skel.json")
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
+                 "--in", os.path.join(BASE, "tests", "prompts",
+                                      "short_bayati.txt"),
+                 "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        profile = load(os.path.join(ASSETS, "target_profile.json"))
+        got = chords(load(skel))
+        self.assertTrue(set(got) <= set(profile["defaults"]["progression"]))
+        self.assertNotIn("Eb", got)
 
     def test_explicit_progression_and_rhythm_win(self):
         prog = ["Dm", "C", "Bb", "Gm"]

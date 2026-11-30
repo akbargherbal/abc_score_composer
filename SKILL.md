@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.9"
+version: "0.2.10"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -35,9 +35,9 @@ python3 <skill>/scripts/intake_lyrics.py --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json
 ```
 
-Read the printed table: each line gets an id (`verse_1.L1`), role (`sadr`/
-`ajuz`), bayt number and bar budget. Roles come from a trailing `...`, else
-alternate. Tashkeel is counted; unvocalized lines are `estimated`.
+Read the table: each line gets an id (`verse_1.L1`), role (`sadr`/`ajuz`),
+bayt number and bar budget. Roles come from a trailing `...`, else alternate.
+Tashkeel is counted; unvocalized lines are `estimated`.
 
 The skeleton's sections, bars, `ch`, `syl` and `meta.targets` are **defaults**;
 `ch` is a starting progression, not a fixed loop.
@@ -68,18 +68,18 @@ metric break or a recomposed final chorus, pass `--form-plan plan.json`
 ```
 
 `instrumental_before`, `instrumental_after` and `pickup` carry no lyric;
-syllables spread over `vocal_bars`, not four per line. `copy_from` copies bars
-with `from`/`take`; tag bars are rewritten explicitly. Set `"recompose": true`
-instead of `copy_from` to give a repeated chorus its own bars and `syl`. The
-printed `target form` line is one-file evidence (`n=1`).
+syllables spread over `vocal_bars`. `copy_from` copies bars with `from`/`take`;
+tag bars are rewritten explicitly. Set `"recompose": true` instead of
+`copy_from` to give a repeated chorus its own bars and `syl`. `target form` is
+one-file evidence (`n=1`).
 
-**Harmony plan.** Before filling bars, choose 6–9 chords from the target
-vocabulary and a harmonic rhythm; override the default when the melody calls:
+**Harmony plan.** Choose 6–9 chords from the target vocabulary and a harmonic
+rhythm; override the default when the melody calls:
 
 ```bash
 python3 <skill>/scripts/intake_lyrics.py --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json \
-  --progression "Dm C Bb Gm Am F A" --harmonic-rhythm 2
+  --progression "Dm Eb Gm C Bb F" --harmonic-rhythm 2
 ```
 
 ## 2. Write `fill.json`
@@ -105,6 +105,7 @@ trailing `+`/`-` shift octaves. Durations are beats (`0.25`, `0.5`, `1`, `2`);
 `~` ties. Full schema, `ch` lists, per-bar `meter`, errors:
 `references/blueprint_schema.md`. Worked examples: `assets/example_fill.json`,
 `assets/example_blueprint_skeleton.json`, `assets/phrase_bank.json`.
+`scripts/author_fill.py` turns `{line: degrees}` into rows (`--merge`).
 
 ## 3. Compile and inspect
 
@@ -119,8 +120,8 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
 
 **Dry run.** `--check` reports every bar error plus craft/variety; compile for the final check.
 
-The delivered ABC has no `w:` lines. A verse that is not whole bayts fails with
-`bad_verse_bars`; the compiler inserts the missing breath. The grid is `L:1/16`
+A verse that is not whole bayts fails with `bad_verse_bars`; the compiler
+inserts the missing breath. The grid is `L:1/16`
 unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
 
 **Reading the ABC surface:** a whole-bar rest is `Z4|`/`Z2|`; a 1.25-beat note
@@ -136,8 +137,8 @@ boundaries, so they can differ from a per-bar hand count.
   form first; lower the tempo only when the brief does not fix the pace.
   `--verbose` lists all; fail only if `meta.targets.craft` is true with
   `--strict`. `TARGET` prints the top three deltas or `TARGET matches profile`;
-  `--verbose` adds full comparison and `BAND (info)` corpus context. Corpus
-  section bands are context; the form plan and lyric structure decide sections.
+  `--verbose` adds full comparison and `BAND (info)` corpus context; corpus
+  bands are context, the form plan and lyric structure decide sections.
 - `ACCEPTED` marks a style flag declared in `meta.flag_exceptions`; `--strict`
   does not fail it. Hard errors cannot be accepted away.
 - **Flag order and bands:** `references/metrics.md`.
@@ -182,7 +183,7 @@ transcriptions; `assets/corpus_profile.json` is verbose-only context.
 
 ## Rules
 
-- The model composes; tools measure. No hand-written ABC or hand-computed bars.
+- The model composes; tools measure.
 - Stdlib only, plus `abc2midi`.
 - If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
   `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.

@@ -148,6 +148,58 @@ class IntakeKindTests(unittest.TestCase):
         _, data, _, _, _ = self._intake(text)
         self.assertEqual(data["sections"][-1]["kind"], "verse")
 
+    def test_line_length_outlier_prints_info_and_json_key(self):
+        words = " ".join(["kalima"] * 11)
+        long_line = " ".join(["kalima"] * 18)
+        text = ("Maqam Kurd\n[Verse 1]\n"
+                + "\n".join([words] * 5) + "\n" + long_line + "...\n")
+        _, data, skel, _, _ = self._intake(text)
+        self.assertIn("outliers", data)
+        self.assertEqual(len(data["outliers"]), 1)
+        self.assertEqual(data["outliers"][0]["count"], 18)
+        self.assertEqual(len(skel["sections"][0]["bars"]), 24)  # 6 lines x 4 bars
+
+    def test_uniform_line_lengths_print_no_outlier(self):
+        words = " ".join(["kalima"] * 11)
+        text = ("Maqam Kurd\n[Verse 1]\n" + "\n".join([words] * 6) + "\n")
+        tmp = tempfile.mkdtemp(prefix="abc_uniform_")
+        prompt = os.path.join(tmp, "prompt.txt")
+        with open(prompt, "w", encoding="utf-8") as f:
+            f.write(text)
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
+                 "-o", os.path.join(tmp, "intake.json"),
+                 "--skeleton", os.path.join(tmp, "skel.json")])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn("outlier", p.stdout)
+        self.assertNotIn("outliers", load(os.path.join(tmp, "intake.json")))
+
+    def test_reuse_hint_for_repeated_line_under_different_headers(self):
+        line = " ".join(["kalima"] * 11)
+        text = ("Maqam Kurd\n[Verse 1]\n" + line + "\n[Chorus 2]\n"
+                + line + "\n")
+        tmp = tempfile.mkdtemp(prefix="abc_reuse_")
+        prompt = os.path.join(tmp, "prompt.txt")
+        with open(prompt, "w", encoding="utf-8") as f:
+            f.write(text)
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
+                 "-o", os.path.join(tmp, "intake.json"),
+                 "--skeleton", os.path.join(tmp, "skel.json")])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("REUSE HINT chorus_2.L1 repeats verse_1.L1", p.stdout)
+
+    def test_no_reuse_hint_without_exact_repeats(self):
+        text = ("Maqam Kurd\n[Verse 1]\n" + " ".join(["kalima"] * 11)
+                + "\n[Refrain]\n" + " ".join(["shams"] * 11) + "\n")
+        tmp = tempfile.mkdtemp(prefix="abc_reuse_none_")
+        prompt = os.path.join(tmp, "prompt.txt")
+        with open(prompt, "w", encoding="utf-8") as f:
+            f.write(text)
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
+                 "-o", os.path.join(tmp, "intake.json"),
+                 "--skeleton", os.path.join(tmp, "skel.json")])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn("REUSE HINT", p.stdout)
+
     def test_verse_header_unchanged(self):
         _, data, _, _, _ = self._intake(self._prompt())
         kinds = {s["name"]: s["kind"] for s in data["sections"]}

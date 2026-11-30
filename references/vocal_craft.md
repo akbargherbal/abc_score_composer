@@ -47,7 +47,9 @@ Before filling bars, write a **harmony plan**: choose 6–9 chords from the targ
 vocabulary and a harmonic rhythm (the default is two bars per chord). The
 skeleton's `ch` is that starting progression; change a bar's `ch` when the
 melody or the words call for it. Two chords may share a bar with a `ch` list
-(see `blueprint_schema.md`).
+(see `blueprint_schema.md`). For Kurd the default order is
+`Dm Eb Gm C Bb F`; `--generic-progression` restores the older generic order,
+and an explicit `--progression` always wins.
 
 A chorus or outro may end on degree `1`. A verse sadr should not: if every
 phrase lands on the tonic the ear stops hearing where the sentence is going.

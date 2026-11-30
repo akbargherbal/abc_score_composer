@@ -241,7 +241,8 @@ class SkeletonTests(unittest.TestCase):
         intake = os.path.join(tmp, "intake.json")
         run([os.path.join(SCRIPTS, "intake_lyrics.py"),
              "--in", os.path.join(ASSETS, "example_prompt.txt"),
-             "-o", intake, "--skeleton", sk_path], check=True)
+             "-o", intake, "--skeleton", sk_path,
+             "--generic-progression"], check=True)
         skeleton = load(sk_path)
         full = load(os.path.join(ASSETS, "example_blueprint.json"))
         skeleton["motifs"] = full.get("motifs", {})

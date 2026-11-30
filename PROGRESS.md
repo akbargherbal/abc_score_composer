@@ -1,7 +1,16 @@
-# abc-score-writer 0.2.9: progress
+# abc-score-writer 0.2.10: progress
 
 Branch: main   Plan: docs/abc-score-writer_implementation_plan_0.2.9_to_0.2.12.md
-Last updated: 2026-11-30   Tests: 129 passing, 2 skipped
+Last updated: 2026-11-30   Tests: 145 passing, 2 skipped
+
+## 0.2.10 (T1-T4)
+
+- [x] T1 scripts/author_fill.py + tests/test_author_fill.py
+- [x] T2 line-length outlier INFO and intake `outliers`
+- [x] T3 REUSE HINT for exact repeated lines
+- [x] T4 Kurd progression_by_maqam + --generic-progression
+- [x] Goldens from the untouched 0.2.8 tree (tests/fixtures/golden_0_2_8)
+- [x] VERSION, CHANGELOG, packages; footprint 30,888 B
 
 ## 0.2.9 (D1-D7)
 

@@ -495,6 +495,19 @@ def build_profile(rows: list[dict], lyrics: dict | None,
                "scripts/measure_targets.py when more transcriptions are added.",
         "source": [r["file"] for r in included],
         "lyrics": lyrics,
+        "progression_by_maqam": {
+            "kurd": {
+                "harmonic_rhythm_bars": 2,
+                "key": "Dm",
+                "progression": ["Dm", "Eb", "Gm", "C", "Bb", "F"],
+                "source": "six uploaded scores (Run A rounds 2-3, Run B round 3)",
+                "why": "Both runs rejected the major A and moved to a flat-second "
+                       "colour; this is the chord set they settled on. Replicated "
+                       "in two independent runs, but still awaiting the reviewers' "
+                       "pasted ABCs for confirmation. Pass --generic-progression "
+                       "to restore the 0.2.8 order.",
+            },
+        },
         "defaults": {
             "meter": _mode(meters),
             "tempo": int(round(statistics.median(tempo_values))) if tempo_values else 90,
