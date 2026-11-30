@@ -9,7 +9,8 @@ Last updated: 2026-11-30   Tests: 174, 2 skipped
 - [x] S1 remove false alarms on the good set (seconds, line/verse gating, advisory bands, SKILL wording)
 - [x] S2 separate good from weak on step and repeat (`step_ratio_max` 0.69, `tests/test_separation.py`)
 - [x] S5 VERSION 0.2.13, CHANGELOG, packages; footprint 31,003 B
-- [ ] S3 line-length range design document (0.2.14; needs second approval)
+- [x] S3A line-length range design document (`docs/design_line_length_range.md`)
+- [ ] S3B implementation (0.2.14); awaits the second approval
 
 ## 0.2.12 (I1-I4)
 
