@@ -582,15 +582,23 @@ def resolve_progression(target: dict | None, key: str,
 
 
 def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
-    """Split a line's syllables over its bars, balancing the remainder."""
+    """Split a line's syllables over its bars, middle-weighted.
+
+    The last bar of a line carries the breath, so it should not also take the
+    extra syllable when another bar can.  18 syllables over 4 bars becomes
+    ``4/5/5/4``, not ``5/4/4/5``.
+    """
     bars = max(1, min(bars, count))
     base, rem = divmod(count, bars)
-    left, right = (rem + 1) // 2, rem // 2
     sizes = [base] * bars
-    for i in range(left):
-        sizes[i] += 1
-    for i in range(right):
-        sizes[bars - 1 - i] += 1
+    if rem:
+        # Fill extras from the middle outward, never the last bar unless it is
+        # the only bar.  rem < bars, so the last bar is always avoidable.
+        order = (list(range(bars - 1)) if bars > 1 else [0])
+        center = (bars - 1) / 2
+        order.sort(key=lambda i: (abs(i - center), i))
+        for i in order[:rem]:
+            sizes[i] += 1
     out, start = [], 1
     for n in sizes:
         if n:

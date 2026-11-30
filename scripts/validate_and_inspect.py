@@ -363,6 +363,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     alignment = None
     targets = {}
     intake_targets = {}
+    auto_breath = []
     maqam = None
     comp_report = None
     accepted_flags = []
@@ -378,6 +379,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         intake_targets = (comp_report.get("meta") or {}).get("intake_targets") or {}
         maqam = (comp_report.get("meta") or {}).get("maqam")
         accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
+        auto_breath = comp_report.get("auto_breath") or []
         if melisma is not None:
             melisma = {"rate": melisma, "notes": comp_report.get("vocal_notes"),
                        "syllables": comp_report.get("syllables"), "source": "report"}
@@ -708,6 +710,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     metrics["target_deltas"] = [
         d["text"] for d in actionable_deltas if not is_accepted(d["text"])]
     metrics["accepted_flags"] = accepted_flags
+    metrics["auto_breath"] = auto_breath
     if accepted_flags:
         flags.append("ACCEPTED " + ", ".join(str((x or {}).get("flag")) for x in accepted_flags))
 
@@ -859,6 +862,17 @@ def _num(value, fmt="{:.2f}") -> str:
     return fmt.format(value) if isinstance(value, float) else str(value)
 
 
+def print_auto_breath(m: dict) -> None:
+    """Show every bar where the compiler shortened notes to make a breath."""
+    items = m.get("auto_breath") or []
+    for item in items[:6]:
+        required = item.get("required", item.get("beats"))
+        print(f"INFO compiler shortened {item['section']} bar {item['bar']} by "
+              f"{item['beats']:g} beats to fit a {required:g}-beat breath")
+    if len(items) > 6:
+        print(f"INFO ... {len(items) - 6} more auto-breath bars")
+
+
 def print_compact(m: dict, path: str) -> None:
     """One line on success; only failing flags on failure."""
     craft = m.get("craft") or {}
@@ -889,6 +903,7 @@ def print_compact(m: dict, path: str) -> None:
             print(f"INFO {item['section']} is bar-for-bar identical to "
                   f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
                   f"from/take override and explicit voc")
+        print_auto_breath(m)
         if nov_line:
             print(nov_line)
         return
@@ -1025,6 +1040,7 @@ def print_verbose(m: dict, path: str) -> None:
         print("WARNINGS")
         for w in m["warnings"][:8]:
             print("  " + w)
+    print_auto_breath(m)
     nov = m.get("novelty") or {}
     if nov.get("line"):
         print(nov["line"])

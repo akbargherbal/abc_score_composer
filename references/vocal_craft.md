@@ -68,7 +68,8 @@ line repeated.
 
 ### 3. Breathe at the hemistich
 
-End the sadr with at least `r:1.5`; end the bayt with `r:2`. A breath rest is
+End the sadr with half a bar of rest (`r:1` in 2/4; `r:1.5` in 4/4) and the
+bayt with half a bar too (`r:1` in 2/4; `r:2` in 4/4). A breath rest is
 not decoration: it tells the singer and the listener that a line ended. Put it
 in the last bar of the line, not after the next line has already begun.
 

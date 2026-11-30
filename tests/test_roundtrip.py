@@ -252,6 +252,11 @@ class SkeletonTests(unittest.TestCase):
             for bar, src in zip(sec["bars"], source["bars"]):
                 bar["voc"] = src.get("voc", "rest")
                 bar["ins"] = src.get("ins", "rest")
+                # The shipped example's music was written to its own syllable
+                # split; copy that too so this test is about the roundtrip, not
+                # about intake's (deliberately different) middle-weighted split.
+                if src.get("syl") is not None:
+                    bar["syl"] = src["syl"]
         completed = os.path.join(tmp, "completed.json")
         with open(completed, "w", encoding="utf-8") as f:
             json.dump(skeleton, f)

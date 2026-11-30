@@ -280,12 +280,14 @@ def trailing_rest(events) -> Fraction:
     return total
 
 
-def ensure_breath(events: list[dict], required: float) -> Fraction:
+def ensure_breath(events: list[dict], required: float,
+                  section: str | None = None, bar: int | None = None) -> Fraction:
     """Guarantee a trailing breath rest, shortening notes if the bar is full.
 
     Returns the number of beats that had to be taken from notes (0 when the
     rest was already long enough).  Raises when even the shortest allowed note
-    cannot make room; the composer then has to shorten that bar deliberately.
+    cannot make room; the composer then has to reduce the bar's groups or move
+    a syllable to a neighbouring bar.
     """
     need = Fraction(str(required)).limit_denominator(64) - trailing_rest(events)
     if need <= 0:
@@ -304,10 +306,15 @@ def ensure_breath(events: list[dict], required: float) -> Fraction:
         if need <= 0:
             break
     if need > 0:
+        groups = sum(1 for ev in events if ev["type"] == "note")
+        where = ""
+        if section is not None and bar is not None:
+            where = f" in {section} bar {bar} ({groups} vocal groups)"
         raise CompileError(
             "breath_space",
-            f"cannot fit r:{required} breath without deleting notes; "
-            f"shorten an earlier note in this bar",
+            f"cannot fit r:{required} breath{where}; use fewer groups in that "
+            f"bar or move a syllable to a neighbouring bar",
+            section, bar,
         )
     # Put the freed time after the last note.
     if events and events[-1]["type"] == "rest":
@@ -721,11 +728,11 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                     elif role == "ajuz":
                         breath = max(breath, min(2.0, float(beats) * 0.5))
                 if breath and any(ev["type"] == "note" for ev in voc_events):
-                    freed = ensure_breath(voc_events, breath)
+                    freed = ensure_breath(voc_events, breath, sec["id"], bi + 1)
                     if freed:
                         auto_breath.append({
                             "section": sec["id"], "bar": bi + 1,
-                            "beats": float(freed),
+                            "beats": float(freed), "required": float(breath),
                         })
 
                 if bar_chords:

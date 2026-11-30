@@ -34,11 +34,11 @@ Last updated: 2026-11-30   Last commit: <pending>   Tests: 103 passing, 2 skippe
 
 - [ ] WP7 --check dry run (investigation first)
 - [ ] WP8 Flag -> location
-- [ ] WP9 rest 0.23 < 0.23 display fix
-- [ ] WP10 Cadence wording
+- [x] WP9 rest 0.23 < 0.23 display fix
+- [x] WP10 Cadence wording
 - [ ] WP11 Flag priority guidance (D5=proposed)
-- [ ] WP12 Two-rounds wording
-- [ ] WP13 Small docs batch
+- [x] WP12 Two-rounds wording
+- [x] WP13 Small docs batch
 - [ ] WP14 references/metrics.md + drift test
 
 ## Release
