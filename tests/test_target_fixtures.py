@@ -43,7 +43,7 @@ class TargetFixtureTests(unittest.TestCase):
                 data, _ = inspect(path)
                 self.assertTrue(data["ok"])
                 self.assertFalse([f for f in data["craft"]["flags"]
-                                  if "held for a beat" in f])
+                                  if "of vocal notes are held for" in f])
                 self.assertEqual(data["pace_flags"], [])
                 self.assertFalse([f for f in data["variety_flags"]
                                   if "whole-song" in f])
@@ -53,11 +53,14 @@ class TargetFixtureTests(unittest.TestCase):
                 self.assertNotIn("corpus p10-p90", card)
                 self.assertNotIn("PACE", card)
 
-    def test_agent_fixture_raises_all_three(self):
+    def test_agent_fixture_raises_variety_only(self):
+        # 0.2.13 measures long notes in seconds and treats an estimated
+        # syllable count as advisory, so the bear's only remaining style
+        # defect is whole-song rhythm variety.
         data, card = inspect(os.path.join(TARGET, "agent", BEAR))
-        self.assertTrue(any("held for a beat" in f
-                            for f in data["craft"]["flags"]), card)
-        self.assertTrue(data["pace_flags"], card)
+        self.assertFalse(any("of vocal notes are held for" in f
+                             for f in data["craft"]["flags"]), card)
+        self.assertEqual(data["pace_flags"], [], card)
         self.assertTrue(any("whole-song" in f
                             for f in data["variety_flags"]), card)
 

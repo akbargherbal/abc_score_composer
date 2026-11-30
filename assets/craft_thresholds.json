@@ -23,7 +23,7 @@
     }
   },
   "thresholds": {
-    "long_note_beats": 1.0,
+    "long_note_seconds": 1.0,
     "long_note_share_max": 0.10,
     "long_note_share_max_melismatic": 0.10,
     "verse_bars_mod": 4,
