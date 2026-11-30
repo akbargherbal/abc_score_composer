@@ -137,8 +137,9 @@ boundaries, so they can differ from a per-bar hand count.
   `bad_section`, `bad_verse_bars` (verses), `breath_space`, any `abc2midi`
   error/warning, `DURATION unrepresentable` (not the lyric budget).
 - **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE,
-  lyric `DURATION` (over the `0.371 × N` cap only, 10% tolerance). Patch the
-  form first; lower the tempo only when the brief does not fix the pace.
+  lyric `DURATION` (over the `0.371 × N` cap only, 10% tolerance). Style
+  flags invite a look, not a patch: fix only a hard gate, `TARGET edited` or
+  `DURATION`. Lower the tempo only when the brief does not fix it.
   `--verbose` lists all; fail only if `meta.targets.craft` is true with
   `--strict`. `TARGET` prints the top three deltas or `TARGET matches profile`;
   `--verbose` adds full comparison and `BAND (info)` corpus context; corpus
@@ -155,9 +156,10 @@ Style flags are info, not a patch order; fixes: `references/vocal_craft.md`.
 ## 5. Release
 
 Deliver when every hard gate above is clean and `syl` covers the vocal bars.
-Style flags are reported; fix them unless they are a declared target trait or
-accepted exception. `TARGET edited` means `meta.targets` no longer matches what
-intake wrote: change a target only when the owner asked. No `w:` lines.
+Style flags invite a look, not an order; a declared trait or accepted
+exception may stay. `TARGET edited` means `meta.targets` no longer
+matches what intake wrote: change a target only when the owner asked. No `w:`
+lines.
 
 ## Five rules
 

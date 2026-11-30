@@ -537,7 +537,11 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     }
     pace_flags: list[str] = []
     pace_band = pace["band"] or {}
-    if (pace["syllables_per_second"] is not None
+    # syl/s uses a syllable count that is only estimated when there are no
+    # lyrics, so an estimate never raises a pace flag.  The value stays in the
+    # JSON and under --verbose.
+    if (pace.get("source") != "estimated"
+            and pace["syllables_per_second"] is not None
             and pace_band.get("min") is not None
             and not (pace_band["min"] <= pace["syllables_per_second"] <= pace_band["max"])):
         pace_flags.append(
@@ -753,11 +757,14 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         def motion_where(key: str) -> str:
             return compact_bars(top_bars(motion["counts"].get(key, {})))
 
-        compare("range", span, tbands.get("vocal_span_max"))
+        # Range, leap, Ins, chords and contour bands came from four takes of one
+        # poem, so they stay measured but advisory: shown under --verbose and
+        # in target_compare, never on the default card.
+        compare("range", span, tbands.get("vocal_span_max"), actionable=False)
         compare("step", metrics["step_ratio"], tbands.get("step_ratio_max"),
                 where=motion_where("step"))
         compare("leap", metrics["leap_ratio"], tbands.get("leap_ratio_max"),
-                where=motion_where("leap"))
+                actionable=False, where=motion_where("leap"))
         compare("repeat", metrics["repeat_ratio"], tbands.get("repeat_ratio_min"),
                 where=compact_bars(motion["no_repeat"]))
         compare("rest", metrics["rest_ratio"], tbands.get("rest_ratio_min"),
@@ -766,10 +773,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         compare("ins_active", metrics["ins_active_ratio"],
                 tbands.get("ins_active_max"))
         compare("ins_under_vocal", metrics["ins_under_vocal"],
-                tbands.get("ins_under_vocal_max"))
+                tbands.get("ins_under_vocal_max"), actionable=False)
         compare("call_response", call_ratio, tbands.get("call_response_min"))
         compare("chords", metrics["chord_distinct"],
-                tbands.get("chord_distinct_min"))
+                tbands.get("chord_distinct_min"), actionable=False)
         whole = ((variety.get("metrics") or {})
                  .get("rhythm_variety_whole") or {})
         whole_ratio = whole.get("ratio")
@@ -789,9 +796,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                     .get("contour_overlap") or {}).values()]
         if overlaps:
             compare("contour", round(sum(overlaps) / len(overlaps), 3),
-                    tbands.get("contour_overlap_max"))
+                    tbands.get("contour_overlap_max"), actionable=False)
         compare("syl/s", pace.get("syllables_per_second"),
-                tbands.get("syllables_per_second"))
+                tbands.get("syllables_per_second"),
+                actionable=pace.get("source") in ("report", "w:"))
         compare("s/line", pace.get("seconds_per_line"),
                 tbands.get("seconds_per_lyric_line"),
                 actionable=pace.get("source") in ("report", "w:"))

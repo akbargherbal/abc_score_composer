@@ -21,7 +21,7 @@ import os
 import statistics
 
 DEFAULTS = {
-    "long_note_beats": 1.0,
+    "long_note_seconds": 1.0,
     "long_note_share_max": 0.10,
     "long_note_share_max_melismatic": 0.10,
     "verse_bars_mod": 4,
@@ -149,16 +149,21 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         if msg not in flags:
             flags.append(msg)
 
+    # A beat is whatever the transcriber's tempo says: one beat is 0.5 s at
+    # 120 BPM but 0.75 s at 80 BPM, so a beat count is not comparable across
+    # files.  Convert every note to seconds at the score tempo first.
+    tempo = float(tempo or ((compiler_report or {}).get("meta") or {}).get("tempo") or 90)
+    long_limit = float(th["long_note_seconds"])
+
+    def is_long(ev: dict) -> bool:
+        return (ev["type"] == "note"
+                and float(ev["dur"]) * 60.0 / tempo >= long_limit)
+
     note_count = sum(1 for bar in v_bars for ev in bar["events"] if ev["type"] == "note")
-    long_count = sum(
-        1 for bar in v_bars for ev in bar["events"]
-        if ev["type"] == "note" and float(ev["dur"]) >= float(th["long_note_beats"])
-    )
+    long_count = sum(1 for bar in v_bars for ev in bar["events"] if is_long(ev))
     long_share = long_count / note_count if note_count else None
     long_bars = [bi + 1 for bi, bar in enumerate(v_bars)
-                 if any(ev["type"] == "note"
-                        and float(ev["dur"]) >= float(th["long_note_beats"])
-                        for ev in bar["events"])]
+                 if any(is_long(ev) for ev in bar["events"])]
     hold_band = str(((compiler_report or {}).get("meta") or {})
                     .get("hold_band") or "").lower()
     ceiling = float(th["long_note_share_max_melismatic"]
@@ -166,7 +171,8 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                     else th["long_note_share_max"])
     if long_share is not None and long_share > ceiling:
         where = f"; {_compact_bars(long_bars)}" if long_bars else ""
-        flag(f"{long_share:.0%} of vocal notes are held for a beat or more; "
+        flag(f"{long_share:.0%} of vocal notes are held for "
+             f"{long_limit:.1f} s or more; "
              f"the active ceiling is {ceiling:.0%}"
              + (" (melismatic)" if hold_band == "melismatic" else "")
              + "; keep long notes for cadences"
@@ -216,11 +222,19 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         line_map = derive_line_map(v_bars, key_info["tonic_pc"])
     lyric_lines = [r for r in line_map if r.get("notes")]
 
+    verse_bars_off_grid = []
     for sec in craft_sections:
         if sec["label"].lower().startswith("verse"):
             if int(sec["bars"]) % int(th["verse_bars_mod"]) != 0:
-                flag(f"verse has {sec['bars']} bars, not whole bayts; "
-                     f"one shatr is 4 bars and one bayt is 8")
+                if compiler_report:
+                    flag(f"verse has {sec['bars']} bars, not whole bayts; "
+                         f"one shatr is 4 bars and one bayt is 8")
+                else:
+                    # An external ABC's source lines and meter breaks do not
+                    # give a verse map, so this is a measurement, not a flag.
+                    verse_bars_off_grid.append({
+                        "section": sec.get("id") or sec.get("label"),
+                        "bars": int(sec["bars"])})
 
     allowed = [int(x) for x in th["line_bars_allowed"]]
     bad_lengths = sorted({int(r["bars"]) for r in lyric_lines
@@ -228,9 +242,9 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                           and int(r["bars"]) not in allowed})
     # Source-line breaks in an external ABC are a transcription artefact; they
     # do not tell us how many bars a hemistich was meant to take.  Only judge
-    # them when the compiler report carries the real line map.
-    unusual = bool(bad_lengths) and not all(b == 1 for b in bad_lengths)
-    if bad_lengths and (compiler_report or unusual):
+    # them when the compiler report carries the real line map.  The measured
+    # lengths stay in metrics["line_lengths"] for every score.
+    if bad_lengths and compiler_report:
         flag(f"lyric line lengths {bad_lengths} bars are outside {allowed}; "
              f"a hemistich should be 2 or 4 bars")
 
@@ -299,7 +313,7 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         if not line["bars"]:
             continue
         dur = last_note_dur(line["bars"][-1])
-        if dur is not None and dur < float(th["long_note_beats"]):
+        if dur is not None and dur * 60.0 / tempo < long_limit:
             line_ends_not_held += 1
     section_end_not_held = 0
     for sec in craft_sections:
@@ -311,9 +325,8 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         if last_bar is None:
             continue
         dur = last_note_dur(last_bar)
-        if dur is not None and dur < float(th["long_note_beats"]):
+        if dur is not None and dur * 60.0 / tempo < long_limit:
             section_end_not_held += 1
-    tempo = float(tempo or ((compiler_report or {}).get("meta") or {}).get("tempo") or 90)
     short_limit = float(th["very_short_note_seconds"])
     very_short_bars = sorted({bi + 1 for bi, bar in enumerate(v_bars)
                               for ev in bar.get("events") or []
@@ -329,6 +342,7 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         "section_end_not_held": section_end_not_held,
         "very_short_notes": very_short_notes,
         "very_short_bars": very_short_bars,
+        "verse_bars_off_grid": verse_bars_off_grid,
         "long_note_share": round(long_share, 2) if long_share is not None else None,
         "long_note_bars": long_bars,
         "verse_register_range": (round(register_range, 1)

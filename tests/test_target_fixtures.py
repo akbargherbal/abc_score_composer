@@ -43,7 +43,7 @@ class TargetFixtureTests(unittest.TestCase):
                 data, _ = inspect(path)
                 self.assertTrue(data["ok"])
                 self.assertFalse([f for f in data["craft"]["flags"]
-                                  if "held for a beat" in f])
+                                  if "of vocal notes are held for" in f])
                 self.assertEqual(data["pace_flags"], [])
                 self.assertFalse([f for f in data["variety_flags"]
                                   if "whole-song" in f])
@@ -53,15 +53,18 @@ class TargetFixtureTests(unittest.TestCase):
                 self.assertNotIn("corpus p10-p90", card)
                 self.assertNotIn("PACE", card)
 
-    def test_agent_fixture_raises_all_three(self):
+    def test_agent_fixture_raises_variety_only(self):
+        # 0.2.13 measures long notes in seconds and treats an estimated
+        # syllable count as advisory, so the bear's only remaining style
+        # defect is whole-song rhythm variety.
         data, card = inspect(os.path.join(TARGET, "agent", BEAR))
-        self.assertTrue(any("held for a beat" in f
-                            for f in data["craft"]["flags"]), card)
-        self.assertTrue(data["pace_flags"], card)
+        self.assertFalse(any("of vocal notes are held for" in f
+                             for f in data["craft"]["flags"]), card)
+        self.assertEqual(data["pace_flags"], [], card)
         self.assertTrue(any("whole-song" in f
                             for f in data["variety_flags"]), card)
 
-    def test_profile_regenerates_from_fixtures(self):
+    def test_profile_regenerates_from_fixtures_except_step_band(self):
         p = run([os.path.join(SCRIPTS, "measure_targets.py"),
                  "--abc-dir", os.path.join(TARGET, "lora"),
                  "--lyrics", os.path.join(TARGET, "lyrics_only.txt"),
@@ -72,7 +75,14 @@ class TargetFixtureTests(unittest.TestCase):
         with open(os.path.join(ASSETS, "target_profile.json"),
                   encoding="utf-8") as f:
             shipped = json.load(f)
-        self.assertEqual(json.loads(p.stdout), shipped)
+        regenerated = json.loads(p.stdout)
+        # 0.2.13 S2.1: step_ratio_max is set from the 22 rated fixtures (the
+        # midpoint of the measured good/weak gap), not from the four LoRA
+        # takes, so measure_targets.py cannot reproduce that one band.
+        shipped_step = shipped["bands"].pop("step_ratio_max")
+        regenerated["bands"].pop("step_ratio_max")
+        self.assertEqual(regenerated, shipped)
+        self.assertIn("fixture", shipped_step["why"].lower())
 
     def test_profile_is_provisional_with_named_sources(self):
         with open(os.path.join(ASSETS, "target_profile.json"),
