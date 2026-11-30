@@ -36,7 +36,7 @@ full lists under `LOCATIONS (full)` (also available as `flag_locations` in
 | `chord_distinct` | Size of the chord vocabulary. | distinct chord symbols | min 4.5 | target_profile.bands.chord_distinct_min | Choose 6–9 chords from the target vocabulary; avoid a four-chord loop. |
 | `contour_overlap` | How alike two lines' melodic contours are. | mean Jaccard overlap of 3-note up/down/same grams | max 0.38 | target_profile.bands.contour_overlap_max | Change the opening interval or the cadence of one section's lines. |
 | `leap_ratio` | Share of vocal moves larger than a whole step. | leaps ÷ vocal moves | max 0.21 | target_profile.bands.leap_ratio_max | Replace some leaps with steps; save the leap for a climax. |
-| `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.55 | target_profile.bands.step_ratio_max | Add leaps or repeated notes; the line is walking a scale. |
+| `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.69 | target_profile.bands.step_ratio_max | Add leaps or repeated notes; the line is walking a scale. |
 | `repeat_ratio` | Share of vocal moves that repeat the pitch. | repeats ÷ vocal moves | min 0.25 | target_profile.bands.repeat_ratio_min | Bring the motif back with `vary:end-`, `+oct` or `shift:<n>`. |
 | `rest_ratio` | Share of vocal beats that are rest. | vocal rest beats ÷ vocal beats | min 0.23 | target_profile.bands.rest_ratio_min | Leave the half-bar breath; do not fill every beat. |
 | `onsets_per_beat` | How busy the vocal line is. | vocal notes ÷ vocal beats | max 2.17 | target_profile.bands.onsets_per_beat_max | Use longer note values; fewer notes per syllable. |

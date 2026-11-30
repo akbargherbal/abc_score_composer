@@ -144,15 +144,16 @@ Allowed edits are listed here. Anything else that fails: STOP.
 
 | Test | Expected action | Reason | Done (commit) |
 |---|---|---|---|
-| `tests/test_roundtrip.py::test_craft_separates_good_from_bad_fixtures` | remove; replaced by `tests/test_separation.py` | retired fixtures; depended on verse-bar flag | |
+| `tests/test_roundtrip.py::test_craft_separates_good_from_bad_fixtures` | remove; replaced by `tests/test_separation.py` | retired fixtures; depended on verse-bar flag | 73b12a6 |
 | `tests/test_target_fixtures.py` (lines ~46, ~58 look for "held for a beat") | update the expected text, and re-check what the fixture really shows in seconds; if the assertion was about a flag that no longer fires, rewrite the test to assert the new behaviour | flag text and unit changed (S1.1) | a71b5ea |
 | `tests/test_roundtrip.py` (compiled example, `long_note_share <= 0.10`) | should still pass; confirm the compile path uses the real tempo (compile call passes no `tempo=`, so it relies on `report["meta"]["tempo"]`) | S1.1 | a71b5ea (passes; now measures 1.0 s) |
-| `tests/test_check.py::HoldBandTests` (both tests) | give the synthetic report `tempo: 60` so one beat is 1 s; keep the 12.5% expectation | long-note unit changed (S1.1) | |
-| `tests/test_check.py::InfoCountTests::test_held_and_unheld_line_ends_are_counted` | same: `tempo: 60` where the test means "held for one beat" | S1.1 | |
-| `tests/test_flag_locations.py::test_rhythm_and_long_note_flags_name_bars` | assert the long-note flag is gone and its bars stay in `flag_locations` | the agent fixture's 1-beat notes are 0.65 s at 93 BPM (S1.1) | |
-| `tests/test_flag_locations.py::test_no_info_line_when_there_are_no_hits` | the "held" fixture uses 2-beat notes (`D8`) | 1 beat at 74 BPM is 0.81 s, under the 1.0 s cutoff (S1.1) | |
-| `tests/test_target_compare.py::test_reference_is_clean_and_candidate_shows_deltas` | assert `chords` is advisory: present in JSON and `--verbose`, absent from the card | S1.4 | |
-| `tests/test_target_compare.py::InfoCardTests::test_style_flags_are_printed_as_info` | the agent fixture now prints `VARIETY (info)` only; assert no `CRAFT`/`PACE` info line and that their values stay in JSON | S1.1 made its long-note flag go away, S1.4 made estimated pace advisory | |
+| `tests/test_check.py::HoldBandTests` (both tests) | give the synthetic report `tempo: 60` so one beat is 1 s; keep the 12.5% expectation | long-note unit changed (S1.1) | 6a7fcc0 |
+| `tests/test_check.py::InfoCountTests::test_held_and_unheld_line_ends_are_counted` | same: `tempo: 60` where the test means "held for one beat" | S1.1 | 6a7fcc0 |
+| `tests/test_flag_locations.py::test_rhythm_and_long_note_flags_name_bars` | assert the long-note flag is gone and its bars stay in `flag_locations` | the agent fixture's 1-beat notes are 0.65 s at 93 BPM (S1.1) | 6a7fcc0 |
+| `tests/test_flag_locations.py::test_no_info_line_when_there_are_no_hits` | the "held" fixture uses 2-beat notes (`D8`) | 1 beat at 74 BPM is 0.81 s, under the 1.0 s cutoff (S1.1) | 6a7fcc0 |
+| `tests/test_target_compare.py::test_reference_is_clean_and_candidate_shows_deltas` | assert `chords` is advisory: present in JSON and `--verbose`, absent from the card | S1.4 | 6a7fcc0 |
+| `tests/test_target_compare.py::InfoCardTests::test_style_flags_are_printed_as_info` | the agent fixture now prints `VARIETY (info)` only; assert no `CRAFT`/`PACE` info line and that their values stay in JSON | S1.1 made its long-note flag go away, S1.4 made estimated pace advisory | 6a7fcc0 |
+| `tests/test_target_fixtures.py::test_profile_regenerates_from_fixtures` | rename to `..._except_step_band`; compare the regenerated profile after removing `step_ratio_max`, and assert the shipped band names its fixture provenance | S2.1 makes the shipped band derived from the 22 rated fixtures, so `measure_targets.py` intentionally no longer reproduces it | |
 
 ## 8. Stage 4: deferred (do not start)
 
