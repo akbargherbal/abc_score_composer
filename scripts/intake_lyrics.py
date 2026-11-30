@@ -736,6 +736,10 @@ def build_skeleton(out: dict, target: dict | None = None,
         "tempo": style.get("tempo_default") or style.get("tempo_hint") or 90,
         "vocal_octave": 0,
         "targets": targets,
+        # Provenance: what intake itself wrote.  The inspector compares
+        # meta.targets against this plus DEFAULT_TARGETS, so the skill's own
+        # vocal-forward cap is not mistaken for an owner edit.
+        "intake_targets": dict(targets),
     }
     if vocal_range:
         meta["vocal_range"] = vocal_range

@@ -137,9 +137,10 @@ Deliver when every hard gate above is clean: abc2midi and representability
 report nothing; bars sum, voices align, pitches are in range; `syl` covers vocal
 bars and no intake line is unused; no `bad_*`/`grid`/`range`/`bad_verse_bars`
 remains. Style flags are reported; fix them unless they are a declared target
-trait or accepted exception. No `TARGET edited` unless the owner asked. The
-chorus may lift by median, peak, tessitura or density; the vocal span fits the
-target singer. No `w:` lines.
+trait or accepted exception. `TARGET edited` means `meta.targets` no longer
+matches the values intake wrote (or the defaults): change a target only when the
+owner asked. The chorus may lift by median, peak, tessitura or density; the
+vocal span fits the target singer. No `w:` lines.
 
 ## Five rules
 

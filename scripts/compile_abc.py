@@ -1186,6 +1186,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         "meta": {
             "key": key_out, "maqam": meta.get("maqam"), "meter": f"{meter[0]}/{meter[1]}",
             "tempo": tempo, "grid": f"1/{l_den}", "targets": meta.get("targets", {}),
+            "intake_targets": meta.get("intake_targets", {}),
             "flag_exceptions": meta.get("flag_exceptions", []),
         },
         "bars": bar_cursor,

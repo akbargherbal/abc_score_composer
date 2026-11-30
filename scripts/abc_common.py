@@ -250,19 +250,34 @@ DEFAULT_TARGETS = {
 }
 
 
-def targets_edited(targets: dict | None) -> list[dict]:
-    """Keys of `targets` that differ from, or are missing in, DEFAULT_TARGETS.
+def targets_edited(targets: dict | None,
+                   intake_targets: dict | None = None) -> list[dict]:
+    """Keys of `targets` that differ from the values intake wrote.
+
+    The comparison baseline is `DEFAULT_TARGETS` plus `intake_targets`, the
+    snapshot of the targets the skill itself wrote.  That keeps tamper
+    detection real -- changing 0.12 to 0.5 or adding a key still flags -- while
+    the skill's own vocal-forward cap is not reported as an edit.  Deleting a
+    value intake wrote is also an edit.
 
     `craft` is a gate switch, not a target value, and is not compared.
     """
+    targets = targets or {}
+    intake_targets = intake_targets or {}
     out = []
-    for key, value in (targets or {}).items():
+    for key, value in targets.items():
         if key == "craft":
             continue
-        if key not in DEFAULT_TARGETS:
+        if key in intake_targets:
+            if value != intake_targets[key]:
+                out.append({"key": key, "default": intake_targets[key], "value": value})
+        elif key not in DEFAULT_TARGETS:
             out.append({"key": key, "default": None, "value": value})
         elif DEFAULT_TARGETS[key] != value:
             out.append({"key": key, "default": DEFAULT_TARGETS[key], "value": value})
+    for key, value in intake_targets.items():
+        if key != "craft" and key not in targets:
+            out.append({"key": key, "default": value, "value": None})
     return out
 
 

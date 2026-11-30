@@ -1,7 +1,7 @@
 # abc-score-writer 0.2.8: progress
 
 Branch: fix/friction-0.2.8   Plan: docs/v0.2.8_abc-score-writer_fix_plan.md
-Last updated: 2026-11-30   Last commit: <pending>   Tests: 99 passing, 2 skipped
+Last updated: 2026-11-30   Last commit: <pending>   Tests: 103 passing, 2 skipped
 
 ## Decisions (from plan section 3)
 
@@ -23,7 +23,7 @@ Last updated: 2026-11-30   Last commit: <pending>   Tests: 99 passing, 2 skipped
 
 ## Phase 1: release blockers
 
-- [ ] WP1 TARGET edited provenance
+- [x] WP1 TARGET edited provenance
 - [ ] WP2 PACE forecast (D1=b)
 - [ ] WP3 Breath rule, split, error text
 - [ ] WP4 Document rhythm_variety
@@ -48,10 +48,13 @@ Last updated: 2026-11-30   Last commit: <pending>   Tests: 99 passing, 2 skipped
 
 ## Next action
 
-Start WP1: record intake-written targets in `meta.intake_targets` and let
-`targets_edited()` compare against `DEFAULT_TARGETS` plus that snapshot.
+WP9: make the target-comparison display show three decimals when two-decimal
+strings would read as `0.23 < 0.23`, without changing pass/fail.
 
 ## Notes / blockers
 
 - 2026-11-30: Phase 0 complete. `abc2midi` installed (apt-get update first, as the report said).
 - 2026-11-30: Decisions D1–D5 taken from the plan's recommendations; the owner can override.
+- 2026-11-30: WP1 done. Intake records `meta.intake_targets`; compile copies it into
+  the report; `targets_edited(targets, intake_targets)` uses it as the baseline and
+  also flags a deleted intake value. Footprint guard raised 2500 -> 3200 B for 0.2.8.

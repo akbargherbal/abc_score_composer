@@ -88,6 +88,43 @@ class TargetTests(unittest.TestCase):
     def test_helper_ignores_craft_switch(self):
         self.assertEqual(targets_edited({"craft": True, **DEFAULT_TARGETS}), [])
 
+    def test_intake_snapshot_is_not_an_edit(self):
+        snapshot = {**DEFAULT_TARGETS, "ins_under_vocal": 0.12}
+        self.assertEqual(targets_edited(dict(snapshot), snapshot), [])
+        self.assertEqual(targets_edited(dict(snapshot)), [
+            {"key": "ins_under_vocal", "default": None, "value": 0.12}])
+
+    def test_edited_intake_target_is_flagged(self):
+        snapshot = {**DEFAULT_TARGETS, "ins_under_vocal": 0.12}
+        edited = {**snapshot, "ins_under_vocal": 0.5}
+        self.assertEqual(targets_edited(edited, snapshot), [
+            {"key": "ins_under_vocal", "default": 0.12, "value": 0.5}])
+
+    def test_added_and_deleted_targets_are_flagged(self):
+        snapshot = {**DEFAULT_TARGETS, "ins_under_vocal": 0.12}
+        added = {**snapshot, "mystery": 1}
+        self.assertEqual(targets_edited(added, snapshot), [
+            {"key": "mystery", "default": None, "value": 1}])
+        deleted = {k: v for k, v in snapshot.items() if k != "ins_under_vocal"}
+        self.assertEqual(targets_edited(deleted, snapshot), [
+            {"key": "ins_under_vocal", "default": 0.12, "value": None}])
+
+    def test_vocal_forward_intake_records_target_snapshot(self):
+        tmp = tempfile.mkdtemp(prefix="abc_targets_")
+        prompt = os.path.join(tmp, "prompt.txt")
+        with open(os.path.join(ASSETS, "example_prompt.txt"), encoding="utf-8") as f:
+            text = f.read()
+        with open(prompt, "w", encoding="utf-8") as f:
+            f.write("vocal-forward mix\n" + text)
+        skel = os.path.join(tmp, "skel.json")
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
+                 "--in", prompt, "-o", os.path.join(tmp, "intake.json"),
+                 "--skeleton", skel])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        data = load(skel)
+        self.assertIn("ins_under_vocal", data["meta"]["targets"])
+        self.assertEqual(data["meta"]["intake_targets"], data["meta"]["targets"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

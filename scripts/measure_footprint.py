@@ -34,7 +34,7 @@ WORD_RE = re.compile(r"\S+", re.UNICODE)
 # and one compact target table in blueprint_schema.md, which the old
 # 0.2.2 + 150 B cap could not hold.
 BASELINE_0_2_3_MANDATORY_BYTES = 26605
-MANDATORY_GROWTH_LIMIT = 2500  # 0.2.6: form plans, per-bar chords/meter, target v2
+MANDATORY_GROWTH_LIMIT = 3200  # 0.2.8: PACE forecast, recompose recipe, metrics pointer
 
 
 def words(text: str) -> int:

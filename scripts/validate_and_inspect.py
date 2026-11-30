@@ -345,6 +345,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     melisma = None
     alignment = None
     targets = {}
+    intake_targets = {}
     maqam = None
     comp_report = None
     accepted_flags = []
@@ -357,6 +358,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         melisma = comp_report.get("melisma_rate")
         alignment = comp_report.get("alignment")
         targets = (comp_report.get("meta") or {}).get("targets") or {}
+        intake_targets = (comp_report.get("meta") or {}).get("intake_targets") or {}
         maqam = (comp_report.get("meta") or {}).get("maqam")
         accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
         if melisma is not None:
@@ -693,9 +695,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     if accepted_flags:
         flags.append("ACCEPTED " + ", ".join(str((x or {}).get("flag")) for x in accepted_flags))
 
-    # Tamper evidence: a target that differs from DEFAULT_TARGETS, or was
-    # added, is named.  Edited targets are still honoured below.
-    edited = targets_edited(targets)
+    # Tamper evidence: a target that differs from the values intake wrote (or
+    # from DEFAULT_TARGETS when intake recorded none), or was added/deleted, is
+    # named.  Edited targets are still honoured below.
+    edited = targets_edited(targets, intake_targets)
     metrics["targets_edited"] = edited
     for item in edited:
         old_v = "none" if item["default"] is None else item["default"]
