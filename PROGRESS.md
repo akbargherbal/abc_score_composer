@@ -43,13 +43,13 @@ Last updated: 2026-11-30   Last commit: 35878f9   Tests: 125 passing, 2 skipped
 
 ## Release
 
-- [ ] CHANGELOG, VERSION 0.2.8, package .skill
+- [x] CHANGELOG, VERSION 0.2.8, package .skill
 - [ ] Layer 3 before/after run on the real brief (owner)
 
 ## Next action
 
-Phase 2 is complete. Do the release: CHANGELOG entry, VERSION 0.2.8, repackage
-`.skill`/`.zip`, then hand Layer 3 (before/after brief) to the owner.
+Release is packaged and locally verified. The only open item is Layer 3: run
+the original brief in fresh 0.2.8 sessions and fill in the before/after table.
 
 ## Notes / blockers
 
@@ -80,3 +80,7 @@ Phase 2 is complete. Do the release: CHANGELOG entry, VERSION 0.2.8, repackage
   locations; `--verbose`/`--json` carry full lists (`tests/test_flag_locations.py`).
   Card word counts moved 68/45 -> 70/47 and the footprint guard to 4400 B.
   Suite: 125 passing, 2 skipped.
+- 2026-11-30: Release done. `VERSION` and `SKILL.md` frontmatter are 0.2.8,
+  `CHANGELOG.md` has a per-WP 0.2.8 entry, and both dist archives were built.
+  The extracted `dist/abc-score-writer-0.2.8.zip` passes 125 tests, 2 skipped.
+  Tagged `phase-2-done` and `v0.2.8`.
