@@ -143,21 +143,23 @@ The matching intro, chorus, and outro are in
 
 `validate_and_inspect.py` prints a `CRAFT` line and `CRAFT FLAGS`. The checks
 are advisory unless a Blueprint declares `meta.targets.craft: true` and you
-validate with `--strict`.
+validate with `--strict`. The authoritative definition, formula, band and source
+for every metric is `references/metrics.md`; this table is only a map from the
+flag to the musical decision.
 
 | Metric | Good sign | Flag |
 |---|---|---|
 | line/bayt length | each hemistich 2 or 4 bars, each bayt 8, unless a form plan says otherwise | a compressed or padded bayt |
 | breath | a rest at every sadr/ajuz end | the line runs into the next one |
 | cadence | sadr not on `1`; ajuz on `5`/`1`; halves differ | both halves close alike |
-| long-notes | at most about 10% of notes are 1 beat or longer (LoRA 0–3%) | too many held notes; the line drags |
-| register | the verse's actual range is at least the target's minimum (12 st) | the verse is genuinely narrower than the target singer's range |
+| long-notes | within the `long_note_share` band (LoRA files are lower) | too many held notes; the line drags |
+| register | the verse's actual range reaches the target minimum | the verse is genuinely narrower than the target singer's range |
 | chorus lift | median, peak, tessitura or density lifts the chorus | none of the four lifts it |
-| Ins density | Ins is active in at most half the bars and under the vocal in at most 0.167 of sung bars | an ostinato under every vocal bar |
-| melody motion | repeat ≥ 0.25, step ≤ 0.55, leap ≤ 0.21, rest ≥ 0.23 | no motif returns, or the line is all steps/leaps |
-| contour | section-line overlap ≤ 0.38 (n=1) | every line follows the same contour |
-| rhythm variety | distinct `(type, duration)` bar patterns ÷ sung bars ≥ 0.28; pitch-blind | copying a few bar templates; varying how each bar is split raises it |
-| chords | 6–9 distinct target chords, about 0.43 changes/bar | a four-chord loop or one chord per bar forever |
+| Ins density | within the `ins_active` and `ins_under_vocal` bands | an ostinato under every vocal bar |
+| melody motion | within the `repeat`, `step`, `leap` and `rest` bands | no motif returns, or the line is all steps/leaps |
+| contour | within the `contour_overlap` band (n=1) | every line follows the same contour |
+| rhythm variety | within the `rhythm_variety` band; pitch-blind | copying a few bar templates; varying how each bar is split raises it |
+| chords | 6–9 distinct target chords, about two bars per chord | a four-chord loop or one chord per bar forever |
 
 The target profile, not the corpus, sets tessitura, chord, Ins and melody
 bands. A high, narrow-median verse and a flat-median chorus with a D6 peak are
@@ -165,7 +167,7 @@ valid target traits, not defects. Thresholds live in
 `assets/target_profile.json` and `assets/craft_thresholds.json`. They are
 **provisional**: the structural checks were calibrated on one singable
 reference score and three scores with the reported defect, and the target bands
-come from the four LoRA transcriptions. The 0.28 rhythm-variety band was measured
+come from the four LoRA transcriptions. The rhythm-variety band was measured
 on pitch-blind `(type, duration)` tuples over those four files: with fixed group
 counts the ceiling is *not* ~0.2 — varying how each bar is split raises it, while
 copying a few templates lowers it. Section-derived values are one-file

@@ -136,6 +136,9 @@ per-bar hand count.
   section bands are context; the form plan and lyric structure decide sections.
 - `ACCEPTED` marks a style flag declared in `meta.flag_exceptions`; `--strict`
   does not fail it. Hard errors cannot be accepted away.
+- **Flag priority and definitions:** fix hard gates, then form-level `PACE`/
+  `DURATION`, then `TARGET edited`, then `rhythm_variety`, then Ins density vs
+  rest ratio. Full order, formulas, bands and sources: `references/metrics.md`.
 
 ## 4. Patch the Blueprint, not the ABC
 

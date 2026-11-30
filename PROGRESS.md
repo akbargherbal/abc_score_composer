@@ -1,7 +1,7 @@
 # abc-score-writer 0.2.8: progress
 
 Branch: fix/friction-0.2.8   Plan: docs/v0.2.8_abc-score-writer_fix_plan.md
-Last updated: 2026-11-30   Last commit: <pending>   Tests: 118 passing, 2 skipped
+Last updated: 2026-11-30   Last commit: cd12908   Tests: 119 passing, 2 skipped
 
 ## Decisions (from plan section 3)
 
@@ -36,10 +36,10 @@ Last updated: 2026-11-30   Last commit: <pending>   Tests: 118 passing, 2 skippe
 - [ ] WP8 Flag -> location
 - [x] WP9 rest 0.23 < 0.23 display fix
 - [x] WP10 Cadence wording
-- [ ] WP11 Flag priority guidance (D5=proposed)
+- [x] WP11 Flag priority guidance (D5=proposed)
 - [x] WP12 Two-rounds wording
 - [x] WP13 Small docs batch
-- [ ] WP14 references/metrics.md + drift test
+- [x] WP14 references/metrics.md + drift test
 
 ## Release
 
@@ -48,9 +48,9 @@ Last updated: 2026-11-30   Last commit: <pending>   Tests: 118 passing, 2 skippe
 
 ## Next action
 
-Phase 1 is complete and tagged `phase-1-done`. Resume with Phase 2: WP14
-(references/metrics.md + drift test) and WP11 (flag priority), then investigate
-WP7 `--check` and add locations in WP8. Release packaging is last.
+Phase 2 docs are complete. Investigate WP7 `--check` (read-only first: how the
+per-bar `CompileError` path could collect errors), then implement WP8 flag
+locations. Release packaging is last.
 
 ## Notes / blockers
 
@@ -67,3 +67,8 @@ WP7 `--check` and add locations in WP8. Release packaging is last.
   states its pitch-blind formula; vocal-forward Ins cap is 0.167; `--recompose` and
   form-plan `recompose` emit ordinary sections and the repeat INFO uses section ids
   from the compile report. Footprint guard -> 4300 B.
+- 2026-11-30: WP11/WP14 done. New `references/metrics.md` is the single source for
+  definitions, formulas, bands and flag priority; `tests/test_metrics_doc.py` parses
+  its tables and fails if a band drifts from `target_profile.json` or
+  `craft_thresholds.json`. `blueprint_schema.md` and `vocal_craft.md` now point to it
+  instead of repeating numbers. Suite: 119 passing, 2 skipped (abc2midi present).

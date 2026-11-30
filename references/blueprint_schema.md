@@ -24,7 +24,8 @@ SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
 | `flag_exceptions` | Accepted style flags: `[{"flag":"chorus_lift","reason":"lift is in peak/density"}]`. Prints `ACCEPTED`; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
 
-Targets (cap = stay at or under; goal = reach or exceed):
+Targets (cap = stay at or under; goal = reach or exceed). Bands, formulas and
+sources: `references/metrics.md`.
 
 | Target | Kind | Default | Source |
 |---|---|---|---|
@@ -32,7 +33,7 @@ Targets (cap = stay at or under; goal = reach or exceed):
 | `max_phrase_seconds` | cap | 12 | heuristic |
 | `chorus_lift` | goal | 0 | n=1 section evidence: flat median OK when peak/density lifts |
 | `call_response` | goal | 0.69 | four-file minimum −10% |
-| `ins_under_vocal` | cap | none; set by a vocal-forward brief | 0.167 (reference median); share of sung bars where Ins also plays — see `references/metrics.md` |
+| `ins_under_vocal` | cap | vocal-forward default; see `references/metrics.md` | share of sung bars where Ins also plays |
 | `maqam_fit` | goal | 0.8 | heuristic |
 | `melisma`, `dominant_duration` | none unset | shown, not flagged unless set |
 
