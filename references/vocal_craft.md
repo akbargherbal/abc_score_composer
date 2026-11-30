@@ -29,7 +29,7 @@ line write one row:
 
 | line | role | bars | cadence | motif | register |
 |---|---|---:|---|---|---|
-| `verse_1.L1` | sadr | 4 | `2` or `4` or `5`, never `1` | open with the cell | low |
+| `verse_1.L1` | sadr | 4 | the maqam's second (`b2` for Kurd) or `4` or `5`, never `1` | open with the cell | low |
 | `verse_1.L2` | ajuz | 4 | `5` (or `1` at a section end) | same cell, varied ending | higher |
 
 Then the section is the sum of its rows: one bayt is eight bars, two shatrs.
@@ -60,7 +60,8 @@ sets that budget.
 
 ### 2. Close the sadr differently from the ajuz
 
-The sadr is the question. End it on `2`, `4`, or `5` — an open degree. The
+The sadr is the question. End it on the maqam's second (`2`, or `b2` where the
+maqam has it — Kurd, Hijaz, Bayati, Saba, Huzam), `4`, or `5` — an open degree. The
 ajuz is the answer. End it on `5` (or `1` if this is the end of the section or
 song). If both halves end on the same degree, the bayt sounds like one long
 line repeated.
@@ -171,7 +172,7 @@ evidence (`n=1`). Treat a flag as a question, not a syntax error.
 |---|---|
 | line/bayt length | use the skeleton's `syl` ranges; a form plan can set another budget |
 | no breath | leave half a bar (`r:1` in 2/4); the compiler inserts it if absent |
-| sadr on `1` or same cadence | end the sadr on `2`, `4`, or `5`; vary the ajuz |
+| sadr on `1` or same cadence | end the sadr on the maqam's second (`2`/`b2`), `4`, or `5`; vary the ajuz |
 | long-notes high | shorten `:1`/`:2` notes to `:.5` or `:.25`; keep one hold for a cadence |
 | register flat | widen the verse's actual range; the target's minimum is 12 st, not a 12-st median gap |
 | chorus not above | lift the median, the peak, or the density; a final-chorus tag can do it |

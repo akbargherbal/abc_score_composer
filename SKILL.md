@@ -19,8 +19,10 @@ Blueprint; Python does the notation math and validation. Never hand-write ABC.
 
 **Loop:** `intake -> Blueprint -> compile -> inspect -> patch Blueprint -> release`.
 After the first clean compile, fix every variety and `TARGET edited`/`DURATION`
-flag by editing **only the flagged lines or bars**: at most **2** rounds.
-Authoring fixes are exempt.
+flag by editing **only the flagged lines or bars**. A round is one patch, one
+recompile, one inspect: after **two** rounds stop and report the remaining style
+flags instead of hunting for a passing variant. Chasing a number with random
+variants fits the metric, not the music. Hard gates still must be clean.
 
 ## 1. Intake
 
@@ -94,7 +96,8 @@ not loop one template over lines or sections.
 **Grammar:** `degree:beats`. Degrees `1,b2,2,b3,3,4,b5,5,b6,6,b7,7` (also `#4`);
 trailing `+`/`-` shift octaves. Durations are beats (`0.25`, `0.5`, `1`, `2`);
 `~` ties. Full schema, `ch` lists, per-bar `meter`, errors:
-`references/blueprint_schema.md`.
+`references/blueprint_schema.md`. Worked examples: `assets/example_fill.json`,
+`assets/example_blueprint_skeleton.json`, `assets/phrase_bank.json`.
 
 ## 3. Compile and inspect
 
@@ -110,6 +113,11 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
 The delivered ABC has no `w:` lines. A verse that is not whole bayts fails with
 `bad_verse_bars`; the compiler inserts the missing breath. The grid is `L:1/16`
 unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
+
+**Reading the ABC surface:** a whole-bar rest appears as `Z4|` / `Z2|`, and a
+1.25-beat note is written as a tie. Both are correct. Step/repeat/interval
+counts run across bar and section boundaries, so they can differ from a
+per-bar hand count.
 
 - **Hard gates:** `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
   `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
@@ -146,7 +154,8 @@ vocal span fits the target singer. No `w:` lines.
 
 1. **Line shape:** 4 bars per shatr / 8 per bayt is the default, not a law;
    short lines may take 2, and a form plan may set another budget.
-2. **Cadence:** sadr on `2`, `4`, `5`; ajuz on `5`, or `1` at a section end;
+2. **Cadence:** sadr on the maqam's second (`2`, or `b2` for Kurd, Hijaz,
+   Bayati, Saba, Huzam), `4` or `5`; ajuz on `5`, or `1` at a section end;
    do not end both halves alike.
 3. **Breath:** half a bar (`r:1` in 2/4; `r:1.5`/`r:2` in 4/4).
 4. **Motif:** state a 4–6 note cell, vary it with `vary:end-`, `+oct` or
@@ -157,7 +166,8 @@ vocal span fits the target singer. No `w:` lines.
    short notes (1–1.3 per syllable); hold only a cadence word.
 
 **Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`, cadencing on `1`, `4`, `5`;
-MAQAM fit below 80% suggests a natural `2`/`3` replaced `b2`/`b3`
+a sadr may rest on the maqam's second (`b2` here), never on `1`. MAQAM fit
+below 80% suggests a natural `2`/`3` replaced `b2`/`b3`
 (`references/maqam.md`). `assets/target_profile.json` (`target_profile/2`) sets
 meter/tempo, range, tessitura, chords, Ins and melody bands from the four LoRA
 transcriptions; `assets/corpus_profile.json` is verbose-only context.
@@ -167,5 +177,5 @@ transcriptions; `assets/corpus_profile.json` is verbose-only context.
 - The model composes; tools measure. No hand-written ABC or hand-computed bars.
 - Stdlib only, plus `abc2midi`. No `w:` lines in the delivered file.
 - Patch the Blueprint and recompile, never `song.abc`.
-- If `abc2midi` is missing: `apt-get install abcmidi`, `brew install abcMIDI`,
-  or set `ABC2MIDI=/path/to/abc2midi`.
+- If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
+  `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.
