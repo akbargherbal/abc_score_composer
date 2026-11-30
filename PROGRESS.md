@@ -1,7 +1,23 @@
-# abc-score-writer 0.2.8: progress
+# abc-score-writer 0.2.9: progress
+
+Branch: main   Plan: docs/abc-score-writer_implementation_plan_0.2.9_to_0.2.12.md
+Last updated: 2026-11-30   Tests: 129 passing, 2 skipped
+
+## 0.2.9 (D1-D7)
+
+- [x] D1 sanctioned overrides in SKILL.md; detail in vocal_craft.md
+- [x] D2 interlude/bridge recipe in the error text, schema and vocal_craft.md
+- [x] D3 two-round stop clarified
+- [x] D4 pickup documented as instrumental only
+- [x] D5 recompose notice reworded
+- [x] D6 patch the form before the tempo
+- [x] D7 prompt block in docs/agent_prompt_0.2.9.md
+- [x] VERSION, CHANGELOG, packages; footprint 30,972 B
+
+## Earlier: 0.2.8
 
 Branch: fix/friction-0.2.8   Plan: docs/v0.2.8_abc-score-writer_fix_plan.md
-Last updated: 2026-11-30   Last commit: 0a65aba   Tests: 125 passing, 2 skipped
+Last commit: 0a65aba   Tests: 125 passing, 2 skipped
 
 ## Decisions (from plan section 3)
 

@@ -977,8 +977,9 @@ def print_repeats(m: dict) -> None:
         section = item.get("id") or item["section"]
         source = item.get("source_id") or item["source"]
         print(f"INFO {section} is bar-for-bar identical to {source} "
-              f"({item['bars']} bars); use --recompose {section} at intake to "
-              f"give it its own bars and syl")
+              f"({item['bars']} bars); --recompose {section} at intake gives "
+              f"it its own bars and syl, then write different voc/ins rows "
+              f"for them")
 
 
 def print_auto_breath(m: dict) -> None:

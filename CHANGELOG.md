@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.2.9
+
+Docs and agent-prompt release. No code path, schema, default output or hard gate
+changed: the compiled example is byte-identical to 0.2.8.
+
+### Changed
+
+- **D1:** the never-edit rule now names the sanctioned overrides (`syl`,
+  `meta.allow_1_32`, the form plan/`--recompose`, `meta.flag_exceptions`), with
+  the recipes in `references/vocal_craft.md`. The duplicate rule at the end of
+  `SKILL.md` is gone and the mandatory reading shrank by 25 B.
+- **D2:** `bad_verse_bars` names the legal escape: a short non-bayt passage uses
+  `kind: interlude` or `bridge`, or a form plan. The code still raises for a
+  `verse`, and a six-bar `interlude` with `syl` compiles.
+- **D3:** the two-round stop is now explicitly about chasing style metrics; a
+  new reviewer request or a hard-gate failure starts a new round.
+- **D4:** `pickup` is documented as a leading instrumental bar, not a vocal
+  anacrusis. True vocal pickups remain out of scope.
+- **D5:** the repeated-section notice now says `--recompose X` gives the copy
+  its own bars and `syl`, then the composer writes different `voc`/`ins` rows.
+- **D6:** `SKILL.md` says patch the form first; lower the tempo only when the
+  brief does not fix the pace. `pace_fix` and its tests are unchanged.
+- **D7:** the agent prompt block is recorded in `docs/agent_prompt_0.2.9.md`
+  (outside the package) for the B1 regression arm.
+
+### Rules removed or loosened
+
+None.
+
+### Tests
+
+- 129 passing, 2 skipped (with `abc2midi` installed). New coverage for the
+  six-bar verse message and the six-bar interlude compile.
+
 ## 0.2.8
 
 Friction release: the defaults no longer trip the skill's own checks, the docs

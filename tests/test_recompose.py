@@ -132,6 +132,8 @@ class RecomposeTests(unittest.TestCase):
                  "--report", rep])
         out = p.stdout
         self.assertIn("INFO chorus_2 is bar-for-bar identical to chorus", out)
+        self.assertIn("--recompose chorus_2", out)
+        self.assertIn("write different voc/ins rows", out)
         self.assertNotIn("INFO chorus is bar-for-bar identical to chorus", out)
 
 

@@ -133,8 +133,9 @@ the Fill may override. `vocal_range` is `[60, 88]`, `vocal_span` 24 and
 - `source` names an intake lyric section; `kind` can override it (`[Verse 2]`
   as `bridge`). `id` becomes the Blueprint section id.
 - `instrumental_before`, `instrumental_after`, `pickup` carry no `syl`/vocal
-  notes. `vocal_bars` is used when `bars` is omitted; otherwise the vocal span
-  is `bars - before - after`. Syllables are spread by share, not four per line.
+  notes. `pickup` is a leading instrumental bar, not a vocal anacrusis.
+  `vocal_bars` is used when `bars` is omitted; otherwise the vocal span is
+  `bars - before - after`. Syllables are spread by share, not four per line.
 - `copy_from` copies earlier bars with `from`/`take`; at `tag_from_bar` the
   copied bars wrap the source and are rewritten explicitly.
 - `meter_changes` is a list of `{bar, meter}`; `metric_break` does the same for
@@ -183,7 +184,7 @@ the tonic; the inspector uses it to check open sadr / settled ajuz cadences.
 | `bad_group`, `bad_tie` | malformed melisma / unresolved tie | fix parentheses / pitch |
 | `bad_meter` | malformed meter | use `N/D` |
 | `bad_section` | missing/duplicate/unknown id or cycle | fix ids |
-| `bad_verse_bars` | verse not whole bayts with intake | 8/16/24… bars, or a bridge/form plan |
+| `bad_verse_bars` | verse not whole bayts with intake | 8/16/24… bars, or `kind: interlude`/`bridge` for a short passage |
 | `breath_space` | no room for the breath rest | shorten a note |
 
 ## Inspector card

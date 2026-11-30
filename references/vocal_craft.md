@@ -39,6 +39,10 @@ default, not a law. A form plan may give the intro, bridge, or final chorus a
 different budget; a short line may take two bars. Use the intake table as the
 starting point and let the form plan override the section lengths.
 
+A short passage that is not a whole bayt is not a `verse`. Mark it
+`kind: interlude` or `kind: bridge` (or put it in a form plan): `bad_verse_bars`
+only applies to `verse`, so this is the legal way to write a two-bar break.
+
 Before filling bars, write a **harmony plan**: choose 6–9 chords from the target
 vocabulary and a harmonic rhythm (the default is two bars per chord). The
 skeleton's `ch` is that starting progression; change a bar's `ch` when the
@@ -130,6 +134,7 @@ is `1 b2 1 b2`; the ajuz lifts the same intervals to `1+ b2+ 1+ b2+`.
 
 What the ear gets:
 
+- a `pickup` bar is instrumental only; it is not a vocal anacrusis;
 - bars 1–4: the cell low, a mid-phrase turn, a `b3` cadence, then `r:1`;
 - bars 5–8: the same intervals an octave higher, a `b2+` sequence, and a `5`
   ajuz cadence with `r:1`;
@@ -172,6 +177,21 @@ on pitch-blind `(type, duration)` tuples over those four files: with fixed group
 counts the ceiling is *not* ~0.2 — varying how each bar is split raises it, while
 copying a few templates lowers it. Section-derived values are one-file
 evidence (`n=1`). Treat a flag as a question, not a syntax error.
+
+## Sanctioned overrides
+
+The Blueprint, not `song.abc`, is the editable file. These are the legal
+overrides inside it:
+
+- `syl` (a literal token list or an `@line` range) when the skeleton's split
+  does not match the words;
+- `meta.allow_1_32` when a sub-1/16 value falls outside a melisma;
+- the form plan (or `--recompose <section>`) for a different section budget or
+  a varied repeat;
+- `meta.flag_exceptions` for a style flag the owner accepts, with a reason.
+
+Everything else is a normal fill or skeleton edit. A hard error is never
+accepted away.
 
 ## Patching map
 

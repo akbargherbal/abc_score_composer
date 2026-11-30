@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.8"
+version: "0.2.9"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -15,14 +15,18 @@ description: >-
 # ABC Score Writer
 
 Compose a **sung bayt**, not a scale walked up and down. You write the
-Blueprint; Python does the notation math and validation. Never hand-write ABC.
+Blueprint; Python does the notation math and validation. Never hand-write ABC
+or edit `song.abc`; sanctioned overrides are `syl`, `meta.allow_1_32`, the form
+plan/`--recompose` and `meta.flag_exceptions` (`references/vocal_craft.md`).
 
 **Loop:** `intake -> Blueprint -> compile -> inspect -> patch Blueprint -> release`.
 After the first clean compile, fix every variety and `TARGET edited`/`DURATION`
 flag by editing **only the flagged lines or bars**. A round is one patch, one
 recompile, one inspect: after **two** rounds stop and report the remaining style
 flags instead of hunting for a passing variant. Chasing a number with random
-variants fits the metric, not the music. Hard gates still must be clean.
+variants fits the metric, not the music. A new reviewer request or a hard-gate
+failure starts a new round; the two-round stop is only for chasing style
+metrics. Hard gates still must be clean.
 
 ## 1. Intake
 
@@ -35,9 +39,8 @@ Read the printed table: each line gets an id (`verse_1.L1`), role (`sadr`/
 `ajuz`), bayt number and bar budget. Roles come from a trailing `...`, else
 alternate. Tashkeel is counted; unvocalized lines are `estimated`.
 
-The skeleton has sections, bars, `ch`, `syl` and `meta.targets` as **defaults**.
-`ch` is the target profile's chord vocabulary at a two-bar harmonic rhythm — a
-starting progression, not a fixed loop.
+The skeleton's sections, bars, `ch`, `syl` and `meta.targets` are **defaults**;
+`ch` is a starting progression, not a fixed loop.
 
 **Lyric duration cap.** Intake counts Arabic letters (`Lo`, U+0600–U+06FF;
 tashkeel/digits excluded) and caps the skeleton at `0.371 × N` seconds at the
@@ -114,16 +117,15 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
   --report song.report.json --validation song.validation.abc
 ```
 
-**Dry run.** `--check` reports all per-bar errors and craft/variety, no ABC or abc2midi. Compile for the final check.
+**Dry run.** `--check` reports every bar error plus craft/variety; compile for the final check.
 
 The delivered ABC has no `w:` lines. A verse that is not whole bayts fails with
 `bad_verse_bars`; the compiler inserts the missing breath. The grid is `L:1/16`
 unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
 
-**Reading the ABC surface:** a whole-bar rest appears as `Z4|` / `Z2|`, and a
-1.25-beat note is written as a tie. Both are correct. Step/repeat/interval
-counts run across bar and section boundaries, so they can differ from a
-per-bar hand count.
+**Reading the ABC surface:** a whole-bar rest is `Z4|`/`Z2|`; a 1.25-beat note
+is written as a tie. Step/repeat/interval counts cross bar and section
+boundaries, so they can differ from a per-bar hand count.
 
 - **Hard gates:** `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
   `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
@@ -131,8 +133,8 @@ per-bar hand count.
   error/warning, `DURATION unrepresentable` (not the lyric budget).
 - **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE,
   lyric `DURATION` (over the `0.371 × N` cap only, 10% tolerance). Patch the
-  form — not the tempo — when it flags.
-  Six bars shown; `--verbose` lists all. Reported on the default card; fail only if `meta.targets.craft` is true with
+  form first; lower the tempo only when the brief does not fix the pace.
+  `--verbose` lists all; fail only if `meta.targets.craft` is true with
   `--strict`. `TARGET` prints the top three deltas or `TARGET matches profile`;
   `--verbose` adds full comparison and `BAND (info)` corpus context. Corpus
   section bands are context; the form plan and lyric structure decide sections.
@@ -143,8 +145,7 @@ per-bar hand count.
 ## 4. Patch the Blueprint, not the ABC
 
 Change the smallest unit — one bar, motif or section reference — then recompile.
-Never edit `song.abc` with `sed`, Python or piecemeal edits. Fixes:
-`references/vocal_craft.md`.
+Fixes: `references/vocal_craft.md`.
 
 ## 5. Release
 
@@ -182,7 +183,6 @@ transcriptions; `assets/corpus_profile.json` is verbose-only context.
 ## Rules
 
 - The model composes; tools measure. No hand-written ABC or hand-computed bars.
-- Stdlib only, plus `abc2midi`. No `w:` lines in the delivered file.
-- Patch the Blueprint and recompile, never `song.abc`.
+- Stdlib only, plus `abc2midi`.
 - If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
   `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.

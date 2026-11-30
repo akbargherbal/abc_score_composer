@@ -681,7 +681,9 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             raise CompileError(
                 "bad_verse_bars",
                 f"verse has {len(sec_bars)} bars; write whole bayts "
-                f"(4-bar shatr, 8-bar bayt), not a compressed verse",
+                f"(4-bar shatr, 8-bar bayt), not a compressed verse; for a "
+                f"short non-bayt passage use kind interlude or bridge, or a "
+                f"form plan",
                 sec["id"],
             )
         beats = bar_beats(sec["meter"])
