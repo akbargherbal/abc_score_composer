@@ -2,14 +2,70 @@
 
 ## 0.2.13
 
+False alarms on user-rated scores are gone, and the check that separates good
+from weak scores now measures the defect the user named: too much stepwise
+motion and too few repeated notes. No hard gate changed.
+
+### Fixed
+
+- **Long notes measured in seconds (`long_note_seconds`).** A "beat" is set by
+  each file's tempo, so an ordinary 0.5 s note is one beat at 120 BPM but half
+  a beat at 80 BPM. Ten 4/4 files therefore counted 17-27% of their notes as
+  "held for a beat or more". The cutoff is now 1.0 s
+  (`dur_beats x 60 / tempo`, the conversion the short-note count already used),
+  and all sixteen good scores are at or below 4.6%. The ceiling
+  (`long_note_share_max`, 0.10) is unchanged.
+- **Line lengths judged only with a compiler report.** In a bare ABC the line
+  breaks are the transcriber's wrapping, not a bar budget; all 29 odd lengths
+  in the good set sat next to a meter change, a short bar or a section label.
+  The measured `line_lengths` stay in the JSON.
+- **Verse bars off the 4-bar grid recorded, not flagged.** A meter break can
+  add one bar to a source-line chunk (the recurring "41 bars" is 40 + 1). With
+  a compiler report the flag still fires; without one the count is JSON only
+  (`verse_bars_off_grid`).
+- **One-poem bands are advisory (`actionable`).** Range, leap,
+  instrument-under-vocal, chord count and contour came from four takes of one
+  poem (effective n = 1 song). They are still measured in `target_compare` and
+  printed under `--verbose`, but no longer appear on the default card. A
+  `syl/s` pace value based on estimated syllables is advisory for the same
+  reason. No threshold value changed.
+- **SKILL.md says a style flag is a prompt to look, not an order.** Only a hard
+  gate, `TARGET edited` or `DURATION` must be fixed; the `--strict` behaviour
+  is unchanged.
+
+### Changed
+
+- **`step_ratio_max` 0.55 to 0.69.** "Stepwise" means the melody moves by a
+  whole step or less, like walking a scale. The old bound came from four takes
+  of one poem and flagged two good scores. 0.69 is the midpoint between the 16
+  good fixtures (max 0.560) and the six weak v0.2.8 scores (min 0.817):
+  (0.560 + 0.817) / 2 = 0.685, rounded to two decimals. `repeat_ratio_min`
+  stays 0.25; it already sits inside its gap (weak max 0.061 < 0.25 < good
+  min 0.315).
+
+### Test changes
+
+| Test | Change | Reason |
+|---|---|---|
+| `test_roundtrip.py::test_craft_separates_good_from_bad_fixtures` | removed; replaced by `test_separation.py` | retired fixtures; depended on the verse-bar flag |
+| `test_target_fixtures.py` (long-note assertions) | flag text and unit updated; the agent fixture no longer raises it | 1.0 s cutoff |
+| `test_target_fixtures.py::test_profile_regenerates_from_fixtures` | compared as `..._except_step_band`; the shipped band must name its fixtures | S2.1 is fixture-derived, not LoRA-derived |
+| `test_roundtrip.py` compiled example (`long_note_share <= 0.10`) | unchanged; still passes | measures 1.0 s now |
+| `test_check.py::HoldBandTests` (both) | synthetic report uses tempo 60 so one beat is 1 s | unit change |
+| `test_check.py::InfoCountTests::test_held_and_unheld_line_ends_are_counted` | same tempo 60 | unit change |
+| `test_flag_locations.py::test_rhythm_and_long_note_flags_name_bars` | asserts the flag is gone and its bars stay in `flag_locations` | 1-beat notes are under 1 s |
+| `test_flag_locations.py::test_no_info_line_when_there_are_no_hits` | the held fixture uses 2-beat notes | 1 beat at 74 BPM is 0.81 s |
+| `test_target_compare.py` (two tests) | chords and estimated pace asserted in JSON/`--verbose`, not on the card | S1.4 |
+
 ### Known limitations
 
-- **`step_ratio_max` is derived from fixtures.** Its value, 0.69, is the
-  midpoint between the 16 user-rated good fixtures (highest share of stepwise
-  moves 0.560) and the six v0.2.8 agent scores (lowest 0.817).
-  `scripts/measure_targets.py` rebuilds `assets/target_profile.json` from the
-  four LoRA takes and would overwrite that value; do not re-run it without
-  re-applying 0.69 and its `why` text.
+- The six weak scores are v0.2.8 agent output. The bands are provisional until
+  fresh 0.2.13 output exists.
+- Chord count, range and the other one-poem bands stay advisory: measured, but
+  not gates.
+- `scripts/measure_targets.py` rebuilds `assets/target_profile.json` from the
+  four LoRA takes and would overwrite the fixture-derived `step_ratio_max`. Do
+  not re-run it without re-applying 0.69 and its `why` text.
 
 ## 0.2.12
 
