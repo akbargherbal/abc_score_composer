@@ -123,6 +123,7 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         data = load(skel)
         self.assertIn("ins_under_vocal", data["meta"]["targets"])
+        self.assertEqual(data["meta"]["targets"]["ins_under_vocal"], 0.167)
         self.assertEqual(data["meta"]["intake_targets"], data["meta"]["targets"])
 
 

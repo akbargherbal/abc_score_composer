@@ -26,7 +26,7 @@ from statistics import median
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     bar_has_notes, bar_rest_beats, bar_total_beats, dump_json, load_json,
-    midi_to_name, parse_abc, scan_unrepresentable, targets_edited,
+    midi_to_name, pace_fix, parse_abc, scan_unrepresentable, targets_edited,
 )
 from craft_checks import analyse_craft, analyse_variety, load_thresholds  # noqa: E402
 
@@ -375,6 +375,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     if comp_report:
         melisma = comp_report.get("melisma_rate")
         alignment = comp_report.get("alignment")
+        by_start = {int(s["start_bar"]): s for s in (comp_report.get("sections") or [])
+                    if s.get("start_bar") is not None}
+        for sec in sections:
+            rs = by_start.get(sec["start_bar"])
+            if rs:
+                sec["id"] = rs.get("id")
+                sec["same_as"] = rs.get("same_as")
         targets = (comp_report.get("meta") or {}).get("targets") or {}
         intake_targets = (comp_report.get("meta") or {}).get("intake_targets") or {}
         maqam = (comp_report.get("meta") or {}).get("maqam")
@@ -491,9 +498,16 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             and pace.get("source") in ("report", "w:")
             and line_band.get("min") is not None
             and not (line_band["min"] <= pace["seconds_per_line"] <= line_band["max"])):
+        advice = ""
+        if line_band.get("min") is not None and pace["seconds_per_line"] < line_band["min"]:
+            fix = pace_fix(pace["seconds_per_line"], hdr["Q"], hdr["M"],
+                           line_band["min"])
+            if fix:
+                advice = f"; {fix}"
         pace_flags.append(
             f"{pace['seconds_per_line']} s/line is outside "
             f"{line_band['min']}-{line_band['max']} ({pace['source']} lyric lines)"
+            + advice
         )
 
     # Lyric duration cap (arabmaqamrock): 0.371 s per Arabic letter is a
@@ -744,8 +758,9 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             metrics["targets"]["ins_under_vocal_ok"] = ok
             if not ok:
                 flags.append(
-                    f"Ins under vocal {under_ratio:.2f} > target "
-                    f"{targets['ins_under_vocal']} (vocal-forward mix)")
+                    f"ins-under-vocal share {under_ratio:.2f} > target "
+                    f"{targets['ins_under_vocal']} (share of sung bars where "
+                    f"the instrument also plays; vocal-forward mix)")
         if "vocal_span" in targets:
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
@@ -839,6 +854,29 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
 
     metrics["variety"] = variety["metrics"]
     metrics["variety_flags"] = variety["flags"]
+    # The ABC section marker carries the kind, not the section id, so two
+    # choruses look like one long section to the parser.  When a compile report
+    # is available, identify bar-for-bar copies from its section ids.
+    if comp_report and comp_report.get("sections"):
+        seen_sigs: dict[tuple, str] = {}
+        reported_repeats: list[dict] = []
+        for rs in comp_report["sections"]:
+            start = int(rs.get("start_bar") or 0) - 1
+            bars = v_bars[start:start + int(rs.get("bars") or 0)]
+            if not bars:
+                continue
+            sig = tuple(tuple((e["type"], e.get("midi"), float(e["dur"]))
+                              for e in b["events"]) for b in bars)
+            sid = rs.get("id") or rs.get("kind")
+            if sig in seen_sigs:
+                reported_repeats.append({
+                    "section": sid, "source": seen_sigs[sig],
+                    "id": sid, "source_id": seen_sigs[sig],
+                    "bars": len(bars),
+                })
+            else:
+                seen_sigs[sig] = sid
+        metrics["variety"]["verbatim_repeats"] = reported_repeats
     metrics["errors"] = errors
     metrics["warnings"] = warnings
     metrics["flags"] = flags
@@ -860,6 +898,16 @@ def _num(value, fmt="{:.2f}") -> str:
     if value is None:
         return "n/a"
     return fmt.format(value) if isinstance(value, float) else str(value)
+
+
+def print_repeats(m: dict) -> None:
+    """Name repeated sections by id, with the legal way to vary the copy."""
+    for item in (m.get("variety") or {}).get("verbatim_repeats") or []:
+        section = item.get("id") or item["section"]
+        source = item.get("source_id") or item["source"]
+        print(f"INFO {section} is bar-for-bar identical to {source} "
+              f"({item['bars']} bars); use --recompose {section} at intake to "
+              f"give it its own bars and syl")
 
 
 def print_auto_breath(m: dict) -> None:
@@ -884,7 +932,6 @@ def print_compact(m: dict, path: str) -> None:
     vflags = m.get("variety_flags") or []
     pflags = m.get("pace_flags") or []
     dflags = m.get("duration_flags") or []
-    repeats = (m.get("variety") or {}).get("verbatim_repeats") or []
     am = m.get("abc2midi") or {}
     nov = m.get("novelty") or {}
     # Compact cards stay quiet unless the score is close to the corpus.
@@ -899,10 +946,7 @@ def print_compact(m: dict, path: str) -> None:
                  if m.get("target_loaded") and not target_deltas else ""))
         if target_deltas:
             print("TARGET " + "; ".join(target_deltas[:3]))
-        for item in repeats:
-            print(f"INFO {item['section']} is bar-for-bar identical to "
-                  f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
-                  f"from/take override and explicit voc")
+        print_repeats(m)
         print_auto_breath(m)
         if nov_line:
             print(nov_line)
@@ -931,10 +975,7 @@ def print_compact(m: dict, path: str) -> None:
         print("PACE " + "; ".join(pflags[:2]))
     if dflags:
         print("DURATION " + "; ".join(dflags[:2]))
-    for item in repeats:
-        print(f"INFO {item['section']} is bar-for-bar identical to "
-              f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
-              f"from/take override and explicit voc")
+    print_repeats(m)
     if nov_line:
         print(nov_line)
 

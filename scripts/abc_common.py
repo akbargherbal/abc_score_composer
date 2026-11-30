@@ -241,6 +241,11 @@ def pct_block(values) -> dict:
 # visible.  `melisma` is deliberately absent: the corpus has no lyrics
 # (references/corpus.md), so any number would be invented.  An author may still
 # set it explicitly.
+# Vocal-forward Ins cap: median of the four reference files (0.1675, rounded
+# down).  The corpus band max is 0.23; 0.12 was half that max and was stricter
+# than three of the four files.  See references/metrics.md.
+VOCAL_FORWARD_INS_UNDER_VOCAL = 0.167
+
 DEFAULT_TARGETS = {
     "chorus_lift": 0,
     "call_response": 0.69,
@@ -248,6 +253,22 @@ DEFAULT_TARGETS = {
     "max_phrase_seconds": 12,
     "maqam_fit": 0.8,
 }
+
+
+def pace_fix(seconds_per_line: float | None, tempo: int, meter: tuple[int, int],
+             band_min: float | None) -> str | None:
+    """Concrete advice for a s/line value below the data-backed band minimum."""
+    if (not seconds_per_line or not band_min or not tempo
+            or seconds_per_line >= band_min):
+        return None
+    beats_per_bar = meter[0] * 4 / meter[1]
+    beats_per_line = seconds_per_line * tempo / 60.0
+    bars_now = max(1, round(beats_per_line / beats_per_bar))
+    bars_need = int(math.ceil(band_min * tempo / (60.0 * beats_per_bar)))
+    extra = max(1, bars_need - bars_now)
+    tempo_cap = int(beats_per_line * 60.0 / band_min)
+    return (f"add {extra} bar{'s' if extra != 1 else ''} per lyric line "
+            f"({extra * 2} per bayt), or set tempo <= {tempo_cap}")
 
 
 def targets_edited(targets: dict | None,

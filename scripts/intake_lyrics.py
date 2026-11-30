@@ -29,6 +29,7 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     DEFAULT_TARGETS, degree_to_midi, load_json, midi_to_name, parse_key,
+    pace_fix, VOCAL_FORWARD_INS_UNDER_VOCAL,
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
 from lyric_duration import (  # noqa: E402
@@ -608,7 +609,8 @@ def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
 
 
 def build_plan_sections(out: dict, plan: dict, key: str,
-                        loop: list[str], rhythm: int = 1) -> list[dict]:
+                        loop: list[str], rhythm: int = 1,
+                        recompose: set[str] | None = None) -> list[dict]:
     """Build Blueprint sections from a form_plan/1 document.
 
     The plan names the section order, bar budget, instrumental bars and any
@@ -616,6 +618,7 @@ def build_plan_sections(out: dict, plan: dict, key: str,
     syllables are spread over the plan's vocal bars, not a fixed 4 per line.
     """
     rhythm = max(1, int(rhythm))
+    recompose = recompose or set()
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
     source_sections = out.get("sections") or []
     by_name = {s["key"]: s for s in source_sections}
@@ -684,7 +687,7 @@ def build_plan_sections(out: dict, plan: dict, key: str,
         entry = {"id": sid, "kind": kind, "bars": bars}
         if p.get("cues"):
             entry["cues"] = p["cues"]
-        if p.get("copy_from"):
+        if p.get("copy_from") and sid not in recompose and not p.get("recompose"):
             src_id = str(p["copy_from"])
             src_sec = built.get(src_id)
             if src_sec:
@@ -714,8 +717,10 @@ def build_plan_sections(out: dict, plan: dict, key: str,
 def build_skeleton(out: dict, target: dict | None = None,
                    form_plan: dict | None = None,
                    loop: list[str] | None = None,
-                   rhythm: int = 1) -> dict:
+                   rhythm: int = 1,
+                   recompose: set[str] | None = None) -> dict:
     """Fill the mechanical parts: sections, bars, ch, and syl ranges."""
+    recompose = recompose or set()
     style = out.get("style") or {}
     key = style.get("suggested_key") or "Dm"
     if loop is None:
@@ -730,10 +735,8 @@ def build_skeleton(out: dict, target: dict | None = None,
             targets["vocal_span"] = int(defaults["vocal_span_max"])
         if (bands.get("call_response_min") or {}).get("min") is not None:
             targets["call_response"] = bands["call_response_min"]["min"]
-        if (style.get("vocal_forward")
-                and (bands.get("ins_under_vocal_max") or {}).get("max") is not None):
-            targets["ins_under_vocal"] = round(
-                bands["ins_under_vocal_max"]["max"] * 0.5, 2)
+        if style.get("vocal_forward"):
+            targets["ins_under_vocal"] = VOCAL_FORWARD_INS_UNDER_VOCAL
         if defaults.get("vocal_range_default") or defaults.get("vocal_range"):
             vocal_range = list(defaults.get("vocal_range_default")
                                or defaults["vocal_range"])
@@ -755,7 +758,8 @@ def build_skeleton(out: dict, target: dict | None = None,
         meta.pop("maqam")
 
     if form_plan:
-        sections = build_plan_sections(out, form_plan, key, loop, rhythm)
+        sections = build_plan_sections(out, form_plan, key, loop, rhythm,
+                                       recompose)
         return {"meta": meta, "motifs": {}, "sections": sections}
 
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
@@ -768,7 +772,8 @@ def build_skeleton(out: dict, target: dict | None = None,
         sec_lines = [line_by_id[x] for x in sec["lines"] if x in line_by_id]
         source = used_sources.get(base)
         if (source and source["kind"] == sec["kind"]
-                and source["line_count"] == len(sec_lines)):
+                and source["line_count"] == len(sec_lines)
+                and sec["key"] not in recompose):
             entry = {
                 "id": sec["key"],
                 "kind": sec["kind"],
@@ -832,6 +837,9 @@ def main() -> int:
     ap.add_argument("--form-plan", default=None,
                     help="form_plan/1 JSON: section order, bar budgets, "
                          "instrumental bars and copy/tag structure")
+    ap.add_argument("--recompose", action="append", default=[], metavar="SECTION_ID",
+                    help="emit a normal (bars + syl) section instead of same_as "
+                         "for this section id; repeat or comma-separate ids")
     ap.add_argument("--progression", default=None,
                     help="space/comma-separated chord symbols for the skeleton, "
                          "e.g. \"Dm C Bb Gm Am F A Gm7\" (default: target profile)")
@@ -886,6 +894,12 @@ def main() -> int:
             print(f"unsupported form plan schema: {form_plan.get('schema')}",
                   file=sys.stderr)
             return 2
+
+    recompose = {s.strip() for arg in args.recompose
+                 for s in arg.split(",") if s.strip()}
+    if form_plan:
+        recompose |= {str(p.get("id")) for p in form_plan.get("sections") or []
+                      if p.get("recompose") and p.get("id")}
 
     progression = None
     if args.progression:
@@ -1096,7 +1110,8 @@ def main() -> int:
     key = style.get("suggested_key") or "Dm"
     loop, rhythm, progression_source = resolve_progression(
         target, key, progression, args.harmonic_rhythm)
-    skeleton = build_skeleton(out, target, form_plan, loop=loop, rhythm=rhythm)
+    skeleton = build_skeleton(out, target, form_plan, loop=loop, rhythm=rhythm,
+                              recompose=recompose)
     actual_bars = _skeleton_bar_count(skeleton)
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars
@@ -1175,6 +1190,14 @@ def main() -> int:
         if pace.get("min") is not None:
             print(f"  target pace {pace['min']}-{pace['max']} syl/s "
                   f"(provisional, from {', '.join(target.get('source') or [])})")
+        line_band = bands.get("seconds_per_lyric_line") or {}
+        if (line_seconds is not None and line_band.get("min") is not None
+                and line_seconds < line_band["min"]):
+            advice = pace_fix(line_seconds, tempo,
+                              (int(mm.group(1)), int(mm.group(2))),
+                              line_band["min"])
+            print(f"  PACE {line_seconds:.2f} s/line is below the "
+                  f"{line_band['min']}-{line_band.get('max')} band: {advice}")
         if target_reference.get("form"):
             form = " ".join(f"{k} {v}" for k, v in target_reference["form"].items())
             print(f"  target form (n={target_reference.get('n')}, "

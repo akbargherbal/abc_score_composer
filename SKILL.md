@@ -66,8 +66,9 @@ metric break or a recomposed final chorus, pass `--form-plan plan.json`
 
 `instrumental_before`, `instrumental_after` and `pickup` carry no lyric;
 syllables spread over `vocal_bars`, not four per line. `copy_from` copies bars
-with `from`/`take`; tag bars are rewritten explicitly. The printed `target form`
-line is one-file evidence (`n=1`).
+with `from`/`take`; tag bars are rewritten explicitly. Set `"recompose": true`
+instead of `copy_from` to give a repeated chorus its own bars and `syl`. The
+printed `target form` line is one-file evidence (`n=1`).
 
 **Harmony plan.** Before filling bars, choose 6–9 chords from the target
 vocabulary and a harmonic rhythm; override the default when the melody calls:
@@ -89,9 +90,12 @@ One compact file, not a full Blueprint:
 
 One `[voc, ins]` row per skeleton bar in section order, or a dict with `voc`,
 `ins`, `ch`, `syl`. Fill `voc`/`ins`; override `ch`/`syl` when the harmony,
-words or cadence call for it. Do not fill a `same_as` section. `rest` fills a
-bar; `r:<beats>` is a timed rest. Write each line's own rhythm and contour; do
-not loop one template over lines or sections.
+words or cadence call for it. To vary a repeated chorus, pass
+`--recompose chorus_2` to intake (repeatable or comma-separated); a form-plan
+section may set `"recompose": true`. That writes a normal section with `bars` +
+`syl`, so the usual fill rows apply. Do not fill an untouched `same_as` section.
+`rest` fills a bar; `r:<beats>` is a timed rest. Write each line's own rhythm and
+contour; do not loop one template over lines or sections.
 
 **Grammar:** `degree:beats`. Degrees `1,b2,2,b3,3,4,b5,5,b6,6,b7,7` (also `#4`);
 trailing `+`/`-` shift octaves. Durations are beats (`0.25`, `0.5`, `1`, `2`);

@@ -153,9 +153,10 @@ validate with `--strict`.
 | long-notes | at most about 10% of notes are 1 beat or longer (LoRA 0–3%) | too many held notes; the line drags |
 | register | the verse's actual range is at least the target's minimum (12 st) | the verse is genuinely narrower than the target singer's range |
 | chorus lift | median, peak, tessitura or density lifts the chorus | none of the four lifts it |
-| Ins density | Ins is active in at most half the bars and under the vocal in at most a quarter | an ostinato under every vocal bar |
+| Ins density | Ins is active in at most half the bars and under the vocal in at most 0.167 of sung bars | an ostinato under every vocal bar |
 | melody motion | repeat ≥ 0.25, step ≤ 0.55, leap ≤ 0.21, rest ≥ 0.23 | no motif returns, or the line is all steps/leaps |
 | contour | section-line overlap ≤ 0.38 (n=1) | every line follows the same contour |
+| rhythm variety | distinct `(type, duration)` bar patterns ÷ sung bars ≥ 0.28; pitch-blind | copying a few bar templates; varying how each bar is split raises it |
 | chords | 6–9 distinct target chords, about 0.43 changes/bar | a four-chord loop or one chord per bar forever |
 
 The target profile, not the corpus, sets tessitura, chord, Ins and melody
@@ -164,7 +165,10 @@ valid target traits, not defects. Thresholds live in
 `assets/target_profile.json` and `assets/craft_thresholds.json`. They are
 **provisional**: the structural checks were calibrated on one singable
 reference score and three scores with the reported defect, and the target bands
-come from the four LoRA transcriptions. Section-derived values are one-file
+come from the four LoRA transcriptions. The 0.28 rhythm-variety band was measured
+on pitch-blind `(type, duration)` tuples over those four files: with fixed group
+counts the ceiling is *not* ~0.2 — varying how each bar is split raises it, while
+copying a few templates lowers it. Section-derived values are one-file
 evidence (`n=1`). Treat a flag as a question, not a syntax error.
 
 ## Patching map
@@ -179,6 +183,7 @@ evidence (`n=1`). Treat a flag as a question, not a syntax error.
 | chorus not above | lift the median, the peak, or the density; a final-chorus tag can do it |
 | Ins under every vocal bar | drop the ostinato in some vocal bars; answer the gaps instead |
 | repeat too low | bring the motif back with `vary:end-`, `+oct`, or `shift:<n>` |
+| rhythm variety low | split bars differently line by line; do not copy one rhythm template |
 | contour overlap high | change the opening interval or the cadence of one section's lines |
 | chords too few | choose 6–9 chords from the target vocabulary; two bars per chord |
 | accepted style flag | declare it in `meta.flag_exceptions` with a reason, not by hiding an error |

@@ -1,7 +1,7 @@
 # abc-score-writer 0.2.8: progress
 
 Branch: fix/friction-0.2.8   Plan: docs/v0.2.8_abc-score-writer_fix_plan.md
-Last updated: 2026-11-30   Last commit: <pending>   Tests: 103 passing, 2 skipped
+Last updated: 2026-11-30   Last commit: <pending>   Tests: 118 passing, 2 skipped
 
 ## Decisions (from plan section 3)
 
@@ -17,18 +17,18 @@ Last updated: 2026-11-30   Last commit: <pending>   Tests: 103 passing, 2 skippe
 
 - [x] Snapshot of 0.2.7 committed and tagged v0.2.7-baseline
 - [x] Branch created (`fix/friction-0.2.8`)
-- [ ] Push verified (sandbox may have no credentials; local commits are the fallback)
+- [x] Push verified (`git push -u origin fix/friction-0.2.8` succeeded)
 - [x] PROGRESS.md committed
 - [x] Baseline suite green (99 passing, 2 skipped) — requires `apt-get update` then `apt-get install abcmidi`
 
 ## Phase 1: release blockers
 
 - [x] WP1 TARGET edited provenance
-- [ ] WP2 PACE forecast (D1=b)
-- [ ] WP3 Breath rule, split, error text
-- [ ] WP4 Document rhythm_variety
-- [ ] WP5 ins_under_vocal definition and number (D2=0.167)
-- [ ] WP6 Final chorus path (D4=A)
+- [x] WP2 PACE forecast (D1=b)
+- [x] WP3 Breath rule, split, error text
+- [x] WP4 Document rhythm_variety
+- [x] WP5 ins_under_vocal definition and number (D2=0.167)
+- [x] WP6 Final chorus path (D4=A)
 
 ## Phase 2: diagnostics and docs
 
@@ -48,8 +48,9 @@ Last updated: 2026-11-30   Last commit: <pending>   Tests: 103 passing, 2 skippe
 
 ## Next action
 
-WP9: make the target-comparison display show three decimals when two-decimal
-strings would read as `0.23 < 0.23`, without changing pass/fail.
+Phase 1 is complete and tagged `phase-1-done`. Resume with Phase 2: WP14
+(references/metrics.md + drift test) and WP11 (flag priority), then investigate
+WP7 `--check` and add locations in WP8. Release packaging is last.
 
 ## Notes / blockers
 
@@ -58,3 +59,11 @@ strings would read as `0.23 < 0.23`, without changing pass/fail.
 - 2026-11-30: WP1 done. Intake records `meta.intake_targets`; compile copies it into
   the report; `targets_edited(targets, intake_targets)` uses it as the baseline and
   also flags a deleted intake value. Footprint guard raised 2500 -> 3200 B for 0.2.8.
+- 2026-11-30: WP3 done. New `tests/test_breath.py`; footprint guard -> 3500 B.
+  `test_skeleton_completes_to_same_abc` now copies `syl` with the music, because
+  the generated skeleton intentionally uses a different split than the shipped example.
+- 2026-11-30: WP2/4/5/6 done and committed together (shared files made clean per-WP
+  staging impractical). PACE forecast names the bar/tempo fix; rhythm-variety flag
+  states its pitch-blind formula; vocal-forward Ins cap is 0.167; `--recompose` and
+  form-plan `recompose` emit ordinary sections and the repeat INFO uses section ids
+  from the compile report. Footprint guard -> 4300 B.

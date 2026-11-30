@@ -384,7 +384,7 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
 
     # Exact repeats (a repeated chorus) are one piece of music, counted once.
     seen_secs: set = set()
-    seen_any: dict[tuple, str] = {}
+    seen_any: dict[tuple, tuple[str | None, str | None]] = {}
     verbatim_repeats: list[dict] = []
     dup_ranges: list[tuple[int, int]] = []
     rhythm_by_kind: dict[str, dict] = {}
@@ -397,11 +397,13 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
             if full_sig in seen_any:
                 verbatim_repeats.append({
                     "section": sec["label"],
-                    "source": seen_any[full_sig],
+                    "source": seen_any[full_sig][0],
+                    "id": sec.get("id"),
+                    "source_id": seen_any[full_sig][1],
                     "bars": len(bars),
                 })
             else:
-                seen_any[full_sig] = sec["label"]
+                seen_any[full_sig] = (sec["label"], sec.get("id"))
         sig = (kind, full_sig)
         if kind not in VARIETY_KINDS:
             continue
@@ -451,14 +453,17 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
             who = _line_name_list(order) if order else kind
             flags.append(f"{kind} rhythm variety {info['ratio']:.2f} < "
                          f"{th['rhythm_variety_min']}: {who} share rhythm patterns "
-                         f"({info['distinct']} patterns in {info['bars']} bars)")
+                         f"({info['distinct']} patterns in {info['bars']} bars; "
+                         f"distinct (type, duration) bar patterns / sung bars, "
+                         f"pitch ignored)")
 
     if (whole_ratio is not None
             and whole_ratio < float(th["rhythm_variety_min"])):
         flags.append(f"whole-song rhythm variety {whole_ratio:.2f} < "
                      f"{th['rhythm_variety_min']}: the song shares rhythm patterns "
                      f"({rhythm_whole['distinct']} patterns in "
-                     f"{rhythm_whole['bars']} sung bars)")
+                     f"{rhythm_whole['bars']} sung bars; distinct (type, duration) "
+                     f"bar patterns / sung bars, pitch ignored)")
 
     contour_overlap: dict[str, dict] = {}
     for kind in VARIETY_KINDS:

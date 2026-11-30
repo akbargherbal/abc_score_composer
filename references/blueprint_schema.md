@@ -32,7 +32,7 @@ Targets (cap = stay at or under; goal = reach or exceed):
 | `max_phrase_seconds` | cap | 12 | heuristic |
 | `chorus_lift` | goal | 0 | n=1 section evidence: flat median OK when peak/density lifts |
 | `call_response` | goal | 0.69 | four-file minimum −10% |
-| `ins_under_vocal` | cap | none; set by a vocal-forward brief | target band 0.23 |
+| `ins_under_vocal` | cap | none; set by a vocal-forward brief | 0.167 (reference median); share of sung bars where Ins also plays — see `references/metrics.md` |
 | `maqam_fit` | goal | 0.8 | heuristic |
 | `melisma`, `dominant_duration` | none unset | shown, not flagged unless set |
 
@@ -89,6 +89,12 @@ Transforms after the name: `+oct`/`-oct` (±12 semitones), `shift:<n>`,
 `same_as` copies a whole section; `take` selects source bar indexes. A bar-level
 `{"from":"v1","take":[0]}` must resolve to one bar. Explicit fields override
 copied ones. `voc_shift` changes the key — do not use it as a chorus lift.
+
+**To vary a repeated chorus**, do not hand-edit the skeleton: pass
+`--recompose chorus_2` to intake (or `"recompose": true` on that section of a
+form plan). Intake then emits an ordinary section with `bars` + `syl`, and the
+normal fill rows apply. A fill row for an untouched `same_as` section is an
+error.
 
 ## Lyric references
 

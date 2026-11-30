@@ -1099,6 +1099,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         section_report.append({
             "id": sec["id"], "kind": sec["kind"], "meter": f"{sec_meter[0]}/{sec_meter[1]}",
             "bars": len(sec["bars"]), "start_bar": bar_cursor + 1,
+            "same_as": sec.get("same_as"),
         })
         bar_cursor += len(sec["bars"])
 
