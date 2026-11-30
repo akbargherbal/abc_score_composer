@@ -209,29 +209,8 @@ class CraftTests(unittest.TestCase):
         self.assertLessEqual(data["craft"]["metrics"]["long_note_share"], 0.10)
         self.assertEqual(data["pace_flags"], [])
 
-    def test_craft_separates_good_from_bad_fixtures(self):
-        good = self._inspect(os.path.join(self.FIXTURES, "excellent.txt"))
-        # excellent.txt is an older 4/4 score.  The long-note ceiling is
-        # calibrated on the 2/4 LoRA target, so that one advisory is expected;
-        # the structural checks must still be quiet.
-        structural = [f for f in good["craft"]["flags"]
-                      if "held for a beat" not in f]
-        self.assertEqual(structural, [])
-        for name in ("07-score.txt", "11-score.txt", "16-score.txt"):
-            data = self._inspect(os.path.join(self.FIXTURES, name))
-            self.assertTrue(data["craft"]["flags"], name)
-            # Target-calibrated register checks no longer flag a verse whose actual
-        # range is wide; the structural checks still fire.
-        self.assertGreaterEqual(len(data["craft"]["flags"]), 2, name)
-        # The bad scores are rejected by the craft checks, not by abc2midi.
-        seven = self._inspect(os.path.join(self.FIXTURES, "07-score.txt"))
-        self.assertTrue(seven["ok"])
-        # v0.2.5 no longer flags a low long-note share; the defect is caught
-        # by the structural checks instead.
-        self.assertFalse(any("held for a beat" in f
-                             for f in seven["craft"]["flags"]))
-        self.assertTrue(any("not whole bayts" in f
-                            for f in seven["craft"]["flags"]))
+    # Separation of good and weak scores now lives in tests/test_separation.py
+    # (07-score.txt, 11-score.txt and 16-score.txt were retired by the user).
 
 
 class SkeletonTests(unittest.TestCase):
