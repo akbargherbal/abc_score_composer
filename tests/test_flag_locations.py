@@ -34,7 +34,10 @@ class FlagLocationTests(unittest.TestCase):
         data = inspect(BEAR)
         deltas = {d["metric"]: d["text"] for d in data["target_compare"]}
         self.assertIn("bars", deltas["rhythm_variety"])
-        self.assertTrue(any("bars" in f for f in data["craft"]["flags"]))
+        # 0.2.13: the bear's 1-beat notes are under 1 s at 93 BPM, so the
+        # long-note flag is gone; the responsible bars stay in flag_locations.
+        self.assertEqual([f for f in data["craft"]["flags"] if "held" in f], [])
+        self.assertGreater(len(data["flag_locations"]["long_note"]), 0)
         self.assertTrue(any("bars=" in f for f in data["variety_flags"]))
 
     def test_step_and_repeat_deltas_name_bars(self):
@@ -70,7 +73,9 @@ class VeryShortLocationTests(unittest.TestCase):
     def held_abc(self):
         tmp = tempfile.mkdtemp(prefix="abc_held_notes_")
         path = os.path.join(tmp, "song.abc")
-        body = ("D4 D4 D4 D4|\n") * 8
+        # 0.2.13 measures holds in seconds: at 74 BPM two beats are 1.62 s,
+        # so these line ends really are held for 1 s or more.
+        body = ("D8 D8|\n") * 8
         with open(path, "w", encoding="utf-8") as f:
             f.write("X:1\nM:4/4\nL:1/16\nQ:1/4=74\nK:Dm\n"
                     "V: Vocal\n% verse\n" + body

@@ -45,7 +45,15 @@ class TargetCompareTests(unittest.TestCase):
         card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), bear]).stdout
         self.assertIn("TARGET ", card)
         self.assertIn("ins_active", card)
-        self.assertIn("chords", card)
+        # 0.2.13: the one-poem chord band is advisory, so it is not on the card;
+        # the measured value stays in target_compare and under --verbose.
+        self.assertNotIn("chords", card)
+        data_bear = inspect(bear)
+        self.assertTrue(any(d["metric"] == "chords" and not d["actionable"]
+                            for d in data_bear["target_compare"]))
+        verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                       bear, "--verbose"]).stdout
+        self.assertIn("chords", verbose)
 
     def test_seconds_per_line_gates_with_a_report(self):
         tmp = tempfile.mkdtemp(prefix="abc_pace_")
@@ -131,11 +139,17 @@ class InfoCardTests(unittest.TestCase):
     def test_style_flags_are_printed_as_info(self):
         card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
                     self.bear]).stdout
-        self.assertIn("CRAFT (info)", card)
+        # 0.2.13: the bear has no craft false alarm and no estimated-pace line;
+        # its remaining style defect (variety) is still info, never a flag.
+        self.assertNotIn("CRAFT (info)", card)
+        self.assertNotIn("PACE (info)", card)
         self.assertIn("VARIETY (info)", card)
-        self.assertIn("PACE (info)", card)
         self.assertNotIn("CRAFT FLAGS", card)
         self.assertNotIn("VARIETY FLAGS", card)
+        data = inspect(self.bear)
+        self.assertEqual(data["craft"]["flags"], [])
+        self.assertTrue(any(d["metric"] == "syl/s" and not d["actionable"]
+                            for d in data["target_compare"]))
 
     def test_measured_numbers_stay_in_json(self):
         data = inspect(self.bear)

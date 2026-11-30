@@ -79,7 +79,11 @@ class HoldBandTests(unittest.TestCase):
                   + [{"type": "note", "dur": 0.5, "midi": 62}
                      for _ in range(7)])
         bars = [{"events": events, "beats": 4.0}]
-        meta = {} if band is None else {"hold_band": band}
+        # 0.2.13 measures holds in seconds: at 60 BPM one beat is one second,
+        # so the single 1-beat note stays a long note (1 of 8 = 12.5%).
+        meta = {"tempo": 60}
+        if band is not None:
+            meta["hold_band"] = band
         thresholds = (None if melismatic_ceiling is None else
                       {"long_note_share_max_melismatic": melismatic_ceiling})
         return analyse_craft(bars, [], {"tonic_pc": 2},
@@ -127,10 +131,11 @@ class InfoCountTests(unittest.TestCase):
         return analyse_craft(bars, sec_views, {"tonic_pc": 2}, report)
 
     def test_held_and_unheld_line_ends_are_counted(self):
-        cm = self.craft([0.5, 1.0, 2.0])["metrics"]
+        # At 60 BPM one beat is one second, so the hold threshold is 1 beat.
+        cm = self.craft([0.5, 1.0, 2.0], tempo=60)["metrics"]
         self.assertEqual(cm["line_ends_not_held"], 1)
         self.assertEqual(cm["section_end_not_held"], 0)
-        cm = self.craft([1.0, 0.5])["metrics"]
+        cm = self.craft([1.0, 0.5], tempo=60)["metrics"]
         self.assertEqual(cm["line_ends_not_held"], 1)
         self.assertEqual(cm["section_end_not_held"], 1)
 
