@@ -1,7 +1,15 @@
-# abc-score-writer 0.2.12: progress
+# abc-score-writer 0.2.13: progress
 
-Branch: main   Plan: docs/abc-score-writer_implementation_plan_0.2.9_to_0.2.12.md
-Last updated: 2026-11-30   Tests: 170 passing, 2 skipped
+Branch: plan/v0.2.13   Plan: docs/PLAN_v0.2.13.md
+Last updated: 2026-11-30   Tests: 174, 2 skipped
+
+## 0.2.13 (false alarms and separation)
+
+- [x] S0 fixtures: 16 good + 6 weak + FIXTURES.md, byte-identical
+- [x] S1 remove false alarms on the good set (seconds, line/verse gating, advisory bands, SKILL wording)
+- [x] S2 separate good from weak on step and repeat (`step_ratio_max` 0.69, `tests/test_separation.py`)
+- [x] S5 VERSION 0.2.13, CHANGELOG, packages; footprint 31,003 B
+- [ ] S3 line-length range design document (0.2.14; needs second approval)
 
 ## 0.2.12 (I1-I4)
 

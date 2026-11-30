@@ -153,7 +153,7 @@ Allowed edits are listed here. Anything else that fails: STOP.
 | `tests/test_flag_locations.py::test_no_info_line_when_there_are_no_hits` | the "held" fixture uses 2-beat notes (`D8`) | 1 beat at 74 BPM is 0.81 s, under the 1.0 s cutoff (S1.1) | 6a7fcc0 |
 | `tests/test_target_compare.py::test_reference_is_clean_and_candidate_shows_deltas` | assert `chords` is advisory: present in JSON and `--verbose`, absent from the card | S1.4 | 6a7fcc0 |
 | `tests/test_target_compare.py::InfoCardTests::test_style_flags_are_printed_as_info` | the agent fixture now prints `VARIETY (info)` only; assert no `CRAFT`/`PACE` info line and that their values stay in JSON | S1.1 made its long-note flag go away, S1.4 made estimated pace advisory | 6a7fcc0 |
-| `tests/test_target_fixtures.py::test_profile_regenerates_from_fixtures` | rename to `..._except_step_band`; compare the regenerated profile after removing `step_ratio_max`, and assert the shipped band names its fixture provenance | S2.1 makes the shipped band derived from the 22 rated fixtures, so `measure_targets.py` intentionally no longer reproduces it | |
+| `tests/test_target_fixtures.py::test_profile_regenerates_from_fixtures` | rename to `..._except_step_band`; compare the regenerated profile after removing `step_ratio_max`, and assert the shipped band names its fixture provenance | S2.1 makes the shipped band derived from the 22 rated fixtures, so `measure_targets.py` intentionally no longer reproduces it | 8a42520 |
 
 ## 8. Stage 4: deferred (do not start)
 
