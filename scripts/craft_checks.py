@@ -234,9 +234,9 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                           and int(r["bars"]) not in allowed})
     # Source-line breaks in an external ABC are a transcription artefact; they
     # do not tell us how many bars a hemistich was meant to take.  Only judge
-    # them when the compiler report carries the real line map.
-    unusual = bool(bad_lengths) and not all(b == 1 for b in bad_lengths)
-    if bad_lengths and (compiler_report or unusual):
+    # them when the compiler report carries the real line map.  The measured
+    # lengths stay in metrics["line_lengths"] for every score.
+    if bad_lengths and compiler_report:
         flag(f"lyric line lengths {bad_lengths} bars are outside {allowed}; "
              f"a hemistich should be 2 or 4 bars")
 
