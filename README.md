@@ -22,7 +22,10 @@ variety from the owner's four LoRA transcriptions, not from the corpus. The
 inspector prints the top target deltas on the default card. Since 0.2.7 the
 score length is also capped by the Arabic letter count in the lyrics. Form
 plans, per-bar meter, intra-bar chords and accepted style flags are optional
-Blueprint features. The rules, terminology, and a worked eight-bar bayt are in
+Blueprint features. Since 0.2.8 a `compile_abc.py --check` dry run reports all
+fill problems at once, flags name the bars responsible, and
+`references/metrics.md` is the single source of truth for every band and
+definition. The rules, terminology, and a worked eight-bar bayt are in
 `references/vocal_craft.md`; profile provenance is in `references/corpus.md`.
 All bands are provisional and advisory.
 
@@ -166,12 +169,13 @@ bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
 profile regeneration, form plans and per-bar meter, intra-bar chords, target
 comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
 novelty controls, and the seed budget, schema guard, and 16-beat rule. The
-0.2.7 suite is 99 tests, 2 skipped.
+0.2.8 suite is 125 tests, 2 skipped.
 
 ## Files
 
 - `SKILL.md` — the workflow the model follows.
 - `references/blueprint_schema.md` — full Blueprint schema, `line_map`, form plans, and error codes.
+- `references/metrics.md` — the one authoritative table of metric definitions, formulas, bands, sources and flag priority.
 - `references/vocal_craft.md` — prosody, phrase, cadence, motif, register, harmony, and form.
 - `references/corpus.md` — corpus percentiles, forms, chord loops, riffs, dedup note.
 - `assets/craft_thresholds.json` — provisional craft thresholds and calibration.

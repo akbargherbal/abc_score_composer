@@ -10,6 +10,7 @@ Usage:
     python3 scripts/compile_abc.py blueprint.json -o song.abc \
         --report song.report.json --validation-out song.validation.abc \
         --intake intake.json --strict
+    python3 scripts/compile_abc.py --skeleton sk.json --fill fill.json --check
 """
 
 from __future__ import annotations
@@ -27,6 +28,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     LETTERS, degree_to_midi, dump_json, load_json, parse_key, spell_midi,
     split_duration,
+)
+from craft_checks import (  # noqa: E402
+    analyse_craft, analyse_variety, load_thresholds,
 )
 
 CHORD_QUALITIES = [
@@ -280,12 +284,14 @@ def trailing_rest(events) -> Fraction:
     return total
 
 
-def ensure_breath(events: list[dict], required: float) -> Fraction:
+def ensure_breath(events: list[dict], required: float,
+                  section: str | None = None, bar: int | None = None) -> Fraction:
     """Guarantee a trailing breath rest, shortening notes if the bar is full.
 
     Returns the number of beats that had to be taken from notes (0 when the
     rest was already long enough).  Raises when even the shortest allowed note
-    cannot make room; the composer then has to shorten that bar deliberately.
+    cannot make room; the composer then has to reduce the bar's groups or move
+    a syllable to a neighbouring bar.
     """
     need = Fraction(str(required)).limit_denominator(64) - trailing_rest(events)
     if need <= 0:
@@ -304,10 +310,15 @@ def ensure_breath(events: list[dict], required: float) -> Fraction:
         if need <= 0:
             break
     if need > 0:
+        groups = sum(1 for ev in events if ev["type"] == "note")
+        where = ""
+        if section is not None and bar is not None:
+            where = f" in {section} bar {bar} ({groups} vocal groups)"
         raise CompileError(
             "breath_space",
-            f"cannot fit r:{required} breath without deleting notes; "
-            f"shorten an earlier note in this bar",
+            f"cannot fit r:{required} breath{where}; use fewer groups in that "
+            f"bar or move a syllable to a neighbouring bar",
+            section, bar,
         )
     # Put the freed time after the last note.
     if events and events[-1]["type"] == "rest":
@@ -721,11 +732,11 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                     elif role == "ajuz":
                         breath = max(breath, min(2.0, float(beats) * 0.5))
                 if breath and any(ev["type"] == "note" for ev in voc_events):
-                    freed = ensure_breath(voc_events, breath)
+                    freed = ensure_breath(voc_events, breath, sec["id"], bi + 1)
                     if freed:
                         auto_breath.append({
                             "section": sec["id"], "bar": bi + 1,
-                            "beats": float(freed),
+                            "beats": float(freed), "required": float(breath),
                         })
 
                 if bar_chords:
@@ -1092,6 +1103,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         section_report.append({
             "id": sec["id"], "kind": sec["kind"], "meter": f"{sec_meter[0]}/{sec_meter[1]}",
             "bars": len(sec["bars"]), "start_bar": bar_cursor + 1,
+            "same_as": sec.get("same_as"),
         })
         bar_cursor += len(sec["bars"])
 
@@ -1186,6 +1198,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         "meta": {
             "key": key_out, "maqam": meta.get("maqam"), "meter": f"{meter[0]}/{meter[1]}",
             "tempo": tempo, "grid": f"1/{l_den}", "targets": meta.get("targets", {}),
+            "intake_targets": meta.get("intake_targets", {}),
             "flag_exceptions": meta.get("flag_exceptions", []),
         },
         "bars": bar_cursor,
@@ -1222,13 +1235,123 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
 
 
 # ---------------------------------------------------------------------------
+# Dry run: check the fill without writing ABC or running abc2midi
+# ---------------------------------------------------------------------------
+
+def _check_views(result: dict) -> tuple[list[dict], list[dict], list[dict], dict]:
+    """Turn compiled sections into the bar views the craft checks expect."""
+    sections = []
+    v_bars = []
+    i_bars = []
+    start = 1
+    for sec in result["sections"]:
+        count = len(sec["bars"])
+        sections.append({"id": sec["id"], "label": sec["kind"],
+                         "start_bar": start, "bars": count})
+        for bar in sec["bars"]:
+            common = {
+                "section": sec["kind"], "beats": float(bar["beats"]),
+                "events": bar["voc"],
+                "chords": [c["symbol"] for c in (bar.get("chords") or [])],
+                "sum_ok": True,
+            }
+            v_bars.append(dict(common))
+            i_bars.append(dict(common, events=bar["ins"]))
+        start += count
+    key_info = parse_key(result["report"]["meta"]["key"])
+    return v_bars, i_bars, sections, key_info
+
+
+def check_result(result: dict) -> dict:
+    """Return the dry-run card: errors, warnings and style flags.
+
+    The compiler already collects every per-bar ``CompileError``; this adds the
+    craft and variety checks that normally need a written ABC.  It never writes
+    a file and never calls abc2midi.
+    """
+    if not result.get("ok"):
+        return {"ok": False, "errors": result.get("errors", []),
+                "warnings": result.get("warnings", [])}
+    v_bars, i_bars, sections, key_info = _check_views(result)
+    thresholds = load_thresholds()
+    report = result["report"]
+    craft = analyse_craft(v_bars, sections, key_info,
+                          compiler_report=report, thresholds=thresholds)
+    variety = analyse_variety(v_bars, i_bars, sections, key_info,
+                              compiler_report=report, thresholds=thresholds)
+    return {
+        "ok": True,
+        "errors": [],
+        "warnings": report.get("warnings", []),
+        "report": report,
+        "craft": craft,
+        "variety": variety,
+    }
+
+
+def print_check(result: dict) -> None:
+    if not result["ok"]:
+        print(f"CHECK FAILED  {len(result['errors'])} error(s)")
+        for err in result["errors"][:20]:
+            where = ""
+            if err.get("section"):
+                where = f" in {err['section']}"
+                if err.get("bar") is not None:
+                    where += f" bar {int(err['bar']) + 1}"
+            print(f"  {err['code']}{where}: {err['msg']}")
+        if len(result["errors"]) > 20:
+            print(f"  ... {len(result['errors']) - 20} more errors")
+        for warn in result.get("warnings", [])[:8]:
+            print(f"  warn {warn.get('code')}: {warn.get('msg')}")
+        return
+    report = result["report"]
+    meta = report["meta"]
+    print(f"CHECK OK  {report['bars']} bars  {meta['key']} {meta['meter']}  "
+          f"{meta['tempo']} BPM  | no ABC written, abc2midi not run")
+    print(f"vocal {report['vocal_notes']} notes / {report['syllables']} syl"
+          + (f" ({report['melisma_rate']:.2f} notes/syl)"
+             if report.get("melisma_rate") else "")
+          + f"  range {report['vocal_range']}")
+    alignment = report.get("alignment") or {}
+    if alignment:
+        print(f"alignment {alignment.get('bars_with_syl', 0)}/"
+              f"{alignment.get('vocal_bars', 0)} vocal bars with syl; "
+              f"missing lines {len(alignment.get('missing_lines') or [])}, "
+              f"partial {len(alignment.get('partial_lines') or [])}")
+    for item in (report.get("auto_breath") or [])[:6]:
+        print(f"INFO compiler would shorten {item['section']} bar {item['bar']} "
+              f"by {item['beats']:g} beats to fit a {item['required']:g}-beat breath")
+    craft = result.get("craft") or {}
+    cm = craft.get("metrics") or {}
+    if cm:
+        print(f"CRAFT long-notes {cm.get('long_note_share')}  "
+              f"register-range {cm.get('verse_register_range')}  "
+              f"breath-misses {cm.get('breath_misses')}  "
+              f"cadence-misses {cm.get('cadence_misses')}")
+    if craft.get("flags"):
+        print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]))
+    variety = result.get("variety") or {}
+    vm = variety.get("metrics") or {}
+    whole = (vm.get("rhythm_variety_whole") or {}).get("ratio")
+    if whole is not None:
+        print(f"VARIETY rhythm variety {whole:.2f}  "
+              f"({vm['rhythm_variety_whole']['distinct']} patterns / "
+              f"{vm['rhythm_variety_whole']['bars']} sung bars)")
+    if variety.get("flags"):
+        print("VARIETY FLAGS " + "; ".join(variety["flags"][:6]))
+    for warn in result.get("warnings", [])[:8]:
+        print(f"warn {warn.get('code')}: {warn.get('msg')}")
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("blueprint", nargs="?", default=None)
-    ap.add_argument("-o", "--out", required=True)
+    ap.add_argument("-o", "--out", required=False, default=None,
+                    help="ABC output path (not needed with --check)")
     ap.add_argument("--report", default=None)
     ap.add_argument("--validation-out", default=None)
     ap.add_argument("--intake", default=None)
@@ -1238,6 +1361,9 @@ def main() -> int:
                     help="fill.json with only voc/ins rows")
     ap.add_argument("--strict", action="store_true",
                     help="require syl on every vocal bar")
+    ap.add_argument("--check", action="store_true",
+                    help="dry run: report all fill problems and style flags "
+                         "without writing ABC or running abc2midi")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--pretty", action="store_true")
     ap.add_argument("--verbose", action="store_true",
@@ -1251,6 +1377,8 @@ def main() -> int:
             raise CompileError("bad_fill", "pass either a full blueprint or --skeleton/--fill")
         if not args.blueprint and not args.skeleton:
             raise CompileError("bad_meta", "pass a blueprint or --skeleton/--fill")
+        if not args.check and not args.out:
+            raise CompileError("bad_meta", "pass -o/--out, or use --check for a dry run")
         if args.skeleton:
             bp = merge_fill(load_json(args.skeleton), load_json(args.fill))
         else:
@@ -1268,6 +1396,14 @@ def main() -> int:
     except Exception as exc:
         print(json.dumps({"ok": False, "errors": [{"code": "internal", "msg": str(exc)}]}))
         return 2
+
+    if args.check:
+        checked = check_result(result)
+        if args.json:
+            print(dump_json(checked, None, pretty=args.pretty))
+        else:
+            print_check(checked)
+        return 0 if checked["ok"] else 1
 
     if not result["ok"]:
         rep = {"ok": False, "errors": result.get("errors", []),

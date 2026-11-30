@@ -29,7 +29,7 @@ line write one row:
 
 | line | role | bars | cadence | motif | register |
 |---|---|---:|---|---|---|
-| `verse_1.L1` | sadr | 4 | `2` or `4` or `5`, never `1` | open with the cell | low |
+| `verse_1.L1` | sadr | 4 | the maqam's second (`b2` for Kurd) or `4` or `5`, never `1` | open with the cell | low |
 | `verse_1.L2` | ajuz | 4 | `5` (or `1` at a section end) | same cell, varied ending | higher |
 
 Then the section is the sum of its rows: one bayt is eight bars, two shatrs.
@@ -60,14 +60,16 @@ sets that budget.
 
 ### 2. Close the sadr differently from the ajuz
 
-The sadr is the question. End it on `2`, `4`, or `5` — an open degree. The
+The sadr is the question. End it on the maqam's second (`2`, or `b2` where the
+maqam has it — Kurd, Hijaz, Bayati, Saba, Huzam), `4`, or `5` — an open degree. The
 ajuz is the answer. End it on `5` (or `1` if this is the end of the section or
 song). If both halves end on the same degree, the bayt sounds like one long
 line repeated.
 
 ### 3. Breathe at the hemistich
 
-End the sadr with at least `r:1.5`; end the bayt with `r:2`. A breath rest is
+End the sadr with half a bar of rest (`r:1` in 2/4; `r:1.5` in 4/4) and the
+bayt with half a bar too (`r:1` in 2/4; `r:2` in 4/4). A breath rest is
 not decoration: it tells the singer and the listener that a line ended. Put it
 in the last bar of the line, not after the next line has already begun.
 
@@ -141,20 +143,23 @@ The matching intro, chorus, and outro are in
 
 `validate_and_inspect.py` prints a `CRAFT` line and `CRAFT FLAGS`. The checks
 are advisory unless a Blueprint declares `meta.targets.craft: true` and you
-validate with `--strict`.
+validate with `--strict`. The authoritative definition, formula, band and source
+for every metric is `references/metrics.md`; this table is only a map from the
+flag to the musical decision.
 
 | Metric | Good sign | Flag |
 |---|---|---|
 | line/bayt length | each hemistich 2 or 4 bars, each bayt 8, unless a form plan says otherwise | a compressed or padded bayt |
 | breath | a rest at every sadr/ajuz end | the line runs into the next one |
 | cadence | sadr not on `1`; ajuz on `5`/`1`; halves differ | both halves close alike |
-| long-notes | at most about 10% of notes are 1 beat or longer (LoRA 0–3%) | too many held notes; the line drags |
-| register | the verse's actual range is at least the target's minimum (12 st) | the verse is genuinely narrower than the target singer's range |
+| long-notes | within the `long_note_share` band (LoRA files are lower) | too many held notes; the line drags |
+| register | the verse's actual range reaches the target minimum | the verse is genuinely narrower than the target singer's range |
 | chorus lift | median, peak, tessitura or density lifts the chorus | none of the four lifts it |
-| Ins density | Ins is active in at most half the bars and under the vocal in at most a quarter | an ostinato under every vocal bar |
-| melody motion | repeat ≥ 0.25, step ≤ 0.55, leap ≤ 0.21, rest ≥ 0.23 | no motif returns, or the line is all steps/leaps |
-| contour | section-line overlap ≤ 0.38 (n=1) | every line follows the same contour |
-| chords | 6–9 distinct target chords, about 0.43 changes/bar | a four-chord loop or one chord per bar forever |
+| Ins density | within the `ins_active` and `ins_under_vocal` bands | an ostinato under every vocal bar |
+| melody motion | within the `repeat`, `step`, `leap` and `rest` bands | no motif returns, or the line is all steps/leaps |
+| contour | within the `contour_overlap` band (n=1) | every line follows the same contour |
+| rhythm variety | within the `rhythm_variety` band; pitch-blind | copying a few bar templates; varying how each bar is split raises it |
+| chords | 6–9 distinct target chords, about two bars per chord | a four-chord loop or one chord per bar forever |
 
 The target profile, not the corpus, sets tessitura, chord, Ins and melody
 bands. A high, narrow-median verse and a flat-median chorus with a D6 peak are
@@ -162,7 +167,10 @@ valid target traits, not defects. Thresholds live in
 `assets/target_profile.json` and `assets/craft_thresholds.json`. They are
 **provisional**: the structural checks were calibrated on one singable
 reference score and three scores with the reported defect, and the target bands
-come from the four LoRA transcriptions. Section-derived values are one-file
+come from the four LoRA transcriptions. The rhythm-variety band was measured
+on pitch-blind `(type, duration)` tuples over those four files: with fixed group
+counts the ceiling is *not* ~0.2 — varying how each bar is split raises it, while
+copying a few templates lowers it. Section-derived values are one-file
 evidence (`n=1`). Treat a flag as a question, not a syntax error.
 
 ## Patching map
@@ -171,12 +179,13 @@ evidence (`n=1`). Treat a flag as a question, not a syntax error.
 |---|---|
 | line/bayt length | use the skeleton's `syl` ranges; a form plan can set another budget |
 | no breath | leave half a bar (`r:1` in 2/4); the compiler inserts it if absent |
-| sadr on `1` or same cadence | end the sadr on `2`, `4`, or `5`; vary the ajuz |
+| sadr on `1` or same cadence | end the sadr on the maqam's second (`2`/`b2`), `4`, or `5`; vary the ajuz |
 | long-notes high | shorten `:1`/`:2` notes to `:.5` or `:.25`; keep one hold for a cadence |
 | register flat | widen the verse's actual range; the target's minimum is 12 st, not a 12-st median gap |
 | chorus not above | lift the median, the peak, or the density; a final-chorus tag can do it |
 | Ins under every vocal bar | drop the ostinato in some vocal bars; answer the gaps instead |
 | repeat too low | bring the motif back with `vary:end-`, `+oct`, or `shift:<n>` |
+| rhythm variety low | split bars differently line by line; do not copy one rhythm template |
 | contour overlap high | change the opening interval or the cadence of one section's lines |
 | chords too few | choose 6–9 chords from the target vocabulary; two bars per chord |
 | accepted style flag | declare it in `meta.flag_exceptions` with a reason, not by hiding an error |

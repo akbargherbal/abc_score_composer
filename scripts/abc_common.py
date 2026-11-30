@@ -241,6 +241,11 @@ def pct_block(values) -> dict:
 # visible.  `melisma` is deliberately absent: the corpus has no lyrics
 # (references/corpus.md), so any number would be invented.  An author may still
 # set it explicitly.
+# Vocal-forward Ins cap: median of the four reference files (0.1675, rounded
+# down).  The corpus band max is 0.23; 0.12 was half that max and was stricter
+# than three of the four files.  See references/metrics.md.
+VOCAL_FORWARD_INS_UNDER_VOCAL = 0.167
+
 DEFAULT_TARGETS = {
     "chorus_lift": 0,
     "call_response": 0.69,
@@ -250,19 +255,50 @@ DEFAULT_TARGETS = {
 }
 
 
-def targets_edited(targets: dict | None) -> list[dict]:
-    """Keys of `targets` that differ from, or are missing in, DEFAULT_TARGETS.
+def pace_fix(seconds_per_line: float | None, tempo: int, meter: tuple[int, int],
+             band_min: float | None) -> str | None:
+    """Concrete advice for a s/line value below the data-backed band minimum."""
+    if (not seconds_per_line or not band_min or not tempo
+            or seconds_per_line >= band_min):
+        return None
+    beats_per_bar = meter[0] * 4 / meter[1]
+    beats_per_line = seconds_per_line * tempo / 60.0
+    bars_now = max(1, round(beats_per_line / beats_per_bar))
+    bars_need = int(math.ceil(band_min * tempo / (60.0 * beats_per_bar)))
+    extra = max(1, bars_need - bars_now)
+    tempo_cap = int(beats_per_line * 60.0 / band_min)
+    return (f"add {extra} bar{'s' if extra != 1 else ''} per lyric line "
+            f"({extra * 2} per bayt), or set tempo <= {tempo_cap}")
+
+
+def targets_edited(targets: dict | None,
+                   intake_targets: dict | None = None) -> list[dict]:
+    """Keys of `targets` that differ from the values intake wrote.
+
+    The comparison baseline is `DEFAULT_TARGETS` plus `intake_targets`, the
+    snapshot of the targets the skill itself wrote.  That keeps tamper
+    detection real -- changing 0.12 to 0.5 or adding a key still flags -- while
+    the skill's own vocal-forward cap is not reported as an edit.  Deleting a
+    value intake wrote is also an edit.
 
     `craft` is a gate switch, not a target value, and is not compared.
     """
+    targets = targets or {}
+    intake_targets = intake_targets or {}
     out = []
-    for key, value in (targets or {}).items():
+    for key, value in targets.items():
         if key == "craft":
             continue
-        if key not in DEFAULT_TARGETS:
+        if key in intake_targets:
+            if value != intake_targets[key]:
+                out.append({"key": key, "default": intake_targets[key], "value": value})
+        elif key not in DEFAULT_TARGETS:
             out.append({"key": key, "default": None, "value": value})
         elif DEFAULT_TARGETS[key] != value:
             out.append({"key": key, "default": DEFAULT_TARGETS[key], "value": value})
+    for key, value in intake_targets.items():
+        if key != "craft" and key not in targets:
+            out.append({"key": key, "default": value, "value": None})
     return out
 
 

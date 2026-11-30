@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.7"
+version: "0.2.8"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -19,8 +19,10 @@ Blueprint; Python does the notation math and validation. Never hand-write ABC.
 
 **Loop:** `intake -> Blueprint -> compile -> inspect -> patch Blueprint -> release`.
 After the first clean compile, fix every variety and `TARGET edited`/`DURATION`
-flag by editing **only the flagged lines or bars**: at most **2** rounds.
-Authoring fixes are exempt.
+flag by editing **only the flagged lines or bars**. A round is one patch, one
+recompile, one inspect: after **two** rounds stop and report the remaining style
+flags instead of hunting for a passing variant. Chasing a number with random
+variants fits the metric, not the music. Hard gates still must be clean.
 
 ## 1. Intake
 
@@ -64,8 +66,9 @@ metric break or a recomposed final chorus, pass `--form-plan plan.json`
 
 `instrumental_before`, `instrumental_after` and `pickup` carry no lyric;
 syllables spread over `vocal_bars`, not four per line. `copy_from` copies bars
-with `from`/`take`; tag bars are rewritten explicitly. The printed `target form`
-line is one-file evidence (`n=1`).
+with `from`/`take`; tag bars are rewritten explicitly. Set `"recompose": true`
+instead of `copy_from` to give a repeated chorus its own bars and `syl`. The
+printed `target form` line is one-file evidence (`n=1`).
 
 **Harmony plan.** Before filling bars, choose 6–9 chords from the target
 vocabulary and a harmonic rhythm; override the default when the melody calls:
@@ -87,14 +90,18 @@ One compact file, not a full Blueprint:
 
 One `[voc, ins]` row per skeleton bar in section order, or a dict with `voc`,
 `ins`, `ch`, `syl`. Fill `voc`/`ins`; override `ch`/`syl` when the harmony,
-words or cadence call for it. Do not fill a `same_as` section. `rest` fills a
-bar; `r:<beats>` is a timed rest. Write each line's own rhythm and contour; do
-not loop one template over lines or sections.
+words or cadence call for it. To vary a repeated chorus, pass
+`--recompose chorus_2` to intake (repeatable or comma-separated); a form-plan
+section may set `"recompose": true`. That writes a normal section with `bars` +
+`syl`, so the usual fill rows apply. Do not fill an untouched `same_as` section.
+`rest` fills a bar; `r:<beats>` is a timed rest. Write each line's own rhythm and
+contour; do not loop one template over lines or sections.
 
 **Grammar:** `degree:beats`. Degrees `1,b2,2,b3,3,4,b5,5,b6,6,b7,7` (also `#4`);
 trailing `+`/`-` shift octaves. Durations are beats (`0.25`, `0.5`, `1`, `2`);
 `~` ties. Full schema, `ch` lists, per-bar `meter`, errors:
-`references/blueprint_schema.md`.
+`references/blueprint_schema.md`. Worked examples: `assets/example_fill.json`,
+`assets/example_blueprint_skeleton.json`, `assets/phrase_bank.json`.
 
 ## 3. Compile and inspect
 
@@ -107,9 +114,16 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
   --report song.report.json --validation song.validation.abc
 ```
 
+**Dry run.** `--check` reports all per-bar errors and craft/variety, no ABC or abc2midi. Compile for the final check.
+
 The delivered ABC has no `w:` lines. A verse that is not whole bayts fails with
 `bad_verse_bars`; the compiler inserts the missing breath. The grid is `L:1/16`
 unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
+
+**Reading the ABC surface:** a whole-bar rest appears as `Z4|` / `Z2|`, and a
+1.25-beat note is written as a tie. Both are correct. Step/repeat/interval
+counts run across bar and section boundaries, so they can differ from a
+per-bar hand count.
 
 - **Hard gates:** `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
   `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
@@ -118,12 +132,13 @@ unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
 - **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE,
   lyric `DURATION` (over the `0.371 × N` cap only, 10% tolerance). Patch the
   form — not the tempo — when it flags.
-  Reported on the default card; fail only if `meta.targets.craft` is true with
+  Six bars shown; `--verbose` lists all. Reported on the default card; fail only if `meta.targets.craft` is true with
   `--strict`. `TARGET` prints the top three deltas or `TARGET matches profile`;
   `--verbose` adds full comparison and `BAND (info)` corpus context. Corpus
   section bands are context; the form plan and lyric structure decide sections.
 - `ACCEPTED` marks a style flag declared in `meta.flag_exceptions`; `--strict`
   does not fail it. Hard errors cannot be accepted away.
+- **Flag order and bands:** `references/metrics.md`.
 
 ## 4. Patch the Blueprint, not the ABC
 
@@ -137,15 +152,17 @@ Deliver when every hard gate above is clean: abc2midi and representability
 report nothing; bars sum, voices align, pitches are in range; `syl` covers vocal
 bars and no intake line is unused; no `bad_*`/`grid`/`range`/`bad_verse_bars`
 remains. Style flags are reported; fix them unless they are a declared target
-trait or accepted exception. No `TARGET edited` unless the owner asked. The
-chorus may lift by median, peak, tessitura or density; the vocal span fits the
-target singer. No `w:` lines.
+trait or accepted exception. `TARGET edited` means `meta.targets` no longer
+matches the values intake wrote (or the defaults): change a target only when the
+owner asked. The chorus may lift by median, peak, tessitura or density; the
+vocal span fits the target singer. No `w:` lines.
 
 ## Five rules
 
 1. **Line shape:** 4 bars per shatr / 8 per bayt is the default, not a law;
    short lines may take 2, and a form plan may set another budget.
-2. **Cadence:** sadr on `2`, `4`, `5`; ajuz on `5`, or `1` at a section end;
+2. **Cadence:** sadr on the maqam's second (`2`, or `b2` for Kurd, Hijaz,
+   Bayati, Saba, Huzam), `4` or `5`; ajuz on `5`, or `1` at a section end;
    do not end both halves alike.
 3. **Breath:** half a bar (`r:1` in 2/4; `r:1.5`/`r:2` in 4/4).
 4. **Motif:** state a 4–6 note cell, vary it with `vary:end-`, `+oct` or
@@ -156,7 +173,8 @@ target singer. No `w:` lines.
    short notes (1–1.3 per syllable); hold only a cadence word.
 
 **Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`, cadencing on `1`, `4`, `5`;
-MAQAM fit below 80% suggests a natural `2`/`3` replaced `b2`/`b3`
+a sadr may rest on the maqam's second (`b2` here), never on `1`. MAQAM fit
+below 80% suggests a natural `2`/`3` replaced `b2`/`b3`
 (`references/maqam.md`). `assets/target_profile.json` (`target_profile/2`) sets
 meter/tempo, range, tessitura, chords, Ins and melody bands from the four LoRA
 transcriptions; `assets/corpus_profile.json` is verbose-only context.
@@ -166,5 +184,5 @@ transcriptions; `assets/corpus_profile.json` is verbose-only context.
 - The model composes; tools measure. No hand-written ABC or hand-computed bars.
 - Stdlib only, plus `abc2midi`. No `w:` lines in the delivered file.
 - Patch the Blueprint and recompile, never `song.abc`.
-- If `abc2midi` is missing: `apt-get install abcmidi`, `brew install abcMIDI`,
-  or set `ABC2MIDI=/path/to/abc2midi`.
+- If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
+  `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.

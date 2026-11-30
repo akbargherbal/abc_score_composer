@@ -42,6 +42,9 @@ class VarietyTests(unittest.TestCase):
         self.assertEqual(got["metrics"]["contour_overlap"]["verse"]["mean"], 1.0)
         self.assertTrue(any("rhythm variety" in f and "share rhythm" in f
                             for f in got["flags"]), got["flags"])
+        self.assertTrue(any("distinct (type, duration) bar patterns / sung bars, "
+                            "pitch ignored" in f for f in got["flags"]),
+                        got["flags"])
         self.assertTrue(any("contour overlap" in f and "repeat one contour" in f
                             for f in got["flags"]), got["flags"])
 

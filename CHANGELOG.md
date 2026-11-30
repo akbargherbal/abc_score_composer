@@ -1,5 +1,91 @@
 # Changelog
 
+## 0.2.8
+
+Friction release: the defaults no longer trip the skill's own checks, the docs
+agree with the code, and every flag says where to fix it. No Blueprint schema
+break and no band was loosened just to turn a flag green.
+
+### Decisions
+
+- **D1 PACE:** keep the data-backed band; intake forecasts the pace and prints
+  the exact bar/tempo fix. Changing the default bars-per-line skeleton is
+  deferred to 0.2.9.
+- **D2 Ins under vocal:** a vocal-forward brief writes the reference-file
+  median `0.167` (band maximum stays `0.23`).
+- **D3 rhythm variety:** stays pitch-blind; the band and formula are documented
+  rather than re-mined with pitch.
+- **D4 final chorus:** `--recompose <section_id>` / form-plan `"recompose": true`
+  writes an ordinary section; per-bar overrides on `same_as` stay deferred.
+- **D5 flag priority:** hard gates → form flags → `TARGET edited` →
+  `rhythm_variety` → Ins density vs rest (brief decides conflicts).
+
+### Fixed
+
+- **WP1:** `intake_lyrics.py` records `meta.intake_targets`; the compiler copies
+  the snapshot into the report, and `targets_edited()` compares against it plus
+  the defaults. The skill's own vocal-forward cap no longer raises
+  `TARGET edited`; a changed, added or deleted target still does.
+- **WP2:** PACE below `6.52 s/line` prints a concrete fix (`add N bars per lyric
+  line … or set tempo <= T`) in intake and in the inspector flag.
+- **WP3:** `bar_syllable_ranges()` gives the extra syllable to a middle bar, so
+  the last bar keeps room for the breath (18 syllables over 4 bars →
+  `4/5/5/4`). `breath_space` now names the section, bar and group count with
+  the two real fixes, and every bar shortened by `auto_breath` prints an INFO
+  line. The breath rule in `vocal_craft.md` now matches the compiler: half a
+  bar (`r:1` in 2/4; `r:1.5`/`r:2` in 4/4).
+- **WP9:** equal two-decimal target comparisons print extra decimals, so
+  `rest 0.23 < 0.23` cannot appear. Pass/fail still uses the full floats.
+- **WP10:** cadence wording reconciled across `SKILL.md` rule 2, the Maqam
+  paragraph and `vocal_craft.md`: the sadr ends on the maqam's second (`2` or
+  `b2` where the maqam has it), `4` or `5`.
+
+### Added
+
+- **WP4/WP5:** `rhythm_variety` and `ins_under_vocal` are defined where they
+  appear. Rhythm variety is explicitly pitch-blind
+  (`distinct (type, duration) bar patterns / sung bars`), with the band's
+  four-file origin; Ins under vocal is the share of sung bars where the
+  instrument also plays.
+- **WP6:** `--recompose <section_id>` (repeatable/comma-separated) and form-plan
+  `"recompose": true` emit an ordinary section with `bars` + `syl`, so the
+  normal fill rows apply. The verbatim-repeat INFO now names section ids from
+  the compile report instead of saying "chorus is identical to chorus".
+- **WP7:** `compile_abc.py --check` is a dry run. It collects every per-bar fill
+  error in one pass and prints the craft/variety card without writing ABC or
+  running abc2midi. It reuses the compiler's existing error collection; the
+  remaining pre-bar errors still stop at the first one.
+- **WP8:** compact flags carry a capped `bars=3,7,11,+4` location; `--verbose`
+  prints the full lists under `LOCATIONS (full)` and `--json` exposes
+  `flag_locations`. Long-note, step, leap, repeat, rest and rhythm-variety
+  flags all name bars.
+- **WP11/WP14:** `references/metrics.md` is the single source of truth for
+  metric definitions, formulas, bands, sources and flag priority. Other docs
+  link to it instead of repeating numbers, and `tests/test_metrics_doc.py`
+  fails if the prose drifts from `target_profile.json` or
+  `craft_thresholds.json`.
+- **WP13:** `apt-get update` before `apt-get install abcmidi`, notes on `Z4|`
+  rests and tied 1.25-beat notes, and a note that interval counts cross bar and
+  section boundaries.
+- New tests: `test_targets.py`, `test_pace.py`, `test_breath.py`,
+  `test_recompose.py`, `test_target_compare.py`, `test_check.py`,
+  `test_flag_locations.py`, `test_metrics_doc.py`.
+
+### Changed
+
+- **WP12:** "two rounds" now defines a round (patch → recompile → inspect) and
+  says why to stop: random variants fit the metric, not the music. Hard gates
+  still must be clean; the budget was not raised.
+- The compact inspector card grows by two tokens for bar locations; the
+  footprint guard moves from 4300 B to 4400 B.
+- Phase 0 tagged `v0.2.7-baseline` and `phase-1-done`; work continued on
+  `fix/friction-0.2.8` with a resumable `PROGRESS.md`.
+
+### Tests
+
+- 125 passing, 2 skipped (with `abc2midi` installed). The packaged
+  `dist/abc-score-writer-0.2.8.{zip,skill}` contains the same skill files.
+
 ## 0.2.7
 
 The score length is now bounded by the words. No Blueprint schema break:

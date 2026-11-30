@@ -1,0 +1,86 @@
+# abc-score-writer 0.2.8: progress
+
+Branch: fix/friction-0.2.8   Plan: docs/v0.2.8_abc-score-writer_fix_plan.md
+Last updated: 2026-11-30   Last commit: 0a65aba   Tests: 125 passing, 2 skipped
+
+## Decisions (from plan section 3)
+
+- [x] D1 PACE approach: **(b)** keep the band; intake forecasts PACE with the exact fix.
+      (c) default-skeleton bars/line is deferred to 0.2.9.
+- [x] D2 ins_under_vocal target: **0.167** (reference-file median). Band max 0.23 noted as the loose end.
+- [x] D3 rhythm_variety: **keep pitch-blind**, document it and add locations.
+- [x] D4 final chorus path: **(A)** `--recompose <section_id>` / form-plan `recompose`; option B deferred.
+- [x] D5 flag priority order: **accept proposed order** — hard gates, form flags, TARGET edited,
+      rhythm_variety, Ins density vs rest ratio (brief decides conflicts).
+
+## Phase 0: setup
+
+- [x] Snapshot of 0.2.7 committed and tagged v0.2.7-baseline
+- [x] Branch created (`fix/friction-0.2.8`)
+- [x] Push verified (`git push -u origin fix/friction-0.2.8` succeeded)
+- [x] PROGRESS.md committed
+- [x] Baseline suite green (99 passing, 2 skipped) — requires `apt-get update` then `apt-get install abcmidi`
+
+## Phase 1: release blockers
+
+- [x] WP1 TARGET edited provenance
+- [x] WP2 PACE forecast (D1=b)
+- [x] WP3 Breath rule, split, error text
+- [x] WP4 Document rhythm_variety
+- [x] WP5 ins_under_vocal definition and number (D2=0.167)
+- [x] WP6 Final chorus path (D4=A)
+
+## Phase 2: diagnostics and docs
+
+- [x] WP7 --check dry run (investigation first; thin version shipped)
+- [x] WP8 Flag -> location
+- [x] WP9 rest 0.23 < 0.23 display fix
+- [x] WP10 Cadence wording
+- [x] WP11 Flag priority guidance (D5=proposed)
+- [x] WP12 Two-rounds wording
+- [x] WP13 Small docs batch
+- [x] WP14 references/metrics.md + drift test
+
+## Release
+
+- [x] CHANGELOG, VERSION 0.2.8, package .skill
+- [ ] Layer 3 before/after run on the real brief (owner)
+
+## Next action
+
+Release is packaged and locally verified. The only open item is Layer 3: run
+the original brief in fresh 0.2.8 sessions and fill in the before/after table.
+
+## Notes / blockers
+
+- 2026-11-30: Phase 0 complete. `abc2midi` installed (apt-get update first, as the report said).
+- 2026-11-30: Decisions D1–D5 taken from the plan's recommendations; the owner can override.
+- 2026-11-30: WP1 done. Intake records `meta.intake_targets`; compile copies it into
+  the report; `targets_edited(targets, intake_targets)` uses it as the baseline and
+  also flags a deleted intake value. Footprint guard raised 2500 -> 3200 B for 0.2.8.
+- 2026-11-30: WP3 done. New `tests/test_breath.py`; footprint guard -> 3500 B.
+  `test_skeleton_completes_to_same_abc` now copies `syl` with the music, because
+  the generated skeleton intentionally uses a different split than the shipped example.
+- 2026-11-30: WP2/4/5/6 done and committed together (shared files made clean per-WP
+  staging impractical). PACE forecast names the bar/tempo fix; rhythm-variety flag
+  states its pitch-blind formula; vocal-forward Ins cap is 0.167; `--recompose` and
+  form-plan `recompose` emit ordinary sections and the repeat INFO uses section ids
+  from the compile report. Footprint guard -> 4300 B.
+- 2026-11-30: WP11/WP14 done. New `references/metrics.md` is the single source for
+  definitions, formulas, bands and flag priority; `tests/test_metrics_doc.py` parses
+  its tables and fails if a band drifts from `target_profile.json` or
+  `craft_thresholds.json`. `blueprint_schema.md` and `vocal_craft.md` now point to it
+  instead of repeating numbers. Suite: 119 passing, 2 skipped (abc2midi present).
+- 2026-11-30: `git push` from this sandbox needed the provided `GH_TOKEN` via
+  `git -c http.extraHeader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push`.
+  After that, `fix/friction-0.2.8` was pushed successfully.
+- 2026-11-30: WP7/WP8 done. `compile_abc.py --check` collects every per-bar
+  error and prints the craft/variety card without writing ABC or running
+  abc2midi (`tests/test_check.py`). Flags now carry compact `bars=...`
+  locations; `--verbose`/`--json` carry full lists (`tests/test_flag_locations.py`).
+  Card word counts moved 68/45 -> 70/47 and the footprint guard to 4400 B.
+  Suite: 125 passing, 2 skipped.
+- 2026-11-30: Release done. `VERSION` and `SKILL.md` frontmatter are 0.2.8,
+  `CHANGELOG.md` has a per-WP 0.2.8 entry, and both dist archives were built.
+  The extracted `dist/abc-score-writer-0.2.8.zip` passes 125 tests, 2 skipped.
+  Tagged `phase-2-done` and `v0.2.8`.

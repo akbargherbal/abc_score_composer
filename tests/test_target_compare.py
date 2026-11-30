@@ -16,6 +16,7 @@ ASSETS = os.path.join(BASE, "assets")
 TARGET = os.path.join(BASE, "tests", "fixtures", "target")
 sys.path.insert(0, os.path.join(BASE, "scripts"))
 from abc_common import DEFAULT_TARGETS  # noqa: E402
+from validate_and_inspect import format_comparison  # noqa: E402
 
 
 def run(args):
@@ -89,6 +90,17 @@ class TargetCompareTests(unittest.TestCase):
     def test_target_defaults_come_from_profile(self):
         self.assertEqual(DEFAULT_TARGETS["vocal_span"], 24)
         self.assertEqual(DEFAULT_TARGETS["call_response"], 0.69)
+
+
+class ComparisonDisplayTests(unittest.TestCase):
+    def test_equal_two_decimal_strings_gain_decimals(self):
+        value_txt, edge_txt = format_comparison(0.2296, 0.23)
+        self.assertNotEqual(value_txt, edge_txt)
+        self.assertEqual((value_txt, edge_txt), ("0.2296", "0.2300"))
+
+    def test_normal_values_keep_two_decimals(self):
+        self.assertEqual(format_comparison(0.21, 0.23), ("0.21", "0.23"))
+        self.assertEqual(format_comparison(3, 4), ("3", "4"))
 
 
 class CraftTargetTests(unittest.TestCase):

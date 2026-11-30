@@ -26,7 +26,7 @@ from statistics import median
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     bar_has_notes, bar_rest_beats, bar_total_beats, dump_json, load_json,
-    midi_to_name, parse_abc, scan_unrepresentable, targets_edited,
+    midi_to_name, pace_fix, parse_abc, scan_unrepresentable, targets_edited,
 )
 from craft_checks import analyse_craft, analyse_variety, load_thresholds  # noqa: E402
 
@@ -193,6 +193,72 @@ def novelty_report(abc_path: str, bank_path: str | None = None) -> dict | None:
         return None
 
 
+def format_comparison(value, edge) -> tuple[str, str]:
+    """Format a target comparison so equal 2-decimal strings never mislead.
+
+    ``rest 0.23 < 0.23`` happened because 0.2296 and 0.2300 both round to
+    ``0.23``.  Pass/fail still uses the full floats; only the display gains
+    decimals until the two strings differ.
+    """
+    if isinstance(value, float) or isinstance(edge, float):
+        v, e = float(value), float(edge)
+        for places in (2, 3, 4, 6):
+            value_txt, edge_txt = f"{v:.{places}f}", f"{e:.{places}f}"
+            if value_txt != edge_txt:
+                return value_txt, edge_txt
+        return f"{v:.6f}", f"{e:.6f}"
+    return str(value), str(edge)
+
+
+def compact_bars(nums: list[int], cap: int = 6) -> str:
+    """One-word bar list for a compact flag: `bars=3,7,11,+4`."""
+    text = ",".join(str(n) for n in nums[:cap])
+    if len(nums) > cap:
+        text += f",+{len(nums) - cap}"
+    return f"bars={text}"
+
+
+def format_bars(nums: list[int], cap: int = 6) -> str:
+    """Short bar list for a flag: `3, 7, 11` (+ `, +4 more`)."""
+    shown = ", ".join(str(n) for n in nums[:cap])
+    if len(nums) > cap:
+        shown += f", +{len(nums) - cap} more"
+    return shown
+
+
+def motion_locations(v_bars: list[dict]) -> dict:
+    """Per-bar counts of step/leap/repeat moves for flag locations.
+
+    Moves are counted across bar and section boundaries, matching the global
+    step/repeat/rest ratios; each move is charged to the bar holding its
+    second note.  Bars with no repeated pitch and bars with no rest are also
+    returned, because those are the bars to patch when repeat/rest flags fire.
+    """
+    seq = []
+    for bi, bar in enumerate(v_bars):
+        for ev in bar["events"]:
+            if ev["type"] == "note":
+                seq.append((bi + 1, int(ev["midi"])))
+    counts = {"step": {}, "leap": {}, "repeat": {}}
+    for (_, a), (bar_no, b) in zip(seq, seq[1:]):
+        d = abs(b - a)
+        key = "repeat" if d == 0 else "step" if d <= 2 else "leap"
+        counts[key][bar_no] = counts.get(key, {}).get(bar_no, 0) + 1
+    has_repeat = set(counts["repeat"])
+    no_repeat = [bi + 1 for bi, bar in enumerate(v_bars)
+                 if any(ev["type"] == "note" for ev in bar["events"])
+                 and bi + 1 not in has_repeat]
+    no_rest = [bi + 1 for bi, bar in enumerate(v_bars)
+               if any(ev["type"] == "note" for ev in bar["events"])
+               and all(ev["type"] != "rest" for ev in bar["events"])]
+    return {"counts": counts, "no_repeat": no_repeat, "no_rest": no_rest}
+
+
+def top_bars(counts: dict[int, int], cap: int = 6) -> list[int]:
+    return [bar for bar, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+            if bar][:cap]
+
+
 def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  profile_path: str | None, abc2midi_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
@@ -345,6 +411,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     melisma = None
     alignment = None
     targets = {}
+    intake_targets = {}
+    auto_breath = []
     maqam = None
     comp_report = None
     accepted_flags = []
@@ -356,9 +424,18 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     if comp_report:
         melisma = comp_report.get("melisma_rate")
         alignment = comp_report.get("alignment")
+        by_start = {int(s["start_bar"]): s for s in (comp_report.get("sections") or [])
+                    if s.get("start_bar") is not None}
+        for sec in sections:
+            rs = by_start.get(sec["start_bar"])
+            if rs:
+                sec["id"] = rs.get("id")
+                sec["same_as"] = rs.get("same_as")
         targets = (comp_report.get("meta") or {}).get("targets") or {}
+        intake_targets = (comp_report.get("meta") or {}).get("intake_targets") or {}
         maqam = (comp_report.get("meta") or {}).get("maqam")
         accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
+        auto_breath = comp_report.get("auto_breath") or []
         if melisma is not None:
             melisma = {"rate": melisma, "notes": comp_report.get("vocal_notes"),
                        "syllables": comp_report.get("syllables"), "source": "report"}
@@ -470,9 +547,16 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             and pace.get("source") in ("report", "w:")
             and line_band.get("min") is not None
             and not (line_band["min"] <= pace["seconds_per_line"] <= line_band["max"])):
+        advice = ""
+        if line_band.get("min") is not None and pace["seconds_per_line"] < line_band["min"]:
+            fix = pace_fix(pace["seconds_per_line"], hdr["Q"], hdr["M"],
+                           line_band["min"])
+            if fix:
+                advice = f"; {fix}"
         pace_flags.append(
             f"{pace['seconds_per_line']} s/line is outside "
             f"{line_band['min']}-{line_band['max']} ({pace['source']} lyric lines)"
+            + advice
         )
 
     # Lyric duration cap (arabmaqamrock): 0.371 s per Arabic letter is a
@@ -629,11 +713,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     # truth for range, motion, harmony and Ins density.  These deltas are
     # actionable on the default card; corpus BAND notes stay verbose-only.
     target_compare: list[dict] = []
+    flag_locations: dict = {}
     if target:
         tbands = target.get("bands") or {}
+        motion = motion_locations(v_bars)
 
         def compare(label: str, value, band: dict | None, *,
-                    actionable: bool = True) -> None:
+                    actionable: bool = True, where: str = "") -> None:
             if value is None or not band:
                 return
             lo, hi = band.get("min"), band.get("max")
@@ -645,8 +731,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 side, edge = "above", hi
             if side is None:
                 return
-            value_txt = f"{value:.2f}" if isinstance(value, float) else str(value)
-            edge_txt = f"{edge:.2f}" if isinstance(edge, float) else str(edge)
+            value_txt, edge_txt = format_comparison(value, edge)
             target_compare.append({
                 "metric": label,
                 "value": round(value, 3) if isinstance(value, float) else value,
@@ -655,14 +740,22 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 "band": band,
                 "actionable": bool(actionable),
                 "text": (f"{label} {value_txt} "
-                         f"{'<' if side == 'below' else '>'} {edge_txt}"),
+                         f"{'<' if side == 'below' else '>'} {edge_txt}"
+                         + (f"; {where}" if where else "")),
             })
 
+        def motion_where(key: str) -> str:
+            return compact_bars(top_bars(motion["counts"].get(key, {})))
+
         compare("range", span, tbands.get("vocal_span_max"))
-        compare("step", metrics["step_ratio"], tbands.get("step_ratio_max"))
-        compare("leap", metrics["leap_ratio"], tbands.get("leap_ratio_max"))
-        compare("repeat", metrics["repeat_ratio"], tbands.get("repeat_ratio_min"))
-        compare("rest", metrics["rest_ratio"], tbands.get("rest_ratio_min"))
+        compare("step", metrics["step_ratio"], tbands.get("step_ratio_max"),
+                where=motion_where("step"))
+        compare("leap", metrics["leap_ratio"], tbands.get("leap_ratio_max"),
+                where=motion_where("leap"))
+        compare("repeat", metrics["repeat_ratio"], tbands.get("repeat_ratio_min"),
+                where=compact_bars(motion["no_repeat"]))
+        compare("rest", metrics["rest_ratio"], tbands.get("rest_ratio_min"),
+                where=compact_bars(motion["no_rest"]))
         compare("onsets", onset, tbands.get("onsets_per_beat_max"))
         compare("ins_active", metrics["ins_active_ratio"],
                 tbands.get("ins_active_max"))
@@ -671,9 +764,20 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         compare("call_response", call_ratio, tbands.get("call_response_min"))
         compare("chords", metrics["chord_distinct"],
                 tbands.get("chord_distinct_min"))
-        whole_ratio = ((variety.get("metrics") or {})
-                       .get("rhythm_variety_whole") or {}).get("ratio")
-        compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"))
+        whole = ((variety.get("metrics") or {})
+                 .get("rhythm_variety_whole") or {})
+        whole_ratio = whole.get("ratio")
+        flag_locations = {
+            "step": top_bars(motion["counts"].get("step", {}), 1000),
+            "leap": top_bars(motion["counts"].get("leap", {}), 1000),
+            "repeat": motion["no_repeat"],
+            "rest": motion["no_rest"],
+            "long_note": (craft.get("metrics") or {}).get("long_note_bars", []),
+            "rhythm_variety": whole.get("shared_bars_all", []),
+        }
+        where = compact_bars(whole.get("shared_bars", []))
+        compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"),
+                where=where)
         overlaps = [v["mean"] for v in ((variety.get("metrics") or {})
                     .get("contour_overlap") or {}).values()]
         if overlaps:
@@ -685,17 +789,20 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 tbands.get("seconds_per_lyric_line"),
                 actionable=pace.get("source") in ("report", "w:"))
     metrics["target_compare"] = target_compare
+    metrics["flag_locations"] = flag_locations
     metrics["target_loaded"] = bool(target)
     actionable_deltas = [d for d in target_compare if d["actionable"]]
     metrics["target_deltas"] = [
         d["text"] for d in actionable_deltas if not is_accepted(d["text"])]
     metrics["accepted_flags"] = accepted_flags
+    metrics["auto_breath"] = auto_breath
     if accepted_flags:
         flags.append("ACCEPTED " + ", ".join(str((x or {}).get("flag")) for x in accepted_flags))
 
-    # Tamper evidence: a target that differs from DEFAULT_TARGETS, or was
-    # added, is named.  Edited targets are still honoured below.
-    edited = targets_edited(targets)
+    # Tamper evidence: a target that differs from the values intake wrote (or
+    # from DEFAULT_TARGETS when intake recorded none), or was added/deleted, is
+    # named.  Edited targets are still honoured below.
+    edited = targets_edited(targets, intake_targets)
     metrics["targets_edited"] = edited
     for item in edited:
         old_v = "none" if item["default"] is None else item["default"]
@@ -722,8 +829,9 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             metrics["targets"]["ins_under_vocal_ok"] = ok
             if not ok:
                 flags.append(
-                    f"Ins under vocal {under_ratio:.2f} > target "
-                    f"{targets['ins_under_vocal']} (vocal-forward mix)")
+                    f"ins-under-vocal share {under_ratio:.2f} > target "
+                    f"{targets['ins_under_vocal']} (share of sung bars where "
+                    f"the instrument also plays; vocal-forward mix)")
         if "vocal_span" in targets:
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
@@ -817,6 +925,29 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
 
     metrics["variety"] = variety["metrics"]
     metrics["variety_flags"] = variety["flags"]
+    # The ABC section marker carries the kind, not the section id, so two
+    # choruses look like one long section to the parser.  When a compile report
+    # is available, identify bar-for-bar copies from its section ids.
+    if comp_report and comp_report.get("sections"):
+        seen_sigs: dict[tuple, str] = {}
+        reported_repeats: list[dict] = []
+        for rs in comp_report["sections"]:
+            start = int(rs.get("start_bar") or 0) - 1
+            bars = v_bars[start:start + int(rs.get("bars") or 0)]
+            if not bars:
+                continue
+            sig = tuple(tuple((e["type"], e.get("midi"), float(e["dur"]))
+                              for e in b["events"]) for b in bars)
+            sid = rs.get("id") or rs.get("kind")
+            if sig in seen_sigs:
+                reported_repeats.append({
+                    "section": sid, "source": seen_sigs[sig],
+                    "id": sid, "source_id": seen_sigs[sig],
+                    "bars": len(bars),
+                })
+            else:
+                seen_sigs[sig] = sid
+        metrics["variety"]["verbatim_repeats"] = reported_repeats
     metrics["errors"] = errors
     metrics["warnings"] = warnings
     metrics["flags"] = flags
@@ -840,6 +971,27 @@ def _num(value, fmt="{:.2f}") -> str:
     return fmt.format(value) if isinstance(value, float) else str(value)
 
 
+def print_repeats(m: dict) -> None:
+    """Name repeated sections by id, with the legal way to vary the copy."""
+    for item in (m.get("variety") or {}).get("verbatim_repeats") or []:
+        section = item.get("id") or item["section"]
+        source = item.get("source_id") or item["source"]
+        print(f"INFO {section} is bar-for-bar identical to {source} "
+              f"({item['bars']} bars); use --recompose {section} at intake to "
+              f"give it its own bars and syl")
+
+
+def print_auto_breath(m: dict) -> None:
+    """Show every bar where the compiler shortened notes to make a breath."""
+    items = m.get("auto_breath") or []
+    for item in items[:6]:
+        required = item.get("required", item.get("beats"))
+        print(f"INFO compiler shortened {item['section']} bar {item['bar']} by "
+              f"{item['beats']:g} beats to fit a {required:g}-beat breath")
+    if len(items) > 6:
+        print(f"INFO ... {len(items) - 6} more auto-breath bars")
+
+
 def print_compact(m: dict, path: str) -> None:
     """One line on success; only failing flags on failure."""
     craft = m.get("craft") or {}
@@ -851,7 +1003,6 @@ def print_compact(m: dict, path: str) -> None:
     vflags = m.get("variety_flags") or []
     pflags = m.get("pace_flags") or []
     dflags = m.get("duration_flags") or []
-    repeats = (m.get("variety") or {}).get("verbatim_repeats") or []
     am = m.get("abc2midi") or {}
     nov = m.get("novelty") or {}
     # Compact cards stay quiet unless the score is close to the corpus.
@@ -866,10 +1017,8 @@ def print_compact(m: dict, path: str) -> None:
                  if m.get("target_loaded") and not target_deltas else ""))
         if target_deltas:
             print("TARGET " + "; ".join(target_deltas[:3]))
-        for item in repeats:
-            print(f"INFO {item['section']} is bar-for-bar identical to "
-                  f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
-                  f"from/take override and explicit voc")
+        print_repeats(m)
+        print_auto_breath(m)
         if nov_line:
             print(nov_line)
         return
@@ -897,10 +1046,7 @@ def print_compact(m: dict, path: str) -> None:
         print("PACE " + "; ".join(pflags[:2]))
     if dflags:
         print("DURATION " + "; ".join(dflags[:2]))
-    for item in repeats:
-        print(f"INFO {item['section']} is bar-for-bar identical to "
-              f"{item['source']} ({item['bars']} bars); vary it with a bar-level "
-              f"from/take override and explicit voc")
+    print_repeats(m)
     if nov_line:
         print(nov_line)
 
@@ -992,6 +1138,10 @@ def print_verbose(m: dict, path: str) -> None:
         print("TARGET (profile) " + "; ".join(
             d["text"] + ("" if d["actionable"] else " (info)")
             for d in m["target_compare"][:14]))
+    if m.get("flag_locations"):
+        print("LOCATIONS (full) " + " | ".join(
+            f"{k}: {format_bars(v, 1000) or 'none'}"
+            for k, v in m["flag_locations"].items()))
     if m.get("band_flags"):
         print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     if m["flags"]:
@@ -1006,6 +1156,7 @@ def print_verbose(m: dict, path: str) -> None:
         print("WARNINGS")
         for w in m["warnings"][:8]:
             print("  " + w)
+    print_auto_breath(m)
     nov = m.get("novelty") or {}
     if nov.get("line"):
         print(nov["line"])
