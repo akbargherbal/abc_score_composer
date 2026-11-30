@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +54,49 @@ class FlagLocationTests(unittest.TestCase):
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
                        BEAR, "--verbose"]).stdout
         self.assertIn("LOCATIONS (full)", verbose)
+
+
+class VeryShortLocationTests(unittest.TestCase):
+    def short_abc(self):
+        tmp = tempfile.mkdtemp(prefix="abc_short_notes_")
+        path = os.path.join(tmp, "song.abc")
+        body = ("D " * 16 + "|\n") * 8
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("X:1\nM:4/4\nL:1/16\nQ:1/4=180\nK:Dm\n"
+                    "V: Vocal\n% verse\n" + body
+                    + "V: Ins\n" + ("z16|\n" * 8))
+        return path
+
+    def held_abc(self):
+        tmp = tempfile.mkdtemp(prefix="abc_held_notes_")
+        path = os.path.join(tmp, "song.abc")
+        body = ("D4 D4 D4 D4|\n") * 8
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("X:1\nM:4/4\nL:1/16\nQ:1/4=74\nK:Dm\n"
+                    "V: Vocal\n% verse\n" + body
+                    + "V: Ins\n" + ("z16|\n" * 8))
+        return path
+
+    def test_very_short_notes_name_their_bars(self):
+        path = self.short_abc()
+        data = inspect(path)
+        self.assertIn("very_short_notes", data["flag_locations"])
+        self.assertEqual(len(data["flag_locations"]["very_short_notes"]), 8)
+        self.assertGreater(data["craft"]["metrics"]["very_short_notes"], 0)
+        card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                    path]).stdout
+        self.assertIn("INFO very short notes", card)
+        self.assertNotIn("CRAFT FLAGS", card)  # info only, never a flag
+
+    def test_no_info_line_when_there_are_no_hits(self):
+        path = self.held_abc()
+        data = inspect(path)
+        self.assertEqual(data["craft"]["metrics"]["very_short_notes"], 0)
+        card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                    path]).stdout
+        self.assertNotIn("INFO very short notes", card)
+        self.assertNotIn("INFO line ends not held", card)
+        self.assertNotIn("INFO section ends not held", card)
 
 
 if __name__ == "__main__":

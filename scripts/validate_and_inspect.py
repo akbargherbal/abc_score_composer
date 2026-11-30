@@ -468,7 +468,11 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             craft_th["long_note_share_max"] = bands["long_note_share_max"]["max"]
         if (bands.get("rhythm_variety_min") or {}).get("min") is not None:
             craft_th["rhythm_variety_min"] = bands["rhythm_variety_min"]["min"]
-    craft = analyse_craft(v_bars, sections, hdr["key"], comp_report, craft_th, target)
+    # External ABCs have no report meta; the header tempo still drives the
+    # very-short-note count.  Passed as a separate arg so the presence of a
+    # report does not change any other craft decision.
+    craft = analyse_craft(v_bars, sections, hdr["key"], comp_report,
+                          craft_th, target, tempo=hdr.get("Q"))
     # Variety signals: flags only, never part of ok/hard_fail or the craft gate.
     variety = analyse_variety(v_bars, i_bars, sections, hdr["key"], comp_report, craft_th)
 
@@ -776,6 +780,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             "rest": motion["no_rest"],
             "long_note": (craft.get("metrics") or {}).get("long_note_bars", []),
             "rhythm_variety": whole.get("shared_bars_all", []),
+            "very_short_notes": (craft.get("metrics") or {}).get("very_short_bars", []),
         }
         where = compact_bars(whole.get("shared_bars", []))
         compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"),
@@ -986,6 +991,21 @@ def print_repeats(m: dict) -> None:
               f"for them")
 
 
+def print_info_counts(m: dict) -> None:
+    """0.2.12 measured counts only; never flags and never a gate."""
+    craft = m.get("craft") or {}
+    cm = craft.get("metrics") or {}
+    for key, text in (("line_ends_not_held", "line ends not held"),
+                      ("section_end_not_held", "section ends not held")):
+        if cm.get(key):
+            print(f"INFO {text}: {cm[key]}")
+    short = cm.get("very_short_notes") or 0
+    if short:
+        limit = (craft.get("thresholds") or {}).get(
+            "very_short_note_seconds", 0.15)
+        print(f"INFO very short notes (<{limit} s): {short}")
+
+
 def print_auto_breath(m: dict) -> None:
     """Show every bar where the compiler shortened notes to make a breath."""
     bb = m.get("breath_beats")
@@ -1012,6 +1032,11 @@ def print_compact(m: dict, path: str) -> None:
     errors = m.get("errors") or []
     warnings = m.get("warnings") or []
     target_flags = [f for f in (m.get("flags") or []) if "corpus" not in f]
+    # 0.2.12: style flags are advisory on the card.  Only target tampering
+    # and the lyric DURATION budget are fix-me flags; measured values, bands
+    # and accepted exceptions all stay in the JSON.
+    fixme = ([f for f in target_flags if f.startswith("TARGET edited")]
+             + (m.get("duration_flags") or []))
     target_deltas = m.get("target_deltas") or []
     vflags = m.get("variety_flags") or []
     pflags = m.get("pace_flags") or []
@@ -1020,8 +1045,7 @@ def print_compact(m: dict, path: str) -> None:
     nov = m.get("novelty") or {}
     # Compact cards stay quiet unless the score is close to the corpus.
     nov_line = nov.get("line") if nov.get("status") == "close" else None
-    if (m.get("ok") and not cflags and not target_flags and not vflags
-            and not pflags and not dflags):
+    if m.get("ok") and not fixme:
         midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
                 else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
         print(f"OK {m['bars']} bars {m['meter']} {m['key']} {m['tempo']} BPM "
@@ -1030,8 +1054,15 @@ def print_compact(m: dict, path: str) -> None:
                  if m.get("target_loaded") and not target_deltas else ""))
         if target_deltas:
             print("TARGET " + "; ".join(target_deltas[:3]))
+        for label, items in (("CRAFT (info)", cflags),
+                             ("TARGET (info)", target_flags),
+                             ("VARIETY (info)", vflags),
+                             ("PACE (info)", pflags)):
+            if items:
+                print(label + " " + "; ".join(items[:4]))
         print_repeats(m)
         print_auto_breath(m)
+        print_info_counts(m)
         if nov_line:
             print(nov_line)
         return
@@ -1060,6 +1091,7 @@ def print_compact(m: dict, path: str) -> None:
     if dflags:
         print("DURATION " + "; ".join(dflags[:2]))
     print_repeats(m)
+    print_info_counts(m)
     if nov_line:
         print(nov_line)
 
@@ -1170,6 +1202,7 @@ def print_verbose(m: dict, path: str) -> None:
         for w in m["warnings"][:8]:
             print("  " + w)
     print_auto_breath(m)
+    print_info_counts(m)
     nov = m.get("novelty") or {}
     if nov.get("line"):
         print(nov["line"])

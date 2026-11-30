@@ -33,6 +33,7 @@ DEFAULTS = {
     "verse_register_range_min": 12,
     "rhythm_variety_min": 0.28,
     "contour_overlap_max": 0.80,
+    "very_short_note_seconds": 0.15,
 }
 
 
@@ -134,7 +135,8 @@ def derive_line_map(v_bars: list[dict], tonic_pc: int) -> list[dict]:
 def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                   compiler_report: dict | None = None,
                   thresholds: dict | None = None,
-                  target: dict | None = None) -> dict:
+                  target: dict | None = None,
+                  tempo: float | None = None) -> dict:
     th = dict(DEFAULTS)
     if thresholds:
         th.update({k: v for k, v in thresholds.items() if k in th})
@@ -208,7 +210,8 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         if isinstance(secs, list) and secs:
             craft_sections = [{"id": s.get("id"),
                                "label": s.get("kind") or s.get("id"),
-                               "bars": s.get("bars", 0)} for s in secs]
+                               "bars": s.get("bars", 0),
+                               "start_bar": s.get("start_bar")} for s in secs]
     if not line_map:
         line_map = derive_line_map(v_bars, key_info["tonic_pc"])
     lyric_lines = [r for r in line_map if r.get("notes")]
@@ -281,7 +284,51 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                          f"sadr {entries[i]['bars']} + ajuz {entries[i + 1]['bars']} "
                          f"should be {th['bayt_bars']}")
 
+    # 0.2.12: informational end-hold and very-short-note counts.  These are
+    # measurements only: no threshold, no flag and no effect on ok/--strict.
+    def last_note_dur(bar: dict) -> float | None:
+        last = None
+        for ev in bar.get("events") or []:
+            if ev["type"] == "note":
+                last = float(ev["dur"])
+        return last
+
+    lines_for_holds = _lines_for(v_bars, sections, compiler_report)
+    line_ends_not_held = 0
+    for line in lines_for_holds:
+        if not line["bars"]:
+            continue
+        dur = last_note_dur(line["bars"][-1])
+        if dur is not None and dur < float(th["long_note_beats"]):
+            line_ends_not_held += 1
+    section_end_not_held = 0
+    for sec in craft_sections:
+        start = int(sec.get("start_bar") or 0) - 1
+        count = int(sec.get("bars") or 0)
+        if start < 0 or count <= 0:
+            continue
+        last_bar = v_bars[start + count - 1] if start + count <= len(v_bars) else None
+        if last_bar is None:
+            continue
+        dur = last_note_dur(last_bar)
+        if dur is not None and dur < float(th["long_note_beats"]):
+            section_end_not_held += 1
+    tempo = float(tempo or ((compiler_report or {}).get("meta") or {}).get("tempo") or 90)
+    short_limit = float(th["very_short_note_seconds"])
+    very_short_bars = sorted({bi + 1 for bi, bar in enumerate(v_bars)
+                              for ev in bar.get("events") or []
+                              if ev["type"] == "note"
+                              and float(ev["dur"]) * 60.0 / tempo < short_limit})
+    very_short_notes = sum(1 for bar in v_bars
+                           for ev in bar.get("events") or []
+                           if ev["type"] == "note"
+                           and float(ev["dur"]) * 60.0 / tempo < short_limit)
+
     metrics = {
+        "line_ends_not_held": line_ends_not_held,
+        "section_end_not_held": section_end_not_held,
+        "very_short_notes": very_short_notes,
+        "very_short_bars": very_short_bars,
         "long_note_share": round(long_share, 2) if long_share is not None else None,
         "long_note_bars": long_bars,
         "verse_register_range": (round(register_range, 1)

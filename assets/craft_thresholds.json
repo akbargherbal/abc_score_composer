@@ -34,7 +34,8 @@
     "min_phrase_notes": 2,
     "verse_register_range_min": 12,
     "rhythm_variety_min": 0.28,
-    "contour_overlap_max": 0.80
+    "contour_overlap_max": 0.80,
+    "very_short_note_seconds": 0.15
   },
   "variety": {
     "provisional": true,

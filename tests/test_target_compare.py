@@ -124,5 +124,55 @@ class IntakeStopTests(unittest.TestCase):
         self.assertEqual(data["totals"]["syllables"], 399)
 
 
+class InfoCardTests(unittest.TestCase):
+    def setUp(self):
+        self.bear = os.path.join(TARGET, "agent", "bear_agent_4-4_93bpm.abc")
+
+    def test_style_flags_are_printed_as_info(self):
+        card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                    self.bear]).stdout
+        self.assertIn("CRAFT (info)", card)
+        self.assertIn("VARIETY (info)", card)
+        self.assertIn("PACE (info)", card)
+        self.assertNotIn("CRAFT FLAGS", card)
+        self.assertNotIn("VARIETY FLAGS", card)
+
+    def test_measured_numbers_stay_in_json(self):
+        data = inspect(self.bear)
+        self.assertIn("step_ratio", data["bands"])
+        self.assertGreater(len(data["target_compare"]), 0)
+        self.assertTrue(data["variety_flags"])  # unchanged measurements
+
+    def test_exit_codes_match_with_and_without_strict(self):
+        for path in (self.bear, os.path.join(ASSETS, "example_song.abc"),
+                     os.path.join(TARGET, "lora",
+                                  "goldfish_lora_2-4_74bpm.abc")):
+            plain = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path])
+            strict = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                          path, "--strict"])
+            self.assertEqual(plain.returncode, strict.returncode, path)
+
+    def test_target_edited_is_still_a_fix_me_flag(self):
+        tmp = tempfile.mkdtemp(prefix="abc_edited_card_")
+        path = os.path.join(tmp, "song.abc")
+        with open(os.path.join(ASSETS, "example_song.abc"), encoding="utf-8") as f:
+            text = f.read()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        # Report with a hand-edited target, which must remain visible.
+        import json
+        rep = json.load(open(os.path.join(
+            BASE, "tests", "fixtures", "golden_0_2_8", "example",
+            "song.report.json"), encoding="utf-8"))
+        rep["meta"]["targets"]["vocal_span"] = 99
+        rep_path = os.path.join(tmp, "report.json")
+        with open(rep_path, "w", encoding="utf-8") as f:
+            json.dump(rep, f)
+        card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path,
+                    "--report", rep_path]).stdout
+        self.assertIn("TARGET edited", card)
+        self.assertNotIn("OK ", card)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

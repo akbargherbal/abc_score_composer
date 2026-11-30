@@ -1,7 +1,15 @@
-# abc-score-writer 0.2.11: progress
+# abc-score-writer 0.2.12: progress
 
 Branch: main   Plan: docs/abc-score-writer_implementation_plan_0.2.9_to_0.2.12.md
-Last updated: 2026-11-30   Tests: 161 passing, 2 skipped
+Last updated: 2026-11-30   Tests: 170 passing, 2 skipped
+
+## 0.2.12 (I1-I4)
+
+- [x] I1/I2 line and section end-hold counts (info only)
+- [x] I3 very-short-note count + threshold + metrics doc + flag locations
+- [x] I4 step/repeat/variety demoted to info; patch-cap recommendation written
+- [x] Hard gates, ABC, report JSON and exit codes unchanged
+- [x] VERSION, CHANGELOG, packages; footprint 30,944 B; card 89/66 words
 
 ## 0.2.11 (P1-P4)
 

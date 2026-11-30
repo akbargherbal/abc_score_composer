@@ -54,6 +54,7 @@ full lists under `LOCATIONS (full)` (also available as `flag_locations` in
 | `line_bars_allowed` | Allowed bars per hemistich. | bars | values 2, 4 | craft_thresholds.thresholds.line_bars_allowed | Use the skeleton's `syl` ranges; a form plan may set another budget. |
 | `bayt_bars` | Bars in one bayt (two hemistichs). | sadr bars + ajuz bars | value 8 | craft_thresholds.thresholds.bayt_bars | Keep the 4+4 default unless a form plan says otherwise. |
 | `breath_rest_min` | Shortest rest that counts as a breath. | beats | value 0.5 | craft_thresholds.thresholds.breath_rest_min | End the hemistich with `r:1` in 2/4 (`r:1.5`/`r:2` in 4/4). |
+| `very_short_note_seconds` | Note length below which a note is counted (info only). | `dur_beats × 60 / tempo` | value 0.15 | craft_thresholds.thresholds.very_short_note_seconds | No flag and no gate; the count is printed only when nonzero. `allow_1_32` permits sub-1/16 values. |
 | `phrase_break_beats` | Rest that separates two phrases. | beats | value 1.5 | craft_thresholds.thresholds.phrase_break_beats | Definition only; it scales with the bar in 2/4. |
 | `min_phrase_notes` | Notes needed to call a phrase a phrase. | notes | value 2 | craft_thresholds.thresholds.min_phrase_notes | Definition only. |
 | `verse_register_range_min` | Fallback range for a verse with no target profile. | semitones | value 12 | craft_thresholds.thresholds.verse_register_range_min | Widen the verse; the target's observed minimum is 12 st. |

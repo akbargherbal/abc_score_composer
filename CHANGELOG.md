@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.2.12
+
+Inspector rebalancing. The ABC is unchanged from 0.2.11; only the card's print
+class changes. Hard gates, metrics, bands and exit codes are untouched.
+
+### Added
+
+- **I1/I2 `line_ends_not_held` / `section_end_not_held`:** counts of lines and
+  sections whose last vocal note is shorter than `long_note_beats` (1.0).
+  Printed only when nonzero, with no threshold and no flag.
+- **I3 `very_short_notes`:** count of notes under 0.15 s at the score tempo
+  (`dur_beats × 60 / tempo`), with a `craft_thresholds.thresholds.very_short_note_seconds`
+  key and a matching `references/metrics.md` row. Bar numbers are in
+  `flag_locations.very_short_notes`; external ABCs use the `Q:` header tempo.
+  A one-line note on `allow_1_32` is in the metrics doc.
+- The frozen 0.2.9 prompt is unchanged; the 0.2.11 addendum still applies.
+
+### Rules removed or loosened
+
+- **I4:** step, repeat and variety flags are demoted from fix-me to info. Their
+  measured values, bands and `meta.flag_exceptions` stay in the JSON, and
+  `ok`/`--strict` results are unchanged on every fixture. Reason: all six
+  uploaded scores raised them and patch rounds did not move the numbers while
+  reviewers rejected other things. Only `TARGET edited` (provenance tampering)
+  and `DURATION` (lyric budget) remain fix-me flags.
+- The two-round patch cap is now a written recommendation from gate data, with
+  no code change; a new reviewer request or a hard-gate failure still starts a
+  new round. Recorded in `references/vocal_craft.md`.
+
+### Card word counts
+
+- The example card grows from 70 to 89 words and the fail card from 47 to 66:
+  the example has 4 unheld line ends, 3 unheld section ends and 2 very short
+  notes, so the new info lines fire. `test_integration.test_card_words` was
+  updated to the new expected counts; the mandatory reading is 30,944 B, still
+  under the 31,005 B cap.
+
+### Tests
+
+- 170 passing, 2 skipped (with `abc2midi` installed). New tests for held-end
+  counts, the tempo-dependent short-note count, info-only locations, and the
+  print-class demotion with unchanged exit codes.
+
 ## 0.2.11
 
 Taste parameters. Every parameter is unset by default: default skeleton, ABC,

@@ -195,6 +195,20 @@ overrides inside it:
 Everything else is a normal fill or skeleton edit. A hard error is never
 accepted away.
 
+## Patch rounds (0.2.12)
+
+The written recommendation is **two rounds of chasing style metrics**, then
+report what remains. Gate data from the six uploaded scores backs this: step
+and repeat flags fired in all six and their values barely moved across rounds,
+so a third patch round would spend calls without changing a reviewer-verdict
+flag. A new reviewer requirement or a hard-gate failure starts a new round;
+those are not metric-chasing rounds. Since 0.2.12, CRAFT, target deltas,
+variety and PACE are printed as info — never as fix-me flags — while
+`TARGET edited` (provenance tampering) and `DURATION` (the lyric budget) remain
+fix-me. The new `line ends not held`, `section ends not held` and `very short
+notes` counts are measurements only: no threshold, no flag, no effect on
+`ok` or `--strict`.
+
 ## Taste parameters (0.2.11)
 
 All four are unset by default and leave 0.2.8 output untouched.

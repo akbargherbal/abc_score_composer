@@ -108,5 +108,45 @@ class HoldBandTests(unittest.TestCase):
                          th["long_note_share_max"])
 
 
+class InfoCountTests(unittest.TestCase):
+    def craft(self, durations, tempo=74, line_map=True, sections=True):
+        bars = [{"events": [{"type": "note", "dur": d, "midi": 60}],
+                 "beats": 4.0} for d in durations]
+        report = {"meta": {"tempo": tempo}}
+        if line_map:
+            report["line_map"] = [
+                {"line": f"L{i}", "section": "verse_1", "kind": "verse",
+                 "start_bar": i + 1, "end_bar": i + 1, "bars": 1,
+                 "notes": 1, "role": "sadr", "cadence_pc": 2}
+                for i in range(len(durations))]
+        if sections:
+            report["sections"] = [{"id": "verse_1", "kind": "verse",
+                                   "bars": len(durations), "start_bar": 1}]
+        sec_views = ([{"label": "verse_1", "bars": len(durations),
+                       "start_bar": 1}] if sections else [])
+        return analyse_craft(bars, sec_views, {"tonic_pc": 2}, report)
+
+    def test_held_and_unheld_line_ends_are_counted(self):
+        cm = self.craft([0.5, 1.0, 2.0])["metrics"]
+        self.assertEqual(cm["line_ends_not_held"], 1)
+        self.assertEqual(cm["section_end_not_held"], 0)
+        cm = self.craft([1.0, 0.5])["metrics"]
+        self.assertEqual(cm["line_ends_not_held"], 1)
+        self.assertEqual(cm["section_end_not_held"], 1)
+
+    def test_very_short_notes_depend_on_tempo(self):
+        slow = self.craft([0.25, 0.5], tempo=74)["metrics"]
+        fast = self.craft([0.25, 0.5], tempo=120)["metrics"]
+        self.assertEqual(slow["very_short_notes"], 0)
+        self.assertEqual(fast["very_short_notes"], 1)
+        self.assertEqual(fast["very_short_bars"], [1])
+
+    def test_info_counts_are_not_flags(self):
+        got = self.craft([0.125, 0.25], tempo=74)
+        self.assertGreater(got["metrics"]["very_short_notes"], 0)
+        self.assertEqual([f for f in got["flags"] if "short" in f
+                          or "held" in f], [])
+
+
 if __name__ == "__main__":
     unittest.main()
