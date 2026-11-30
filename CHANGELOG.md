@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.13
+
+### Known limitations
+
+- **`step_ratio_max` is derived from fixtures.** Its value, 0.69, is the
+  midpoint between the 16 user-rated good fixtures (highest share of stepwise
+  moves 0.560) and the six v0.2.8 agent scores (lowest 0.817).
+  `scripts/measure_targets.py` rebuilds `assets/target_profile.json` from the
+  four LoRA takes and would overwrite that value; do not re-run it without
+  re-applying 0.69 and its `why` text.
+
 ## 0.2.12
 
 Inspector rebalancing. The ABC is unchanged from 0.2.11; only the card's print
