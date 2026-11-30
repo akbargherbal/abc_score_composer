@@ -413,6 +413,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     targets = {}
     intake_targets = {}
     auto_breath = []
+    breath_beats = None
     maqam = None
     comp_report = None
     accepted_flags = []
@@ -436,6 +437,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         maqam = (comp_report.get("meta") or {}).get("maqam")
         accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
         auto_breath = comp_report.get("auto_breath") or []
+        breath_beats = (comp_report.get("meta") or {}).get("breath_beats")
         if melisma is not None:
             melisma = {"rate": melisma, "notes": comp_report.get("vocal_notes"),
                        "syllables": comp_report.get("syllables"), "source": "report"}
@@ -796,6 +798,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         d["text"] for d in actionable_deltas if not is_accepted(d["text"])]
     metrics["accepted_flags"] = accepted_flags
     metrics["auto_breath"] = auto_breath
+    if breath_beats is not None:
+        metrics["breath_beats"] = breath_beats
     if accepted_flags:
         flags.append("ACCEPTED " + ", ".join(str((x or {}).get("flag")) for x in accepted_flags))
 
@@ -984,6 +988,14 @@ def print_repeats(m: dict) -> None:
 
 def print_auto_breath(m: dict) -> None:
     """Show every bar where the compiler shortened notes to make a breath."""
+    bb = m.get("breath_beats")
+    if bb is not None:
+        try:
+            shown = f"{float(bb):g}"
+        except (TypeError, ValueError):
+            shown = str(bb)
+        print(f"INFO breath {shown} beats (meta.breath_beats; "
+              "v0.2.8 default 1)")
     items = m.get("auto_breath") or []
     for item in items[:6]:
         required = item.get("required", item.get("beats"))

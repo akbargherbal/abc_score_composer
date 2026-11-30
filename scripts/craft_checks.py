@@ -23,6 +23,7 @@ import statistics
 DEFAULTS = {
     "long_note_beats": 1.0,
     "long_note_share_max": 0.10,
+    "long_note_share_max_melismatic": 0.10,
     "verse_bars_mod": 4,
     "line_bars_allowed": [2, 4],
     "bayt_bars": 8,
@@ -156,11 +157,18 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                  if any(ev["type"] == "note"
                         and float(ev["dur"]) >= float(th["long_note_beats"])
                         for ev in bar["events"])]
-    if long_share is not None and long_share > float(th["long_note_share_max"]):
+    hold_band = str(((compiler_report or {}).get("meta") or {})
+                    .get("hold_band") or "").lower()
+    ceiling = float(th["long_note_share_max_melismatic"]
+                    if hold_band == "melismatic"
+                    else th["long_note_share_max"])
+    if long_share is not None and long_share > ceiling:
         where = f"; {_compact_bars(long_bars)}" if long_bars else ""
         flag(f"{long_share:.0%} of vocal notes are held for a beat or more; "
-             f"the target is mostly short notes (about 1-1.3 notes per syllable), "
-             f"with a hold only at a cadence{where}")
+             f"the active ceiling is {ceiling:.0%}"
+             + (" (melismatic)" if hold_band == "melismatic" else "")
+             + "; keep long notes for cadences"
+             + f"{where}")
 
     # A rest that fills half a 2/4 bar is a real breath even though it is only
     # one beat.  Scale the phrase break to the bar; 4/4 stays at 1.5 beats.

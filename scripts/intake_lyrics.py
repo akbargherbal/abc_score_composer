@@ -623,12 +623,14 @@ def resolve_progression(target: dict | None, key: str,
     return fallback, max(1, int(harmonic_rhythm or 1)), "fallback"
 
 
-def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
+def bar_syllable_ranges(line_id: str, count: int, bars: int,
+                        reserve: int = 0) -> list[str]:
     """Split a line's syllables over its bars, middle-weighted.
 
     The last bar of a line carries the breath, so it should not also take the
     extra syllable when another bar can.  18 syllables over 4 bars becomes
-    ``4/5/5/4``, not ``5/4/4/5``.
+    ``4/5/5/4``, not ``5/4/4/5``.  ``reserve`` moves syllables off that last
+    bar into the earlier ones; zero is the 0.2.8 result.
     """
     bars = max(1, min(bars, count))
     base, rem = divmod(count, bars)
@@ -641,6 +643,15 @@ def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
         order.sort(key=lambda i: (abs(i - center), i))
         for i in order[:rem]:
             sizes[i] += 1
+    if reserve and bars > 1:
+        give = min(int(reserve), max(0, sizes[-1] - 1))
+        if give:
+            sizes[-1] -= give
+            order = list(range(bars - 1))
+            center = (bars - 1) / 2
+            order.sort(key=lambda i: (abs(i - center), i))
+            for n in range(give):
+                sizes[order[n % len(order)]] += 1
     out, start = [], 1
     for n in sizes:
         if n:
@@ -651,7 +662,8 @@ def bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
 
 def build_plan_sections(out: dict, plan: dict, key: str,
                         loop: list[str], rhythm: int = 1,
-                        recompose: set[str] | None = None) -> list[dict]:
+                        recompose: set[str] | None = None,
+                        reserve: int = 0) -> list[dict]:
     """Build Blueprint sections from a form_plan/1 document.
 
     The plan names the section order, bar budget, instrumental bars and any
@@ -709,7 +721,8 @@ def build_plan_sections(out: dict, plan: dict, key: str,
         for _ in range(before):
             bars.append({"ch": chord_at(len(bars))})
         for rec, nbars in allocations:
-            for rng in bar_syllable_ranges(rec["id"], rec["count"], nbars):
+            for rng in bar_syllable_ranges(rec["id"], rec["count"], nbars,
+                                           reserve):
                 bar = {"ch": chord_at(len(bars)), "syl": rng}
                 bars.append(bar)
         while len(bars) < total_bars:
@@ -760,7 +773,9 @@ def build_skeleton(out: dict, target: dict | None = None,
                    loop: list[str] | None = None,
                    rhythm: int = 1,
                    recompose: set[str] | None = None,
-                   generic_progression: bool = False) -> dict:
+                   generic_progression: bool = False,
+                   cadence_reserve: int = 0,
+                   ins_under_vocal: float | None = None) -> dict:
     """Fill the mechanical parts: sections, bars, ch, and syl ranges."""
     recompose = recompose or set()
     style = out.get("style") or {}
@@ -784,6 +799,10 @@ def build_skeleton(out: dict, target: dict | None = None,
         if defaults.get("vocal_range_default") or defaults.get("vocal_range"):
             vocal_range = list(defaults.get("vocal_range_default")
                                or defaults["vocal_range"])
+    if ins_under_vocal is not None:
+        # Write provenance too: a value only in meta.targets would be seen as
+        # an owner edit and reported as TARGET edited by the inspector.
+        targets["ins_under_vocal"] = ins_under_vocal
     meta = {
         "key": key,
         "maqam": (style.get("maqam") or "").lower() or None,
@@ -803,7 +822,7 @@ def build_skeleton(out: dict, target: dict | None = None,
 
     if form_plan:
         sections = build_plan_sections(out, form_plan, key, loop, rhythm,
-                                       recompose)
+                                       recompose, cadence_reserve)
         return {"meta": meta, "motifs": {}, "sections": sections}
 
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
@@ -827,7 +846,8 @@ def build_skeleton(out: dict, target: dict | None = None,
                 entry["syl"] = [
                     rng
                     for rec in sec_lines
-                    for rng in bar_syllable_ranges(rec["id"], rec["count"], rec["est_bars"])
+                    for rng in bar_syllable_ranges(rec["id"], rec["count"],
+                                                   rec["est_bars"], cadence_reserve)
                 ]
             sections.append(entry)
             continue
@@ -840,7 +860,8 @@ def build_skeleton(out: dict, target: dict | None = None,
                 idx = len(bars)
                 bars.append({"ch": loop[(idx // rhythm) % len(loop)]})
             for rec in sec_lines:
-                ranges = bar_syllable_ranges(rec["id"], rec["count"], rec["est_bars"])
+                ranges = bar_syllable_ranges(rec["id"], rec["count"],
+                                             rec["est_bars"], cadence_reserve)
                 for rng in ranges:
                     idx = len(bars)
                     bars.append({"ch": loop[(idx // rhythm) % len(loop)], "syl": rng})
@@ -893,6 +914,11 @@ def main() -> int:
     ap.add_argument("--generic-progression", action="store_true",
                     help="use the profile's generic first-appearance order, "
                          "not the maqam-specific one (restores 0.2.8)")
+    ap.add_argument("--cadence-reserve", type=int, default=0, metavar="N",
+                    help="move N syllables (0-2, default 0) off each line's "
+                         "last bar to leave room for the breath")
+    ap.add_argument("--ins-under-vocal", type=float, default=None, metavar="X",
+                    help="vocal-forward ins-under-vocal cap, clamped 0.05-0.5")
     ap.add_argument("--no-fit-duration", action="store_true",
                     help="keep the header-derived skeleton; do not trim it "
                          "to the lyric duration cap")
@@ -1161,9 +1187,16 @@ def main() -> int:
     loop, rhythm, progression_source = resolve_progression(
         target, key, progression, args.harmonic_rhythm,
         maqam=style.get("maqam"), generic=args.generic_progression)
+    if not 0 <= args.cadence_reserve <= 2:
+        ap.error("--cadence-reserve must be 0, 1 or 2")
+    ins_cap = None
+    if args.ins_under_vocal is not None:
+        ins_cap = min(0.5, max(0.05, args.ins_under_vocal))
     skeleton = build_skeleton(out, target, form_plan, loop=loop, rhythm=rhythm,
                               recompose=recompose,
-                              generic_progression=args.generic_progression)
+                              generic_progression=args.generic_progression,
+                              cadence_reserve=args.cadence_reserve,
+                              ins_under_vocal=ins_cap)
     actual_bars = _skeleton_bar_count(skeleton)
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars
@@ -1211,6 +1244,9 @@ def main() -> int:
     else:
         print("CHORDS fallback loop (target profile missing); pass --progression "
               "or --target-profile")
+    if args.cadence_reserve:
+        print(f"CADENCE last bar of each line gives up {args.cadence_reserve} "
+              "syllable(s)")
     for sec in sections:
         total_bars = _section_total_bars(sec)
         pad = total_bars - int(sec["est_bars"])

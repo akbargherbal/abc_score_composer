@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.2.11
+
+Taste parameters. Every parameter is unset by default: default skeleton, ABC,
+report and inspection card are byte-identical to 0.2.10 (guarded by
+`test_defaults_golden.py`).
+
+### Added
+
+- **P1 `meta.breath_beats`:** one explicit breath value for sadr and ajuz,
+  clamped to `[0.5, beats/2]` with a warning on clamping. Unset keeps the
+  v0.2.8 role defaults (`min(1.5, beats/2)` / `min(2.0, beats/2)`). The active
+  value is in the report meta and printed only when set, in both the compiler
+  and inspector cards. The `breath_space` gate is unchanged.
+- **P2 `--cadence-reserve N` (0-2, default 0):** moves N syllables off each
+  line's last bar into the earlier bars, middle-weighted; the last bar never
+  drops below one syllable. `N=0` is exactly the old splitter for every count
+  1-30 and bars 1-8.
+- **P3 `meta.hold_band: melismatic`:** selects
+  `long_note_share_max_melismatic`, shipped equal to the default 0.10. The
+  long-note flag now names the active ceiling and says a cadence hold is fine.
+- **P4 `--ins-under-vocal X` (clamped 0.05-0.5):** writes X to both
+  `meta.targets` and `meta.intake_targets`, so intake's own cap is not reported
+  as `TARGET edited`.
+- The frozen 0.2.9 prompt has a tracked addendum in
+  `docs/agent_prompt_0.2.11_addendum.md` (outside the package) for the new
+  knobs; arms using it are labelled `B1+P11`.
+
+### Rules removed or loosened
+
+None. New flags are opt-in, and the long-note ceiling is unchanged by default.
+
+### Tests
+
+- 161 passing, 2 skipped (with `abc2midi` installed). New coverage for clamped
+  and explicit breaths, the reserve property test, the hold band and the
+  target-in provenance flag. Mandatory reading 30,843 B, under the 31,005 B cap.
+
 ## 0.2.10
 
 Capability release. Default output is unchanged except for the Kurd default

@@ -49,6 +49,7 @@ full lists under `LOCATIONS (full)` (also available as `flag_locations` in
 |---|---|---|---|---|---|
 | `long_note_beats` | Duration that counts as a long note. | beats | value 1.0 | craft_thresholds.thresholds.long_note_beats | Definition only; the share above is the flag. |
 | `long_note_share` | Same as the target row, used by the craft check. | long notes ÷ vocal notes | value 0.10 | craft_thresholds.thresholds.long_note_share_max | Shorten held notes; keep a hold at the cadence. |
+| `long_note_share_max_melismatic` | Ceiling selected by `meta.hold_band: melismatic`; ships equal to the default. | beats ≥ 1 share | value 0.10 | craft_thresholds.thresholds.long_note_share_max_melismatic | The flag names the active ceiling; a cadence hold is fine. |
 | `verse_bars_mod` | Verse length must be whole bayts. | bars mod 4 | value 4 | craft_thresholds.thresholds.verse_bars_mod | Make the verse 8/16/24 bars, or use a bridge/form plan. |
 | `line_bars_allowed` | Allowed bars per hemistich. | bars | values 2, 4 | craft_thresholds.thresholds.line_bars_allowed | Use the skeleton's `syl` ranges; a form plan may set another budget. |
 | `bayt_bars` | Bars in one bayt (two hemistichs). | sadr bars + ajuz bars | value 8 | craft_thresholds.thresholds.bayt_bars | Keep the 4+4 default unless a form plan says otherwise. |

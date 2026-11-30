@@ -658,6 +658,8 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     vrange = meta.get("vocal_range") or [48, 84]
     irange = meta.get("instrument_range") or [36, 96]
     motifs = bp.get("motifs") or {}
+    breath_override = meta.get("breath_beats")
+    breath_clamp_warned = False
     line_map = build_line_map(intake)
     used_lines: dict[str, int] = {}
 
@@ -726,7 +728,26 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                     if line_ends.get(lid) != bi:
                         continue
                     role = (line_map.get(lid) or {}).get("role")
-                    if role == "sadr":
+                    if breath_override is not None:
+                        # An explicit taste setting replaces both role defaults.
+                        # Keep it inside [0.5, half a bar]; the cap is what
+                        # makes the breath physically singable.
+                        try:
+                            want = float(breath_override)
+                        except (TypeError, ValueError):
+                            want = 0.5
+                        lo, hi = 0.5, float(beats) * 0.5
+                        if want < lo or want > hi:
+                            want = min(max(want, lo), hi)
+                            if not breath_clamp_warned:
+                                warnings.append({
+                                    "code": "breath_clamped",
+                                    "msg": "meta.breath_beats clamped to "
+                                           f"{want:g} beats in a {sec['id']} bar",
+                                })
+                                breath_clamp_warned = True
+                        breath = max(breath, want)
+                    elif role == "sadr":
                         # In 4/4 this is the usual r:1.5.  In 2/4 a full
                         # 1.5-beat breath would leave only half a beat in the
                         # bar, so cap the breath at half a bar (1 beat).
@@ -1203,6 +1224,12 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             "intake_targets": meta.get("intake_targets", {}),
             "flag_exceptions": meta.get("flag_exceptions", []),
         },
+    }
+    if breath_override is not None:
+        report["meta"]["breath_beats"] = breath_override
+    if meta.get("hold_band") is not None:
+        report["meta"]["hold_band"] = meta["hold_band"]
+    more = {
         "bars": bar_cursor,
         "sections": section_report,
         "vocal_notes": len(vocal_notes),
@@ -1227,6 +1254,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         "errors": [],
         "warnings": warnings,
     }
+    report.update(more)
     return {
         "ok": True,
         "abc": abc_text,
@@ -1323,6 +1351,14 @@ def print_check(result: dict) -> None:
     for item in (report.get("auto_breath") or [])[:6]:
         print(f"INFO compiler would shorten {item['section']} bar {item['bar']} "
               f"by {item['beats']:g} beats to fit a {item['required']:g}-beat breath")
+    bb = meta.get("breath_beats")
+    if bb is not None:
+        try:
+            shown = f"{float(bb):g}"
+        except (TypeError, ValueError):
+            shown = str(bb)
+        print(f"INFO breath {shown} beats (meta.breath_beats; "
+              "v0.2.8 default 1)")
     craft = result.get("craft") or {}
     cm = craft.get("metrics") or {}
     if cm:

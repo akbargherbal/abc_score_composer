@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.10"
+version: "0.2.11"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -82,6 +82,9 @@ python3 <skill>/scripts/intake_lyrics.py --in prompt.txt -o intake.json \
   --progression "Dm Eb Gm C Bb F" --harmonic-rhythm 2
 ```
 
+Opt-in taste knobs are `meta.breath_beats`, `meta.hold_band`,
+`--cadence-reserve` and `--ins-under-vocal`; see `references/vocal_craft.md`.
+
 ## 2. Write `fill.json`
 
 One compact file, not a full Blueprint:
@@ -150,14 +153,10 @@ Fixes: `references/vocal_craft.md`.
 
 ## 5. Release
 
-Deliver when every hard gate above is clean: abc2midi and representability
-report nothing; bars sum, voices align, pitches are in range; `syl` covers vocal
-bars and no intake line is unused; no `bad_*`/`grid`/`range`/`bad_verse_bars`
-remains. Style flags are reported; fix them unless they are a declared target
-trait or accepted exception. `TARGET edited` means `meta.targets` no longer
-matches the values intake wrote (or the defaults): change a target only when the
-owner asked. The chorus may lift by median, peak, tessitura or density; the
-vocal span fits the target singer. No `w:` lines.
+Deliver when every hard gate above is clean and `syl` covers the vocal bars.
+Style flags are reported; fix them unless they are a declared target trait or
+accepted exception. `TARGET edited` means `meta.targets` no longer matches what
+intake wrote: change a target only when the owner asked. No `w:` lines.
 
 ## Five rules
 

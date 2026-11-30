@@ -195,6 +195,29 @@ overrides inside it:
 Everything else is a normal fill or skeleton edit. A hard error is never
 accepted away.
 
+## Taste parameters (0.2.11)
+
+All four are unset by default and leave 0.2.8 output untouched.
+
+- `meta.breath_beats` replaces the compiler's role defaults (sadr
+  `min(1.5, beats/2)`, ajuz `min(2.0, beats/2)`) with one number for both.
+  It is clamped to `[0.5, beats/2]`; a clamped value prints a warning and the
+  inspector names the active value. Use `0.75` in 2/4 when the usual whole-beat
+  breath crowds a line, and never below `0.5` — the compiler's CRAFT check
+  still needs a real rest. `breath_space` is unchanged: the shorter value only
+  makes room easier, never waives the gate.
+- `meta.hold_band: melismatic` selects
+  `craft_thresholds.thresholds.long_note_share_max_melismatic` (shipped equal
+  to the default `0.10`). The long-note flag names the active ceiling; a
+  reviewer-requested 6-8% hold share needs no edit to either number.
+- `--cadence-reserve N` (0-2, default 0) moves N syllables from the last bar of
+  each lyric line into the earlier bars, middle-weighted. The last bar never
+  drops below one syllable and single-bar lines are unchanged. Use `1` when
+  the final word keeps colliding with the breath.
+- `--ins-under-vocal X` (clamped 0.05-0.5) sets the vocal-forward instrumental
+  cap. Intake writes X to both `meta.targets` and `meta.intake_targets`, so the
+  inspector does not report `TARGET edited`.
+
 ## Patching map
 
 | Flag | Blueprint change |

@@ -22,6 +22,9 @@ SKELETON = os.path.join(ASSETS, "example_blueprint_skeleton.json")
 FILL = os.path.join(ASSETS, "example_fill.json")
 INTAKE = os.path.join(ASSETS, "example_intake.json")
 
+sys.path.insert(0, SCRIPTS)
+from craft_checks import analyse_craft  # noqa: E402
+
 
 def run(args):
     return subprocess.run([sys.executable] + args, capture_output=True,
@@ -68,6 +71,41 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         self.assertIn("metrics", data["craft"])
         self.assertIn("rhythm_variety_whole", data["variety"]["metrics"])
+
+
+class HoldBandTests(unittest.TestCase):
+    def craft(self, band=None, melismatic_ceiling=None):
+        events = ([{"type": "note", "dur": 1.0, "midi": 60}]
+                  + [{"type": "note", "dur": 0.5, "midi": 62}
+                     for _ in range(7)])
+        bars = [{"events": events, "beats": 4.0}]
+        meta = {} if band is None else {"hold_band": band}
+        thresholds = (None if melismatic_ceiling is None else
+                      {"long_note_share_max_melismatic": melismatic_ceiling})
+        return analyse_craft(bars, [], {"tonic_pc": 2},
+                             {"meta": meta}, thresholds)
+
+    def test_default_ceiling_flags_twelve_percent(self):
+        flags = [f for f in self.craft()["flags"] if "held" in f]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("active ceiling is 10%", flags[0])
+
+    def test_melismatic_band_uses_its_own_ceiling(self):
+        flags = [f for f in self.craft("melismatic", 0.15)["flags"]
+                 if "held" in f]
+        self.assertEqual(flags, [])
+        flagged = [f for f in self.craft("melismatic", 0.10)["flags"]
+                   if "held" in f]
+        self.assertEqual(len(flagged), 1)
+        self.assertIn("melismatic", flagged[0])
+        self.assertIn("active ceiling is 10%", flagged[0])
+
+    def test_shipped_bands_are_equal(self):
+        thresholds = json.load(open(
+            os.path.join(ASSETS, "craft_thresholds.json"), encoding="utf-8"))
+        th = thresholds["thresholds"]
+        self.assertEqual(th["long_note_share_max_melismatic"],
+                         th["long_note_share_max"])
 
 
 if __name__ == "__main__":

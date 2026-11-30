@@ -1,7 +1,16 @@
-# abc-score-writer 0.2.10: progress
+# abc-score-writer 0.2.11: progress
 
 Branch: main   Plan: docs/abc-score-writer_implementation_plan_0.2.9_to_0.2.12.md
-Last updated: 2026-11-30   Tests: 145 passing, 2 skipped
+Last updated: 2026-11-30   Tests: 161 passing, 2 skipped
+
+## 0.2.11 (P1-P4)
+
+- [x] P1 meta.breath_beats, clamp + warning, report meta, both printers
+- [x] P2 --cadence-reserve with reserve=0 property test
+- [x] P3 meta.hold_band + melismatic ceiling + reworded flag + metrics row
+- [x] P4 --ins-under-vocal writes targets and intake_targets
+- [x] Prompt addendum docs/agent_prompt_0.2.11_addendum.md
+- [x] VERSION, CHANGELOG, packages; footprint 30,843 B
 
 ## 0.2.10 (T1-T4)
 

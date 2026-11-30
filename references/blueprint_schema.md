@@ -23,6 +23,7 @@ SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
 | `targets` | Skeleton defaults (below). Do not edit; an edited/added target prints `TARGET edited`. `craft: true` makes craft flags hard under `--strict`. |
 | `flag_exceptions` | Accepted style flags: `[{"flag":"chorus_lift","reason":"lift is in peak/density"}]`. Prints `ACCEPTED`; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
+| `breath_beats` | Explicit breath, clamped to `[0.5, half a bar]`; unset keeps the role defaults. |
 
 Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/metrics.md`.
 
