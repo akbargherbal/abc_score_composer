@@ -1,7 +1,7 @@
 # abc-score-writer 0.2.8: progress
 
 Branch: fix/friction-0.2.8   Plan: docs/v0.2.8_abc-score-writer_fix_plan.md
-Last updated: 2026-11-30   Last commit: 35878f9   Tests: 125 passing, 2 skipped
+Last updated: 2026-11-30   Last commit: 0a65aba   Tests: 125 passing, 2 skipped
 
 ## Decisions (from plan section 3)
 
