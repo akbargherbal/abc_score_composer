@@ -34,7 +34,7 @@ WORD_RE = re.compile(r"\S+", re.UNICODE)
 # and one compact target table in blueprint_schema.md, which the old
 # 0.2.2 + 150 B cap could not hold.
 BASELINE_0_2_3_MANDATORY_BYTES = 26605
-MANDATORY_GROWTH_LIMIT = 4300  # 0.2.8: PACE, recompose, cadence/rhythm docs, metrics pointer
+MANDATORY_GROWTH_LIMIT = 4400  # 0.2.8: PACE, recompose, cadence/rhythm docs, metrics pointer, --check, locations
 
 
 def words(text: str) -> int:

@@ -210,6 +210,55 @@ def format_comparison(value, edge) -> tuple[str, str]:
     return str(value), str(edge)
 
 
+def compact_bars(nums: list[int], cap: int = 6) -> str:
+    """One-word bar list for a compact flag: `bars=3,7,11,+4`."""
+    text = ",".join(str(n) for n in nums[:cap])
+    if len(nums) > cap:
+        text += f",+{len(nums) - cap}"
+    return f"bars={text}"
+
+
+def format_bars(nums: list[int], cap: int = 6) -> str:
+    """Short bar list for a flag: `3, 7, 11` (+ `, +4 more`)."""
+    shown = ", ".join(str(n) for n in nums[:cap])
+    if len(nums) > cap:
+        shown += f", +{len(nums) - cap} more"
+    return shown
+
+
+def motion_locations(v_bars: list[dict]) -> dict:
+    """Per-bar counts of step/leap/repeat moves for flag locations.
+
+    Moves are counted across bar and section boundaries, matching the global
+    step/repeat/rest ratios; each move is charged to the bar holding its
+    second note.  Bars with no repeated pitch and bars with no rest are also
+    returned, because those are the bars to patch when repeat/rest flags fire.
+    """
+    seq = []
+    for bi, bar in enumerate(v_bars):
+        for ev in bar["events"]:
+            if ev["type"] == "note":
+                seq.append((bi + 1, int(ev["midi"])))
+    counts = {"step": {}, "leap": {}, "repeat": {}}
+    for (_, a), (bar_no, b) in zip(seq, seq[1:]):
+        d = abs(b - a)
+        key = "repeat" if d == 0 else "step" if d <= 2 else "leap"
+        counts[key][bar_no] = counts.get(key, {}).get(bar_no, 0) + 1
+    has_repeat = set(counts["repeat"])
+    no_repeat = [bi + 1 for bi, bar in enumerate(v_bars)
+                 if any(ev["type"] == "note" for ev in bar["events"])
+                 and bi + 1 not in has_repeat]
+    no_rest = [bi + 1 for bi, bar in enumerate(v_bars)
+               if any(ev["type"] == "note" for ev in bar["events"])
+               and all(ev["type"] != "rest" for ev in bar["events"])]
+    return {"counts": counts, "no_repeat": no_repeat, "no_rest": no_rest}
+
+
+def top_bars(counts: dict[int, int], cap: int = 6) -> list[int]:
+    return [bar for bar, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+            if bar][:cap]
+
+
 def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  profile_path: str | None, abc2midi_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
@@ -664,11 +713,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     # truth for range, motion, harmony and Ins density.  These deltas are
     # actionable on the default card; corpus BAND notes stay verbose-only.
     target_compare: list[dict] = []
+    flag_locations: dict = {}
     if target:
         tbands = target.get("bands") or {}
+        motion = motion_locations(v_bars)
 
         def compare(label: str, value, band: dict | None, *,
-                    actionable: bool = True) -> None:
+                    actionable: bool = True, where: str = "") -> None:
             if value is None or not band:
                 return
             lo, hi = band.get("min"), band.get("max")
@@ -689,14 +740,22 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 "band": band,
                 "actionable": bool(actionable),
                 "text": (f"{label} {value_txt} "
-                         f"{'<' if side == 'below' else '>'} {edge_txt}"),
+                         f"{'<' if side == 'below' else '>'} {edge_txt}"
+                         + (f"; {where}" if where else "")),
             })
 
+        def motion_where(key: str) -> str:
+            return compact_bars(top_bars(motion["counts"].get(key, {})))
+
         compare("range", span, tbands.get("vocal_span_max"))
-        compare("step", metrics["step_ratio"], tbands.get("step_ratio_max"))
-        compare("leap", metrics["leap_ratio"], tbands.get("leap_ratio_max"))
-        compare("repeat", metrics["repeat_ratio"], tbands.get("repeat_ratio_min"))
-        compare("rest", metrics["rest_ratio"], tbands.get("rest_ratio_min"))
+        compare("step", metrics["step_ratio"], tbands.get("step_ratio_max"),
+                where=motion_where("step"))
+        compare("leap", metrics["leap_ratio"], tbands.get("leap_ratio_max"),
+                where=motion_where("leap"))
+        compare("repeat", metrics["repeat_ratio"], tbands.get("repeat_ratio_min"),
+                where=compact_bars(motion["no_repeat"]))
+        compare("rest", metrics["rest_ratio"], tbands.get("rest_ratio_min"),
+                where=compact_bars(motion["no_rest"]))
         compare("onsets", onset, tbands.get("onsets_per_beat_max"))
         compare("ins_active", metrics["ins_active_ratio"],
                 tbands.get("ins_active_max"))
@@ -705,9 +764,20 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         compare("call_response", call_ratio, tbands.get("call_response_min"))
         compare("chords", metrics["chord_distinct"],
                 tbands.get("chord_distinct_min"))
-        whole_ratio = ((variety.get("metrics") or {})
-                       .get("rhythm_variety_whole") or {}).get("ratio")
-        compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"))
+        whole = ((variety.get("metrics") or {})
+                 .get("rhythm_variety_whole") or {})
+        whole_ratio = whole.get("ratio")
+        flag_locations = {
+            "step": top_bars(motion["counts"].get("step", {}), 1000),
+            "leap": top_bars(motion["counts"].get("leap", {}), 1000),
+            "repeat": motion["no_repeat"],
+            "rest": motion["no_rest"],
+            "long_note": (craft.get("metrics") or {}).get("long_note_bars", []),
+            "rhythm_variety": whole.get("shared_bars_all", []),
+        }
+        where = compact_bars(whole.get("shared_bars", []))
+        compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"),
+                where=where)
         overlaps = [v["mean"] for v in ((variety.get("metrics") or {})
                     .get("contour_overlap") or {}).values()]
         if overlaps:
@@ -719,6 +789,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 tbands.get("seconds_per_lyric_line"),
                 actionable=pace.get("source") in ("report", "w:"))
     metrics["target_compare"] = target_compare
+    metrics["flag_locations"] = flag_locations
     metrics["target_loaded"] = bool(target)
     actionable_deltas = [d for d in target_compare if d["actionable"]]
     metrics["target_deltas"] = [
@@ -1067,6 +1138,10 @@ def print_verbose(m: dict, path: str) -> None:
         print("TARGET (profile) " + "; ".join(
             d["text"] + ("" if d["actionable"] else " (info)")
             for d in m["target_compare"][:14]))
+    if m.get("flag_locations"):
+        print("LOCATIONS (full) " + " | ".join(
+            f"{k}: {format_bars(v, 1000) or 'none'}"
+            for k, v in m["flag_locations"].items()))
     if m.get("band_flags"):
         print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     if m["flags"]:

@@ -18,6 +18,9 @@ describe the target singer.
 
 The **Band** column below is machine-checked against the **Source** column.
 Read `min`/`max` as the inclusive passing range; `value` as the exact threshold.
+A compact flag names up to six responsible bars or lines; `--verbose` prints the
+full lists under `LOCATIONS (full)` (also available as `flag_locations` in
+`--json`).
 
 ## Target bands
 

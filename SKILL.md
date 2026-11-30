@@ -114,6 +114,8 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
   --report song.report.json --validation song.validation.abc
 ```
 
+**Dry run.** `--check` reports all per-bar errors and craft/variety, no ABC or abc2midi. Compile for the final check.
+
 The delivered ABC has no `w:` lines. A verse that is not whole bayts fails with
 `bad_verse_bars`; the compiler inserts the missing breath. The grid is `L:1/16`
 unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
@@ -130,15 +132,13 @@ per-bar hand count.
 - **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE,
   lyric `DURATION` (over the `0.371 × N` cap only, 10% tolerance). Patch the
   form — not the tempo — when it flags.
-  Reported on the default card; fail only if `meta.targets.craft` is true with
+  Six bars shown; `--verbose` lists all. Reported on the default card; fail only if `meta.targets.craft` is true with
   `--strict`. `TARGET` prints the top three deltas or `TARGET matches profile`;
   `--verbose` adds full comparison and `BAND (info)` corpus context. Corpus
   section bands are context; the form plan and lyric structure decide sections.
 - `ACCEPTED` marks a style flag declared in `meta.flag_exceptions`; `--strict`
   does not fail it. Hard errors cannot be accepted away.
-- **Flag priority and definitions:** fix hard gates, then form-level `PACE`/
-  `DURATION`, then `TARGET edited`, then `rhythm_variety`, then Ins density vs
-  rest ratio. Full order, formulas, bands and sources: `references/metrics.md`.
+- **Flag order and bands:** `references/metrics.md`.
 
 ## 4. Patch the Blueprint, not the ABC
 

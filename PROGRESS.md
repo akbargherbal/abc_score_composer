@@ -1,7 +1,7 @@
 # abc-score-writer 0.2.8: progress
 
 Branch: fix/friction-0.2.8   Plan: docs/v0.2.8_abc-score-writer_fix_plan.md
-Last updated: 2026-11-30   Last commit: a0902d6   Tests: 119 passing, 2 skipped
+Last updated: 2026-11-30   Last commit: a0902d6   Tests: 125 passing, 2 skipped
 
 ## Decisions (from plan section 3)
 
@@ -32,8 +32,8 @@ Last updated: 2026-11-30   Last commit: a0902d6   Tests: 119 passing, 2 skipped
 
 ## Phase 2: diagnostics and docs
 
-- [ ] WP7 --check dry run (investigation first)
-- [ ] WP8 Flag -> location
+- [x] WP7 --check dry run (investigation first; thin version shipped)
+- [x] WP8 Flag -> location
 - [x] WP9 rest 0.23 < 0.23 display fix
 - [x] WP10 Cadence wording
 - [x] WP11 Flag priority guidance (D5=proposed)
@@ -48,9 +48,8 @@ Last updated: 2026-11-30   Last commit: a0902d6   Tests: 119 passing, 2 skipped
 
 ## Next action
 
-Phase 2 docs are complete. Investigate WP7 `--check` (read-only first: how the
-per-bar `CompileError` path could collect errors), then implement WP8 flag
-locations. Release packaging is last.
+Phase 2 is complete. Do the release: CHANGELOG entry, VERSION 0.2.8, repackage
+`.skill`/`.zip`, then hand Layer 3 (before/after brief) to the owner.
 
 ## Notes / blockers
 
@@ -72,3 +71,12 @@ locations. Release packaging is last.
   its tables and fails if a band drifts from `target_profile.json` or
   `craft_thresholds.json`. `blueprint_schema.md` and `vocal_craft.md` now point to it
   instead of repeating numbers. Suite: 119 passing, 2 skipped (abc2midi present).
+- 2026-11-30: `git push` from this sandbox needed the provided `GH_TOKEN` via
+  `git -c http.extraHeader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push`.
+  After that, `fix/friction-0.2.8` was pushed successfully.
+- 2026-11-30: WP7/WP8 done. `compile_abc.py --check` collects every per-bar
+  error and prints the craft/variety card without writing ABC or running
+  abc2midi (`tests/test_check.py`). Flags now carry compact `bars=...`
+  locations; `--verbose`/`--json` carry full lists (`tests/test_flag_locations.py`).
+  Card word counts moved 68/45 -> 70/47 and the footprint guard to 4400 B.
+  Suite: 125 passing, 2 skipped.

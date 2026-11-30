@@ -152,10 +152,15 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         if ev["type"] == "note" and float(ev["dur"]) >= float(th["long_note_beats"])
     )
     long_share = long_count / note_count if note_count else None
+    long_bars = [bi + 1 for bi, bar in enumerate(v_bars)
+                 if any(ev["type"] == "note"
+                        and float(ev["dur"]) >= float(th["long_note_beats"])
+                        for ev in bar["events"])]
     if long_share is not None and long_share > float(th["long_note_share_max"]):
+        where = f"; {_compact_bars(long_bars)}" if long_bars else ""
         flag(f"{long_share:.0%} of vocal notes are held for a beat or more; "
              f"the target is mostly short notes (about 1-1.3 notes per syllable), "
-             f"with a hold only at a cadence")
+             f"with a hold only at a cadence{where}")
 
     # A rest that fills half a 2/4 bar is a real breath even though it is only
     # one beat.  Scale the phrase break to the bar; 4/4 stays at 1.5 beats.
@@ -270,6 +275,7 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
 
     metrics = {
         "long_note_share": round(long_share, 2) if long_share is not None else None,
+        "long_note_bars": long_bars,
         "verse_register_range": (round(register_range, 1)
                                   if register_range is not None else None),
         "verse_actual_range": (round(verse_actual_range, 1)
@@ -332,6 +338,13 @@ def _contour_grams(bars: list[dict]) -> set:
     for a, b in zip(pitches, pitches[1:]):
         signs.append("u" if b > a else "d" if b < a else "s")
     return {tuple(signs[i:i + 3]) for i in range(len(signs) - 2)}
+
+
+def _compact_bars(nums: list[int], cap: int = 6) -> str:
+    text = ",".join(str(n) for n in nums[:cap])
+    if len(nums) > cap:
+        text += f",+{len(nums) - cap}"
+    return f"bars={text}"
 
 
 def _line_name_list(names: list[str], cap: int = 4) -> str:
@@ -427,8 +440,19 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
                 if any(ev["type"] == "note" for ev in v_bars[i]["events"])]
     whole_ratio = (round(len({_rhythm(b) for b in sung_all}) / len(sung_all), 3)
                    if sung_all else None)
+    pattern_counts: dict[tuple, int] = {}
+    for bar in sung_all:
+        pat = _rhythm(bar)
+        pattern_counts[pat] = pattern_counts.get(pat, 0) + 1
+    shared_patterns = {p for p, count in pattern_counts.items() if count > 1}
+    shared_bars = [i + 1 for i in keep
+                   if any(ev["type"] == "note" for ev in v_bars[i]["events"])
+                   and _rhythm(v_bars[i]) in shared_patterns]
     rhythm_whole = {"distinct": len({_rhythm(b) for b in sung_all}),
-                    "bars": len(sung_all), "ratio": whole_ratio}
+                    "bars": len(sung_all), "ratio": whole_ratio,
+                    "shared_bars": shared_bars[:6],
+                    "shared_bars_all": shared_bars,
+                    "shared_bars_total": len(shared_bars)}
 
     # Lines inside a repeated section are the same music; keep the first copy.
     # Identical lines inside one section are NOT merged: that is the template.
@@ -459,9 +483,11 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
 
     if (whole_ratio is not None
             and whole_ratio < float(th["rhythm_variety_min"])):
+        where = f"; {_compact_bars(rhythm_whole['shared_bars'])}" \
+            if rhythm_whole["shared_bars"] else ""
         flags.append(f"whole-song rhythm variety {whole_ratio:.2f} < "
-                     f"{th['rhythm_variety_min']}: the song shares rhythm patterns "
-                     f"({rhythm_whole['distinct']} patterns in "
+                     f"{th['rhythm_variety_min']}: the song shares rhythm patterns"
+                     f"{where} ({rhythm_whole['distinct']} patterns in "
                      f"{rhythm_whole['bars']} sung bars; distinct (type, duration) "
                      f"bar patterns / sung bars, pitch ignored)")
 
