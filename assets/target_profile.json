@@ -51,8 +51,8 @@
       "why": "Sung span divided by lyric-line count; widened 8% down and 7% up."
     },
     "step_ratio_max": {
-      "max": 0.55,
-      "why": "Four-file maximum widened 10%; the target moves mostly by step."
+      "max": 0.69,
+      "why": "Derived from the 16 good fixtures (max 0.560) and the six v0.2.8 agent fixtures (min 0.817); the gap midpoint is 0.685, rounded to 0.69. The old 0.55 came from four takes of one poem and flagged two good scores. Provisional until fresh 0.2.13 output exists."
     },
     "syllables_per_second": {
       "max": 2.51,
