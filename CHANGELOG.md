@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2.14
+
+Every run now ends by writing an ordered `out.zip` instead of handing over
+loose files. No compiler, inspector or hard-gate behaviour changed.
+
+### Added
+
+- **`out.zip` delivery.** New final step (SKILL.md section 6) and
+  `scripts/package_out.py`: the run's artifacts are zipped into `out.zip` with
+  order prefixes (`01_intake.json`, `02_blueprint_skeleton.json`,
+  `03_fill.json`, `04_song.abc`, `05_song.report.json`,
+  `06_song.validation.abc`, and optional `00_form_plan.json`). Slots are fixed;
+  the script refuses to write the archive if a required file is missing.
+
+### Fixed
+
+- **SKILL.md frontmatter version.** It said `0.2.12` in the 0.2.13 release;
+  it now follows `VERSION`.
+
+### Test changes
+
+- `tests/test_package_out.py` (new): ordered slots, the optional form-plan
+  slot, and the no-archive-on-missing-required rule.
+- `tests/test_release_versions.py` (new): `SKILL.md` frontmatter must equal
+  `VERSION`.
+
 ## 0.2.13
 
 False alarms on user-rated scores are gone, and the check that separates good

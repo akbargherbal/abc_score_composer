@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.12"
+version: "0.2.14"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -155,11 +155,32 @@ Style flags are info, not a patch order; fixes: `references/vocal_craft.md`.
 
 ## 5. Release
 
-Deliver when every hard gate above is clean and `syl` covers the vocal bars.
+Deliver (section 6) when every hard gate above is clean and `syl` covers the vocal bars.
 Style flags invite a look, not an order; a declared trait or accepted
 exception may stay. `TARGET edited` means `meta.targets` no longer
 matches what intake wrote: change a target only when the owner asked. No `w:`
 lines.
+
+## 6. Deliver `out.zip`
+
+Last step of every run: zip the final artifacts as `out.zip` and present that
+file, not the loose files. Fixed order prefixes (a skipped optional file leaves
+a gap, never a renumbering):
+
+`00_form_plan.json` (only if used), `01_intake.json`,
+`02_blueprint_skeleton.json`, `03_fill.json`, `04_song.abc`,
+`05_song.report.json`, `06_song.validation.abc`.
+
+```bash
+python3 <skill>/scripts/package_out.py --intake intake.json \
+  --skeleton blueprint_skeleton.json --fill fill.json --abc song.abc \
+  --report song.report.json --validation song.validation.abc \
+  [--form-plan plan.json] -o out.zip
+```
+
+Run it after the last recompile; it refuses to write if a required file is
+missing. Save `out.zip` in the shared outputs folder, present it, and add one
+short note on remaining style flags.
 
 ## Five rules
 
