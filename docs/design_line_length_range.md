@@ -1,6 +1,6 @@
 # Design: a line-length range for generated scores
 
-Status: proposal for 0.2.14. **No code in this document.** Stage 3B waits for
+Status: proposal for 0.2.15. **No code in this document.** Stage 3B waits for
 the user's approval.
 
 This document follows the plan's rule: measured facts, unknowns and judgments

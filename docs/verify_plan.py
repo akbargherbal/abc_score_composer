@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Read-only verifier for PLAN_v0.2.13.md.
 
+Historical: this checks the 0.2.13 release only. Do not use it as 0.2.14
+acceptance; Stage 5 still asserts VERSION == 0.2.13.
+
 Usage (from the repo root):
     python3 verify_plan.py --stage 0
     python3 verify_plan.py --stage 1

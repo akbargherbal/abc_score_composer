@@ -122,7 +122,7 @@ Expected: `S1.6` PASS for all 16 scores; `S1.7` PASS; `S1.8` PASS (the six weak 
 
 **Caveat to state in the changelog:** the six weak scores are from v0.2.8. The bands are provisional until fresh output exists (Stage 3C).
 
-**Release point:** after Stage 2 passes, do Stage 5 (version 0.2.13). Stage 3 ships later as 0.2.14.
+**Release point:** after Stage 2 passes, do Stage 5 (version 0.2.13). Stage 3 ships later as 0.2.15.
 
 ## 6. Stage 3: generation design (needs a second approval)
 

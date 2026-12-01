@@ -1,7 +1,18 @@
-# abc-score-writer 0.2.13: progress
+# abc-score-writer 0.2.14: progress
 
-Branch: plan/v0.2.13   Plan: docs/PLAN_v0.2.13.md
-Last updated: 2026-11-30   Tests: 174, 2 skipped
+Branch: main (source synchronized to dist/abc-score-writer-0.2.14)
+Plan: docs/PLAN_v0.2.14.md
+Last updated: 2026-12-01   Tests: 178, 2 skipped (abc2midi present)
+
+## 0.2.14 (out.zip delivery)
+
+- [x] S0 baseline recorded; reference artifact diff is the expected six files
+- [x] S1 scripts/package_out.py + tests/test_package_out.py
+- [x] S2 SKILL.md section 6, VERSION/frontmatter, CHANGELOG, footprint budget
+- [x] S3 progress, version collision, verifier retirement
+- [x] S4 suite, footprint, manual packaging checks
+- [x] S5 package 0.2.14 (.zip and .skill, byte-identical); retire interim artifact
+- [ ] S3B line-length range implementation (moved to 0.2.15); awaits approval
 
 ## 0.2.13 (false alarms and separation)
 
@@ -10,7 +21,7 @@ Last updated: 2026-11-30   Tests: 174, 2 skipped
 - [x] S2 separate good from weak on step and repeat (`step_ratio_max` 0.69, `tests/test_separation.py`)
 - [x] S5 VERSION 0.2.13, CHANGELOG, packages; footprint 31,003 B
 - [x] S3A line-length range design document (`docs/design_line_length_range.md`)
-- [ ] S3B implementation (0.2.14); awaits the second approval
+- [ ] S3B implementation (0.2.15); awaits the second approval
 
 ## 0.2.12 (I1-I4)
 
