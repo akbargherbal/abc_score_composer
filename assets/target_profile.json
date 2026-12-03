@@ -110,6 +110,22 @@
     "vocal_range_why": "Observed minimum and maximum across the four LoRA transcriptions.  A maximum, not a requirement: the target sings most of the song in a narrower band.  vocal_range_default widens it by two semitones so a single low pickup is not a hard error.",
     "vocal_span_max": 24
   },
+  "duration_window": {
+    "cap_round_s": 10,
+    "letters_max": 800,
+    "letters_min": 400,
+    "max_margin_s": 5,
+    "min_floor_frac": 0.1,
+    "notice_letters_max": 829,
+    "notice_letters_min": 328,
+    "quantile": 0.95,
+    "share_max": 0.2,
+    "tempo_default_2_4": 66,
+    "tempo_default_4_4": 110,
+    "tempo_floor_2_4": 60,
+    "tempo_floor_4_4": 100,
+    "why": "0.2.15: the p95 fit rounded to ten seconds is the cap; max is five seconds under it, min is 90% of the cap rounded down to ten. Tempo starts at the meter default and walks down while non-vocal bars stay at or below 20%."
+  },
   "files": [
     {
       "bars": 132,

@@ -60,20 +60,24 @@ comparison.
 The delivered `song.abc` mirrors the corpus: `V: Vocal` + `V: Ins`, no `w:`
 lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.
 
-### Lyric duration cap
+### Lyric duration window
 
-Intake derives a **maximum** score length from the words, following the
-arabmaqamrock method: `N` Arabic letters (Unicode `Lo` in U+0600–U+06FF, so
-tashkeel, punctuation and Latin text do not count) at a natural sung pace of
-`0.371 s/letter`. At the score's meter and tempo that becomes a bar ceiling
-rounded to a four-bar phrase. This is a cap, not an exact length: a shorter
-form is left alone, and an overlong one is trimmed in instrumental bars or
-short intro/outro lines so the four-bar shatr and eight-bar bayt stay intact.
-The `DURATION` line prints the cap, the looser p95 bound `111.1 + 0.3126 × N`
-seconds, and the skeleton bar count. An explicit `--form-plan` is authoritative
-(the cap is reported, not enforced), and `--no-fit-duration` keeps the
-header-derived form. The compiled score's report carries the cap, and the
-inspector's `DURATION` line flags only an overrun beyond a 10% tolerance.
+Intake sizes the score from the words. From 0.2.15 a lyric with 400–800 Arabic
+letters (Unicode `Lo` in U+0600–U+06FF, so tashkeel, punctuation and Latin text
+do not count) uses the p95 fit `111.1 + 0.3126 × N`, rounded to ten seconds:
+the cap is 280 s at N = 553, the accepted window is 250–275 s. 328–399 and
+801–829 use the same window with a thin-data notice; outside 328–829 the old
+`0.371 s/letter` cap and tempo 74 are kept.
+
+The window is filled with 4-bar instrumental blocks (intro and outro first,
+then interludes) and never by lengthening a verse or chorus line. The tempo
+starts at 66 BPM for 2/4 and 110 for 4/4, walks down until a block fits, and
+non-vocal bars stay at or below 20% (`share_max`). A tempo in the brief wins;
+if it needs a larger share, intake prints a warning instead of changing it.
+An explicit `--form-plan` is authoritative (the window is reported, not
+enforced), and `--no-fit-duration` keeps the header-derived form. The compiled
+score's report carries the window, and the inspector's `DURATION` line flags
+both an overrun above `max` and a score below `min`.
 
 ## Install
 

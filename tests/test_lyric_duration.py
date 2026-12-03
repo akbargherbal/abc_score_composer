@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lyric-driven duration cap: Arabic letter count -> bar ceiling -> trimmed form."""
+"""Lyric duration: the 0.2.15 window, its tempo rule, and the legacy path."""
 
 from __future__ import annotations
 
@@ -13,16 +13,18 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 LYRICS = os.path.join(BASE, "tests", "fixtures", "target", "lyrics_only.txt")
+SHORT = os.path.join(BASE, "tests", "prompts", "short_bayati.txt")
 FORM = os.path.join(BASE, "tests", "fixtures", "form", "goldfish_form.json")
 sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.join(BASE, "tests"))
 
 from intake_lyrics import (  # noqa: E402
-    _section_total_bars, _skeleton_bar_count, fit_sections_to_bars,
+    _section_total_bars, _skeleton_bar_count, choose_window_tempo,
+    fit_sections_to_bars, instrumental_bars_for,
 )
 from lyric_duration import (  # noqa: E402
-    arabic_letters, bars_for_seconds, beats_per_bar, cap_seconds,
-    duration_budget, p95_seconds,
+    CAP_COEFFS, arabic_letters, bars_for_seconds, beats_per_bar, cap_seconds,
+    duration_budget, p95_seconds, window, window_status,
 )
 from test_intake_kinds import make_fill  # noqa: E402
 
@@ -48,7 +50,24 @@ class DurationHelpersTests(unittest.TestCase):
         with open(LYRICS, encoding="utf-8") as f:
             self.assertEqual(arabic_letters(f.read()), 571)
 
-    def test_cap_and_p95(self):
+    def test_window_values_and_coefficients(self):
+        w = window(553)
+        self.assertEqual(w["raw_s"], 283.97)
+        self.assertEqual(w["cap_s"], 280)
+        self.assertEqual(w["max_s"], 275)
+        self.assertEqual(w["min_s"], 250)
+        self.assertEqual(CAP_COEFFS[0.95], (111.1, 0.3126))
+        self.assertAlmostEqual(p95_seconds(553), w["raw_s"], places=2)
+
+    def test_window_gate(self):
+        for n in (400, 553, 800):
+            self.assertEqual(window_status(n), "window")
+        for n in (328, 399, 801, 829):
+            self.assertEqual(window_status(n), "few")
+        for n in (0, 327, 830):
+            self.assertEqual(window_status(n), "legacy")
+
+    def test_cap_and_p95_legacy(self):
         self.assertAlmostEqual(cap_seconds(571), 211.84, places=2)
         self.assertAlmostEqual(p95_seconds(571), 289.59, places=2)
         self.assertAlmostEqual(p95_seconds(571, 0.90), 279.77, places=2)
@@ -61,7 +80,7 @@ class DurationHelpersTests(unittest.TestCase):
         self.assertEqual(bars_for_seconds(211.84, 74, "2/4"), 132)
         self.assertEqual(bars_for_seconds(240, 120, "4/4"), 120)
 
-    def test_budget_fixture(self):
+    def test_budget_fixture_is_still_the_legacy_cap(self):
         b = duration_budget(571, 74, "2/4")
         self.assertEqual(b["letters"], 571)
         self.assertEqual(b["cap_seconds"], 211.84)
@@ -70,6 +89,44 @@ class DurationHelpersTests(unittest.TestCase):
         self.assertEqual(b["p95_bars"], 180)
         self.assertEqual(b["seconds_per_letter"], 0.371)
         self.assertEqual(b["p95_quantile"], 0.95)
+
+
+class WindowTempoTests(unittest.TestCase):
+    def test_share_table_at_112_sung_bars(self):
+        win = window(553)
+        for tempo in (66, 64, 62):
+            self.assertIsNone(instrumental_bars_for(
+                112, tempo, "2/4", win, share_max=0.15), tempo)
+        for tempo in (61, 60):
+            self.assertEqual(instrumental_bars_for(
+                112, tempo, "2/4", win, share_max=0.15), 16, tempo)
+        for tempo in (66, 64, 62, 61, 60):
+            inst = instrumental_bars_for(
+                112, tempo, "2/4", win, share_max=0.20)
+            self.assertIsNotNone(inst, tempo)
+            bar_s = beats_per_bar("2/4") * 60.0 / tempo
+            self.assertGreaterEqual((112 + inst) * bar_s, win["min_s"])
+            self.assertLessEqual((112 + inst) * bar_s, win["max_s"])
+            self.assertLessEqual(inst / (112 + inst), 0.20)
+        self.assertEqual(instrumental_bars_for(
+            112, 66, "2/4", win, share_max=0.20), 28)
+
+    def test_auto_tempo_starts_at_the_meter_default(self):
+        win = window(553)
+        two = choose_window_tempo(112, "2/4", win)
+        self.assertEqual((two["tempo"], two["instrumental_bars"]), (66, 28))
+        four = choose_window_tempo(112, "4/4", win)
+        self.assertEqual((four["tempo"], four["instrumental_bars"]), (110, 12))
+
+    def test_brief_tempo_wins_and_warns_when_share_is_exceeded(self):
+        win = window(553)
+        got = choose_window_tempo(112, "2/4", win, tempo_hint=70)
+        self.assertEqual(got["tempo"], 70)
+        self.assertIsNotNone(got["warning"])
+        bar_s = beats_per_bar("2/4") * 60.0 / 70
+        total = (112 + got["instrumental_bars"]) * bar_s
+        self.assertGreaterEqual(total, win["min_s"])
+        self.assertLessEqual(total, win["max_s"])
 
 
 class FitTests(unittest.TestCase):
@@ -134,27 +191,49 @@ class FitTests(unittest.TestCase):
 
 
 class IntakeTests(unittest.TestCase):
-    def _intake(self, *extra):
+    def _intake(self, *extra, prompt=LYRICS):
         tmp = tempfile.mkdtemp(prefix="abc_duration_")
         out = os.path.join(tmp, "intake.json")
         skel = os.path.join(tmp, "skeleton.json")
-        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", LYRICS,
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
                  "-o", out, "--skeleton", skel, *extra], check=True)
         return p, load(out), load(skel), tmp
 
-    def test_auto_fit_fixture(self):
+    def _compile(self, out, skel, tmp):
+        fill_path = os.path.join(tmp, "fill.json")
+        with open(fill_path, "w", encoding="utf-8") as f:
+            json.dump(make_fill(skel), f)
+        abc = os.path.join(tmp, "score.abc")
+        report = os.path.join(tmp, "report.json")
+        run([os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", os.path.join(tmp, "skeleton.json"),
+             "--fill", fill_path, "--intake", out, "-o", abc,
+             "--report", report, "--strict"], check=True)
+        return abc, report
+
+    def test_auto_fit_uses_the_window(self):
         p, data, skel, _tmp = self._intake()
         self.assertIn("DURATION letters=571", p.stdout)
-        self.assertIn("cap=212 s", p.stdout)
-        self.assertIn("p95=290 s", p.stdout)
+        self.assertIn("cap=290 s", p.stdout)
+        self.assertIn("WINDOW 260-285 s", p.stdout)
+        self.assertIn("[window]", p.stdout)
         d = data["duration"]
-        self.assertEqual(d["fit"], "auto")
-        self.assertEqual(d["cap_bars"], 132)
-        self.assertEqual(d["skeleton_bars"], 116)
-        self.assertEqual(d["bars_delta"], -16)  # 16 bars under the cap
+        self.assertEqual(d["fit"], "window")
+        self.assertEqual(d["window_status"], "window")
+        self.assertEqual(d["cap_seconds"], 290)
+        self.assertEqual(d["max_seconds"], 285)
+        self.assertEqual(d["min_seconds"], 260)
+        self.assertEqual(d["tempo"], 64)
+        self.assertEqual(d["instrumental_bars"], 28)
+        self.assertEqual(d["skeleton_bars"], 144)
+        self.assertEqual(d["skeleton_bars_before"], 116)
+        self.assertEqual(d["bars_delta"], -12)
         self.assertEqual(d["trimmed"], 0)
         self.assertEqual(d["over"], 0)
-        self.assertEqual(_skeleton_bar_count(skel), 116)
+        self.assertLessEqual(d["non_vocal_share"], 0.20)
+        self.assertGreaterEqual(d["predicted_seconds"], 260)
+        self.assertLessEqual(d["predicted_seconds"], 285)
+        self.assertEqual(_skeleton_bar_count(skel), 144)
         self.assertTrue(all(r["est_bars"] in (2, 4) for r in data["lines"]))
         for sec in data["sections"]:
             if sec["kind"] == "verse":
@@ -173,55 +252,60 @@ class IntakeTests(unittest.TestCase):
         self.assertIn("[duration cap off]", p.stdout)
         self.assertEqual(_skeleton_bar_count(skel), 116)
 
+    def test_out_of_range_keeps_the_legacy_cap(self):
+        p, data, _skel, _tmp = self._intake(prompt=SHORT)
+        d = data["duration"]
+        self.assertEqual(d["window_status"], "legacy")
+        self.assertEqual(d["fit"], "auto")
+        self.assertAlmostEqual(d["cap_seconds"], round(0.371 * d["letters"], 2))
+        self.assertEqual(d["tempo"], 74)
+        self.assertIn("NOTICE outside the 328-829 letter window", p.stdout)
+        self.assertNotIn("WINDOW ", p.stdout)
+
     def test_compiled_score_reports_under_cap(self):
         _p, _data, skel, tmp = self._intake()
-        self.assertEqual(_skeleton_bar_count(skel), 116)
         out = os.path.join(tmp, "intake.json")
-        skel_path = os.path.join(tmp, "skeleton.json")
-        fill_path = os.path.join(tmp, "fill.json")
-        with open(fill_path, "w", encoding="utf-8") as f:
-            json.dump(make_fill(skel), f)
-        abc = os.path.join(tmp, "score.abc")
-        report = os.path.join(tmp, "report.json")
-        run([os.path.join(SCRIPTS, "compile_abc.py"),
-             "--skeleton", skel_path, "--fill", fill_path,
-             "--intake", out, "-o", abc, "--report", report, "--strict"],
-            check=True)
+        abc, report = self._compile(out, skel, tmp)
         rep = load(report)
-        self.assertEqual(rep["duration"]["cap_seconds"], 211.84)
+        self.assertEqual(rep["duration"]["fit"], "window")
+        self.assertEqual(rep["duration"]["max_seconds"], 285)
         v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
                  "--report", report, "--verbose"], check=True)
         duration_lines = [x for x in v.stdout.splitlines()
                           if x.startswith("DURATION")]
         self.assertEqual(len(duration_lines), 1)
-        self.assertIn("vs lyric cap 211.84 s", duration_lines[0])
-        self.assertIn("under", duration_lines[0])
-        self.assertIn("p95 289.59 s", duration_lines[0])
+        self.assertIn("vs lyric window 260-285 s", duration_lines[0])
+        self.assertNotIn("exceeds lyric window", v.stdout)
+        data = json.loads(run([os.path.join(SCRIPTS,
+                                           "validate_and_inspect.py"),
+                               abc, "--report", report, "--json"]).stdout)
+        self.assertEqual(data["pace_flags"], [])
 
-    def test_over_cap_is_flagged(self):
+    def test_window_flags_both_ends(self):
         _p, _data, skel, tmp = self._intake()
         out = os.path.join(tmp, "intake.json")
-        skel_path = os.path.join(tmp, "skeleton.json")
-        fill_path = os.path.join(tmp, "fill.json")
-        with open(fill_path, "w", encoding="utf-8") as f:
-            json.dump(make_fill(skel), f)
-        abc = os.path.join(tmp, "score.abc")
-        report = os.path.join(tmp, "report.json")
-        run([os.path.join(SCRIPTS, "compile_abc.py"),
-             "--skeleton", skel_path, "--fill", fill_path,
-             "--intake", out, "-o", abc, "--report", report, "--strict"],
-            check=True)
+        abc, report = self._compile(out, skel, tmp)
         rep = load(report)
-        rep["duration"]["cap_seconds"] = 30.0  # force a 6x overrun
-        tight = os.path.join(tmp, "tight.json")
-        with open(tight, "w", encoding="utf-8") as f:
+        over = os.path.join(tmp, "over.json")
+        rep["duration"]["max_seconds"] = 269
+        with open(over, "w", encoding="utf-8") as f:
             json.dump(rep, f)
         v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
-                 "--report", tight], check=True)
+                 "--report", over], check=True)
         flags = [x for x in v.stdout.splitlines() if x.startswith("DURATION")]
         self.assertEqual(len(flags), 1)
-        self.assertIn("exceeds lyric cap 30 s", flags[0])
-        self.assertIn("trim the form, not the tempo", flags[0])
+        self.assertIn("exceeds lyric window max 269 s", flags[0])
+        self.assertIn("instrumental bars", flags[0])
+        under = os.path.join(tmp, "under.json")
+        rep["duration"]["min_seconds"] = 271
+        rep["duration"]["max_seconds"] = 285
+        with open(under, "w", encoding="utf-8") as f:
+            json.dump(rep, f)
+        v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
+                 "--report", under], check=True)
+        flags = [x for x in v.stdout.splitlines() if x.startswith("DURATION")]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("below lyric window min 271 s", flags[0])
 
 
 if __name__ == "__main__":

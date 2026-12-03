@@ -12,12 +12,12 @@ Last updated: 2026-12-03   Tests: 176 passed, 2 skipped (abc2midi present)
 - [x] A4 grow_sections_to_bars placement
 - [x] A5 window path integrated (skeleton grows into the window)
 - [x] A6 validator window
-- [ ] A7 docs/numbers and tests rewritten
+- [x] A7 docs/numbers, rewritten tests, measure_targets window block
 - [ ] A8 release: VERSION, CHANGELOG, packages; S3B stays 0.2.17
 
-Last step: A6. Next: A7 docs, numbers and rewritten tests. Suite: 173 passed,
-2 skipped, 3 expected failures in test_lyric_duration (old cap, 116-bar and
-legacy over-cap assertions).
+Last step: A7. Next: A8 release (VERSION 0.2.15, CHANGELOG, .zip/.skill).
+Suite: 182 passed, 2 skipped. SKILL.md footprint guard green without raising
+the limit. Baseline was 176 passed, 2 skipped (plan said 178).
 
 ## 0.2.14 (out.zip delivery)
 

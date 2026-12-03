@@ -35,6 +35,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import parse_abc  # noqa: E402
 from craft_checks import analyse_variety, rhythm_variety_ratio  # noqa: E402
 from intake_lyrics import HEADER_RE, syllabify_line  # noqa: E402
+from lyric_duration import (  # noqa: E402
+    CAP_ROUND_SECONDS, DEFAULT_CAP_QUANTILE, SHARE_MAX, TEMPO_DEFAULTS,
+    TEMPO_FLOORS, WINDOW_FLOOR_FRACTION, WINDOW_LETTERS, WINDOW_MARGIN_SECONDS,
+    WINDOW_NOTICE_LETTERS,
+)
 
 # A lyrics file may carry the score it was transcribed from after the words.
 # Stop at the first ABC header or "SCORE n:" marker.
@@ -536,6 +541,25 @@ def build_profile(rows: list[dict], lyrics: dict | None,
         },
         "metrics": metrics,
         "bands": bands,
+        "duration_window": {
+            "cap_round_s": CAP_ROUND_SECONDS,
+            "letters_max": WINDOW_LETTERS[1],
+            "letters_min": WINDOW_LETTERS[0],
+            "max_margin_s": WINDOW_MARGIN_SECONDS,
+            "min_floor_frac": WINDOW_FLOOR_FRACTION,
+            "notice_letters_max": WINDOW_NOTICE_LETTERS[1],
+            "notice_letters_min": WINDOW_NOTICE_LETTERS[0],
+            "quantile": DEFAULT_CAP_QUANTILE,
+            "share_max": SHARE_MAX,
+            "tempo_default_2_4": TEMPO_DEFAULTS["2/4"],
+            "tempo_default_4_4": TEMPO_DEFAULTS["4/4"],
+            "tempo_floor_2_4": TEMPO_FLOORS["2/4"],
+            "tempo_floor_4_4": TEMPO_FLOORS["4/4"],
+            "why": "0.2.15: the p95 fit rounded to ten seconds is the cap; "
+                   "max is five seconds under it, min is 90% of the cap rounded "
+                   "down to ten. Tempo starts at the meter default and walks "
+                   "down while non-vocal bars stay at or below 20%.",
+        },
         "files": rows,
     }
 

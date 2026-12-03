@@ -8,13 +8,14 @@ diacritics, punctuation, spaces, section headers and Latin text.
 Two limits come from the maqamrock work:
 
 * **Natural cap** -- ``0.371 s`` of sung vocal per Arabic letter.  This is the
-  pace of the control take whose score matched its lyrics.  It is a *maximum*,
-  not an exact duration to hit: a shorter song is fine, a longer one is not.
-* **p95 bound** -- ``111.1 + 0.3126 * N`` seconds.  A looser upper bound from
-  the corpus fit, reported for headroom, not used to size the skeleton.
+  pace of the control take whose score matched its lyrics.  It is the legacy
+  path, kept byte-identical outside the measured letter range.
+* **p95 window** -- from 0.2.15 the p95 fit ``111.1 + 0.3126 * N`` rounded to
+  ten seconds is the cap; the accepted score sits between 90% of the cap
+  (rounded down to ten seconds) and five seconds under it.
 
-The bar ceiling converts the natural cap at the score's tempo and meter,
-rounded to a four-bar phrase.  `arabmaqamrock` states the 4/4 form as
+The bar ceiling converts a duration at the score's tempo and meter, rounded to
+a four-bar phrase.  `arabmaqamrock` states the 4/4 form as
 ``bars = seconds * BPM / 240``; the beat form below is the same rule for any
 meter.
 """

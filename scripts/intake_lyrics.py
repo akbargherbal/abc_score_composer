@@ -377,14 +377,16 @@ def _refresh_section_bars(sections: list[dict], line_by_id: dict) -> None:
 
 def fit_sections_to_bars(sections: list[dict], line_by_id: dict,
                          cap_bars: int) -> dict:
-    """Keep the form under the lyric duration cap.
+    """Legacy trim: keep the form under the 0.371 s/letter cap.
 
-    The 0.371 s/letter figure is a ceiling, not a length to hit: a shorter form
-    is fine and is left untouched.  Only a form that runs past the cap is
-    trimmed, first by dropping instrumental bars, then by narrowing an
+    This path is used outside the measured 328–829 letter range and when a
+    form plan or ``--no-fit-duration`` owns the form.  A shorter form is fine
+    and is left untouched.  Only a form that runs past the cap is trimmed,
+    first by dropping instrumental bars, then by narrowing an
     intro/outro/bridge line from four bars to two.  Verse and chorus lines stay
     at four bars so the shatr and bayt rules hold, and a same_as copy follows
-    its source.
+    its source.  The 0.2.15 window path grows instead; see
+    ``grow_sections_to_bars``.
     """
     primaries, followers = _shared_sections(sections)
     # A same_as copy is still a real section in the compiled score, so it

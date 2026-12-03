@@ -26,8 +26,9 @@ style flags are advisory info and their measured values stay in the JSON. Edit
 inspect: after **two** rounds stop and report the remaining style flags instead
 of hunting for a passing variant. Chasing a number with random variants fits the
 metric, not the music. A new reviewer request or a hard-gate failure starts a
-new round; the two-round stop is only for chasing style metrics. Hard gates still
-must be clean.
+new round; the two-round stop is only for chasing style metrics. Tempo changed
+after intake? Re-run intake with `NN bpm`, or adjust the blocks. Hard gates
+still must be clean.
 
 ## 1. Intake
 
@@ -43,14 +44,15 @@ Tashkeel is counted; unvocalized lines are `estimated`.
 The skeleton's sections, bars, `ch`, `syl` and `meta.targets` are **defaults**;
 `ch` is a starting progression, not a fixed loop.
 
-**Lyric duration cap.** Intake counts Arabic letters (`Lo`, U+0600–U+06FF;
-tashkeel/digits excluded) and caps the skeleton at `0.371 × N` seconds at the
-score's meter/tempo (four-bar rounding) — arabmaqamrock's natural sung pace.
-This is a **maximum, not an exact length**: a shorter form is left untouched,
-an overlong one is trimmed in instrumental bars or short intro/outro lines.
-The four-bar shatr and eight-bar bayt stay intact. The printed `p95`
-(`111.1 + 0.3126 × N` s) is a looser bound. A form plan wins (cap reported, not
-enforced); `--no-fit-duration` keeps the header-derived form.
+**Lyric duration window.** Intake counts Arabic letters (`Lo`, U+0600–U+06FF;
+tashkeel/digits excluded). 400–800 uses the p95 window `111.1 + 0.3126 × N`
+rounded to 10 s: cap/max/min = cap, cap−5 s, floor(0.9 × cap / 10) × 10
+(N=553 → 280/275/250 s). 328–399 and 801–829 use it with a notice; outside
+328–829 keeps `0.371 × N` and tempo 74. Tempo starts at 66 (2/4) or 110 (4/4),
+walks down until 4-bar instrumental blocks fit; non-vocal bars stay ≤20%.
+Intro/outro first, then interludes; never lengthen a lyric line. A tempo in the
+brief wins; if it needs a larger share, intake warns. A form plan wins (window
+reported, not enforced); `--no-fit-duration` keeps the header form.
 
 **Form plan.** Lyric headers are the default. For a bridge, a longer intro, a
 metric break or a recomposed final chorus, pass `--form-plan plan.json`
@@ -137,7 +139,7 @@ boundaries, so they can differ from a per-bar hand count.
   `bad_section`, `bad_verse_bars` (verses), `breath_space`, any `abc2midi`
   error/warning, `DURATION unrepresentable` (not the lyric budget).
 - **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE,
-  lyric `DURATION` (over the `0.371 × N` cap only, 10% tolerance). Style
+  lyric `DURATION` (outside the window). Style
   flags invite a look, not a patch: fix only a hard gate, `TARGET edited` or
   `DURATION`. Lower the tempo only when the brief does not fix it.
   `--verbose` lists all; fail only if `meta.targets.craft` is true with

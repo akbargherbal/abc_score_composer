@@ -22,6 +22,34 @@ A compact flag names up to six responsible bars or lines; `--verbose` prints the
 full lists under `LOCATIONS (full)` (also available as `flag_locations` in
 `--json`).
 
+## Duration window
+
+From 0.2.15 a lyric with 400–800 Arabic letters is sized by the p95 fit, not
+the old 0.371 s/letter ceiling. `cap` is `111.1 + 0.3126 × N` rounded to ten
+seconds; `max` is five seconds under the cap; `min` is 90% of the cap rounded
+down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 250 s.
+328–399 and 801–829 use the same window with a thin-data notice; outside
+328–829 the legacy 0.371 s/letter cap and tempo 74 are kept.
+
+The window is filled with 4-bar instrumental blocks (intro and outro first,
+then interludes while the sung span stays near 8.4 s per lyric line), never by
+lengthening a verse or chorus line. Non-vocal bars must stay at or below
+`share_max`; the tempo starts at the meter default (66 at 2/4, 110 at 4/4) and
+walks down one bpm at a time until a block fits. A tempo in the brief wins; if
+it needs a larger share, the intake prints a warning instead of changing it.
+
+| Metric | What it measures | Formula | Band | Source | When it flags, do this |
+|---|---|---|---|---|---|
+| `quantile` | Fit used for the window cap. | p95 of the letter/duration fit | value 0.95 | target_profile.duration_window.quantile | Definition only. |
+| `cap_round_s` | Rounding step for the cap. | seconds | value 10 | target_profile.duration_window.cap_round_s | Definition only. |
+| `max_margin_s` | Distance from cap to max. | seconds | value 5 | target_profile.duration_window.max_margin_s | Definition only. |
+| `min_floor_frac` | Distance from cap to min. | fraction of cap | value 0.10 | target_profile.duration_window.min_floor_frac | Definition only. |
+| `share_max` | Ceiling on bars without a vocal note. | non-vocal bars ÷ all bars | max 0.20 | target_profile.duration_window.share_max | Add fewer instrumental bars or raise the tempo inside the range. |
+| `letters_min` | Lower edge of the full-confidence window. | Arabic `Lo` letters | value 400 | target_profile.duration_window.letters_min | Definition only. |
+| `letters_max` | Upper edge of the full-confidence window. | Arabic `Lo` letters | value 800 | target_profile.duration_window.letters_max | Definition only. |
+| `notice_letters_min` | Lower edge of the thin-data window. | Arabic `Lo` letters | value 328 | target_profile.duration_window.notice_letters_min | The window applies with a notice. |
+| `notice_letters_max` | Upper edge of the thin-data window. | Arabic `Lo` letters | value 829 | target_profile.duration_window.notice_letters_max | The window applies with a notice. |
+
 ## Target bands
 
 | Metric | What it measures | Formula | Band | Source | When it flags, do this |
@@ -93,6 +121,8 @@ unlocks the next decision, not about which number is worst.
    until these are clean.
 2. **Form-level flags** — `PACE` and lyric `DURATION`. Patch the form (bars,
    intro/outro, tempo), not the melody; a melody fix cannot change the pace.
+   The 0.2.15 `DURATION` window flags both ends: adjust the instrumental
+   blocks, or the tempo inside the range.
 3. **`TARGET edited`** — restore the value intake wrote, or explain the edit
    to the owner. An edited target makes every later comparison suspect.
 4. **`rhythm_variety`** — change how bars are split. This is a composition
