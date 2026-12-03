@@ -35,6 +35,46 @@ CAP_COEFFS = {
 DEFAULT_CAP_QUANTILE = 0.95
 BARS_PER_PHRASE = 4
 
+# 0.2.15 duration window (user decision).  The cap is the p95 fit rounded to
+# ten seconds; the accepted score may sit five seconds below it and no lower
+# than 90% of it, rounded down to ten seconds.  `SHARE_MAX` is the largest
+# share of bars allowed to have no vocal note.
+CAP_ROUND_SECONDS = 10
+WINDOW_MARGIN_SECONDS = 5
+WINDOW_FLOOR_FRACTION = 0.10
+SHARE_MAX = 0.20
+WINDOW_LETTERS = (400, 800)          # full-confidence range
+WINDOW_NOTICE_LETTERS = (328, 829)   # window applies, with a notice
+TEMPO_DEFAULTS = {"2/4": 66, "4/4": 110}
+TEMPO_FLOORS = {"2/4": 60, "4/4": 100}
+
+
+def window(n_letters: int, quantile: float = DEFAULT_CAP_QUANTILE,
+           margin_s: float = WINDOW_MARGIN_SECONDS,
+           floor_frac: float = WINDOW_FLOOR_FRACTION) -> dict:
+    """Return the 0.2.15 duration window for a lyric letter count.
+
+    The coefficients are the existing p95 fit.  ``cap_s`` is that fit rounded
+    to ten seconds, ``max_s`` is five seconds under it and ``min_s`` is 90% of
+    the cap rounded down to ten seconds.  N=553 gives 283.97 -> 280 / 275 / 250.
+    """
+    n = max(0, int(n_letters))
+    raw_s = p95_seconds(n, quantile)
+    cap_s = int(round(raw_s / CAP_ROUND_SECONDS) * CAP_ROUND_SECONDS)
+    max_s = cap_s - int(margin_s)
+    min_s = int(((1.0 - float(floor_frac)) * cap_s
+                 / CAP_ROUND_SECONDS) // 1) * CAP_ROUND_SECONDS
+    return {
+        "letters": n,
+        "raw_s": round(raw_s, 2),
+        "cap_s": cap_s,
+        "max_s": max_s,
+        "min_s": min_s,
+        "quantile": float(quantile),
+        "margin_s": int(margin_s),
+        "floor_frac": float(floor_frac),
+    }
+
 
 def arabic_letters(text: str) -> int:
     """Count Arabic letters: Unicode category Lo in the Arabic block.
