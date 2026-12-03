@@ -577,21 +577,48 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     if comp_report and comp_report.get("duration"):
         duration = dict(comp_report["duration"])
         cap_s = float(duration.get("cap_seconds") or 0)
+        max_s = duration.get("max_seconds")
+        min_s = duration.get("min_seconds")
         if cap_s > 0:
             actual_s = float(total_beats) * 60.0 / max(1, hdr["Q"])
             deviation = actual_s / cap_s - 1.0
-            duration.update({
-                "actual_seconds": round(actual_s, 2),
-                "actual_minutes": round(actual_s / 60.0, 2),
-                "deviation": round(deviation, 3),
-                "ok": deviation <= 0.10,
-            })
-            if not duration["ok"]:
-                duration_flags.append(
-                    f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) exceeds "
-                    f"lyric cap {cap_s:.0f} s ({deviation:+.0%}); trim the "
-                    f"form, not the tempo"
-                )
+            if max_s is not None and min_s is not None:
+                # 0.2.15 window: both ends are decisive; there is no 10%
+                # slack.  The message names the two things the composer can
+                # still change without touching a lyric line.
+                max_s, min_s = float(max_s), float(min_s)
+                ok = min_s <= actual_s <= max_s
+                duration.update({
+                    "actual_seconds": round(actual_s, 2),
+                    "actual_minutes": round(actual_s / 60.0, 2),
+                    "deviation": round(deviation, 3),
+                    "window": True,
+                    "ok": ok,
+                })
+                if actual_s > max_s:
+                    duration_flags.append(
+                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) exceeds "
+                        f"lyric window max {max_s:.0f} s; adjust the "
+                        f"instrumental bars, or the tempo inside the range")
+                elif actual_s < min_s:
+                    duration_flags.append(
+                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is "
+                        f"below lyric window min {min_s:.0f} s; add "
+                        f"instrumental bars, or adjust the tempo inside the "
+                        f"range")
+            else:
+                duration.update({
+                    "actual_seconds": round(actual_s, 2),
+                    "actual_minutes": round(actual_s / 60.0, 2),
+                    "deviation": round(deviation, 3),
+                    "ok": deviation <= 0.10,
+                })
+                if not duration["ok"]:
+                    duration_flags.append(
+                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) exceeds "
+                        f"lyric cap {cap_s:.0f} s ({deviation:+.0%}); trim the "
+                        f"form, not the tempo"
+                    )
 
     # If the file has no compiler report, a modal key still tells us the
     # intended family.  Dphr is the ABC spelling of the Kurd/Phrygian scale.
@@ -1128,11 +1155,17 @@ def print_verbose(m: dict, path: str) -> None:
     if duration.get("actual_seconds") is not None:
         dev = float(duration.get("deviation") or 0)
         dev_text = f"{abs(dev):.0%} under" if dev < 0 else f"{dev:+.0%} over"
-        print(f"DURATION {duration['actual_seconds']} s "
-              f"({duration['actual_minutes']} min) vs lyric cap "
-              f"{duration.get('cap_seconds')} s "
-              f"({duration.get('cap_minutes')} min), {dev_text}; "
-              f"p95 {duration.get('p95_seconds')} s")
+        if duration.get("window"):
+            print(f"DURATION {duration['actual_seconds']} s "
+                  f"({duration['actual_minutes']} min) vs lyric window "
+                  f"{duration.get('min_seconds')}-{duration.get('max_seconds')} s "
+                  f"(cap {duration.get('cap_seconds')} s), {dev_text}")
+        else:
+            print(f"DURATION {duration['actual_seconds']} s "
+                  f"({duration['actual_minutes']} min) vs lyric cap "
+                  f"{duration.get('cap_seconds')} s "
+                  f"({duration.get('cap_minutes')} min), {dev_text}; "
+                  f"p95 {duration.get('p95_seconds')} s")
     rng = m["range"]
     print(f"VOCAL range {rng['low_name']}-{rng['high_name']} ({rng['span']} st; "
           f"p50 {m['bands']['vocal_span']['p50'] if m['bands'].get('vocal_span') else '?'}, "

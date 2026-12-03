@@ -11,12 +11,13 @@ Last updated: 2026-12-03   Tests: 176 passed, 2 skipped (abc2midi present)
 - [x] A3 window tempo and 4-bar block selector
 - [x] A4 grow_sections_to_bars placement
 - [x] A5 window path integrated (skeleton grows into the window)
-- [ ] A6 validator window
+- [x] A6 validator window
 - [ ] A7 docs/numbers and tests rewritten
 - [ ] A8 release: VERSION, CHANGELOG, packages; S3B stays 0.2.17
 
-Last step: A5. Next: A6 validator window. Suite: 174 passed, 2 skipped,
-2 expected failures in test_lyric_duration (old cap/116-bar assertions).
+Last step: A6. Next: A7 docs, numbers and rewritten tests. Suite: 173 passed,
+2 skipped, 3 expected failures in test_lyric_duration (old cap, 116-bar and
+legacy over-cap assertions).
 
 ## 0.2.14 (out.zip delivery)
 
