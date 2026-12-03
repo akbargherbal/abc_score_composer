@@ -97,9 +97,10 @@ One compact file, not a full Blueprint:
  "fill":{"verse_1":[["1:1 b2:1 1:2","rest"],["4:1 b3:1 4:2","1:4"]]}}
 ```
 
-One `[voc, ins]` row per skeleton bar in section order, or a dict with `voc`,
-`ins`, `ch`, `syl`. Fill `voc`/`ins`; override `ch`/`syl` when the harmony,
-words or cadence call for it. To vary a repeated chorus, pass
+Write each line as one `{line: degrees}` string; `author_fill.py --derive-syl
+--intake intake.json` cuts it into bars and writes `syl`. Row-per-bar stays for
+hand edits. Fill `voc`/`ins`; override `ch`/`syl` when the harmony, words or
+cadence call for it. To vary a repeated chorus, pass
 `--recompose chorus_2` to intake (repeatable or comma-separated); a form-plan
 section may set `"recompose": true`. That writes a normal section with `bars` +
 `syl`, so the usual fill rows apply. Do not fill an untouched `same_as` section.
@@ -111,7 +112,6 @@ trailing `+`/`-` shift octaves. Durations are beats (`0.25`, `0.5`, `1`, `2`);
 `~` ties. Full schema, `ch` lists, per-bar `meter`, errors:
 `references/blueprint_schema.md`. Worked examples: `assets/example_fill.json`,
 `assets/example_blueprint_skeleton.json`, `assets/phrase_bank.json`.
-`scripts/author_fill.py` turns `{line: degrees}` into rows (`--merge`).
 
 ## 3. Compile and inspect
 

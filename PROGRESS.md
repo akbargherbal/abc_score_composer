@@ -9,7 +9,7 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 - [x] E0 bare target deltas labelled TARGET (info)
 - [x] E1 prosody_weight.py (syllable weights)
 - [x] E2 line_plan in intake.json + line card
-- [ ] E3 author_fill --derive-syl, --breath no longer default
+- [x] E3 author_fill --derive-syl, --breath no longer default
 - [ ] E4 compiler takes the line ending from the plan
 - [ ] E5 prose: line card, one new worked line
 - [ ] E6 line-plan default-on, --line-plan legacy; release
@@ -26,8 +26,8 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 - [x] A7 docs/numbers, rewritten tests, measure_targets window block
 - [x] A8 release: VERSION 0.2.15, CHANGELOG, byte-identical .zip/.skill; S3B stays 0.2.17
 
-Last step: E2. Next: E3 author_fill --derive-syl.
-Suite: 198 passed, 2 skipped. The compact cards gained one word each
+Last step: E3. Next: E4 compiler takes the line ending from the plan.
+Suite: 202 passed, 2 skipped. SKILL.md footprint 31,991 B (14 B headroom). The compact cards gained one word each
 (TARGET (info)); test_card_words expects 90/67.
 
 ## 0.2.14 (out.zip delivery)

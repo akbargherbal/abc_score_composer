@@ -13,11 +13,16 @@ composer: it does not choose pitches.
 Usage::
 
     python3 scripts/author_fill.py --skeleton blueprint_skeleton.json \\
-        --lines lines.json --out fill.json [--merge old_fill.json] [--breath]
+        --lines lines.json --out fill.json [--merge old_fill.json] \\
+        [--derive-syl --intake intake.json]
 
 ``--merge`` keeps the existing ``ins``/``ch``/``syl`` and meta, replacing only
-the ``voc`` cells for the supplied lines.  ``--breath`` reserves the compiler's
-trailing breath in each line's last bar (a half bar, capped at two beats).
+the ``voc`` cells for the supplied lines.  ``--derive-syl`` counts the sung
+groups the agent actually wrote in each bar and rewrites the bar's ``syl``
+range from them; the line's total must equal the intake syllable count, so the
+compiler's ``syl_mismatch`` gate still has the last word.  ``--breath`` is a
+legacy opt-in that reserves a trailing breath; the compiler inserts the breath
+for a planned line end, so do not pass it by default.
 A note that crosses a bar line is an error naming the bar; a bar that carries
 two lyric lines is out of scope for v1 and points to hand-written rows.
 """
@@ -204,6 +209,43 @@ def cut_line(text: str, bars: list[tuple[str, int, int]],
     return [" ".join(units) if units else "rest" for units in out]
 
 
+def sung_groups(cell: str) -> int:
+    """Count the syllable groups a bar's voc string actually sings."""
+    return sum(1 for unit in split_units(cell)
+               if unit != "rest" and not unit.startswith("r:")
+               and unit != "|")
+
+
+def set_row_syl(row, syl: str) -> None:
+    """Write a syl override into a fill row without dropping its other cells."""
+    if isinstance(row, dict):
+        row["syl"] = syl
+        return
+    voc = row[0] if row else "rest"
+    ins = row[1] if len(row) > 1 else "rest"
+    ch = row[2] if len(row) >= 4 else None
+    row[:] = [voc, ins, ch, syl]
+
+
+def derive_line_syl(line_id: str, cells: list[str], expected: int) -> list[str]:
+    """Turn per-bar group counts into ``@line:a-b`` ranges for one line."""
+    counts = [sung_groups(cell) for cell in cells]
+    total = sum(counts)
+    if total != expected:
+        raise FillError(
+            f"{line_id} has {total} sung groups but the intake line has "
+            f"{expected} syllables")
+    ranges = []
+    position = 1
+    for count in counts:
+        if count:
+            ranges.append(f"@{line_id}:{position}-{position + count - 1}")
+            position += count
+        else:
+            ranges.append("")
+    return ranges
+
+
 def load_merge(path: str | None) -> dict:
     if not path:
         return {"meta": {}, "motifs": {}, "fill": {}}
@@ -224,11 +266,22 @@ def main() -> int:
     ap.add_argument("--merge", default=None,
                     help="keep ins/ch/syl and meta from this Fill")
     ap.add_argument("--breath", action="store_true",
-                    help="reserve the compiler's trailing breath per line")
+                    help="legacy: reserve the compiler's trailing breath per "
+                         "line; the compiler inserts planned line ends")
+    ap.add_argument("--derive-syl", action="store_true",
+                    help="rewrite each supplied bar's syl range from the sung "
+                         "groups actually written (needs --intake)")
+    ap.add_argument("--intake", default=None,
+                    help="intake.json, required with --derive-syl")
     args = ap.parse_args()
+    if args.derive_syl and not args.intake:
+        ap.error("--derive-syl needs --intake")
 
     skeleton = load_json(args.skeleton)
     lines = load_json(args.lines)
+    intake = load_json(args.intake) if args.intake else None
+    intake_lines = ({line["id"]: line for line in (intake or {}).get("lines", [])}
+                    if intake else {})
     if not isinstance(lines, dict):
         print("lines JSON must be an object {line id: degree string}",
               file=sys.stderr)
@@ -252,7 +305,19 @@ def main() -> int:
         except FillError as exc:
             print(f"{line_id}: {exc}", file=sys.stderr)
             return 2
-        for (sec_id, bi, _beats), voc in zip(bars, cells):
+        syl_ranges = None
+        if args.derive_syl:
+            intake_line = intake_lines.get(line_id)
+            if intake_line is None:
+                print(f"{line_id}: not in --intake", file=sys.stderr)
+                return 2
+            try:
+                syl_ranges = derive_line_syl(
+                    line_id, cells, len(intake_line.get("syllables") or []))
+            except FillError as exc:
+                print(f"{line_id}: {exc}", file=sys.stderr)
+                return 2
+        for index, ((sec_id, bi, _beats), voc) in enumerate(zip(bars, cells)):
             rows = fill["fill"].setdefault(sec_id, [])
             while len(rows) <= bi:
                 rows.append(["rest", "rest"])
@@ -266,6 +331,8 @@ def main() -> int:
                     row.extend([voc, "rest"])
             else:
                 rows[bi] = [voc, "rest"]
+            if syl_ranges is not None:
+                set_row_syl(rows[bi], syl_ranges[index])
 
     # Every skeleton bar needs a row so the compiler sees a complete Fill.
     for sec in skeleton.get("sections") or []:

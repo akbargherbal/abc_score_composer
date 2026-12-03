@@ -16,6 +16,9 @@ ASSETS = os.path.join(BASE, "assets")
 SKELETON = os.path.join(ASSETS, "example_blueprint_skeleton.json")
 FILL = os.path.join(ASSETS, "example_fill.json")
 INTAKE = os.path.join(ASSETS, "example_intake.json")
+sys.path.insert(0, SCRIPTS)
+
+from author_fill import derive_line_syl, sung_groups  # noqa: E402
 
 
 def run(args):
@@ -96,6 +99,48 @@ class AuthorFillTests(unittest.TestCase):
                  "--intake", INTAKE])
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("CHECK OK", p.stdout)
+
+    def test_sung_groups_count_a_melisma_as_one_syllable(self):
+        self.assertEqual(sung_groups("(1:.25 b2:.25) 1:1 r:1"), 2)
+        self.assertEqual(sung_groups("rest"), 0)
+        self.assertEqual(sung_groups("1:1 | 2:1"), 2)
+
+    def test_derive_syl_ranges_and_total_check(self):
+        ranges = derive_line_syl("v.L1", ["1:1 1:1", "rest", "1:1"], 3)
+        self.assertEqual(ranges, ["@v.L1:1-2", "", "@v.L1:3-3"])
+        with self.assertRaises(Exception) as caught:
+            derive_line_syl("v.L1", ["1:1 1:1"], 3)
+        self.assertIn("3 syllables", str(caught.exception))
+
+    def test_derive_syl_cli_writes_ranges_and_compiles(self):
+        fill = load(FILL)
+        skeleton = load(SKELETON)
+        lines = line_strings(fill, skeleton)
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump(lines, f)
+        out = self.path("derived.json")
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", SKELETON, "--lines", lines_path,
+                 "--out", out, "--merge", FILL, "--derive-syl",
+                 "--intake", INTAKE])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        derived = load(out)
+        for sec in skeleton["sections"]:
+            for bar, row in zip(sec["bars"], derived["fill"].get(sec["id"], [])):
+                if bar.get("syl"):
+                    line = bar["syl"].split("@", 1)[1].rsplit(":", 1)[0]
+                    self.assertTrue(str(row[3]).startswith("@" + line + ":"))
+        p = run([os.path.join(SCRIPTS, "compile_abc.py"), "--check",
+                 "--skeleton", SKELETON, "--fill", out, "--intake", INTAKE])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("CHECK OK", p.stdout)
+
+    def test_derive_syl_requires_intake(self):
+        p = self.author({"verse_1.L1": "1:4"}, "--merge", FILL,
+                        "--derive-syl")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("--derive-syl needs --intake", p.stderr)
 
     def test_bar_with_two_lines_is_rejected(self):
         skeleton = load(SKELETON)
