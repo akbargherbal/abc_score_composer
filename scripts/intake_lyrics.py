@@ -33,7 +33,8 @@ from abc_common import (  # noqa: E402
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
 from lyric_duration import (  # noqa: E402
-    arabic_letters, duration_budget, window, window_status,
+    SHARE_MAX, TEMPO_DEFAULTS, TEMPO_FLOORS, arabic_letters, beats_per_bar,
+    duration_budget, window, window_status,
 )
 
 # Arabic short vowels and related marks.
@@ -448,6 +449,86 @@ def fit_sections_to_bars(sections: list[dict], line_by_id: dict,
     summary["over"] = max(0, need)
     _sync_followers(followers, primaries)
     return summary
+
+
+def instrumental_bars_for(sung_bars: int, tempo: int, meter: str,
+                          win: dict, share_max: float = SHARE_MAX,
+                          respect_share: bool = True) -> int | None:
+    """Largest 4-bar instrumental block that puts the score in the window.
+
+    ``sung_bars`` is S, the bars that carry a lyric note.  The returned I is a
+    multiple of four, or None when no block fits both the duration window and
+    the non-vocal share cap.
+    """
+    bar_s = beats_per_bar(meter) * 60.0 / max(1, int(tempo))
+    if bar_s <= 0:
+        return None
+    min_total = int(-(-win["min_s"] // bar_s))  # ceil
+    max_total = int(win["max_s"] // bar_s)
+    lo_i = max(0, 4 * int(-(-(min_total - sung_bars) // 4)))
+    hi_i = max(0, 4 * int((max_total - sung_bars) // 4))
+    if respect_share and sung_bars > 0:
+        hi_share = int((float(share_max) * sung_bars)
+                       / (1.0 - float(share_max)))
+        hi_i = min(hi_i, 4 * int(hi_share // 4))
+    if hi_i < lo_i:
+        return None
+    return hi_i
+
+
+def choose_window_tempo(sung_bars: int, meter: str, win: dict,
+                        tempo_hint: int | None = None,
+                        share_max: float = SHARE_MAX) -> dict:
+    """Pick a tempo and an instrumental block for the duration window.
+
+    A tempo in the brief wins; otherwise start at the meter default and walk
+    down one bpm at a time.  The first tempo with a 4-bar block inside the
+    window and under the share cap is used.  If none exists, keep the lowest
+    tempo, honour the window if possible, and return a warning instead of
+    changing the tempo silently.
+    """
+    meter = str(meter or "4/4")
+    start = int(tempo_hint) if tempo_hint else int(
+        TEMPO_DEFAULTS.get(meter, 110))
+    floor = int(TEMPO_FLOORS.get(meter, 100))
+    if tempo_hint:
+        tempos = [start]
+        auto = False
+    else:
+        tempos = list(range(start, min(start, floor) - 1, -1))
+        auto = True
+    for tempo in tempos:
+        inst = instrumental_bars_for(sung_bars, tempo, meter, win,
+                                     share_max, respect_share=True)
+        if inst is not None:
+            return {
+                "tempo": tempo,
+                "instrumental_bars": inst,
+                "auto": auto,
+                "warning": None,
+                "respect_share": True,
+            }
+    # No tempo satisfies both.  Keep the lowest tempo and try to honour the
+    # window; if even that is impossible, stay as close as four bars allow.
+    tempo = tempos[-1]
+    inst = instrumental_bars_for(sung_bars, tempo, meter, win,
+                                 share_max, respect_share=False)
+    warning = (
+        f"no tempo between {tempos[-1]}-{tempos[0]} fits the "
+        f"{win['min_s']}-{win['max_s']} s window with non-vocal bars "
+        f"<= {share_max:.0%}")
+    if inst is None:
+        bar_s = beats_per_bar(meter) * 60.0 / max(1, tempo)
+        target = (win["min_s"] + win["max_s"]) / 2.0
+        inst = max(0, 4 * int(round((target / bar_s - sung_bars) / 4.0)))
+        warning += "; the window cannot be reached with whole 4-bar blocks"
+    return {
+        "tempo": tempo,
+        "instrumental_bars": inst,
+        "auto": auto,
+        "warning": warning,
+        "respect_share": False,
+    }
 
 
 def load_phrase_bank(path: str) -> dict | None:
