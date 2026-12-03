@@ -1089,6 +1089,9 @@ def main() -> int:
                     help="print at most N optional phrase seeds (0=off, cap 3)")
     ap.add_argument("--phrase-bank", default=None,
                     help="phrase_bank.json (default: ../assets/phrase_bank.json)")
+    ap.add_argument("--line-plan-profile", default=None,
+                    help="line_plan_profile.json (default: "
+                         "../assets/line_plan_profile.json)")
     ap.add_argument("--json", action="store_true", help="print full JSON to stdout")
     ap.add_argument("--pretty", action="store_true")
     args = ap.parse_args()
@@ -1386,10 +1389,14 @@ def main() -> int:
                 "source": target.get("source"),
             }
 
+    from line_plan import build_plan, card_lines, load_profile as load_line_plan
+    line_plan = build_plan(line_records, meter_text,
+                           load_line_plan(args.line_plan_profile))
     out = {
         "style": style,
         "sections": sections,
         "lines": line_records,
+        "line_plan": line_plan,
         "totals": totals,
         "duration": budget,
         "reference": reference,
@@ -1488,6 +1495,8 @@ def main() -> int:
             est = " estimated" if r["estimated"] else ""
             print(f"  {r['id']:18s} {r['role']:4s} bayt {r['bayt']} "
                   f"{r['count']:3d} syl  ~{r['est_bars']} bars{est}  {r['text'][:60]}")
+    for line in card_lines(line_plan, line_records):
+        print(line)
     for item in outliers:
         print(f"INFO outlier {item['id']} {item['count']} syl vs median "
               f"{item['median']:g}")

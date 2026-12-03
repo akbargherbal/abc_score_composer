@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Line plan: deterministic starts, breaths and endings from the words."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(BASE, "scripts")
+LYRICS = os.path.join(BASE, "tests", "fixtures", "target", "lyrics_only.txt")
+sys.path.insert(0, SCRIPTS)
+
+from intake_lyrics import syllabify_line  # noqa: E402
+from line_plan import (  # noqa: E402
+    build_plan, card_lines, load_profile,
+)
+
+PICKUP_LINE = "غَدَا طَاوِيًا يُعَارِضُ الرِّيحَ هَافِيًا"
+HEAVY_START = "قَالَتْ أُمَيْمَةُ مَا لِجِسْمِكَ شَاحِبًا"
+LIGHT_END = "قَالَتْ وَ"
+
+
+def record(text, role="sadr", bayt=1, lid="v.L1"):
+    tokens, _count, _estimated = syllabify_line(text)
+    return {"id": lid, "text": text, "syllables": tokens,
+            "role": role, "bayt": bayt}
+
+
+def plan_for(records, meter="2/4"):
+    return build_plan(records, meter, load_profile())
+
+
+class LinePlanTests(unittest.TestCase):
+    def test_profile_has_measured_ranges_and_rules(self):
+        loaded = load_profile()
+        measured = loaded["raw"]["measured"]
+        self.assertEqual(measured["start_with_rest_share"], [0.18, 0.23])
+        self.assertEqual(measured["inner_rest_share"], [0.21, 0.40])
+        self.assertEqual(measured["end_with_rest_share"], [0.11, 0.20])
+        self.assertEqual(measured["repeat_share"], 0.38)
+        self.assertEqual(loaded["rules"]["pickup_first_word_syllables"], 2)
+
+    def test_pickup_needs_a_light_heavy_first_word(self):
+        plan = plan_for([record(PICKUP_LINE)])["lines"]["v.L1"]
+        self.assertEqual(plan["start"], "pickup:0.5")
+        self.assertEqual(plan_for([record(HEAVY_START)])["lines"]["v.L1"]
+                         ["start"], "on_beat")
+        self.assertEqual(plan_for([record(PICKUP_LINE)], "4/4")
+                         ["lines"]["v.L1"]["start"], "pickup:1.0")
+
+    def test_inner_breath_sits_on_a_word_boundary(self):
+        plan = plan_for([record(PICKUP_LINE)])["lines"]["v.L1"]
+        breaths = plan["inner_breaths"]
+        self.assertEqual(len(breaths), 1)
+        after = breaths[0]["after_syl"]
+        self.assertGreater(after, 0)
+        self.assertLess(after, len(plan["words"]))
+        self.assertNotEqual(plan["words"][after - 1], plan["words"][after])
+        self.assertEqual(breaths[0]["max_beats"], 1.0)
+
+    def test_short_line_gets_no_inner_breath(self):
+        plan = plan_for([record("غَدَا وَ")])["lines"]["v.L1"]
+        self.assertEqual(plan["inner_breaths"], [])
+
+    def test_ending_hold_rest_and_run(self):
+        hold = plan_for([record(HEAVY_START, "sadr", 1)])["lines"]["v.L1"]
+        self.assertEqual(hold["ending"], "hold")
+        rest = plan_for([record(LIGHT_END, "ajuz", 3)])["lines"]["v.L1"]
+        self.assertEqual(rest["ending"], "rest:1.0")
+        run = plan_for([record(LIGHT_END, "ajuz", 4)])["lines"]["v.L1"]
+        self.assertEqual(run["ending"], "run")
+        four = plan_for([record(LIGHT_END, "ajuz", 3)], "4/4")
+        self.assertEqual(four["lines"]["v.L1"]["ending"], "rest:1.0")
+
+    def test_weights_and_words_line_up_with_the_tokens(self):
+        rec = record(PICKUP_LINE)
+        plan = plan_for([rec])["lines"]["v.L1"]
+        self.assertEqual(len(plan["weights"]), len(rec["syllables"]))
+        self.assertEqual(len(plan["words"]), len(rec["syllables"]))
+        self.assertTrue(set(plan["weights"]) <= {"H", "L"})
+        self.assertEqual(plan["words"], sorted(plan["words"]))
+
+    def test_plan_is_deterministic_and_lyrics_change_it(self):
+        one = plan_for([record(PICKUP_LINE)])
+        two = plan_for([record(PICKUP_LINE)])
+        self.assertEqual(one, two)
+        other = plan_for([record(HEAVY_START)])
+        self.assertNotEqual(one["lines"]["v.L1"]["weights"],
+                            other["lines"]["v.L1"]["weights"])
+
+    def test_summary_counts_and_card(self):
+        records = [
+            record(PICKUP_LINE, "sadr", 1, "v.L1"),
+            record(HEAVY_START, "ajuz", 1, "v.L2"),
+            record(LIGHT_END, "sadr", 2, "v.L3"),
+            record(LIGHT_END, "ajuz", 3, "v.L4"),
+        ]
+        plan = plan_for(records)
+        summary = plan["summary"]
+        self.assertEqual(summary["lines"], 4)
+        self.assertEqual(summary["start_with_rest"], 1)
+        self.assertEqual(summary["ending_rest"], 1)
+        card = "\n".join(card_lines(plan, records))
+        self.assertIn("LINE PLAN", card)
+        self.assertIn("start pickup 0.5", card)
+        self.assertIn("breath after", card)
+        self.assertIn("end hold", card)
+        self.assertIn("|", card)
+
+
+class IntakePlanTests(unittest.TestCase):
+    def _intake(self, *extra):
+        tmp = tempfile.mkdtemp(prefix="abc_line_plan_")
+        out = os.path.join(tmp, "intake.json")
+        skel = os.path.join(tmp, "skeleton.json")
+        p = subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "intake_lyrics.py"),
+             "--in", LYRICS, "-o", out, "--skeleton", skel, *extra],
+            capture_output=True, text=True, cwd=BASE, check=True)
+        with open(out, encoding="utf-8") as f:
+            data = json.load(f)
+        with open(skel, encoding="utf-8") as f:
+            skeleton = json.load(f)
+        return p.stdout, data, skeleton
+
+    def test_intake_writes_the_plan_and_prints_the_card(self):
+        stdout, data, skeleton = self._intake()
+        plan = data["line_plan"]
+        self.assertEqual(plan["schema"], "line_plan/1")
+        self.assertEqual(plan["meter"], "2/4")
+        self.assertEqual(len(plan["lines"]), len(data["lines"]))
+        self.assertEqual(plan["summary"]["lines"], len(data["lines"]))
+        self.assertIn("LINE PLAN", stdout)
+        self.assertIn("start ", stdout)
+        self.assertIn("| breath ", stdout)
+        self.assertIn("| end ", stdout)
+        self.assertNotIn("line_plan", skeleton)
+
+    def test_line_plan_profile_is_switchable(self):
+        tmp = tempfile.mkdtemp(prefix="abc_line_profile_")
+        profile = os.path.join(tmp, "profile.json")
+        with open(profile, "w", encoding="utf-8") as f:
+            json.dump({"rules": {
+                "pickup_first_word_syllables": 2,
+                "pickup_requires_second_heavy": False,
+                "pickup_beats": {"2/4": 0.25, "4/4": 0.5},
+                "inner_breath_min_syllables": 99,
+                "inner_breath_max_beats": {"2/4": 1.0, "4/4": 1.0},
+                "ending_rest_every_n_bayts": 1,
+                "ending_rest_beats": {"2/4": 0.5, "4/4": 0.5},
+                "hold_when_final_heavy": False,
+            }}, f)
+        _stdout, data, _skel = self._intake("--line-plan-profile", profile)
+        plan = data["line_plan"]
+        self.assertTrue(all(item["inner_breaths"] == []
+                            for item in plan["lines"].values()))
+        self.assertFalse(any(item["ending"] == "hold"
+                             for item in plan["lines"].values()))
+        self.assertTrue(any(item["ending"].startswith("rest:")
+                            for item in plan["lines"].values()))
+        self.assertTrue(any(item["start"].startswith("pickup:0.2")
+                            for item in plan["lines"].values()))
+
+
+if __name__ == "__main__":
+    unittest.main()
