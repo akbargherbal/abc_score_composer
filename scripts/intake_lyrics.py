@@ -531,6 +531,86 @@ def choose_window_tempo(sung_bars: int, meter: str, win: dict,
     }
 
 
+def grow_sections_to_bars(sections: list[dict], line_by_id: dict,
+                          add_bars: int, meter: str, tempo: int,
+                          line_count: int) -> dict:
+    """Add instrumental bars in 4-bar blocks without lengthening a lyric line.
+
+    The intro and outro are outside the sung span, so they take blocks first.
+    Interludes take the rest only while the sung span stays near 8.4 s per
+    lyric line (the PACE band's upper edge); any remainder goes to the tail.
+    """
+    add_bars = max(0, int(add_bars) // 4 * 4)
+    before = sum(_section_total_bars(s) for s in sections)
+    summary = {
+        "bars_before": before,
+        "requested": int(add_bars),
+        "added": 0,
+        "remaining": int(add_bars),
+        "placement": [],
+        "span_added": 0,
+        "s_per_line": None,
+    }
+    if not add_bars:
+        return summary
+    primaries, followers = _shared_sections(sections)
+
+    def give(sec: dict, field: str, amount: int) -> int:
+        amount = min(int(amount), summary["remaining"])
+        if amount <= 0:
+            return 0
+        sec[field] = int(sec.get(field) or 0) + amount
+        summary["remaining"] -= amount
+        summary["added"] += amount
+        summary["placement"].append(
+            {"section": sec["key"], "field": field, "bars": amount})
+        return amount
+
+    intros = [s for s in primaries if s.get("kind") == "intro"]
+    outros = [s for s in primaries if s.get("kind") == "outro"]
+    # Two blocks (8 bars) each is the favourites' usual intro size and a short
+    # tail; the rest waits for the interlude check below.
+    for sec in intros:
+        field = "instrumental_before" if sec.get("lines") else "est_bars"
+        give(sec, field, min(8, summary["remaining"]))
+    for sec in outros:
+        field = "instrumental_after" if sec.get("lines") else "est_bars"
+        give(sec, field, min(8, summary["remaining"]))
+
+    bar_s = beats_per_bar(meter) * 60.0 / max(1, int(tempo))
+    sung = sum(int(r.get("est_bars") or 0) for r in line_by_id.values())
+    pace_cap = int((8.4 * max(1, line_count)) / bar_s) - sung if bar_s else 0
+    interludes = [s for s in primaries
+                  if s.get("kind") == "interlude" and not s.get("lines")]
+    for sec in interludes:
+        if summary["remaining"] <= 0 or pace_cap < 4:
+            break
+        amount = min(4 * (pace_cap // 4), summary["remaining"])
+        gave = give(sec, "est_bars", amount)
+        summary["span_added"] += gave
+        pace_cap -= gave
+    # A tail after the last vocal note is outside the sung span; use it before
+    # falling back to an intro lead-in.
+    tail = (outros or [s for s in primaries if s.get("lines")])[-1:] or []
+    for sec in tail:
+        field = "instrumental_after" if sec.get("lines") else "est_bars"
+        give(sec, field, summary["remaining"])
+    if summary["remaining"] > 0:
+        head = intros[:1] or primaries[:1]
+        for sec in head:
+            field = "instrumental_before" if sec.get("lines") else "est_bars"
+            give(sec, field, summary["remaining"])
+
+    _sync_followers(followers, primaries)
+    after = sum(_section_total_bars(s) for s in sections)
+    summary["bars_after"] = after
+    # Forecast only: bars inside the sung span are the lyric bars plus the
+    # interlude blocks.  Lead-in and tail bars are outside the first/last note.
+    summary["s_per_line"] = round(
+        (sung + summary["span_added"]) * bar_s / max(1, line_count), 2)
+    return summary
+
+
 def load_phrase_bank(path: str) -> dict | None:
     """Load a phrase_bank/2 file, or None on any failure (skip silently)."""
     try:
