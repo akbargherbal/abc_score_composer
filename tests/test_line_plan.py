@@ -169,6 +169,56 @@ class CompilerPlanTests(unittest.TestCase):
         self.assertEqual(len(hits), 1)
 
 
+class ValidatorShapeTests(unittest.TestCase):
+    def _compiled(self):
+        tmp = tempfile.mkdtemp(prefix="abc_plan_shape_")
+        with open(INTAKE, encoding="utf-8") as f:
+            intake = json.load(f)
+        intake["line_plan"] = {"lines": {"verse_1.L1": {"ending": "rest:1.0"}}}
+        intake_path = os.path.join(tmp, "intake.json")
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump(intake, f)
+        abc = os.path.join(tmp, "song.abc")
+        report = os.path.join(tmp, "report.json")
+        p = subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", SKELETON, "--fill", FILL, "--intake", intake_path,
+             "-o", abc, "--report", report],
+            capture_output=True, text=True, cwd=BASE)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        return abc, report
+
+    def _inspect(self, abc, report=None, *extra):
+        args = [sys.executable, os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                abc]
+        if report:
+            args += ["--report", report]
+        return subprocess.run(args + list(extra), capture_output=True, text=True,
+                              cwd=BASE)
+
+    def test_shape_card_prints_once_and_never_flags(self):
+        abc, report = self._compiled()
+        card = self._inspect(abc, report)
+        self.assertEqual(card.returncode, 0, card.stdout + card.stderr)
+        self.assertEqual(card.stdout.count("LINE SHAPE"), 1)
+        for label in ("starts with rest", "inner rest", "ends with rest",
+                      "repeat", "leap"):
+            self.assertIn(label, card.stdout)
+        self.assertIn("fav", card.stdout)
+        strict = self._inspect(abc, report, "--strict")
+        self.assertEqual(strict.returncode, 0, strict.stdout + strict.stderr)
+        data = json.loads(self._inspect(abc, report, "--json").stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["flags"], [])
+        self.assertEqual(data["errors"], [])
+        self.assertEqual(data["line_shape"]["lines"], 6)
+
+    def test_shape_card_needs_a_report(self):
+        abc, _report = self._compiled()
+        card = self._inspect(abc)
+        self.assertNotIn("LINE SHAPE", card.stdout)
+
+
 class IntakePlanTests(unittest.TestCase):
     def _intake(self, *extra):
         tmp = tempfile.mkdtemp(prefix="abc_line_plan_")

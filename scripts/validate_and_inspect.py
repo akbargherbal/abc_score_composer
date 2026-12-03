@@ -259,6 +259,57 @@ def top_bars(counts: dict[int, int], cap: int = 6) -> list[int]:
             if bar][:cap]
 
 
+def line_plan_ranges() -> dict:
+    """The favourites' measured line-shape numbers (info, not targets)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                        "assets", "line_plan_profile.json")
+    try:
+        return (load_json(path) or {}).get("measured") or {}
+    except Exception:
+        return {}
+
+
+def line_shape(v_bars: list[dict], comp_report: dict | None,
+               breath_min: float, repeat: float, leap: float) -> dict | None:
+    """Measure starts, inner breaths and endings of the reported lines."""
+    line_map = (comp_report or {}).get("line_map")
+    if not isinstance(line_map, list) or not line_map:
+        return None
+    total = starts = inner = ends = 0
+    for rec in line_map:
+        try:
+            first = int(rec.get("start_bar") or 0) - 1
+            last = int(rec.get("end_bar") or 0)
+        except (TypeError, ValueError):
+            continue
+        events = [ev for bar in v_bars[first:last]
+                  for ev in (bar.get("events") or [])]
+        notes = [i for i, ev in enumerate(events) if ev.get("type") == "note"]
+        if not notes:
+            continue
+        total += 1
+        head, tail = notes[0], notes[-1]
+
+        def breath(seq) -> bool:
+            return any(ev.get("type") == "rest"
+                       and float(ev.get("dur") or 0) >= breath_min
+                       for ev in seq)
+
+        starts += breath(events[:head])
+        inner += breath(events[head + 1:tail])
+        ends += breath(events[tail + 1:])
+    if not total:
+        return None
+    return {
+        "lines": total,
+        "start_with_rest": round(starts / total, 3),
+        "inner_rest": round(inner / total, 3),
+        "end_with_rest": round(ends / total, 3),
+        "repeat": round(float(repeat), 3),
+        "leap": round(float(leap), 3),
+    }
+
+
 def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  profile_path: str | None, abc2midi_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
@@ -992,6 +1043,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             else:
                 seen_sigs[sig] = sid
         metrics["variety"]["verbatim_repeats"] = reported_repeats
+    metrics["line_shape"] = line_shape(
+        v_bars, comp_report,
+        (craft.get("thresholds") or {}).get("breath_rest_min", 0.5),
+        metrics["repeat_ratio"], metrics["leap_ratio"])
     metrics["errors"] = errors
     metrics["warnings"] = warnings
     metrics["flags"] = flags
@@ -1039,6 +1094,35 @@ def print_info_counts(m: dict) -> None:
         limit = (craft.get("thresholds") or {}).get(
             "very_short_note_seconds", 0.15)
         print(f"INFO very short notes (<{limit} s): {short}")
+
+
+def print_line_shape(m: dict) -> None:
+    """One info card: measured line shape next to the favourites' numbers."""
+    shape = m.get("line_shape")
+    if not shape:
+        return
+    fav = line_plan_ranges()
+    print("LINE SHAPE (info; favourites' range)")
+    rows = (
+        ("starts with rest", "start_with_rest", "start_with_rest_share"),
+        ("inner rest", "inner_rest", "inner_rest_share"),
+        ("ends with rest", "end_with_rest", "end_with_rest_share"),
+    )
+    for label, key, ref_key in rows:
+        value = shape.get(key)
+        shown = f"{value:.0%}" if value is not None else "n/a"
+        ref = fav.get(ref_key)
+        if isinstance(ref, list) and len(ref) == 2:
+            shown += f" (fav {ref[0]:.0%}-{ref[1]:.0%})"
+        print(f"  {label:<17}{shown}")
+    for label, key, ref_key in (("repeat", "repeat", "repeat_share"),
+                                ("leap", "leap", "leap_share")):
+        value = shape.get(key)
+        shown = f"{value:.2f}" if value is not None else "n/a"
+        ref = fav.get(ref_key)
+        if isinstance(ref, (int, float)):
+            shown += f" (fav {ref:g})"
+        print(f"  {label:<17}{shown}")
 
 
 def print_auto_breath(m: dict) -> None:
@@ -1098,6 +1182,7 @@ def print_compact(m: dict, path: str) -> None:
         print_repeats(m)
         print_auto_breath(m)
         print_info_counts(m)
+        print_line_shape(m)
         if nov_line:
             print(nov_line)
         return
@@ -1244,6 +1329,7 @@ def print_verbose(m: dict, path: str) -> None:
             print("  " + w)
     print_auto_breath(m)
     print_info_counts(m)
+    print_line_shape(m)
     nov = m.get("novelty") or {}
     if nov.get("line"):
         print(nov["line"])

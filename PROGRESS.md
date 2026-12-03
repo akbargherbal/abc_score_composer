@@ -13,7 +13,7 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 - [x] E4 compiler takes the line ending from the plan
 - [x] E5 prose: line card, one new worked line
 - [ ] E6 line-plan default-on, --line-plan legacy; release
-- [ ] E7 one info card in the inspector
+- [x] E7 one info card in the inspector
 
 ## 0.2.15 (duration window, workstream A)
 
@@ -26,8 +26,8 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 - [x] A7 docs/numbers, rewritten tests, measure_targets window block
 - [x] A8 release: VERSION 0.2.15, CHANGELOG, byte-identical .zip/.skill; S3B stays 0.2.17
 
-Last step: E5. Next: E7 inspector shape card, then E6 default-on.
-Suite: 205 passed, 2 skipped. SKILL.md footprint 32,218 B (limit 32,605 B, 387 B headroom). The compact cards gained one word each
+Last step: E7. Next: E6 line-plan default-on, --line-plan legacy; release 0.2.16.
+Suite: 207 passed, 2 skipped. Compact card 120/67 words (E7 shape card). SKILL.md footprint 32,218 B (limit 32,605 B, 387 B headroom). The compact cards gained one word each
 (TARGET (info)); test_card_words expects 90/67.
 
 ## 0.2.14 (out.zip delivery)
