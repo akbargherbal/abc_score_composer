@@ -33,7 +33,7 @@ from abc_common import (  # noqa: E402
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
 from lyric_duration import (  # noqa: E402
-    arabic_letters, duration_budget,
+    arabic_letters, duration_budget, window, window_status,
 )
 
 # Arabic short vowels and related marks.
@@ -1123,13 +1123,25 @@ def main() -> int:
     else:
         fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
                "trimmed": 0, "over": 0}
+    win_status = window_status(letters_total)
+    win = window(letters_total)
     budget.update({
         "fit": fit_mode,
         "skeleton_bars_before": fit["bars_before"],
         "skeleton_bars": sum(_section_total_bars(s) for s in sections),
         "trimmed": fit["trimmed"],
         "over": fit["over"],
+        "window_status": win_status,
+        "window": win,
     })
+    if win_status == "few":
+        budget["notice"] = (
+            "few data points for this letter count; the window is used but "
+            "is less certain")
+    elif win_status == "legacy":
+        budget["notice"] = (
+            "outside the 328-829 letter window; legacy 0.371 s/letter cap and "
+            "tempo 74 are kept")
 
     totals = {
         "lines": len(line_records),
@@ -1235,6 +1247,11 @@ def main() -> int:
           f"bars={budget['skeleton_bars']} "
           f"(cap {budget['cap_bars']}, was "
           f"{budget['skeleton_bars_before']}){fit_note}")
+    if budget.get("notice"):
+        print(f"NOTICE {budget['notice']}")
+    if win_status != "legacy":
+        print(f"WINDOW {win['min_s']}-{win['max_s']} s "
+              f"(cap {win['cap_s']} s, p95 raw {win['raw_s']} s)")
     print(f"SKELETON {skeleton_path}  (fill voc/ins/ch/syl; ch is a starting progression)")
     if progression_source.startswith("target:"):
         src = progression_source.split(":", 1)[1]

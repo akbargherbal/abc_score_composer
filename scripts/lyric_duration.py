@@ -49,6 +49,18 @@ TEMPO_DEFAULTS = {"2/4": 66, "4/4": 110}
 TEMPO_FLOORS = {"2/4": 60, "4/4": 100}
 
 
+def window_status(n_letters: int) -> str:
+    """`window`, `few` (window with a thin-data notice) or `legacy`."""
+    n = int(n_letters)
+    lo, hi = WINDOW_LETTERS
+    if lo <= n <= hi:
+        return "window"
+    nlo, nhi = WINDOW_NOTICE_LETTERS
+    if nlo <= n <= nhi:
+        return "few"
+    return "legacy"
+
+
 def window(n_letters: int, quantile: float = DEFAULT_CAP_QUANTILE,
            margin_s: float = WINDOW_MARGIN_SECONDS,
            floor_frac: float = WINDOW_FLOOR_FRACTION) -> dict:
