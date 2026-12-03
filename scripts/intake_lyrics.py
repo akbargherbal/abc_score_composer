@@ -33,8 +33,8 @@ from abc_common import (  # noqa: E402
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
 from lyric_duration import (  # noqa: E402
-    SHARE_MAX, TEMPO_DEFAULTS, TEMPO_FLOORS, arabic_letters, beats_per_bar,
-    duration_budget, window, window_status,
+    SHARE_MAX, TEMPO_DEFAULTS, TEMPO_FLOORS, arabic_letters, bars_for_seconds,
+    beats_per_bar, duration_budget, window, window_status,
 )
 
 # Arabic short vowels and related marks.
@@ -1269,25 +1269,78 @@ def main() -> int:
             sec["est_bars"] = 4
         sec["bayts"] = sum(1 for r in sec_records if r["role"] == "ajuz")
 
-    # The score length is capped by the words (arabmaqamrock): N Arabic
-    # letters at 0.371 sung seconds per letter, converted to bars at this
-    # meter and tempo.  A shorter form is fine; an explicit plan is left alone.
+    # The score length is capped by the words.  From 0.2.15 a letter count in
+    # the measured range uses the p95 window and the meter's tempo; outside it
+    # the 0.371 s/letter cap and tempo 74 stay byte-identical.
     meter_text = style.get("meter_default") or "4/4"
     letters_total = sum(int(r.get("letters") or 0) for r in line_records)
-    budget = duration_budget(letters_total, tempo, meter_text)
     fit_mode = "form_plan" if form_plan else (
         "off" if args.no_fit_duration else "auto")
     bars_before = sum(_section_total_bars(s) for s in sections)
     line_by_id = {r["id"]: r for r in line_records}
-    if fit_mode == "auto" and letters_total:
-        fit = fit_sections_to_bars(sections, line_by_id, budget["cap_bars"])
-    else:
-        fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
-               "trimmed": 0, "over": 0}
     win_status = window_status(letters_total)
     win = window(letters_total)
+    window_applied = bool(fit_mode == "auto" and letters_total
+                          and win_status != "legacy")
+    tempo_choice = None
+    growth = None
+    if window_applied:
+        sung_bars = sum(int(r.get("est_bars") or 0) for r in line_records)
+        tempo_choice = choose_window_tempo(
+            sung_bars, meter_text, win, style.get("tempo_hint"))
+        tempo = tempo_choice["tempo"]
+        style["tempo_default"] = tempo
+        budget = duration_budget(letters_total, tempo, meter_text)
+        budget.update({
+            "cap_seconds": win["cap_s"],
+            "cap_minutes": round(win["cap_s"] / 60.0, 2),
+            "cap_bars": bars_for_seconds(win["cap_s"], tempo, meter_text),
+            "p95_seconds": win["raw_s"],
+            "p95_bars": bars_for_seconds(win["raw_s"], tempo, meter_text),
+            "max_seconds": win["max_s"],
+            "min_seconds": win["min_s"],
+            "window": win,
+        })
+        growth = grow_sections_to_bars(
+            sections, line_by_id, tempo_choice["instrumental_bars"],
+            meter_text, tempo, len(line_records))
+        fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
+               "trimmed": 0, "over": 0}
+        total_bars = sum(_section_total_bars(s) for s in sections)
+        bar_s = beats_per_bar(meter_text) * 60.0 / max(1, tempo)
+        added = int(growth["added"])
+        budget.update({
+            "fit": "window",
+            "instrumental_bars": added,
+            "non_vocal_share": round(added / total_bars, 3)
+            if total_bars else None,
+            "predicted_seconds": round(total_bars * bar_s, 1),
+            "grow": growth,
+            "tempo_auto": tempo_choice["auto"],
+        })
+        if tempo_choice.get("warning"):
+            budget["notice"] = tempo_choice["warning"]
+        elif win_status == "few":
+            budget["notice"] = (
+                "few data points for this letter count; the window is used "
+                "but is less certain")
+    else:
+        budget = duration_budget(letters_total, tempo, meter_text)
+        if fit_mode == "auto" and letters_total:
+            fit = fit_sections_to_bars(sections, line_by_id, budget["cap_bars"])
+        else:
+            fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
+                   "trimmed": 0, "over": 0}
+        budget.update({"fit": fit_mode})
+        if win_status == "few":
+            budget["notice"] = (
+                "few data points for this letter count; the window is used "
+                "but is less certain")
+        elif win_status == "legacy":
+            budget["notice"] = (
+                "outside the 328-829 letter window; legacy 0.371 s/letter cap "
+                "and tempo 74 are kept")
     budget.update({
-        "fit": fit_mode,
         "skeleton_bars_before": fit["bars_before"],
         "skeleton_bars": sum(_section_total_bars(s) for s in sections),
         "trimmed": fit["trimmed"],
@@ -1295,14 +1348,6 @@ def main() -> int:
         "window_status": win_status,
         "window": win,
     })
-    if win_status == "few":
-        budget["notice"] = (
-            "few data points for this letter count; the window is used but "
-            "is less certain")
-    elif win_status == "legacy":
-        budget["notice"] = (
-            "outside the 328-829 letter window; legacy 0.371 s/letter cap and "
-            "tempo 74 are kept")
 
     totals = {
         "lines": len(line_records),
@@ -1397,6 +1442,8 @@ def main() -> int:
         fit_note = "  [form plan]"
     elif fit_mode == "off":
         fit_note = "  [duration cap off]"
+    elif budget.get("fit") == "window":
+        fit_note = "  [window]"
     elif budget["over"]:
         fit_note = f"  [over cap by {budget['over']} bars]"
     elif budget["trimmed"]:
@@ -1459,8 +1506,8 @@ def main() -> int:
         print(line)
     meter_text = skeleton["meta"].get("meter", "4/4")
     mm = re.match(r"(\d+)/(\d+)", str(meter_text))
-    beats_per_bar = (int(mm.group(1)) * 4 / int(mm.group(2))) if mm else 4.0
-    total_seconds = totals["est_bars"] * beats_per_bar * 60.0 / max(1, tempo)
+    bpb = (int(mm.group(1)) * 4 / int(mm.group(2))) if mm else 4.0
+    total_seconds = totals["est_bars"] * bpb * 60.0 / max(1, tempo)
     line_seconds = total_seconds / totals["lines"] if totals["lines"] else None
     syl_per_second = (totals["syllables"] / total_seconds
                       if total_seconds and totals["syllables"] else None)
