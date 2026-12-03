@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.2.16
+
+Intake now plans each lyric line from its own words: whether it starts on the
+beat or after a pickup, where an inner breath falls, and whether it ends with a
+rest, a hold or a run. Plan mode is the default; `--line-plan legacy` restores
+the 0.2.15 intake and skeleton bytes. This default change is a **sanctioned
+exception**, recorded here rather than hidden in prose.
+
+### Added
+
+- **Syllable weights.** `scripts/prosody_weight.py` marks sukun, tanween, a
+  long-vowel letter and shadda as heavy, without changing the syllable tokens.
+- **Line plan.** `scripts/line_plan.py` and
+  `assets/line_plan_profile.json` write `line_plan` into `intake.json` (never
+  the skeleton) and print a `LINE PLAN` card: grouped words, heavy syllables
+  marked, and the chosen start, inner breath and ending. The rules are
+  deterministic and measured defaults, not validated targets.
+- **Bar ranges from the written notes.** `author_fill.py --derive-syl
+  --intake intake.json` counts the sung groups in each bar and writes the
+  per-bar `syl` ranges; the line total must equal the intake syllable count.
+- **Planned line endings.** When `line_plan` is present, the compiler turns
+  `rest:<b>` into `ensure_breath(b)`; `hold` and `run` force no breath and do
+  not raise `breath_space` for that line. Its report gains
+  `line_plan_applied: true`.
+- **Line-shape card.** `validate_and_inspect.py` prints one five-metric
+  `LINE SHAPE` card from the compiler report (starts with rest, inner rest,
+  ends with rest, repeat, leap) next to the favourites' measured range. It is
+  info only: never in `ok`, `--strict` or the fix-me list, and skipped when
+  there is no report.
+
+### Changed
+
+- Plan mode is on by default. `--line-plan legacy` keeps the 0.2.15 code path
+  and output bytes; a test compares intake and skeleton against
+  `v0.2.15-rc1`.
+- `SKILL.md` Rule 3 and Rule 5, `references/vocal_craft.md` and
+  `references/metrics.md` now follow the line card: start, breath and ending
+  come from the words, note length follows syllable weight, and a hold may sit
+  on a heavy syllable. The old worked bayt is marked as a notation demo; a new
+  synthetic line shows a pickup, an inner rest and a run-on ending.
+- `author_fill.py --breath` is legacy opt-in; planned endings are the normal
+  path.
+- The mandatory-reading footprint limit rises from 5,400 B to 6,000 B over the
+  0.2.3 baseline (separate commit E5a), with 32,218 B used.
+
+### Test changes
+
+- New `tests/test_prosody_weight.py` and `tests/test_line_plan.py`: hand-
+  labelled weights, determinism, different lyrics, start/breath/ending rules,
+  the line card, plan-mode compile endings, a missing report, and legacy bytes
+  against `v0.2.15-rc1`.
+- `tests/test_author_fill.py` covers `--derive-syl`; `tests/test_integration.py`
+  expects the larger compact card (120/67 words); goldens and
+  `assets/example_fill.json` are unchanged.
+
 ## 0.2.15
 
 The score is now sized by a duration **window** measured on the owner's

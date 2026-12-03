@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,7 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 LYRICS = os.path.join(BASE, "tests", "fixtures", "target", "lyrics_only.txt")
+SHORT = os.path.join(BASE, "tests", "prompts", "short_bayati.txt")
 ASSETS = os.path.join(BASE, "assets")
 SKELETON = os.path.join(ASSETS, "example_blueprint_skeleton.json")
 FILL = os.path.join(ASSETS, "example_fill.json")
@@ -167,6 +169,63 @@ class CompilerPlanTests(unittest.TestCase):
         hits = [item for item in report["auto_breath"]
                 if item["section"] == "verse_1" and item["bar"] == 4]
         self.assertEqual(len(hits), 1)
+
+
+class LegacyModeTests(unittest.TestCase):
+    def _intake(self, script, prompt, out, skeleton, *extra):
+        return subprocess.run(
+            [sys.executable, script, "--in", prompt, "-o", out,
+             "--skeleton", skeleton, *extra],
+            capture_output=True, text=True, cwd=BASE, check=True)
+
+    def test_plan_mode_is_default(self):
+        tmp = tempfile.mkdtemp(prefix="abc_plan_default_")
+        out = os.path.join(tmp, "intake.json")
+        p = self._intake(os.path.join(SCRIPTS, "intake_lyrics.py"), LYRICS,
+                         out, os.path.join(tmp, "skel.json"))
+        with open(out, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertIn("line_plan", data)
+        self.assertIn("LINE PLAN", p.stdout)
+
+    def test_legacy_matches_0_2_15_bytes(self):
+        if not shutil.which("git"):
+            self.skipTest("git not available")
+        tmp = tempfile.mkdtemp(prefix="abc_legacy_")
+        ref = os.path.join(tmp, "old")
+        added = subprocess.run(
+            ["git", "worktree", "add", "--detach", ref, "v0.2.15-rc1"],
+            capture_output=True, text=True, cwd=BASE)
+        if added.returncode != 0:
+            self.skipTest("tag v0.2.15-rc1 not available")
+        try:
+            for prompt in (SHORT, LYRICS):
+                with self.subTest(prompt=os.path.basename(prompt)):
+                    base = os.path.basename(prompt)
+                    old_json = os.path.join(tmp, base + ".old.json")
+                    old_skel = os.path.join(tmp, base + ".old_skel.json")
+                    new_json = os.path.join(tmp, base + ".new.json")
+                    new_skel = os.path.join(tmp, base + ".new_skel.json")
+                    self._intake(os.path.join(ref, "scripts", "intake_lyrics.py"),
+                                 prompt, old_json, old_skel)
+                    p = self._intake(
+                        os.path.join(SCRIPTS, "intake_lyrics.py"), prompt,
+                        new_json, new_skel, "--line-plan", "legacy")
+                    self.assertNotIn("LINE PLAN", p.stdout)
+                    with open(old_json, "rb") as f:
+                        old_intake = f.read()
+                    with open(new_json, "rb") as f:
+                        new_intake = f.read()
+                    with open(old_skel, "rb") as f:
+                        old_skeleton = f.read()
+                    with open(new_skel, "rb") as f:
+                        new_skeleton = f.read()
+                    self.assertEqual(old_intake, new_intake)
+                    self.assertEqual(old_skeleton, new_skeleton)
+                    self.assertNotIn(b"\"line_plan\"", new_intake)
+        finally:
+            subprocess.run(["git", "worktree", "remove", "--force", ref],
+                           capture_output=True, text=True, cwd=BASE)
 
 
 class ValidatorShapeTests(unittest.TestCase):

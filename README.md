@@ -54,8 +54,9 @@ python3 scripts/validate_and_inspect.py song.abc \
 Write `voc`/`ins` rows in `fill.json`; `ch` and `syl` default to the skeleton
 but may be overridden per bar. The default `ch` is the target profile's chord
 vocabulary at a two-bar harmonic rhythm, not a fixed loop. The inspector prints
-one line on success; add `--verbose` for the full card and the target
-comparison.
+a compact card on success; add `--verbose` for the full card and the target
+comparison. Line-plan mode is the default; `--line-plan legacy` restores the
+0.2.15 intake output byte for byte.
 
 The delivered `song.abc` mirrors the corpus: `V: Vocal` + `V: Ins`, no `w:`
 lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.

@@ -1092,6 +1092,9 @@ def main() -> int:
     ap.add_argument("--line-plan-profile", default=None,
                     help="line_plan_profile.json (default: "
                          "../assets/line_plan_profile.json)")
+    ap.add_argument("--line-plan", choices=("plan", "legacy"), default="plan",
+                    help="plan (default): line card, starts, breaths and "
+                         "endings; legacy: 0.2.15 output byte for byte")
     ap.add_argument("--json", action="store_true", help="print full JSON to stdout")
     ap.add_argument("--pretty", action="store_true")
     args = ap.parse_args()
@@ -1389,19 +1392,25 @@ def main() -> int:
                 "source": target.get("source"),
             }
 
-    from line_plan import build_plan, card_lines, load_profile as load_line_plan
-    line_plan = build_plan(line_records, meter_text,
-                           load_line_plan(args.line_plan_profile))
+    line_plan = None
+    if args.line_plan != "legacy":
+        from line_plan import (build_plan, card_lines,
+                               load_profile as load_line_plan)
+        line_plan = build_plan(line_records, meter_text,
+                               load_line_plan(args.line_plan_profile))
     out = {
         "style": style,
         "sections": sections,
         "lines": line_records,
-        "line_plan": line_plan,
+    }
+    if line_plan is not None:
+        out["line_plan"] = line_plan
+    out.update({
         "totals": totals,
         "duration": budget,
         "reference": reference,
         "target_reference": target_reference,
-    }
+    })
     outliers = line_length_outliers(line_records)
     if outliers:
         out["outliers"] = outliers
@@ -1495,8 +1504,9 @@ def main() -> int:
             est = " estimated" if r["estimated"] else ""
             print(f"  {r['id']:18s} {r['role']:4s} bayt {r['bayt']} "
                   f"{r['count']:3d} syl  ~{r['est_bars']} bars{est}  {r['text'][:60]}")
-    for line in card_lines(line_plan, line_records):
-        print(line)
+    if line_plan is not None:
+        for line in card_lines(line_plan, line_records):
+            print(line)
     for item in outliers:
         print(f"INFO outlier {item['id']} {item['count']} syl vs median "
               f"{item['median']:g}")

@@ -2,7 +2,7 @@
 
 Branch: release/0.2.16 (from release/0.2.15)
 Plan: docs/PLAN_v0.2.16.md (same document; 0.2.15 is tagged v0.2.15-rc1)
-Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
+Last updated: 2026-12-03   Tests: 209 passed, 2 skipped (abc2midi present)
 
 ## 0.2.16 (line plan, workstream E)
 
@@ -12,7 +12,7 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 - [x] E3 author_fill --derive-syl, --breath no longer default
 - [x] E4 compiler takes the line ending from the plan
 - [x] E5 prose: line card, one new worked line
-- [ ] E6 line-plan default-on, --line-plan legacy; release
+- [x] E6 line-plan default-on, --line-plan legacy; release
 - [x] E7 one info card in the inspector
 
 ## 0.2.15 (duration window, workstream A)
@@ -26,9 +26,10 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 - [x] A7 docs/numbers, rewritten tests, measure_targets window block
 - [x] A8 release: VERSION 0.2.15, CHANGELOG, byte-identical .zip/.skill; S3B stays 0.2.17
 
-Last step: E7. Next: E6 line-plan default-on, --line-plan legacy; release 0.2.16.
-Suite: 207 passed, 2 skipped. Compact card 120/67 words (E7 shape card). SKILL.md footprint 32,218 B (limit 32,605 B, 387 B headroom). The compact cards gained one word each
-(TARGET (info)); test_card_words expects 90/67.
+Last step: E6 (release). Next: tag v0.2.16-rc1; 0.2.17 line-length range (S3B) awaits approval.
+Suite: 209 passed, 2 skipped, run twice. Compact card 120/67 words. Legacy mode
+matches v0.2.15 bytes. SKILL.md footprint 32,218 B (limit 32,605 B, 387 B
+headroom).
 
 ## 0.2.14 (out.zip delivery)
 
