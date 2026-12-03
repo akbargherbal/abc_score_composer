@@ -7,7 +7,7 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 ## 0.2.16 (line plan, workstream E)
 
 - [x] E0 bare target deltas labelled TARGET (info)
-- [ ] E1 prosody_weight.py (syllable weights)
+- [x] E1 prosody_weight.py (syllable weights)
 - [ ] E2 line_plan in intake.json + line card
 - [ ] E3 author_fill --derive-syl, --breath no longer default
 - [ ] E4 compiler takes the line ending from the plan
@@ -26,9 +26,9 @@ Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
 - [x] A7 docs/numbers, rewritten tests, measure_targets window block
 - [x] A8 release: VERSION 0.2.15, CHANGELOG, byte-identical .zip/.skill; S3B stays 0.2.17
 
-Last step: E0. Next: E1 prosody_weight.py.
-Suite: 182 passed, 2 skipped. The compact OK card gained one word
-(TARGET (info)), so test_card_words now expects 90.
+Last step: E1. Next: E2 line_plan in intake.json and the line card.
+Suite: 188 passed, 2 skipped. The compact cards gained one word each
+(TARGET (info)); test_card_words expects 90/67.
 
 ## 0.2.14 (out.zip delivery)
 
