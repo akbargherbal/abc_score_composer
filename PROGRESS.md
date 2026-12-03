@@ -1,8 +1,19 @@
-# abc-score-writer 0.2.14: progress
+# abc-score-writer 0.2.15: progress
 
-Branch: main (source synchronized to dist/abc-score-writer-0.2.14)
-Plan: docs/PLAN_v0.2.14.md
-Last updated: 2026-12-01   Tests: 178, 2 skipped (abc2midi present)
+Branch: release/0.2.15 (from 0.2.14)
+Plan: docs/PLAN_v0.2.15.md
+Last updated: 2026-12-03   Tests: 176 passed, 2 skipped (abc2midi present)
+
+## 0.2.15 (duration window, workstream A)
+
+- [ ] A1 window() in lyric_duration.py
+- [ ] A2 N gate and window tempo in intake_lyrics.py
+- [ ] A3 grow_sections_to_bars + placement
+- [ ] A4 validator window
+- [ ] A5 docs/numbers
+- [ ] A6 tests rewritten for the window
+- [ ] A7 release: VERSION, CHANGELOG, packages
+- [ ] A8 line-length range stays reserved for 0.2.17
 
 ## 0.2.14 (out.zip delivery)
 
@@ -12,7 +23,7 @@ Last updated: 2026-12-01   Tests: 178, 2 skipped (abc2midi present)
 - [x] S3 progress, version collision, verifier retirement
 - [x] S4 suite, footprint, manual packaging checks
 - [x] S5 package 0.2.14 (.zip and .skill, byte-identical); retire interim artifact
-- [ ] S3B line-length range implementation (moved to 0.2.15); awaits approval
+- [ ] S3B line-length range implementation (moved to 0.2.17); awaits approval
 
 ## 0.2.13 (false alarms and separation)
 
@@ -21,7 +32,7 @@ Last updated: 2026-12-01   Tests: 178, 2 skipped (abc2midi present)
 - [x] S2 separate good from weak on step and repeat (`step_ratio_max` 0.69, `tests/test_separation.py`)
 - [x] S5 VERSION 0.2.13, CHANGELOG, packages; footprint 31,003 B
 - [x] S3A line-length range design document (`docs/design_line_length_range.md`)
-- [ ] S3B implementation (0.2.15); awaits the second approval
+- [ ] S3B implementation (0.2.17); awaits the second approval
 
 ## 0.2.12 (I1-I4)
 

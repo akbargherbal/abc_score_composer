@@ -1,7 +1,7 @@
 # Design: a line-length range for generated scores
 
-Status: proposal for 0.2.15. **No code in this document.** Stage 3B waits for
-the user's approval.
+Status: proposal for 0.2.17. **No code in this document.** Stage 3B waits for
+the user's approval. (It was reserved for 0.2.15; the user moved it to 0.2.17.)
 
 This document follows the plan's rule: measured facts, unknowns and judgments
 are kept apart. Words that describe music are explained the first time they
