@@ -13,6 +13,10 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 LYRICS = os.path.join(BASE, "tests", "fixtures", "target", "lyrics_only.txt")
+ASSETS = os.path.join(BASE, "assets")
+SKELETON = os.path.join(ASSETS, "example_blueprint_skeleton.json")
+FILL = os.path.join(ASSETS, "example_fill.json")
+INTAKE = os.path.join(ASSETS, "example_intake.json")
 sys.path.insert(0, SCRIPTS)
 
 from intake_lyrics import syllabify_line  # noqa: E402
@@ -111,6 +115,58 @@ class LinePlanTests(unittest.TestCase):
         self.assertIn("breath after", card)
         self.assertIn("end hold", card)
         self.assertIn("|", card)
+
+
+class CompilerPlanTests(unittest.TestCase):
+    def compile_with_ending(self, ending, lid="verse_1.L1"):
+        tmp = tempfile.mkdtemp(prefix="abc_plan_compile_")
+        with open(INTAKE, encoding="utf-8") as f:
+            intake = json.load(f)
+        intake["line_plan"] = {"lines": {lid: {"ending": ending}}}
+        intake_path = os.path.join(tmp, "intake.json")
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump(intake, f)
+        report = os.path.join(tmp, "report.json")
+        p = subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", SKELETON, "--fill", FILL, "--intake", intake_path,
+             "-o", os.path.join(tmp, "song.abc"), "--report", report],
+            capture_output=True, text=True, cwd=BASE)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        with open(report, encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_rest_ending_inserts_the_planned_breath(self):
+        report = self.compile_with_ending("rest:1.0")
+        self.assertTrue(report["line_plan_applied"])
+        hits = [item for item in report["auto_breath"]
+                if item["section"] == "verse_1" and item["bar"] == 4]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["required"], 1.0)
+
+    def test_run_and_hold_do_not_force_a_breath(self):
+        for ending in ("run", "hold"):
+            report = self.compile_with_ending(ending)
+            self.assertTrue(report["line_plan_applied"])
+            hits = [item for item in report["auto_breath"]
+                    if item["section"] == "verse_1" and item["bar"] == 4]
+            self.assertEqual(hits, [], ending)
+
+    def test_no_plan_keeps_the_legacy_report(self):
+        tmp = tempfile.mkdtemp(prefix="abc_plan_legacy_")
+        report_path = os.path.join(tmp, "report.json")
+        p = subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", SKELETON, "--fill", FILL, "--intake", INTAKE,
+             "-o", os.path.join(tmp, "song.abc"), "--report", report_path],
+            capture_output=True, text=True, cwd=BASE)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        with open(report_path, encoding="utf-8") as f:
+            report = json.load(f)
+        self.assertNotIn("line_plan_applied", report)
+        hits = [item for item in report["auto_breath"]
+                if item["section"] == "verse_1" and item["bar"] == 4]
+        self.assertEqual(len(hits), 1)
 
 
 class IntakePlanTests(unittest.TestCase):

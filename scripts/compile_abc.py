@@ -661,6 +661,8 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     breath_override = meta.get("breath_beats")
     breath_clamp_warned = False
     line_map = build_line_map(intake)
+    line_plan = ((intake or {}).get("line_plan") or {}).get("lines") or {}
+    line_plan_applied = bool(line_plan)
     used_lines: dict[str, int] = {}
 
     sections = resolve_sections(bp)
@@ -728,6 +730,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                     if line_ends.get(lid) != bi:
                         continue
                     role = (line_map.get(lid) or {}).get("role")
+                    plan = line_plan.get(lid) if line_plan else None
                     if breath_override is not None:
                         # An explicit taste setting replaces both role defaults.
                         # Keep it inside [0.5, half a bar]; the cap is what
@@ -747,6 +750,17 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                                 })
                                 breath_clamp_warned = True
                         breath = max(breath, want)
+                    elif plan:
+                        ending = str(plan.get("ending") or "run")
+                        if ending.startswith("rest:"):
+                            try:
+                                want = float(ending.split(":", 1)[1])
+                            except ValueError:
+                                want = 0.5
+                            want = min(max(want, 0.5), float(beats) * 0.5)
+                            breath = max(breath, want)
+                        # hold / run: no forced breath, and no breath_space
+                        # error for this line.
                     elif role == "sadr":
                         # In 4/4 this is the usual r:1.5.  In 2/4 a full
                         # 1.5-beat breath would leave only half a beat in the
@@ -1255,6 +1269,8 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         "warnings": warnings,
     }
     report.update(more)
+    if line_plan_applied:
+        report["line_plan_applied"] = True
     return {
         "ok": True,
         "abc": abc_text,
