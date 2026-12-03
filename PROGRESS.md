@@ -1,8 +1,19 @@
-# abc-score-writer 0.2.15: progress
+# abc-score-writer 0.2.16: progress
 
-Branch: release/0.2.15 (from 0.2.14)
-Plan: docs/PLAN_v0.2.15.md
-Last updated: 2026-12-03   Tests: 176 passed, 2 skipped (abc2midi present)
+Branch: release/0.2.16 (from release/0.2.15)
+Plan: docs/PLAN_v0.2.16.md (same document; 0.2.15 is tagged v0.2.15-rc1)
+Last updated: 2026-12-03   Tests: 182 passed, 2 skipped (abc2midi present)
+
+## 0.2.16 (line plan, workstream E)
+
+- [x] E0 bare target deltas labelled TARGET (info)
+- [ ] E1 prosody_weight.py (syllable weights)
+- [ ] E2 line_plan in intake.json + line card
+- [ ] E3 author_fill --derive-syl, --breath no longer default
+- [ ] E4 compiler takes the line ending from the plan
+- [ ] E5 prose: line card, one new worked line
+- [ ] E6 line-plan default-on, --line-plan legacy; release
+- [ ] E7 one info card in the inspector
 
 ## 0.2.15 (duration window, workstream A)
 
@@ -15,10 +26,9 @@ Last updated: 2026-12-03   Tests: 176 passed, 2 skipped (abc2midi present)
 - [x] A7 docs/numbers, rewritten tests, measure_targets window block
 - [x] A8 release: VERSION 0.2.15, CHANGELOG, byte-identical .zip/.skill; S3B stays 0.2.17
 
-Last step: A8 (0.2.15 complete, tag v0.2.15-rc1). Next: 0.2.16 E0.
-Suite: 182 passed, 2 skipped, run twice (with and without cache).
-SKILL.md footprint guard green without raising the limit. Baseline was
-176 passed, 2 skipped (plan said 178).
+Last step: E0. Next: E1 prosody_weight.py.
+Suite: 182 passed, 2 skipped. The compact OK card gained one word
+(TARGET (info)), so test_card_words now expects 90.
 
 ## 0.2.14 (out.zip delivery)
 

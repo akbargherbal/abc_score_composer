@@ -143,7 +143,8 @@ boundaries, so they can differ from a per-bar hand count.
   flags invite a look, not a patch: fix only a hard gate, `TARGET edited` or
   `DURATION`. Lower the tempo only when the brief does not fix it.
   `--verbose` lists all; fail only if `meta.targets.craft` is true with
-  `--strict`. `TARGET` prints the top three deltas or `TARGET matches profile`;
+  `--strict`. `TARGET (info)` prints the top three deltas or `TARGET matches
+  profile`;
   `--verbose` adds full comparison and `BAND (info)` corpus context; corpus
   bands are context, the form plan and lyric structure decide sections.
 - `ACCEPTED` marks a style flag declared in `meta.flag_exceptions`; `--strict`

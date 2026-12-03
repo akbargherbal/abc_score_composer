@@ -238,8 +238,9 @@ class AssetTests(unittest.TestCase):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")
         data = measure_footprint.measure(BASE, "test", binary)
         # 0.2.8: 70/47.  0.2.12 adds measured info lines to both cards.
-        self.assertEqual(data["card_ok_words"], 89)
-        self.assertEqual(data["card_fail_words"], 66)
+        # 0.2.16: the bare delta line is labelled TARGET (info), +1 word each.
+        self.assertEqual(data["card_ok_words"], 90)
+        self.assertEqual(data["card_fail_words"], 67)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

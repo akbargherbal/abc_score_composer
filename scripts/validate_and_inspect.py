@@ -1088,7 +1088,7 @@ def print_compact(m: dict, path: str) -> None:
               + (" | TARGET matches profile"
                  if m.get("target_loaded") and not target_deltas else ""))
         if target_deltas:
-            print("TARGET " + "; ".join(target_deltas[:3]))
+            print("TARGET (info) " + "; ".join(target_deltas[:3]))
         for label, items in (("CRAFT (info)", cflags),
                              ("TARGET (info)", target_flags),
                              ("VARIETY (info)", vflags),
@@ -1118,7 +1118,7 @@ def print_compact(m: dict, path: str) -> None:
     if target_flags:
         print("TARGET FLAGS " + "; ".join(target_flags[:8]))
     if target_deltas:
-        print("TARGET " + "; ".join(target_deltas[:3]))
+        print("TARGET (info) " + "; ".join(target_deltas[:3]))
     if vflags:
         print("VARIETY FLAGS " + "; ".join(vflags[:4]))
     if pflags:
