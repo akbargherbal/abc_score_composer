@@ -18,14 +18,16 @@ The failure this prevents has a name in both traditions:
 | القفلة المعلقة / التامة | half / authentic cadence | the first half hangs, the second settles |
 | الموتيف | motif | a short cell the ear can follow |
 | التسلسل اللحني | melodic sequence | the cell repeated a step higher or lower |
-| التضاد الإيقاعي | rhythmic contrast | short notes with a rare held cadence |
+| التضاد الإيقاعي | rhythmic contrast | short notes; a held cadence only on a heavy syllable |
 | القوس الطبقي | register arc | the verse climbs before the chorus |
 | التجوال السلمي | aimless scalar noodling | notes move, nothing arrives |
 
 ## The line plan (do this before the Blueprint)
 
-Do not start with sections and fill bars. Start with the lyric lines. For each
-line write one row:
+Do not start with sections and fill bars. Start with the lyric lines. Intake
+prints a `LINE PLAN` card for each line: the words grouped, heavy syllables
+marked, and the chosen start, inner breath and ending. Follow it, or override
+one choice with a reason. Then write one musical row per line in your notes:
 
 | line | role | bars | cadence | motif | register |
 |---|---|---:|---|---|---|
@@ -72,12 +74,14 @@ ajuz is the answer. End it on `5` (or `1` if this is the end of the section or
 song). If both halves end on the same degree, the bayt sounds like one long
 line repeated.
 
-### 3. Breathe at the hemistich
+### 3. Take the breath the line card asks for
 
-End the sadr with half a bar of rest (`r:1` in 2/4; `r:1.5` in 4/4) and the
-bayt with half a bar too (`r:1` in 2/4; `r:2` in 4/4). A breath rest is
-not decoration: it tells the singer and the listener that a line ended. Put it
-in the last bar of the line, not after the next line has already begun.
+The line card decides whether a line starts on the beat or after a pickup,
+where an inner breath falls, and whether it ends with a rest, a hold or a run.
+A planned `rest:<b>` is the breath: put it in the line's last bar, not after
+the next line has already begun. `hold` and `run` mean no forced gap; hold a
+heavy final syllable or carry the phrase into the next line. Override a choice
+only with a reason, and do not end every line the same way.
 
 ### 4. Build a cell, then develop it
 
@@ -105,14 +109,17 @@ and its lift is in the peak and the denser final chorus. The whole song should
 still fit one singer; the target's observed span is 24 semitones.
 
 Rhythm carries the same story. The target is mostly short notes, about 1 to
-1.3 per syllable, so the words keep moving; a held note is rare and belongs at
-a cadence, not on every key word or line ending. Short subdivision is the
-normal motion, not an exception. A score made mostly of held notes drags
-against the text.
+1.3 per syllable, so the words keep moving. Length follows syllable weight:
+mostly short, with a hold allowed on a heavy syllable and at a cadence, not on
+every key word or line ending. Short subdivision is the normal motion, not an
+exception. A score made mostly of held notes drags against the text. Do not
+loop one template over the lines.
 
-## Worked bayt: eight bars
+## Worked bayt: eight bars (notation demo)
 
-`verse_1.L1` is the sadr (16 syllables), `verse_1.L2` the ajuz (12). The cell
+This bayt is a notation demo; its fixed end-of-line rest is the legacy default,
+not a rule. For a new run, follow the line card. `verse_1.L1` is the sadr (16
+syllables), `verse_1.L2` the ajuz (12). The cell
 is `1 b2 1 b2`; the ajuz lifts the same intervals to `1+ b2+ 1+ b2+`.
 
 ```json
@@ -140,11 +147,29 @@ What the ear gets:
 - bars 1–4: the cell low, a mid-phrase turn, a `b3` cadence, then `r:1`;
 - bars 5–8: the same intervals an octave higher, a `b2+` sequence, and a `5`
   ajuz cadence with `r:1`;
-- every bar sums to 2 beats (2/4), and every line ends on a half-bar breath.
+- every bar sums to 2 beats (2/4); the line card, not a fixed rule, decides
+  which lines end on a rest.
 
 The matching intro, chorus, and outro are in
 `assets/example_blueprint.json`; the compiled result is
 `assets/example_song.abc`.
+
+### New worked line: pickup, inner rest, run-on ending (synthetic)
+
+The line card for `verse_2.L1` (12 syllables, weights `LHHHLLHHLLHL`) is
+`start pickup 0.5 | breath after 7 (1.0) | end run`. The fill follows it:
+
+```json
+{"syl": "@verse_2.L1:1-3", "voc": "r:0.5 1:.5 1:.5 2:.5"}
+{"syl": "@verse_2.L1:4-6", "voc": "2:.5 b3:.5 b3:.5 r:.5"}
+{"syl": "@verse_2.L1:7-9", "voc": "2:.5 r:1 1:.25 5:.25"}
+{"syl": "@verse_2.L1:10-12", "voc": "5:.5 4:.5 1:1"}
+```
+
+Bar 1 starts after the 0.5-beat pickup; bar 3 takes the inner breath after
+syllable 7; bar 4 runs on with no trailing rest. The repeated `1` and `b3` are
+the repeated notes. Measured on the synthetic line with `measure_abc`:
+repeat 0.36, step 0.45, leap 0.18, long-note share 0.08, rest ratio 0.25.
 
 ## What the inspector measures
 
@@ -157,7 +182,7 @@ flag to the musical decision.
 | Metric | Good sign | Flag |
 |---|---|---|
 | line/bayt length | each hemistich 2 or 4 bars, each bayt 8, unless a form plan says otherwise | a compressed or padded bayt |
-| breath | a rest at every sadr/ajuz end | the line runs into the next one |
+| breath | the line card's rest, hold or run | every line ends the same way |
 | cadence | sadr not on `1`; ajuz on `5`/`1`; halves differ | both halves close alike |
 | long-notes | within the `long_note_share` band (LoRA files are lower) | too many held notes; the line drags |
 | register | the verse's actual range reaches the target minimum | the verse is genuinely narrower than the target singer's range |
@@ -237,7 +262,7 @@ All four are unset by default and leave 0.2.8 output untouched.
 | Flag | Blueprint change |
 |---|---|
 | line/bayt length | use the skeleton's `syl` ranges; a form plan can set another budget |
-| no breath | leave half a bar (`r:1` in 2/4); the compiler inserts it if absent |
+| no breath | follow the card's `rest:<b>`; the compiler inserts a planned rest if absent |
 | sadr on `1` or same cadence | end the sadr on the maqam's second (`2`/`b2`), `4`, or `5`; vary the ajuz |
 | long-notes high | shorten `:1`/`:2` notes to `:.5` or `:.25`; keep one hold for a cadence |
 | register flat | widen the verse's actual range; the target's minimum is 12 st, not a 12-st median gap |

@@ -192,13 +192,16 @@ short note on remaining style flags.
 2. **Cadence:** sadr on the maqam's second (`2`, or `b2` for Kurd, Hijaz,
    Bayati, Saba, Huzam), `4` or `5`; ajuz on `5`, or `1` at a section end;
    do not end both halves alike.
-3. **Breath:** half a bar (`r:1` in 2/4; `r:1.5`/`r:2` in 4/4).
+3. **Breath:** the line card sets start, inner breath and ending. A planned
+   `rest:<b>` ends the line with that rest; `hold`/`run` forces no gap. Override
+   with a reason, and put a breath in the line's last bar.
 4. **Motif:** state a 4–6 note cell, vary it with `vary:end-`, `+oct` or
    `shift:<n>`; avoid literal copies.
 5. **Arc/rhythm:** "deep" is timbre, not octave; a high-tessitura verse is
    valid for tarab/operatic styles, starting low is a low-target default. A
    chorus can lift by median, peak or density. Save one climax. Use mostly
-   short notes (1–1.3 per syllable); hold only a cadence word.
+   short notes (1–1.3 per syllable); length follows syllable weight, and a hold
+   may sit on a heavy syllable. Do not loop one template.
 
 **Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`, cadencing on `1`, `4`, `5`;
 a sadr may rest on the maqam's second (`b2` here), never on `1`. MAQAM fit

@@ -50,6 +50,15 @@ it needs a larger share, the intake prints a warning instead of changing it.
 | `notice_letters_min` | Lower edge of the thin-data window. | Arabic `Lo` letters | value 328 | target_profile.duration_window.notice_letters_min | The window applies with a notice. |
 | `notice_letters_max` | Upper edge of the thin-data window. | Arabic `Lo` letters | value 829 | target_profile.duration_window.notice_letters_max | The window applies with a notice. |
 
+## Line plan (info only)
+
+Intake prints a `LINE PLAN` card and writes `line_plan` into `intake.json`.
+Its defaults are measured on the four favourites, not validated targets:
+starts with a rest 18–23%, inner rest 21–40%, ends with a rest 11–20%; at line
+level, ends in rest or hold 41%, repeat 0.38, leap 0.09. The rules live in
+`assets/line_plan_profile.json`. They never enter `ok`, `--strict` or the
+fix-me list; `validate_and_inspect.py` reports the five shape numbers as info.
+
 ## Target bands
 
 | Metric | What it measures | Formula | Band | Source | When it flags, do this |
@@ -66,7 +75,7 @@ it needs a larger share, the intake prints a warning instead of changing it.
 | `leap_ratio` | Share of vocal moves larger than a whole step. | leaps ÷ vocal moves | max 0.21 | target_profile.bands.leap_ratio_max | Replace some leaps with steps; save the leap for a climax. |
 | `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.69 | target_profile.bands.step_ratio_max | Add leaps or repeated notes; the line is walking a scale. |
 | `repeat_ratio` | Share of vocal moves that repeat the pitch. | repeats ÷ vocal moves | min 0.25 | target_profile.bands.repeat_ratio_min | Bring the motif back with `vary:end-`, `+oct` or `shift:<n>`. |
-| `rest_ratio` | Share of vocal beats that are rest. | vocal rest beats ÷ vocal beats | min 0.23 | target_profile.bands.rest_ratio_min | Leave the half-bar breath; do not fill every beat. |
+| `rest_ratio` | Share of vocal beats that are rest. | vocal rest beats ÷ vocal beats | min 0.23 | target_profile.bands.rest_ratio_min | Leave the planned breaths; do not fill every beat. |
 | `onsets_per_beat` | How busy the vocal line is. | vocal notes ÷ vocal beats | max 2.17 | target_profile.bands.onsets_per_beat_max | Use longer note values; fewer notes per syllable. |
 | `long_note_share` | Share of vocal notes held for at least one second. | notes ≥ 1 s ÷ vocal notes | max 0.10 | target_profile.bands.long_note_share_max | Shorten `:1`/`:2` notes to `:.5`/`:.25`; keep one hold for a cadence. |
 | `rhythm_variety` | How many different bar rhythms the song uses. | distinct `(type, duration)` bar patterns ÷ sung bars | min 0.28 | target_profile.bands.rhythm_variety_min | Split bars differently line by line; do not copy one template. Pitch is ignored. |
@@ -81,7 +90,7 @@ it needs a larger share, the intake prints a warning instead of changing it.
 | `verse_bars_mod` | Verse length must be whole bayts. | bars mod 4 | value 4 | craft_thresholds.thresholds.verse_bars_mod | Make the verse 8/16/24 bars, or use a bridge/form plan. |
 | `line_bars_allowed` | Allowed bars per hemistich. | bars | values 2, 4 | craft_thresholds.thresholds.line_bars_allowed | Use the skeleton's `syl` ranges; a form plan may set another budget. |
 | `bayt_bars` | Bars in one bayt (two hemistichs). | sadr bars + ajuz bars | value 8 | craft_thresholds.thresholds.bayt_bars | Keep the 4+4 default unless a form plan says otherwise. |
-| `breath_rest_min` | Shortest rest that counts as a breath. | beats | value 0.5 | craft_thresholds.thresholds.breath_rest_min | End the hemistich with `r:1` in 2/4 (`r:1.5`/`r:2` in 4/4). |
+| `breath_rest_min` | Shortest rest that counts as a breath. | beats | value 0.5 | craft_thresholds.thresholds.breath_rest_min | A planned `rest:<b>` of at least this length counts as a breath. |
 | `very_short_note_seconds` | Note length below which a note is counted (info only). | `dur_beats × 60 / tempo` | value 0.15 | craft_thresholds.thresholds.very_short_note_seconds | No flag and no gate; the count is printed only when nonzero. `allow_1_32` permits sub-1/16 values. |
 | `phrase_break_beats` | Rest that separates two phrases. | beats | value 1.5 | craft_thresholds.thresholds.phrase_break_beats | Definition only; it scales with the bar in 2/4. |
 | `min_phrase_notes` | Notes needed to call a phrase a phrase. | notes | value 2 | craft_thresholds.thresholds.min_phrase_notes | Definition only. |
