@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.2.15
+
+The score is now sized by a duration **window** measured on the owner's
+transcriptions, not by the old 0.371 s/letter ceiling. A form plan and lyrics
+outside the measured letter range keep the 0.2.14 behaviour byte for byte.
+
+### Added
+
+- **Duration window.** For 400–800 Arabic letters the p95 fit
+  `111.1 + 0.3126 × N` rounded to ten seconds is the cap; `max` is five seconds
+  under it and `min` is 90% of the cap rounded down to ten seconds. N = 553
+  gives 280 / 275 / 250 s. 328–399 and 801–829 use the window with a
+  "few data points" notice; outside 328–829 the legacy 0.371 s/letter cap and
+  tempo 74 are kept.
+- **Window tempo and instrumental blocks.** The tempo starts at 66 BPM (2/4)
+  or 110 (4/4) and walks down one bpm at a time until 4-bar instrumental blocks
+  put the score inside the window with non-vocal bars at or below 20%
+  (`share_max`). A tempo in the brief wins; if it needs a larger share, intake
+  prints a warning instead of changing it. Extra bars go to the intro and
+  outro first, then interludes while the sung span stays near 8.4 s per line;
+  a verse or chorus line is never lengthened.
+- **Two-sided validation.** The inspector's `DURATION` line now flags a score
+  above `max` (no 10% slack) or below `min`, with a message to adjust the
+  instrumental bars or the tempo inside the range. Bare ABC without a report
+  still has no cap.
+- `scripts/measure_targets.py` emits the window constants into
+  `assets/target_profile.json`, so the profile regenerates byte-identically.
+
+### Changed
+
+- `references/metrics.md`, `README.md`, `SKILL.md` and the `lyric_duration.py`
+  docstring describe the window, its tempo rule and the 20% non-vocal share.
+- `scripts/intake_lyrics.py` grows the skeleton into the window instead of only
+  trimming it. The legacy trim stays for form plans, `--no-fit-duration` and
+  out-of-range letter counts.
+
+### Test changes
+
+- `tests/test_lyric_duration.py` is rewritten for the window: N = 553 numbers,
+  coefficients, the 66/64/62/61/60 tempo table, meter defaults, a brief tempo,
+  the share warning, the N gate, the legacy out-of-range path and both
+  validator ends.
+- The 0.2.14 cap/116-bar assertions were the plan's fail-by-design cases; they
+  are replaced, and a legacy budget test is kept.
+
 ## 0.2.14
 
 Every run now ends by writing an ordered `out.zip` instead of handing over
