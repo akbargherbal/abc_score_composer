@@ -1,8 +1,27 @@
-# abc-score-writer 0.2.16: progress
+# abc-score-writer 0.2.17: progress
 
-Branch: release/0.2.16 (from release/0.2.15)
-Plan: docs/PLAN_v0.2.16.md (same document; 0.2.15 is tagged v0.2.15-rc1)
-Last updated: 2026-12-03   Tests: 209 passed, 2 skipped (abc2midi present)
+Branch: release/0.2.17 (from main at ee24e40 + plan)
+Plan: docs/PLAN_v0.2.17.md (items 1-5; line-length range stays blocked)
+Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi present)
+
+## 0.2.17 (install, stop rule, smaller reading)
+
+- [x] I1 install.sh allowlist
+- [ ] I2 README install and quick-start paths
+- [ ] I3 deployed smoke helper + tests/test_install.py
+- [ ] S1 stop rule
+- [ ] S2 default output: no info card, no matches suffix
+- [ ] R1 one table of all lines
+- [ ] R2 accepted forms in bad_fill/bad_chord
+- [ ] R3 bracketed error tags
+- [ ] R4 remove target_profile pointer from SKILL
+- [ ] M1 measured Ajam progression + no-entry notice
+- [ ] D1 duration window floor 15% (behaviour change)
+- [ ] Release: VERSION, CHANGELOG, PROGRESS, dist, tag
+
+Last step: I3 (deployed smoke). Next: S1 stop rule.
+Suite: 209 passed, 2 skipped baseline; install tests 6 passed.
+Open: item 6 line-length range still awaits approval.
 
 ## 0.2.16 (line plan, workstream E)
 
