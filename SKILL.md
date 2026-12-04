@@ -19,16 +19,12 @@ Blueprint; Python does the notation math and validation. Never hand-write ABC
 or edit `song.abc`; sanctioned overrides are `syl`, `meta.allow_1_32`, the form
 plan/`--recompose` and `meta.flag_exceptions` (`references/vocal_craft.md`).
 
-**Loop:** `intake -> Blueprint -> compile -> inspect -> patch Blueprint -> release`.
-After the first clean compile, fix `TARGET edited` and `DURATION`; the other
-style flags are advisory info and their measured values stay in the JSON. Edit
-**only the flagged lines or bars**. A round is one patch, one recompile, one
-inspect: after **two** rounds stop and report the remaining style flags instead
-of hunting for a passing variant. Chasing a number with random variants fits the
-metric, not the music. A new reviewer request or a hard-gate failure starts a
-new round; the two-round stop is only for chasing style metrics. Tempo changed
-after intake? Re-run intake with `NN bpm`, or adjust the blocks. Hard gates
-still must be clean.
+**Loop:** `intake -> Blueprint -> compile -> inspect -> package`.
+Fix hard-gate errors and the lyric `DURATION` window until they pass. Then
+package once and deliver; style flags and target deltas are information, not
+repair orders. Do not chase a metric with random variants. A persistent hard
+gate is reported, not hidden. A target the owner edited is reported, not
+reverted.
 
 ## 1. Intake
 
@@ -158,7 +154,8 @@ Style flags are info, not a patch order; fixes: `references/vocal_craft.md`.
 
 ## 5. Release
 
-Deliver (section 6) when every hard gate above is clean and `syl` covers the vocal bars.
+Deliver (section 6) when every hard gate above is clean, the lyric `DURATION`
+window passes, and `syl` covers the vocal bars.
 Style flags invite a look, not an order; a declared trait or accepted
 exception may stay. `TARGET edited` means `meta.targets` no longer
 matches what intake wrote: change a target only when the owner asked. No `w:`
@@ -181,9 +178,18 @@ python3 <skill>/scripts/package_out.py --intake intake.json \
   [--form-plan plan.json] -o out.zip
 ```
 
-Run it after the last recompile; it refuses to write if a required file is
-missing. Save `out.zip` in the shared outputs folder, present it, and add one
-short note on remaining style flags.
+Package once after the last clean inspect. Save `out.zip` in the outputs
+folder and print the **absolute path of the folder and the file** in the final
+message, for example `Delivered /home/me/out/out.zip`. Use the folder the
+session named for deliverables; if none was named, use the folder where the
+run files were written and state that path. Do not rezip after a style note.
+
+The final message template:
+
+```text
+Delivered: /absolute/path/out.zip
+Remaining style flags: <one short line, or "none">
+```
 
 ## Five rules
 
