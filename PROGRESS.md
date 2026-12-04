@@ -7,7 +7,7 @@ Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi prese
 ## 0.2.17 (install, stop rule, smaller reading)
 
 - [x] I1 install.sh allowlist
-- [ ] I2 README install and quick-start paths
+- [x] I2 README install and quick-start paths
 - [ ] I3 deployed smoke helper + tests/test_install.py
 - [ ] S1 stop rule
 - [ ] S2 default output: no info card, no matches suffix

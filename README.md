@@ -31,22 +31,26 @@ All bands are provisional and advisory.
 
 ## Quick start
 
+Run these from the installed skill folder (the repository root in a checkout):
+
 ```bash
-python3 scripts/intake_lyrics.py --in prompt.txt -o intake.json \
+SKILL=/path/to/project/.opencode/skills/abc-score-writer
+
+python3 "$SKILL/scripts/intake_lyrics.py" --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json
 
 # optional: a target form and a chosen harmony
-python3 scripts/intake_lyrics.py --in prompt.txt -o intake.json \
+python3 "$SKILL/scripts/intake_lyrics.py" --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json \
   --form-plan form.json \
   --progression "Dm C Bb Gm Am F A" --harmonic-rhythm 2
 
-python3 scripts/compile_abc.py \
+python3 "$SKILL/scripts/compile_abc.py" \
   --skeleton blueprint_skeleton.json --fill fill.json -o song.abc \
   --intake intake.json --report song.report.json \
   --validation-out song.validation.abc --strict
 
-python3 scripts/validate_and_inspect.py song.abc \
+python3 "$SKILL/scripts/validate_and_inspect.py" song.abc \
   --report song.report.json --validation song.validation.abc \
   --abc2midi /path/to/abc2midi
 ```
@@ -82,18 +86,24 @@ both an overrun above `max` and a score below `min`.
 
 ## Install
 
-Copy this directory into your skills folder, or package it as a zip:
+The repository root **is** the skill folder. Install it with the allowlist
+script; it copies only runtime files, never `tests/`, `docs/`, release notes or
+development scripts:
 
 ```bash
-# OpenCode
-cp -r abc-score-writer ~/.config/opencode/skills/
-# Claude Code
-cp -r abc-score-writer ~/.claude/skills/
-
-# or package
-cd ..
-zip -r abc-score-writer.zip abc-score-writer
+# from the repository root (the root is the skill folder)
+./install.sh --project /path/to/your/project
+# OpenCode:  /path/to/your/project/.opencode/skills/abc-score-writer
+./install.sh --project /path/to/your/project --claude
+# Claude Code: /path/to/your/project/.claude/skills/abc-score-writer
+./install.sh --global              # ~/.config/opencode/skills/abc-score-writer
+./install.sh --global --claude     # ~/.claude/skills/abc-score-writer
 ```
+
+The destination directory name **is** the skill ID: it must stay
+`abc-score-writer`, because OpenCode and Claude Code derive the skill name from
+the folder. `--force` replaces a non-empty destination; `--list` prints the
+allowlist without copying anything.
 
 `abc2midi` is required for validation. Install it with your package manager
 (`apt-get install abcmidi`, `brew install abcMIDI`) or set `ABC2MIDI`.
