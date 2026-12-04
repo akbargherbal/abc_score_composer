@@ -512,6 +512,15 @@ def build_profile(rows: list[dict], lyrics: dict | None,
                        "pasted ABCs for confirmation. Pass --generic-progression "
                        "to restore the 0.2.8 order.",
             },
+            "ajam": {
+                "harmonic_rhythm_bars": 2,
+                "key": "Bb",
+                "progression": ["Bb", "Eb", "F", "Gm", "Cm", "Dm", "Bb/F", "F7"],
+                "source": "one Ajam run (session 14), final chord set; n=1",
+                "why": "A starting order, not a loop. The run settled here after "
+                       "rejecting the transposed generic default; override when "
+                       "the melody calls.",
+            },
         },
         "defaults": {
             "meter": _mode(meters),
@@ -556,9 +565,11 @@ def build_profile(rows: list[dict], lyrics: dict | None,
             "tempo_floor_2_4": TEMPO_FLOORS["2/4"],
             "tempo_floor_4_4": TEMPO_FLOORS["4/4"],
             "why": "0.2.15: the p95 fit rounded to ten seconds is the cap; "
-                   "max is five seconds under it, min is 90% of the cap rounded "
-                   "down to ten. Tempo starts at the meter default and walks "
-                   "down while non-vocal bars stay at or below 20%.",
+                   "max is five seconds under it, min is 85% of the cap rounded "
+                   "down to ten. 0.2.17 raises the floor from 10% to 15% (user "
+                   "decision): N=553 gives 230 s. Tempo starts at the meter "
+                   "default and walks down while non-vocal bars stay at or "
+                   "below 20%.",
         },
         "files": rows,
     }

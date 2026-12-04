@@ -213,16 +213,23 @@ class LegacyModeTests(unittest.TestCase):
                     old_skel = os.path.join(tmp, base + ".old_skel.json")
                     new_json = os.path.join(tmp, base + ".new.json")
                     new_skel = os.path.join(tmp, base + ".new_skel.json")
+                    # D (0.2.17) changes the duration window in every mode;
+                    # this test guards the line-plan legacy path, so the form
+                    # is pinned and the duration block is excluded.
                     self._intake(os.path.join(ref, "scripts", "intake_lyrics.py"),
-                                 prompt, old_json, old_skel)
+                                 prompt, old_json, old_skel,
+                                 "--no-fit-duration")
                     p = self._intake(
                         os.path.join(SCRIPTS, "intake_lyrics.py"), prompt,
-                        new_json, new_skel, "--line-plan", "legacy")
+                        new_json, new_skel, "--line-plan", "legacy",
+                        "--no-fit-duration")
                     self.assertNotIn("LINE PLAN", p.stdout)
-                    with open(old_json, "rb") as f:
-                        old_intake = f.read()
-                    with open(new_json, "rb") as f:
-                        new_intake = f.read()
+                    with open(old_json, encoding="utf-8") as f:
+                        old_intake = json.load(f)
+                    with open(new_json, encoding="utf-8") as f:
+                        new_intake = json.load(f)
+                    old_intake.pop("duration", None)
+                    new_intake.pop("duration", None)
                     with open(old_skel, "rb") as f:
                         old_skeleton = f.read()
                     with open(new_skel, "rb") as f:

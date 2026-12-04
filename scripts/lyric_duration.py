@@ -11,7 +11,7 @@ Two limits come from the maqamrock work:
   pace of the control take whose score matched its lyrics.  It is the legacy
   path, kept byte-identical outside the measured letter range.
 * **p95 window** -- from 0.2.15 the p95 fit ``111.1 + 0.3126 * N`` rounded to
-  ten seconds is the cap; the accepted score sits between 90% of the cap
+  ten seconds is the cap; the accepted score sits between 85% of the cap
   (rounded down to ten seconds) and five seconds under it.
 
 The bar ceiling converts a duration at the score's tempo and meter, rounded to
@@ -38,11 +38,11 @@ BARS_PER_PHRASE = 4
 
 # 0.2.15 duration window (user decision).  The cap is the p95 fit rounded to
 # ten seconds; the accepted score may sit five seconds below it and no lower
-# than 90% of it, rounded down to ten seconds.  `SHARE_MAX` is the largest
+# than 85% of it, rounded down to ten seconds.  `SHARE_MAX` is the largest
 # share of bars allowed to have no vocal note.
 CAP_ROUND_SECONDS = 10
 WINDOW_MARGIN_SECONDS = 5
-WINDOW_FLOOR_FRACTION = 0.10
+WINDOW_FLOOR_FRACTION = 0.15
 SHARE_MAX = 0.20
 WINDOW_LETTERS = (400, 800)          # full-confidence range
 WINDOW_NOTICE_LETTERS = (328, 829)   # window applies, with a notice
@@ -68,8 +68,8 @@ def window(n_letters: int, quantile: float = DEFAULT_CAP_QUANTILE,
     """Return the 0.2.15 duration window for a lyric letter count.
 
     The coefficients are the existing p95 fit.  ``cap_s`` is that fit rounded
-    to ten seconds, ``max_s`` is five seconds under it and ``min_s`` is 90% of
-    the cap rounded down to ten seconds.  N=553 gives 283.97 -> 280 / 275 / 250.
+    to ten seconds, ``max_s`` is five seconds under it and ``min_s`` is 85% of
+    the cap rounded down to ten seconds.  N=553 gives 283.97 -> 280 / 275 / 230.
     """
     n = max(0, int(n_letters))
     raw_s = p95_seconds(n, quantile)

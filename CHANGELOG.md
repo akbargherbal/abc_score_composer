@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.17
+
+### Duration window floor (behaviour change from 0.2.15)
+
+- The lower edge of the lyric duration window moves from 90% to 85% of the
+  cap (`WINDOW_FLOOR_FRACTION` 0.15). At N = 553 the accepted window is now
+  230–275 s (was 250–275 s); at N = 571 it is 240–285 s.
+- This is a user decision: the owner accepted that 230 s sits below the liked
+  4:10–4:40 audio. The p95 cap, the five-second max margin and the 20%
+  non-vocal share are unchanged, and the goldens are byte-identical.
+
 ## 0.2.16
 
 Intake now plans each lyric line from its own words: whether it starts on the

@@ -42,8 +42,8 @@ The skeleton's sections, bars, `ch`, `syl` and `meta.targets` are **defaults**;
 
 **Lyric duration window.** Intake counts Arabic letters (`Lo`, U+0600–U+06FF;
 tashkeel/digits excluded). 400–800 uses the p95 window `111.1 + 0.3126 × N`
-rounded to 10 s: cap/max/min = cap, cap−5 s, floor(0.9 × cap / 10) × 10
-(N=553 → 280/275/250 s). 328–399 and 801–829 use it with a notice; outside
+rounded to 10 s: cap/max/min = cap, cap−5 s, floor(0.85 × cap / 10) × 10
+(N=553 → 280/275/230 s). 328–399 and 801–829 use it with a notice; outside
 328–829 keeps `0.371 × N` and tempo 74. Tempo starts at 66 (2/4) or 110 (4/4),
 walks down until 4-bar instrumental blocks fit; non-vocal bars stay ≤20%.
 Intro/outro first, then interludes; never lengthen a lyric line. A tempo in the

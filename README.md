@@ -70,7 +70,7 @@ lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.
 Intake sizes the score from the words. From 0.2.15 a lyric with 400–800 Arabic
 letters (Unicode `Lo` in U+0600–U+06FF, so tashkeel, punctuation and Latin text
 do not count) uses the p95 fit `111.1 + 0.3126 × N`, rounded to ten seconds:
-the cap is 280 s at N = 553, the accepted window is 250–275 s. 328–399 and
+the cap is 280 s at N = 553, the accepted window is 230–275 s. 328–399 and
 801–829 use the same window with a thin-data notice; outside 328–829 the old
 `0.371 s/letter` cap and tempo 74 are kept.
 

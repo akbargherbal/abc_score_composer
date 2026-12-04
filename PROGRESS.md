@@ -16,7 +16,7 @@ Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi prese
 - [x] R3 bracketed error tags
 - [x] R4 remove target_profile pointer from SKILL
 - [x] M1 measured Ajam progression + no-entry notice
-- [ ] D1 duration window floor 15% (behaviour change)
+- [x] D1 duration window floor 15% (behaviour change)
 - [ ] Release: VERSION, CHANGELOG, PROGRESS, dist, tag
 
 Last step: I3 (deployed smoke). Next: S1 stop rule.

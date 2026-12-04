@@ -26,8 +26,8 @@ full lists under `LOCATIONS (full)` (also available as `flag_locations` in
 
 From 0.2.15 a lyric with 400–800 Arabic letters is sized by the p95 fit, not
 the old 0.371 s/letter ceiling. `cap` is `111.1 + 0.3126 × N` rounded to ten
-seconds; `max` is five seconds under the cap; `min` is 90% of the cap rounded
-down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 250 s.
+seconds; `max` is five seconds under the cap; `min` is 85% of the cap rounded
+down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 230 s.
 328–399 and 801–829 use the same window with a thin-data notice; outside
 328–829 the legacy 0.371 s/letter cap and tempo 74 are kept.
 
@@ -43,7 +43,7 @@ it needs a larger share, the intake prints a warning instead of changing it.
 | `quantile` | Fit used for the window cap. | p95 of the letter/duration fit | value 0.95 | target_profile.duration_window.quantile | Definition only. |
 | `cap_round_s` | Rounding step for the cap. | seconds | value 10 | target_profile.duration_window.cap_round_s | Definition only. |
 | `max_margin_s` | Distance from cap to max. | seconds | value 5 | target_profile.duration_window.max_margin_s | Definition only. |
-| `min_floor_frac` | Distance from cap to min. | fraction of cap | value 0.10 | target_profile.duration_window.min_floor_frac | Definition only. |
+| `min_floor_frac` | Distance from cap to min. | fraction of cap | value 0.15 | target_profile.duration_window.min_floor_frac | Definition only. |
 | `share_max` | Ceiling on bars without a vocal note. | non-vocal bars ÷ all bars | max 0.20 | target_profile.duration_window.share_max | Add fewer instrumental bars or raise the tempo inside the range. |
 | `letters_min` | Lower edge of the full-confidence window. | Arabic `Lo` letters | value 400 | target_profile.duration_window.letters_min | Definition only. |
 | `letters_max` | Upper edge of the full-confidence window. | Arabic `Lo` letters | value 800 | target_profile.duration_window.letters_max | Definition only. |

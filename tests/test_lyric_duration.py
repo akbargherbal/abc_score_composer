@@ -55,7 +55,7 @@ class DurationHelpersTests(unittest.TestCase):
         self.assertEqual(w["raw_s"], 283.97)
         self.assertEqual(w["cap_s"], 280)
         self.assertEqual(w["max_s"], 275)
-        self.assertEqual(w["min_s"], 250)
+        self.assertEqual(w["min_s"], 230)
         self.assertEqual(CAP_COEFFS[0.95], (111.1, 0.3126))
         self.assertAlmostEqual(p95_seconds(553), w["raw_s"], places=2)
 
@@ -94,10 +94,9 @@ class DurationHelpersTests(unittest.TestCase):
 class WindowTempoTests(unittest.TestCase):
     def test_share_table_at_112_sung_bars(self):
         win = window(553)
-        for tempo in (66, 64, 62):
-            self.assertIsNone(instrumental_bars_for(
-                112, tempo, "2/4", win, share_max=0.15), tempo)
-        for tempo in (61, 60):
+        # 0.2.17: the 15% floor (230 s) now holds at every tempo in the range,
+        # so the old "15% cannot fit" demonstration is gone.
+        for tempo in (66, 64, 62, 61, 60):
             self.assertEqual(instrumental_bars_for(
                 112, tempo, "2/4", win, share_max=0.15), 16, tempo)
         for tempo in (66, 64, 62, 61, 60):
@@ -118,15 +117,19 @@ class WindowTempoTests(unittest.TestCase):
         four = choose_window_tempo(112, "4/4", win)
         self.assertEqual((four["tempo"], four["instrumental_bars"]), (110, 12))
 
-    def test_brief_tempo_wins_and_warns_when_share_is_exceeded(self):
+    def test_brief_tempo_70_fits_and_74_warns(self):
         win = window(553)
-        got = choose_window_tempo(112, "2/4", win, tempo_hint=70)
-        self.assertEqual(got["tempo"], 70)
-        self.assertIsNotNone(got["warning"])
+        fits = choose_window_tempo(112, "2/4", win, tempo_hint=70)
+        self.assertEqual(fits["tempo"], 70)
+        self.assertIsNone(fits["warning"])
         bar_s = beats_per_bar("2/4") * 60.0 / 70
-        total = (112 + got["instrumental_bars"]) * bar_s
+        total = (112 + fits["instrumental_bars"]) * bar_s
         self.assertGreaterEqual(total, win["min_s"])
         self.assertLessEqual(total, win["max_s"])
+
+        warns = choose_window_tempo(112, "2/4", win, tempo_hint=74)
+        self.assertEqual(warns["tempo"], 74)
+        self.assertIsNotNone(warns["warning"])
 
 
 class FitTests(unittest.TestCase):
@@ -215,23 +218,24 @@ class IntakeTests(unittest.TestCase):
         p, data, skel, _tmp = self._intake()
         self.assertIn("DURATION letters=571", p.stdout)
         self.assertIn("cap=290 s", p.stdout)
-        self.assertIn("WINDOW 260-285 s", p.stdout)
+        self.assertIn("WINDOW 240-285 s", p.stdout)
         self.assertIn("[window]", p.stdout)
         d = data["duration"]
         self.assertEqual(d["fit"], "window")
         self.assertEqual(d["window_status"], "window")
         self.assertEqual(d["cap_seconds"], 290)
+        self.assertEqual(d["cap_bars"], 160)
         self.assertEqual(d["max_seconds"], 285)
-        self.assertEqual(d["min_seconds"], 260)
-        self.assertEqual(d["tempo"], 64)
+        self.assertEqual(d["min_seconds"], 240)
+        self.assertEqual(d["tempo"], 66)
         self.assertEqual(d["instrumental_bars"], 28)
         self.assertEqual(d["skeleton_bars"], 144)
         self.assertEqual(d["skeleton_bars_before"], 116)
-        self.assertEqual(d["bars_delta"], -12)
+        self.assertEqual(d["bars_delta"], -16)
         self.assertEqual(d["trimmed"], 0)
         self.assertEqual(d["over"], 0)
         self.assertLessEqual(d["non_vocal_share"], 0.20)
-        self.assertGreaterEqual(d["predicted_seconds"], 260)
+        self.assertGreaterEqual(d["predicted_seconds"], 240)
         self.assertLessEqual(d["predicted_seconds"], 285)
         self.assertEqual(_skeleton_bar_count(skel), 144)
         self.assertTrue(all(r["est_bars"] in (2, 4) for r in data["lines"]))
@@ -274,7 +278,7 @@ class IntakeTests(unittest.TestCase):
         duration_lines = [x for x in v.stdout.splitlines()
                           if x.startswith("DURATION")]
         self.assertEqual(len(duration_lines), 1)
-        self.assertIn("vs lyric window 260-285 s", duration_lines[0])
+        self.assertIn("vs lyric window 240-285 s", duration_lines[0])
         self.assertNotIn("exceeds lyric window", v.stdout)
         data = json.loads(run([os.path.join(SCRIPTS,
                                            "validate_and_inspect.py"),
@@ -287,14 +291,14 @@ class IntakeTests(unittest.TestCase):
         abc, report = self._compile(out, skel, tmp)
         rep = load(report)
         over = os.path.join(tmp, "over.json")
-        rep["duration"]["max_seconds"] = 269
+        rep["duration"]["max_seconds"] = 255
         with open(over, "w", encoding="utf-8") as f:
             json.dump(rep, f)
         v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
                  "--report", over], check=True)
         flags = [x for x in v.stdout.splitlines() if x.startswith("DURATION")]
         self.assertEqual(len(flags), 1)
-        self.assertIn("exceeds lyric window max 269 s", flags[0])
+        self.assertIn("exceeds lyric window max 255 s", flags[0])
         self.assertIn("instrumental bars", flags[0])
         under = os.path.join(tmp, "under.json")
         rep["duration"]["min_seconds"] = 271
