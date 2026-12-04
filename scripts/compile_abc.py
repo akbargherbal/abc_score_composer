@@ -113,7 +113,11 @@ def validate_chord(ch: str) -> str:
     if not ch:
         return ""
     if not CHORD_RE.match(ch):
-        raise CompileError("bad_chord", f"unsupported chord symbol {ch!r}")
+        raise CompileError(
+            "bad_chord",
+            f"unsupported chord symbol {ch!r}; accepted roots A-G with "
+            "optional #/b; qualities: '', m, maj7, m7, 7, 6, m6, m7b5, dim, "
+            "aug, sus2, sus4, 7sus4, 9, m9, dim7, maj9, 5; optional /bass")
     return ch
 
 
@@ -134,14 +138,21 @@ def normalize_chords(ch, beats: Fraction) -> list[dict]:
         elif isinstance(item, (list, tuple)) and len(item) == 2:
             beat, symbol = item
         else:
-            raise CompileError("bad_chord", f"bad chord entry {item!r}")
+            raise CompileError(
+                "bad_chord",
+                f"bad chord entry {item!r}; accepted: "
+                "{'beat': 0, 'symbol': 'Dm'} or [0, 'Dm']")
         try:
             beat = as_fraction(beat)
         except Exception:
-            raise CompileError("bad_chord", f"bad chord beat {beat!r}")
+            raise CompileError(
+                "bad_chord",
+                f"bad chord beat {beat!r}; accepted: a beat inside the bar")
         if beat < 0 or beat >= beats:
-            raise CompileError("bad_chord",
-                               f"chord beat {beat} is outside the {beats}-beat bar")
+            raise CompileError(
+                "bad_chord",
+                f"chord beat {beat} is outside the {beats}-beat bar; "
+                "accepted: a beat inside the bar")
         out.append({"beat": beat, "symbol": validate_chord(symbol)})
     out.sort(key=lambda x: x["beat"])
     return out
@@ -581,12 +592,18 @@ def merge_fill(skeleton: dict, fill: dict) -> dict:
 
     rows_by_section = fill.get("fill")
     if not isinstance(rows_by_section, dict):
-        raise CompileError("bad_fill", "fill.json needs a 'fill' object keyed by section")
+        raise CompileError(
+            "bad_fill",
+            "fill.json needs a 'fill' object keyed by section; accepted "
+            "top-level keys: meta, motifs, fill")
     sections = merged.get("sections") or []
     known = {s.get("id") for s in sections}
     unknown = [sid for sid in rows_by_section if sid not in known]
     if unknown:
-        raise CompileError("bad_fill", f"unknown section(s) in fill: {', '.join(unknown)}")
+        raise CompileError(
+            "bad_fill",
+            f"unknown section(s) in fill: {', '.join(unknown)}; known "
+            f"sections: {', '.join(sorted(k for k in known if k))}")
 
     for sec in sections:
         sid = sec.get("id")
@@ -599,14 +616,20 @@ def merge_fill(skeleton: dict, fill: dict) -> dict:
                 )
             continue
         if sid not in rows_by_section:
-            raise CompileError("bad_fill", f"missing section {sid!r} in fill")
+            raise CompileError(
+                "bad_fill",
+                f"missing section {sid!r} in fill; accepted: add every "
+                "skeleton section; same_as sections are filled through "
+                "their source")
         rows = rows_by_section[sid]
         bars = sec.get("bars") or []
         if not isinstance(rows, list) or len(rows) != len(bars):
             got = len(rows) if isinstance(rows, list) else "not a list"
             raise CompileError(
                 "bad_fill",
-                f"section {sid!r} needs {len(bars)} [voc,ins] rows, got {got}",
+                f"section {sid!r} needs {len(bars)} rows, got {got}; "
+                "accepted rows: [voc, ins], [voc, ins, ch, syl], or "
+                "{voc, ins, ch, syl}",
             )
         for i, row in enumerate(rows):
             ch = syl = None
@@ -616,7 +639,8 @@ def merge_fill(skeleton: dict, fill: dict) -> dict:
                     raise CompileError(
                         "bad_fill",
                         f"section {sid!r} bar {i + 1} has unknown key(s): "
-                        f"{', '.join(unknown_keys)}",
+                        f"{', '.join(unknown_keys)}; accepted keys: voc, ins, "
+                        "ch, syl",
                     )
                 voc = row.get("voc")
                 ins = row.get("ins")
@@ -629,8 +653,8 @@ def merge_fill(skeleton: dict, fill: dict) -> dict:
             else:
                 raise CompileError(
                     "bad_fill",
-                    f"section {sid!r} bar {i + 1} must be [voc, ins], "
-                    f"[voc, ins, ch, syl], or a dict of those keys",
+                    f"section {sid!r} bar {i + 1} must be one of [voc, ins], "
+                    "[voc, ins, ch, syl], or {voc, ins, ch, syl}",
                 )
             bars[i]["voc"] = "rest" if voc in (None, "") else str(voc)
             bars[i]["ins"] = "rest" if ins in (None, "") else str(ins)

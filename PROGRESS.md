@@ -12,7 +12,7 @@ Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi prese
 - [x] S1 stop rule and absolute delivery path
 - [x] S2 default output: no info card, no matches suffix
 - [x] R1 one table of all lines
-- [ ] R2 accepted forms in bad_fill/bad_chord
+- [x] R2 accepted forms in bad_fill/bad_chord
 - [ ] R3 bracketed error tags
 - [ ] R4 remove target_profile pointer from SKILL
 - [ ] M1 measured Ajam progression + no-entry notice

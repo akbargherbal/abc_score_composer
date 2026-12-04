@@ -86,6 +86,7 @@ class AuthorFillTests(unittest.TestCase):
                         "--merge", FILL)
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("note crosses verse_1 bar 1", p.stderr)
+        self.assertIn("accepted: shorten it or split it with ~", p.stderr)
 
     def test_output_passes_the_compiler_check(self):
         fill = load(FILL)
@@ -141,6 +142,22 @@ class AuthorFillTests(unittest.TestCase):
                         "--derive-syl")
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("--derive-syl needs --intake", p.stderr)
+
+    def test_literal_syl_names_the_accepted_form(self):
+        skeleton = load(SKELETON)
+        skeleton["sections"][1]["bars"][0]["syl"] = "1 2 3"
+        path = self.path("literal_syl.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(skeleton, f)
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"verse_1.L1": "1:1"}, f)
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", path, "--lines", lines_path,
+                 "--out", self.path("out.json"), "--merge", FILL])
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("literal syl", p.stderr)
+        self.assertIn("accepted: @line references from intake", p.stderr)
 
     def test_bar_with_two_lines_is_rejected(self):
         skeleton = load(SKELETON)

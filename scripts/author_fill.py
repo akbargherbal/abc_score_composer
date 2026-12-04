@@ -107,8 +107,8 @@ def line_bars(skeleton: dict) -> dict[str, list[tuple[str, int, int]]]:
             refs = LINE_RE.findall(str(syl))
             if not refs:
                 raise FillError(
-                    f"{sec['id']} bar {bi + 1} has literal syl; author_fill "
-                    f"needs @line references from intake")
+                    f"{sec['id']} bar {bi + 1} has literal syl; accepted: "
+                    f"@line references from intake, not literal syllables")
             ids = list(dict.fromkeys(refs))
             if len(ids) > 1:
                 raise FillError(
@@ -157,7 +157,7 @@ def cut_line(text: str, bars: list[tuple[str, int, int]],
                 continue
             raise FillError(
                 f"note crosses {bars[bi][0]} bar {bars[bi][1] + 1}; "
-                f"shorten it or split it with a tie (~)")
+                f"accepted: shorten it or split it with ~")
     if bi < len(bars) and pos:
         raise FillError(
             f"{bars[bi][0]} bar {bars[bi][1] + 1} is short by "

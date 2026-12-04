@@ -94,6 +94,8 @@ class ChordProfileTests(unittest.TestCase):
                  "--progression", "Hm"])
         self.assertEqual(p.returncode, 2)
         self.assertIn("bad progression", p.stderr)
+        self.assertIn("m7b5", p.stderr)
+        self.assertIn("accepted", p.stderr)
 
     def test_missing_profile_falls_back_to_the_old_loop(self):
         skeleton, stdout = self._skeleton(
