@@ -1490,23 +1490,24 @@ def main() -> int:
     if args.cadence_reserve:
         print(f"CADENCE last bar of each line gives up {args.cadence_reserve} "
               "syllable(s)")
-    for sec in sections:
-        total_bars = _section_total_bars(sec)
-        pad = total_bars - int(sec["est_bars"])
-        pad_text = f" (+{pad} inst)" if pad else ""
-        print(f"\n[{sec['name']}] key={sec['key']} kind={sec['kind']} "
-              f"lines={sec['line_count']} bayts={sec['bayts']} syl={sec['syllables']} "
-              f"bars~{total_bars}{pad_text}")
-        if sec["cues"]:
-            print(f"  cues: {sec['cues']}")
-        for lid in sec["lines"]:
-            r = next(x for x in line_records if x["id"] == lid)
-            est = " estimated" if r["estimated"] else ""
-            print(f"  {r['id']:18s} {r['role']:4s} bayt {r['bayt']} "
-                  f"{r['count']:3d} syl  ~{r['est_bars']} bars{est}  {r['text'][:60]}")
     if line_plan is not None:
-        for line in card_lines(line_plan, line_records):
+        for line in card_lines(line_plan, line_records, sections):
             print(line)
+    else:
+        for sec in sections:
+            total_bars = _section_total_bars(sec)
+            pad = total_bars - int(sec["est_bars"])
+            pad_text = f" (+{pad} inst)" if pad else ""
+            print(f"\n[{sec['name']}] key={sec['key']} kind={sec['kind']} "
+                  f"lines={sec['line_count']} bayts={sec['bayts']} syl={sec['syllables']} "
+                  f"bars~{total_bars}{pad_text}")
+            if sec["cues"]:
+                print(f"  cues: {sec['cues']}")
+            for lid in sec["lines"]:
+                r = next(x for x in line_records if x["id"] == lid)
+                est = " estimated" if r["estimated"] else ""
+                print(f"  {r['id']:18s} {r['role']:4s} bayt {r['bayt']} "
+                      f"{r['count']:3d} syl  ~{r['est_bars']} bars{est}  {r['text'][:60]}")
     for item in outliers:
         print(f"INFO outlier {item['id']} {item['count']} syl vs median "
               f"{item['median']:g}")

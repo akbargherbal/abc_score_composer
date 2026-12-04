@@ -18,7 +18,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from intake_lyrics import WORD_RE, syllabify_word  # noqa: E402
+from intake_lyrics import WORD_RE, _section_total_bars, syllabify_word  # noqa: E402
 from prosody_weight import weights  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -170,35 +170,86 @@ def build_plan(line_records: list[dict], meter: str,
     }
 
 
-def card_lines(line_plan: dict, line_records: list[dict]) -> list[str]:
-    """Compact line card: words grouped, heavy marked, start/breath/end."""
-    out = ["LINE PLAN  (| word, * heavy; beats)"]
+def _line_tokens(rec: dict, item: dict) -> str:
+    """Full syllable text for one line, words separated by ``|``."""
+    tokens = list(rec.get("syllables") or [])
+    words = item.get("words") or []
+    heavy = item.get("weights") or ""
+    chunks: list[str] = []
+    current: list[str] = []
+    last_word = None
+    for index, token in enumerate(tokens):
+        word_index = words[index] if index < len(words) else 0
+        if last_word is not None and word_index != last_word:
+            chunks.append(" ".join(current))
+            current = []
+        mark = "*" if index < len(heavy) and heavy[index] == "H" else ""
+        current.append(token + mark)
+        last_word = word_index
+    if current:
+        chunks.append(" ".join(current))
+    return " | ".join(chunks)
+
+
+def _section_row(sec: dict) -> str:
+    total_bars = _section_total_bars(sec)
+    pad = total_bars - int(sec.get("est_bars") or 0)
+    pad_text = f" (+{pad} inst)" if pad else ""
+    bayts = int(sec.get("bayts") or 0)
+    return (f"[{sec.get('name') or sec.get('key')} | {sec.get('kind')} | "
+            f"{int(sec.get('line_count') or 0)} lines | {bayts} bayt"
+            f"{'s' if bayts != 1 else ''} | {int(sec.get('syllables') or 0)} syl"
+            f" | {total_bars} bars{pad_text}]")
+
+
+def card_lines(line_plan: dict, line_records: list[dict],
+               sections: list[dict] | None = None) -> list[str]:
+    """One table of every line, with section boundaries.
+
+    The table is additive: ``intake.json`` stays the source for any field that
+    is not printed here.  Line numbers are global, in ``line_records`` order.
+    """
+    out = ["LINE PLAN  (all lines; | word, * heavy; beats)"]
     by_id = {rec["id"]: rec for rec in line_records}
-    for lid, item in (line_plan.get("lines") or {}).items():
-        rec = by_id.get(lid) or {}
-        tokens = list(rec.get("syllables") or [])
-        words = item.get("words") or []
-        heavy = item.get("weights") or ""
-        chunks: list[str] = []
-        current: list[str] = []
-        last_word = None
-        for index, token in enumerate(tokens):
-            word_index = words[index] if index < len(words) else 0
-            if last_word is not None and word_index != last_word:
-                chunks.append("".join(current))
-                current = []
-            mark = "*" if index < len(heavy) and heavy[index] == "H" else ""
-            current.append(token + mark)
-            last_word = word_index
-        if current:
-            chunks.append("".join(current))
-        start = item.get("start") or "on_beat"
-        if start.startswith("pickup:"):
-            start = "pickup " + start.split(":", 1)[1]
-        breaths = item.get("inner_breaths") or []
-        breath = ("after " + ", ".join(
-            f"{b['after_syl']} ({_beat(b['max_beats'])})" for b in breaths)
-            if breaths else "none")
-        out.append(f"  {lid:18s} {' | '.join(chunks)}  "
-                   f"start {start} | breath {breath} | end {item.get('ending')}")
+    items = line_plan.get("lines") or {}
+
+    groups: list[tuple[dict | None, list[dict]]] = []
+    if sections:
+        seen: set[str] = set()
+        for sec in sections:
+            recs = [by_id[lid] for lid in sec.get("lines") or []
+                    if lid in by_id]
+            seen.update(rec["id"] for rec in recs)
+            groups.append((sec, recs))
+        leftovers = [rec for rec in line_records if rec["id"] not in seen]
+        if leftovers:
+            groups.append((None, leftovers))
+    else:
+        groups.append((None, list(line_records)))
+
+    number = 0
+    for sec, recs in groups:
+        if sec is not None:
+            out.append(_section_row(sec))
+            if sec.get("cues"):
+                out.append(f"  cues: {sec['cues']}")
+        for rec in recs:
+            lid = rec["id"]
+            item = items.get(lid) or {}
+            number += 1
+            tokens = _line_tokens(rec, item)
+            start = item.get("start") or "on_beat"
+            if start.startswith("pickup:"):
+                start = "pickup " + start.split(":", 1)[1]
+            breaths = item.get("inner_breaths") or []
+            breath = ("after " + ", ".join(
+                f"{b['after_syl']} ({_beat(b['max_beats'])})" for b in breaths)
+                if breaths else "none")
+            est = " estimated" if rec.get("estimated") else ""
+            out.append(
+                f"  {number:3d}  {lid:18s} {str(rec.get('role') or ''):5s} "
+                f"bayt {int(rec.get('bayt') or 1):<2d} "
+                f"{int(rec.get('count') or 0):3d} syl  "
+                f"~{int(rec.get('est_bars') or 0)} bars{est}  {tokens}  "
+                f"start {start} | breath {breath} | end {item.get('ending')}")
     return out

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -111,7 +112,13 @@ class LinePlanTests(unittest.TestCase):
         self.assertEqual(summary["lines"], 4)
         self.assertEqual(summary["start_with_rest"], 1)
         self.assertEqual(summary["ending_rest"], 1)
-        card = "\n".join(card_lines(plan, records))
+        sections = [{
+            "name": "Verse 1", "kind": "verse", "line_count": 4, "bayts": 2,
+            "syllables": sum(len(rec["syllables"]) for rec in records),
+            "est_bars": 16, "instrumental_before": 0,
+            "instrumental_after": 0, "lines": [rec["id"] for rec in records],
+        }]
+        card = "\n".join(card_lines(plan, records, sections))
         self.assertIn("LINE PLAN", card)
         self.assertIn("start pickup 0.5", card)
         self.assertIn("breath after", card)
@@ -310,6 +317,49 @@ class IntakePlanTests(unittest.TestCase):
         self.assertIn("| breath ", stdout)
         self.assertIn("| end ", stdout)
         self.assertNotIn("line_plan", skeleton)
+
+    def test_line_table_has_every_line_in_order(self):
+        stdout, data, _skeleton = self._intake()
+        rows = [ln for ln in stdout.splitlines()
+                if re.match(r"^\s+\d+\s+\S+\.\S+", ln)]
+        records = data["lines"]
+        self.assertEqual(len(rows), data["totals"]["lines"])
+        numbers = [int(row.split()[0]) for row in rows]
+        self.assertEqual(numbers, list(range(1, len(records) + 1)))
+        ids = [row.split()[1] for row in rows]
+        self.assertEqual(ids, [rec["id"] for rec in records])
+        plan = data["line_plan"]
+        for row, rec in zip(rows, records):
+            item = plan["lines"][rec["id"]]
+            self.assertIn(rec["role"], row)
+            self.assertIn(f"bayt {rec['bayt']}", row)
+            self.assertIn(f"{rec['count']:3d} syl", row)
+            self.assertIn(f"~{rec['est_bars']} bars", row)
+            if rec["estimated"]:
+                self.assertIn("estimated", row)
+            for token in rec["syllables"]:
+                self.assertIn(token, row)
+            self.assertIn("start ", row)
+            self.assertIn("| breath ", row)
+            self.assertIn("| end ", row)
+            self.assertIn(item["ending"], row)
+
+        section_rows = [ln for ln in stdout.splitlines() if ln.startswith("[")]
+        self.assertEqual(len(section_rows), len(data["sections"]))
+        for row, sec in zip(section_rows, data["sections"]):
+            self.assertIn(sec["name"], row)
+            self.assertIn(sec["kind"], row)
+            self.assertIn(f"{sec['line_count']} lines", row)
+            self.assertIn(f"{sec['bayts']} bayt", row)
+            self.assertIn(f"{sec['syllables']} syl", row)
+        for sec in data["sections"]:
+            self.assertNotIn(f"[{sec['name']}] key=", stdout)
+
+    def test_legacy_keeps_the_old_section_lines(self):
+        stdout, _data, _skeleton = self._intake("--line-plan", "legacy")
+        self.assertNotIn("LINE PLAN", stdout)
+        self.assertIn("[Verse 1] key=verse_1", stdout)
+        self.assertIn("sadr bayt 1", stdout)
 
     def test_line_plan_profile_is_switchable(self):
         tmp = tempfile.mkdtemp(prefix="abc_line_profile_")
