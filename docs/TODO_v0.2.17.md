@@ -35,6 +35,11 @@ Prerequisite: tag `v0.2.16-rc1` (still pending).
   extracted from `intake.json` is in the table.
 - `bad_fill` error lists the accepted forms of the field.
 - Bad-chord error lists the accepted chords.
+- **Error tags (for tracing):** every runtime error message starts with a fixed bracketed tag
+  naming its kind, e.g. `[bad_fill]`, `[bad_chord]`. Tags appear on failure only; normal output
+  gets no markers. This gives the agent the error kind at a glance and lets session analysis
+  count errors by regex. Apply it in the same edit that rewrites the two messages above, to all
+  error paths of the runtime scripts. The plan must check existing tests that match error text.
 - Remove the SKILL.md pointer to `target_profile.json` (replace text, no growth).
 
 ## 4. Per-maqam default chords (low priority)
@@ -58,3 +63,5 @@ Prerequisite: tag `v0.2.16-rc1` (still pending).
 - Script the chasing of advisory numbers (no evidence it improves the sound).
 - Add a tool for what an average model already knows.
 - Isolate part of the song from its context.
+- Print the tool or script name in every output for tracing (the command is already in the
+  session; the marker would cost context on every call and miss agent-written scripts).
