@@ -61,8 +61,8 @@ class CheckTests(unittest.TestCase):
                  "--intake", INTAKE, "--check"])
         self.assertEqual(p.returncode, 1, p.stdout)
         self.assertIn("CHECK FAILED", p.stdout)
-        self.assertIn("bar_sum in intro bar 1", p.stdout)
-        self.assertIn("bar_sum in intro bar 2", p.stdout)
+        self.assertIn("[bar_sum] in intro bar 1", p.stdout)
+        self.assertIn("[bar_sum] in intro bar 2", p.stdout)
 
     def test_check_json_has_craft_and_variety(self):
         p = check("--json")

@@ -59,6 +59,28 @@ class CompileError(Exception):
         self.bar = bar
 
 
+def tagged_error(err: dict) -> dict:
+    """Return a copy of an error with ``[code]`` as the first message token.
+
+    ``CompileError.msg`` and the in-memory error dicts stay raw so tests and
+    internal callers keep the old substring; only the printed/JSON surfaces are
+    tagged.  The guard keeps a tag from being added twice.
+    """
+    code = str(err.get("code") or "error")
+    msg = str(err.get("msg") or "")
+    tagged = dict(err)
+    if not msg.startswith(f"[{code}]"):
+        tagged["msg"] = f"[{code}] {msg}"
+    return tagged
+
+
+def tagged_result(result: dict) -> dict:
+    """Copy a result whose ``errors`` messages carry the bracketed tag."""
+    out = dict(result)
+    out["errors"] = [tagged_error(err) for err in result.get("errors") or []]
+    return out
+
+
 def as_fraction(value, default: Fraction | None = None) -> Fraction:
     if value is None:
         if default is not None:
@@ -1368,7 +1390,7 @@ def print_check(result: dict) -> None:
                 where = f" in {err['section']}"
                 if err.get("bar") is not None:
                     where += f" bar {int(err['bar']) + 1}"
-            print(f"  {err['code']}{where}: {err['msg']}")
+            print(f"  [{err['code']}]{where}: {err['msg']}")
         if len(result["errors"]) > 20:
             print(f"  ... {len(result['errors']) - 20} more errors")
         for warn in result.get("warnings", [])[:8]:
@@ -1464,27 +1486,32 @@ def main() -> int:
         intake = load_json(args.intake) if args.intake else None
         result = compile_blueprint(bp, intake=intake, strict=args.strict)
     except CompileError as exc:
-        err = {"ok": False, "errors": [{"code": exc.code, "section": exc.section,
-                                        "bar": exc.bar, "msg": exc.msg}]}
+        err = {"ok": False, "errors": [tagged_error(
+            {"code": exc.code, "section": exc.section,
+             "bar": exc.bar, "msg": exc.msg})]}
         print(dump_json(err, args.report, pretty=True))
         return 1
     except FileNotFoundError as exc:
-        print(json.dumps({"ok": False, "errors": [{"code": "missing_file", "msg": str(exc)}]}))
+        print(json.dumps({"ok": False, "errors": [
+            {"code": "missing_file", "msg": f"[missing_file] {exc}"}]}))
         return 2
     except Exception as exc:
-        print(json.dumps({"ok": False, "errors": [{"code": "internal", "msg": str(exc)}]}))
+        print(json.dumps({"ok": False, "errors": [
+            {"code": "internal", "msg": f"[internal] {exc}"}]}))
         return 2
 
     if args.check:
         checked = check_result(result)
         if args.json:
-            print(dump_json(checked, None, pretty=args.pretty))
+            print(dump_json(tagged_result(checked), None, pretty=args.pretty))
         else:
             print_check(checked)
         return 0 if checked["ok"] else 1
 
     if not result["ok"]:
-        rep = {"ok": False, "errors": result.get("errors", []),
+        rep = {"ok": False,
+               "errors": [tagged_error(err)
+                          for err in result.get("errors", [])],
                "warnings": result.get("warnings", [])}
         print(dump_json(rep, args.report, pretty=True))
         return 1

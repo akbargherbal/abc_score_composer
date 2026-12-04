@@ -65,6 +65,7 @@ class IntraBarChordTests(unittest.TestCase):
         p = run([os.path.join(SCRIPTS, "compile_abc.py"),
                  "--skeleton", paths[0], "--fill", paths[1],
                  "-o", os.path.join(tmp, "x.abc")])
+        self.assertIn("[bad_chord]", p.stdout)
         self.assertIn("bad_chord", p.stdout)
 
 

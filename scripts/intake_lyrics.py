@@ -1130,11 +1130,12 @@ def main() -> int:
         try:
             form_plan = load_json(args.form_plan)
         except Exception as exc:
-            print(f"bad form plan {args.form_plan}: {exc}", file=sys.stderr)
+            print(f"[bad_form_plan] bad form plan {args.form_plan}: {exc}",
+                  file=sys.stderr)
             return 2
         if form_plan.get("schema") not in (None, "form_plan/1"):
-            print(f"unsupported form plan schema: {form_plan.get('schema')}",
-                  file=sys.stderr)
+            print(f"[bad_form_plan] unsupported form plan schema: "
+                  f"{form_plan.get('schema')}", file=sys.stderr)
             return 2
 
     recompose = {s.strip() for arg in args.recompose
@@ -1149,14 +1150,15 @@ def main() -> int:
         try:
             progression = [validate_chord(t) for t in tokens]
         except CompileError as exc:
-            print(f"bad progression: {exc}", file=sys.stderr)
+            print(f"[bad_chord] bad progression: {exc}", file=sys.stderr)
             return 2
         if not progression:
-            print("bad progression: no chord symbols", file=sys.stderr)
+            print("[bad_chord] bad progression: no chord symbols",
+                  file=sys.stderr)
             return 2
     if args.harmonic_rhythm is not None and args.harmonic_rhythm < 1:
-        print("bad --harmonic-rhythm: must be 1 or more bars per chord",
-              file=sys.stderr)
+        print("[bad_option] bad --harmonic-rhythm: must be 1 or more bars "
+              "per chord", file=sys.stderr)
         return 2
 
     lines = text.split("\n")

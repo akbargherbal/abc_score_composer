@@ -240,9 +240,10 @@ class AssetTests(unittest.TestCase):
         # 0.2.8: 70/47.  0.2.12 adds measured info lines to both cards.
         # 0.2.16: the bare delta line is labelled TARGET (info), +1 word each.
         # 0.2.17 removes the five-line LINE SHAPE card and the
-        # "TARGET matches profile" suffix from the default OK card.
+        # "TARGET matches profile" suffix from the default OK card; the
+        # bracketed failure tag adds one word to the failure card.
         self.assertEqual(data["card_ok_words"], 90)
-        self.assertEqual(data["card_fail_words"], 67)
+        self.assertEqual(data["card_fail_words"], 68)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

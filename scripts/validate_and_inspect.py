@@ -327,16 +327,22 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     errors: list[str] = []
     warnings: list[str] = []
     if not v_bars or not i_bars:
-        errors.append("expected two voices (Vocal and Ins)")
+        errors.append("[voice] expected two voices (Vocal and Ins)")
     if len(v_bars) != len(i_bars):
-        errors.append(f"voice bar counts differ: {len(v_bars)} vocal vs {len(i_bars)} ins")
+        errors.append(
+            f"[bar_count] voice bar counts differ: {len(v_bars)} vocal vs "
+            f"{len(i_bars)} ins")
 
     total_bars = min(len(v_bars), len(i_bars))
     for idx, (bv, bi) in enumerate(zip(v_bars, i_bars)):
         if not bv.get("sum_ok", True):
-            errors.append(f"bar {idx+1}: vocal sums to {bv.get('sum')} (needs {bv['beats']})")
+            errors.append(
+                f"[bar_sum] bar {idx+1}: vocal sums to {bv.get('sum')} "
+                f"(needs {bv['beats']})")
         if not bi.get("sum_ok", True):
-            errors.append(f"bar {idx+1}: instrument sums to {bi.get('sum')} (needs {bi['beats']})")
+            errors.append(
+                f"[bar_sum] bar {idx+1}: instrument sums to {bi.get('sum')} "
+                f"(needs {bi['beats']})")
 
     v_notes = [ev for b in v_bars for ev in b["events"] if ev["type"] == "note"]
     i_notes = [ev for b in i_bars for ev in b["events"] if ev["type"] == "note"]
@@ -985,7 +991,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     for item in unrep:
         if item["token"] not in seen_tokens:
             seen_tokens.add(item["token"])
-            errors.append(f"DURATION unrepresentable: {item['token']}")
+            errors.append(
+                f"[duration] DURATION unrepresentable: {item['token']}")
 
     # abc2midi.
     binary = find_abc2midi(abc2midi_path)
@@ -993,11 +1000,12 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         midi = run_abc2midi(binary, abc_path)
         metrics["abc2midi"] = midi
         if midi.get("errors") or midi.get("warnings"):
-            errors.extend(midi.get("errors", []))
+            errors.extend(f"[abc2midi] {item}" for item in midi.get("errors", []))
             warnings.extend(midi.get("warnings", []))
     else:
         metrics["abc2midi"] = {"available": False}
-        errors.append("abc2midi not found; set ABC2MIDI or pass --abc2midi")
+        errors.append(
+            "[abc2midi] abc2midi not found; set ABC2MIDI or pass --abc2midi")
 
     # abc2midi exits 0 even on errors, and a track-length warning is a real
     # voice-alignment problem. Treat both as hard failures.
@@ -1362,7 +1370,7 @@ def main() -> int:
                          novelty_bank=args.novelty_bank,
                          target_profile_path=args.target_profile)
     except Exception as exc:
-        print(json.dumps({"ok": False, "errors": [f"parse: {exc}"]}))
+        print(json.dumps({"ok": False, "errors": [f"[parse] parse: {exc}"]}))
         return 2
 
     if args.json:

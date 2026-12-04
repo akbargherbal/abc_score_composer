@@ -93,7 +93,7 @@ class ChordProfileTests(unittest.TestCase):
                  "--in", PROMPT, "-o", os.path.join(tmp, "intake.json"),
                  "--progression", "Hm"])
         self.assertEqual(p.returncode, 2)
-        self.assertIn("bad progression", p.stderr)
+        self.assertIn("[bad_chord] bad progression", p.stderr)
         self.assertIn("m7b5", p.stderr)
         self.assertIn("accepted", p.stderr)
 

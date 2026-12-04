@@ -187,11 +187,13 @@ class CompilerSplitTests(unittest.TestCase):
             compile_abc.split_duration = original
         m = self._metrics(plain, True)
         self.assertFalse(m["ok"])
-        self.assertTrue(any(e.startswith("DURATION unrepresentable: ")
+        self.assertTrue(any(e.startswith("[duration]")
+                            and "DURATION unrepresentable: " in e
                             for e in m["errors"]), m["errors"])
         clean = self._metrics(compile_it(bp), True)
         self.assertEqual(clean["unrepresentable"], [])
-        self.assertFalse(any(e.startswith("DURATION") for e in clean["errors"]))
+        self.assertFalse(any("DURATION unrepresentable" in e
+                             for e in clean["errors"]))
 
 
 class AbcjsOptionalTests(unittest.TestCase):

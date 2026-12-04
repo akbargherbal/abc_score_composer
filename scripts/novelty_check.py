@@ -40,7 +40,8 @@ except ImportError:  # pragma: no cover - only when copied alone
 
 def _need_repo_b():
     if parse_abc is None:
-        raise SystemExit('novelty_check.py must sit beside abc_common.py')
+        raise SystemExit(
+            '[novelty] novelty_check.py must sit beside abc_common.py')
 
 TOKEN_RE = re.compile(
     r'"(?P<chord>[^"]*)"'

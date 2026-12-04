@@ -283,19 +283,20 @@ def main() -> int:
     intake_lines = ({line["id"]: line for line in (intake or {}).get("lines", [])}
                     if intake else {})
     if not isinstance(lines, dict):
-        print("lines JSON must be an object {line id: degree string}",
-              file=sys.stderr)
+        print("[bad_fill] lines JSON must be an object "
+              "{line id: degree string}", file=sys.stderr)
         return 2
     owners = line_bars(skeleton)
     unknown = sorted(set(lines) - set(owners))
     if unknown:
-        print(f"unknown line id(s): {', '.join(unknown)}", file=sys.stderr)
+        print(f"[bad_fill] unknown line id(s): {', '.join(unknown)}",
+              file=sys.stderr)
         return 2
     fill = load_merge(args.merge)
     missing = sorted(set(owners) - set(lines))
     if missing and not args.merge:
-        print(f"no voc line for {', '.join(missing)}; pass --merge or add "
-              f"the line", file=sys.stderr)
+        print(f"[bad_fill] no voc line for {', '.join(missing)}; pass "
+              f"--merge or add the line", file=sys.stderr)
         return 2
 
     for line_id, text in lines.items():
@@ -303,19 +304,19 @@ def main() -> int:
         try:
             cells = cut_line(str(text), bars, 2 if args.breath else 0)
         except FillError as exc:
-            print(f"{line_id}: {exc}", file=sys.stderr)
+            print(f"[bad_fill] {line_id}: {exc}", file=sys.stderr)
             return 2
         syl_ranges = None
         if args.derive_syl:
             intake_line = intake_lines.get(line_id)
             if intake_line is None:
-                print(f"{line_id}: not in --intake", file=sys.stderr)
+                print(f"[bad_fill] {line_id}: not in --intake", file=sys.stderr)
                 return 2
             try:
                 syl_ranges = derive_line_syl(
                     line_id, cells, len(intake_line.get("syllables") or []))
             except FillError as exc:
-                print(f"{line_id}: {exc}", file=sys.stderr)
+                print(f"[bad_fill] {line_id}: {exc}", file=sys.stderr)
                 return 2
         for index, ((sec_id, bi, _beats), voc) in enumerate(zip(bars, cells)):
             rows = fill["fill"].setdefault(sec_id, [])

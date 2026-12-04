@@ -139,6 +139,7 @@ class CompilerTests(unittest.TestCase):
         p = run([os.path.join(SCRIPTS, "compile_abc.py"), path,
                  "-o", os.path.join(tmp, "x.abc")])
         self.assertEqual(p.returncode, 1)
+        self.assertIn("[bad_chord]", p.stdout)
         self.assertIn("bad_chord", p.stdout)
 
     def test_syllable_mismatch(self):
@@ -304,6 +305,7 @@ class SkeletonTests(unittest.TestCase):
                  "-o", os.path.join(tmp, "x.abc"),
                  "--intake", os.path.join(ASSETS, "example_intake.json")])
         self.assertEqual(p.returncode, 1)
+        self.assertIn("[bad_verse_bars]", p.stdout)
         self.assertIn("bad_verse_bars", p.stdout)
 
 

@@ -118,6 +118,7 @@ class FormPlanTests(unittest.TestCase):
                  "-o", os.path.join(os.path.dirname(path), "x.abc"),
                  "--intake", os.path.join(BASE, "assets", "example_intake.json")])
         self.assertEqual(p.returncode, 1)
+        self.assertIn("[bad_verse_bars]", p.stdout)
         self.assertIn("bad_verse_bars", p.stdout)
         self.assertIn("interlude", p.stdout)
 

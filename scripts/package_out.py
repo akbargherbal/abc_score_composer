@@ -63,7 +63,8 @@ def build(paths: dict[str, str | None], out: str) -> list[str]:
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
             missing.append(f"{path} (missing or empty)")
     if missing:
-        raise SystemExit("package_out: cannot build out.zip; " + "; ".join(missing))
+        raise SystemExit("[missing_file] package_out: cannot build out.zip; "
+                         + "; ".join(missing))
 
     members = []
     tmp = out + ".tmp"

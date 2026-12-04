@@ -57,6 +57,7 @@ class BadFillFormsTests(unittest.TestCase):
         p, data = check(self.skeleton, fill)
         self.assertEqual(p.returncode, 1)
         msg = message(data)
+        self.assertIn("[bad_fill]", msg)
         self.assertIn("[voc, ins]", msg)
         self.assertIn("[voc, ins, ch, syl]", msg)
         self.assertIn("{voc, ins, ch, syl}", msg)
@@ -67,12 +68,14 @@ class BadFillFormsTests(unittest.TestCase):
         p, data = check(self.skeleton, fill)
         self.assertEqual(p.returncode, 1)
         msg = message(data)
+        self.assertIn("[bad_fill]", msg)
         self.assertIn("accepted keys: voc, ins, ch, syl", msg)
 
     def test_top_level_lists_the_three_keys(self):
         fill = {"fill": "not a section map"}
         p, data = check(self.skeleton, fill)
         self.assertEqual(p.returncode, 1)
+        self.assertIn("[bad_fill]", message(data))
         self.assertIn("accepted top-level keys: meta, motifs, fill",
                       message(data))
 
@@ -82,6 +85,7 @@ class BadFillFormsTests(unittest.TestCase):
         p, data = check(self.skeleton, fill)
         self.assertEqual(p.returncode, 1)
         msg = message(data)
+        self.assertIn("[bad_fill]", msg)
         self.assertIn("known sections:", msg)
         self.assertIn("intro", msg)
 
@@ -91,6 +95,7 @@ class BadFillFormsTests(unittest.TestCase):
         p, data = check(self.skeleton, fill)
         self.assertEqual(p.returncode, 1)
         msg = message(data)
+        self.assertIn("[bad_fill]", msg)
         self.assertIn("add every skeleton section", msg)
         self.assertIn("same_as sections are filled through their source", msg)
 
@@ -106,6 +111,7 @@ class BadChordFormsTests(unittest.TestCase):
         p, data = check(skeleton, self.fill)
         self.assertEqual(p.returncode, 1)
         msg = message(data)
+        self.assertIn("[bad_chord]", msg)
         self.assertIn("unsupported chord symbol", msg)
         self.assertIn("m7b5", msg)
         self.assertIn("accepted roots A-G", msg)
@@ -116,6 +122,7 @@ class BadChordFormsTests(unittest.TestCase):
         p, data = check(skeleton, self.fill)
         self.assertEqual(p.returncode, 1)
         msg = message(data)
+        self.assertIn("[bad_chord]", msg)
         self.assertIn("bad chord entry", msg)
         self.assertIn("{'beat': 0, 'symbol': 'Dm'}", msg)
         self.assertIn("[0, 'Dm']", msg)
