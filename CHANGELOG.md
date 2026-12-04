@@ -2,6 +2,51 @@
 
 ## 0.2.17
 
+A maintenance release: a leaner install, a stop rule that ends the style-flag
+chase, less reading in the intake card, per-maqam chords for Ajam, and a wider
+lyric duration floor. The floor is the only behaviour change from 0.2.16 and
+has its own subsection below.
+
+### Added
+
+- **Allowlist install.** `install.sh` copies only the 29 runtime files the
+  skill reads, so a project install no longer ships `tests/`, `docs/`,
+  `README.md`, `CHANGELOG.md`, `PROGRESS.md`, `investigation/` or the
+  development scripts. `--list` prints the allowlist; `--smoke` runs the
+  deployed smoke helper.
+- **Deployed smoke test.** `tests/smoke_deployed.py` runs intake → compile →
+  inspect → package from the installed folder with the deployed scripts only,
+  and asserts the `OK` card. `tests/test_install.py` checks the allowlist,
+  the forbidden paths, the frontmatter version and the smoke.
+- **Ajam progression.** `assets/target_profile.json` gains an `ajam` entry
+  (Bb major, eight chords, two-bar harmonic rhythm) from one measured run,
+  marked `n=1`. The table stays open for future evidence; no other maqam gets
+  an invented entry.
+- **Bracketed failure tags.** Every runtime error message starts with
+  `[<code>]` so a session can count and route failures. Success output, style
+  flags and warnings are unchanged.
+
+### Changed
+
+- **Stop after the hard gates.** `SKILL.md` now says: fix hard-gate errors and
+  the lyric `DURATION` window, then package once and deliver; style flags and
+  `TARGET (info)` deltas are information, not repair orders. The final message
+  names the absolute path of the outputs folder and `out.zip`.
+- **Less reading.** Plan mode prints one `LINE PLAN` table for all lines, with
+  a section row and global line numbers, instead of per-section headers; the
+  legacy mode keeps the old loop. The default success card drops the five-line
+  `LINE SHAPE` block and the `TARGET matches profile` suffix; `--verbose`
+  still prints both, and `--json` keeps the data.
+- **Errors name the accepted forms.** `bad_fill` and `bad_chord` list the
+  accepted top-level keys, row shapes, section rules and chord qualities on
+  failure, so a retry does not need the schema.
+- **No-entry chord notice.** A maqam without a measured progression prints
+  `default (no <maqam> entry)` instead of the generic profile source.
+- **`SKILL.md` no longer points at `assets/target_profile.json`**; the bands
+  are documented in `references/metrics.md`.
+- `README.md` shows the working install and quick-start paths; the directory
+  name is the skill ID.
+
 ### Duration window floor (behaviour change from 0.2.15)
 
 - The lower edge of the lyric duration window moves from 90% to 85% of the
@@ -10,6 +55,16 @@
 - This is a user decision: the owner accepted that 230 s sits below the liked
   4:10–4:40 audio. The p95 cap, the five-second max margin and the 20%
   non-vocal share are unchanged, and the goldens are byte-identical.
+
+### Test changes
+
+- New `tests/test_install.py`, `tests/smoke_deployed.py`,
+  `tests/test_errors.py` and `tests/test_error_tags.py`.
+- `tests/test_line_plan.py` covers the all-line table and the legacy path;
+  `tests/test_chord_profile.py` covers Ajam and the no-entry notice;
+  `tests/test_lyric_duration.py` carries the 15% floor; the card-word test is
+  re-measured (90/68 words).
+- Goldens and `assets/example_*.json` stay byte-identical.
 
 ## 0.2.16
 

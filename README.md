@@ -60,7 +60,7 @@ but may be overridden per bar. The default `ch` is the target profile's chord
 vocabulary at a two-bar harmonic rhythm, not a fixed loop. The inspector prints
 a compact card on success; add `--verbose` for the full card and the target
 comparison. Line-plan mode is the default; `--line-plan legacy` restores the
-0.2.15 intake output byte for byte.
+0.2.15 intake line-plan output (the 0.2.17 duration window still applies).
 
 The delivered `song.abc` mirrors the corpus: `V: Vocal` + `V: Ins`, no `w:`
 lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.

@@ -2,7 +2,7 @@
 
 Branch: release/0.2.17 (from main at ee24e40 + plan)
 Plan: docs/PLAN_v0.2.17.md (items 1-5; line-length range stays blocked)
-Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi present)
+Last updated: 2026-12-04   Tests: 233 passed, 2 skipped (abc2midi present)
 
 ## 0.2.17 (install, stop rule, smaller reading)
 
@@ -17,10 +17,11 @@ Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi prese
 - [x] R4 remove target_profile pointer from SKILL
 - [x] M1 measured Ajam progression + no-entry notice
 - [x] D1 duration window floor 15% (behaviour change)
-- [ ] Release: VERSION, CHANGELOG, PROGRESS, dist, tag
+- [x] Release: VERSION 0.2.17, CHANGELOG, PROGRESS, dist, tag v0.2.17-rc1
 
-Last step: I3 (deployed smoke). Next: S1 stop rule.
-Suite: 209 passed, 2 skipped baseline; install tests 6 passed.
+Last step: Release (VERSION 0.2.17, dist pair, tag v0.2.17-rc1).
+Next: none; 0.2.17 is packaged. Item 6 (line-length range) still awaits approval.
+Suite: 233 passed, 2 skipped, run twice; install tests 6 passed.
 Open: item 6 line-length range still awaits approval.
 
 ## 0.2.16 (line plan, workstream E)
