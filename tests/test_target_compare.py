@@ -38,9 +38,10 @@ class TargetCompareTests(unittest.TestCase):
     def test_reference_is_clean_and_candidate_shows_deltas(self):
         gold = os.path.join(TARGET, "lora", "goldfish_lora_2-4_74bpm.abc")
         card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), gold]).stdout
-        self.assertIn("TARGET matches profile", card)
+        self.assertNotIn("TARGET matches profile", card)
         data = inspect(gold)
         self.assertEqual(data["target_deltas"], [])
+        self.assertTrue(data["target_loaded"])
         bear = os.path.join(TARGET, "agent", "bear_agent_4-4_93bpm.abc")
         card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), bear]).stdout
         self.assertIn("TARGET ", card)

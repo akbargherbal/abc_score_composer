@@ -71,8 +71,10 @@ class MustPassSetTests(unittest.TestCase):
                 lines = card.splitlines()
                 first = lines[0] if lines else ""
                 self.assertIn("CRAFT OK", first, f"{label}: first line {first!r}")
-                self.assertIn("TARGET matches profile", first,
-                              f"{label}: first line {first!r}")
+                self.assertNotIn("TARGET matches profile", first,
+                                 f"{label}: first line {first!r}")
+                self.assertTrue(data.get("target_loaded"),
+                                f"{label}: target was not loaded")
                 later = [ln for ln in lines[1:] if STYLE_LINE.match(ln)]
                 self.assertFalse(later, f"{label}: style line(s) on card {later}")
 

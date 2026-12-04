@@ -255,17 +255,22 @@ class ValidatorShapeTests(unittest.TestCase):
         return subprocess.run(args + list(extra), capture_output=True, text=True,
                               cwd=BASE)
 
-    def test_shape_card_prints_once_and_never_flags(self):
+    def test_shape_card_is_verbose_only_and_never_flags(self):
         abc, report = self._compiled()
         card = self._inspect(abc, report)
         self.assertEqual(card.returncode, 0, card.stdout + card.stderr)
-        self.assertEqual(card.stdout.count("LINE SHAPE"), 1)
+        self.assertNotIn("LINE SHAPE", card.stdout)
+        verbose = self._inspect(abc, report, "--verbose")
+        self.assertEqual(verbose.returncode, 0,
+                         verbose.stdout + verbose.stderr)
+        self.assertEqual(verbose.stdout.count("LINE SHAPE"), 1)
         for label in ("starts with rest", "inner rest", "ends with rest",
                       "repeat", "leap"):
-            self.assertIn(label, card.stdout)
-        self.assertIn("fav", card.stdout)
+            self.assertIn(label, verbose.stdout)
+        self.assertIn("fav", verbose.stdout)
         strict = self._inspect(abc, report, "--strict")
         self.assertEqual(strict.returncode, 0, strict.stdout + strict.stderr)
+        self.assertNotIn("LINE SHAPE", strict.stdout)
         data = json.loads(self._inspect(abc, report, "--json").stdout)
         self.assertTrue(data["ok"])
         self.assertEqual(data["flags"], [])
@@ -274,7 +279,7 @@ class ValidatorShapeTests(unittest.TestCase):
 
     def test_shape_card_needs_a_report(self):
         abc, _report = self._compiled()
-        card = self._inspect(abc)
+        card = self._inspect(abc, None, "--verbose")
         self.assertNotIn("LINE SHAPE", card.stdout)
 
 

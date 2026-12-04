@@ -191,8 +191,8 @@ the tonic; the inspector uses it to check open sadr / settled ajuz cadences.
 ## Inspector card
 
 Compact: `FORM`, `VOCAL`, `MOTION`, `REGISTER`, `INS`, `MELISMA`, `PHRASE`,
-`CHORDS`, `SECTIONS`, `TARGET` (top three actionable deltas or
-`TARGET matches profile`), `TARGET FLAGS` (`TARGET edited`), `ACCEPTED`,
+`CHORDS`, `SECTIONS`, `TARGET` (top three actionable deltas), `TARGET FLAGS`
+(`TARGET edited`), `ACCEPTED`,
 `FLAGS`, `DIAGS`, `CRAFT`, `CRAFT FLAGS`, `ERRORS`, `WARNINGS`.
 `--verbose` adds the full target comparison and `BAND (info)` corpus context;
 `--json` exposes `target_compare` and `target_deltas`. On success the default

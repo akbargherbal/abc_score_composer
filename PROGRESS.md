@@ -10,7 +10,7 @@ Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi prese
 - [x] I2 README install and quick-start paths
 - [x] I3 deployed smoke helper + tests/test_install.py
 - [x] S1 stop rule and absolute delivery path
-- [ ] S2 default output: no info card, no matches suffix
+- [x] S2 default output: no info card, no matches suffix
 - [ ] R1 one table of all lines
 - [ ] R2 accepted forms in bad_fill/bad_chord
 - [ ] R3 bracketed error tags

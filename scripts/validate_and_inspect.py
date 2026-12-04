@@ -1168,9 +1168,7 @@ def print_compact(m: dict, path: str) -> None:
         midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
                 else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
         print(f"OK {m['bars']} bars {m['meter']} {m['key']} {m['tempo']} BPM "
-              f"| {midi} | CRAFT OK"
-              + (" | TARGET matches profile"
-                 if m.get("target_loaded") and not target_deltas else ""))
+              f"| {midi} | CRAFT OK")
         if target_deltas:
             print("TARGET (info) " + "; ".join(target_deltas[:3]))
         for label, items in (("CRAFT (info)", cflags),
@@ -1182,7 +1180,6 @@ def print_compact(m: dict, path: str) -> None:
         print_repeats(m)
         print_auto_breath(m)
         print_info_counts(m)
-        print_line_shape(m)
         if nov_line:
             print(nov_line)
         return
