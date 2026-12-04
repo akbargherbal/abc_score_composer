@@ -212,9 +212,8 @@ Remaining style flags: <one short line, or "none">
 **Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`, cadencing on `1`, `4`, `5`;
 a sadr may rest on the maqam's second (`b2` here), never on `1`. MAQAM fit
 below 80% suggests a natural `2`/`3` replaced `b2`/`b3`
-(`references/maqam.md`). `assets/target_profile.json` (`target_profile/2`) sets
-meter/tempo, range, tessitura, chords, Ins and melody bands from the four LoRA
-transcriptions; `assets/corpus_profile.json` is verbose-only context.
+(`references/maqam.md`). `assets/corpus_profile.json` is verbose-only context;
+the bands are documented in `references/metrics.md`.
 
 ## Rules
 

@@ -14,7 +14,7 @@ Last updated: 2026-12-04   Tests: 209 passed, 2 skipped baseline (abc2midi prese
 - [x] R1 one table of all lines
 - [x] R2 accepted forms in bad_fill/bad_chord
 - [x] R3 bracketed error tags
-- [ ] R4 remove target_profile pointer from SKILL
+- [x] R4 remove target_profile pointer from SKILL
 - [ ] M1 measured Ajam progression + no-entry notice
 - [ ] D1 duration window floor 15% (behaviour change)
 - [ ] Release: VERSION, CHANGELOG, PROGRESS, dist, tag
