@@ -747,10 +747,11 @@ def resolve_progression(target: dict | None, key: str,
     """Choose the skeleton's starting progression.
 
     An explicit ``--progression`` wins.  Otherwise a maqam-specific chord order
-    is used when the profile has one (Kurd today); every other maqam keeps the
-    first-appearance order.  ``generic=True`` restores that order, so the 0.2.8
-    output stays reachable.  If the profile is missing, fall back to the old
-    four-chord loop, clearly labelled.
+    is used when the profile has one (Kurd and Ajam today); every other maqam
+    keeps the first-appearance order and labels it ``default (no <maqam>
+    entry)``.  ``generic=True`` restores that order, so the 0.2.8 output stays
+    reachable.  If the profile is missing, fall back to the old four-chord
+    loop, clearly labelled.
     """
     fallback = chord_loop(key)
     if progression:
@@ -769,7 +770,10 @@ def resolve_progression(target: dict | None, key: str,
         rhythm_default = entry.get("harmonic_rhythm_bars")
     if not prog:
         prog = defaults.get("progression")
-        source = defaults.get("progression_source")
+        if maqam and not generic:
+            source = f"default (no {str(maqam).lower()} entry)"
+        else:
+            source = defaults.get("progression_source")
         rhythm_default = defaults.get("harmonic_rhythm_bars")
     if prog:
         src_key = ((entry or {}).get("key")

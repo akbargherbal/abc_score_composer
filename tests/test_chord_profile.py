@@ -66,7 +66,7 @@ class ChordProfileTests(unittest.TestCase):
         self.assertTrue(set(got) <= set(expected), (set(got), set(expected)))
         self.assertIn("target chords", stdout)
 
-    def test_non_kurd_maqam_keeps_the_generic_order(self):
+    def test_maqam_without_an_entry_keeps_the_generic_order(self):
         tmp = tempfile.mkdtemp(prefix="abc_chords_bayati_")
         skel = os.path.join(tmp, "skel.json")
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
@@ -78,6 +78,29 @@ class ChordProfileTests(unittest.TestCase):
         got = chords(load(skel))
         self.assertTrue(set(got) <= set(profile["defaults"]["progression"]))
         self.assertNotIn("Eb", got)
+        self.assertIn("no bayati entry", p.stdout)
+
+    def test_ajam_uses_its_measured_progression(self):
+        with open(PROMPT, encoding="utf-8") as f:
+            prompt = f.read().replace("Maqam Kurd", "Maqam Ajam")
+        tmp = tempfile.mkdtemp(prefix="abc_chords_ajam_")
+        prompt_path = os.path.join(tmp, "prompt.txt")
+        with open(prompt_path, "w", encoding="utf-8") as f:
+            f.write(prompt)
+        skel = os.path.join(tmp, "skel.json")
+        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
+                 "--in", prompt_path, "-o", os.path.join(tmp, "intake.json"),
+                 "--skeleton", skel])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        profile = load(os.path.join(ASSETS, "target_profile.json"))
+        expected = profile["progression_by_maqam"]["ajam"]["progression"]
+        got = chords(load(skel))
+        self.assertTrue(set(got) <= set(expected), (set(got), set(expected)))
+        for chord in ("Bb", "Eb", "F", "Gm"):
+            self.assertIn(chord, got)
+        self.assertIn("from", p.stdout)
+        self.assertIn("n=1", p.stdout)
+        self.assertNotIn("no ajam entry", p.stdout)
 
     def test_explicit_progression_and_rhythm_win(self):
         prog = ["Dm", "C", "Bb", "Gm"]
