@@ -32,6 +32,11 @@ def chords(skeleton):
 
 
 class ChordProfileTests(unittest.TestCase):
+    def test_default_stdout_is_silent_about_chords(self):
+        _skeleton, stdout = self._skeleton()
+        self.assertNotIn("CHORDS", stdout)
+        self.assertNotIn("target chords", stdout)
+
     def _skeleton(self, *extra):
         tmp = tempfile.mkdtemp(prefix="abc_chords_")
         skel = os.path.join(tmp, "skel.json")
@@ -56,7 +61,6 @@ class ChordProfileTests(unittest.TestCase):
         # The default harmonic rhythm is two bars per chord.
         intro = skeleton["sections"][0]["bars"]
         self.assertEqual(intro[0]["ch"], intro[1]["ch"])
-        self.assertIn("target chords", stdout)
 
     def test_generic_progression_restores_the_old_order(self):
         profile = load(os.path.join(ASSETS, "target_profile.json"))
@@ -64,7 +68,6 @@ class ChordProfileTests(unittest.TestCase):
         skeleton, stdout = self._skeleton("--generic-progression")
         got = chords(skeleton)
         self.assertTrue(set(got) <= set(expected), (set(got), set(expected)))
-        self.assertIn("target chords", stdout)
 
     def test_maqam_without_an_entry_keeps_the_generic_order(self):
         tmp = tempfile.mkdtemp(prefix="abc_chords_bayati_")
@@ -78,7 +81,6 @@ class ChordProfileTests(unittest.TestCase):
         got = chords(load(skel))
         self.assertTrue(set(got) <= set(profile["defaults"]["progression"]))
         self.assertNotIn("Eb", got)
-        self.assertIn("no bayati entry", p.stdout)
 
     def test_ajam_uses_its_measured_progression(self):
         with open(PROMPT, encoding="utf-8") as f:
@@ -98,9 +100,6 @@ class ChordProfileTests(unittest.TestCase):
         self.assertTrue(set(got) <= set(expected), (set(got), set(expected)))
         for chord in ("Bb", "Eb", "F", "Gm"):
             self.assertIn(chord, got)
-        self.assertIn("from", p.stdout)
-        self.assertIn("n=1", p.stdout)
-        self.assertNotIn("no ajam entry", p.stdout)
 
     def test_explicit_progression_and_rhythm_win(self):
         prog = ["Dm", "C", "Bb", "Gm"]
@@ -108,7 +107,6 @@ class ChordProfileTests(unittest.TestCase):
             "--progression", " ".join(prog), "--harmonic-rhythm", "1")
         intro = skeleton["sections"][0]["bars"]
         self.assertEqual([b["ch"] for b in intro[:4]], prog)
-        self.assertIn("from --progression", stdout)
 
     def test_bad_progression_is_rejected(self):
         tmp = tempfile.mkdtemp(prefix="abc_badprog_")
@@ -127,7 +125,6 @@ class ChordProfileTests(unittest.TestCase):
         intro = skeleton["sections"][0]["bars"]
         self.assertEqual([b["ch"] for b in intro[:4]],
                          ["Dm", "Gm", "Bb", "A"])
-        self.assertIn("fallback loop", stdout)
 
     def test_profile_carries_progression_defaults(self):
         profile = load(os.path.join(ASSETS, "target_profile.json"))
@@ -137,7 +134,7 @@ class ChordProfileTests(unittest.TestCase):
         self.assertEqual(defaults["progression"][0], "Dm")
         self.assertEqual(defaults["progression_source"],
                          "goldfish_lora_2-4_74bpm.abc")
-        self.assertIn("one-file", defaults["progression_why"])
+        self.assertIn("Reference only", defaults["progression_why"])
 
 
 if __name__ == "__main__":

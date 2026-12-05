@@ -41,14 +41,6 @@ CHORD_RE = re.compile(
     r"^([A-G][#b]?)(" + "|".join(re.escape(q) for q in sorted(CHORD_QUALITIES, key=len, reverse=True)) + r")?(?:/([A-G][#b]?))?$"
 )
 
-# Semitones above the tonic -> the degree label used in Blueprint notes.
-DEGREE_BY_PC = {
-    0: "1", 1: "b2", 2: "2", 3: "b3", 4: "3", 5: "4",
-    6: "#4", 7: "5", 8: "b6", 9: "6", 10: "b7", 11: "7",
-}
-
-
-
 class CompileError(Exception):
     def __init__(self, code: str, msg: str, section: str | None = None,
                  bar: int | None = None):
@@ -317,48 +309,14 @@ def trailing_rest(events) -> Fraction:
     return total
 
 
-def ensure_breath(events: list[dict], required: float,
-                  section: str | None = None, bar: int | None = None) -> Fraction:
-    """Guarantee a trailing breath rest, shortening notes if the bar is full.
+def breath_shortfall(events: list[dict], required: float) -> Fraction:
+    """Beats of trailing rest a requested breath still needs, without editing.
 
-    Returns the number of beats that had to be taken from notes (0 when the
-    rest was already long enough).  Raises when even the shortest allowed note
-    cannot make room; the composer then has to reduce the bar's groups or move
-    a syllable to a neighbouring bar.
+    0.2.18 never shortens a note to make room.  The caller reports a shortfall
+    as a non-blocking note; a rest the composer wrote is honoured as written.
     """
     need = Fraction(str(required)).limit_denominator(64) - trailing_rest(events)
-    if need <= 0:
-        return Fraction(0)
-    original = need
-    minimum = Fraction(1, 4)
-    for ev in reversed(events):
-        if ev["type"] != "note":
-            continue
-        room = ev["dur"] - minimum
-        if room <= 0:
-            continue
-        take = min(need, room)
-        ev["dur"] -= take
-        need -= take
-        if need <= 0:
-            break
-    if need > 0:
-        groups = sum(1 for ev in events if ev["type"] == "note")
-        where = ""
-        if section is not None and bar is not None:
-            where = f" in {section} bar {bar} ({groups} vocal groups)"
-        raise CompileError(
-            "breath_space",
-            f"cannot fit r:{required} breath{where}; use fewer groups in that "
-            f"bar or move a syllable to a neighbouring bar",
-            section, bar,
-        )
-    # Put the freed time after the last note.
-    if events and events[-1]["type"] == "rest":
-        events[-1]["dur"] += original
-    else:
-        events.append({"type": "rest", "dur": original})
-    return original
+    return need if need > 0 else Fraction(0)
 
 
 def expand_voice(text: str, motifs: dict, field: str, key_info: dict,
@@ -705,7 +663,6 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     irange = meta.get("instrument_range") or [36, 96]
     motifs = bp.get("motifs") or {}
     breath_override = meta.get("breath_beats")
-    breath_clamp_warned = False
     line_map = build_line_map(intake)
     line_plan = ((intake or {}).get("line_plan") or {}).get("lines") or {}
     line_plan_applied = bool(line_plan)
@@ -727,15 +684,6 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             errors.append({"code": "empty_section", "section": sec["id"],
                            "msg": "section has no bars"})
             continue
-        if line_map and sec["kind"] == "verse" and len(sec_bars) % 8 != 0:
-            raise CompileError(
-                "bad_verse_bars",
-                f"verse has {len(sec_bars)} bars; write whole bayts "
-                f"(4-bar shatr, 8-bar bayt), not a compressed verse; for a "
-                f"short non-bayt passage use kind interlude or bridge, or a "
-                f"form plan",
-                sec["id"],
-            )
         beats = bar_beats(sec["meter"])
         line_ends = {}
         for bi0, rb0 in enumerate(sec_bars):
@@ -769,33 +717,21 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                     if len(evs) == 1 and evs[0]["type"] == "rest" and evs[0]["dur"] == 0:
                         evs[0]["dur"] = beats
 
-                # A breath at the end of every shatr/bayt is mechanical, not a
-                # musical decision.  Add it when the composer left it out.
+                # 0.2.18: never inject a mechanical sadr/ajuz breath and never
+                # shorten the composer's notes.  Only an explicit
+                # meta.breath_beats or an opted-in line-plan `rest:<b>` asks
+                # for one; if the bar has no room, say so and leave the bar
+                # exactly as written.
                 breath = 0.0
                 for lid in line_refs(rawbar.get("syl")):
                     if line_ends.get(lid) != bi:
                         continue
-                    role = (line_map.get(lid) or {}).get("role")
                     plan = line_plan.get(lid) if line_plan else None
                     if breath_override is not None:
-                        # An explicit taste setting replaces both role defaults.
-                        # Keep it inside [0.5, half a bar]; the cap is what
-                        # makes the breath physically singable.
                         try:
-                            want = float(breath_override)
+                            breath = max(breath, float(breath_override))
                         except (TypeError, ValueError):
-                            want = 0.5
-                        lo, hi = 0.5, float(beats) * 0.5
-                        if want < lo or want > hi:
-                            want = min(max(want, lo), hi)
-                            if not breath_clamp_warned:
-                                warnings.append({
-                                    "code": "breath_clamped",
-                                    "msg": "meta.breath_beats clamped to "
-                                           f"{want:g} beats in a {sec['id']} bar",
-                                })
-                                breath_clamp_warned = True
-                        breath = max(breath, want)
+                            breath = max(breath, 0.5)
                     elif plan:
                         ending = str(plan.get("ending") or "run")
                         if ending.startswith("rest:"):
@@ -803,23 +739,18 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                                 want = float(ending.split(":", 1)[1])
                             except ValueError:
                                 want = 0.5
-                            want = min(max(want, 0.5), float(beats) * 0.5)
                             breath = max(breath, want)
-                        # hold / run: no forced breath, and no breath_space
-                        # error for this line.
-                    elif role == "sadr":
-                        # In 4/4 this is the usual r:1.5.  In 2/4 a full
-                        # 1.5-beat breath would leave only half a beat in the
-                        # bar, so cap the breath at half a bar (1 beat).
-                        breath = max(breath, min(1.5, float(beats) * 0.5))
-                    elif role == "ajuz":
-                        breath = max(breath, min(2.0, float(beats) * 0.5))
+                        # hold / run: no forced breath.
                 if breath and any(ev["type"] == "note" for ev in voc_events):
-                    freed = ensure_breath(voc_events, breath, sec["id"], bi + 1)
-                    if freed:
-                        auto_breath.append({
+                    short = breath_shortfall(voc_events, breath)
+                    if short > 0:
+                        warnings.append({
+                            "code": "breath_space",
                             "section": sec["id"], "bar": bi + 1,
-                            "beats": float(freed), "required": float(breath),
+                            "msg": f"line ends with "
+                                   f"{float(trailing_rest(voc_events)):g} beats "
+                                   f"of rest, wanted {breath:g}; notes left "
+                                   f"unchanged",
                         })
 
                 if bar_chords:
@@ -1232,7 +1163,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             total += float(ev["dur"])
         return total
 
-    def trailing_rest(events) -> float:
+    def trailing_rest_seconds(events) -> float:
         total = 0.0
         for ev in reversed(events):
             if ev["type"] == "note":
@@ -1253,7 +1184,6 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             first = bars[0]["voc"]
             last = bars[-1]["voc"]
             rec = line_map.get(lid, {})
-            cadence_pc = ((notes[-1]["midi"] - key_info["tonic_pc"]) % 12) if notes else None
             line_report.append({
                 "line": lid,
                 "section": sec["id"],
@@ -1267,10 +1197,8 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 "notes": len(notes),
                 "melisma": round(len(notes) / len(rec["syllables"]), 2) if rec.get("syllables") else None,
                 "median": round(sorted(ev["midi"] for ev in notes)[len(notes) // 2], 2) if notes else None,
-                "cadence_pc": cadence_pc,
-                "cadence_degree": DEGREE_BY_PC.get(cadence_pc),
                 "lead_rest": round(leading_rest(first), 2),
-                "end_rest": round(trailing_rest(last), 2),
+                "end_rest": round(trailing_rest_seconds(last), 2),
                 "end_pitch": notes[-1]["midi"] if notes else None,
             })
         global_bar += len(sec["bars"])
@@ -1381,7 +1309,7 @@ def check_result(result: dict) -> dict:
     }
 
 
-def print_check(result: dict) -> None:
+def print_check(result: dict, verbose: bool = False) -> None:
     if not result["ok"]:
         print(f"CHECK FAILED  {len(result['errors'])} error(s)")
         for err in result["errors"][:20]:
@@ -1410,35 +1338,34 @@ def print_check(result: dict) -> None:
               f"{alignment.get('vocal_bars', 0)} vocal bars with syl; "
               f"missing lines {len(alignment.get('missing_lines') or [])}, "
               f"partial {len(alignment.get('partial_lines') or [])}")
-    for item in (report.get("auto_breath") or [])[:6]:
-        print(f"INFO compiler would shorten {item['section']} bar {item['bar']} "
-              f"by {item['beats']:g} beats to fit a {item['required']:g}-beat breath")
-    bb = meta.get("breath_beats")
-    if bb is not None:
-        try:
-            shown = f"{float(bb):g}"
-        except (TypeError, ValueError):
-            shown = str(bb)
-        print(f"INFO breath {shown} beats (meta.breath_beats; "
-              "v0.2.8 default 1)")
-    craft = result.get("craft") or {}
-    cm = craft.get("metrics") or {}
-    if cm:
-        print(f"CRAFT long-notes {cm.get('long_note_share')}  "
-              f"register-range {cm.get('verse_register_range')}  "
-              f"breath-misses {cm.get('breath_misses')}  "
-              f"cadence-misses {cm.get('cadence_misses')}")
-    if craft.get("flags"):
-        print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]))
-    variety = result.get("variety") or {}
-    vm = variety.get("metrics") or {}
-    whole = (vm.get("rhythm_variety_whole") or {}).get("ratio")
-    if whole is not None:
-        print(f"VARIETY rhythm variety {whole:.2f}  "
-              f"({vm['rhythm_variety_whole']['distinct']} patterns / "
-              f"{vm['rhythm_variety_whole']['bars']} sung bars)")
-    if variety.get("flags"):
-        print("VARIETY FLAGS " + "; ".join(variety["flags"][:6]))
+    if verbose:
+        for item in (report.get("auto_breath") or [])[:6]:
+            print(f"INFO compiler would shorten {item['section']} bar {item['bar']} "
+                  f"by {item['beats']:g} beats to fit a {item['required']:g}-beat breath")
+        bb = meta.get("breath_beats")
+        if bb is not None:
+            try:
+                shown = f"{float(bb):g}"
+            except (TypeError, ValueError):
+                shown = str(bb)
+            print(f"INFO breath {shown} beats (meta.breath_beats)")
+        craft = result.get("craft") or {}
+        cm = craft.get("metrics") or {}
+        if cm:
+            print(f"CRAFT long-notes {cm.get('long_note_share')}  "
+                  f"register-range {cm.get('verse_register_range')}  "
+                  f"breath-misses {cm.get('breath_misses')}")
+        if craft.get("flags"):
+            print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]))
+        variety = result.get("variety") or {}
+        vm = variety.get("metrics") or {}
+        whole = (vm.get("rhythm_variety_whole") or {}).get("ratio")
+        if whole is not None:
+            print(f"VARIETY rhythm variety {whole:.2f}  "
+                  f"({vm['rhythm_variety_whole']['distinct']} patterns / "
+                  f"{vm['rhythm_variety_whole']['bars']} sung bars)")
+        if variety.get("flags"):
+            print("VARIETY FLAGS " + "; ".join(variety["flags"][:6]))
     for warn in result.get("warnings", [])[:8]:
         print(f"warn {warn.get('code')}: {warn.get('msg')}")
 
@@ -1505,7 +1432,7 @@ def main() -> int:
         if args.json:
             print(dump_json(tagged_result(checked), None, pretty=args.pretty))
         else:
-            print_check(checked)
+            print_check(checked, verbose=args.verbose)
         return 0 if checked["ok"] else 1
 
     if not result["ok"]:

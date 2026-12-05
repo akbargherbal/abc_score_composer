@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Four prosodic checks that the generic corpus bands cannot see.
+"""Advisory prosodic measurements the generic corpus bands cannot see.
 
 The corpus has no lyrics, so it cannot tell whether a tune follows the words.
-These checks look for the defects that make a score sound like scalar noodling
-instead of a sung bayt:
+The checks here measure breath after a hemistich, long-note share, line/bayt
+shape and verse register.  They are advisory: 0.2.18 keeps every number in the
+JSON and under ``--verbose`` but prints none of them on the default card.
 
-* a shatr/bayt with the wrong number of bars,
-* no breath after a hemistich,
-* the sadr and ajuz closing on the same degree (or the sadr closing on 1),
-* too many long notes, so the line drags instead of moving with the words.
-
-Everything is advisory.  Thresholds are provisional and live in
-``assets/craft_thresholds.json``; the target bands come from
-``assets/target_profile.json`` (the LoRA transcriptions, not the corpus).
+Thresholds are provisional and live in ``assets/craft_thresholds.json``; the
+target bands come from ``assets/target_profile.json`` (the LoRA transcriptions,
+not the corpus).
 """
 
 from __future__ import annotations
@@ -24,7 +20,6 @@ DEFAULTS = {
     "long_note_seconds": 1.0,
     "long_note_share_max": 0.10,
     "long_note_share_max_melismatic": 0.10,
-    "verse_bars_mod": 4,
     "line_bars_allowed": [2, 4],
     "bayt_bars": 8,
     "breath_rest_min": 0.5,
@@ -102,7 +97,7 @@ def verse_phrase_medians(v_bars: list[dict], break_beats: float = 1.5,
             if label.lower().startswith("verse")]
 
 
-def derive_line_map(v_bars: list[dict], tonic_pc: int) -> list[dict]:
+def derive_line_map(v_bars: list[dict]) -> list[dict]:
     """Recover per-source-line stats for an ABC with no compiler report."""
     groups: dict[tuple, list[tuple[int, dict]]] = {}
     for bi, bar in enumerate(v_bars):
@@ -124,7 +119,6 @@ def derive_line_map(v_bars: list[dict], tonic_pc: int) -> list[dict]:
             "bars": len({bi for bi, _ in hits}),
             "notes": len(notes),
             "median": statistics.median(ev["midi"] for ev in notes),
-            "cadence_pc": (notes[-1]["midi"] - tonic_pc) % 12,
             "lead_rest": _lead_rest(bars[0]["events"]),
             "end_rest": _trail_rest(bars[-1]["events"]),
         })
@@ -175,7 +169,7 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
              f"{long_limit:.1f} s or more; "
              f"the active ceiling is {ceiling:.0%}"
              + (" (melismatic)" if hold_band == "melismatic" else "")
-             + "; keep long notes for cadences"
+             + "; keep long notes for phrase ends"
              + f"{where}")
 
     # A rest that fills half a 2/4 bar is a real breath even though it is only
@@ -219,22 +213,8 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                                "bars": s.get("bars", 0),
                                "start_bar": s.get("start_bar")} for s in secs]
     if not line_map:
-        line_map = derive_line_map(v_bars, key_info["tonic_pc"])
+        line_map = derive_line_map(v_bars)
     lyric_lines = [r for r in line_map if r.get("notes")]
-
-    verse_bars_off_grid = []
-    for sec in craft_sections:
-        if sec["label"].lower().startswith("verse"):
-            if int(sec["bars"]) % int(th["verse_bars_mod"]) != 0:
-                if compiler_report:
-                    flag(f"verse has {sec['bars']} bars, not whole bayts; "
-                         f"one shatr is 4 bars and one bayt is 8")
-                else:
-                    # An external ABC's source lines and meter breaks do not
-                    # give a verse map, so this is a measurement, not a flag.
-                    verse_bars_off_grid.append({
-                        "section": sec.get("id") or sec.get("label"),
-                        "bars": int(sec["bars"])})
 
     allowed = [int(x) for x in th["line_bars_allowed"]]
     bad_lengths = sorted({int(r["bars"]) for r in lyric_lines
@@ -249,7 +229,6 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
              f"a hemistich should be 2 or 4 bars")
 
     breath_misses = 0
-    cadence_misses = 0
     role_entries = [r for r in lyric_lines if r.get("role")]
     by_section: dict[str, list[dict]] = {}
     for r in role_entries:
@@ -263,20 +242,6 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                 breath_misses += 1
                 flag(f"no breath after {r['line']}; end the hemistich with "
                      f"at least r:{th['breath_rest_min']}")
-        for i in range(0, len(entries) - 1, 2):
-            a, b = entries[i], entries[i + 1]
-            if a.get("role") == "sadr" and a.get("cadence_pc") == 0:
-                cadence_misses += 1
-                flag(f"sadr {a['line']} cadences on degree 1; save that for "
-                     f"the ajuz or the section end")
-            if b.get("role") == "ajuz" and b.get("cadence_pc") not in (0, 7):
-                cadence_misses += 1
-                flag(f"ajuz {b['line']} does not settle on degree 5 or 1")
-            if (a.get("role") == "sadr" and b.get("role") == "ajuz"
-                    and a.get("cadence_pc") == b.get("cadence_pc")):
-                cadence_misses += 1
-                flag(f"bayt {i // 2 + 1} in {entries[0]['section']} ends both "
-                     f"halves on the same degree; vary the ajuz cadence")
 
     # Pair lines into bayts and check the 8-bar budget.  A bridge or a section
     # with a metric break is not an 8-bar bayt, and an external ABC's source
@@ -342,7 +307,6 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         "section_end_not_held": section_end_not_held,
         "very_short_notes": very_short_notes,
         "very_short_bars": very_short_bars,
-        "verse_bars_off_grid": verse_bars_off_grid,
         "long_note_share": round(long_share, 2) if long_share is not None else None,
         "long_note_bars": long_bars,
         "verse_register_range": (round(register_range, 1)
@@ -352,7 +316,6 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
         "line_lengths": [int(r["bars"]) for r in lyric_lines
                          if str(r.get("kind") or "").lower() in ("verse", "chorus")],
         "breath_misses": breath_misses,
-        "cadence_misses": cadence_misses,
         "lines": len(lyric_lines),
     }
     return {"status": "provisional", "thresholds": th,

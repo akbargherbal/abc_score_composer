@@ -24,7 +24,7 @@ FIXTURES = os.path.join(BASE, "tests", "fixtures", "good")
 GOOD = ["s00"] + [f"g{i:02d}" for i in range(1, 16)]
 
 STYLE_LINE = re.compile(
-    r"(CRAFT|TARGET|VARIETY|PACE) \(info\)|TARGET |DURATION|"
+    r"(CRAFT|TARGET|VARIETY|PACE) \(info\)|TARGET |"
     r"CRAFT FLAGS|TARGET FLAGS|VARIETY FLAGS|PACE ")
 
 
@@ -70,13 +70,18 @@ class MustPassSetTests(unittest.TestCase):
                     self.assertEqual(data.get(key), [], f"{label}: {key}")
                 lines = card.splitlines()
                 first = lines[0] if lines else ""
-                self.assertIn("CRAFT OK", first, f"{label}: first line {first!r}")
+                self.assertTrue(first.startswith("OK "),
+                                f"{label}: first line {first!r}")
                 self.assertNotIn("TARGET matches profile", first,
                                  f"{label}: first line {first!r}")
                 self.assertTrue(data.get("target_loaded"),
                                 f"{label}: target was not loaded")
                 later = [ln for ln in lines[1:] if STYLE_LINE.match(ln)]
                 self.assertFalse(later, f"{label}: style line(s) on card {later}")
+                allowed = [ln for ln in lines[1:]
+                           if ln.startswith(("VOCAL range ", "DURATION "))]
+                self.assertEqual(len(allowed), len(lines) - 1,
+                                 f"{label}: unexpected card lines {lines[1:]}")
 
 
 if __name__ == "__main__":

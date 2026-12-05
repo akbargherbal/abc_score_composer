@@ -145,13 +145,12 @@ class CompilerPlanTests(unittest.TestCase):
         with open(report, encoding="utf-8") as f:
             return json.load(f)
 
-    def test_rest_ending_inserts_the_planned_breath(self):
+    def test_rest_ending_is_a_note_not_a_shortening(self):
         report = self.compile_with_ending("rest:1.0")
         self.assertTrue(report["line_plan_applied"])
-        hits = [item for item in report["auto_breath"]
-                if item["section"] == "verse_1" and item["bar"] == 4]
-        self.assertEqual(len(hits), 1)
-        self.assertEqual(hits[0]["required"], 1.0)
+        self.assertEqual(report["auto_breath"], [])
+        self.assertTrue(any(w.get("code") == "breath_space"
+                            for w in report.get("warnings", [])))
 
     def test_run_and_hold_do_not_force_a_breath(self):
         for ending in ("run", "hold"):
@@ -173,9 +172,7 @@ class CompilerPlanTests(unittest.TestCase):
         with open(report_path, encoding="utf-8") as f:
             report = json.load(f)
         self.assertNotIn("line_plan_applied", report)
-        hits = [item for item in report["auto_breath"]
-                if item["section"] == "verse_1" and item["bar"] == 4]
-        self.assertEqual(len(hits), 1)
+        self.assertEqual(report["auto_breath"], [])
 
 
 class LegacyModeTests(unittest.TestCase):
@@ -185,11 +182,18 @@ class LegacyModeTests(unittest.TestCase):
              "--skeleton", skeleton, *extra],
             capture_output=True, text=True, cwd=BASE, check=True)
 
-    def test_plan_mode_is_default(self):
+    def test_plan_mode_is_opt_in(self):
         tmp = tempfile.mkdtemp(prefix="abc_plan_default_")
         out = os.path.join(tmp, "intake.json")
         p = self._intake(os.path.join(SCRIPTS, "intake_lyrics.py"), LYRICS,
                          out, os.path.join(tmp, "skel.json"))
+        with open(out, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertNotIn("line_plan", data)
+        self.assertNotIn("LINE PLAN", p.stdout)
+        p = self._intake(os.path.join(SCRIPTS, "intake_lyrics.py"), LYRICS,
+                         out, os.path.join(tmp, "skel.json"),
+                         "--line-plan", "plan")
         with open(out, encoding="utf-8") as f:
             data = json.load(f)
         self.assertIn("line_plan", data)
@@ -235,7 +239,12 @@ class LegacyModeTests(unittest.TestCase):
                     with open(new_skel, "rb") as f:
                         new_skeleton = f.read()
                     self.assertEqual(old_intake, new_intake)
-                    self.assertEqual(old_skeleton, new_skeleton)
+                    old_sk = json.loads(old_skeleton)
+                    new_sk = json.loads(new_skeleton)
+                    for sk in (old_sk, new_sk):
+                        for key in ("targets", "intake_targets", "vocal_range"):
+                            sk["meta"].pop(key, None)
+                    self.assertEqual(old_sk, new_sk)
                     self.assertNotIn(b"\"line_plan\"", new_intake)
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", ref],
@@ -313,7 +322,7 @@ class IntakePlanTests(unittest.TestCase):
         return p.stdout, data, skeleton
 
     def test_intake_writes_the_plan_and_prints_the_card(self):
-        stdout, data, skeleton = self._intake()
+        stdout, data, skeleton = self._intake("--line-plan", "plan")
         plan = data["line_plan"]
         self.assertEqual(plan["schema"], "line_plan/1")
         self.assertEqual(plan["meter"], "2/4")
@@ -326,7 +335,7 @@ class IntakePlanTests(unittest.TestCase):
         self.assertNotIn("line_plan", skeleton)
 
     def test_line_table_has_every_line_in_order(self):
-        stdout, data, _skeleton = self._intake()
+        stdout, data, _skeleton = self._intake("--line-plan", "plan")
         rows = [ln for ln in stdout.splitlines()
                 if re.match(r"^\s+\d+\s+\S+\.\S+", ln)]
         records = data["lines"]
@@ -382,7 +391,8 @@ class IntakePlanTests(unittest.TestCase):
                 "ending_rest_beats": {"2/4": 0.5, "4/4": 0.5},
                 "hold_when_final_heavy": False,
             }}, f)
-        _stdout, data, _skel = self._intake("--line-plan-profile", profile)
+        _stdout, data, _skel = self._intake("--line-plan", "plan",
+                                            "--line-plan-profile", profile)
         plan = data["line_plan"]
         self.assertTrue(all(item["inner_breaths"] == []
                             for item in plan["lines"].values()))

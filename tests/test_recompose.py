@@ -129,7 +129,7 @@ class RecomposeTests(unittest.TestCase):
         p, abc, rep = self.compile(plain, intake, fill, "ids")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
-                 "--report", rep])
+                 "--report", rep, "--verbose"])
         out = p.stdout
         self.assertIn("INFO chorus_2 is bar-for-bar identical to chorus", out)
         self.assertIn("--recompose chorus_2", out)

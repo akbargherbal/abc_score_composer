@@ -31,7 +31,7 @@ class PaceFixTests(unittest.TestCase):
     def test_no_advice_inside_the_band(self):
         self.assertIsNone(pace_fix(7.94, 74, (2, 4), 6.52))
 
-    def test_intake_prints_forecast_and_fix(self):
+    def test_intake_default_output_has_no_pace_forecast(self):
         tmp = tempfile.mkdtemp(prefix="abc_pace_")
         prompt = os.path.join(tmp, "prompt.txt")
         with open(prompt, "w", encoding="utf-8") as f:
@@ -41,9 +41,8 @@ class PaceFixTests(unittest.TestCase):
                  "-o", os.path.join(tmp, "intake.json"),
                  "--skeleton", os.path.join(tmp, "skel.json")])
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn("PACE 6.49 s/line is below the 6.52-8.57 band", p.stdout)
-        self.assertIn("add 1 bar per lyric line (2 per bayt)", p.stdout)
-        self.assertIn("tempo <= 73", p.stdout)
+        self.assertNotIn("PACE", p.stdout)
+        self.assertNotIn("s/line", p.stdout)
 
     def test_inspector_repeats_the_fix(self):
         tmp = tempfile.mkdtemp(prefix="abc_pace_rep_")

@@ -5,13 +5,12 @@ Mined from the 670 SheetSage2 files. Empty-vocal files are excluded from vocal s
 ## Target profile (0.2.6)
 
 The corpus mixes every style and has no words, so it cannot set the target of a
-line. `assets/target_profile.json` does: it is measured on the owner's four
-SheetSage2 LoRA transcriptions of the same 28-line poem (2/4 or 4/4, 70–77 BPM,
-about 7–8 s per line, about 1.8–2.0 syllables/s, 0–3% long notes). Schema
-`target_profile/2` supplies the default meter/tempo, vocal range and span
-(`[62, 86]`, 24 st), tessitura, chord vocabulary and progression, Ins density,
-melody ratios, and pace. It is the source for every target-relative flag; the
-corpus is context.
+line. `assets/target_profile.json` holds reference measurements from the
+owner's four SheetSage2 LoRA transcriptions of the same 28-line poem (2/4 or
+4/4, 70–77 BPM). Schema `target_profile/2` also carries the `[51, 91]` range
+gate, derived from the 177 liked reference scores with a two-semitone margin.
+Everything else is reference only and stays in the JSON and under `--verbose`;
+it is not a goal and the default card does not print it.
 
 The four files are thin evidence, so every band is wide, provisional, and named
 with its source. Section-dependent values (verse/chorus medians, chorus peak
@@ -50,12 +49,14 @@ inspection; do not swap it in without recording the change.
 
 ## Percentiles
 
+Reference only; the full percentile set is in `assets/corpus_profile.json` and
+is printed only under `--verbose`. The default card does not use these numbers.
+
 | Metric | p10 | p25 | p50 | p75 | p90 |
 |---|---:|---:|---:|---:|---:|
 | bars_per_song | 92.0 | 115.0 | 149.0 | 184.25 | 216.0 |
 | vocal_low | 60.0 | 62.0 | 65.0 | 68.0 | 71.0 |
 | vocal_high | 76.0 | 77.0 | 79.0 | 83.0 | 85.0 |
-| vocal_span | 10.0 | 12.0 | 14.0 | 17.0 | 20.0 |
 | step_ratio | 0.3873 | 0.434 | 0.4904 | 0.5606 | 0.6082 |
 | leap_ratio | 0.0836 | 0.1064 | 0.1358 | 0.1775 | 0.2219 |
 | repeat_ratio | 0.2541 | 0.2975 | 0.3576 | 0.4194 | 0.4663 |
@@ -64,7 +65,6 @@ inspection; do not swap it in without recording the change.
 | vocal_active_bars | 0.5466 | 0.6 | 0.6619 | 0.7134 | 0.7684 |
 | ins_active_bars | 0.2115 | 0.2658 | 0.3206 | 0.3878 | 0.4524 |
 | ins_in_vocal_gaps | 0.7391 | 0.8283 | 0.8913 | 0.9412 | 0.9662 |
-| chorus_lift_semitones | -2.0 | 0.0 | 1.0 | 3.0 | 5.0 |
 | chord_changes_per_bar | 0.4414 | 0.5465 | 0.6747 | 0.8074 | 0.89 |
 | notes_per_active_vocal_bar | 3.6706 | 4.4667 | 5.7114 | 6.8847 | 8.2884 |
 

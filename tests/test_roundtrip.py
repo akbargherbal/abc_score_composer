@@ -23,6 +23,7 @@ SCRIPTS = os.path.join(BASE, "scripts")
 ASSETS = os.path.join(BASE, "assets")
 sys.path.insert(0, SCRIPTS)
 from abc_common import degree_to_midi, parse_key, spell_midi  # noqa: E402
+from compile_abc import compile_blueprint  # noqa: E402
 
 
 def run(args, check=False):
@@ -82,6 +83,17 @@ class SpellingTests(unittest.TestCase):
 
 
 class CompilerTests(unittest.TestCase):
+    def test_range_gate_covers_the_liked_extremes(self):
+        # 0.2.18: MIDI 53 and 89 are inside the written [51, 91] gate.
+        bp = {"meta": {"key": "Dm", "meter": "4/4", "tempo": 90,
+                       "vocal_range": [51, 91]},
+              "sections": [{"id": "v", "kind": "interlude", "bars": [
+                  {"ch": "Dm", "voc": "b3-:2 1:2", "ins": "rest"},
+                  {"ch": "Dm", "voc": "b3++:2 1:2", "ins": "rest"}]}]}
+        result = compile_blueprint(bp)
+        self.assertTrue(result["ok"], result.get("errors"))
+        self.assertEqual(result["report"]["vocal_range"], [53, 89])
+
     def test_example_compiles(self):
         tmp = tempfile.mkdtemp(prefix="abc_example_")
         abc = os.path.join(tmp, "song.abc")
@@ -291,7 +303,7 @@ class SkeletonTests(unittest.TestCase):
         self.assertIn('"Bb"', text)
         self.assertNotIn("syl_mismatch", p.stdout + p.stderr)
 
-    def test_verse_bar_count_is_rejected(self):
+    def test_verse_bar_count_is_not_a_rule(self):
         tmp = tempfile.mkdtemp(prefix="abc_verse_")
         bp = {
             "meta": {"key": "Dm", "meter": "4/4", "tempo": 84},
@@ -304,9 +316,8 @@ class SkeletonTests(unittest.TestCase):
         p = run([os.path.join(SCRIPTS, "compile_abc.py"), path,
                  "-o", os.path.join(tmp, "x.abc"),
                  "--intake", os.path.join(ASSETS, "example_intake.json")])
-        self.assertEqual(p.returncode, 1)
-        self.assertIn("[bad_verse_bars]", p.stdout)
-        self.assertIn("bad_verse_bars", p.stdout)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertNotIn("bad_verse_bars", p.stdout)
 
 
 class MinerTests(unittest.TestCase):

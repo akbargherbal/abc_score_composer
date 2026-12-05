@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.2.8 WP3: middle-weighted syllable split and the breath error text."""
+"""Syllable split and the 0.2.18 breath policy (never shorten, never inject)."""
 
 from __future__ import annotations
 
@@ -14,8 +14,7 @@ from fractions import Fraction
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 sys.path.insert(0, SCRIPTS)
-from compile_abc import CompileError, ensure_breath  # noqa: E402
-from compile_abc import compile_blueprint  # noqa: E402
+from compile_abc import breath_shortfall, compile_blueprint  # noqa: E402
 from intake_lyrics import bar_syllable_ranges  # noqa: E402
 from validate_and_inspect import print_auto_breath  # noqa: E402
 
@@ -49,35 +48,29 @@ class SyllableSplitTests(unittest.TestCase):
         self.assertEqual(sizes("L", 3, 8), [1, 1, 1])
 
 
-class BreathErrorTests(unittest.TestCase):
-    def test_error_names_section_bar_and_groups(self):
+class BreathShortfallTests(unittest.TestCase):
+    def test_reports_the_shortfall_without_editing(self):
         events = [{"type": "note", "dur": Fraction(1, 4), "midi": 60}
                   for _ in range(8)]
-        with self.assertRaises(CompileError) as ctx:
-            ensure_breath(events, 1.0, "verse_1", 3)
-        msg = str(ctx.exception)
-        self.assertIn("verse_1 bar 3", msg)
-        self.assertIn("8 vocal groups", msg)
-        self.assertIn("move a syllable to a neighbouring bar", msg)
-        self.assertNotIn("shorten an earlier note", msg)
-        self.assertEqual(ctx.exception.code, "breath_space")
-        self.assertEqual(ctx.exception.section, "verse_1")
-        self.assertEqual(ctx.exception.bar, 3)
+        before = [ev["dur"] for ev in events]
+        self.assertEqual(breath_shortfall(events, 1.0), Fraction(1))
+        self.assertEqual([ev["dur"] for ev in events], before)
 
-    def test_shortening_reports_the_freed_beats(self):
-        events = [{"type": "note", "dur": Fraction(2), "midi": 60}]
-        freed = ensure_breath(events, 1.0, "verse_1", 1)
-        self.assertEqual(freed, Fraction(1))
-        self.assertEqual(events[0]["dur"], Fraction(1))
+    def test_zero_when_the_rest_is_already_long_enough(self):
+        events = [{"type": "note", "dur": Fraction(2), "midi": 60},
+                  {"type": "rest", "dur": Fraction(1)}]
+        self.assertEqual(breath_shortfall(events, 1.0), Fraction(0))
 
-    def test_auto_breath_is_printed_as_info(self):
+    def test_partial_rest_reports_only_the_gap(self):
+        events = [{"type": "note", "dur": Fraction(2), "midi": 60},
+                  {"type": "rest", "dur": Fraction(1, 2)}]
+        self.assertEqual(breath_shortfall(events, 1.0), Fraction(1, 2))
+
+    def test_printer_is_silent_without_auto_breath_or_override(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            print_auto_breath({"auto_breath": [
-                {"section": "verse_1", "bar": 4, "beats": 0.25,
-                 "required": 1.0}]})
-        self.assertIn("INFO compiler shortened verse_1 bar 4 by 0.25 beats",
-                      buf.getvalue())
+            print_auto_breath({"auto_breath": []})
+        self.assertEqual(buf.getvalue(), "")
 
 
 def old_bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
@@ -99,13 +92,14 @@ def old_bar_syllable_ranges(line_id: str, count: int, bars: int) -> list[str]:
     return out
 
 
-def tiny_blueprint(breath=None, meter="2/4", voc="1:1 1:1"):
+def tiny_blueprint(breath=None, meter="2/4", voc="1:1 1:1",
+                   syl1="@L1:1-2", syl2="@L2:1-2"):
     meta = {"key": "Dm", "meter": meter, "tempo": 74}
     if breath is not None:
         meta["breath_beats"] = breath
     return {"meta": meta, "sections": [{"id": "break", "kind": "interlude",
-            "bars": [{"ch": "Dm", "syl": "@L1:1-2", "voc": voc, "ins": "rest"},
-                     {"ch": "Dm", "syl": "@L2:1-2", "voc": voc,
+            "bars": [{"ch": "Dm", "syl": syl1, "voc": voc, "ins": "rest"},
+                     {"ch": "Dm", "syl": syl2, "voc": voc,
                       "ins": "rest"}]}]}
 
 
@@ -115,45 +109,64 @@ TINY_INTAKE = {"lines": [
 ]}
 
 
-class BreathBeatsTests(unittest.TestCase):
+class BreathPolicyTests(unittest.TestCase):
     def compile(self, bp):
         return compile_blueprint(bp, TINY_INTAKE)
 
-    def test_unset_keeps_the_0_2_8_shortening(self):
-        bp = tiny_blueprint(voc="1:.25 1:.25 1:.25 1:.25")
+    def test_a_fill_with_no_rest_is_left_alone(self):
+        bp = tiny_blueprint(voc="1:1 1:1")
         result = self.compile(bp)
-        self.assertFalse(result["ok"])
-        self.assertEqual(result["errors"][0]["code"], "breath_space")
-        self.assertIn("r:1", result["errors"][0]["msg"])
+        self.assertTrue(result["ok"], result.get("errors"))
+        self.assertEqual(result["report"]["auto_breath"], [])
+        ends = [x["end_rest"] for x in result["report"]["line_map"]]
+        self.assertEqual(ends, [0.0, 0.0])
+        self.assertFalse(any(w.get("code") == "breath_space"
+                             for w in result["report"]["warnings"]))
 
-    def test_explicit_breath_fits_a_bar_the_default_cannot(self):
-        bp = tiny_blueprint(breath=0.75)
+    def test_explicit_breath_with_no_room_is_a_note_not_an_error(self):
+        bp = tiny_blueprint(breath=0.75, voc="1:1 1:1")
+        result = self.compile(bp)
+        self.assertTrue(result["ok"], result.get("errors"))
+        self.assertEqual(result["report"]["auto_breath"], [])
+        self.assertTrue(any(w.get("code") == "breath_space"
+                            for w in result["report"]["warnings"]))
+        ends = [x["end_rest"] for x in result["report"]["line_map"]]
+        self.assertEqual(ends, [0.0, 0.0])
+
+    def test_written_rest_is_honoured(self):
+        bp = tiny_blueprint(breath=0.75, voc="1:1 r:1",
+                           syl1="@L1:1-1", syl2="@L2:1-1")
         result = self.compile(bp)
         self.assertTrue(result["ok"], result.get("errors"))
         self.assertEqual(result["report"]["meta"]["breath_beats"], 0.75)
-        self.assertEqual(result["report"]["auto_breath"][0]["required"], 0.75)
+        self.assertFalse(any(w.get("code") == "breath_space"
+                             for w in result["report"]["warnings"]))
+        ends = [x["end_rest"] for x in result["report"]["line_map"]]
+        self.assertEqual(ends, [1.0, 1.0])
 
-    def test_short_breath_is_clamped_and_warned(self):
-        bp = tiny_blueprint(breath=0.25, meter="4/4", voc="1:2 1:2")
+    def test_short_override_is_not_clamped(self):
+        bp = tiny_blueprint(breath=0.25, meter="4/4", voc="1:2 r:2",
+                           syl1="@L1:1-1", syl2="@L2:1-1")
         result = self.compile(bp)
         self.assertTrue(result["ok"], result.get("errors"))
-        self.assertEqual(result["report"]["auto_breath"][0]["required"], 0.5)
-        self.assertEqual(result["report"]["warnings"][0]["code"],
-                         "breath_clamped")
+        self.assertEqual(result["report"]["meta"]["breath_beats"], 0.25)
+        self.assertFalse(any(w.get("code") == "breath_space"
+                             for w in result["report"]["warnings"]))
 
-    def test_four_four_explicit_breath_holds_both_roles(self):
-        bp = tiny_blueprint(breath=1.0, meter="4/4", voc="1:2 1:2")
+    def test_four_four_written_rest_holds_both_roles(self):
+        bp = tiny_blueprint(breath=1.0, meter="4/4", voc="1:2 r:2",
+                           syl1="@L1:1-1", syl2="@L2:1-1")
         result = self.compile(bp)
         self.assertTrue(result["ok"], result.get("errors"))
         ends = [x["end_rest"] for x in result["report"]["line_map"]]
-        self.assertEqual(ends, [1.0, 1.0])
+        self.assertEqual(ends, [2.0, 2.0])
 
     def test_printer_names_the_active_breath_only_when_set(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             print_auto_breath({"breath_beats": 0.75, "auto_breath": []})
-        self.assertIn("INFO breath 0.75 beats (meta.breath_beats; "
-                      "v0.2.8 default 1)", buf.getvalue())
+        self.assertIn("INFO breath 0.75 beats (meta.breath_beats)",
+                      buf.getvalue())
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             print_auto_breath({"auto_breath": []})
@@ -188,7 +201,6 @@ class CadenceReserveTests(unittest.TestCase):
 
     def test_skeleton_with_reserve_two_compiles(self):
         import json
-        import os
         import subprocess
         import tempfile
         tmp = tempfile.mkdtemp(prefix="abc_reserve_")
@@ -201,7 +213,7 @@ class CadenceReserveTests(unittest.TestCase):
              "--generic-progression"],
             capture_output=True, text=True, cwd=BASE)
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn("CADENCE last bar of each line gives up 2", p.stdout)
+        self.assertNotIn("CADENCE", p.stdout)
         skeleton = json.load(open(skel, encoding="utf-8"))
         m = re.match(r"(\d+)/(\d+)", skeleton["meta"]["meter"])
         beats = int(m.group(1)) * 4 // int(m.group(2))

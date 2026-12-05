@@ -1,8 +1,33 @@
-# abc-score-writer 0.2.17: progress
+# abc-score-writer 0.2.18: progress
 
-Branch: release/0.2.17 (from main at ee24e40 + plan)
-Plan: docs/PLAN_v0.2.17.md (items 1-5; line-length range stays blocked)
-Last updated: 2026-12-04   Tests: 233 passed, 2 skipped (abc2midi present)
+Branch: release/0.2.18 (from main at aa65dc3)
+Plan: docs/plan_0.2.18_demote_taste_checks.md (rounds A and C)
+Last updated: 2026-12-05   Tests: 237 passed, 2 skipped (abc2midi present)
+
+## 0.2.18 (demote taste checks, widen range)
+
+- [x] A1 harmony plan removed; default progression silent; chord_distinct verbose
+- [x] A2 bad_verse_bars / verse_bars_mod removed
+- [x] A3 sadr/ajuz cadence rule and CRAFT flags removed
+- [x] A4 taste checks demoted to JSON/--verbose; default card is gates + DURATION + range
+- [x] A5 no injected breath, no note shortening; breath_space is a note
+- [x] A6 line card opt-in (`--line-plan plan`); meter stays an agent edit
+- [x] A7 seeds confirmed off and unmentioned
+- [x] A8 TARGET edited / ACCEPTED kept for existing flags only
+- [x] A9 SKILL/reference text rewritten around the default output
+- [x] C1 range gate widened to [51, 91]; 177 liked scores re-measured (53/89)
+- [x] C2 vocal_span cap demoted
+- [x] C3 class-C bands stay in JSON/--verbose; why fields state sample
+- [x] C4 one contour_overlap value (0.80)
+- [x] C5 metrics provenance note (one transcriber)
+- [x] Release: VERSION 0.2.18, CHANGELOG, PROGRESS, dist pair, tag v0.2.18-rc1
+
+Last step: Release (VERSION 0.2.18, dist pair, tag v0.2.18-rc1).
+Next: none; 0.2.18 is packaged. The line-length range item stays out of scope.
+Suite: 237 passed, 2 skipped, run twice; 24 subtests passed.
+Notes: 177 liked scores measured independently: min low 53 (p10 57, median 60),
+max high 89 (p10 82, median 84, p90 86); 71/177 rejected by the old [60, 88].
+SKILL.md is 9,493 B (down from 10,528 B).
 
 ## 0.2.17 (install, stop rule, smaller reading)
 

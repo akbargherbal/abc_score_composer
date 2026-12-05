@@ -44,12 +44,13 @@ class TargetCompareTests(unittest.TestCase):
         self.assertTrue(data["target_loaded"])
         bear = os.path.join(TARGET, "agent", "bear_agent_4-4_93bpm.abc")
         card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), bear]).stdout
-        self.assertIn("TARGET ", card)
-        self.assertIn("ins_active", card)
-        # 0.2.13: the one-poem chord band is advisory, so it is not on the card;
-        # the measured value stays in target_compare and under --verbose.
+        # 0.2.18: the default card has no target comparison at all.
+        self.assertNotIn("TARGET ", card)
+        self.assertNotIn("ins_active", card)
         self.assertNotIn("chords", card)
         data_bear = inspect(bear)
+        self.assertTrue(any(d["metric"] == "ins_active"
+                            for d in data_bear["target_compare"]))
         self.assertTrue(any(d["metric"] == "chords" and not d["actionable"]
                             for d in data_bear["target_compare"]))
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
@@ -96,9 +97,11 @@ class TargetCompareTests(unittest.TestCase):
         self.assertFalse(any(d.startswith("step ") for d in data["target_deltas"]))
         self.assertTrue(any(f.startswith("ACCEPTED") for f in data["flags"]))
 
-    def test_target_defaults_come_from_profile(self):
-        self.assertEqual(DEFAULT_TARGETS["vocal_span"], 24)
-        self.assertEqual(DEFAULT_TARGETS["call_response"], 0.69)
+    def test_target_defaults_drop_the_taste_bands(self):
+        self.assertNotIn("vocal_span", DEFAULT_TARGETS)
+        self.assertNotIn("call_response", DEFAULT_TARGETS)
+        self.assertNotIn("maqam_fit", DEFAULT_TARGETS)
+        self.assertEqual(DEFAULT_TARGETS["max_phrase_seconds"], 12)
 
 
 class ComparisonDisplayTests(unittest.TestCase):
@@ -140,13 +143,15 @@ class InfoCardTests(unittest.TestCase):
     def test_style_flags_are_printed_as_info(self):
         card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
                     self.bear]).stdout
-        # 0.2.13: the bear has no craft false alarm and no estimated-pace line;
-        # its remaining style defect (variety) is still info, never a flag.
+        # 0.2.18: the default card has no style measurement line at all.
         self.assertNotIn("CRAFT (info)", card)
         self.assertNotIn("PACE (info)", card)
-        self.assertIn("VARIETY (info)", card)
+        self.assertNotIn("VARIETY (info)", card)
         self.assertNotIn("CRAFT FLAGS", card)
         self.assertNotIn("VARIETY FLAGS", card)
+        verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                       self.bear, "--verbose"]).stdout
+        self.assertIn("VARIETY", verbose)
         data = inspect(self.bear)
         self.assertEqual(data["craft"]["flags"], [])
         self.assertTrue(any(d["metric"] == "syl/s" and not d["actionable"]
@@ -179,7 +184,7 @@ class InfoCardTests(unittest.TestCase):
         rep = json.load(open(os.path.join(
             BASE, "tests", "fixtures", "golden_0_2_8", "example",
             "song.report.json"), encoding="utf-8"))
-        rep["meta"]["targets"]["vocal_span"] = 99
+        rep["meta"]["targets"]["max_phrase_seconds"] = 14
         rep_path = os.path.join(tmp, "report.json")
         with open(rep_path, "w", encoding="utf-8") as f:
             json.dump(rep, f)

@@ -2,66 +2,61 @@
   "bands": {
     "call_response_min": {
       "min": 0.69,
-      "why": "Four-file minimum lowered 10%; the instrument should answer vocal gaps."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "chord_distinct_min": {
       "min": 4.5,
-      "why": "Four-file minimum lowered 25%; the target uses a small but real chord vocabulary."
-    },
-    "contour_overlap_max": {
-      "evidence": "one_file",
-      "max": 0.38,
-      "why": "Section-line contour overlap, four-file maximum widened 15%; one-file evidence until more labelled transcriptions arrive."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "ins_active_max": {
       "max": 0.5,
-      "why": "Four-file maximum widened 15%; a higher share means the instrument never stops."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "ins_under_vocal_max": {
       "max": 0.23,
-      "why": "Four-file maximum widened 25%; a vocal-forward mix keeps the instrument out of most sung bars."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "leap_ratio_max": {
       "max": 0.21,
-      "why": "Four-file maximum widened 15%; a high leap share reads as arpeggio noodling rather than a sung line."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "long_note_share_max": {
       "max": 0.1,
-      "why": "A ceiling, not a floor.  The LoRA files hold 0-3% of notes; the corpus has about 7%; the agent's score has 61%.  The 0.10 floor keeps a two-file sample from setting a ceiling below the corpus."
+      "why": "n=4 SheetSage2 LoRA takes; observed 0.4-2.5% of notes. A ceiling from data, not a target; JSON/--verbose only."
     },
     "onsets_per_beat_max": {
       "max": 2.17,
-      "why": "Four-file maximum widened 10%; above it the line is too busy for the target syllable rate."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "repeat_ratio_min": {
       "min": 0.25,
-      "why": "Four-file minimum lowered 25%; a near-zero repeat share means no motif returns."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "rest_ratio_min": {
       "min": 0.23,
-      "why": "Four-file minimum lowered 20%; it protects the breath between shatrs."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "rhythm_variety_min": {
       "min": 0.28,
-      "why": "Whole-song distinct bar rhythms / sung bars, widened 15% down. The denominator is sung bars, so 2/4 and 4/4 files compare."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "seconds_per_lyric_line": {
       "max": 8.57,
       "min": 6.52,
-      "why": "Sung span divided by lyric-line count; widened 8% down and 7% up."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "step_ratio_max": {
       "max": 0.69,
-      "why": "Derived from the 16 good fixtures (max 0.560) and the six v0.2.8 agent fixtures (min 0.817); the gap midpoint is 0.685, rounded to 0.69. The old 0.55 came from four takes of one poem and flagged two good scores. Provisional until fresh 0.2.13 output exists."
+      "why": "n=22 rated fixtures (16 good, 6 weak); midpoint of the measured gap. Reference only, not a target; JSON/--verbose only."
     },
     "syllables_per_second": {
       "max": 2.51,
       "min": 1.51,
-      "why": "LoRA range widened 15% down and 25% up for a four-file sample; the agent's 1.22 syl/s falls below it."
+      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "vocal_span_max": {
       "max": 24.0,
-      "why": "Observed maximum, not a requirement.  A span over it is a warning that the line leaves the target singer's comfortable range."
+      "why": "n=4 SheetSage2 LoRA takes; the liked 177 median is 24 st. Reference only, not a target; JSON/--verbose only."
     }
   },
   "progression_by_maqam": {
@@ -77,7 +72,7 @@
         "F"
       ],
       "source": "six uploaded scores (Run A rounds 2-3, Run B round 3)",
-      "why": "Both runs rejected the major A and moved to a flat-second colour; this is the chord set they settled on. Replicated in two independent runs, but still awaiting the reviewers' pasted ABCs for confirmation. Pass --generic-progression to restore the 0.2.8 order."
+      "why": "n=6 uploaded scores from two independent runs. Reference only, not a target; the order stays silent in default output."
     },
     "ajam": {
       "harmonic_rhythm_bars": 2,
@@ -93,7 +88,7 @@
         "F7"
       ],
       "source": "one Ajam run (session 14), final chord set; n=1",
-      "why": "A starting order, not a loop. The run settled here after rejecting the transposed generic default; override when the melody calls."
+      "why": "n=1 measured run. Reference only, not a target; the order stays silent in default output."
     }
   },
   "defaults": {
@@ -112,18 +107,18 @@
       "A"
     ],
     "progression_source": "goldfish_lora_2-4_74bpm.abc",
-    "progression_why": "First-appearance bar-level chord order in goldfish_lora_2-4_74bpm.abc; one-file evidence for the order, while the vocabulary size is four-file evidence. A default starting progression, not a fixed loop.",
+    "progression_why": "n=1 first-appearance order in goldfish_lora_2-4_74bpm.abc. Reference only, not a target; the starting progression stays silent in default output.",
     "short_line_syllables": 8,
     "tempo": 74,
     "vocal_range": [
-      62,
-      86
+      51,
+      91
     ],
     "vocal_range_default": [
-      60,
-      88
+      51,
+      91
     ],
-    "vocal_range_why": "Observed minimum and maximum across the four LoRA transcriptions.  A maximum, not a requirement: the target sings most of the song in a narrower band.  vocal_range_default widens it by two semitones so a single low pickup is not a hard error.",
+    "vocal_range_why": "Liked 177 reference: lowest vocal note 53, highest 89 (n=177 SheetSage2 transcriptions). The gate is [51, 91], a two-semitone margin; it is not a tessitura target. The skeleton writes this range, and the melody may use any note inside it.",
     "vocal_span_max": 24
   },
   "duration_window": {
@@ -140,7 +135,7 @@
     "tempo_default_4_4": 110,
     "tempo_floor_2_4": 60,
     "tempo_floor_4_4": 100,
-    "why": "0.2.15: the p95 fit rounded to ten seconds is the cap; max is five seconds under it, min is 85% of the cap rounded down to ten. 0.2.17 raises the floor from 10% to 15% (user decision): N=553 gives 230 s. Tempo starts at the meter default and walks down while non-vocal bars stay at or below 20%."
+    "why": "Fit measured on the 177 liked SheetSage2 scores. The window is a hard gate, not a target. The p95 fit rounded to ten seconds is the cap; max is five seconds under it, min is 85% of the cap rounded down. Non-vocal bars stay at or below 20%."
   },
   "files": [
     {
@@ -809,5 +804,5 @@
   ],
   "status": "provisional",
   "version": "0.2.6",
-  "why": "Calibrated on the owner's four SheetSage2 LoRA transcriptions, not on the all-style lyric-less corpus.  The corpus still sets generic structural statistics; the target profile sets range, tessitura, pace, melody motion, harmony, Ins density and rhythm variety.  Four files are thin evidence, so every band is wide and provisional.  Section-dependent metrics are one-file evidence and are marked as such.  Regenerate with scripts/measure_targets.py when more transcriptions are added."
+  "why": "Reference statistics, not targets. Measured on the owner's SheetSage2 transcriptions and the 177 liked reference scores; one transcriber, so distributions may be narrow. 0.2.18 keeps every number in the JSON and under --verbose and prints none of them on the default card."
 }

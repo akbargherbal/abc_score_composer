@@ -107,8 +107,10 @@ class NoveltyTests(unittest.TestCase):
 
     def test_compact_shows_close(self):
         p = run([VALIDATOR, CORPUS_FIXTURE], check=True)
-        self.assertIn("NOVELTY", p.stdout)
-        self.assertIn("status=close", p.stdout)
+        self.assertNotIn("NOVELTY", p.stdout)
+        verbose = run([VALIDATOR, CORPUS_FIXTURE, "--verbose"], check=True)
+        self.assertIn("NOVELTY", verbose.stdout)
+        self.assertIn("status=close", verbose.stdout)
 
     def test_json_has_novelty_key(self):
         p = run([VALIDATOR, EXAMPLE, "--json"], check=True)
@@ -237,13 +239,11 @@ class AssetTests(unittest.TestCase):
     def test_card_words(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")
         data = measure_footprint.measure(BASE, "test", binary)
-        # 0.2.8: 70/47.  0.2.12 adds measured info lines to both cards.
-        # 0.2.16: the bare delta line is labelled TARGET (info), +1 word each.
-        # 0.2.17 removes the five-line LINE SHAPE card and the
-        # "TARGET matches profile" suffix from the default OK card; the
-        # bracketed failure tag adds one word to the failure card.
-        self.assertEqual(data["card_ok_words"], 90)
-        self.assertEqual(data["card_fail_words"], 68)
+        # 0.2.18 drops every taste measurement from the default card: the OK
+        # card is the hard-gate line plus the range and DURATION lines (15
+        # words); the failure card keeps the errors and those two lines (38).
+        self.assertEqual(data["card_ok_words"], 15)
+        self.assertEqual(data["card_fail_words"], 38)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

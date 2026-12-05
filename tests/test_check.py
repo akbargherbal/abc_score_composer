@@ -43,9 +43,12 @@ class CheckTests(unittest.TestCase):
         p = check("-o", out)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("CHECK OK", p.stdout)
-        self.assertIn("CRAFT", p.stdout)
-        self.assertIn("VARIETY rhythm variety", p.stdout)
+        self.assertNotIn("CRAFT", p.stdout)
+        self.assertNotIn("VARIETY rhythm variety", p.stdout)
         self.assertFalse(os.path.exists(out), "--check must not write ABC")
+        verbose = check("-o", out, "--verbose")
+        self.assertIn("CRAFT", verbose.stdout)
+        self.assertIn("VARIETY rhythm variety", verbose.stdout)
 
     def test_check_collects_more_than_one_bar_error(self):
         fill = json.load(open(FILL, encoding="utf-8"))

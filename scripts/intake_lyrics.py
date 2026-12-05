@@ -29,7 +29,6 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     DEFAULT_TARGETS, degree_to_midi, load_json, midi_to_name, parse_key,
-    pace_fix, VOCAL_FORWARD_INS_UNDER_VOCAL,
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
 from lyric_duration import (  # noqa: E402
@@ -956,13 +955,6 @@ def build_skeleton(out: dict, target: dict | None = None,
     vocal_range = None
     if target:
         defaults = target.get("defaults") or {}
-        bands = target.get("bands") or {}
-        if defaults.get("vocal_span_max") is not None:
-            targets["vocal_span"] = int(defaults["vocal_span_max"])
-        if (bands.get("call_response_min") or {}).get("min") is not None:
-            targets["call_response"] = bands["call_response_min"]["min"]
-        if style.get("vocal_forward"):
-            targets["ins_under_vocal"] = VOCAL_FORWARD_INS_UNDER_VOCAL
         if defaults.get("vocal_range_default") or defaults.get("vocal_range"):
             vocal_range = list(defaults.get("vocal_range_default")
                                or defaults["vocal_range"])
@@ -1082,10 +1074,9 @@ def main() -> int:
                     help="use the profile's generic first-appearance order, "
                          "not the maqam-specific one (restores 0.2.8)")
     ap.add_argument("--cadence-reserve", type=int, default=0, metavar="N",
-                    help="move N syllables (0-2, default 0) off each line's "
-                         "last bar to leave room for the breath")
+                    help=argparse.SUPPRESS)
     ap.add_argument("--ins-under-vocal", type=float, default=None, metavar="X",
-                    help="vocal-forward ins-under-vocal cap, clamped 0.05-0.5")
+                    help=argparse.SUPPRESS)
     ap.add_argument("--no-fit-duration", action="store_true",
                     help="keep the header-derived skeleton; do not trim it "
                          "to the lyric duration cap")
@@ -1096,9 +1087,11 @@ def main() -> int:
     ap.add_argument("--line-plan-profile", default=None,
                     help="line_plan_profile.json (default: "
                          "../assets/line_plan_profile.json)")
-    ap.add_argument("--line-plan", choices=("plan", "legacy"), default="plan",
-                    help="plan (default): line card, starts, breaths and "
-                         "endings; legacy: 0.2.15 output byte for byte")
+    ap.add_argument("--line-plan", choices=("off", "plan", "legacy"),
+                    default="off",
+                    help="off (default): no line card; plan: optional "
+                         "LINE PLAN card and line_plan JSON; legacy: alias "
+                         "for off")
     ap.add_argument("--json", action="store_true", help="print full JSON to stdout")
     ap.add_argument("--pretty", action="store_true")
     args = ap.parse_args()
@@ -1246,8 +1239,8 @@ def main() -> int:
         line_records.append(rec)
 
     # An unknown header with no lyric lines (e.g. [End], [Fin]) is not a
-    # verse: the compiler would demand whole bayts of it.  Last -> outro,
-    # otherwise interlude.  Sections with lyric lines keep the verse default.
+    # verse.  Last -> outro, otherwise interlude.  Sections with lyric lines
+    # keep the verse default.
     for pos, sec in enumerate(sections):
         if sec.pop("_unknown_kind", False) and not sec["lines"]:
             sec["kind"] = "outro" if pos == len(sections) - 1 else "interlude"
@@ -1399,7 +1392,7 @@ def main() -> int:
             }
 
     line_plan = None
-    if args.line_plan != "legacy":
+    if args.line_plan == "plan":
         from line_plan import (build_plan, card_lines,
                                load_profile as load_line_plan)
         line_plan = build_plan(line_records, meter_text,
@@ -1426,7 +1419,7 @@ def main() -> int:
     skeleton_path = args.skeleton or os.path.join(
         os.path.dirname(os.path.abspath(args.out)), "blueprint_skeleton.json")
     key = style.get("suggested_key") or "Dm"
-    loop, rhythm, progression_source = resolve_progression(
+    loop, rhythm, _progression_source = resolve_progression(
         target, key, progression, args.harmonic_rhythm,
         maqam=style.get("maqam"), generic=args.generic_progression)
     if not 0 <= args.cadence_reserve <= 2:
@@ -1484,18 +1477,7 @@ def main() -> int:
     if win_status != "legacy":
         print(f"WINDOW {win['min_s']}-{win['max_s']} s "
               f"(cap {win['cap_s']} s, p95 raw {win['raw_s']} s)")
-    print(f"SKELETON {skeleton_path}  (fill voc/ins/ch/syl; ch is a starting progression)")
-    if progression_source.startswith("target:"):
-        src = progression_source.split(":", 1)[1]
-        print(f"CHORDS {len(loop)} target chords, {rhythm}-bar rhythm (from {src})")
-    elif progression_source == "explicit":
-        print(f"CHORDS {len(loop)} chords from --progression, {rhythm}-bar rhythm")
-    else:
-        print("CHORDS fallback loop (target profile missing); pass --progression "
-              "or --target-profile")
-    if args.cadence_reserve:
-        print(f"CADENCE last bar of each line gives up {args.cadence_reserve} "
-              "syllable(s)")
+    print(f"SKELETON {skeleton_path}  (fill voc/ins; syl is an optional override)")
     if line_plan is not None:
         for line in card_lines(line_plan, line_records, sections):
             print(line)
@@ -1532,43 +1514,11 @@ def main() -> int:
             hints.append(f"REUSE HINT {rec['id']} repeats {first['id']}")
     for line in hints[:6]:
         print(line)
-    meter_text = skeleton["meta"].get("meter", "4/4")
-    mm = re.match(r"(\d+)/(\d+)", str(meter_text))
-    bpb = (int(mm.group(1)) * 4 / int(mm.group(2))) if mm else 4.0
-    total_seconds = totals["est_bars"] * bpb * 60.0 / max(1, tempo)
-    line_seconds = total_seconds / totals["lines"] if totals["lines"] else None
-    syl_per_second = (totals["syllables"] / total_seconds
-                      if total_seconds and totals["syllables"] else None)
-    print(f"\nPACE meter={meter_text} tempo={tempo}  "
-          f"~{line_seconds:.1f} s/line  ~{total_seconds:.0f} s "
-          f"({total_seconds / 60.0:.1f} min)  "
-          f"{syl_per_second:.2f} syl/s")
-    if target:
-        bands = target.get("bands") or {}
-        pace = bands.get("syllables_per_second") or {}
-        if pace.get("min") is not None:
-            print(f"  target pace {pace['min']}-{pace['max']} syl/s "
-                  f"(provisional, from {', '.join(target.get('source') or [])})")
-        line_band = bands.get("seconds_per_lyric_line") or {}
-        if (line_seconds is not None and line_band.get("min") is not None
-                and line_seconds < line_band["min"]):
-            advice = pace_fix(line_seconds, tempo,
-                              (int(mm.group(1)), int(mm.group(2))),
-                              line_band["min"])
-            print(f"  PACE {line_seconds:.2f} s/line is below the "
-                  f"{line_band['min']}-{line_band.get('max')} band: {advice}")
-        if target_reference.get("form"):
-            form = " ".join(f"{k} {v}" for k, v in target_reference["form"].items())
-            print(f"  target form (n={target_reference.get('n')}, "
-                  f"{target_reference.get('status')}): {form}")
-            print("  pass --form-plan to use a form other than the prompt's headers")
-    if reference:
-        print(f"\nREFERENCE tempo p50={reference['tempo_p50']}  "
-              f"bars p50={reference['bars_per_song_p50']}  "
-              f"span p50={reference['vocal_span_p50']}  "
-              f"onsets/beat p50={reference['onsets_per_beat_p50']}  "
-              f"lift p50={reference['chorus_lift_p50']}")
-        print("  section p50: " + ", ".join(f"{k} {v}" for k, v in reference["section_lengths_p50"].items()))
+    if target and target_reference.get("form"):
+        form = " ".join(f"{k} {v}" for k, v in target_reference["form"].items())
+        print(f"\n  target form (n={target_reference.get('n')}, "
+              f"{target_reference.get('status')}): {form}")
+        print("  pass --form-plan to use a form other than the prompt's headers")
     if args.seeds > 0:
         bank_path = args.phrase_bank or os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "..", "assets",

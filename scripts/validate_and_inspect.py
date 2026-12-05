@@ -876,11 +876,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         where = compact_bars(whole.get("shared_bars", []))
         compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"),
                 where=where)
-        overlaps = [v["mean"] for v in ((variety.get("metrics") or {})
-                    .get("contour_overlap") or {}).values()]
-        if overlaps:
-            compare("contour", round(sum(overlaps) / len(overlaps), 3),
-                    tbands.get("contour_overlap_max"), actionable=False)
         compare("syl/s", pace.get("syllables_per_second"),
                 tbands.get("syllables_per_second"),
                 actionable=pace.get("source") in ("report", "w:"))
@@ -1141,8 +1136,7 @@ def print_auto_breath(m: dict) -> None:
             shown = f"{float(bb):g}"
         except (TypeError, ValueError):
             shown = str(bb)
-        print(f"INFO breath {shown} beats (meta.breath_beats; "
-              "v0.2.8 default 1)")
+        print(f"INFO breath {shown} beats (meta.breath_beats)")
     items = m.get("auto_breath") or []
     for item in items[:6]:
         required = item.get("required", item.get("beats"))
@@ -1152,44 +1146,62 @@ def print_auto_breath(m: dict) -> None:
         print(f"INFO ... {len(items) - 6} more auto-breath bars")
 
 
+def range_line(m: dict) -> str | None:
+    """The measured vocal range, always on the default card."""
+    rng = m.get("range") or {}
+    if rng.get("low") is None:
+        return None
+    return (f"VOCAL range {rng['low_name']}-{rng['high_name']} "
+            f"({rng['span']} st)")
+
+
+def duration_line(m: dict) -> str | None:
+    """The lyric-window result, always on the default card when known."""
+    flags = m.get("duration_flags") or []
+    if flags:
+        return "DURATION " + "; ".join(flags[:2])
+    duration = m.get("duration") or {}
+    if duration.get("actual_seconds") is None:
+        return None
+    actual = duration["actual_seconds"]
+    if (duration.get("window") is True
+            and duration.get("min_seconds") is not None
+            and duration.get("max_seconds") is not None):
+        return (f"DURATION {actual} s vs lyric window "
+                f"{duration.get('min_seconds')}-{duration.get('max_seconds')} s OK")
+    if duration.get("cap_seconds") is not None:
+        return (f"DURATION {actual} s vs lyric cap "
+                f"{duration.get('cap_seconds')} s OK")
+    return f"DURATION {actual} s OK"
+
+
 def print_compact(m: dict, path: str) -> None:
-    """One line on success; only failing flags on failure."""
-    craft = m.get("craft") or {}
-    cflags = craft.get("flags") or []
+    """Default card: hard gates, the lyric DURATION window and the range.
+
+    0.2.18 removes every taste measurement from this card.  CRAFT, TARGET
+    deltas, VARIETY, PACE, BAND and novelty stay in the JSON and under
+    ``--verbose``.
+    """
     errors = m.get("errors") or []
     warnings = m.get("warnings") or []
     target_flags = [f for f in (m.get("flags") or []) if "corpus" not in f]
-    # 0.2.12: style flags are advisory on the card.  Only target tampering
-    # and the lyric DURATION budget are fix-me flags; measured values, bands
-    # and accepted exceptions all stay in the JSON.
-    fixme = ([f for f in target_flags if f.startswith("TARGET edited")]
-             + (m.get("duration_flags") or []))
-    target_deltas = m.get("target_deltas") or []
-    vflags = m.get("variety_flags") or []
-    pflags = m.get("pace_flags") or []
+    proven = [f for f in target_flags if f.startswith("TARGET edited")]
     dflags = m.get("duration_flags") or []
     am = m.get("abc2midi") or {}
-    nov = m.get("novelty") or {}
-    # Compact cards stay quiet unless the score is close to the corpus.
-    nov_line = nov.get("line") if nov.get("status") == "close" else None
-    if m.get("ok") and not fixme:
+    ok = bool(m.get("ok")) and not dflags and not proven
+    rng = range_line(m)
+    dur = duration_line(m)
+    if ok:
         midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
                 else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
         print(f"OK {m['bars']} bars {m['meter']} {m['key']} {m['tempo']} BPM "
-              f"| {midi} | CRAFT OK")
-        if target_deltas:
-            print("TARGET (info) " + "; ".join(target_deltas[:3]))
-        for label, items in (("CRAFT (info)", cflags),
-                             ("TARGET (info)", target_flags),
-                             ("VARIETY (info)", vflags),
-                             ("PACE (info)", pflags)):
-            if items:
-                print(label + " " + "; ".join(items[:4]))
-        print_repeats(m)
-        print_auto_breath(m)
-        print_info_counts(m)
-        if nov_line:
-            print(nov_line)
+              f"| {midi}")
+        if rng:
+            print(rng)
+        if dur:
+            print(dur)
+        for item in proven:
+            print(item)
         return
     print(f"FILE {path}")
     if am.get("available") and (am.get("errors") or am.get("warnings")):
@@ -1203,22 +1215,12 @@ def print_compact(m: dict, path: str) -> None:
         print("WARNINGS")
         for w in warnings[:8]:
             print("  " + w)
-    if cflags:
-        print("CRAFT FLAGS " + "; ".join(cflags[:8]))
-    if target_flags:
-        print("TARGET FLAGS " + "; ".join(target_flags[:8]))
-    if target_deltas:
-        print("TARGET (info) " + "; ".join(target_deltas[:3]))
-    if vflags:
-        print("VARIETY FLAGS " + "; ".join(vflags[:4]))
-    if pflags:
-        print("PACE " + "; ".join(pflags[:2]))
-    if dflags:
-        print("DURATION " + "; ".join(dflags[:2]))
-    print_repeats(m)
-    print_info_counts(m)
-    if nov_line:
-        print(nov_line)
+    if dur:
+        print(dur)
+    if rng:
+        print(rng)
+    for item in proven:
+        print(item)
 
 
 def print_verbose(m: dict, path: str) -> None:
@@ -1245,7 +1247,9 @@ def print_verbose(m: dict, path: str) -> None:
     if duration.get("actual_seconds") is not None:
         dev = float(duration.get("deviation") or 0)
         dev_text = f"{abs(dev):.0%} under" if dev < 0 else f"{dev:+.0%} over"
-        if duration.get("window"):
+        if (duration.get("window") is True
+                and duration.get("min_seconds") is not None
+                and duration.get("max_seconds") is not None):
             print(f"DURATION {duration['actual_seconds']} s "
                   f"({duration['actual_minutes']} min) vs lyric window "
                   f"{duration.get('min_seconds')}-{duration.get('max_seconds')} s "
@@ -1297,8 +1301,7 @@ def print_verbose(m: dict, path: str) -> None:
         print(f"CRAFT long-notes {_num(cm.get('long_note_share'))}  "
               f"register-range {_num(cm.get('verse_register_range'), '{:.0f}')}  "
               f"line-lengths {cm.get('line_lengths')}  "
-              f"breath-misses {cm.get('breath_misses')}  "
-              f"cadence-misses {cm.get('cadence_misses')}")
+              f"breath-misses {cm.get('breath_misses')}")
         print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]) if craft.get("flags") else "CRAFT OK")
     var = m.get("variety") or {}
     if var:
@@ -1306,7 +1309,7 @@ def print_verbose(m: dict, path: str) -> None:
         co = " ".join(f"{k} {v['mean']:.2f}" for k, v in (var.get("contour_overlap") or {}).items())
         cv = var.get("cadence_variety") or {}
         print(f"VARIETY rhythm {rv or 'n/a'}  contour-overlap {co or 'n/a'}  "
-              f"cadence {cv.get('distinct', 'n/a')} distinct (top share {cv.get('top_share', 'n/a')})  "
+              f"final degrees {cv.get('distinct', 'n/a')} distinct (top share {cv.get('top_share', 'n/a')})  "
               f"ins {var.get('ins_variety')}  chords {var.get('chord_variety')}")
     if m.get("variety_flags"):
         print("VARIETY FLAGS " + "; ".join(m["variety_flags"][:6]))
@@ -1332,6 +1335,7 @@ def print_verbose(m: dict, path: str) -> None:
         print("WARNINGS")
         for w in m["warnings"][:8]:
             print("  " + w)
+    print_repeats(m)
     print_auto_breath(m)
     print_info_counts(m)
     print_line_shape(m)

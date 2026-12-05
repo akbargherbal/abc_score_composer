@@ -17,25 +17,20 @@ SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
 | `key` | Plain major/minor key: `Dm`, `Gm`, `F#`, `Bb`; sets `K:` and degree spelling. |
 | `maqam`, `meter`, `tempo` | Report label; default meter `4/4`, tempo 90 BPM. |
 | `vocal_octave`, `instrument_octave` | Integer octave shifts. |
-| `vocal_range` | `[low, high]` MIDI. Intake writes the target profile's widened `[60, 88]`; observed target `[62, 86]`; external default `[48, 84]`. |
+| `vocal_range` | `[low, high]` MIDI. Intake writes `[51, 91]`, the liked-reference range with a two-semitone margin; external default `[48, 84]`. |
 | `instrument_range` | `[low, high]` MIDI, default `[36, 96]`. |
 | `title` | Optional `notes.md` label; `T:` stays empty in the ABC. |
 | `targets` | Skeleton defaults (below). Do not edit; an edited/added target prints `TARGET edited`. `craft: true` makes craft flags hard under `--strict`. |
-| `flag_exceptions` | Accepted style flags: `[{"flag":"chorus_lift","reason":"lift is in peak/density"}]`. Prints `ACCEPTED`; never hides a hard error. |
+| `flag_exceptions` | A declared trait the owner accepts: `[{"flag":"<verbose flag>","reason":"why"}]`. Prints `ACCEPTED` in the JSON/verbose card; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
-| `breath_beats` | Explicit breath, clamped to `[0.5, half a bar]`; unset keeps the role defaults. |
+| `breath_beats` | Explicit trailing breath, honoured as written. If the bar has no room, a non-blocking `breath_space` note is reported and notes are left unchanged. |
 
 Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/metrics.md`.
 
 | Target | Kind | Default | Source |
 |---|---|---|---|
-| `vocal_span` | cap | 24 | target observed maximum |
 | `max_phrase_seconds` | cap | 12 | heuristic |
-| `chorus_lift` | goal | 0 | n=1 section evidence: flat median OK when peak/density lifts |
-| `call_response` | goal | 0.69 | four-file minimum −10% |
-| `ins_under_vocal` | cap | vocal-forward default (`metrics.md`) | share of sung bars where Ins also plays |
-| `maqam_fit` | goal | 0.8 | heuristic |
-| `melisma`, `dominant_duration` | none unset | shown, not flagged unless set |
+| other measurements | JSON/verbose | not written by intake | not a target; see `references/metrics.md` |
 
 ### Section and bar
 
@@ -45,9 +40,8 @@ Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/met
 ```
 
 - Section `id` is unique; `kind` is `intro`, `verse`, `chorus`, `interlude`,
-  `bridge`, `pre-chorus`, `outro`, `silence` (writes `% <kind>`;
-  `bad_verse_bars` applies only to `verse`). Section `meter` emits `M:` at the
-  boundary.
+  `bridge`, `pre-chorus`, `outro`, `silence` (writes `% <kind>`). Section
+  `meter` emits `M:` at the boundary.
 - Bar `ch` is a chord symbol **or a list** of `{"beat":0,"symbol":"Dm"}` /
   `[beat, symbol]` pairs for mid-bar changes. Every symbol is validated; each
   chord is emitted before the event at its beat. A string is byte-identical to
@@ -113,9 +107,9 @@ short lines and form plans may change that budget.
 
 `intake_lyrics.py --skeleton sk.json` writes `meta`, sections, bars, `ch` and
 one `syl` reference per bar. A repeated section named exactly the same gets
-`same_as` with a new `syl` list. Fill `voc`/`ins`; `ch` and `syl` are defaults
-the Fill may override. `vocal_range` is `[60, 88]`, `vocal_span` 24 and
-`call_response` 0.69; a vocal-forward brief also lowers `ins_under_vocal`.
+`same_as` with a new `syl` list. Fill `voc`/`ins`; `syl` is a default the fill
+may override. `vocal_range` is `[51, 91]`. The skeleton writes only the two
+targets above; every other measurement stays in the report JSON.
 
 ### Form plan (`--form-plan plan.json`)
 
@@ -143,14 +137,12 @@ the Fill may override. `vocal_range` is `[60, 88]`, `vocal_span` 24 and
   one bar. `cues` is copied into the section for the report.
 - The plan and source-line mapping are stored in the intake JSON for the report.
 
-### Progression
+### Default harmony
 
-`--progression "Dm C Bb Gm Am F A"` sets the starting chord order;
-`--harmonic-rhythm 2` sets bars per chord. With neither, the skeleton uses
-`target_profile.json`'s `defaults.progression` (first-appearance order in the
-goldfish file) at `harmonic_rhythm_bars: 2`. A missing profile falls back to the
-old four-chord loop with a `fallback loop` line. Explicit progressions are
-literal; target progressions transpose to the brief's key.
+The skeleton carries a silent starting chord order so it compiles. Override a
+bar's `ch` when the melody calls for it; two chords may share a bar with a `ch`
+list above. The silent default is not a style instruction and the default output
+does not name it.
 
 ### Fill
 
@@ -165,10 +157,8 @@ craft/variety, writes nothing.
 
 `report.line_map` has one entry per lyric occurrence: `line`, `section`,
 `kind`, `role`, `bayt`, `start_bar`, `end_bar`, `bars`, `lyric_count`, `notes`,
-`melisma`, `median`, `cadence_pc`, `cadence_degree`, `lead_rest`, `end_rest`.
-It adds no `w:` lines. `cadence_pc` is the last note's semitone distance above
-the tonic; the inspector uses it to check open sadr / settled ajuz cadences.
-`auto_breath` lists bars where the compiler shortened notes for a breath.
+`melisma`, `median`, `lead_rest`, `end_rest`. It adds no `w:` lines.
+`auto_breath` stays empty: the compiler never shortens a note for a breath.
 
 ## Error codes
 
@@ -185,15 +175,14 @@ the tonic; the inspector uses it to check open sadr / settled ajuz cadences.
 | `bad_group`, `bad_tie` | malformed melisma / unresolved tie | fix parentheses / pitch |
 | `bad_meter` | malformed meter | use `N/D` |
 | `bad_section` | missing/duplicate/unknown id or cycle | fix ids |
-| `bad_verse_bars` | verse not whole bayts with intake | 8/16/24… bars, or `kind: interlude`/`bridge` for a short passage |
-| `breath_space` | no room for the breath rest | shorten a note |
+
+A requested breath that does not fit is a non-blocking `breath_space` note, not
+an error: the notes stay exactly as written.
 
 ## Inspector card
 
-Compact: `FORM`, `VOCAL`, `MOTION`, `REGISTER`, `INS`, `MELISMA`, `PHRASE`,
-`CHORDS`, `SECTIONS`, `TARGET` (top three actionable deltas), `TARGET FLAGS`
-(`TARGET edited`), `ACCEPTED`,
-`FLAGS`, `DIAGS`, `CRAFT`, `CRAFT FLAGS`, `ERRORS`, `WARNINGS`.
-`--verbose` adds the full target comparison and `BAND (info)` corpus context;
-`--json` exposes `target_compare` and `target_deltas`. On success the default
-card is one line; on failure only failing flags print.
+The default card prints the hard-gate result, the lyric `DURATION` result and
+the measured `VOCAL range`; `TARGET edited` and a failing `DURATION` also print.
+`--verbose` adds the full measurement card, `LOCATIONS` and novelty. `--json` exposes every measurement, including
+`target_compare` and `target_deltas`. On success the default card is the `OK`
+line plus the range and duration lines.

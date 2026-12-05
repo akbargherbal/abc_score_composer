@@ -79,10 +79,22 @@ class TargetFixtureTests(unittest.TestCase):
         # 0.2.13 S2.1: step_ratio_max is set from the 22 rated fixtures (the
         # midpoint of the measured good/weak gap), not from the four LoRA
         # takes, so measure_targets.py cannot reproduce that one band.
-        shipped_step = shipped["bands"].pop("step_ratio_max")
-        regenerated["bands"].pop("step_ratio_max")
+        # 0.2.18: prose `why` fields are documentation, and the range gate comes
+        # from the 177 liked reference, so neither is regenerated from four
+        # fixture files.  Compare the numeric shape.
+        for profile in (shipped, regenerated):
+            profile["bands"].pop("step_ratio_max")
+            profile["bands"].pop("contour_overlap_max", None)
+            for band in profile["bands"].values():
+                band.pop("why", None)
+            for key in ("vocal_range", "vocal_range_default", "vocal_range_why",
+                        "progression_why"):
+                profile["defaults"].pop(key, None)
+            for entry in profile["progression_by_maqam"].values():
+                entry.pop("why", None)
+            profile.pop("why", None)
+            profile["duration_window"].pop("why", None)
         self.assertEqual(regenerated, shipped)
-        self.assertIn("fixture", shipped_step["why"].lower())
 
     def test_profile_is_provisional_with_named_sources(self):
         with open(os.path.join(ASSETS, "target_profile.json"),
@@ -97,7 +109,7 @@ class TargetFixtureTests(unittest.TestCase):
             self.assertIn("why", band)
         self.assertEqual(profile["defaults"]["meter"], "2/4")
         self.assertEqual(profile["defaults"]["tempo"], 74)
-        self.assertEqual(profile["defaults"]["vocal_range"], [62, 86])
+        self.assertEqual(profile["defaults"]["vocal_range"], [51, 91])
         self.assertEqual(profile["defaults"]["vocal_span_max"], 24)
         self.assertLessEqual(profile["bands"]["long_note_share_max"]["max"], 0.15)
         self.assertGreaterEqual(profile["bands"]["rhythm_variety_min"]["min"], 0.25)

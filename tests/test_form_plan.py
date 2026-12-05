@@ -105,7 +105,7 @@ class FormPlanTests(unittest.TestCase):
         self.assertIn("intro 17", p.stdout)
         self.assertNotIn("fill only voc/ins", p.stdout)
 
-    def test_six_bar_verse_names_the_interlude_route(self):
+    def test_six_bar_verse_compiles(self):
         bp = {
             "meta": {"key": "Dm", "meter": "4/4", "tempo": 84},
             "sections": [{"id": "verse_1", "kind": "verse",
@@ -117,10 +117,8 @@ class FormPlanTests(unittest.TestCase):
         p = run([os.path.join(SCRIPTS, "compile_abc.py"), path,
                  "-o", os.path.join(os.path.dirname(path), "x.abc"),
                  "--intake", os.path.join(BASE, "assets", "example_intake.json")])
-        self.assertEqual(p.returncode, 1)
-        self.assertIn("[bad_verse_bars]", p.stdout)
-        self.assertIn("bad_verse_bars", p.stdout)
-        self.assertIn("interlude", p.stdout)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertNotIn("bad_verse_bars", p.stdout)
 
     def test_six_bar_interlude_with_syl_compiles(self):
         tmp = tempfile.mkdtemp(prefix="abc_interlude_")

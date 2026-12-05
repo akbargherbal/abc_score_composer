@@ -90,7 +90,10 @@ class VeryShortLocationTests(unittest.TestCase):
         self.assertGreater(data["craft"]["metrics"]["very_short_notes"], 0)
         card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
                     path]).stdout
-        self.assertIn("INFO very short notes", card)
+        self.assertNotIn("INFO very short notes", card)
+        verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                       path, "--verbose"]).stdout
+        self.assertIn("INFO very short notes", verbose)
         self.assertNotIn("CRAFT FLAGS", card)  # info only, never a flag
 
     def test_no_info_line_when_there_are_no_hits(self):

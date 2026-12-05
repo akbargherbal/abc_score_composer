@@ -41,8 +41,6 @@
     {
       "bars": 4,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 8,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -60,8 +58,6 @@
     {
       "bars": 4,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 12,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -79,8 +75,6 @@
     {
       "bars": 4,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 21,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -98,8 +92,6 @@
     {
       "bars": 4,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 25,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -117,8 +109,6 @@
     {
       "bars": 4,
       "bayt": 2,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 29,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -136,8 +126,6 @@
     {
       "bars": 4,
       "bayt": 2,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 33,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -155,8 +143,6 @@
     {
       "bars": 4,
       "bayt": 3,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 37,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -174,8 +160,6 @@
     {
       "bars": 4,
       "bayt": 3,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 41,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -193,8 +177,6 @@
     {
       "bars": 4,
       "bayt": 4,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 45,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -212,8 +194,6 @@
     {
       "bars": 4,
       "bayt": 4,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 49,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -231,8 +211,6 @@
     {
       "bars": 4,
       "bayt": 5,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 53,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -250,8 +228,6 @@
     {
       "bars": 4,
       "bayt": 5,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 57,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -269,8 +245,6 @@
     {
       "bars": 4,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 61,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -288,8 +262,6 @@
     {
       "bars": 4,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 65,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -307,8 +279,6 @@
     {
       "bars": 4,
       "bayt": 2,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 69,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -326,8 +296,6 @@
     {
       "bars": 4,
       "bayt": 2,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 73,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -345,8 +313,6 @@
     {
       "bars": 4,
       "bayt": 3,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 77,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -364,8 +330,6 @@
     {
       "bars": 4,
       "bayt": 3,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 81,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -383,8 +347,6 @@
     {
       "bars": 4,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 85,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -402,8 +364,6 @@
     {
       "bars": 5,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 90,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -421,8 +381,6 @@
     {
       "bars": 7,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 97,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -440,8 +398,6 @@
     {
       "bars": 7,
       "bayt": 1,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 104,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -459,8 +415,6 @@
     {
       "bars": 7,
       "bayt": 2,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 111,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -478,8 +432,6 @@
     {
       "bars": 7,
       "bayt": 2,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 118,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -497,8 +449,6 @@
     {
       "bars": 7,
       "bayt": 3,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 125,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -516,8 +466,6 @@
     {
       "bars": 7,
       "bayt": 3,
-      "cadence_degree": "1",
-      "cadence_pc": 0,
       "end_bar": 132,
       "end_pitch": 62,
       "end_rest": 1.0,
@@ -538,21 +486,13 @@
     "flag_exceptions": [],
     "grid": "1/16",
     "intake_targets": {
-      "call_response": 0.69,
-      "chorus_lift": 0,
-      "maqam_fit": 0.8,
-      "max_phrase_seconds": 12,
-      "vocal_span": 24
+      "max_phrase_seconds": 12
     },
     "key": "Dm",
     "maqam": null,
     "meter": "2/4",
     "targets": {
-      "call_response": 0.69,
-      "chorus_lift": 0,
-      "maqam_fit": 0.8,
-      "max_phrase_seconds": 12,
-      "vocal_span": 24
+      "max_phrase_seconds": 12
     },
     "tempo": 74
   },

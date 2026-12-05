@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.2.18
+
+A leaner reading surface: taste measurements leave the default card and the
+skill text, and only the counted gates stay in the agent's way. The range gate
+is widened to cover the liked reference, and the compiler stops inserting or
+shortening breaths.
+
+### Changed
+
+- **Default card is gates, duration and range.** `validate_and_inspect.py`
+  prints the hard-gate result, the lyric `DURATION` result and the measured
+  vocal range. CRAFT, target comparison, VARIETY, PACE, corpus bands, `LINE
+  SHAPE` and novelty stay in `--json` and `--verbose`. `compile_abc.py --check`
+  is equally quiet by default.
+- **Fewer skeleton targets.** Intake no longer writes `chorus_lift`,
+  `call_response`, `vocal_span`, `maqam_fit` or the vocal-forward
+  `ins_under_vocal` cap into `meta.targets`; those measurements still exist in
+  the report. `TARGET edited` now guards only the targets that remain.
+- **No forced breath.** The compiler no longer adds a sadr/ajuz breath and no
+  longer shortens a note to make room. A written `rest`/`r:<b>` or an explicit
+  `meta.breath_beats` is honoured as written; a shortfall is a non-blocking
+  `breath_space` note, not a hard error.
+- **Line card is opt-in.** `intake_lyrics.py --line-plan plan` prints the card
+  and writes `line_plan`; the default intake omits both. The card is
+  information, not an instruction.
+- **Silent default progression.** The skeleton still carries a starting chord
+  order so it compiles, but intake stdout no longer names a progression or a
+  chord count, and `SKILL.md` drops the harmony-plan section.
+- **Removed taste rules.** `bad_verse_bars`, the sadr/ajuz cadence rule and its
+  CRAFT flags are gone. Verse length is no longer tied to multiples of four or
+  eight; line and bayt defaults remain creative guidance.
+- **Range gate widened.** Intake writes `meta.vocal_range = [51, 91]`
+  (`vocal_range_default` the same), from the 177 liked SheetSage2 scores
+  (lowest 53, highest 89) with a two-semitone margin. MIDI 53 and 89 compile.
+- **One contour number.** The verbose-only `contour_overlap` threshold is 0.80
+  in both the target profile and the craft thresholds.
+- **Metrics provenance.** `references/metrics.md` now states that references
+  come from one transcriber (SheetSage2), so distributions may be narrower than
+  practice, and marks every non-gate number as reference-only.
+
 ## 0.2.17
 
 A maintenance release: a leaner install, a stop rule that ends the style-flag

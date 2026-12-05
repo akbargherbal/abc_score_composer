@@ -6,15 +6,11 @@
     "tempo": 76,
     "vocal_octave": 0,
     "targets": {
-      "chorus_lift": 0,
-      "call_response": 0.69,
-      "vocal_span": 24,
-      "max_phrase_seconds": 12,
-      "maqam_fit": 0.8
+      "max_phrase_seconds": 12
     },
     "vocal_range": [
-      60,
-      88
+      51,
+      91
     ],
     "craft": true,
     "allow_1_32": true

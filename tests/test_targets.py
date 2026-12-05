@@ -65,6 +65,7 @@ class TargetTests(unittest.TestCase):
                  "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(load(skel)["meta"]["targets"], DEFAULT_TARGETS)
+        self.assertEqual(load(skel)["meta"]["vocal_range"], [51, 91])
         self.assertEqual(load(os.path.join(ASSETS, "example_blueprint_skeleton.json"))
                          ["meta"]["targets"], DEFAULT_TARGETS)
 
@@ -73,11 +74,13 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(data["targets_edited"], [])
         self.assertFalse(any(f.startswith("TARGET edited") for f in data["flags"]))
 
-    def test_edited_vocal_span_is_flagged_and_honoured(self):
-        data, _ = self._compile_and_inspect({"vocal_span": 26})
-        self.assertIn("TARGET edited: vocal_span 24 -> 26", data["flags"])
+    def test_edited_max_phrase_is_flagged_and_honoured(self):
+        data, _ = self._compile_and_inspect({"max_phrase_seconds": 14})
+        self.assertIn("TARGET edited: max_phrase_seconds 12 -> 14",
+                      data["flags"])
         self.assertEqual(data["targets_edited"],
-                         [{"key": "vocal_span", "default": 24, "value": 26}])
+                         [{"key": "max_phrase_seconds", "default": 12,
+                           "value": 14}])
 
     def test_explicit_melisma_is_added_flagged_and_honoured(self):
         data, _ = self._compile_and_inspect({"melisma": 5.0})
@@ -109,7 +112,7 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(targets_edited(deleted, snapshot), [
             {"key": "ins_under_vocal", "default": 0.12, "value": None}])
 
-    def test_vocal_forward_intake_records_target_snapshot(self):
+    def test_vocal_forward_no_longer_writes_a_taste_target(self):
         tmp = tempfile.mkdtemp(prefix="abc_targets_")
         prompt = os.path.join(tmp, "prompt.txt")
         with open(os.path.join(ASSETS, "example_prompt.txt"), encoding="utf-8") as f:
@@ -122,8 +125,7 @@ class TargetTests(unittest.TestCase):
                  "--skeleton", skel])
         self.assertEqual(p.returncode, 0, p.stderr)
         data = load(skel)
-        self.assertIn("ins_under_vocal", data["meta"]["targets"])
-        self.assertEqual(data["meta"]["targets"]["ins_under_vocal"], 0.167)
+        self.assertNotIn("ins_under_vocal", data["meta"]["targets"])
         self.assertEqual(data["meta"]["intake_targets"], data["meta"]["targets"])
 
 

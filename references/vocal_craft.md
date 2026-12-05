@@ -2,11 +2,9 @@
 
 The corpus tells you what a finished Arabic pop transcription looks like. It
 cannot tell you whether the tune follows the words, because the corpus has no
-lyrics. Range, tessitura, chord vocabulary, Ins density, melody ratios and pace
-come from `assets/target_profile.json`, measured on the owner's four LoRA
-transcriptions, not from the corpus. These notes cover the missing layer. They
-are written in Blueprint language: scale degrees, beats, bar counts, and
-lyric-line ids. Nothing here asks you to write ABC.
+lyrics. These notes cover the missing layer. They are written in Blueprint
+language: scale degrees, beats, bar counts and lyric-line ids. Nothing here
+asks you to write ABC.
 
 The failure this prevents has a name in both traditions:
 
@@ -15,75 +13,51 @@ The failure this prevents has a name in both traditions:
 | التصييم اللحني | prosodic text-setting | the melody is cut to the words |
 | الصدر / العجز | sadr / ajuz (antecedent / consequent) | two halves that answer each other |
 | الجملة الدورية | periodic phrasing | a question phrase, then a closed answer |
-| القفلة المعلقة / التامة | half / authentic cadence | the first half hangs, the second settles |
 | الموتيف | motif | a short cell the ear can follow |
 | التسلسل اللحني | melodic sequence | the cell repeated a step higher or lower |
-| التضاد الإيقاعي | rhythmic contrast | short notes; a held cadence only on a heavy syllable |
+| التضاد الإيقاعي | rhythmic contrast | short notes; a hold only on a heavy syllable |
 | القوس الطبقي | register arc | the verse climbs before the chorus |
 | التجوال السلمي | aimless scalar noodling | notes move, nothing arrives |
 
-## The line plan (do this before the Blueprint)
+## The line plan (optional information)
 
-Do not start with sections and fill bars. Start with the lyric lines. Intake
-prints a `LINE PLAN` card for each line: the words grouped, heavy syllables
-marked, and the chosen start, inner breath and ending. Follow it, or override
-one choice with a reason. Then write one musical row per line in your notes:
+Intake can print a `LINE PLAN` card with `--line-plan plan`. It groups each
+line's words, marks heavy syllables and suggests a start, an inner breath and an
+ending. It is information: use it when it helps, ignore it when the words ask
+for something else. The score is still the sum of your rows:
 
-| line | role | bars | cadence | motif | register |
+| line | role | bars | close | motif | register |
 |---|---|---:|---|---|---|
-| `verse_1.L1` | sadr | 4 | the maqam's second (`b2` for Kurd) or `4` or `5`, never `1` | open with the cell | low |
-| `verse_1.L2` | ajuz | 4 | `5` (or `1` at a section end) | same cell, varied ending | higher |
+| `verse_1.L1` | sadr | 4 | an open degree or the maqam's colour note | open with the cell | low |
+| `verse_1.L2` | ajuz | 4 | `5`, or `1` at a section end | same cell, varied ending | higher |
 
-Then the section is the sum of its rows: one bayt is eight bars, two shatrs.
-`intake_lyrics.py` infers `role`, `bayt`, and a four-bar budget from the
-trailing `...` mark (or alternates when the mark is absent). That budget is the
-default, not a law. A form plan may give the intro, bridge, or final chorus a
-different budget; a short line may take two bars. Use the intake table as the
-starting point and let the form plan override the section lengths.
+`intake_lyrics.py` infers `role`, `bayt` and a four-bar budget from the trailing
+`...` mark (or alternates when the mark is absent). That budget is the default,
+not a law. A form plan may give the intro, bridge or final chorus a different
+budget; a short line may take two bars. Let the form plan override section
+lengths.
 
-A short passage that is not a whole bayt is not a `verse`. Mark it
-`kind: interlude` or `kind: bridge` (or put it in a form plan): `bad_verse_bars`
-only applies to `verse`, so this is the legal way to write a two-bar break.
+A short passage can be an interlude or a bridge; a section kind is not a
+quality judgement.
 
-Before filling bars, write a **harmony plan**: choose 6–9 chords from the target
-vocabulary and a harmonic rhythm (the default is two bars per chord). The
-skeleton's `ch` is that starting progression; change a bar's `ch` when the
-melody or the words call for it. Two chords may share a bar with a `ch` list
-(see `blueprint_schema.md`). For Kurd the default order is
-`Dm Eb Gm C Bb F`; `--generic-progression` restores the older generic order,
-and an explicit `--progression` always wins.
-
-A chorus or outro may end on degree `1`. A verse sadr should not: if every
-phrase lands on the tonic the ear stops hearing where the sentence is going.
-
-## Five rules, with the reason
+## Four rules, with the reason
 
 ### 1. Cut the melody to the line
 
 Four bars per shatr and eight per bayt is the default. A very short line may
 take two bars, and a form plan may give a section a longer intro or a bridge.
-Never squeeze a whole bayt into four. The listener needs a stable amount of
-time per line to know which line is being sung; the plan, not a fixed rule,
-sets that budget.
+Never squeeze a whole bayt into four. The listener needs a stable amount of time
+per line to know which line is being sung; the plan, not a fixed rule, sets that
+budget.
 
-### 2. Close the sadr differently from the ajuz
+### 2. Take the breath you want
 
-The sadr is the question. End it on the maqam's second (`2`, or `b2` where the
-maqam has it — Kurd, Hijaz, Bayati, Saba, Huzam), `4`, or `5` — an open degree. The
-ajuz is the answer. End it on `5` (or `1` if this is the end of the section or
-song). If both halves end on the same degree, the bayt sounds like one long
-line repeated.
+A rest you write is kept exactly. The compiler never inserts one and never
+shortens a note to make room. Put a `rest` or `r:<b>` in the line's last bar
+when the line should breathe; a `hold` or a run-on ending needs no gap. Do not
+end every line the same way.
 
-### 3. Take the breath the line card asks for
-
-The line card decides whether a line starts on the beat or after a pickup,
-where an inner breath falls, and whether it ends with a rest, a hold or a run.
-A planned `rest:<b>` is the breath: put it in the line's last bar, not after
-the next line has already begun. `hold` and `run` mean no forced gap; hold a
-heavy final syllable or carry the phrase into the next line. Override a choice
-only with a reason, and do not end every line the same way.
-
-### 4. Build a cell, then develop it
+### 3. Build a cell, then develop it
 
 Use a four-to-six-note motif with a clear rhythm. State it in the first sadr.
 Bring it back in the ajuz or the next verse with one of the Blueprint
@@ -99,28 +73,26 @@ transforms, or with a changed ending:
 Literal repetition is the other failure: the same phrase opening in every line
 sounds mechanical. Keep the cell recognisable, vary its tail or sequence it.
 
-### 5. Make an arc, and contrast the rhythm
+### 4. Make an arc, and contrast the rhythm
 
 "Deep" is timbre, not an octave. A verse can sit high and narrow for tarab or
 operatic delivery; starting low is a default for a low-target style, not a law.
-The target's verse median is around D5 and its final chorus reaches D6. A
-chorus can lift by median, by peak, or by density — the target's median is flat
-and its lift is in the peak and the denser final chorus. The whole song should
-still fit one singer; the target's observed span is 24 semitones.
+A chorus can lift by median, by peak or by density. The whole song should still
+fit one singer.
 
-Rhythm carries the same story. The target is mostly short notes, about 1 to
-1.3 per syllable, so the words keep moving. Length follows syllable weight:
-mostly short, with a hold allowed on a heavy syllable and at a cadence, not on
-every key word or line ending. Short subdivision is the normal motion, not an
-exception. A score made mostly of held notes drags against the text. Do not
-loop one template over the lines.
+Rhythm carries the same story. The usual motion is short notes, about 1 to 1.3
+per syllable, so the words keep moving. Length follows syllable weight: mostly
+short, with a hold allowed on a heavy syllable and at a phrase end, not on every
+key word or line ending. Short subdivision is the normal motion, not an
+exception. A score made mostly of held notes drags against the text. Do not loop
+one template over the lines.
 
 ## Worked bayt: eight bars (notation demo)
 
-This bayt is a notation demo; its fixed end-of-line rest is the legacy default,
-not a rule. For a new run, follow the line card. `verse_1.L1` is the sadr (16
-syllables), `verse_1.L2` the ajuz (12). The cell
-is `1 b2 1 b2`; the ajuz lifts the same intervals to `1+ b2+ 1+ b2+`.
+This bayt is a notation demo. The rests are written by the composer, not
+inserted by the compiler. `verse_1.L1` is the sadr (16 syllables),
+`verse_1.L2` the ajuz (12). The cell is `1 b2 1 b2`; the ajuz lifts the same
+intervals to `1+ b2+ 1+ b2+`.
 
 ```json
 {"ch": "Dm", "syl": "@verse_1.L1:1-4",
@@ -144,20 +116,21 @@ is `1 b2 1 b2`; the ajuz lifts the same intervals to `1+ b2+ 1+ b2+`.
 What the ear gets:
 
 - a `pickup` bar is instrumental only; it is not a vocal anacrusis;
-- bars 1–4: the cell low, a mid-phrase turn, a `b3` cadence, then `r:1`;
+- bars 1–4: the cell low, a mid-phrase turn, a `b3` close, then `r:1`;
 - bars 5–8: the same intervals an octave higher, a `b2+` sequence, and a `5`
-  ajuz cadence with `r:1`;
-- every bar sums to 2 beats (2/4); the line card, not a fixed rule, decides
-  which lines end on a rest.
+  close with `r:1`;
+- every bar sums to 2 beats (2/4); the composer's rests decide which lines end
+  with a gap.
 
-The matching intro, chorus, and outro are in
+The matching intro, chorus and outro are in
 `assets/example_blueprint.json`; the compiled result is
 `assets/example_song.abc`.
 
 ### New worked line: pickup, inner rest, run-on ending (synthetic)
 
-The line card for `verse_2.L1` (12 syllables, weights `LHHHLLHHLLHL`) is
-`start pickup 0.5 | breath after 7 (1.0) | end run`. The fill follows it:
+An optional line card for `verse_2.L1` (12 syllables, weights
+`LHHHLLHHLLHL`) suggests `start pickup 0.5 | breath after 7 (1.0) | end run`.
+A fill that takes the suggestion:
 
 ```json
 {"syl": "@verse_2.L1:1-3", "voc": "r:0.5 1:.5 1:.5 2:.5"}
@@ -168,42 +141,16 @@ The line card for `verse_2.L1` (12 syllables, weights `LHHHLLHHLLHL`) is
 
 Bar 1 starts after the 0.5-beat pickup; bar 3 takes the inner breath after
 syllable 7; bar 4 runs on with no trailing rest. The repeated `1` and `b3` are
-the repeated notes. Measured on the synthetic line with `measure_abc`:
-repeat 0.36, step 0.45, leap 0.18, long-note share 0.08, rest ratio 0.25.
+the repeated notes.
 
-## What the inspector measures
+## What the inspector shows
 
-`validate_and_inspect.py` prints a `CRAFT` line and `CRAFT FLAGS`. The checks
-are advisory unless a Blueprint declares `meta.targets.craft: true` and you
-validate with `--strict`. The authoritative definition, formula, band and source
-for every metric is `references/metrics.md`; this table is only a map from the
-flag to the musical decision.
-
-| Metric | Good sign | Flag |
-|---|---|---|
-| line/bayt length | each hemistich 2 or 4 bars, each bayt 8, unless a form plan says otherwise | a compressed or padded bayt |
-| breath | the line card's rest, hold or run | every line ends the same way |
-| cadence | sadr not on `1`; ajuz on `5`/`1`; halves differ | both halves close alike |
-| long-notes | within the `long_note_share` band (LoRA files are lower) | too many held notes; the line drags |
-| register | the verse's actual range reaches the target minimum | the verse is genuinely narrower than the target singer's range |
-| chorus lift | median, peak, tessitura or density lifts the chorus | none of the four lifts it |
-| Ins density | within the `ins_active` and `ins_under_vocal` bands | an ostinato under every vocal bar |
-| melody motion | within the `repeat`, `step`, `leap` and `rest` bands | no motif returns, or the line is all steps/leaps |
-| contour | within the `contour_overlap` band (n=1) | every line follows the same contour |
-| rhythm variety | within the `rhythm_variety` band; pitch-blind | copying a few bar templates; varying how each bar is split raises it |
-| chords | 6–9 distinct target chords, about two bars per chord | a four-chord loop or one chord per bar forever |
-
-The target profile, not the corpus, sets tessitura, chord, Ins and melody
-bands. A high, narrow-median verse and a flat-median chorus with a D6 peak are
-valid target traits, not defects. Thresholds live in
-`assets/target_profile.json` and `assets/craft_thresholds.json`. They are
-**provisional**: the structural checks were calibrated on one singable
-reference score and three scores with the reported defect, and the target bands
-come from the four LoRA transcriptions. The rhythm-variety band was measured
-on pitch-blind `(type, duration)` tuples over those four files: with fixed group
-counts the ceiling is *not* ~0.2 — varying how each bar is split raises it, while
-copying a few templates lowers it. Section-derived values are one-file
-evidence (`n=1`). Treat a flag as a question, not a syntax error.
+The default card is the hard-gate result plus the lyric `DURATION` result and
+the measured vocal range. Every other style measurement is in the JSON and
+under `--verbose`, and `references/metrics.md` is the single source for its
+definition. A measurement
+is a question, not a repair order. Fix a hard gate, `TARGET edited` or
+`DURATION`; leave the rest for the review.
 
 ## Sanctioned overrides
 
@@ -215,61 +162,7 @@ overrides inside it:
 - `meta.allow_1_32` when a sub-1/16 value falls outside a melisma;
 - the form plan (or `--recompose <section>`) for a different section budget or
   a varied repeat;
-- `meta.flag_exceptions` for a style flag the owner accepts, with a reason.
+- `meta.flag_exceptions` for a declared trait the owner accepts, with a reason.
 
 Everything else is a normal fill or skeleton edit. A hard error is never
 accepted away.
-
-## Patch rounds (0.2.12)
-
-The written recommendation is **two rounds of chasing style metrics**, then
-report what remains. Gate data from the six uploaded scores backs this: step
-and repeat flags fired in all six and their values barely moved across rounds,
-so a third patch round would spend calls without changing a reviewer-verdict
-flag. A new reviewer requirement or a hard-gate failure starts a new round;
-those are not metric-chasing rounds. Since 0.2.12, CRAFT, target deltas,
-variety and PACE are printed as info — never as fix-me flags — while
-`TARGET edited` (provenance tampering) and `DURATION` (the lyric budget) remain
-fix-me. The new `line ends not held`, `section ends not held` and `very short
-notes` counts are measurements only: no threshold, no flag, no effect on
-`ok` or `--strict`.
-
-## Taste parameters (0.2.11)
-
-All four are unset by default and leave 0.2.8 output untouched.
-
-- `meta.breath_beats` replaces the compiler's role defaults (sadr
-  `min(1.5, beats/2)`, ajuz `min(2.0, beats/2)`) with one number for both.
-  It is clamped to `[0.5, beats/2]`; a clamped value prints a warning and the
-  inspector names the active value. Use `0.75` in 2/4 when the usual whole-beat
-  breath crowds a line, and never below `0.5` — the compiler's CRAFT check
-  still needs a real rest. `breath_space` is unchanged: the shorter value only
-  makes room easier, never waives the gate.
-- `meta.hold_band: melismatic` selects
-  `craft_thresholds.thresholds.long_note_share_max_melismatic` (shipped equal
-  to the default `0.10`). The long-note flag names the active ceiling; a
-  reviewer-requested 6-8% hold share needs no edit to either number.
-- `--cadence-reserve N` (0-2, default 0) moves N syllables from the last bar of
-  each lyric line into the earlier bars, middle-weighted. The last bar never
-  drops below one syllable and single-bar lines are unchanged. Use `1` when
-  the final word keeps colliding with the breath.
-- `--ins-under-vocal X` (clamped 0.05-0.5) sets the vocal-forward instrumental
-  cap. Intake writes X to both `meta.targets` and `meta.intake_targets`, so the
-  inspector does not report `TARGET edited`.
-
-## Patching map
-
-| Flag | Blueprint change |
-|---|---|
-| line/bayt length | use the skeleton's `syl` ranges; a form plan can set another budget |
-| no breath | follow the card's `rest:<b>`; the compiler inserts a planned rest if absent |
-| sadr on `1` or same cadence | end the sadr on the maqam's second (`2`/`b2`), `4`, or `5`; vary the ajuz |
-| long-notes high | shorten `:1`/`:2` notes to `:.5` or `:.25`; keep one hold for a cadence |
-| register flat | widen the verse's actual range; the target's minimum is 12 st, not a 12-st median gap |
-| chorus not above | lift the median, the peak, or the density; a final-chorus tag can do it |
-| Ins under every vocal bar | drop the ostinato in some vocal bars; answer the gaps instead |
-| repeat too low | bring the motif back with `vary:end-`, `+oct`, or `shift:<n>` |
-| rhythm variety low | split bars differently line by line; do not copy one rhythm template |
-| contour overlap high | change the opening interval or the cadence of one section's lines |
-| chords too few | choose 6–9 chords from the target vocabulary; two bars per chord |
-| accepted style flag | declare it in `meta.flag_exceptions` with a reason, not by hiding an error |

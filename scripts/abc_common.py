@@ -241,17 +241,15 @@ def pct_block(values) -> dict:
 # visible.  `melisma` is deliberately absent: the corpus has no lyrics
 # (references/corpus.md), so any number would be invented.  An author may still
 # set it explicitly.
-# Vocal-forward Ins cap: median of the four reference files (0.1675, rounded
-# down).  The corpus band max is 0.23; 0.12 was half that max and was stricter
-# than three of the four files.  See references/metrics.md.
+#
+# 0.2.18 removes the taste targets from the default set.  chorus_lift,
+# call_response, ins_under_vocal and vocal_span stay measured in the JSON and
+# under --verbose, but the skeleton no longer writes them, so TARGET edited has
+# nothing to guard for them.
 VOCAL_FORWARD_INS_UNDER_VOCAL = 0.167
 
 DEFAULT_TARGETS = {
-    "chorus_lift": 0,
-    "call_response": 0.69,
-    "vocal_span": 24,
     "max_phrase_seconds": 12,
-    "maqam_fit": 0.8,
 }
 
 

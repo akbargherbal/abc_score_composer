@@ -13,19 +13,16 @@ inspector measure, and the model patches the Blueprint rather than the ABC.
 
 Version 0.2.x adds the missing **vocal craft** layer. The corpus can measure a
 transcription, but it has no lyrics, so it cannot tell whether a tune follows
-the words. `CRAFT` checks shatr/bayt length, breath, sadr/ajuz cadence, register,
-and a long-note **ceiling**; its structural thresholds were calibrated on one
-singable score and three with the aimless-scalar defect. Since 0.2.6 the target
-profile (`assets/target_profile.json`, schema `target_profile/2`) sets range,
-tessitura, chord vocabulary, Ins density, melody ratios, pace and rhythm
-variety from the owner's four LoRA transcriptions, not from the corpus. The
-inspector prints the top target deltas on the default card. Since 0.2.7 the
-score length is also capped by the Arabic letter count in the lyrics. Form
-plans, per-bar meter, intra-bar chords and accepted style flags are optional
-Blueprint features. Since 0.2.8 a `compile_abc.py --check` dry run reports all
-fill problems at once, flags name the bars responsible, and
-`references/metrics.md` is the single source of truth for every band and
-definition. The rules, terminology, and a worked eight-bar bayt are in
+the words. Since 0.2.18 the default inspector card is deliberately minimal:
+hard gates, the lyric `DURATION` result and the measured vocal range. CRAFT,
+target comparison, variety, PACE, corpus bands and novelty remain in the JSON
+and under `--verbose`; they are references measured on a small sample, not
+targets, and the agent is not asked to chase them. Since 0.2.7 the score length
+is bounded by the Arabic letter count in the lyrics. Form plans, per-bar meter,
+intra-bar chords and declared style exceptions are optional Blueprint features.
+Since 0.2.8 a `compile_abc.py --check` dry run reports all fill problems at
+once, and `references/metrics.md` is the single source of truth for every
+number. The rules, terminology and a worked eight-bar bayt are in
 `references/vocal_craft.md`; profile provenance is in `references/corpus.md`.
 All bands are provisional and advisory.
 
@@ -39,11 +36,10 @@ SKILL=/path/to/project/.opencode/skills/abc-score-writer
 python3 "$SKILL/scripts/intake_lyrics.py" --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json
 
-# optional: a target form and a chosen harmony
+# optional: a target form
 python3 "$SKILL/scripts/intake_lyrics.py" --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json \
-  --form-plan form.json \
-  --progression "Dm C Bb Gm Am F A" --harmonic-rhythm 2
+  --form-plan form.json
 
 python3 "$SKILL/scripts/compile_abc.py" \
   --skeleton blueprint_skeleton.json --fill fill.json -o song.abc \
@@ -55,12 +51,12 @@ python3 "$SKILL/scripts/validate_and_inspect.py" song.abc \
   --abc2midi /path/to/abc2midi
 ```
 
-Write `voc`/`ins` rows in `fill.json`; `ch` and `syl` default to the skeleton
-but may be overridden per bar. The default `ch` is the target profile's chord
-vocabulary at a two-bar harmonic rhythm, not a fixed loop. The inspector prints
-a compact card on success; add `--verbose` for the full card and the target
-comparison. Line-plan mode is the default; `--line-plan legacy` restores the
-0.2.15 intake line-plan output (the 0.2.17 duration window still applies).
+Write `voc`/`ins` rows in `fill.json`; `syl` defaults to the skeleton but may
+be overridden per bar. The skeleton carries a silent starting chord order, so
+the score compiles without a harmony decision. The inspector prints the hard
+gates, the lyric `DURATION` result and the vocal range; add `--verbose` for the
+full measurement card. `--line-plan plan` prints an optional line card; the
+default intake omits it. The 0.2.17 duration window still applies.
 
 The delivered `song.abc` mirrors the corpus: `V: Vocal` + `V: Ins`, no `w:`
 lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.
@@ -120,13 +116,14 @@ python3 scripts/mine_corpus.py --corpus /path/to/670_arabic_songs_abc_scores \
 
 ## Target profile (0.2.6)
 
-`assets/target_profile.json` (schema `target_profile/2`) is measured on the
-owner's four LoRA transcriptions of the same 28-line poem. It sets the default
-meter/tempo, vocal range and span, tessitura, chord vocabulary and progression,
-Ins density, melody ratios, and pace. Section-dependent metrics are one-file
-evidence (`n=1`) from `goldfish_sectioned.abc`; the four-file bands are marked
-provisional. The corpus stays for structural statistics only. Regenerate from a
-folder of ABC files, the words, and a labelled file:
+`assets/target_profile.json` (schema `target_profile/2`) holds reference
+measurements from the owner's four LoRA transcriptions of the same 28-line
+poem: meter/tempo defaults, the `[51, 91]` range gate, chord and Ins figures,
+melody ratios and pace. Section-dependent metrics are one-file evidence (`n=1`)
+from `goldfish_sectioned.abc`; the four-file bands are marked provisional. The
+numbers stay in the JSON and under `--verbose`; they are not orders. The corpus
+stays for structural statistics only. Regenerate from a folder of ABC files,
+the words, and a labelled file:
 
 ```bash
 python3 scripts/measure_targets.py --abc-dir /path/to/transcriptions \
@@ -160,8 +157,7 @@ the AI-generated source corpus) is in `assets/PROVENANCE.md`.
 - **Novelty advisory.** `scripts/novelty_check.py` compares a compiled melody
   with `assets/corpus_fingerprints.bin` (a 630 KB bottom-256 sketch of 596
   deduped songs, stamped threshold `0.08`). The inspector prints a `NOVELTY`
-  line in the compact card only when `status=close` (at most ~120 bytes) and
-  always in `--verbose`. It never fails a build or rewrites a melody.
+  line under `--verbose` only. It never fails a build or rewrites a melody.
 - **Dedup profile candidate.** `assets/corpus_profile.dedup.candidate.json` is
   for inspection only; `assets/corpus_profile.json` is unchanged.
 
@@ -184,14 +180,14 @@ bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
 profile regeneration, form plans and per-bar meter, intra-bar chords, target
 comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
 novelty controls, and the seed budget, schema guard, and 16-beat rule. The
-0.2.8 suite is 125 tests, 2 skipped.
+0.2.18 suite is 237 tests, 2 skipped.
 
 ## Files
 
 - `SKILL.md` — the workflow the model follows.
 - `references/blueprint_schema.md` — full Blueprint schema, `line_map`, form plans, and error codes.
-- `references/metrics.md` — the one authoritative table of metric definitions, formulas, bands, sources and flag priority.
-- `references/vocal_craft.md` — prosody, phrase, cadence, motif, register, harmony, and form.
+- `references/metrics.md` — the one authoritative table of metric definitions, formulas, reference bands and sources.
+- `references/vocal_craft.md` — prosody, phrase shape, motif, register and form.
 - `references/corpus.md` — corpus percentiles, forms, chord loops, riffs, dedup note.
 - `assets/craft_thresholds.json` — provisional craft thresholds and calibration.
 - `assets/target_profile.json` — `target_profile/2`: LoRA range, tessitura, harmony, Ins/melody bands, defaults, and source.

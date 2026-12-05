@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.17"
+version: "0.2.18"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
@@ -21,8 +21,7 @@ plan/`--recompose` and `meta.flag_exceptions` (`references/vocal_craft.md`).
 
 **Loop:** `intake -> Blueprint -> compile -> inspect -> package`.
 Fix hard-gate errors and the lyric `DURATION` window until they pass. Then
-package once and deliver; style flags and target deltas are information, not
-repair orders. Do not chase a metric with random variants. A persistent hard
+package once and deliver; measurements are information, not repair orders. Do not chase a metric with random variants. A persistent hard
 gate is reported, not hidden. A target the owner edited is reported, not
 reverted.
 
@@ -35,10 +34,10 @@ python3 <skill>/scripts/intake_lyrics.py --in prompt.txt -o intake.json \
 
 Read the table: each line gets an id (`verse_1.L1`), role (`sadr`/`ajuz`),
 bayt number and bar budget. Roles come from a trailing `...`, else alternate.
-Tashkeel is counted; unvocalized lines are `estimated`.
+Tashkeel is counted; unvocalized lines are `estimated`. `--line-plan plan`
+prints an optional line card; it is information, not an order.
 
-The skeleton's sections, bars, `ch`, `syl` and `meta.targets` are **defaults**;
-`ch` is a starting progression, not a fixed loop.
+The skeleton's sections, bars, `syl` and `meta.targets` are **defaults**.
 
 **Lyric duration window.** Intake counts Arabic letters (`Lo`, U+0600–U+06FF;
 tashkeel/digits excluded). 400–800 uses the p95 window `111.1 + 0.3126 × N`
@@ -72,18 +71,6 @@ tag bars are rewritten explicitly. Set `"recompose": true` instead of
 `copy_from` to give a repeated chorus its own bars and `syl`. `target form` is
 one-file evidence (`n=1`).
 
-**Harmony plan.** Choose 6–9 chords from the target vocabulary and a harmonic
-rhythm; override the default when the melody calls:
-
-```bash
-python3 <skill>/scripts/intake_lyrics.py --in prompt.txt -o intake.json \
-  --skeleton blueprint_skeleton.json \
-  --progression "Dm Eb Gm C Bb F" --harmonic-rhythm 2
-```
-
-Opt-in taste knobs are `meta.breath_beats`, `meta.hold_band`,
-`--cadence-reserve` and `--ins-under-vocal`; see `references/vocal_craft.md`.
-
 ## 2. Write `fill.json`
 
 One compact file, not a full Blueprint:
@@ -95,8 +82,7 @@ One compact file, not a full Blueprint:
 
 Write each line as one `{line: degrees}` string; `author_fill.py --derive-syl
 --intake intake.json` cuts it into bars and writes `syl`. Row-per-bar stays for
-hand edits. Fill `voc`/`ins`; override `ch`/`syl` when the harmony, words or
-cadence call for it. To vary a repeated chorus, pass
+hand edits. Fill `voc`/`ins`; override `syl` when the words call for it. To vary a repeated chorus, pass
 `--recompose chorus_2` to intake (repeatable or comma-separated); a form-plan
 section may set `"recompose": true`. That writes a normal section with `bars` +
 `syl`, so the usual fill rows apply. Do not fill an untouched `same_as` section.
@@ -120,43 +106,41 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
   --report song.report.json --validation song.validation.abc
 ```
 
-**Dry run.** `--check` reports every bar error plus craft/variety; compile for the final check.
+**Dry run.** `--check` reports every bar error; `--verbose` adds the
+measurements. Compile for the final check.
 
-A verse that is not whole bayts fails with `bad_verse_bars`; the compiler
-inserts the missing breath. The grid is `L:1/16`
-unless a sub-1/16 value is inside a melisma or `meta.allow_1_32` is set.
+The grid is `L:1/16` unless a sub-1/16 value is inside a melisma or
+`meta.allow_1_32` is set. The compiler never adds a breath or shortens a note:
+write `r:<beats>` yourself when a line needs one.
 
 **Reading the ABC surface:** a whole-bar rest is `Z4|`/`Z2|`; a 1.25-beat note
 is written as a tie. Step/repeat/interval counts cross bar and section
 boundaries, so they can differ from a per-bar hand count.
 
-- **Hard gates:** `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
-  `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
-  `bad_section`, `bad_verse_bars` (verses), `breath_space`, any `abc2midi`
-  error/warning, `DURATION unrepresentable` (not the lyric budget).
-- **Style checks:** CRAFT, target deltas, Ins/melody/contour, variety, PACE,
-  lyric `DURATION` (outside the window). Style
-  flags invite a look, not a patch: fix only a hard gate, `TARGET edited` or
-  `DURATION`. Lower the tempo only when the brief does not fix it.
-  `--verbose` lists all; fail only if `meta.targets.craft` is true with
-  `--strict`. `TARGET (info)` prints the top three deltas only when the target
-  is loaded and differs;
-  `--verbose` adds full comparison and `BAND (info)` corpus context; corpus
-  bands are context, the form plan and lyric structure decide sections.
-- `ACCEPTED` marks a style flag declared in `meta.flag_exceptions`; `--strict`
-  does not fail it. Hard errors cannot be accepted away.
-- **Flag order and bands:** `references/metrics.md`.
+- **Hard gates:** `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`, every
+  `bad_*` (`chord`, `motif`, `repeat`, `group`, `tie`, `meter`, `section`,
+  `fill`, `meta`, `syl`, `duration`), `empty_section`/`empty_song`, the
+  inspector's `voice`/`bar_count`, any `abc2midi` error/warning,
+  `DURATION unrepresentable` (not the lyric budget).
+- **Default output:** the hard-gate result, the lyric `DURATION` result and the
+  measured vocal range. Every other style measurement is in the JSON and under
+  `--verbose`, never a repair order. Fix only a hard gate, `TARGET edited` or `DURATION`.
+  `--strict` fails a declared hard target; `references/metrics.md` defines every
+  measurement.
+- `ACCEPTED` marks a style flag declared in `meta.flag_exceptions` in the
+  JSON/verbose card. Hard errors cannot be accepted away.
 
 ## 4. Patch the Blueprint, not the ABC
 
 Change the smallest unit — one bar, motif or section reference — then recompile.
-Style flags are info, not a patch order; fixes: `references/vocal_craft.md`.
+Verbose style measurements are information, not patch orders; craft guidance:
+`references/vocal_craft.md`.
 
 ## 5. Release
 
 Deliver (section 6) when every hard gate above is clean, the lyric `DURATION`
 window passes, and `syl` covers the vocal bars.
-Style flags invite a look, not an order; a declared trait or accepted
+Verbose measurements are information, not orders; a declared trait or accepted
 exception may stay. `TARGET edited` means `meta.targets` no longer
 matches what intake wrote: change a target only when the owner asked. No `w:`
 lines.
@@ -188,32 +172,26 @@ The final message template:
 
 ```text
 Delivered: /absolute/path/out.zip
-Remaining style flags: <one short line, or "none">
+Remaining notes: <one short line, or "none">
 ```
 
-## Five rules
+## Four rules
 
 1. **Line shape:** 4 bars per shatr / 8 per bayt is the default, not a law;
    short lines may take 2, and a form plan may set another budget.
-2. **Cadence:** sadr on the maqam's second (`2`, or `b2` for Kurd, Hijaz,
-   Bayati, Saba, Huzam), `4` or `5`; ajuz on `5`, or `1` at a section end;
-   do not end both halves alike.
-3. **Breath:** the line card sets start, inner breath and ending. A planned
-   `rest:<b>` ends the line with that rest; `hold`/`run` forces no gap. Override
-   with a reason, and put a breath in the line's last bar.
-4. **Motif:** state a 4–6 note cell, vary it with `vary:end-`, `+oct` or
+2. **Breath:** a rest you write is kept exactly; the compiler adds none. Put a
+   breath in the line's last bar when you want one (`rest` or `r:<b>`). The
+   optional line card shows where a breath could fall; it is information.
+3. **Motif:** state a 4–6 note cell, vary it with `vary:end-`, `+oct` or
    `shift:<n>`; avoid literal copies.
-5. **Arc/rhythm:** "deep" is timbre, not octave; a high-tessitura verse is
+4. **Arc/rhythm:** "deep" is timbre, not octave; a high-tessitura verse is
    valid for tarab/operatic styles, starting low is a low-target default. A
    chorus can lift by median, peak or density. Save one climax. Use mostly
    short notes (1–1.3 per syllable); length follows syllable weight, and a hold
    may sit on a heavy syllable. Do not loop one template.
 
-**Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`, cadencing on `1`, `4`, `5`;
-a sadr may rest on the maqam's second (`b2` here), never on `1`. MAQAM fit
-below 80% suggests a natural `2`/`3` replaced `b2`/`b3`
-(`references/maqam.md`). `assets/corpus_profile.json` is verbose-only context;
-the bands are documented in `references/metrics.md`.
+**Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`; the degree table is in
+`references/maqam.md`. `assets/corpus_profile.json` is verbose-only context.
 
 ## Rules
 
