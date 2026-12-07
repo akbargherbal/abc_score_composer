@@ -13,7 +13,7 @@ inspector measure, and the model patches the Blueprint rather than the ABC.
 
 Version 0.2.x adds the missing **vocal craft** layer. The corpus can measure a
 transcription, but it has no lyrics, so it cannot tell whether a tune follows
-the words. Since 0.2.18 the default inspector card is deliberately minimal:
+the words. Since 0.2.19 the default inspector card is deliberately minimal:
 hard gates, the lyric `DURATION` result and the measured vocal range. CRAFT,
 target comparison, variety, PACE, corpus bands and novelty remain in the JSON
 and under `--verbose`; they are references measured on a small sample, not
@@ -180,7 +180,7 @@ bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
 profile regeneration, form plans and per-bar meter, intra-bar chords, target
 comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
 novelty controls, and the seed budget, schema guard, and 16-beat rule. The
-0.2.18 suite is 237 tests, 2 skipped.
+0.2.19 suite is 237 tests, 2 skipped.
 
 ## Files
 

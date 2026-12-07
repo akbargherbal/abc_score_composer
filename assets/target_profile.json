@@ -804,5 +804,5 @@
   ],
   "status": "provisional",
   "version": "0.2.6",
-  "why": "Reference statistics, not targets. Measured on the owner's SheetSage2 transcriptions and the 177 liked reference scores; one transcriber, so distributions may be narrow. 0.2.18 keeps every number in the JSON and under --verbose and prints none of them on the default card."
+  "why": "Reference statistics, not targets. Measured on the owner's SheetSage2 transcriptions and the 177 liked reference scores; one transcriber, so distributions may be narrow. 0.2.19 keeps every number in the JSON and under --verbose and prints none of them on the default card."
 }

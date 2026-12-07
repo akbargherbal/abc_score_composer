@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.19
+
+Three focused refinements that reduce prescriptive messaging and widen the
+lyric duration window, without adding new gates or changing strict checks.
+
+### Changed
+
+- **Breath message softened.** `craft_checks.py` now reports missing end-of-line
+  breath as optional guidance ("add r: only where the phrase needs air") rather
+  than an imperative. The `breath_misses` counter and flag behaviour are
+  unchanged.
+- **12-second vocal run is informational.** `validate_and_inspect.py` drops the
+  imperative "add r: at a hemistich" from the `longest vocal run > 12s` diag;
+  the measurement remains in the card.
+- **Duration window floor raised to 80%.** `WINDOW_FLOOR_FRACTION` increases
+  from 0.15 to 0.20 in `lyric_duration.py`; `min` becomes `floor(0.80 × cap / 10) × 10`
+  (N=553 → 220 s). `SKILL.md`, `references/metrics.md`, `assets/target_profile.json`
+  and affected tests updated accordingly. No change to `TEMPO_DEFAULTS`,
+  `TEMPO_FLOORS`, `SHARE_MAX` or the instrumental-block selector.
+
+### Tests
+
+- `tests/test_lyric_duration.py`: window values, tempo selection and intake
+  output updated for the new floor (220 s at N=553; 230 s at N=571).
+- `test_brief_tempo_70_fits_and_77_warns`: the tempo that warns at 2/4 moves
+  from 74 to 77 BPM because the wider window now admits 74.
+
 ## 0.2.18
 
 A leaner reading surface: taste measurements leave the default card and the
