@@ -82,12 +82,12 @@ operatic delivery; starting low is a default for a low-target style, not a law.
 A chorus can lift by median, by peak or by density. The whole song should still
 fit one singer.
 
-Rhythm carries the same story. The usual motion is short notes, about 1 to 1.3
-per syllable, so the words keep moving. Length follows syllable weight: mostly
-short, with a hold allowed on a heavy syllable and at a phrase end, not on every
-key word or line ending. Short subdivision is the normal motion, not an
-exception. A score made mostly of held notes drags against the text. Do not loop
-one template over the lines.
+Rhythm carries the same story. Give each line its own pattern of note values;
+do not loop one template over the lines. A hemistich may recite on one note for
+several syllables and fall at the end; a repeated note is declamation, not
+literal repetition. Length follows syllable weight: mix short and long values,
+hold on a heavy syllable and at a phrase end. About 1 to 1.3 notes per syllable
+is a default, not a rule.
 
 ## Worked bayt: eight bars (notation demo)
 
