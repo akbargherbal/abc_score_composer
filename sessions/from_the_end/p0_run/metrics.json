@@ -1,0 +1,22 @@
+{
+  "abc": "out/04_song.abc",
+  "ok": true,
+  "errors": [],
+  "tempo": 72,
+  "bars": 144,
+  "repeat": 0.052,
+  "step": 0.878,
+  "longest_run_s": 200.0,
+  "rest": 0.167,
+  "ins_under_vocal": 1.0,
+  "ins_active_ratio": 1.0,
+  "distinct_bar_rhythms": 11,
+  "dominant_bar_rhythm_n": 72,
+  "dominant_bar_rhythm_share": 0.6,
+  "vocal_bars": 120,
+  "non_vocal_bars": 24,
+  "non_vocal_share": 0.167,
+  "duration_s": null,
+  "notes_per_syllable": null,
+  "chorus_lift": 5.0
+}

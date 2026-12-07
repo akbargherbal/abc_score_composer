@@ -346,6 +346,41 @@ the sung bars alone exceed the window max, instead of `None`
 No skill file was edited. The P0 patch (0.2.21) is proposed in the audit and
 needs the owner's go-ahead.
 
+## P0 worktree (2026-12-07)
+
+- Checkpoint: `df37899`, tag `pre-p0-0.2.20`, branch `session/from-the-end`.
+- Worktree: `/home/akbar/Jupyter_Notebooks/OpenCode/abc-score-writer-p0`,
+  branch `p0/charter-fix`.
+- P0 commit `2ab6a5e`: remove `SHARE_MAX`/`TEMPO_DEFAULTS`/`TEMPO_FLOORS`,
+  no tempo walk, no share cap, no default targets, range only when the owner
+  sets it, duration is a report, `SKILL.md` rewritten (894 words), contract
+  test added.
+- Tests: **243 passed, 3 skipped**.
+- Deterministic intake on the y brief with **no BPM**: tempo **80**
+  (placeholder), 140 bars, non-vocal share **14.3%**, predicted 210 s,
+  no default targets/range. The v0.2.20 baseline was 66/128/6.2%.
+- Composer free run launched in the worktree
+  (`runs/p0_y`, session `ses_dae31f834ffeyPr6Ko9j6vtxj0`); measure when it
+  returns.
+- Rollback: `docs/P0_CHECKPOINT.md`.
+
+## P0 result — one free composer run (2026-12-07)
+
+Full write-up and table: `P0_RESULT.md`; run artifacts and render:
+`p0_run/`. The composer chose **72 BPM**, a 144-bar form, 240 s, 16.7%
+non-vocal share, hard gates clean.
+
+Comparison: the tool no longer forces 66/20%, but the output is **worse than
+v0.2.20 on F1/F2/F3/F4** — longest vocal run 200.0 s (v0.2.20 53.6), instrument
+under vocal 1.000 (same), distinct bar rhythms 11 (13), step 0.878 (0.860).
+Repeat 0.052 (0.038), rest 0.167 (0.103), non-vocal 16.7% (6.2%). y remains
+far on every melodic dimension.
+
+Reading: P0 is correct by the charter (no taste gates), but removing the
+constraints did not produce a y-like score. The model's choices are the
+ceiling for this brief and model. The owner decides: keep P0, revert to the
+checkpoint, try a stronger model, or add guidance (not gates).
+
 ## State (round 2 close)
 
 Round 2 has: LOG.md, VERDICT.md, MAP.md (updated), `round1/` evidence,
