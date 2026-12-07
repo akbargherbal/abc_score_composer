@@ -239,11 +239,11 @@ class AssetTests(unittest.TestCase):
     def test_card_words(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")
         data = measure_footprint.measure(BASE, "test", binary)
-        # 0.2.18 drops every taste measurement from the default card: the OK
-        # card is the hard-gate line plus the range and DURATION lines (15
-        # words); the failure card keeps the errors and those two lines (38).
-        self.assertEqual(data["card_ok_words"], 15)
-        self.assertEqual(data["card_fail_words"], 38)
+        # 0.2.21 keeps the card to the hard-gate line, the measured range and
+        # the DURATION reference; the default targets and the range gate are
+        # gone.  The failure card keeps the errors and those lines.
+        self.assertEqual(data["card_ok_words"], 13)
+        self.assertEqual(data["card_fail_words"], 44)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

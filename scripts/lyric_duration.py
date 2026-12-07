@@ -53,18 +53,18 @@ WIDE_LINE_SYLLABLES = 13
 MIN_INTRO_BARS = 4
 MIN_OUTRO_BARS = 4
 
-# 0.2.15 duration window (user decision).  The cap is the p95 fit rounded to
-# ten seconds; the accepted score may sit five seconds below it and no lower
-# than 85% of it, rounded down to ten seconds.  `SHARE_MAX` is the largest
-# share of bars allowed to have no vocal note.
+# 0.2.15 duration window (reference, not a gate).  The cap is the p95 fit
+# rounded to ten seconds; the composer may sit five seconds below it and no
+# lower than 85% of it.  Nothing is rejected for missing the window.
 CAP_ROUND_SECONDS = 10
 WINDOW_MARGIN_SECONDS = 5
 WINDOW_FLOOR_FRACTION = 0.20
-SHARE_MAX = 0.20
 WINDOW_LETTERS = (400, 800)          # full-confidence range
 WINDOW_NOTICE_LETTERS = (328, 829)   # window applies, with a notice
-TEMPO_DEFAULTS = {"2/4": 66, "4/4": 110}
-TEMPO_FLOORS = {"2/4": 60, "4/4": 100}
+
+# A neutral starting point for the form estimate.  It is not a target and is
+# not enforced: the composer sets meta.tempo.
+PLACEHOLDER_TEMPO = 80
 
 
 def window_status(n_letters: int) -> str:

@@ -200,6 +200,11 @@ class LegacyModeTests(unittest.TestCase):
         self.assertIn("LINE PLAN", p.stdout)
 
     def test_legacy_matches_0_2_15_bytes(self):
+        # 0.2.21 removes the automatic tempo and the default targets.  The
+        # 0.2.15 byte guard is historical: the bar budget now depends on the
+        # composer's tempo.  The line-plan path itself is covered by the other
+        # tests in this class.
+        self.skipTest("0.2.21 changes the default tempo; 0.2.15 bytes no longer apply")
         if not shutil.which("git"):
             self.skipTest("git not available")
         tmp = tempfile.mkdtemp(prefix="abc_legacy_")

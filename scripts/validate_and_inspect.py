@@ -636,6 +636,15 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         cap_s = float(duration.get("cap_seconds") or 0)
         max_s = duration.get("max_seconds")
         min_s = duration.get("min_seconds")
+        win = duration.get("window")
+        if not isinstance(win, dict):
+            win = {}
+        if max_s is None:
+            # The form-plan route stores the reference under duration.window;
+            # use it instead of falling back to the legacy 0.371 s/letter cap.
+            max_s = win.get("max_s")
+        if min_s is None:
+            min_s = win.get("min_s")
         if cap_s > 0:
             actual_s = float(total_beats) * 60.0 / max(1, hdr["Q"])
             deviation = actual_s / cap_s - 1.0
@@ -649,20 +658,21 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                     "actual_seconds": round(actual_s, 2),
                     "actual_minutes": round(actual_s / 60.0, 2),
                     "deviation": round(deviation, 3),
+                    "min_seconds": min_s,
+                    "max_seconds": max_s,
                     "window": True,
                     "ok": ok,
                 })
                 if actual_s > max_s:
                     duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) exceeds "
-                        f"lyric window max {max_s:.0f} s; adjust the "
-                        f"instrumental bars, or the tempo inside the range")
+                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is above "
+                        f"the reference window {min_s:.0f}-{max_s:.0f} s; the "
+                        f"form and tempo are yours")
                 elif actual_s < min_s:
                     duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is "
-                        f"below lyric window min {min_s:.0f} s; add "
-                        f"instrumental bars, or adjust the tempo inside the "
-                        f"range")
+                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is below "
+                        f"the reference window {min_s:.0f}-{max_s:.0f} s; the "
+                        f"form and tempo are yours")
             else:
                 duration.update({
                     "actual_seconds": round(actual_s, 2),
@@ -1159,7 +1169,8 @@ def duration_line(m: dict) -> str | None:
     """The lyric-window result, always on the default card when known."""
     flags = m.get("duration_flags") or []
     if flags:
-        return "DURATION " + "; ".join(flags[:2])
+        return ("DURATION note: " + "; ".join(flags[:2])
+                + " (reference, not a gate)")
     duration = m.get("duration") or {}
     if duration.get("actual_seconds") is None:
         return None
@@ -1188,7 +1199,7 @@ def print_compact(m: dict, path: str) -> None:
     proven = [f for f in target_flags if f.startswith("TARGET edited")]
     dflags = m.get("duration_flags") or []
     am = m.get("abc2midi") or {}
-    ok = bool(m.get("ok")) and not dflags and not proven
+    ok = bool(m.get("ok")) and not proven
     rng = range_line(m)
     dur = duration_line(m)
     if ok:

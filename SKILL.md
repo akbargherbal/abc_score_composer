@@ -1,29 +1,28 @@
 ---
 name: abc-score-writer
-version: "0.2.20"
+version: "0.2.21"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
-  and a style prompt (Arabic maqam, tarab, symphonic metal, etc.). The model
-  writes a compact musical Blueprint; deterministic Python tools handle
-  notation math, bar sums, voice alignment, maqam spelling, and abc2midi
-  validation. Use whenever the user asks to write, compose, generate, or
-  design a score, melody, song, or .abc file from lyrics and a style, even if
-  they do not say "ABC" or "Blueprint". Do NOT use for editing an existing
-  SheetSage2 transcription or for audio rendering.
+  and a style prompt. The model writes the music; deterministic Python tools
+  handle notation math, bar sums, syllable alignment, maqam spelling and
+  abc2midi validation. Use whenever the user asks to write, compose, generate
+  or design a score, melody, song or .abc file from lyrics and a style.
+  Do NOT use for editing an existing SheetSage2 transcription or for audio
+  rendering.
 ---
 
 # ABC Score Writer
 
-Compose a **sung bayt**, not a scale walked up and down. You write the
-Blueprint; Python does the notation math and validation. Never hand-write ABC
-or edit `song.abc`; sanctioned overrides are `syl`, `meta.allow_1_32`, the form
-plan/`--recompose` and `meta.flag_exceptions` (`references/vocal_craft.md`).
+Compose a **sung bayt**, not a scale walked up and down. You write the music;
+Python checks the notation. Never hand-write ABC or edit `song.abc`.
 
-**Loop:** `intake -> Blueprint -> compile -> inspect -> package`.
-Fix hard-gate errors and the lyric `DURATION` window until they pass. Then
-package once and deliver; measurements are information, not repair orders. Do not chase a metric with random variants. A persistent hard
-gate is reported, not hidden. A target the owner edited is reported, not
-reverted.
+**Loop:** `intake -> fill -> compile -> inspect -> package`.
+
+**Division of labour.** You choose the tempo, meter, form, melody, rhythm,
+rests and instrumental writing. The tools count letters and syllables, expand
+the form, check bar sums, align voices, spell the maqam, and validate the ABC.
+They report duration, non-vocal share and other measurements; reports are
+information, not orders.
 
 ## 1. Intake
 
@@ -32,35 +31,33 @@ python3 <skill>/scripts/intake_lyrics.py --in prompt.txt -o intake.json \
   --skeleton blueprint_skeleton.json
 ```
 
-Read the table: each line gets an id (`verse_1.L1`), role (`sadr`/`ajuz`),
-bayt number and bar budget. Roles come from a trailing `...`, else alternate.
-Tashkeel is counted; unvocalized lines are `estimated`. `--line-plan plan`
-prints an optional line card; it is information, not an order.
+Intake reads the lyrics and the brief. It gives every line an id
+(`verse_1.L1`), a role (`sadr`/`ajuz`), a bayt number and a suggested bar
+budget. Roles come from a trailing `...`, else alternate. Tashkeel is counted;
+unvocalized lines are `estimated`.
 
-The skeleton's sections, bars, `syl` and `meta.targets` are **defaults**.
+The skeleton is a starting point, not a decision. Its sections, bars, `syl`,
+`meta.tempo` and `meta.meter` are yours to change. If the brief names a tempo,
+intake writes it as given. If it does not, intake writes a neutral placeholder
+and marks it `tempo_placeholder`; set `meta.tempo` to the tempo you want. It
+does **not** walk the tempo and does **not** cap the instrumental share.
 
-**Lyric duration window.** Intake counts Arabic letters (`Lo`, U+0600–U+06FF;
-tashkeel/digits excluded). 400–800 uses the p95 window `111.1 + 0.3126 × N`
-rounded to 10 s: cap/max/min = cap, cap−5 s, floor(0.80 × cap / 10) × 10
-(N=553 → 280/275/220 s). 328–399 and 801–829 use it with a notice; outside
-328–829 keeps `0.371 × N` and tempo 74. Tempo starts at 66 (2/4) or 110 (4/4),
-walks down until 4-bar instrumental blocks fit; non-vocal bars stay ≤20%.
-Intro/outro first, then interludes; never lengthen a lyric line. A tempo in the
-brief wins; if it needs a larger share, intake warns. A form plan wins (window
-reported, not enforced); `--no-fit-duration` keeps the header form.
+Intake counts Arabic letters and reports a duration window (a reference, not a
+gate). It also reports the non-vocal share of the form. To hit a window, change
+the form or the tempo and re-run; the report shows the result. Nothing is
+rejected for missing the window.
+
+`--line-plan plan` prints an optional line card (start, breath, ending). It is
+information; use it when the words ask for it.
 
 **Form plan.** Lyric headers are the default. For a bridge, a longer intro, a
 metric break or a recomposed final chorus, pass `--form-plan plan.json`
-(`form_plan/1`; full example in `tests/fixtures/form/goldfish_form.json`):
+(`form_plan/1`; examples in `tests/fixtures/form/`):
 
 ```json
 {"schema":"form_plan/1","sections":[
  {"id":"intro","kind":"intro","source":"intro","bars":17,
   "instrumental_before":4,"vocal_bars":8,"instrumental_after":5},
- {"id":"verse_1","kind":"verse","source":"verse_1","bars":40},
- {"id":"chorus","kind":"chorus","source":"chorus","bars":24},
- {"id":"bridge","kind":"bridge","source":"verse_2","bars":9,
-  "metric_break":{"bar":5,"meter":"1/4"}},
  {"id":"chorus_2","kind":"chorus","source":"chorus_2","bars":42,
   "copy_from":"chorus","tag_from_bar":41}]}
 ```
@@ -68,12 +65,11 @@ metric break or a recomposed final chorus, pass `--form-plan plan.json`
 `instrumental_before`, `instrumental_after` and `pickup` carry no lyric;
 syllables spread over `vocal_bars`. `copy_from` copies bars with `from`/`take`;
 tag bars are rewritten explicitly. Set `"recompose": true` instead of
-`copy_from` to give a repeated chorus its own bars and `syl`. `target form` is
-one-file evidence (`n=1`).
+`copy_from` to give a repeated chorus its own bars and `syl`.
 
 ## 2. Write `fill.json`
 
-One compact file, not a full Blueprint:
+One compact file:
 
 ```json
 {"meta":{},"motifs":{"R1":{"ins":"1:.5 b2:.5 1:2"}},
@@ -82,18 +78,19 @@ One compact file, not a full Blueprint:
 
 Write each line as one `{line: degrees}` string; `author_fill.py --derive-syl
 --intake intake.json` cuts it into bars and writes `syl`. Row-per-bar stays for
-hand edits. Fill `voc`/`ins`; override `syl` when the words call for it. To vary a repeated chorus, pass
-`--recompose chorus_2` to intake (repeatable or comma-separated); a form-plan
-section may set `"recompose": true`. That writes a normal section with `bars` +
-`syl`, so the usual fill rows apply. Do not fill an untouched `same_as` section.
-`rest` fills a bar; `r:<beats>` is a timed rest. Write each line's own rhythm and
-contour; do not loop one template over lines or sections.
+hand edits. Fill `voc` and `ins`; override `syl` when the words call for it.
+`rest` fills a bar; `r:<beats>` is a timed rest. To vary a repeated chorus,
+pass `--recompose chorus_2` to intake (repeatable or comma-separated), or set
+`"recompose": true` in the form plan.
 
-**Grammar:** `degree:beats`. Degrees `1,b2,2,b3,3,4,b5,5,b6,6,b7,7` (also `#4`);
-trailing `+`/`-` shift octaves. Durations are beats (`0.25`, `0.5`, `1`, `2`);
-`~` ties. Full schema, `ch` lists, per-bar `meter`, errors:
+**Grammar:** `degree:beats`. Degrees `1,b2,2,b3,3,4,b5,5,b6,6,b7,7` (also
+`#4`); trailing `+`/`-` shift octaves. Durations are beats (`0.25`, `0.5`, `1`,
+`2`); `~` ties. Full schema, `ch` lists, per-bar `meter` and errors:
 `references/blueprint_schema.md`. Worked examples: `assets/example_fill.json`,
 `assets/example_blueprint_skeleton.json`, `assets/phrase_bank.json`.
+
+Craft guidance — line shape, breath, motif, arc, recitation, worked examples:
+`references/vocal_craft.md`. Read it before writing the fill.
 
 ## 3. Compile and inspect
 
@@ -106,54 +103,34 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
   --report song.report.json --validation song.validation.abc
 ```
 
-**Dry run.** `--check` reports every bar error; `--verbose` adds the
-measurements. Compile for the final check.
+`--check` reports every bar error; `--verbose` adds the measurements. Compile
+for the final check. The grid is `L:1/16` unless a sub-1/16 value is inside a
+melisma or `meta.allow_1_32` is set. The compiler never adds a breath or
+shortens a note: write `r:<beats>` yourself when a line needs one.
 
-The grid is `L:1/16` unless a sub-1/16 value is inside a melisma or
-`meta.allow_1_32` is set. The compiler never adds a breath or shortens a note:
-write `r:<beats>` yourself when a line needs one.
+**Hard gates (technical, closed):** `bar_sum`, `syl_mismatch`/`no_syl`,
+`grid`, `range` (only when the owner sets `meta.vocal_range`), every `bad_*`
+(`chord`, `motif`, `repeat`, `group`, `tie`, `meter`, `section`, `fill`,
+`meta`, `syl`, `duration`), `empty_section`/`empty_song`, the inspector's
+`voice`/`bar_count`, any `abc2midi` error/warning, and `DURATION
+unrepresentable` (a notation limit, not the lyric window).
 
-**Reading the ABC surface:** a whole-bar rest is `Z4|`/`Z2|`; a 1.25-beat note
-is written as a tie. Step/repeat/interval counts cross bar and section
-boundaries, so they can differ from a per-bar hand count.
+Fix hard gates. Everything else — duration, non-vocal share, repeat/step,
+rhythm variety, register — is a report. There are no default targets. If the
+owner declares a target in `meta.targets`, `--strict` can fail it; do not
+invent one. `references/metrics.md` defines every measurement.
 
-- **Hard gates:** `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`, every
-  `bad_*` (`chord`, `motif`, `repeat`, `group`, `tie`, `meter`, `section`,
-  `fill`, `meta`, `syl`, `duration`), `empty_section`/`empty_song`, the
-  inspector's `voice`/`bar_count`, any `abc2midi` error/warning,
-  `DURATION unrepresentable` (not the lyric budget).
-- **Default output:** the hard-gate result, the lyric `DURATION` result and the
-  measured vocal range. Every other style measurement is in the JSON and under
-  `--verbose`, never a repair order. Fix only a hard gate, `TARGET edited` or `DURATION`.
-  `--strict` fails a declared hard target; `references/metrics.md` defines every
-  measurement.
-- `ACCEPTED` marks a style flag declared in `meta.flag_exceptions` in the
-  JSON/verbose card. Hard errors cannot be accepted away.
+`ACCEPTED` marks a style flag declared in `meta.flag_exceptions` in the
+JSON/verbose card. Hard errors cannot be accepted away.
 
 ## 4. Patch the Blueprint, not the ABC
 
 Change the smallest unit — one bar, motif or section reference — then recompile.
-Verbose style measurements are information, not patch orders; craft guidance:
-`references/vocal_craft.md`.
+Reports are questions, not patch orders.
 
-## 5. Release
+## 5. Deliver `out.zip`
 
-Deliver (section 6) when every hard gate above is clean, the lyric `DURATION`
-window passes, and `syl` covers the vocal bars.
-Verbose measurements are information, not orders; a declared trait or accepted
-exception may stay. `TARGET edited` means `meta.targets` no longer
-matches what intake wrote: change a target only when the owner asked. No `w:`
-lines.
-
-## 6. Deliver `out.zip`
-
-Last step of every run: zip the final artifacts as `out.zip` and present that
-file, not the loose files. Fixed order prefixes (a skipped optional file leaves
-a gap, never a renumbering):
-
-`00_form_plan.json` (only if used), `01_intake.json`,
-`02_blueprint_skeleton.json`, `03_fill.json`, `04_song.abc`,
-`05_song.report.json`, `06_song.validation.abc`.
+Package once, after the last clean inspect:
 
 ```bash
 python3 <skill>/scripts/package_out.py --intake intake.json \
@@ -162,40 +139,22 @@ python3 <skill>/scripts/package_out.py --intake intake.json \
   [--form-plan plan.json] -o out.zip
 ```
 
-Package once after the last clean inspect. Save `out.zip` in the outputs
-folder and print the **absolute path of the folder and the file** in the final
-message, for example `Delivered /home/me/out/out.zip`. Use the folder the
-session named for deliverables; if none was named, use the folder where the
-run files were written and state that path. Do not rezip after a style note.
+Fixed order prefixes (a skipped optional file leaves a gap, never a
+renumbering): `00_form_plan.json` (only if used), `01_intake.json`,
+`02_blueprint_skeleton.json`, `03_fill.json`, `04_song.abc`,
+`05_song.report.json`, `06_song.validation.abc`.
 
-The final message template:
+Present the absolute path of `out.zip`, for example
+`Delivered /home/me/out/out.zip`. Do not rezip after a report.
 
-```text
-Delivered: /absolute/path/out.zip
-Remaining notes: <one short line, or "none">
-```
-
-## Four rules
-
-1. **Line shape:** 4 or 5 bars per shatr / 8 or 10 per bayt is the default,
-   not a law; short lines may take 2, and a form plan may set another budget.
-2. **Breath:** a rest you write is kept exactly; the compiler adds none. Put a
-   breath in the line's last bar when you want one (`rest` or `r:<b>`). The
-   optional line card shows where a breath could fall; it is information.
-3. **Motif:** state a 4–6 note cell, vary it with `vary:end-`, `+oct` or
-   `shift:<n>`; avoid literal copies.
-4. **Arc/rhythm:** "deep" is timbre, not octave; a high-tessitura verse is
-   valid for tarab/operatic styles, starting low is a low-target default. A
-   chorus can lift by median, peak or density. Save one climax. Use mostly
-   short notes (1–1.3 per syllable); length follows syllable weight, and a hold
-   may sit on a heavy syllable. Do not loop one template.
-
-**Maqam:** Kurd on D uses `b2`, `b3`, `b6`, `b7`; the degree table is in
-`references/maqam.md`. `assets/corpus_profile.json` is verbose-only context.
-
-## Rules
+## Ground rules
 
 - The model composes; tools measure.
+- Never hand-write ABC; never edit `song.abc`.
 - Stdlib only, plus `abc2midi`.
 - If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
   `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.
+
+**References:** `references/vocal_craft.md` (craft), `references/metrics.md`
+(measurements), `references/blueprint_schema.md` (fill/form schema),
+`references/maqam.md` (degrees), `assets/` (examples).

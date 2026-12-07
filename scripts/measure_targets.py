@@ -36,9 +36,8 @@ from abc_common import parse_abc  # noqa: E402
 from craft_checks import analyse_variety, rhythm_variety_ratio  # noqa: E402
 from intake_lyrics import HEADER_RE, syllabify_line  # noqa: E402
 from lyric_duration import (  # noqa: E402
-    CAP_ROUND_SECONDS, DEFAULT_CAP_QUANTILE, SHARE_MAX, TEMPO_DEFAULTS,
-    TEMPO_FLOORS, WINDOW_FLOOR_FRACTION, WINDOW_LETTERS, WINDOW_MARGIN_SECONDS,
-    WINDOW_NOTICE_LETTERS,
+    CAP_ROUND_SECONDS, DEFAULT_CAP_QUANTILE, WINDOW_FLOOR_FRACTION,
+    WINDOW_LETTERS, WINDOW_MARGIN_SECONDS, WINDOW_NOTICE_LETTERS,
 )
 
 # A lyrics file may carry the score it was transcribed from after the words.
@@ -559,12 +558,7 @@ def build_profile(rows: list[dict], lyrics: dict | None,
             "notice_letters_max": WINDOW_NOTICE_LETTERS[1],
             "notice_letters_min": WINDOW_NOTICE_LETTERS[0],
             "quantile": DEFAULT_CAP_QUANTILE,
-            "share_max": SHARE_MAX,
-            "tempo_default_2_4": TEMPO_DEFAULTS["2/4"],
-            "tempo_default_4_4": TEMPO_DEFAULTS["4/4"],
-            "tempo_floor_2_4": TEMPO_FLOORS["2/4"],
-            "tempo_floor_4_4": TEMPO_FLOORS["4/4"],
-            "why": "Fit measured on the 177 liked SheetSage2 scores. The window is a hard gate, not a target. The p95 fit rounded to ten seconds is the cap; max is five seconds under it, min is 80% of the cap rounded down. Non-vocal bars stay at or below 20%. 0.2.19 raises the floor from 15% to 20% (user decision): N=553 gives 220 s.",
+            "why": "Fit measured on the 177 liked SheetSage2 scores. The window is a reference, not a gate. The p95 fit rounded to ten seconds is the cap; max is five seconds under it, min is 80% of the cap rounded down. The composer sets the tempo and the non-vocal share.",
         },
         "files": rows,
     }

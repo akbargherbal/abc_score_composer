@@ -32,10 +32,10 @@ from abc_common import (  # noqa: E402
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
 from lyric_duration import (  # noqa: E402
-    BARS_PER_PHRASE, MIN_INTRO_BARS, MIN_OUTRO_BARS, SHARE_MAX,
-    SHORT_LINE_BARS, SHORT_LINE_SYLLABLES, TEMPO_DEFAULTS, TEMPO_FLOORS,
-    WIDE_LINE_BARS, WIDE_LINE_SYLLABLES, arabic_letters, bars_for_seconds,
-    beats_per_bar, duration_budget, window, window_status,
+    BARS_PER_PHRASE, MIN_INTRO_BARS, MIN_OUTRO_BARS, PLACEHOLDER_TEMPO,
+    SHORT_LINE_BARS, SHORT_LINE_SYLLABLES, WIDE_LINE_BARS,
+    WIDE_LINE_SYLLABLES, arabic_letters, bars_for_seconds, beats_per_bar,
+    duration_budget, window, window_status,
 )
 
 # Arabic short vowels and related marks.
@@ -236,16 +236,11 @@ def parse_style(block: str, profile: dict | None,
     style["vocal_forward"] = bool(re.search(
         r"vocal[\s-]*forward|voice[\s-]*led|voice[\s-]*forward|clean mix",
         raw, re.I))
-    # The LoRA target profile, not the all-style corpus, sets the default pace.
-    # A tempo in the brief still wins.
+    # A tempo in the brief is used as given.  The tool does not take a default
+    # tempo from the target profile; the composer sets meta.tempo.
     target_defaults = (target or {}).get("defaults") or {}
-    tempo = style["tempo_hint"]
-    if tempo is None:
-        tempo = target_defaults.get("tempo")
-    if tempo is None and profile:
-        tempo = int(profile["tempos"]["percentiles"]["p50"] or 90)
-    if tempo is not None:
-        style["tempo_default"] = int(tempo)
+    if style["tempo_hint"] is not None:
+        style["tempo_default"] = int(style["tempo_hint"])
     style["meter_default"] = target_defaults.get("meter") or "4/4"
     return style
 
@@ -458,84 +453,52 @@ def fit_sections_to_bars(sections: list[dict], line_by_id: dict,
 
 
 def instrumental_bars_for(sung_bars: int, tempo: int, meter: str,
-                          win: dict, share_max: float = SHARE_MAX,
-                          respect_share: bool = True) -> int | None:
-    """Smallest 4-bar instrumental block that puts the score in the window.
+                          win: dict) -> int | None:
+    """Smallest 4-bar instrumental block that reaches the window minimum.
 
     ``sung_bars`` is S, the bars that carry a lyric note.  The returned I is a
-    multiple of four, or None when no block fits both the duration window and
-    the non-vocal share cap.  From 0.2.20 the *smallest* block wins: the old
-    largest-first rule padded every score to the 20% cap even when four bars
-    were enough, which lengthened the tail without adding music.  The lead-in
-    and tail furniture is ``MIN_INTRO_BARS``/``MIN_OUTRO_BARS`` and is added by
-    ``grow_sections_to_bars``, not here.
+    multiple of four, or None when the sung bars alone already exceed the
+    window maximum, or when no whole 4-bar block fits.  There is no non-vocal
+    share cap: the report shows the share, the composer decides.
     """
     bar_s = beats_per_bar(meter) * 60.0 / max(1, int(tempo))
     if bar_s <= 0:
         return None
     min_total = int(-(-win["min_s"] // bar_s))  # ceil
     max_total = int(win["max_s"] // bar_s)
+    if sung_bars > max_total:
+        return None
     lo_i = max(0, 4 * int(-(-(min_total - sung_bars) // 4)))
-    hi_i = max(0, 4 * int((max_total - sung_bars) // 4))
-    if respect_share and sung_bars > 0:
-        hi_share = int((float(share_max) * sung_bars)
-                       / (1.0 - float(share_max)))
-        hi_i = min(hi_i, 4 * int(hi_share // 4))
+    hi_i = 4 * int((max_total - sung_bars) // 4)
     if hi_i < lo_i:
         return None
     return lo_i
 
 
 def choose_window_tempo(sung_bars: int, meter: str, win: dict,
-                        tempo_hint: int | None = None,
-                        share_max: float = SHARE_MAX) -> dict:
-    """Pick a tempo and an instrumental block for the duration window.
+                        tempo_hint: int | None = None) -> dict:
+    """Estimate the form at the composer's tempo.
 
-    A tempo in the brief wins; otherwise start at the meter default and walk
-    down one bpm at a time.  The first tempo with a 4-bar block inside the
-    window and under the share cap is used.  If none exists, keep the lowest
-    tempo, honour the window if possible, and return a warning instead of
-    changing the tempo silently.
+    A tempo in the brief is used as given.  If the brief has none, the
+    neutral ``PLACEHOLDER_TEMPO`` is used for the estimate only; it is not a
+    decision and the composer may change it.  There is no walk and no share
+    cap.  If the chosen tempo cannot reach the window, the tempo is kept and
+    a notice is returned; the composer changes the tempo or the form.
     """
     meter = str(meter or "4/4")
-    start = int(tempo_hint) if tempo_hint else int(
-        TEMPO_DEFAULTS.get(meter, 110))
-    floor = int(TEMPO_FLOORS.get(meter, 100))
-    if tempo_hint:
-        tempos = [start]
-        auto = False
-    else:
-        tempos = list(range(start, min(start, floor) - 1, -1))
-        auto = True
-    for tempo in tempos:
-        inst = instrumental_bars_for(sung_bars, tempo, meter, win,
-                                     share_max, respect_share=True)
-        if inst is not None:
-            return {
-                "tempo": tempo,
-                "instrumental_bars": inst,
-                "auto": auto,
-                "warning": None,
-                "respect_share": True,
-            }
-    # No tempo satisfies both.  Keep the lowest tempo and try to honour the
-    # window; if even that is impossible, stay as close as four bars allow.
-    tempo = tempos[-1]
-    inst = instrumental_bars_for(sung_bars, tempo, meter, win,
-                                 share_max, respect_share=False)
-    warning = (
-        f"no tempo between {tempos[-1]}-{tempos[0]} fits the "
-        f"{win['min_s']}-{win['max_s']} s window with non-vocal bars "
-        f"<= {share_max:.0%}")
+    tempo = int(tempo_hint) if tempo_hint else int(PLACEHOLDER_TEMPO)
+    inst = instrumental_bars_for(sung_bars, tempo, meter, win)
+    warning = None
     if inst is None:
-        bar_s = beats_per_bar(meter) * 60.0 / max(1, tempo)
-        target = (win["min_s"] + win["max_s"]) / 2.0
-        inst = max(0, 4 * int(round((target / bar_s - sung_bars) / 4.0)))
-        warning += "; the window cannot be reached with whole 4-bar blocks"
+        warning = (
+            f"the chosen tempo {tempo} cannot reach the "
+            f"{win['min_s']}-{win['max_s']} s window with whole 4-bar blocks; "
+            f"change the tempo or the form")
+        inst = 0
     return {
         "tempo": tempo,
         "instrumental_bars": inst,
-        "auto": auto,
+        "auto": tempo_hint is None,
         "warning": warning,
         "respect_share": False,
     }
@@ -965,31 +928,25 @@ def build_skeleton(out: dict, target: dict | None = None,
             target, key, maqam=style.get("maqam"),
             generic=generic_progression)
     rhythm = max(1, int(rhythm))
-    targets = dict(DEFAULT_TARGETS)
-    vocal_range = None
-    if target:
-        defaults = target.get("defaults") or {}
-        if defaults.get("vocal_range_default") or defaults.get("vocal_range"):
-            vocal_range = list(defaults.get("vocal_range_default")
-                               or defaults["vocal_range"])
+    # No default targets.  A target exists only when the owner declares one.
+    targets = {}
     if ins_under_vocal is not None:
-        # Write provenance too: a value only in meta.targets would be seen as
-        # an owner edit and reported as TARGET edited by the inspector.
+        # Owner-declared target, written with provenance so the inspector does
+        # not report it as a tampered default.
         targets["ins_under_vocal"] = ins_under_vocal
+    tempo_value = style.get("tempo_default") or style.get("tempo_hint")
     meta = {
         "key": key,
         "maqam": (style.get("maqam") or "").lower() or None,
         "meter": style.get("meter_default") or "4/4",
-        "tempo": style.get("tempo_default") or style.get("tempo_hint") or 90,
+        "tempo": tempo_value if tempo_value is not None else PLACEHOLDER_TEMPO,
         "vocal_octave": 0,
         "targets": targets,
-        # Provenance: what intake itself wrote.  The inspector compares
-        # meta.targets against this plus DEFAULT_TARGETS, so the skill's own
-        # vocal-forward cap is not mistaken for an owner edit.
+        # Provenance: what intake itself wrote.
         "intake_targets": dict(targets),
     }
-    if vocal_range:
-        meta["vocal_range"] = vocal_range
+    if tempo_value is None or style.get("tempo_placeholder"):
+        meta["tempo_placeholder"] = True
     if meta["maqam"] is None:
         meta.pop("maqam")
 
@@ -1180,7 +1137,7 @@ def main() -> int:
             break
     style_block = "\n".join(lines[:first_header] if first_header is not None else [])
     style = parse_style(style_block, profile, target)
-    tempo = style.get("tempo_default") or style.get("tempo_hint") or 90
+    tempo = style.get("tempo_default") or style.get("tempo_hint") or PLACEHOLDER_TEMPO
 
     sections = []
     line_records = []
@@ -1325,6 +1282,7 @@ def main() -> int:
             sung_bars, meter_text, win, style.get("tempo_hint"))
         tempo = tempo_choice["tempo"]
         style["tempo_default"] = tempo
+        style["tempo_placeholder"] = tempo_choice["auto"]
         budget = duration_budget(letters_total, tempo, meter_text)
         budget.update({
             "cap_seconds": win["cap_s"],

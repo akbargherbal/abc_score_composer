@@ -57,17 +57,16 @@ class TargetTests(unittest.TestCase):
         self.assertFalse(any("melisma" in f and "target" in f for f in data["flags"]))
         self.assertIsNotNone(data["melisma"])  # still computed and visible
 
-    def test_intake_skeleton_uses_defaults(self):
+    def test_intake_skeleton_uses_no_default_targets(self):
         tmp = tempfile.mkdtemp(prefix="abc_targets_")
         skel = os.path.join(tmp, "skel.json")
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
                  "--in", os.path.join(ASSETS, "example_prompt.txt"),
                  "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel])
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(load(skel)["meta"]["targets"], DEFAULT_TARGETS)
-        self.assertEqual(load(skel)["meta"]["vocal_range"], [51, 91])
-        self.assertEqual(load(os.path.join(ASSETS, "example_blueprint_skeleton.json"))
-                         ["meta"]["targets"], DEFAULT_TARGETS)
+        meta = load(skel)["meta"]
+        self.assertEqual(meta["targets"], {})
+        self.assertNotIn("vocal_range", meta)
 
     def test_unedited_run_has_no_target_edited(self):
         data, _ = self._compile_and_inspect()
@@ -76,10 +75,10 @@ class TargetTests(unittest.TestCase):
 
     def test_edited_max_phrase_is_flagged_and_honoured(self):
         data, _ = self._compile_and_inspect({"max_phrase_seconds": 14})
-        self.assertIn("TARGET edited: max_phrase_seconds 12 -> 14",
+        self.assertIn("TARGET edited: max_phrase_seconds none -> 14",
                       data["flags"])
         self.assertEqual(data["targets_edited"],
-                         [{"key": "max_phrase_seconds", "default": 12,
+                         [{"key": "max_phrase_seconds", "default": None,
                            "value": 14}])
 
     def test_explicit_melisma_is_added_flagged_and_honoured(self):
@@ -177,7 +176,7 @@ class InsUnderVocalFlagTests(unittest.TestCase):
         self.assertFalse(any("TARGET edited" in x
                              for x in data["target_deltas"] + data["flags"]))
 
-    def test_unset_matches_golden_targets(self):
+    def test_unset_writes_no_default_targets(self):
         tmp = tempfile.mkdtemp(prefix="abc_ins_default_")
         skel = os.path.join(tmp, "skel.json")
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
@@ -185,11 +184,7 @@ class InsUnderVocalFlagTests(unittest.TestCase):
                  "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel,
                  "--generic-progression"])
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        got = load(skel)["meta"]["targets"]
-        golden = load(os.path.join(
-            BASE, "tests", "fixtures", "golden_0_2_8", "example",
-            "skeleton.json"))["meta"]["targets"]
-        self.assertEqual(got, golden)
+        self.assertEqual(load(skel)["meta"]["targets"], {})
 
 
 if __name__ == "__main__":

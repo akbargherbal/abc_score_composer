@@ -101,7 +101,7 @@ class TargetCompareTests(unittest.TestCase):
         self.assertNotIn("vocal_span", DEFAULT_TARGETS)
         self.assertNotIn("call_response", DEFAULT_TARGETS)
         self.assertNotIn("maqam_fit", DEFAULT_TARGETS)
-        self.assertEqual(DEFAULT_TARGETS["max_phrase_seconds"], 12)
+        self.assertEqual(DEFAULT_TARGETS, {})
 
 
 class ComparisonDisplayTests(unittest.TestCase):

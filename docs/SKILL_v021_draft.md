@@ -38,8 +38,9 @@ unvocalized lines are `estimated`.
 
 The skeleton is a starting point, not a decision. Its sections, bars, `syl`,
 `meta.tempo` and `meta.meter` are yours to change. If the brief names a tempo,
-intake writes it as given. If it does not, `meta.tempo` is yours to set; intake
-does **not** pick one, walk one, or cap the instrumental share.
+intake writes it as given. If it does not, intake writes a neutral placeholder
+and marks it `tempo_placeholder`; set `meta.tempo` to the tempo you want. It
+does **not** walk the tempo and does **not** cap the instrumental share.
 
 Intake counts Arabic letters and reports a duration window (a reference, not a
 gate). It also reports the non-vocal share of the form. To hit a window, change

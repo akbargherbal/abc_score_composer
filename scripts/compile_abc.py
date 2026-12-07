@@ -659,7 +659,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     tempo = int(meta.get("tempo", 90))
     vocals_oct = int(meta.get("vocal_octave", 0) or 0)
     inst_oct = int(meta.get("instrument_octave", 0) or 0)
-    vrange = meta.get("vocal_range") or [48, 84]
+    vrange = meta.get("vocal_range")
     irange = meta.get("instrument_range") or [36, 96]
     motifs = bp.get("motifs") or {}
     breath_override = meta.get("breath_beats")
@@ -782,15 +782,18 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                         sec["id"], bi,
                     )
 
-                # Range checks.
-                for ev in voc_events:
-                    if ev["type"] == "note" and not (vrange[0] <= ev["midi"] <= vrange[1]):
-                        raise CompileError(
-                            "range",
-                            f"vocal {ev['degree']} is MIDI {ev['midi']}, outside "
-                            f"{vrange[0]}-{vrange[1]}",
-                            sec["id"], bi,
-                        )
+                # Range checks.  The vocal range is a gate only when the owner
+                # declares it in meta.vocal_range; otherwise it is measured and
+                # reported, not enforced.
+                if vrange is not None:
+                    for ev in voc_events:
+                        if ev["type"] == "note" and not (vrange[0] <= ev["midi"] <= vrange[1]):
+                            raise CompileError(
+                                "range",
+                                f"vocal {ev['degree']} is MIDI {ev['midi']}, outside "
+                                f"{vrange[0]}-{vrange[1]}",
+                                sec["id"], bi,
+                            )
                 for ev in ins_events:
                     if ev["type"] == "note" and not (irange[0] <= ev["midi"] <= irange[1]):
                         raise CompileError(

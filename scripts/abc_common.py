@@ -242,15 +242,9 @@ def pct_block(values) -> dict:
 # (references/corpus.md), so any number would be invented.  An author may still
 # set it explicitly.
 #
-# 0.2.18 removes the taste targets from the default set.  chorus_lift,
-# call_response, ins_under_vocal and vocal_span stay measured in the JSON and
-# under --verbose, but the skeleton no longer writes them, so TARGET edited has
-# nothing to guard for them.
-VOCAL_FORWARD_INS_UNDER_VOCAL = 0.167
-
-DEFAULT_TARGETS = {
-    "max_phrase_seconds": 12,
-}
+# There are no default targets.  A target exists only when the owner declares
+# it; the measurements stay in the JSON and under --verbose.
+DEFAULT_TARGETS = {}
 
 
 def pace_fix(seconds_per_line: float | None, tempo: int, meter: tuple[int, int],

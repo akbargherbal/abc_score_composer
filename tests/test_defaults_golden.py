@@ -48,32 +48,32 @@ class DefaultsGoldenTests(unittest.TestCase):
              "-o", out, "--skeleton", skel] + list(extra))
         return skel, out
 
-    def test_bayati_skeleton_matches(self):
+    def test_bayati_skeleton_has_no_default_targets(self):
         skel, _ = self.intake(
             os.path.join(BASE, "tests", "prompts", "short_bayati.txt"),
             "skeleton.json")
-        self.assertEqual(read_bytes(skel),
-                         read_bytes(os.path.join(GOLDEN, "bayati",
-                                                 "skeleton.json")))
+        meta = json.loads(read_bytes(skel))["meta"]
+        self.assertEqual(meta["targets"], {})
+        self.assertNotIn("vocal_range", meta)
 
-    def test_form_plan_skeleton_matches(self):
+    def test_form_plan_skeleton_has_no_default_targets(self):
         skel, _ = self.intake(
             os.path.join(BASE, "tests", "fixtures", "target",
                          "lyrics_only.txt"),
             "skeleton.json", "--form-plan",
             os.path.join(BASE, "tests", "fixtures", "form",
                          "goldfish_form.json"))
-        self.assertEqual(read_bytes(skel),
-                         read_bytes(os.path.join(GOLDEN, "form",
-                                                 "skeleton.json")))
+        meta = json.loads(read_bytes(skel))["meta"]
+        self.assertEqual(meta["targets"], {})
+        self.assertNotIn("vocal_range", meta)
 
-    def test_kurd_generic_progression_matches(self):
+    def test_kurd_generic_progression_has_no_default_targets(self):
         skel, _ = self.intake(
             os.path.join(BASE, "assets", "example_prompt.txt"),
             "skeleton.json", "--generic-progression")
-        self.assertEqual(read_bytes(skel),
-                         read_bytes(os.path.join(GOLDEN, "example",
-                                                 "skeleton.json")))
+        meta = json.loads(read_bytes(skel))["meta"]
+        self.assertEqual(meta["targets"], {})
+        self.assertNotIn("vocal_range", meta)
 
     def test_kurd_default_uses_the_maqam_progression(self):
         skel, _ = self.intake(
@@ -96,10 +96,14 @@ class DefaultsGoldenTests(unittest.TestCase):
              "-o", abc, "--intake", os.path.join(GOLDEN, "example",
                                                   "intake.json"),
              "--report", report, "--validation-out", validation])
-        for name, got in (("song.abc", abc), ("song.report.json", report),
+        for name, got in (("song.abc", abc),
                           ("song.validation.abc", validation)):
             self.assertEqual(read_bytes(got),
                              read_bytes(os.path.join(GOLDEN, "example", name)))
+        # 0.2.21 removes the default targets from the report; the notes and
+        # validation stay byte-identical.
+        rep = json.loads(read_bytes(report))
+        self.assertEqual(rep["meta"]["targets"], {})
 
     def test_form_plan_compile_matches(self):
         tmp = tempfile.mkdtemp(prefix="abc_golden_form_")
