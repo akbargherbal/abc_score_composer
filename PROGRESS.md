@@ -1,8 +1,22 @@
-# abc-score-writer 0.2.19: progress
+# abc-score-writer 0.2.20: progress
 
-Branch: release/0.2.19 (from main at ec45252)
-Plan: (this file)
-Last updated: 2026-12-07   Tests: 237 passed, 2 skipped (abc2midi present)
+Branch: main (from 8cd24bd)
+Plan: docs/plan_0.2.20_frame.md
+Last updated: 2026-12-07   Tests: 238 passed, 2 skipped (abc2midi present)
+
+## 0.2.20 (the frame, not the tempo)
+
+- [x] patch 1: syllable-driven line grid (4/5 bars per hemistich, bayt 8/10)
+- [x] patch 2: smallest instrumental block, 4+4 furniture (`MIN_INTRO_BARS`, `MIN_OUTRO_BARS`)
+- [x] patch 3: declamation text in `references/vocal_craft.md` section 4
+- [x] thresholds, docs and tests updated (`line_bars_allowed`, `bayt_bars`, `est_bars_for`)
+- [x] Release: VERSION 0.2.20, CHANGELOG, PROGRESS, dist pair
+
+Suite: 238 passed, 2 skipped with abc2midi present. This sandbox reports 34
+pre-existing failures and 4 errors, identical in 0.2.19, because abc2midi is
+missing.
+y lyrics intake: 120 sung + 8 furniture = 128 bars, 232.7 s, 6.2% non-vocal
+(0.2.19: 96 + 24 = 120 bars, 218.2 s, 20%).
 
 ## 0.2.19 (softer messages, wider duration window)
 

@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.2.20
+
+The frame, not the tempo. A 14-syllable hemistich over four bars lands almost
+every syllable on an eighth note; the measured 0.2.19 score had one rhythm
+template, no rest inside a hemistich, and 24 filler bars at the 20% cap. This
+release gives the words the bars and leaves the tempo alone.
+
+### Changed
+
+- **Syllable-driven line grid.** A bayt whose two lines average 13 syllables or
+  more takes five bars per hemistich (ten per bayt); short lines keep two. The
+  decision is per bayt, so sadr and ajuz match. On the owner's 342-syllable
+  lyrics the grid moves from 96 to 120 sung bars at the same 66 BPM, and the
+  density from 3.56 to 2.85 syllables per bar. `est_bars_for` gains a `wide`
+  flag; `line_bars_allowed` is `[2, 4, 5]`; `bayt_bars` accepts 8 or 10.
+- **Smallest instrumental block.** `instrumental_bars_for` returns the smallest
+  4-bar block that reaches the duration floor instead of the largest the 20%
+  share cap allows, and `grow_sections_to_bars` guarantees a four-bar lead-in
+  and a four-bar tail (`MIN_INTRO_BARS`/`MIN_OUTRO_BARS`). On the same lyrics:
+  24 filler bars to 8, duration 218.2 to 232.7 s, non-vocal share 20% to 6.2%.
+- **Reciting note allowed.** `references/vocal_craft.md` no longer calls short
+  subdivision "the normal motion" or a held score a drag on the text; a
+  hemistich may recite on one note and fall at the end.
+
+Unchanged: `TEMPO_DEFAULTS`, `TEMPO_FLOORS`, `SHARE_MAX`,
+`WINDOW_FLOOR_FRACTION`, the duration window itself and every hard gate. The
+legacy letter range and `--no-fit-duration` keep the four-bar default.
+
+### Tests
+
+- `tests/test_lyric_duration.py`: smallest-block table, auto tempo, window
+  intake values, and a new `LineGridTests` for the wide/two-bar decision.
+- `tests/test_roundtrip.py`: a 16+12 syllable bayt takes five bars.
+
+### Note
+
+Patches 1 and 2 share a commit: the five-bar grid without the smaller block
+would keep 24 filler bars and push this score to 262 s.
+
 ## 0.2.19
 
 Three focused refinements that reduce prescriptive messaging and widen the

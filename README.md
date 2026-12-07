@@ -179,8 +179,8 @@ fallback, a full compile/validate round trip, the report `line_map`,
 bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
 profile regeneration, form plans and per-bar meter, intra-bar chords, target
 comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
-novelty controls, and the seed budget, schema guard, and 16-beat rule. The
-0.2.19 suite is 237 tests, 2 skipped.
+novelty controls, the syllable-driven line grid, and the seed budget, schema
+guard, and 16-beat rule. The 0.2.20 suite is 238 tests, 2 skipped.
 
 ## Files
 
