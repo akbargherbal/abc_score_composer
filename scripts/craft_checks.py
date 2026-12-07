@@ -240,8 +240,7 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                       float(nxt.get("lead_rest") or 0) if nxt else 0)
             if gap < float(th["breath_rest_min"]):
                 breath_misses += 1
-                flag(f"no breath after {r['line']}; end the hemistich with "
-                     f"at least r:{th['breath_rest_min']}")
+                flag(f"no breath after {r['line']} (optional; add r: only where the phrase needs air)")
 
     # Pair lines into bayts and check the 8-bar budget.  A bridge or a section
     # with a metric break is not an 8-bar bayt, and an external ABC's source
