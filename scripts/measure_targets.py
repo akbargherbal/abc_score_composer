@@ -565,9 +565,9 @@ def build_profile(rows: list[dict], lyrics: dict | None,
             "tempo_floor_2_4": TEMPO_FLOORS["2/4"],
             "tempo_floor_4_4": TEMPO_FLOORS["4/4"],
             "why": "0.2.15: the p95 fit rounded to ten seconds is the cap; "
-                   "max is five seconds under it, min is 85% of the cap rounded "
-                   "down to ten. 0.2.17 raises the floor from 10% to 15% (user "
-                   "decision): N=553 gives 230 s. Tempo starts at the meter "
+                   "max is five seconds under it, min is 80% of the cap rounded "
+                   "down to ten. 0.2.19 raises the floor from 15% to 20% (user "
+                   "decision): N=553 gives 220 s. Tempo starts at the meter "
                    "default and walks down while non-vocal bars stay at or "
                    "below 20%.",
         },

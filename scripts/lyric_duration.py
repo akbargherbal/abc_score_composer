@@ -42,7 +42,7 @@ BARS_PER_PHRASE = 4
 # share of bars allowed to have no vocal note.
 CAP_ROUND_SECONDS = 10
 WINDOW_MARGIN_SECONDS = 5
-WINDOW_FLOOR_FRACTION = 0.15
+WINDOW_FLOOR_FRACTION = 0.20
 SHARE_MAX = 0.20
 WINDOW_LETTERS = (400, 800)          # full-confidence range
 WINDOW_NOTICE_LETTERS = (328, 829)   # window applies, with a notice
