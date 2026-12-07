@@ -100,8 +100,9 @@ groups (`syl_mismatch`) and reports unused lines. A mismatch names the section,
 bar and first syllables.
 
 `intake_lyrics.py` marks each line `sadr`/`ajuz` (trailing `...` or
-alternation), numbers its bayt and budgets four bars per hemistich by default;
-short lines and form plans may change that budget.
+alternation), numbers its bayt and budgets four bars per hemistich, or five
+when the bayt averages 13 syllables or more; short lines and form plans may
+change that budget.
 
 ## Skeleton
 

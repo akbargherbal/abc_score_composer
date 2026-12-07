@@ -40,9 +40,13 @@
     "long_note_share_max_melismatic": 0.1,
     "line_bars_allowed": [
       2,
-      4
+      4,
+      5
     ],
-    "bayt_bars": 8,
+    "bayt_bars": [
+      8,
+      10
+    ],
     "breath_rest_min": 0.5,
     "phrase_break_beats": 1.5,
     "min_phrase_notes": 2,

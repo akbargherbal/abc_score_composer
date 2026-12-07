@@ -36,6 +36,23 @@ CAP_COEFFS = {
 DEFAULT_CAP_QUANTILE = 0.95
 BARS_PER_PHRASE = 4
 
+# 0.2.20 line grid (user decision).  A hemistich is four bars, and two when it
+# is very short.  A bayt whose two lines average WIDE_LINE_SYLLABLES or more
+# takes five bars per line instead: with 14 syllables in four bars every
+# syllable lands on an eighth note, which is the measured cause of the
+# mechanical, one-template melody.  The extra bar lengthens the notes and makes
+# room for an inner breath without touching the tempo.
+SHORT_LINE_BARS = 2
+SHORT_LINE_SYLLABLES = 8
+WIDE_LINE_BARS = 5
+WIDE_LINE_SYLLABLES = 13
+
+# 0.2.20 instrumental furniture.  A lead-in and a tail are what the form needs,
+# not a duration target: the window only decides whether *more* non-vocal bars
+# are required.  See ``instrumental_bars_for``.
+MIN_INTRO_BARS = 4
+MIN_OUTRO_BARS = 4
+
 # 0.2.15 duration window (user decision).  The cap is the p95 fit rounded to
 # ten seconds; the accepted score may sit five seconds below it and no lower
 # than 85% of it, rounded down to ten seconds.  `SHARE_MAX` is the largest

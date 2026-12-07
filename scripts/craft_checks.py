@@ -20,8 +20,8 @@ DEFAULTS = {
     "long_note_seconds": 1.0,
     "long_note_share_max": 0.10,
     "long_note_share_max_melismatic": 0.10,
-    "line_bars_allowed": [2, 4],
-    "bayt_bars": 8,
+    "line_bars_allowed": [2, 4, 5],
+    "bayt_bars": [8, 10],
     "breath_rest_min": 0.5,
     "phrase_break_beats": 1.5,
     "min_phrase_notes": 2,
@@ -226,7 +226,7 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
     # lengths stay in metrics["line_lengths"] for every score.
     if bad_lengths and compiler_report:
         flag(f"lyric line lengths {bad_lengths} bars are outside {allowed}; "
-             f"a hemistich should be 2 or 4 bars")
+             f"a hemistich should be 2, 4 or 5 bars")
 
     breath_misses = 0
     role_entries = [r for r in lyric_lines if r.get("role")]
@@ -255,12 +255,16 @@ def analyse_craft(v_bars: list[dict], sections: list[dict], key_info: dict,
                     or sec.get("meter") not in (None, "", compiler_report.get("meta", {}).get("meter"))):
                 continue
             entries = [r for r in lyric_lines if r.get("section") == sec_id]
+            bayt_bars = th["bayt_bars"]
+            bayt_bars = ([int(x) for x in bayt_bars]
+                         if isinstance(bayt_bars, (list, tuple))
+                         else [int(bayt_bars)])
             for i in range(0, len(entries) - 1, 2):
                 total = int(entries[i]["bars"]) + int(entries[i + 1]["bars"])
-                if total != int(th["bayt_bars"]):
+                if total not in bayt_bars:
                     flag(f"bayt {i // 2 + 1} in {sec['label']} spans {total} bars; "
                          f"sadr {entries[i]['bars']} + ajuz {entries[i + 1]['bars']} "
-                         f"should be {th['bayt_bars']}")
+                         f"should be {' or '.join(str(x) for x in bayt_bars)}")
 
     # 0.2.12: informational end-hold and very-short-note counts.  These are
     # measurements only: no threshold, no flag and no effect on ok/--strict.

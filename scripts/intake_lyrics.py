@@ -32,7 +32,9 @@ from abc_common import (  # noqa: E402
 )
 from compile_abc import CompileError, validate_chord  # noqa: E402
 from lyric_duration import (  # noqa: E402
-    SHARE_MAX, TEMPO_DEFAULTS, TEMPO_FLOORS, arabic_letters, bars_for_seconds,
+    BARS_PER_PHRASE, MIN_INTRO_BARS, MIN_OUTRO_BARS, SHARE_MAX,
+    SHORT_LINE_BARS, SHORT_LINE_SYLLABLES, TEMPO_DEFAULTS, TEMPO_FLOORS,
+    WIDE_LINE_BARS, WIDE_LINE_SYLLABLES, arabic_letters, bars_for_seconds,
     beats_per_bar, duration_budget, window, window_status,
 )
 
@@ -297,17 +299,20 @@ def normalized_lyric_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def est_bars_for(syllables: int, tempo: int | None = None, role: str | None = None) -> int:
-    """Structural budget: one hemistich is four bars, one bayt is eight.
+def est_bars_for(syllables: int, tempo: int | None = None, role: str | None = None,
+                 wide: bool = False) -> int:
+    """Structural budget for one hemistich.
 
-    A very short line (eight syllables or fewer) gets two bars, the other
-    convention the corpus uses.  Tempo is kept in the signature for callers
-    that already pass it, but it does not change the budget: the bar count
-    keeps whole-bayt rules intact, and the meter and tempo set the pace.  With
-    the target profile's default 2/4 at about 74 BPM, four bars are about
-    6.5 seconds, which puts a 14-16 syllable line in the LoRA band.
+    A very short line (eight syllables or fewer) takes two bars, the other
+    convention the corpus uses.  From 0.2.20 a line in a ``wide`` bayt takes
+    five bars: the caller decides ``wide`` from the bayt's average syllable
+    count, so sadr and ajuz stay symmetric and the bayt is eight or ten bars.
+    Tempo is kept in the signature for callers that already pass it, but it
+    does not change the budget; the meter and tempo set the pace.
     """
-    return 2 if syllables <= 8 else 4
+    if syllables <= SHORT_LINE_SYLLABLES:
+        return SHORT_LINE_BARS
+    return WIDE_LINE_BARS if wide else BARS_PER_PHRASE
 
 
 def _section_total_bars(sec: dict) -> int:
@@ -455,11 +460,15 @@ def fit_sections_to_bars(sections: list[dict], line_by_id: dict,
 def instrumental_bars_for(sung_bars: int, tempo: int, meter: str,
                           win: dict, share_max: float = SHARE_MAX,
                           respect_share: bool = True) -> int | None:
-    """Largest 4-bar instrumental block that puts the score in the window.
+    """Smallest 4-bar instrumental block that puts the score in the window.
 
     ``sung_bars`` is S, the bars that carry a lyric note.  The returned I is a
     multiple of four, or None when no block fits both the duration window and
-    the non-vocal share cap.
+    the non-vocal share cap.  From 0.2.20 the *smallest* block wins: the old
+    largest-first rule padded every score to the 20% cap even when four bars
+    were enough, which lengthened the tail without adding music.  The lead-in
+    and tail furniture is ``MIN_INTRO_BARS``/``MIN_OUTRO_BARS`` and is added by
+    ``grow_sections_to_bars``, not here.
     """
     bar_s = beats_per_bar(meter) * 60.0 / max(1, int(tempo))
     if bar_s <= 0:
@@ -474,7 +483,7 @@ def instrumental_bars_for(sung_bars: int, tempo: int, meter: str,
         hi_i = min(hi_i, 4 * int(hi_share // 4))
     if hi_i < lo_i:
         return None
-    return hi_i
+    return lo_i
 
 
 def choose_window_tempo(sung_bars: int, meter: str, win: dict,
@@ -537,15 +546,20 @@ def grow_sections_to_bars(sections: list[dict], line_by_id: dict,
                           line_count: int) -> dict:
     """Add instrumental bars in 4-bar blocks without lengthening a lyric line.
 
-    The intro and outro are outside the sung span, so they take blocks first.
-    Interludes take the rest only while the sung span stays near 8.4 s per
-    lyric line (the PACE band's upper edge); any remainder goes to the tail.
+    ``add_bars`` is the window's minimum need from ``instrumental_bars_for``.
+    From 0.2.20 the block is at least ``MIN_INTRO_BARS + MIN_OUTRO_BARS``: a
+    four-bar lead-in and a four-bar tail are furniture the form needs.  The
+    intro and outro take their share first; interludes take the rest only while
+    the sung span stays near 8.4 s per lyric line (the PACE band's upper edge);
+    any remainder goes to the tail.
     """
-    add_bars = max(0, int(add_bars) // 4 * 4)
+    requested = max(0, int(add_bars))
+    add_bars = max(requested, MIN_INTRO_BARS + MIN_OUTRO_BARS)
+    add_bars = max(0, add_bars // 4 * 4)
     before = sum(_section_total_bars(s) for s in sections)
     summary = {
         "bars_before": before,
-        "requested": int(add_bars),
+        "requested": requested,
         "added": 0,
         "remaining": int(add_bars),
         "placement": [],
@@ -569,14 +583,14 @@ def grow_sections_to_bars(sections: list[dict], line_by_id: dict,
 
     intros = [s for s in primaries if s.get("kind") == "intro"]
     outros = [s for s in primaries if s.get("kind") == "outro"]
-    # Two blocks (8 bars) each is the favourites' usual intro size and a short
-    # tail; the rest waits for the interlude check below.
+    # 0.2.20: a four-bar lead-in and a four-bar tail are furniture, not a
+    # duration target; the window only asks for more when it needs more.
     for sec in intros:
         field = "instrumental_before" if sec.get("lines") else "est_bars"
-        give(sec, field, min(8, summary["remaining"]))
+        give(sec, field, min(MIN_INTRO_BARS, summary["remaining"]))
     for sec in outros:
         field = "instrumental_after" if sec.get("lines") else "est_bars"
-        give(sec, field, min(8, summary["remaining"]))
+        give(sec, field, min(MIN_OUTRO_BARS, summary["remaining"]))
 
     bar_s = beats_per_bar(meter) * 60.0 / max(1, int(tempo))
     sung = sum(int(r.get("est_bars") or 0) for r in line_by_id.values())
@@ -1245,6 +1259,15 @@ def main() -> int:
         if sec.pop("_unknown_kind", False) and not sec["lines"]:
             sec["kind"] = "outro" if pos == len(sections) - 1 else "interlude"
 
+    # 0.2.20: the syllable-driven five-bar grid follows the same switch as the
+    # duration window.  The legacy letter range and ``--no-fit-duration`` keep
+    # the four-bar default byte-identical.
+    letters_total = sum(int(r.get("letters") or 0) for r in line_records)
+    fit_mode = "form_plan" if form_plan else (
+        "off" if args.no_fit_duration else "auto")
+    wide_grid = bool(window_status(letters_total) != "legacy"
+                     and fit_mode != "off")
+
     for sec in sections:
         sec["line_count"] = len(sec["lines"])
         sec["couplets"] = sec["line_count"] // 2
@@ -1259,7 +1282,15 @@ def main() -> int:
             else:
                 rec["role"] = "sadr" if pos % 2 == 0 else "ajuz"
             rec["bayt"] = pos // 2 + 1
-            rec["est_bars"] = est_bars_for(rec["count"], tempo, rec["role"])
+        # The bar budget is a bayt decision, so a sadr and its ajuz match and
+        # the bayt stays eight or ten bars.
+        for start in range(0, len(sec_records), 2):
+            pair = sec_records[start:start + 2]
+            wide = (wide_grid
+                    and sum(r["count"] for r in pair) >= 2 * WIDE_LINE_SYLLABLES)
+            for rec in pair:
+                rec["est_bars"] = est_bars_for(rec["count"], tempo,
+                                               rec["role"], wide=wide)
         sec["est_bars"] = sum(r["est_bars"] for r in sec_records)
         if sec["kind"] in ("intro", "outro", "interlude"):
             empty_bars = {"interlude": 2, "silence": 1}.get(sec["kind"], 4)
@@ -1280,9 +1311,6 @@ def main() -> int:
     # the measured range uses the p95 window and the meter's tempo; outside it
     # the 0.371 s/letter cap and tempo 74 stay byte-identical.
     meter_text = style.get("meter_default") or "4/4"
-    letters_total = sum(int(r.get("letters") or 0) for r in line_records)
-    fit_mode = "form_plan" if form_plan else (
-        "off" if args.no_fit_duration else "auto")
     bars_before = sum(_section_total_bars(s) for s in sections)
     line_by_id = {r["id"]: r for r in line_records}
     win_status = window_status(letters_total)

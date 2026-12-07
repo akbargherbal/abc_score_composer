@@ -92,8 +92,8 @@ default card shows none of them.
 | `long_note_seconds` | Duration that counts as a long note. | seconds (`dur_beats × 60 / tempo`) | value 1.0 | craft_thresholds.thresholds.long_note_seconds | Definition only. |
 | `long_note_share` | Same as the reference row, used by the craft check. | long notes ÷ vocal notes | value 0.10 | craft_thresholds.thresholds.long_note_share_max | Verbose/JSON only; no order. |
 | `long_note_share_max_melismatic` | Ceiling selected by `meta.hold_band: melismatic`; ships equal to the default. | notes ≥ 1 s share | value 0.10 | craft_thresholds.thresholds.long_note_share_max_melismatic | Verbose/JSON only; no order. |
-| `line_bars_allowed` | Allowed bars per hemistich. | bars | values 2, 4 | craft_thresholds.thresholds.line_bars_allowed | Use the skeleton's `syl` ranges; a form plan may set another budget. |
-| `bayt_bars` | Bars in one bayt (two hemistichs). | sadr bars + ajuz bars | value 8 | craft_thresholds.thresholds.bayt_bars | Keep the 4+4 default unless a form plan says otherwise. |
+| `line_bars_allowed` | Allowed bars per hemistich. | bars | values 2, 4, 5 | craft_thresholds.thresholds.line_bars_allowed | Use the skeleton's `syl` ranges; a form plan may set another budget. |
+| `bayt_bars` | Bars in one bayt (two hemistichs). | sadr bars + ajuz bars | values 8, 10 | craft_thresholds.thresholds.bayt_bars | 4+4 or 5+5, decided per bayt by syllable count; a form plan may set another budget. |
 | `breath_rest_min` | Shortest rest that counts as a breath. | beats | value 0.5 | craft_thresholds.thresholds.breath_rest_min | A rest you write of at least this length counts as a breath. |
 | `very_short_note_seconds` | Note length below which a note is counted (info only). | `dur_beats × 60 / tempo` | value 0.15 | craft_thresholds.thresholds.very_short_note_seconds | No flag and no gate; the count is printed only under `--verbose`. |
 | `phrase_break_beats` | Rest that separates two phrases. | beats | value 1.5 | craft_thresholds.thresholds.phrase_break_beats | Definition only; it scales with the bar in 2/4. |

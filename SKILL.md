@@ -177,8 +177,8 @@ Remaining notes: <one short line, or "none">
 
 ## Four rules
 
-1. **Line shape:** 4 bars per shatr / 8 per bayt is the default, not a law;
-   short lines may take 2, and a form plan may set another budget.
+1. **Line shape:** 4 or 5 bars per shatr / 8 or 10 per bayt is the default,
+   not a law; short lines may take 2, and a form plan may set another budget.
 2. **Breath:** a rest you write is kept exactly; the compiler adds none. Put a
    breath in the line's last bar when you want one (`rest` or `r:<b>`). The
    optional line card shows where a breath could fall; it is information.

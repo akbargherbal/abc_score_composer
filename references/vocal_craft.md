@@ -44,9 +44,11 @@ quality judgement.
 
 ### 1. Cut the melody to the line
 
-Four bars per shatr and eight per bayt is the default. A very short line may
-take two bars, and a form plan may give a section a longer intro or a bridge.
-Never squeeze a whole bayt into four. The listener needs a stable amount of time
+Four or five bars per shatr and eight or ten per bayt is the default: a bayt
+whose lines average 13 syllables or more takes five, so the words get longer
+note values instead of a faster tempo. A very short line may take two bars, and
+a form plan may give a section a longer intro or a bridge. Never squeeze a whole
+bayt into four. The listener needs a stable amount of time
 per line to know which line is being sung; the plan, not a fixed rule, sets that
 budget.
 

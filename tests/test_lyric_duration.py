@@ -92,30 +92,31 @@ class DurationHelpersTests(unittest.TestCase):
 
 
 class WindowTempoTests(unittest.TestCase):
-    def test_share_table_at_112_sung_bars(self):
+    def test_smallest_block_at_112_sung_bars(self):
         win = window(553)
-        # 0.2.19: the 20% floor (220 s) now holds at every tempo in the range,
-        # so the old "15% cannot fit" demonstration is gone.
-        for tempo in (66, 64, 62, 61, 60):
+        # 0.2.20: the smallest block that reaches the floor wins, not the
+        # largest one the share cap allows.
+        expected = {66: 12, 64: 8, 62: 4, 61: 0, 60: 0}
+        for tempo, inst in expected.items():
             self.assertEqual(instrumental_bars_for(
-                112, tempo, "2/4", win, share_max=0.15), 16, tempo)
-        for tempo in (66, 64, 62, 61, 60):
-            inst = instrumental_bars_for(
-                112, tempo, "2/4", win, share_max=0.20)
-            self.assertIsNotNone(inst, tempo)
+                112, tempo, "2/4", win, share_max=0.15), inst, tempo)
+            self.assertEqual(instrumental_bars_for(
+                112, tempo, "2/4", win, share_max=0.20), inst, tempo)
+        for tempo in expected:
+            inst = instrumental_bars_for(112, tempo, "2/4", win,
+                                         share_max=0.20)
             bar_s = beats_per_bar("2/4") * 60.0 / tempo
             self.assertGreaterEqual((112 + inst) * bar_s, win["min_s"])
             self.assertLessEqual((112 + inst) * bar_s, win["max_s"])
             self.assertLessEqual(inst / (112 + inst), 0.20)
-        self.assertEqual(instrumental_bars_for(
-            112, 66, "2/4", win, share_max=0.20), 28)
 
     def test_auto_tempo_starts_at_the_meter_default(self):
         win = window(553)
         two = choose_window_tempo(112, "2/4", win)
-        self.assertEqual((two["tempo"], two["instrumental_bars"]), (66, 28))
+        self.assertEqual((two["tempo"], two["instrumental_bars"]), (66, 12))
+        # 112 sung bars already reach the 220 s floor at 110 BPM in 4/4.
         four = choose_window_tempo(112, "4/4", win)
-        self.assertEqual((four["tempo"], four["instrumental_bars"]), (110, 12))
+        self.assertEqual((four["tempo"], four["instrumental_bars"]), (110, 0))
 
     def test_brief_tempo_70_fits_and_77_warns(self):
         win = window(553)
@@ -130,6 +131,17 @@ class WindowTempoTests(unittest.TestCase):
         warns = choose_window_tempo(112, "2/4", win, tempo_hint=77)
         self.assertEqual(warns["tempo"], 77)
         self.assertIsNotNone(warns["warning"])
+
+
+class LineGridTests(unittest.TestCase):
+    def test_wide_bayt_takes_five_bars(self):
+        from intake_lyrics import est_bars_for
+        self.assertEqual(est_bars_for(14), 4)
+        self.assertEqual(est_bars_for(14, wide=True), 5)
+        self.assertEqual(est_bars_for(13, wide=True), 5)
+        # A very short line keeps two bars even inside a wide bayt.
+        self.assertEqual(est_bars_for(8, wide=True), 2)
+        self.assertEqual(est_bars_for(8), 2)
 
 
 class FitTests(unittest.TestCase):
@@ -228,20 +240,27 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(d["max_seconds"], 285)
         self.assertEqual(d["min_seconds"], 230)
         self.assertEqual(d["tempo"], 66)
-        self.assertEqual(d["instrumental_bars"], 28)
-        self.assertEqual(d["skeleton_bars"], 144)
-        self.assertEqual(d["skeleton_bars_before"], 116)
-        self.assertEqual(d["bars_delta"], -16)
+        # 0.2.20: 28 wide lines take five bars each (140 sung), the window
+        # needs no filler, and only the 4+4 furniture is added.
+        self.assertEqual(d["instrumental_bars"], 8)
+        self.assertEqual(d["skeleton_bars"], 152)
+        self.assertEqual(d["skeleton_bars_before"], 144)
+        self.assertEqual(d["bars_delta"], -8)
         self.assertEqual(d["trimmed"], 0)
         self.assertEqual(d["over"], 0)
         self.assertLessEqual(d["non_vocal_share"], 0.20)
+        self.assertEqual(d["grow"]["placement"],
+                         [{"section": "intro", "field": "instrumental_before",
+                           "bars": 4},
+                          {"section": "outro", "field": "instrumental_after",
+                           "bars": 4}])
         self.assertGreaterEqual(d["predicted_seconds"], 230)
         self.assertLessEqual(d["predicted_seconds"], 285)
-        self.assertEqual(_skeleton_bar_count(skel), 144)
-        self.assertTrue(all(r["est_bars"] in (2, 4) for r in data["lines"]))
+        self.assertEqual(_skeleton_bar_count(skel), 152)
+        self.assertTrue(all(r["est_bars"] in (2, 4, 5) for r in data["lines"]))
         for sec in data["sections"]:
             if sec["kind"] == "verse":
-                self.assertEqual(sec["est_bars"] % 8, 0)
+                self.assertEqual(sec["est_bars"] % 10, 0)
 
     def test_form_plan_is_authoritative(self):
         p, data, skel, _tmp = self._intake("--form-plan", FORM)
@@ -254,6 +273,7 @@ class IntakeTests(unittest.TestCase):
         p, data, skel, _tmp = self._intake("--no-fit-duration")
         self.assertEqual(data["duration"]["fit"], "off")
         self.assertIn("[duration cap off]", p.stdout)
+        # --no-fit-duration keeps the four-bar default byte-identical.
         self.assertEqual(_skeleton_bar_count(skel), 116)
 
     def test_out_of_range_keeps_the_legacy_cap(self):

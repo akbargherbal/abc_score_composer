@@ -51,12 +51,14 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(lines["verse_1.L3"]["count"], 14)
         self.assertEqual(data["totals"]["lines"], 26)
         self.assertFalse(lines["verse_1.L1"]["estimated"])
-        # A bayt is a sadr + ajuz, and each hemistich gets four bars.
+        # A bayt is a sadr + ajuz; 16+12 syllables average 14, so from
+        # 0.2.20 both hemistichs take five bars.
         self.assertEqual(lines["verse_1.L1"]["role"], "sadr")
         self.assertEqual(lines["verse_1.L2"]["role"], "ajuz")
         self.assertEqual(lines["verse_1.L1"]["bayt"], 1)
         self.assertEqual(lines["verse_1.L3"]["bayt"], 2)
-        self.assertEqual(lines["verse_1.L1"]["est_bars"], 4)
+        self.assertEqual(lines["verse_1.L1"]["est_bars"], 5)
+        self.assertEqual(lines["verse_1.L2"]["est_bars"], 5)
         self.assertEqual(data["totals"]["bayts"], 13)
 
     def test_unvocalized_is_estimated(self):
