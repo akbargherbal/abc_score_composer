@@ -952,7 +952,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     if span > 24:
         diags.append(f"vocal span {span} st is wide; bring the extreme into the same singer's range")
     if run["seconds"] > 12:
-        diags.append(f"longest vocal run {run['seconds']}s; add r: at a hemistich")
+        diags.append(f"longest vocal run {run['seconds']}s (information)")
     if call_ratio is not None and call_ratio < 0.5:
         diags.append(f"Ins answers only {call_ratio:.0%} of vocal gaps; add gap riffs")
     if bars_with_vocal and under_ratio == 0:
