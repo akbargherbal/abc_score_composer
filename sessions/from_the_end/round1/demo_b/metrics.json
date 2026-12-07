@@ -1,0 +1,22 @@
+{
+  "abc": "sessions/from_the_end/demo_b/04_song.abc",
+  "ok": true,
+  "errors": [],
+  "tempo": 89,
+  "bars": 164,
+  "repeat": 0.072,
+  "step": 0.691,
+  "longest_run_s": 29.33,
+  "rest": 0.361,
+  "ins_under_vocal": 0,
+  "ins_active_ratio": 0.311,
+  "distinct_bar_rhythms": 13,
+  "dominant_bar_rhythm_n": 33,
+  "dominant_bar_rhythm_share": 0.306,
+  "vocal_bars": 108,
+  "non_vocal_bars": 56,
+  "non_vocal_share": 0.341,
+  "duration_s": null,
+  "notes_per_syllable": null,
+  "chorus_lift": 2.0
+}

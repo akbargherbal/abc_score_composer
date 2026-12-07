@@ -1,0 +1,20 @@
+{
+  "created": "2026-12-07",
+  "note": "Sealed. Do not open until every rating is written.",
+  "mapping": {
+    "A": "seed_mjbsh",
+    "B": "seed_8s867"
+  },
+  "sha256": {
+    "seed_mjbsh": {
+      "abc": "841a2d3a5719b4c50e4e3849d53385531027885f7e8b82d93d549130d549be8b",
+      "mid": "6789ae284e54674748209b01e692902e7635c13f67cd3958114757831178cffe",
+      "mp3": "6680e162ec832e6a2d92473b8b2438ad4a3d7783cfea655b265840775b85740e"
+    },
+    "seed_8s867": {
+      "abc": "23c68164ff54aa5c7c4bd7315499857ef9d1b48a4bb7af270e31ab0d95727dc7",
+      "mid": "2b74ddc479a3124b6ecbefa3998351d7dddbd7aa5c6991b2d346a0d7f85ec1fb",
+      "mp3": "68258b07c1538e79468ec4cc48500e7a6ffe69d12fd253ce6bcb33f59731809c"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+Preset C, identical for both seeds:
+
+  python3 abc2audio.py <song>.abc -o <out>.mp3 --preset C --fx --no-chords --keep-midi
+
+Source ABC:
+  ../round1/demo_a/04_song.abc
+  ../round1/demo_b/04_song.abc
+
+Clean, untreated renders (same preset, same export settings):
+  ../audio/preset_c/clean/
+
+Upload wrappers (lead/tail silence, sample rate, bitrate) are listed in KEY.json.

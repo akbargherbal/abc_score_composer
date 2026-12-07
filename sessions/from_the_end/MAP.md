@@ -1,8 +1,10 @@
 # MAP: y vs v0.2.20 — the "start from the end" discovery
 
-Status: phases 1-2 done, **0 runs spent**. Branch `session/from-the-end`.
-Inputs: `y/04_lyrics_and_style.txt`, `y/y.abc`, `v0220/out/`.
-Metrics in `sessions/from_the_end/metrics/`.
+Status: **round 2 closed, 2026-12-07**. Two runs total (A + B); round 2 made
+none. Final map and decision in §6. Branch `session/from-the-end`.
+Inputs: `round1/y/04_lyrics_and_style.txt`, `round1/y/y.abc`,
+`round1/out/` (v0.2.20). Metrics: `metrics/` (baseline) and
+`round1/demo_{a,b}/metrics.json`.
 
 ## 1. Baseline (both measured with the skill's own inspector)
 
@@ -82,3 +84,66 @@ Budget: A + one of B/C, 2 runs; C adds one. Nothing is committed to `main`.
 - No new threshold, band or gate (owner's charter).
 - No copying y's notes; success is measured on a fresh run.
 - No fix without a measurement that moves.
+
+---
+
+## 6. Round 2 final — verification and decision (2026-12-07)
+
+### 6.1 What was verified
+
+- The §1 table reproduces exactly with the same inspector (`LOG.md` §1.1).
+  A and B: 164 bars, 89 BPM, 221.1 s inside 210-265, `errors=[]`,
+  `warnings=[]`, `ok=true`.
+- `demo_a/04_song.abc` and `demo_b/04_song.abc` are byte-identical to a
+  fresh compile of their `03_fill.json` (gates ran on the delivered file).
+- `build_fill.py` changes only the instrumental and chord columns: 0 changes
+  to the vocal column, 146/164 instrumental cells authored by hand, every
+  cell sums to 2 beats. No 8-gram overlap with `y` in either voice (A or B).
+- A never read `y.abc`; B read it once. Source: OpenCode session store.
+
+### 6.2 The rejected premise
+
+PLAN_NEXT §2.2 said there was no evidence the composer read
+`references/vocal_craft.md` in A or B. The transcripts show a full read
+(8,272 chars) before the fill in **A (16:02:32), B (16:07:32) and y-hat
+(v0.2.18, msg 4-5)**. A's brief also carried the core rule: "Write each
+line's own rhythm and contour; do not loop one template." Step 3 is
+therefore a salience nudge, not a new treatment; the owner dropped it.
+
+### 6.3 Ranked map
+
+| dimension | cause | what exactly it blocks | does y pass? | cost to remove | risk |
+|---|---|---|---|---|---|
+| **F5 frame** | 3 tool | default 66 BPM, down-only walk, 20% non-vocal cap; cannot emit 164/89/30.5% | no by default, **yes via form plan** (window reported) | 0 code: form plan + BPM in the brief | manual step, not a default |
+| **F1 rhythm variety** | 4 composer (grid contributes) | 56 distinct bar rhythms; A=23 with the frame free | yes (56) | none in code; needs composer behaviour | a gate would be a new threshold (forbidden) |
+| **F2 recitation/repeat** | 4 composer | repeat 0.44 and step 0.39; A/B stay 0.07-0.08 / 0.69-0.78 | yes | none in code; doc already read | none under the charter |
+| **F3 breath** | 4, guidance-sensitive | long run; A closes it, B reopens it | yes | none | not a fixed tool defect |
+| **F4 instrument rests** | 4, guidance-sensitive | ins under vocal 100%; B closes it, A does not | yes | none | not a fixed tool defect |
+| **F6 chorus lift** | 2 docs | y is -5 st; A/B are +1/+2 | yes (negative) | one doc line, unmeasured | y is a band outlier; no round-2 evidence |
+| **F7 uniform form** | 3 tool (default grid) | 24 lines at 5 bars; A/B use 7 sections + interlude | yes | form plan | none; already demonstrated |
+
+### 6.4 Decision (owner, 2026-12-07)
+
+- **Documented result only.** The free frame (form plan + BPM in the brief)
+  stays an experiment result in this folder; `SKILL.md` is not changed.
+- **No 0.2.21**, no edit under `scripts/`, `references/` or `assets/`, no
+  commit to `main`.
+- F1/F2 remain the composer's choices within this charter. A stronger model
+  is a new session with its own protocol, not a claim made here.
+- Listening set: `listen/{y,demo_a,demo_b,v0220}.mp3` (General MIDI renders,
+  for rhythm/breath/texture, not timbre).
+- **Judge signals (after the verdict) conflict.** Signal 1, one quick Suno
+  render, preferred B; it matched B's wins on texture (instrument under vocal
+  0.000 vs 0.836), step (0.691 vs 0.778) and chord vocabulary (8 vs 11).
+  Signal 2, after the preset C unification and a second listen, preferred
+  **A**, and called B **more crowded**; that matches A's wins on rest (0.413
+  vs 0.361), longest run (10.45 vs 29.33 s) and distinct rhythms (23 vs 13).
+  Both are unblinded, one composition per condition, so neither identifies a
+  cause. The preference is not stable across mixes; no run instruction is
+  formalised. Recorded in `LOG.md`.
+
+### 6.5 What would reopen it
+
+A new treatment that is not "read the same document again": a stronger
+model, a different worked example, or a different chunk of the score. Each
+needs its own pre-registered single variable and a measurement that moves.
