@@ -52,7 +52,7 @@ information; use it when the words ask for it.
 
 **Form plan.** Lyric headers are the default. For a bridge, a longer intro, a
 metric break or a recomposed final chorus, pass `--form-plan plan.json`
-(`form_plan/1`; examples in `tests/fixtures/form/`):
+(`form_plan/1`; schema in `references/blueprint_schema.md`):
 
 ```json
 {"schema":"form_plan/1","sections":[

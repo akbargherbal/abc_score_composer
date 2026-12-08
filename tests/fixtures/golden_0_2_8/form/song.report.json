@@ -26,6 +26,7 @@
     "p95_minutes": 4.83,
     "p95_quantile": 0.95,
     "p95_seconds": 289.59,
+    "predicted_seconds": 214.1,
     "seconds_per_letter": 0.371,
     "skeleton_bars": 132,
     "skeleton_bars_before": 116,

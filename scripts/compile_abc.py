@@ -1220,13 +1220,21 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         report["meta"]["breath_beats"] = breath_override
     if meta.get("hold_band") is not None:
         report["meta"]["hold_band"] = meta["hold_band"]
+    duration = copy.deepcopy((intake or {}).get("duration"))
+    if duration:
+        old_predicted = duration.get("predicted_seconds")
+        if old_predicted is not None:
+            duration["intake_predicted_seconds"] = old_predicted
+        duration["predicted_seconds"] = round(
+            bar_cursor * float(bar_beats(meter)) * 60.0 / max(1, tempo), 1)
+        duration["tempo"] = tempo
     more = {
         "bars": bar_cursor,
         "sections": section_report,
         "vocal_notes": len(vocal_notes),
         "ins_notes": len(ins_notes),
         "syllables": syl_total,
-        "duration": (intake or {}).get("duration"),
+        "duration": duration,
         "melisma_rate": (len(vocal_notes) / syl_total) if syl_total else None,
         "vocal_range": [
             min((e["midi"] for e in vocal_notes), default=None),

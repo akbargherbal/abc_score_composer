@@ -128,6 +128,28 @@ The matching intro, chorus and outro are in
 `assets/example_blueprint.json`; the compiled result is
 `assets/example_song.abc`.
 
+The `ins` line here demonstrates bar-filling grammar, not the reference
+texture; see **Instrument texture** below.
+
+## Instrument texture (reference)
+
+The instrument is a respondent, not a bed. In a bar where the voice sings it
+may rest, or answer in the rest the voice leaves at the bar's end. It speaks in
+vocal gaps, at line ends, and in the vocal-silent bars between phrases. A pad
+is a choice, not the default; name it in the brief when you want one.
+
+Two bars (2/4):
+
+```json
+{"syl": "@verse_1.L1:1-2", "voc": "1:1 b2:1", "ins": "rest"}
+{"syl": "@verse_1.L1:3-4", "voc": "5:.5 b6:.5 r:1", "ins": "r:1 5:1"}
+```
+
+The instrument rests under the first bar and answers the one-beat gap in the
+second. `call_response` and `ins_under_vocal` in the inspector are references,
+not orders; the owner's ear decides whether a bar wants a pad, a counterline or
+silence.
+
 ### New worked line: pickup, inner rest, run-on ending (synthetic)
 
 An optional line card for `verse_2.L1` (12 syllables, weights

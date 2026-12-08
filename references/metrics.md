@@ -2,8 +2,8 @@
 
 This page is the single source of truth for every number the inspector can
 print. Other documents link here instead of repeating a band. If a number here
-and a number in the JSON disagree, the JSON wins and `tests/test_metrics_doc.py`
-fails; change both in the same commit.
+and a number in the JSON disagree, the JSON wins and the source repository's
+test suite fails; change both in the same commit.
 
 0.2.18 keeps every measurement in the JSON and under `--verbose`. The default
 card prints only the hard-gate result, the lyric `DURATION` result and the
@@ -116,8 +116,9 @@ and copying a few bar templates lowers it.
 
 Only these block delivery: `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
 `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
-`bad_section`, any abc2midi error/warning, `DURATION unrepresentable` and the
-lyric `DURATION` window. `TARGET edited` is provenance: restore the value intake
+`bad_section`, any abc2midi error/warning, and `DURATION unrepresentable`.
+The lyric `DURATION` window is a reference, not a gate (see Duration window).
+`TARGET edited` is provenance: restore the value intake
 wrote, or explain the edit to the owner.
 
 Everything else in this file is context. A declared trait may be listed in

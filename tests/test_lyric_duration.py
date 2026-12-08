@@ -337,5 +337,31 @@ class IntakeTests(unittest.TestCase):
         self.assertIn("below the reference window 271-285 s", flags[0])
 
 
+class CompileReportDurationTests(unittest.TestCase):
+    def test_predicted_seconds_uses_the_score_tempo(self):
+        tmp = tempfile.mkdtemp(prefix="abc_score_seconds_")
+        abc = os.path.join(tmp, "song.abc")
+        rep = os.path.join(tmp, "song.report.json")
+        intake = load(os.path.join(BASE, "assets", "example_intake.json"))
+        intake["duration"] = {"predicted_seconds": 999.0, "tempo": 80}
+        intake_path = os.path.join(tmp, "intake.json")
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump(intake, f)
+        run([os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", os.path.join(BASE, "assets",
+                                        "example_blueprint_skeleton.json"),
+             "--fill", os.path.join(BASE, "assets", "example_fill.json"),
+             "-o", abc, "--report", rep, "--intake", intake_path],
+            check=True)
+        report = load(rep)
+        d = report["duration"]
+        num, den = (int(x) for x in report["meta"]["meter"].split("/"))
+        expected = round(report["bars"] * (num * 4 / den) * 60
+                         / report["meta"]["tempo"], 1)
+        self.assertEqual(d["predicted_seconds"], expected)
+        self.assertEqual(d["tempo"], report["meta"]["tempo"])
+        self.assertEqual(d["intake_predicted_seconds"], 999.0)
+
+
 if __name__ == "__main__":
     unittest.main()
