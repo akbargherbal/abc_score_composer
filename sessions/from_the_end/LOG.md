@@ -16,7 +16,7 @@ Round-1 evidence copied to `sessions/from_the_end/round1/` (332 KB):
   tools (`measure_footprint.py`, `measure_targets.py`, `mine_corpus.py`).
 - **Model note.** `composer.md` pins `deepseek/deepseek-flash#low`. The y-hat
   run recorded `deepseek-v4.1-flash-free#low`
-  (`docs/audit_0.2.18_explicit_instructions.md:349`). A/B were both composed
+  (`docs/archive/audit_0.2.18_explicit_instructions.md:349`). A/B were both composed
   with `deepseek/deepseek-flash#low` (sessions
   `ses_daec1f8afffeciJe3iCACrfu7G`, `ses_daebd9a87ffelVJc2qVxBnP7Mz`), so
   round 2 is comparable to A/B, but the provider route differs from y-hat.
@@ -101,7 +101,7 @@ PLAN_NEXT §2.2 says: "`references/vocal_craft.md` خارج الحلقة … ل�
 |---|---|---|---|
 | A (`ses_daec1f8a…`) | yes, full 8,272 chars | 16:02:32 | yes (first fill write 16:03:40) |
 | B (`ses_daebd9a8…`) | yes, full 8,272 chars | 16:07:32 | yes |
-| y-hat v0.2.18 | yes | msg 4-5 | yes (`docs/audit_0.2.18_explicit_instructions.md:350`) |
+| y-hat v0.2.18 | yes | msg 4-5 | yes (`docs/archive/audit_0.2.18_explicit_instructions.md:350`) |
 
 In addition, A's brief already carried the core instruction from
 `vocal_craft.md` and `SKILL.md` rule 4: *"Write each line's own rhythm and

@@ -17,13 +17,13 @@
 At the tag, the skill tree is untouched: `SKILL.md`, `scripts/`, `references/`,
 `assets/`, `VERSION`, `tests/`, `dist/` are all v0.2.20. The session documents
 (`LOG.md`, `VERDICT.md`, `MAP.md`, `docs/charter_audit.md`,
-`docs/skill_md_rot_audit.md`, `docs/SKILL_v021_draft.md`,
+`docs/skill_md_rot_audit.md`, `docs/archive/SKILL_v021_draft.md`,
 `docs/suno_upload_playbook.md`) and the round-1 evidence are in the same
 commit.
 
 ## What P0 may touch (in the worktree only)
 
-- `SKILL.md` — full rewrite from `docs/SKILL_v021_draft.md`.
+- `SKILL.md` — full rewrite from `docs/archive/SKILL_v021_draft.md`.
 - `scripts/intake_lyrics.py` — no 66/74 choice, no down-walk, no share cap.
 - `scripts/validate_and_inspect.py` — duration/targets are reports.
 - `scripts/abc_common.py` — no default `max_phrase_seconds` / `vocal_forward`.

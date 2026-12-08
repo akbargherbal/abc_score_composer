@@ -1,7 +1,7 @@
 # abc-score-writer 0.2.20: progress
 
 Branch: main (from 8cd24bd)
-Plan: docs/plan_0.2.20_frame.md
+Plan: docs/archive/PLAN_v0.2.20_frame.md
 Last updated: 2026-12-07   Tests: 238 passed, 2 skipped (abc2midi present)
 
 ## 0.2.20 (the frame, not the tempo)
