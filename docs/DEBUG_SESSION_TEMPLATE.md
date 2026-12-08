@@ -179,6 +179,12 @@ The preflight does not fix anything. A defect is evidence.
 - This is a session artifact, not part of the installed skill. `install.sh`
   does not copy `docs/` or the template.
 
+## Verify the transport before a score session
+
+Run `docs/TOOL_E2E_TEST_PLAN.md` after its free-model probe passes. It tests the
+native `opencode run --session` interrogation transport with a deterministic
+stub composer; it does not judge a score and does not edit the skill.
+
 ## Why the zip and not a branch
 
 The template is a separate repo with its own initial commit (unrelated
