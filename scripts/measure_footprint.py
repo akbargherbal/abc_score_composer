@@ -222,7 +222,8 @@ def package_zip_bytes(root: str) -> int:
     """Size of a dist-style zip of the skill, without dist/, docs/ or .git/."""
     root = os.path.abspath(root)
     skip_dirs = {".git", "dist", "docs", "skills", "__pycache__", ".pytest_cache",
-                 ".opencode", "node_modules", ".venv"}
+                 ".opencode", "node_modules", ".venv", "local_workspace",
+                 "sessions", "runs"}
     tmp = tempfile.mkdtemp(prefix="abc_pkg_")
     try:
         zpath = os.path.join(tmp, "package.zip")
