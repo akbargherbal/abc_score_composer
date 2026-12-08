@@ -1,7 +1,7 @@
 {
-  "version": "0.2.20",
+  "version": "0.2.21",
   "status": "provisional",
-  "why": "Reference thresholds, not targets. The line/bayt and breath checks were calibrated on four hand-written scores (one singable, three with the reported aimless-scalar defect). The long-note and rhythm-variety bands repeat the four SheetSage2 LoRA takes in assets/target_profile.json. Everything here stays in the JSON and under --verbose; 0.2.20 prints none of it on the default card.",
+  "why": "Reference thresholds, not targets. The line/bayt and breath checks were calibrated on four hand-written scores (one singable, three with the reported aimless-scalar defect). The long-note and rhythm-variety bands repeat the four SheetSage2 LoRA takes in assets/target_profile.json. Everything here stays in the JSON and under --verbose; 0.2.21 prints none of it on the default card.",
   "calibration": {
     "long_note_share": {
       "excellent": 0.26,

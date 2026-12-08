@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.2.21
+
+The reference is not a target. The P0 charter pass removed the remaining taste
+defaults and moved the LoRA profile out of the agent's decision loop. The r2.4
+debug-session fixes close the defects the two sessions exposed: the inspector
+no longer prints profile rows as orders, the fill authoring path accepts an
+explicit bar boundary, and intake no longer turns an arrangement cue into an
+empty section.
+
+### Charter (P0)
+
+- Removed `SHARE_MAX`, `TEMPO_DEFAULTS`, `TEMPO_FLOORS`, the automatic tempo
+  walk and the default target set. The composer sets `meta.tempo`; the tool
+  reports feasibility.
+- Demoted the lyric duration window to a reference; only
+  `DURATION unrepresentable` remains a hard gate.
+- `target_profile.json` is reviewer context; the inspector does not load it by
+  default.
+- `vocal_range` is opt-in; the 24-semitone span and the 12-second phrase are
+  references, not laws.
+- Rewrote `SKILL.md` to the charter contract and added
+  `tests/test_skill_md_contract.py`.
+
+### Debug-session fixes (r2.4)
+
+- **Inspector.** Profile rows are `reference_deltas`, never `target_deltas`;
+  `target_deltas` is reserved for owner `meta.targets`. The verbose card says
+  `REFERENCE (profile, n = 4; context only)`. Added `rest_ratio_sung` and
+  documented that `rest_ratio` covers all Vocal bars, including instrumental
+  ones.
+- **Fill.** `author_fill.py` accepts `|` as a bar boundary: one group per bar,
+  each group must fill its bar, and errors are clean `[bad_fill]` messages.
+  `--derive-syl` still writes `voc`/`syl`; `--merge` keeps `ins`/`ch`.
+- **Intake.** An unknown header after a zero-line section is a cue on that
+  section, not a new empty section (`[Verse 3]` + `[distorted guitar swell]`
+  now gives one verse with the cue).
+- **Report.** `duration.predicted_seconds` is computed at the score's tempo;
+  the intake estimate is preserved as `intake_predicted_seconds`.
+- **Craft.** Added an Instrument texture reference with a respondent example;
+  labelled the notation demo's `ins` line as grammar, not texture.
+- **Docs.** Removed the lyric DURATION window from the hard-gate list and the
+  dangling `tests/` paths.
+
+### Tests
+
+`python3 -m pytest -q` → 252 passed, 3 skipped. The 0.2.21 suite includes the
+charter contract, the reference/target split, the bar delimiter, the cue-header
+merge, and the score-tempo duration check.
+
 ## 0.2.20
 
 The frame, not the tempo. A 14-syllable hemistich over four bars lands almost

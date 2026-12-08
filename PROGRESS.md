@@ -1,8 +1,22 @@
-# abc-score-writer 0.2.20: progress
+# abc-score-writer 0.2.21: progress
 
-Branch: main (from 8cd24bd)
-Plan: docs/plan_0.2.20_frame.md
-Last updated: 2026-12-07   Tests: 238 passed, 2 skipped (abc2midi present)
+Branch: `p0/charter-fix` (from `main` at `ec8de83`)
+Plan: `docs/charter_audit.md` + the r2.4 debug-session plan
+Last updated: 2026-12-08   Tests: 252 passed, 3 skipped (abc2midi present)
+
+## 0.2.21 (the P0 contract + r2.4 debug-session fixes)
+
+- [x] P0 charter pass: remove `SHARE_MAX`, tempo defaults/floors, default targets;
+      demote the duration window; make `vocal_range` opt-in; rewrite `SKILL.md`
+- [x] inspector: profile rows are `reference_deltas`; `target_deltas` is
+      owner-only; profile is not loaded by default
+- [x] `rest_ratio_sung` and the `rest_ratio` definition
+- [x] `author_fill.py` `|` bar boundary and clean `[bad_fill]` errors
+- [x] intake cue-header merge (no empty section)
+- [x] `predicted_seconds` at the score tempo; intake estimate preserved
+- [x] Instrument texture reference and the notation-demo label
+- [x] duration/test-reference doc fixes
+- [x] release: `dist/abc-score-writer-0.2.21.zip` and `.skill`
 
 ## 0.2.20 (the frame, not the tempo)
 
