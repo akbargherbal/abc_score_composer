@@ -20,18 +20,18 @@ several questions in one turn queues them; the session records that as
 | item | value |
 |---|---|
 | Archive | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `a22383a13e76bd737cde2cd1d6e914c712e74fcb49cc0870129bb3f57428d756` |
-| Size | 1,723,319 bytes (~1.6 MB) |
+| SHA-256 | `6a56f4cf2451fb1cc6bce9309bcab14f079ce768ba7153c2df40889d5b6d033c` |
+| Size | 1,763,805 bytes (~1.6 MB) |
 | Inner folder | `abc-debug-template-0.2.21/` |
 | Skill version inside | **0.2.21** (P0 / charter) |
 | Package revision | **r2.1** (2026-12-08) |
-| Inner git commit | `d218746` (r2.1; r2 commits are `a1886bd` and `6c20c75`) |
+| Inner git commit | `3ce81c8` (r2.1; r2 commits are `a1886bd` and `6c20c75`) |
 
 Verify after download:
 
 ```bash
 sha256sum docs/templates/abc-debug-template-0.2.21.zip
-# a22383a13e76bd737cde2cd1d6e914c712e74fcb49cc0870129bb3f57428d756
+# 6a56f4cf2451fb1cc6bce9309bcab14f079ce768ba7153c2df40889d5b6d033c
 ```
 
 ## Why r2 exists
@@ -134,6 +134,12 @@ It writes `preflight.json` with three buckets:
   `duration_s`/`notes_per_syllable` when a report is supplied.
 - `notes` — model route, a supplied tempo, a bare reference without a report.
 
+It also checks the **prompt contract**: the exact `<background-result
+kind="subagent">` event, one `subagent` call per turn, and the
+`INTERROGATION-QUEUE` process-defect rule. If a future package edit removes
+them, preflight fails with `PROMPT-CONTRACT` instead of starting an unsafe
+session.
+
 The preflight does not fix anything. A defect is evidence.
 
 ## What is inside
@@ -159,7 +165,7 @@ The preflight does not fix anything. A defect is evidence.
 - Built from the P0 worktree `abc-score-writer-p0` at `2ab6a5e` (skill 0.2.21)
   and the clean `v0221_01` workspace, with all score-specific data removed.
 - The template's inner git repo has initial commit `27a5ce9` and the r2.1
-  commit `d218746`.
+  commit `3ce81c8`.
 - Packages r2 and r2.1 were rebuilt on 2026-12-08 from the same skill tree; no
   file under `.opencode/skills/abc-score-writer/` was edited. The preflight
   reports the existing `target_profile.json` / `craft_thresholds.json`

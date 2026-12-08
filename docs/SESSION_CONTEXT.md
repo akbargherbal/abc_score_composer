@@ -131,7 +131,10 @@ questions in one facilitator turn; OpenCode queues subagent messages, so only
 Q1 returned and Q2-Q9 waited behind it. The protocol now says: one `subagent`
 call per turn, end the turn, wait for `<background-result kind="subagent">`,
 record the answer, then send the next. A queue is recorded as
-`INTERROGATION-QUEUE`, a process defect, not a skill finding.
+`INTERROGATION-QUEUE`, a process defect, not a skill finding. `preflight.py`
+also checks the prompt contract (the mechanics above); if a future package edit
+removes them, preflight fails with `PROMPT-CONTRACT` instead of starting an
+unsafe session.
 
 The evidence and the rationale are in the main repo's
 `docs/DEBUG_SESSION_TEMPLATE.md`; the bug report is in the main repo at

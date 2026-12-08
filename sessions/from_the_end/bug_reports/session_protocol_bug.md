@@ -160,8 +160,8 @@ session starts correct:
 | item | value |
 |---|---|
 | Template zip | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `a22383a13e76bd737cde2cd1d6e914c712e74fcb49cc0870129bb3f57428d756` |
-| Template commit | `d218746` |
+| SHA-256 | `6a56f4cf2451fb1cc6bce9309bcab14f079ce768ba7153c2df40889d5b6d033c` |
+| Template commit | `3ce81c8` |
 
 This does not unstick the current queue. It prevents the next session from
 repeating the mistake. The stalled session should either wait for the queue to
