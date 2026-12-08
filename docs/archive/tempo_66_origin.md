@@ -103,7 +103,7 @@ The later problem notes are in the 0.2.18 audit:
 > Feeding the same lyrics to intake produces a **120-bar, 65 BPM, 221.5 s**
 > plan ... The brief contains no BPM. Tempo, sections, bar growth and the
 > chord vocabulary are tool defaults, not explicit orders to the agent.
-> (`docs/audit_0.2.18_explicit_instructions.md:28-31`)
+> (`docs/archive/audit_0.2.18_explicit_instructions.md:28-31`)
 
 > The session confirms the default was accepted without evaluation ... it
 > never considered another tempo. That is a default being mistaken for a

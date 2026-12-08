@@ -16,7 +16,7 @@ Round-1 evidence copied to `sessions/from_the_end/round1/` (332 KB):
   tools (`measure_footprint.py`, `measure_targets.py`, `mine_corpus.py`).
 - **Model note.** `composer.md` pins `deepseek/deepseek-flash#low`. The y-hat
   run recorded `deepseek-v4.1-flash-free#low`
-  (`docs/audit_0.2.18_explicit_instructions.md:349`). A/B were both composed
+  (`docs/archive/audit_0.2.18_explicit_instructions.md:349`). A/B were both composed
   with `deepseek/deepseek-flash#low` (sessions
   `ses_daec1f8afffeciJe3iCACrfu7G`, `ses_daebd9a87ffelVJc2qVxBnP7Mz`), so
   round 2 is comparable to A/B, but the provider route differs from y-hat.
@@ -101,7 +101,7 @@ PLAN_NEXT §2.2 says: "`references/vocal_craft.md` خارج الحلقة … ل�
 |---|---|---|---|
 | A (`ses_daec1f8a…`) | yes, full 8,272 chars | 16:02:32 | yes (first fill write 16:03:40) |
 | B (`ses_daebd9a8…`) | yes, full 8,272 chars | 16:07:32 | yes |
-| y-hat v0.2.18 | yes | msg 4-5 | yes (`docs/audit_0.2.18_explicit_instructions.md:350`) |
+| y-hat v0.2.18 | yes | msg 4-5 | yes (`docs/archive/audit_0.2.18_explicit_instructions.md:350`) |
 
 In addition, A's brief already carried the core instruction from
 `vocal_craft.md` and `SKILL.md` rule 4: *"Write each line's own rhythm and
@@ -345,6 +345,48 @@ the sung bars alone exceed the window max, instead of `None`
 
 No skill file was edited. The P0 patch (0.2.21) is proposed in the audit and
 needs the owner's go-ahead.
+
+## P0 worktree (2026-12-07)
+
+- Checkpoint: `df37899`, tag `pre-p0-0.2.20`, branch `session/from-the-end`.
+- Worktree: `/home/akbar/Jupyter_Notebooks/OpenCode/abc-score-writer-p0`,
+  branch `p0/charter-fix`.
+- P0 commit `2ab6a5e`: remove `SHARE_MAX`/`TEMPO_DEFAULTS`/`TEMPO_FLOORS`,
+  no tempo walk, no share cap, no default targets, range only when the owner
+  sets it, duration is a report, `SKILL.md` rewritten (894 words), contract
+  test added.
+- Tests: **243 passed, 3 skipped**.
+- Deterministic intake on the y brief with **no BPM**: tempo **80**
+  (placeholder), 140 bars, non-vocal share **14.3%**, predicted 210 s,
+  no default targets/range. The v0.2.20 baseline was 66/128/6.2%.
+- Composer free run launched in the worktree
+  (`runs/p0_y`, session `ses_dae31f834ffeyPr6Ko9j6vtxj0`); measure when it
+  returns.
+- Rollback: `docs/P0_CHECKPOINT.md`.
+
+## P0 result — one free composer run (2026-12-07)
+
+Full write-up and table: `P0_RESULT.md`; run artifacts and render:
+`p0_run/`. The composer chose **72 BPM**, a 144-bar form, 240 s, 16.7%
+non-vocal share, hard gates clean.
+
+Comparison: the tool no longer forces 66/20%, but the output is **worse than
+v0.2.20 on F1/F2/F3/F4** — longest vocal run 200.0 s (v0.2.20 53.6), instrument
+under vocal 1.000 (same), distinct bar rhythms 11 (13), step 0.878 (0.860).
+Repeat 0.052 (0.038), rest 0.167 (0.103), non-vocal 16.7% (6.2%). y remains
+far on every melodic dimension.
+
+Reading: P0 is correct by the charter (no taste gates), but removing the
+constraints did not produce a y-like score. The model's choices are the
+ceiling for this brief and model. The owner decides: keep P0, revert to the
+checkpoint, try a stronger model, or add guidance (not gates).
+
+## Reusable template
+
+`docs/templates/abc-debug-template-0.2.21.zip` with
+`docs/DEBUG_SESSION_TEMPLATE.md`: a generic 0.2.21 debug session (no score
+data), built from the P0 worktree. Use it to start a new score without
+rebuilding the workspace.
 
 ## State (round 2 close)
 
