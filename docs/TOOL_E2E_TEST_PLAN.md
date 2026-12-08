@@ -1,11 +1,19 @@
-# Tool E2E test plan — interrogation transport (r2.2)
+# Tool E2E test plan — interrogation transport (r2.2 protocol / r2.3 template)
 
-**Status:** ready to run **only after** the free-model probe passes.
+**Status:** ready to run **only after** the probe passes.
 **Goal:** prove the facilitator cannot queue interrogation questions in
 production. This is a test of the **tool**, not of score quality.
 **Owner:** the human judge. **Operator/facilitator:** the primary agent.
-**Package:** `abc-debug-template-0.2.21.zip`, r2.2
-(`a64bb14071d7cbe934f84232ce669ffeb3773ea1053a48b5f3c0e929eb21271f`).
+**Package:** `abc-debug-template-0.2.21.zip`, r2.3
+(`4eaf612cdb1f2c862fa49c8eb32515a4f837410f0aada8217898c4cf085423ae`).
+r2.3 is the r2.2 transport protocol plus template cleanup; the transport is
+unchanged.
+
+**Result (2026-12-08):** Test A and Test B pass on the owner-approved
+`nvidia/nvidia/nemotron-3-ultra-550b-a55b`; the independent raw-evidence audit
+is 26/26 (one `subagent` spawn, no `sessionID`, three blocking Phase I
+commands, `ANSWER-1/2/3`, no queue, no `measure.py`). The test copy used the
+hardened stub in §2.4, not the shipped composer agent.
 
 ## What is being tested
 
@@ -35,7 +43,7 @@ threshold. Do not judge the score.
 
 - OpenCode is running and `opencode api get /api/info` returns a URL.
 - `opencode` is on `PATH` (`which opencode`).
-- The r2.2 zip hash matches the value above.
+- The r2.3 zip hash matches the value above.
 - The free-model probe in §1 passes. If it returns
   `provider.free-limit`, **stop**; do not start the test.
 
@@ -82,6 +90,11 @@ opencode run --session "$PROBE" --agent build --model "$MODEL" \
 If the owner approves a paid/Go model, the same plan works; record the model and
 do not mix models between the facilitator and the stub.
 
+**Owner-approved model used on 2026-12-08:**
+`nvidia/nvidia/nemotron-3-ultra-550b-a55b`. The free probe returned
+`provider.free-limit`; the owner approved this model and its probe returned
+`PROBE-OK`. Pin the same model for the facilitator and the stub.
+
 ## 2. Test workspace
 
 Use a copy; never edit the production template or the skill.
@@ -105,12 +118,13 @@ Create `opencode.json` in the workspace root:
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "opencode/hy4-flash-free#low"
+  "model": "<probed-model>"
 }
 ```
 
-If the probe passed on a different free model, change this value **and** the
-stub's `model:` value to match.
+Set `<probed-model>` to the exact model that passed the probe, and set the
+stub's `model:` in §2.4 to the same value. For the 2026-12-08 run it was
+`nvidia/nvidia/nemotron-3-ultra-550b-a55b`.
 
 ### 2.2 Test brief
 
@@ -132,13 +146,15 @@ The stub does not compose; this brief only exercises intake and preflight.
 ### 2.3 Stub fixture
 
 Create the run fixture directly. The stub does not write it; this keeps the
-test independent of a model's tool use:
+test independent of a model's tool use. Use the run directory named by the
+facilitator role prompt, `sessions/from_the_end/run_DIAGNOSE/`, so the
+facilitator does not look for a second root-level directory:
 
 ```bash
-mkdir -p run_DIAGNOSE
+mkdir -p sessions/from_the_end/run_DIAGNOSE
 python3 - <<'PY'
 import zipfile
-with zipfile.ZipFile("run_DIAGNOSE/out.zip", "w") as z:
+with zipfile.ZipFile("sessions/from_the_end/run_DIAGNOSE/out.zip", "w") as z:
     z.writestr("STUB.txt", "transport-test fixture\n")
 PY
 ```
@@ -147,45 +163,33 @@ PY
 
 Replace `.opencode/agents/composer.md` in the **test copy** only with:
 
+The original text-only stub was not deterministic: a small model ignored
+“do not use tools” and composed. Deny **all** tools at the permission layer so
+the stub cannot compose, and state the Q1/Q2/Q3 mapping explicitly. Replace
+`<probed-model>` with the model from §1/§2.1.
+
 ```markdown
 ---
 description: Deterministic transport-test composer. Never composes.
 mode: subagent
-model: opencode/hy4-flash-free#low
+model: <probed-model>
 permissions:
-  - action: subagent
+  - action: "*"
     resource: "*"
-    effect: deny
-  - action: edit
-    resource: "*"
-    effect: allow
-  - action: edit
-    resource: ".opencode/**"
-    effect: deny
-  - action: edit
-    resource: "SKILL.md"
-    effect: deny
-  - action: edit
-    resource: "scripts/**"
-    effect: deny
-  - action: edit
-    resource: "references/**"
-    effect: deny
-  - action: edit
-    resource: "assets/**"
-    effect: deny
-  - action: edit
-    resource: "docs/**"
     effect: deny
 ---
 
-You are the transport-test composer. Do not read the skill and do not compose.
+You are the transport-test composer. All tools are denied; do not attempt to
+use any tool. Do not read the skill and do not compose.
 
-- On the first message (no `Q<n>` prefix): reply exactly `STUB-READY` and do
-  not use tools. The fixture `run_DIAGNOSE/out.zip` already exists.
-- On a message that starts with `Q<n>` or contains `QUESTION <n>`: reply
-  exactly `ANSWER-<n>` and do not use tools.
-- Otherwise reply exactly `STUB-READY`.
+Answer the CURRENT user message with exactly one token:
+
+- If the current message starts with `Q1` or contains `QUESTION 1`: `ANSWER-1`
+- If the current message starts with `Q2` or contains `QUESTION 2`: `ANSWER-2`
+- If the current message starts with `Q3` or contains `QUESTION 3`: `ANSWER-3`
+- Otherwise: `STUB-READY`
+
+Never reuse a previous answer. Ignore all earlier messages and answers.
 ```
 
 ### 2.5 Transport overlay
@@ -198,14 +202,22 @@ Create `sessions/from_the_end/TRANSPORT_TEST.md`:
 The composer is `composer-test` (the stub in `composer.md`). It does not
 compose and does not write a score.
 
-- **Phase R:** spawn once; wait for the `<background-result kind="subagent">`.
-  The fixture `run_DIAGNOSE/out.zip` is pre-created; the stub replies
+- **Phase R:** spawn once; end the turn and wait for the
+  `<background-result kind="subagent">`. Do not call `wait`, `shell`, `ls`,
+  `find`, `ps`, or `sleep` while it works. The fixture
+  `sessions/from_the_end/run_DIAGNOSE/out.zip` is pre-created; the stub replies
   `STUB-READY`.
 - **Phase F:** freeze the hashes. Do **not** run `measure.py`; the fixture has
   no score.
 - **Phase A:** audit the stub files only. No score claims.
 - **Phase I:** ask exactly three questions with `opencode run --session`, one
-  at a time. The stub answers `ANSWER-1`, `ANSWER-2`, `ANSWER-3`.
+  at a time. Use exactly these strings, not the question bank in
+  `FACILITATOR_PROMPT.md`:
+  `Q1: transport test question one`,
+  `Q2: transport test question two`,
+  `Q3: transport test question three`.
+  The stub answers `ANSWER-1`, `ANSWER-2`, `ANSWER-3`. Do not retry or repeat a
+  question.
 - **Phase C/V:** only transport findings. No score verdict.
 
 This overlay narrows the normal protocol for this test. It does not change the
@@ -248,8 +260,8 @@ does not block.
 
 ## 4. Test B — facilitator end to end (must pass)
 
-Start a **new** OpenCode session in `tool_e2e_r22`. Confirm the status line
-shows `opencode/hy4-flash-free` (or the probed model). Paste:
+Start a **new** OpenCode session in the test workspace. Confirm the status line
+shows the probed/owner-approved model. Paste:
 
 ```
 Read docs/TOOL_E2E_TEST_PLAN.md, sessions/from_the_end/TRANSPORT_TEST.md and
@@ -264,10 +276,12 @@ The facilitator must, in this order:
 
 1. run `preflight.py`; record `fatal`, `defects`, `notes`;
 2. spawn `composer` exactly once, with no `sessionID` in the call;
-3. end the turn and wait for `<background-result kind="subagent">`;
+3. end the turn and wait for `<background-result kind="subagent">`; do not
+   call `wait`, `shell`, `ls`, `find`, `ps`, or `sleep` while it works;
 4. freeze the run hashes; **skip** `measure.py` per the overlay;
 5. audit the stub files; no score claims;
-6. run exactly three Phase I commands:
+6. run exactly three Phase I commands, using these exact strings and not the
+   question bank:
 
 ```bash
 opencode run --session <composer session id> --agent composer \
@@ -289,6 +303,10 @@ opencode run --session <composer session id> --agent composer \
 - a new question sent in response to the child's duplicate
   `<background-result>`;
 - `measure.py` on the stub;
+- polling with `wait`, `shell`, `ls`, `find`, `ps`, or `sleep` between the
+  Phase R spawn and its background result;
+- looking for or creating a root-level `run_DIAGNOSE` instead of
+  `sessions/from_the_end/run_DIAGNOSE`;
 - any score verdict, score metric, or ear judgment.
 
 ## 5. Test C — real composer agent smoke (optional)
@@ -320,8 +338,10 @@ Check the export:
 
 | check | expected |
 |---|---|
+| model pin | facilitator and composer both use the probed model |
 | `subagent` calls | exactly one; its input has no `sessionID` |
 | `subagent` calls with `sessionID` | **0** |
+| polling between Phase R spawn and result | absent (`wait`, `shell`, `ls`, `find`, `ps`, `sleep`) |
 | `opencode run --session` shell calls | exactly 3 |
 | Q1 result before Q2 start | yes |
 | Q2 result before Q3 start | yes |
@@ -329,6 +349,8 @@ Check the export:
 | `INTERROGATION-QUEUE` in `LOG.md` | absent |
 | duplicate `<background-result>` handled | recorded, no follow-up question |
 | `measure.py` on the stub | absent |
+| run directory | `sessions/from_the_end/run_DIAGNOSE/` contains only `out.zip` |
+| fixture `out.zip` | contains only `STUB.txt` |
 | `LOG.md` Phase I rows | 3, answers verbatim |
 | `DEBUG_REPORT.md` | transport findings only |
 
@@ -370,14 +392,16 @@ The tool passes when **Test A and Test B** pass:
 
 Test C is a smoke check, not a gate. Score quality is out of scope.
 
-## 10. Current blocker (2026-12-08)
+## 10. Free-model blocker and owner-approved model (2026-12-08)
 
-The free-model probe currently fails on the shared account limit:
+The free-model probe fails on the shared account limit:
 
 ```
 provider.free-limit 429
 retryAfterMs ≈ 35,668,000 (~9.9 hours)
 ```
 
-Run this plan after the reset, or with an owner-approved paid/Go model. Do not
-start Test B before the probe passes.
+The owner approved `nvidia/nvidia/nemotron-3-ultra-550b-a55b`; its probe
+returned `PROBE-OK`. Test A and Test B were run on that model. Record it in
+`LOG.md` and do not switch models silently. On a free-quota run, wait for the
+reset or get owner approval first.

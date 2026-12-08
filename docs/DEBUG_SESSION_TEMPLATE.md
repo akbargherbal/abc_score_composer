@@ -1,8 +1,8 @@
-# Debug session template (0.2.21, package r2.2)
+# Debug session template (0.2.21, package r2.3)
 
 A generic, self-contained workspace for **debugging** abc-score-writer 0.2.21
-on any score. It contains no score and no previous run; you add the brief and,
-if you have one, a reference and/or a baseline.
+on any score. It contains no run artifacts for your score and no previous
+session; you add the brief and, if you have one, a reference and/or a baseline.
 
 Package r2 (2026-12-08) replaces the old one-run A/B scorecard with a
 **diagnostic/interrogation** protocol. The facilitator runs one composer,
@@ -21,18 +21,17 @@ records that as `INTERROGATION-QUEUE`, a process defect, not a skill finding.
 | item | value |
 |---|---|
 | Archive | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `a64bb14071d7cbe934f84232ce669ffeb3773ea1053a48b5f3c0e929eb21271f` |
-| Size | 1,783,199 bytes (~1.6 MB) |
+| SHA-256 | `4eaf612cdb1f2c862fa49c8eb32515a4f837410f0aada8217898c4cf085423ae` |
+| Size | 782,358 bytes (~0.75 MB) |
 | Inner folder | `abc-debug-template-0.2.21/` |
 | Skill version inside | **0.2.21** (P0 / charter) |
-| Package revision | **r2.2** (2026-12-08) |
-| Inner git commit | `c387d8a` (r2.2; r2/r2.1 commits are `a1886bd`, `6c20c75`, `3ce81c8`) |
+| Package revision | **r2.3** (2026-12-08) |
 
 Verify after download:
 
 ```bash
 sha256sum docs/templates/abc-debug-template-0.2.21.zip
-# a64bb14071d7cbe934f84232ce669ffeb3773ea1053a48b5f3c0e929eb21271f
+# 4eaf612cdb1f2c862fa49c8eb32515a4f837410f0aada8217898c4cf085423ae
 ```
 
 ## Why r2 exists
@@ -87,6 +86,15 @@ A queue is recorded as `INTERROGATION-QUEUE` under "Process defects", not as a
 skill finding. The same precision is applied to the run: wait for the
 `<background-result kind="subagent">` message, not a vague "background result".
 
+## Why r2.3 exists
+
+r2.3 is a template cleanup; the r2.2 transport is unchanged. It removes the
+author-local `.git` history, `P0_CHECKPOINT.md` (absolute paths and a stale
+hash), and `P0_RESULT.md` (a prior run's metrics and a "ceiling" verdict). It
+adds `docs/PROVENANCE.md`, fixes the `craft_thresholds.json` version to 0.2.21,
+and aligns `PLAN.md` with the native transport. Preflight now checks `PLAN.md`
+too, so a one-`subagent`-per-turn instruction fails with `PROMPT-CONTRACT`.
+
 ## Use on another machine
 
 ```bash
@@ -134,8 +142,8 @@ It writes `preflight.json` with three buckets:
 - `fatal` — wrong copy or missing file; stop.
 - `defects` — skill/session-tool defects; record and continue. The session is
   debugging them. Examples it now catches: `target_loaded: true`, a
-  non-empty `target_compare`, a stale `craft_thresholds.json`, null
-  `duration_s`/`notes_per_syllable` when a report is supplied.
+  non-empty `target_compare`, null `duration_s`/`notes_per_syllable` when a
+  report is supplied.
 - `notes` — model route, a supplied tempo, a bare reference without a report.
 
 It also checks the **prompt contract**: the native `opencode run --session`
@@ -154,7 +162,7 @@ The preflight does not fix anything. A defect is evidence.
 | `.opencode/skills/abc-score-writer/` | 0.2.21 skill (SKILL.md, scripts, references, assets) |
 | `.opencode/agents/composer.md` | composer subagent; chooses tempo/form, fixes hard gates only |
 | `sessions/from_the_end/inputs/` | empty except `README.md`; put the score here |
-| `sessions/from_the_end/preflight.py` | executable copy/defect check |
+| `sessions/from_the_end/preflight.py` | preflight script (copy/defect check) |
 | `sessions/from_the_end/measure.py` | local inspector wrapper; emits duration, notes/syllable and target-profile status |
 | `sessions/from_the_end/FACILITATOR_PROMPT.md` | generic prompt with `{{SCORE}}` / `{{MODE}}` / `{{TREATMENT}}` |
 | `sessions/from_the_end/PLAN.md` | failure modes F1-F7, treatments T1-T4 |
@@ -163,19 +171,18 @@ The preflight does not fix anything. A defect is evidence.
 | `sessions/from_the_end/DEBUG_REPORT.md` | structured deliverable, including process defects |
 | `docs/ai_tools_principles.md` | the charter |
 | `docs/SESSION_CONTEXT.md` | read first: the idea, the state, the reading order |
-| `.git` | initial commit + r2/r2.2 commits; delete it if you do not want version control |
+| `docs/PROVENANCE.md` | what 0.2.21 changed and why; no prior-run target |
 
 ## Provenance
 
 - Built from the P0 worktree `abc-score-writer-p0` at `2ab6a5e` (skill 0.2.21)
   and the clean `v0221_01` workspace, with all score-specific data removed.
-- The template's inner git repo has initial commit `27a5ce9` and the r2.2
-  commit `c387d8a`.
-- Packages r2 and r2.2 were rebuilt on 2026-12-08 from the same skill tree; no
-  file under `.opencode/skills/abc-score-writer/` was edited. The preflight
-  reports the existing `target_profile.json` / `craft_thresholds.json`
-  leftovers as defects instead of hiding them. r2.2 is the interrogation-queue
-  fix.
+- Packages r2 and r2.2 were rebuilt on 2026-12-08 from the same skill tree.
+  r2.2 is the interrogation-queue fix.
+- r2.3 removes author-local paths, the prior-run metrics, and the inner git
+  history. It sets `craft_thresholds.json` to 0.2.21 and aligns `PLAN.md` with
+  the native transport. The preflight still reports the existing
+  `target_profile.json` leftover as a defect instead of hiding it.
 - This is a session artifact, not part of the installed skill. `install.sh`
   does not copy `docs/` or the template.
 
@@ -185,8 +192,12 @@ Run `docs/TOOL_E2E_TEST_PLAN.md` after its free-model probe passes. It tests the
 native `opencode run --session` interrogation transport with a deterministic
 stub composer; it does not judge a score and does not edit the skill.
 
+**Result (2026-12-08):** Test A and Test B pass on the owner-approved
+`nvidia/nvidia/nemotron-3-ultra-550b-a55b`; the independent raw-evidence audit
+is 26/26. The test copy used a hardened stub, not the shipped composer agent.
+
 ## Why the zip and not a branch
 
-The template is a separate repo with its own initial commit (unrelated
-history), so it is shipped as an archive. Unzip it under `Debugging/`, rename
-it, and use it as a normal project folder.
+The template is a separate workspace with no repository history, so it is
+shipped as an archive. Unzip it anywhere, rename it, and use it as a normal
+project folder.

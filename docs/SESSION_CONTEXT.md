@@ -1,4 +1,4 @@
-# Session context — v0.2.21 (P0) / package r2.2
+# Session context — v0.2.21 (P0) / package r2.3 (template)
 
 ## The idea
 
@@ -117,7 +117,7 @@ them and continue — they are part of what is being debugged.
 - One composer run, many questions. If the next step cannot change the
   diagnosis, report **inconclusive** and stop.
 
-## Package r2 / r2.2 (2026-12-08)
+## Packages r2-r2.3 (2026-12-08)
 
 The earlier package was a one-run A/B test: it asked whether one treatment
 moved two of fourteen metrics toward the reference, and allowed "the model is
@@ -139,6 +139,11 @@ a skill finding. `preflight.py` also checks the prompt contract (the native
 transport above) and that the `opencode` CLI is on PATH; if a future package
 edit removes them, preflight fails with `PROMPT-CONTRACT` or
 `OPENCODE-CLI-MISSING` instead of starting an unsafe session.
+
+Package r2.3 cleans the shipped template: it removes author-local paths,
+prior-run metrics, and repository history; fixes the `craft_thresholds` version;
+and aligns `PLAN.md` with the native transport. The source session notes above
+retain the r2.2 history.
 
 The evidence and the rationale are in the main repo's
 `docs/DEBUG_SESSION_TEMPLATE.md`; the bug report is in the main repo at
