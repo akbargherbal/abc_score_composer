@@ -9,7 +9,7 @@ and, if you have one, a reference and/or a baseline.
 | item | value |
 |---|---|
 | Archive | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `a67f2b1fd4224c9f738f84686afff7e1140f04351c8dc84d025248affa72d7df` |
+| SHA-256 | `eac90ea339f252f2463585ed240acbd7abe2044a5d229b05b151a66c26f166c5` |
 | Size | ~1.5 MB |
 | Inner folder | `abc-debug-template-0.2.21/` |
 | Skill version inside | **0.2.21** (P0 / charter) |
@@ -18,7 +18,7 @@ Verify after download:
 
 ```bash
 sha256sum docs/templates/abc-debug-template-0.2.21.zip
-# a67f2b1fd4224c9f738f84686afff7e1140f04351c8dc84d025248affa72d7df
+# eac90ea339f252f2463585ed240acbd7abe2044a5d229b05b151a66c26f166c5
 ```
 
 ## Use on another machine

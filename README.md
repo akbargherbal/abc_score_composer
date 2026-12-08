@@ -199,3 +199,4 @@ guard, and 16-beat rule. The 0.2.20 suite is 238 tests, 2 skipped.
 - `scripts/novelty_check.py` — stdlib-only advisory novelty check.
 - `tests/fixtures/` — the reference scores, the form-plan fixture, the target/sectioned fixtures, and the novelty control.
 - `docs/DEBUG_SESSION_TEMPLATE.md` — the generic 0.2.21 debug-session zip and setup steps (session artifact; not installed by `install.sh`).
+- `docs/SESSION_CONTEXT.md` — the v0.2.21 debugging idea, state and reading order.
