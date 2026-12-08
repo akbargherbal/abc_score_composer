@@ -34,6 +34,13 @@ commit.
 
 It does **not** touch `main`.
 
+## Reusable template
+
+`docs/templates/abc-debug-template-0.2.21.zip` — a generic 0.2.21 debug
+session (no score data). See `docs/DEBUG_SESSION_TEMPLATE.md`; SHA-256
+`a67f2b1fd4224c9f738f84686afff7e1140f04351c8dc84d025248affa72d7df`. It is
+built from the P0 worktree (0.2.21), not from the 0.2.20 checkpoint.
+
 ## Rollback
 
 ```bash

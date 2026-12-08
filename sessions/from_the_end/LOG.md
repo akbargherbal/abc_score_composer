@@ -381,6 +381,13 @@ constraints did not produce a y-like score. The model's choices are the
 ceiling for this brief and model. The owner decides: keep P0, revert to the
 checkpoint, try a stronger model, or add guidance (not gates).
 
+## Reusable template
+
+`docs/templates/abc-debug-template-0.2.21.zip` with
+`docs/DEBUG_SESSION_TEMPLATE.md`: a generic 0.2.21 debug session (no score
+data), built from the P0 worktree. Use it to start a new score without
+rebuilding the workspace.
+
 ## State (round 2 close)
 
 Round 2 has: LOG.md, VERDICT.md, MAP.md (updated), `round1/` evidence,
