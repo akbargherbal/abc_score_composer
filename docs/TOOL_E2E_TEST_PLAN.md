@@ -1,13 +1,15 @@
-# Tool E2E test plan — interrogation transport (r2.2 protocol / r2.3 template)
+# Tool E2E test plan — interrogation transport (r2.2 transport / r2.4 template)
 
 **Status:** ready to run **only after** the probe passes.
 **Goal:** prove the facilitator cannot queue interrogation questions in
 production. This is a test of the **tool**, not of score quality.
 **Owner:** the human judge. **Operator/facilitator:** the primary agent.
-**Package:** `abc-debug-template-0.2.21.zip`, r2.3
-(`4eaf612cdb1f2c862fa49c8eb32515a4f837410f0aada8217898c4cf085423ae`).
-r2.3 is the r2.2 transport protocol plus template cleanup; the transport is
-unchanged.
+**Package:** `abc-debug-template-0.2.21.zip`, r2.4
+(`96483709b5b46dbd05e4d1213f38c3c4cc57a213e033eff5e41e68cb885af6b6`).
+r2.4 keeps the r2.2 transport and adds `freeze.py`, `ask.py` and
+`snags_lint.py`; the transport itself is unchanged. In a real session, freeze
+first and send Phase I questions through `ask.py`; the manual `opencode run`
+commands below test the underlying tool.
 
 **Result (2026-12-08):** Test A and Test B pass on the owner-approved
 `nvidia/nvidia/nemotron-3-ultra-550b-a55b`; the independent raw-evidence audit
@@ -43,7 +45,7 @@ threshold. Do not judge the score.
 
 - OpenCode is running and `opencode api get /api/info` returns a URL.
 - `opencode` is on `PATH` (`which opencode`).
-- The r2.3 zip hash matches the value above.
+- The r2.4 zip hash matches the value above.
 - The free-model probe in §1 passes. If it returns
   `provider.free-limit`, **stop**; do not start the test.
 

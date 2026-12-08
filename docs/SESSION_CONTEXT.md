@@ -1,4 +1,4 @@
-# Session context — v0.2.21 (P0) / package r2.3 (template)
+# Session context — v0.2.21 (P0) / package r2.4 (template)
 
 ## The idea
 
@@ -109,15 +109,15 @@ them and continue — they are part of what is being debugged.
 - No rescue, no polling, no composing, no manual `out.zip`. Polling races the
   composer (record `RACE`); fixing its `fill.json` invalidates the diagnosis.
 - No `subagent` follow-ups for questions. They return immediately and queue;
-  only the first answer arrives. Use one `opencode run --session` command per
-  question. Record `INTERROGATION-QUEUE` if you slip.
+  only the first answer arrives. r2.4: freeze with `freeze.py`, then use one
+  `ask.py` command per question. Record `INTERROGATION-QUEUE` if you slip.
 - No "the ear rejects/accepts" from the facilitator; the owner judges.
 - No "the model is the ceiling" before a clean run, a frozen audit, a full
   interrogation, and an empty tool/doc/schema/feedback column.
 - One composer run, many questions. If the next step cannot change the
   diagnosis, report **inconclusive** and stop.
 
-## Packages r2-r2.3 (2026-12-08)
+## Packages r2-r2.4 (2026-12-08)
 
 The earlier package was a one-run A/B test: it asked whether one treatment
 moved two of fourteen metrics toward the reference, and allowed "the model is
@@ -142,7 +142,18 @@ edit removes them, preflight fails with `PROMPT-CONTRACT` or
 
 Package r2.3 cleans the shipped template: it removes author-local paths,
 prior-run metrics, and repository history; fixes the `craft_thresholds` version;
-and aligns `PLAN.md` with the native transport. The source session notes above
+and aligns `PLAN.md` with the native transport.
+
+Package r2.4 makes the protocol mechanical. `preflight.py` fails on a non-empty
+run directory and records `abc2midi`; `freeze.py` refuses without a completed
+`out.zip` and the six artifacts; `ask.py` refuses without a matching
+`freeze.json`; `snags_lint.py` audits the facilitator session for
+`SPAWN-MULTIPLE`, `POLLING`, `STATUS-QUESTION`, `EARLY-QUESTION`,
+`FREEZE-EARLY`, `FREEZE-MISSING` and `QUESTION-COUNT`. The trigger was the r2.3
+nahawand facilitator: four spawn calls, polling, a status question, and Q1
+before the composer finished. The kurd session waited and had no session snags.
+
+The source session notes above
 retain the r2.2 history.
 
 The evidence and the rationale are in the main repo's

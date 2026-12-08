@@ -1,4 +1,4 @@
-# Debug session template (0.2.21, package r2.3)
+# Debug session template (0.2.21, package r2.4)
 
 A generic, self-contained workspace for **debugging** abc-score-writer 0.2.21
 on any score. It contains no run artifacts for your score and no previous
@@ -16,22 +16,29 @@ blocking `opencode run --session <id> --agent composer --format json
 spawn only. Sending several `subagent` follow-ups queues them; the session
 records that as `INTERROGATION-QUEUE`, a process defect, not a skill finding.
 
+Package r2.4 adds **mechanical gates** around the protocol: a clean run
+directory at preflight, `freeze.py` before any question, `ask.py` as the only
+interrogation transport, and `snags_lint.py` for the process ledger. The gates
+exist because the r2.3 nahawand facilitator spawned four times, polled the run
+directory, asked a status question, and sent Q1 before the composer finished;
+the kurd facilitator waited and had no session snags.
+
 ## The file
 
 | item | value |
 |---|---|
 | Archive | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `4eaf612cdb1f2c862fa49c8eb32515a4f837410f0aada8217898c4cf085423ae` |
-| Size | 782,358 bytes (~0.75 MB) |
+| SHA-256 | `96483709b5b46dbd05e4d1213f38c3c4cc57a213e033eff5e41e68cb885af6b6` |
+| Size | 796,317 bytes (~0.76 MB) |
 | Inner folder | `abc-debug-template-0.2.21/` |
 | Skill version inside | **0.2.21** (P0 / charter) |
-| Package revision | **r2.3** (2026-12-08) |
+| Package revision | **r2.4** (2026-12-08) |
 
 Verify after download:
 
 ```bash
 sha256sum docs/templates/abc-debug-template-0.2.21.zip
-# 4eaf612cdb1f2c862fa49c8eb32515a4f837410f0aada8217898c4cf085423ae
+# 96483709b5b46dbd05e4d1213f38c3c4cc57a213e033eff5e41e68cb885af6b6
 ```
 
 ## Why r2 exists
@@ -95,6 +102,34 @@ adds `docs/PROVENANCE.md`, fixes the `craft_thresholds.json` version to 0.2.21,
 and aligns `PLAN.md` with the native transport. Preflight now checks `PLAN.md`
 too, so a one-`subagent`-per-turn instruction fails with `PROMPT-CONTRACT`.
 
+## Why r2.4 exists
+
+The r2.3 SNAGS verification showed that the nahawand session's extra process
+defects were the facilitator's, not the composer's:
+
+- four `subagent` spawn calls (18:14:29, 18:14:40, 18:14:49, 18:15:00);
+- polling the run directory from 18:15:00 to 18:25:26;
+- a status question through `subagent` with a `sessionID` at 18:15:25;
+- Q1 sent at 18:16:48, before the composer's result at 18:26:34;
+- a partial `sha256sum` at 18:16:34/18:16:39.
+
+The kurd session spawned once, waited 7m12s, and delivered normally. The
+composer was silent for 6m21s there; silence is not a stall.
+
+r2.4 makes those steps mechanical:
+
+- `preflight.py` fails on `RUN-DIR-NOT-EMPTY` and records `ABC2MIDI-MISSING`;
+- `freeze.py` refuses without `state="completed"`, `out.zip` and the six
+  artifacts, and writes one `freeze.json`;
+- `ask.py` refuses without a matching `freeze.json`, checks the frozen
+  `out.zip` hash, and runs one blocking question;
+- `snags_lint.py` reads the facilitator session and reports `SPAWN-MULTIPLE`,
+  `POLLING`, `STATUS-QUESTION`, `RUN-READ-EARLY`, `FREEZE-EARLY`,
+  `EARLY-QUESTION`, `FREEZE-MISSING`, `FREEZE-MISMATCH`, `QUESTION-COUNT`,
+  and the `STALE-RUN-DIR` warning;
+- `docs/SESSION_SNAGS_TEMPLATE.md` keeps three separate tables: facilitator
+  process, skill defects, environment/config.
+
 ## Use on another machine
 
 ```bash
@@ -147,11 +182,12 @@ It writes `preflight.json` with three buckets:
 - `notes` — model route, a supplied tempo, a bare reference without a report.
 
 It also checks the **prompt contract**: the native `opencode run --session`
-transport, the no-`subagent`-follow-up rule, and the `INTERROGATION-QUEUE`
-process-defect rule. It checks that the `opencode` CLI is on `PATH`. If a future
+transport, the no-`subagent`-follow-up rule, the `INTERROGATION-QUEUE`
+process-defect rule, and the `freeze.py`/`ask.py`/`snags_lint.py` gates. It
+checks that the `opencode` CLI is on `PATH` and records `abc2midi`. If a future
 package edit removes the transport, preflight fails with `PROMPT-CONTRACT`; if
-the CLI is missing, it fails with `OPENCODE-CLI-MISSING` instead of starting an
-unsafe session.
+the CLI is missing, it fails with `OPENCODE-CLI-MISSING`; if the run directory
+already contains files, it fails with `RUN-DIR-NOT-EMPTY`.
 
 The preflight does not fix anything. A defect is evidence.
 
@@ -164,6 +200,10 @@ The preflight does not fix anything. A defect is evidence.
 | `sessions/from_the_end/inputs/` | empty except `README.md`; put the score here |
 | `sessions/from_the_end/preflight.py` | preflight script (copy/defect check) |
 | `sessions/from_the_end/measure.py` | local inspector wrapper; emits duration, notes/syllable and target-profile status |
+| `sessions/from_the_end/freeze.py` | Phase F gate; refuses without a completed `out.zip` and writes `freeze.json` |
+| `sessions/from_the_end/ask.py` | Phase I gate; refuses without a matching `freeze.json`; one blocking question |
+| `sessions/from_the_end/snags_lint.py` | process audit; writes `SNAGS_AUTO.md` from the facilitator session |
+| `docs/SESSION_SNAGS_TEMPLATE.md` | three-table SNAGS ledger: process, skill, environment |
 | `sessions/from_the_end/FACILITATOR_PROMPT.md` | generic prompt with `{{SCORE}}` / `{{MODE}}` / `{{TREATMENT}}` |
 | `sessions/from_the_end/PLAN.md` | failure modes F1-F7, treatments T1-T4 |
 | `sessions/from_the_end/PROTOCOL.md` | the authority: roles, phases, stop rules |
@@ -183,6 +223,9 @@ The preflight does not fix anything. A defect is evidence.
   history. It sets `craft_thresholds.json` to 0.2.21 and aligns `PLAN.md` with
   the native transport. The preflight still reports the existing
   `target_profile.json` leftover as a defect instead of hiding it.
+- r2.4 is built from main `abd673d` (0.2.21 plus the inspector/fill/craft
+  fixes) and adds `freeze.py`, `ask.py`, `snags_lint.py`, the clean-run-dir
+  check, and the three-table SNAGS ledger.
 - This is a session artifact, not part of the installed skill. `install.sh`
   does not copy `docs/` or the template.
 
