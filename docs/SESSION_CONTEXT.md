@@ -1,4 +1,4 @@
-# Session context — v0.2.21 (P0) / package r2
+# Session context — v0.2.21 (P0) / package r2.1
 
 ## The idea
 
@@ -74,11 +74,14 @@ them and continue — they are part of what is being debugged.
     after a `DIAGNOSE` report names the cause the treatment targets.
   - `STOP`: no run; write the report from existing evidence.
 - **Run clean.** One composer run. Spawn it, end the turn, wait for the
-  background result. Do not poll, do not read the run directory, do not send
-  the missing workflow. A stall is evidence.
+  `<background-result kind="subagent">` message. Do not poll, do not read the
+  run directory, do not send the missing workflow. A stall is evidence.
 - **Freeze, audit, interrogate.** Hash the files; read every file the composer
-  wrote, including helper scripts; ask at least eight questions, one per turn;
-  record the answers verbatim.
+  wrote, including helper scripts. Ask at least eight questions, **one
+  `subagent` call per turn**: send one, end the turn, wait for
+  `<background-result kind="subagent">`, record the answer, then send the next.
+  Sending several in one turn queues them; record `INTERROGATION-QUEUE` as a
+  process defect.
 - **Classify.** Contradiction ledger and root-cause table. `model-choice` only
   after tool/doc/schema/feedback causes are ruled out with evidence.
 - **Report.** `DEBUG_REPORT.md`: observed / explained / unresolved. No ear
@@ -102,14 +105,17 @@ them and continue — they are part of what is being debugged.
 - No copy of the reference's notes; the test is a fresh setting.
 - No skill edits by the composer; the facilitator may edit
   `references/vocal_craft.md` only for T2.
-- No rescue, no polling, no composing, no manual `out.zip`.
+- No rescue, no polling, no composing, no manual `out.zip`. Polling races the
+  composer (record `RACE`); fixing its `fill.json` invalidates the diagnosis.
+- No multiple `subagent` calls in one turn. They queue; each waits for the
+  previous answer. Record `INTERROGATION-QUEUE` and stop sending.
 - No "the ear rejects/accepts" from the facilitator; the owner judges.
 - No "the model is the ceiling" before a clean run, a frozen audit, a full
   interrogation, and an empty tool/doc/schema/feedback column.
 - One composer run, many questions. If the next step cannot change the
   diagnosis, report **inconclusive** and stop.
 
-## Package r2 (2026-12-08)
+## Package r2 / r2.1 (2026-12-08)
 
 The earlier package was a one-run A/B test: it asked whether one treatment
 moved two of fourteen metrics toward the reference, and allowed "the model is
@@ -118,5 +124,15 @@ debugger: no post-run questions, no audit of the composer's helper scripts, a
 mid-run rescue in one session, and a verdict written before the composer
 returned in the other. Package r2 replaces the scorecard with a diagnostic
 protocol: one clean run, a freeze, an artifact audit, an interrogation, a
-contradiction ledger, and a root-cause table. The evidence and the rationale
-are in the main repo's `docs/DEBUG_SESSION_TEMPLATE.md`.
+contradiction ledger, and a root-cause table.
+
+Package r2.1 fixes the interrogation queue. A DIAGNOSE session sent nine
+questions in one facilitator turn; OpenCode queues subagent messages, so only
+Q1 returned and Q2-Q9 waited behind it. The protocol now says: one `subagent`
+call per turn, end the turn, wait for `<background-result kind="subagent">`,
+record the answer, then send the next. A queue is recorded as
+`INTERROGATION-QUEUE`, a process defect, not a skill finding.
+
+The evidence and the rationale are in the main repo's
+`docs/DEBUG_SESSION_TEMPLATE.md`; the bug report is in the main repo at
+`sessions/from_the_end/bug_reports/session_protocol_bug.md`.

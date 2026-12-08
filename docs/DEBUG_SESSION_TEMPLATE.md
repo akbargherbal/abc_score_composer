@@ -1,4 +1,4 @@
-# Debug session template (0.2.21, package r2)
+# Debug session template (0.2.21, package r2.1)
 
 A generic, self-contained workspace for **debugging** abc-score-writer 0.2.21
 on any score. It contains no score and no previous run; you add the brief and,
@@ -10,23 +10,28 @@ freezes the artifacts, audits every file the composer wrote, interrogates the
 composer, and classifies what in the skill caused or allowed the failure. The
 owner listens and judges the ear.
 
+Package r2.1 fixes the **interrogation queue**: one `subagent` call per turn,
+then wait for `<background-result kind="subagent">` before the next. Sending
+several questions in one turn queues them; the session records that as
+`INTERROGATION-QUEUE`, a process defect, not a skill finding.
+
 ## The file
 
 | item | value |
 |---|---|
 | Archive | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `f06787290802c01d737d04818286ca4fc9e02f1ef09c82b9107db189f61762a2` |
-| Size | 1,694,467 bytes (~1.6 MB) |
+| SHA-256 | `a22383a13e76bd737cde2cd1d6e914c712e74fcb49cc0870129bb3f57428d756` |
+| Size | 1,723,319 bytes (~1.6 MB) |
 | Inner folder | `abc-debug-template-0.2.21/` |
 | Skill version inside | **0.2.21** (P0 / charter) |
-| Package revision | **r2** (2026-12-08) |
-| Inner git commit | `6c20c75` (r2; the protocol commit is `a1886bd`) |
+| Package revision | **r2.1** (2026-12-08) |
+| Inner git commit | `d218746` (r2.1; r2 commits are `a1886bd` and `6c20c75`) |
 
 Verify after download:
 
 ```bash
 sha256sum docs/templates/abc-debug-template-0.2.21.zip
-# f06787290802c01d737d04818286ca4fc9e02f1ef09c82b9107db189f61762a2
+# a22383a13e76bd737cde2cd1d6e914c712e74fcb49cc0870129bb3f57428d756
 ```
 
 ## Why r2 exists
@@ -58,6 +63,25 @@ interrogated.
 
 r2 changes the unit of work from "one treatment" to "one failure mode" and
 makes the audit and the interrogation mandatory.
+
+## Why r2.1 exists
+
+A DIAGNOSE session (`nahawand_debug`) sent nine questions to the composer in
+one facilitator turn. OpenCode processes subagent messages sequentially, so the
+questions queued: Q1 answered, Q2-Q9 waited behind it, and the interrogation
+stalled for 37+ minutes. The bug report is
+`sessions/from_the_end/bug_reports/session_protocol_bug.md`.
+
+r2.1 makes the mechanics explicit:
+
+- one `subagent` call per assistant turn;
+- end the turn after the call;
+- wait for `<background-result kind="subagent">`;
+- record the answer, then send the next question.
+
+A queue is recorded as `INTERROGATION-QUEUE` under "Process defects", not as a
+skill finding. The same precision is applied to the run: wait for the
+`<background-result kind="subagent">` message, not a vague "background result".
 
 ## Use on another machine
 
@@ -124,22 +148,23 @@ The preflight does not fix anything. A defect is evidence.
 | `sessions/from_the_end/FACILITATOR_PROMPT.md` | generic prompt with `{{SCORE}}` / `{{MODE}}` / `{{TREATMENT}}` |
 | `sessions/from_the_end/PLAN.md` | failure modes F1-F7, treatments T1-T4 |
 | `sessions/from_the_end/PROTOCOL.md` | the authority: roles, phases, stop rules |
-| `sessions/from_the_end/LOG.md` | chronological record, including the interrogation |
-| `sessions/from_the_end/DEBUG_REPORT.md` | structured deliverable |
+| `sessions/from_the_end/LOG.md` | chronological record, including the interrogation and process defects |
+| `sessions/from_the_end/DEBUG_REPORT.md` | structured deliverable, including process defects |
 | `docs/ai_tools_principles.md` | the charter |
 | `docs/SESSION_CONTEXT.md` | read first: the idea, the state, the reading order |
-| `.git` | initial commit + r2 commit; delete it if you do not want version control |
+| `.git` | initial commit + r2/r2.1 commits; delete it if you do not want version control |
 
 ## Provenance
 
 - Built from the P0 worktree `abc-score-writer-p0` at `2ab6a5e` (skill 0.2.21)
   and the clean `v0221_01` workspace, with all score-specific data removed.
-- The template's inner git repo has initial commit `27a5ce9` and r2 commit
-  `6c20c75`.
-- Package r2 was rebuilt on 2026-12-08 from the same skill tree; no file under
-  `.opencode/skills/abc-score-writer/` was edited in r2. The preflight reports
-  the existing `target_profile.json` / `craft_thresholds.json` leftovers as
-  defects instead of hiding them.
+- The template's inner git repo has initial commit `27a5ce9` and the r2.1
+  commit `d218746`.
+- Packages r2 and r2.1 were rebuilt on 2026-12-08 from the same skill tree; no
+  file under `.opencode/skills/abc-score-writer/` was edited. The preflight
+  reports the existing `target_profile.json` / `craft_thresholds.json`
+  leftovers as defects instead of hiding them. r2.1 is the interrogation-queue
+  fix.
 - This is a session artifact, not part of the installed skill. `install.sh`
   does not copy `docs/` or the template.
 
