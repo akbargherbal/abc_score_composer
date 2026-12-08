@@ -77,8 +77,11 @@ One compact file:
 ```
 
 Write each line as one `{line: degrees}` string; `author_fill.py --derive-syl
---intake intake.json` cuts it into bars and writes `syl`. Row-per-bar stays for
-hand edits. Fill `voc` and `ins`; override `syl` when the words call for it.
+--intake intake.json` cuts it into bars and writes `syl`. A `|` in the string
+is a bar boundary: every group must fill its own bar. `--derive-syl` writes
+`voc` and `syl` only; pass `--merge old_fill.json` to keep `ins`/`ch` from an
+existing fill. Row-per-bar stays for hand edits. Fill `voc` and `ins`; override
+`syl` when the words call for it.
 `rest` fills a bar; `r:<beats>` is a timed rest. To vary a repeated chorus,
 pass `--recompose chorus_2` to intake (repeatable or comma-separated), or set
 `"recompose": true` in the form plan.

@@ -88,6 +88,42 @@ class AuthorFillTests(unittest.TestCase):
         self.assertIn("note crosses verse_1 bar 1", p.stderr)
         self.assertIn("accepted: shorten it or split it with ~", p.stderr)
 
+    def test_bar_delimiter_roundtrip_matches_the_original_rows(self):
+        fill = load(FILL)
+        skeleton = load(SKELETON)
+        sec = next(s for s in skeleton["sections"] if s["id"] == "verse_1")
+        cells = []
+        for bar, row in zip(sec["bars"], fill["fill"]["verse_1"]):
+            if "@verse_1.L1" in str(bar.get("syl") or ""):
+                cells.append(row[0])
+        line = " | ".join(cells)
+        p = self.author({"verse_1.L1": line}, "--merge", FILL)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        got = load(self.path("fill.json"))
+        got_cells = [row[0] for bar, row in zip(sec["bars"], got["fill"]["verse_1"])
+                     if "@verse_1.L1" in str(bar.get("syl") or "")]
+        self.assertEqual(got_cells, cells)
+
+    def test_bar_delimiter_count_mismatch_names_the_groups(self):
+        p = self.author({"verse_1.L1": "1:2 | 2:2 | 1:2"},
+                        "--merge", FILL)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("bar groups: 3 group(s) for 4 bars", p.stderr)
+
+    def test_bar_delimiter_empty_group_is_named(self):
+        p = self.author({"verse_1.L1": "| 2:2 | 1:2 | 2:2"},
+                        "--merge", FILL)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("bar group 1", p.stderr)
+        self.assertIn("is empty", p.stderr)
+
+    def test_bar_delimiter_group_must_fill_its_bar(self):
+        p = self.author({"verse_1.L1": "1:1 | 2:2 | 1:2 | 2:2"},
+                        "--merge", FILL)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("bar group 1", p.stderr)
+        self.assertIn("short by", p.stderr)
+
     def test_output_passes_the_compiler_check(self):
         fill = load(FILL)
         skeleton = load(SKELETON)

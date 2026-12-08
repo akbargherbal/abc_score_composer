@@ -120,8 +120,8 @@ def line_bars(skeleton: dict) -> dict[str, list[tuple[str, int, int]]]:
     return out
 
 
-def cut_line(text: str, bars: list[tuple[str, int, int]],
-             breath: int = 0) -> list[str]:
+def _cut_line_plain(text: str, bars: list[tuple[str, int, int]],
+                   breath: int = 0) -> list[str]:
     units = split_units(text)
     if not units:
         raise FillError("empty voc line")
@@ -207,6 +207,41 @@ def cut_line(text: str, bars: list[tuple[str, int, int]],
         if total < cap:
             out[last].append("r:" + fmt_beats(cap - total))
     return [" ".join(units) if units else "rest" for units in out]
+
+
+def cut_bar_groups(text: str, bars: list[tuple[str, int, int]],
+                   breath: int = 0) -> list[str]:
+    """Cut a ``|``-delimited line into exactly one cell per skeleton bar.
+
+    The delimiter is a bar boundary, not a note.  Every group must fill its
+    own bar; a missing, empty or extra group is an error naming the bar.
+    """
+    parts = [part.strip() for part in text.split("|")]
+    if len(parts) != len(bars):
+        raise FillError(
+            f"bar groups: {len(parts)} group(s) for {len(bars)} bars; "
+            f"put one | between bars and fill every bar")
+    out: list[str] = []
+    for i, part in enumerate(parts):
+        sec, bi, _beats = bars[i]
+        if not part:
+            raise FillError(f"bar group {i + 1} ({sec} bar {bi + 1}) is empty")
+        try:
+            cell = _cut_line_plain(
+                part, [bars[i]], breath if i == len(parts) - 1 else 0)
+        except FillError as exc:
+            raise FillError(
+                f"bar group {i + 1} ({sec} bar {bi + 1}): {exc}") from exc
+        out.extend(cell)
+    return out
+
+
+def cut_line(text: str, bars: list[tuple[str, int, int]],
+             breath: int = 0) -> list[str]:
+    """Cut one line into bar cells, with optional ``|`` bar boundaries."""
+    if "|" in text:
+        return cut_bar_groups(text, bars, breath)
+    return _cut_line_plain(text, bars, breath)
 
 
 def sung_groups(cell: str) -> int:

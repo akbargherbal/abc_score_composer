@@ -148,6 +148,26 @@ class IntakeKindTests(unittest.TestCase):
         _, data, _, _, _ = self._intake(text)
         self.assertEqual(data["sections"][-1]["kind"], "verse")
 
+    def test_unknown_header_after_empty_section_becomes_a_cue(self):
+        text = ("Maqam Kurd\n[Verse 1]\nكلمة كلمة\n"
+                "[Verse 2]\n[distorted guitar swell]\nكلمة كلمة\n")
+        _, data, skel, _, _ = self._intake(text)
+        names = [s["name"] for s in data["sections"]]
+        self.assertNotIn("distorted guitar swell", names)
+        verse2 = [s for s in data["sections"] if s["name"] == "Verse 2"]
+        self.assertEqual(len(verse2), 1)
+        self.assertIn("distorted guitar swell", verse2[0]["cues"])
+        self.assertEqual(len(verse2[0]["lines"]), 1)
+        self.assertTrue(verse2[0]["lines"][0].startswith("verse_2."))
+
+    def test_known_instrumental_header_stays_a_section(self):
+        text = ("Maqam Kurd\n[Verse 1]\nكلمة كلمة\n"
+                "[Instrumental]\n[Verse 2]\nكلمة كلمة\n")
+        _, data, _, _, _ = self._intake(text)
+        inst = [s for s in data["sections"] if s["name"] == "Instrumental"]
+        self.assertEqual(len(inst), 1)
+        self.assertEqual(inst[0]["kind"], "interlude")
+
     def test_line_length_outlier_prints_info_and_json_key(self):
         words = " ".join(["kalima"] * 11)
         long_line = " ".join(["kalima"] * 18)

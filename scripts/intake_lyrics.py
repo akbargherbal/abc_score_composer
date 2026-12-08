@@ -1173,7 +1173,21 @@ def main() -> int:
             break
         hm = HEADER_RE.match(line)
         if hm:
-            start_section(hm.group(1), hm.group(2) or "")
+            name = hm.group(1).strip()
+            cues = (hm.group(2) or "").strip()
+            # A zero-line section followed by an unknown header is a cue on
+            # that section, not a new section.  Example:
+            #   [Verse 3]
+            #   [distorted guitar swell]
+            #   ...lyrics...
+            # The lyrics belong to verse_3; the swell is its arrangement cue.
+            if (current is not None and not current["lines"]
+                    and known_kind(name) is None):
+                extra = name + (f" | {cues}" if cues else "")
+                current["cues"] = "; ".join(
+                    part for part in (current["cues"], extra) if part)
+                continue
+            start_section(name, cues)
             continue
         if current is None:
             start_section("Verse", "")
@@ -1215,6 +1229,14 @@ def main() -> int:
     for pos, sec in enumerate(sections):
         if sec.pop("_unknown_kind", False) and not sec["lines"]:
             sec["kind"] = "outro" if pos == len(sections) - 1 else "interlude"
+
+    # A lyric section left with no lines is almost always an arrangement cue
+    # that was written on its own line.  Name it; never let it pass silently.
+    for sec in sections:
+        if not sec["lines"] and sec["kind"] in (
+                "verse", "chorus", "bridge", "pre-chorus"):
+            sec["cues"] = "; ".join(
+                part for part in (sec["cues"], "no lyric lines") if part)
 
     # 0.2.20: the syllable-driven five-bar grid follows the same switch as the
     # duration window.  The legacy letter range and ``--no-fit-duration`` keep
