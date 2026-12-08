@@ -5,7 +5,7 @@
 production. This is a test of the **tool**, not of score quality.
 **Owner:** the human judge. **Operator/facilitator:** the primary agent.
 **Package:** `abc-debug-template-0.2.21.zip`, r2.4
-(`96483709b5b46dbd05e4d1213f38c3c4cc57a213e033eff5e41e68cb885af6b6`).
+(`7f6bcc5c72e0e03369f860e861a4b3fd4571b12f127a6eef3525c39121d6926f`).
 r2.4 keeps the r2.2 transport and adds `freeze.py`, `ask.py` and
 `snags_lint.py`; the transport itself is unchanged. In a real session, freeze
 first and send Phase I questions through `ask.py`; the manual `opencode run`

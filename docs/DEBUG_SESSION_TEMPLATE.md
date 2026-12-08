@@ -28,8 +28,8 @@ the kurd facilitator waited and had no session snags.
 | item | value |
 |---|---|
 | Archive | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `96483709b5b46dbd05e4d1213f38c3c4cc57a213e033eff5e41e68cb885af6b6` |
-| Size | 796,317 bytes (~0.76 MB) |
+| SHA-256 | `7f6bcc5c72e0e03369f860e861a4b3fd4571b12f127a6eef3525c39121d6926f` |
+| Size | 796,351 bytes (~0.76 MB) |
 | Inner folder | `abc-debug-template-0.2.21/` |
 | Skill version inside | **0.2.21** (P0 / charter) |
 | Package revision | **r2.4** (2026-12-08) |
@@ -38,7 +38,7 @@ Verify after download:
 
 ```bash
 sha256sum docs/templates/abc-debug-template-0.2.21.zip
-# 96483709b5b46dbd05e4d1213f38c3c4cc57a213e033eff5e41e68cb885af6b6
+# 7f6bcc5c72e0e03369f860e861a4b3fd4571b12f127a6eef3525c39121d6926f
 ```
 
 ## Why r2 exists
