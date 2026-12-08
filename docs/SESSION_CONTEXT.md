@@ -1,4 +1,4 @@
-# Session context — v0.2.21 (P0) / package r2.1
+# Session context — v0.2.21 (P0) / package r2.2
 
 ## The idea
 
@@ -77,11 +77,12 @@ them and continue — they are part of what is being debugged.
   `<background-result kind="subagent">` message. Do not poll, do not read the
   run directory, do not send the missing workflow. A stall is evidence.
 - **Freeze, audit, interrogate.** Hash the files; read every file the composer
-  wrote, including helper scripts. Ask at least eight questions, **one
-  `subagent` call per turn**: send one, end the turn, wait for
-  `<background-result kind="subagent">`, record the answer, then send the next.
-  Sending several in one turn queues them; record `INTERROGATION-QUEUE` as a
-  process defect.
+  wrote, including helper scripts. Ask at least eight questions with **one
+  blocking `opencode run --session <id> --agent composer --format json
+  "<question>"` command per question**. The command returns when the composer
+  finishes; record the answer, then run the next. The `subagent` tool is for
+  the initial spawn only. Using `subagent` follow-ups queues them; record
+  `INTERROGATION-QUEUE` as a process defect.
 - **Classify.** Contradiction ledger and root-cause table. `model-choice` only
   after tool/doc/schema/feedback causes are ruled out with evidence.
 - **Report.** `DEBUG_REPORT.md`: observed / explained / unresolved. No ear
@@ -107,15 +108,16 @@ them and continue — they are part of what is being debugged.
   `references/vocal_craft.md` only for T2.
 - No rescue, no polling, no composing, no manual `out.zip`. Polling races the
   composer (record `RACE`); fixing its `fill.json` invalidates the diagnosis.
-- No multiple `subagent` calls in one turn. They queue; each waits for the
-  previous answer. Record `INTERROGATION-QUEUE` and stop sending.
+- No `subagent` follow-ups for questions. They return immediately and queue;
+  only the first answer arrives. Use one `opencode run --session` command per
+  question. Record `INTERROGATION-QUEUE` if you slip.
 - No "the ear rejects/accepts" from the facilitator; the owner judges.
 - No "the model is the ceiling" before a clean run, a frozen audit, a full
   interrogation, and an empty tool/doc/schema/feedback column.
 - One composer run, many questions. If the next step cannot change the
   diagnosis, report **inconclusive** and stop.
 
-## Package r2 / r2.1 (2026-12-08)
+## Package r2 / r2.2 (2026-12-08)
 
 The earlier package was a one-run A/B test: it asked whether one treatment
 moved two of fourteen metrics toward the reference, and allowed "the model is
@@ -126,15 +128,17 @@ returned in the other. Package r2 replaces the scorecard with a diagnostic
 protocol: one clean run, a freeze, an artifact audit, an interrogation, a
 contradiction ledger, and a root-cause table.
 
-Package r2.1 fixes the interrogation queue. A DIAGNOSE session sent nine
-questions in one facilitator turn; OpenCode queues subagent messages, so only
-Q1 returned and Q2-Q9 waited behind it. The protocol now says: one `subagent`
-call per turn, end the turn, wait for `<background-result kind="subagent">`,
-record the answer, then send the next. A queue is recorded as
-`INTERROGATION-QUEUE`, a process defect, not a skill finding. `preflight.py`
-also checks the prompt contract (the mechanics above); if a future package edit
-removes them, preflight fails with `PROMPT-CONTRACT` instead of starting an
-unsafe session.
+Package r2.2 fixes the interrogation queue. A DIAGNOSE session sent nine
+questions with the `subagent` tool; it returns immediately, so OpenCode queued
+the follow-ups and only Q1 answered. Phase I now uses the native blocking CLI:
+one `opencode run --session <id> --agent composer --format json "<question>"`
+per question. The command does not return until the composer answers, so the
+next question cannot queue behind it. The `subagent` tool is for the initial
+spawn only. A queue is recorded as `INTERROGATION-QUEUE`, a process defect, not
+a skill finding. `preflight.py` also checks the prompt contract (the native
+transport above) and that the `opencode` CLI is on PATH; if a future package
+edit removes them, preflight fails with `PROMPT-CONTRACT` or
+`OPENCODE-CLI-MISSING` instead of starting an unsafe session.
 
 The evidence and the rationale are in the main repo's
 `docs/DEBUG_SESSION_TEMPLATE.md`; the bug report is in the main repo at

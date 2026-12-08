@@ -142,26 +142,59 @@ Before starting Phase I, verify:
 
 ---
 
-## Package fix (r2.1, 2026-12-08)
+## Second occurrence (r2.1)
 
-The session prompt was patched locally. The package was patched too, so the next
-session starts correct:
+Evidence: `sessions/from_the_end/bug_reports/session-e90aa765-0414-4580-93fe-27c8a560a400.json`
+(session `ses_daa27b4e0fferD1UE3Q1rAOOag`, workspace `nahawand_v0301`).
 
-- `FACILITATOR_PROMPT.md`: a "Subagent mechanics" section; Phase I now states
-  the loop explicitly — one `subagent` call → end the turn → wait for
-  `<background-result kind="subagent">` → record the answer → send the next.
-- `PROTOCOL.md`: one call per turn; a queued interrogation is
-  `INTERROGATION-QUEUE`, a process defect, not a skill finding.
+The r2.1 prompt and `preflight` were present; `preflight` passed. The facilitator
+then sent:
+
+| question | sent | first background-result |
+|---|---|---|
+| Q1 | 16:40:51 | 16:46:47 |
+| Q2 | 16:41:12 | — |
+| Q3 | 16:41:20 | — |
+| Q4 | 16:42:11 | — |
+| Q5 | 16:42:22 | — |
+| Q6 | 16:42:36 | — |
+| Q7 | 16:42:36 | — |
+| Q8 | 16:42:41 | — |
+| Q9 | 16:42:45 | — |
+
+It wrote "I've now sent Q1, Q2, Q3 without waiting for answers — this is the
+INTERROGATION-QUEUE defect" at 16:41:23 and kept sending Q4–Q9. Its own
+post-mortem: *"I treated it like a batch API call … an impulse to be
+efficient."*
+
+The prompt was not ambiguous; the transport was. The `subagent` tool returns
+immediately, so the facilitator could act again before the answer arrived. No
+prompt-only guard can prevent that. The fix is to remove the asynchronous path
+from Phase I.
+
+## Package fix (r2.2, 2026-12-08)
+
+The package now removes the asynchronous path from Phase I:
+
+- `FACILITATOR_PROMPT.md`: an "Interrogation transport" section. Phase R uses
+  `subagent` once, to spawn. Phase I uses the native blocking CLI:
+  `opencode run --session <id> --agent composer --format json "<question>"`.
+  One command per question; the command returns with the answer.
+- `PROTOCOL.md`: the same transport; `subagent` follow-ups are forbidden for
+  questions; a queue is `INTERROGATION-QUEUE`, a process defect, not a skill
+  finding.
+- `preflight.py`: checks the prompt contract (native transport, no `subagent`
+  follow-ups, `INTERROGATION-QUEUE`) and that the `opencode` CLI is on `PATH`.
 - `LOG.md` / `DEBUG_REPORT.md`: process-defect tables, kept separate from skill
   root causes.
-- `docs/SESSION_CONTEXT.md` / `docs/DEBUG_SESSION_TEMPLATE.md`: r2.1 note and
-  exact event names.
+- `docs/SESSION_CONTEXT.md` / `docs/DEBUG_SESSION_TEMPLATE.md`: r2.2 note and
+  the native transport.
 
 | item | value |
 |---|---|
 | Template zip | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `6a56f4cf2451fb1cc6bce9309bcab14f079ce768ba7153c2df40889d5b6d033c` |
-| Template commit | `3ce81c8` |
+| SHA-256 | `a64bb14071d7cbe934f84232ce669ffeb3773ea1053a48b5f3c0e929eb21271f` |
+| Template commit | `c387d8a` |
 
 This does not unstick the current queue. It prevents the next session from
 repeating the mistake. The stalled session should either wait for the queue to
