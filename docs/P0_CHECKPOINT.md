@@ -37,9 +37,12 @@ It does **not** touch `main`.
 ## Reusable template
 
 `docs/templates/abc-debug-template-0.2.21.zip` — a generic 0.2.21 debug
-session (no score data). See `docs/DEBUG_SESSION_TEMPLATE.md`; SHA-256
-`eac90ea339f252f2463585ed240acbd7abe2044a5d229b05b151a66c26f166c5`. It is
-built from the P0 worktree (0.2.21), not from the 0.2.20 checkpoint.
+session (no score data). The original P0 template had SHA-256
+`eac90ea339f252f2463585ed240acbd7abe2044a5d229b05b151a66c26f166c5`; package
+r2 (2026-12-08) rewrote the session protocol and has SHA-256
+`f06787290802c01d737d04818286ca4fc9e02f1ef09c82b9107db189f61762a2`. See
+`docs/DEBUG_SESSION_TEMPLATE.md`. It is built from the P0 worktree (0.2.21),
+not from the 0.2.20 checkpoint.
 
 ## Rollback
 

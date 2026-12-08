@@ -1,13 +1,15 @@
-# Session context — v0.2.21 (P0) / start here
+# Session context — v0.2.21 (P0) / package r2
 
 ## The idea
 
-We are **debugging the skill**, not composing for its own sake. The
-**facilitator** (the primary agent) manages a **composer subagent**: it gives
-the brief, watches the run, measures with the skill's own tools, and reports
-where the skill fails. The **owner** is the judge. The facilitator does not
-compose and does not edit the skill (with one approved exception: variable B
-may add a worked example to `vocal_craft.md`).
+We are **debugging the skill**, not composing for its own sake and not grading
+the composer. The **facilitator** (the primary agent) instruments one composer
+run: it gives the brief, freezes the artifacts, reads every file the composer
+wrote, interrogates the composer, and reports what in the skill — instructions,
+workflow, schema, tools or feedback — caused or allowed the failure. The
+**owner** is the judge. The facilitator does not compose, does not rescue a
+stalled composer, and does not edit the skill (with one approved exception:
+treatment T2 may add a worked example to `vocal_craft.md`).
 
 ## The governing document
 
@@ -37,10 +39,11 @@ agent? A "yes" on the second and "no" on the third are required for a gate.
 - `docs/P0_RESULT.md` — a **prior experiment on one score**, not your new
   score's target. The free composer chose 72 BPM / 144 bars / 240 s / 16.7%
   non-vocal, but was more monotonous than v0.2.20: a 200 s unbroken vocal, the
-  instrument under every vocal bar, 11 distinct bar rhythms. The tool was not
-  the bottleneck; the model's choices were.
+  instrument under every vocal bar, 11 distinct bar rhythms. That run did not
+  establish a tool cause; it is one observation, not a verdict for your
+  session.
 
-## What 0.2.21 does
+## What 0.2.21 claims
 
 - The composer chooses the tempo, meter, form, melody, rhythm, rests and
   instrumental writing.
@@ -51,17 +54,35 @@ agent? A "yes" on the second and "no" on the third are required for a gate.
 - Hard gates are technical: bar sums, syllables, grid, `bad_*` syntax,
   `voice`/`bar_count`, `abc2midi`, `DURATION unrepresentable`.
 
+The session **checks** these claims; a claim is not evidence. `preflight.py`
+reports leftovers (for example `target_loaded: true`, a stale
+`craft_thresholds.json`, or null fields in `measure.py`) as `defects`; record
+them and continue — they are part of what is being debugged.
+
 ## Session workflow
 
 - Inputs: `inputs/brief.txt` (required), `inputs/reference.abc` (optional),
   `inputs/baseline/` (optional previous run).
-- Phase 0: confirm the copy is 0.2.21 — skeleton `targets={}`,
-  `vocal_range=None`, and `tempo_placeholder=True` when the brief has no tempo;
-  no 66/110 is forced.
-- Pick **one** variable from `PLAN.md` (A-E); one composer run; measure with
-  `measure.py`; no new gate; the ear decides.
-- `FACILITATOR_PROMPT.md` is the prompt; `PROTOCOL.md` the rules; `LOG.md` the
-  record; `PLAN.md` the variable.
+- **Phase 0 — preflight.** Run `preflight.py`. `fatal` stops; `defects` are
+  recorded and the session continues. Record the composer model from
+  `.opencode/agents/composer.md`, not from a prompt.
+- **Pick one mode** from `PLAN.md`:
+  - `DIAGNOSE` (default): one clean composer run, no treatment. The composer
+    gets the brief and the local skill only; the reference is for the
+    facilitator's measurement, not the composer's context.
+  - `TEST`: one clean composer run with exactly one treatment (T1-T4), only
+    after a `DIAGNOSE` report names the cause the treatment targets.
+  - `STOP`: no run; write the report from existing evidence.
+- **Run clean.** One composer run. Spawn it, end the turn, wait for the
+  background result. Do not poll, do not read the run directory, do not send
+  the missing workflow. A stall is evidence.
+- **Freeze, audit, interrogate.** Hash the files; read every file the composer
+  wrote, including helper scripts; ask at least eight questions, one per turn;
+  record the answers verbatim.
+- **Classify.** Contradiction ledger and root-cause table. `model-choice` only
+  after tool/doc/schema/feedback causes are ruled out with evidence.
+- **Report.** `DEBUG_REPORT.md`: observed / explained / unresolved. No ear
+  verdict. The owner listens.
 
 ## Reading order
 
@@ -72,12 +93,30 @@ agent? A "yes" on the second and "no" on the third are required for a gate.
 5. `docs/P0_CHECKPOINT.md` — rollback and provenance.
 6. `docs/P0_RESULT.md` — the prior free run (context only, not a target).
 7. `sessions/from_the_end/FACILITATOR_PROMPT.md` — the prompt to run.
-8. `sessions/from_the_end/PROTOCOL.md`, `PLAN.md`, `LOG.md` — the session.
+8. `sessions/from_the_end/PROTOCOL.md` — the authority.
+9. `sessions/from_the_end/PLAN.md`, `LOG.md`, `DEBUG_REPORT.md` — the session.
 
 ## What not to do
 
 - No new threshold, band or gate.
 - No copy of the reference's notes; the test is a fresh setting.
-- No composer edits to the skill; the facilitator may edit
-  `references/vocal_craft.md` only for B.
-- One variable, one run. If nothing moves, report the ceiling and stop.
+- No skill edits by the composer; the facilitator may edit
+  `references/vocal_craft.md` only for T2.
+- No rescue, no polling, no composing, no manual `out.zip`.
+- No "the ear rejects/accepts" from the facilitator; the owner judges.
+- No "the model is the ceiling" before a clean run, a frozen audit, a full
+  interrogation, and an empty tool/doc/schema/feedback column.
+- One composer run, many questions. If the next step cannot change the
+  diagnosis, report **inconclusive** and stop.
+
+## Package r2 (2026-12-08)
+
+The earlier package was a one-run A/B test: it asked whether one treatment
+moved two of fourteen metrics toward the reference, and allowed "the model is
+the ceiling" after one run. In two logs that produced an evaluator, not a
+debugger: no post-run questions, no audit of the composer's helper scripts, a
+mid-run rescue in one session, and a verdict written before the composer
+returned in the other. Package r2 replaces the scorecard with a diagnostic
+protocol: one clean run, a freeze, an artifact audit, an interrogation, a
+contradiction ledger, and a root-cause table. The evidence and the rationale
+are in the main repo's `docs/DEBUG_SESSION_TEMPLATE.md`.
