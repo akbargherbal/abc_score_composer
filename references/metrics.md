@@ -13,7 +13,9 @@ Two files supply the numbers:
 
 - `assets/target_profile.json` — reference bands measured on the owner's four
   SheetSage2 LoRA transcriptions (`n = 4`, provisional) and on the 177 liked
-  SheetSage2 scores where noted. These are references, not targets.
+  SheetSage2 scores where noted. These are references, not targets. The
+  inspector loads this file only when `--target-profile` is passed; the
+  default run measures the score without printing a profile comparison.
 - `assets/craft_thresholds.json` — the structural thresholds used by the
   advisory craft checks (line/bayt shape, breath, long notes, variety).
 
@@ -78,7 +80,8 @@ default card shows none of them.
 | `leap_ratio` | Share of vocal moves larger than a whole step. | leaps ÷ vocal moves | max 0.21 | target_profile.bands.leap_ratio_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.69 | target_profile.bands.step_ratio_max | n=22 rated fixtures; verbose/JSON only. |
 | `repeat_ratio` | Share of vocal moves that repeat the pitch. | repeats ÷ vocal moves | min 0.25 | target_profile.bands.repeat_ratio_min | n=4 SheetSage2 takes; verbose/JSON only. |
-| `rest_ratio` | Share of vocal beats that are rest. | vocal rest beats ÷ vocal beats | min 0.23 | target_profile.bands.rest_ratio_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `rest_ratio` | Share of all beats in the Vocal voice that are rest, including whole-bar rests in instrumental-only bars. | vocal rest beats ÷ all beats in the Vocal voice | min 0.23 | target_profile.bands.rest_ratio_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `rest_ratio_sung` | Share of beats that are rest in bars that carry at least one vocal note. | rest beats in sung bars ÷ beats in sung bars | — | derived | Information only; no band and no target. |
 | `onsets_per_beat` | How busy the vocal line is. | vocal notes ÷ vocal beats | max 2.17 | target_profile.bands.onsets_per_beat_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `long_note_share` | Share of vocal notes held for at least one second. | notes ≥ 1 s ÷ vocal notes | max 0.10 | target_profile.bands.long_note_share_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `rhythm_variety` | How many different bar rhythms the song uses. | distinct `(type, duration)` bar patterns ÷ sung bars | min 0.28 | target_profile.bands.rhythm_variety_min | n=4 SheetSage2 takes; verbose/JSON only. |

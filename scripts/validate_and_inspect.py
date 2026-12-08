@@ -366,6 +366,14 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     rest_beats = sum((bar_rest_beats(b) for b in v_bars), 0)
     total_beats = float(total_beats) or 1.0
     rest_ratio = float(rest_beats) / total_beats
+    # The same ratio over bars that actually carry a vocal note.  rest_ratio
+    # includes whole-bar rests in instrumental sections, so it doubles as a
+    # form signal; this number is the breath signal.
+    sung_bars = [b for b in v_bars if bar_has_notes(b)]
+    sung_beats = sum((bar_total_beats(b) for b in sung_bars), 0)
+    sung_rest_beats = sum((bar_rest_beats(b) for b in sung_bars), 0)
+    rest_ratio_sung = (
+        float(sung_rest_beats) / float(sung_beats) if sung_beats else None)
     onset = len(v_notes) / total_beats
 
     bars_with_vocal = sum(1 for b in v_bars if bar_has_notes(b))
@@ -507,12 +515,11 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     craft_path = craft_thresholds_path or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "..", "assets", "craft_thresholds.json")
     craft_th = load_thresholds(craft_path)
-    # The LoRA target profile, when present, is the source of the pace,
-    # long-note ceiling, and whole-song rhythm-variety bands.  Regenerating
-    # target_profile.json updates the inspector without editing this file.
-    target_path = target_profile_path or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "assets",
-        "target_profile.json")
+    # The LoRA profile is an opt-in reference for the reviewer, not a default
+    # target.  Without --target-profile the inspector measures the score and
+    # prints no profile comparison at all.  Regenerating target_profile.json
+    # updates the reference without editing this file.
+    target_path = target_profile_path
     target = None
     if target_path and os.path.exists(target_path):
         try:
@@ -743,6 +750,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "repeat_ratio": reps / moves,
         "onsets_per_beat": onset,
         "rest_ratio": rest_ratio,
+        "rest_ratio_sung": rest_ratio_sung,
         "bars_with_vocal": bars_with_vocal,
         "bars_with_ins": bars_with_ins,
         "vocal_active_ratio": bars_with_vocal / total_bars if total_bars else None,
@@ -813,9 +821,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 band_flags.append(f"{key} {value} is {word} the corpus band")
     metrics["band_flags"] = band_flags
 
-    # Target comparison.  The LoRA profile, not the corpus, is the source of
-    # truth for range, motion, harmony and Ins density.  These deltas are
-    # actionable on the default card; corpus BAND notes stay verbose-only.
+    # Reference comparison.  The LoRA profile is advisory context for the
+    # reviewer, not a target list.  Nothing here can fail a build; owner
+    # targets in meta.targets are handled separately below.  Corpus BAND
+    # notes stay verbose-only.
     target_compare: list[dict] = []
     flag_locations: dict = {}
     if target:
@@ -823,7 +832,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         motion = motion_locations(v_bars)
 
         def compare(label: str, value, band: dict | None, *,
-                    actionable: bool = True, where: str = "") -> None:
+                    actionable: bool = False, where: str = "") -> None:
             if value is None or not band:
                 return
             lo, hi = band.get("min"), band.get("max")
@@ -842,7 +851,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 "side": side,
                 "edge": edge,
                 "band": band,
-                "actionable": bool(actionable),
+                "actionable": False,
                 "text": (f"{label} {value_txt} "
                          f"{'<' if side == 'below' else '>'} {edge_txt}"
                          + (f"; {where}" if where else "")),
@@ -851,14 +860,14 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         def motion_where(key: str) -> str:
             return compact_bars(top_bars(motion["counts"].get(key, {})))
 
-        # Range, leap, Ins, chords and contour bands came from four takes of one
-        # poem, so they stay measured but advisory: shown under --verbose and
-        # in target_compare, never on the default card.
-        compare("range", span, tbands.get("vocal_span_max"), actionable=False)
+        # All rows are measurements against the n=4 reference.  They are shown
+        # under --verbose and in target_compare, never on the default card and
+        # never in target_deltas.
+        compare("range", span, tbands.get("vocal_span_max"))
         compare("step", metrics["step_ratio"], tbands.get("step_ratio_max"),
                 where=motion_where("step"))
         compare("leap", metrics["leap_ratio"], tbands.get("leap_ratio_max"),
-                actionable=False, where=motion_where("leap"))
+                where=motion_where("leap"))
         compare("repeat", metrics["repeat_ratio"], tbands.get("repeat_ratio_min"),
                 where=compact_bars(motion["no_repeat"]))
         compare("rest", metrics["rest_ratio"], tbands.get("rest_ratio_min"),
@@ -867,10 +876,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         compare("ins_active", metrics["ins_active_ratio"],
                 tbands.get("ins_active_max"))
         compare("ins_under_vocal", metrics["ins_under_vocal"],
-                tbands.get("ins_under_vocal_max"), actionable=False)
+                tbands.get("ins_under_vocal_max"))
         compare("call_response", call_ratio, tbands.get("call_response_min"))
         compare("chords", metrics["chord_distinct"],
-                tbands.get("chord_distinct_min"), actionable=False)
+                tbands.get("chord_distinct_min"))
         whole = ((variety.get("metrics") or {})
                  .get("rhythm_variety_whole") or {})
         whole_ratio = whole.get("ratio")
@@ -887,17 +896,15 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         compare("rhythm_variety", whole_ratio, tbands.get("rhythm_variety_min"),
                 where=where)
         compare("syl/s", pace.get("syllables_per_second"),
-                tbands.get("syllables_per_second"),
-                actionable=pace.get("source") in ("report", "w:"))
+                tbands.get("syllables_per_second"))
         compare("s/line", pace.get("seconds_per_line"),
-                tbands.get("seconds_per_lyric_line"),
-                actionable=pace.get("source") in ("report", "w:"))
+                tbands.get("seconds_per_lyric_line"))
     metrics["target_compare"] = target_compare
     metrics["flag_locations"] = flag_locations
     metrics["target_loaded"] = bool(target)
-    actionable_deltas = [d for d in target_compare if d["actionable"]]
-    metrics["target_deltas"] = [
-        d["text"] for d in actionable_deltas if not is_accepted(d["text"])]
+    metrics["reference_deltas"] = [
+        d["text"] for d in target_compare if not is_accepted(d["text"])]
+    metrics["target_deltas"] = []
     metrics["accepted_flags"] = accepted_flags
     metrics["auto_breath"] = auto_breath
     if breath_beats is not None:
@@ -914,27 +921,33 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         old_v = "none" if item["default"] is None else item["default"]
         flags.append(f"TARGET edited: {item['key']} {old_v} -> {item['value']}")
 
+    def record_target(msg: str) -> None:
+        """An owner-declared target failure: a real, actionable delta."""
+        flags.append(msg)
+        if not is_accepted(msg):
+            metrics["target_deltas"].append(msg)
+
     if targets:
         if "melisma" in targets and melisma:
             ok = melisma["rate"] >= targets["melisma"]
             metrics["targets"]["melisma_ok"] = ok
             if not ok:
-                flags.append(f"melisma {melisma['rate']:.2f} < target {targets['melisma']}")
+                record_target(f"melisma {melisma['rate']:.2f} < target {targets['melisma']}")
         if "chorus_lift" in targets and lift is not None:
             ok = lift >= targets["chorus_lift"]
             metrics["targets"]["chorus_lift_ok"] = ok
             if not ok:
-                flags.append(f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}")
+                record_target(f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}")
         if "call_response" in targets and call_ratio is not None:
             ok = call_ratio >= targets["call_response"]
             metrics["targets"]["call_response_ok"] = ok
             if not ok:
-                flags.append(f"call-response {call_ratio:.2f} < target {targets['call_response']}")
+                record_target(f"call-response {call_ratio:.2f} < target {targets['call_response']}")
         if "ins_under_vocal" in targets and under_ratio is not None:
             ok = under_ratio <= targets["ins_under_vocal"]
             metrics["targets"]["ins_under_vocal_ok"] = ok
             if not ok:
-                flags.append(
+                record_target(
                     f"ins-under-vocal share {under_ratio:.2f} > target "
                     f"{targets['ins_under_vocal']} (share of sung bars where "
                     f"the instrument also plays; vocal-forward mix)")
@@ -942,22 +955,22 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
             if not ok:
-                flags.append(f"vocal span {span} > target {targets['vocal_span']}")
+                record_target(f"vocal span {span} > target {targets['vocal_span']}")
         if "max_phrase_seconds" in targets:
             ok = run["seconds"] <= targets["max_phrase_seconds"]
             metrics["targets"]["max_phrase_ok"] = ok
             if not ok:
-                flags.append(f"longest vocal run {run['seconds']}s > target {targets['max_phrase_seconds']}s")
+                record_target(f"longest vocal run {run['seconds']}s > target {targets['max_phrase_seconds']}s")
         if "dominant_duration" in targets and dominant_dur is not None:
             ok = dominant_dur <= targets["dominant_duration"]
             metrics["targets"]["dominant_duration_ok"] = ok
             if not ok:
-                flags.append(f"dominant duration share {dominant_dur:.2f} > target {targets['dominant_duration']}")
+                record_target(f"dominant duration share {dominant_dur:.2f} > target {targets['dominant_duration']}")
         if "maqam_fit" in targets and maqam_fit is not None:
             ok = maqam_fit >= targets["maqam_fit"]
             metrics["targets"]["maqam_fit_ok"] = ok
             if not ok:
-                flags.append(f"maqam fit {maqam_fit:.2f} < target {targets['maqam_fit']}")
+                record_target(f"maqam fit {maqam_fit:.2f} < target {targets['maqam_fit']}")
 
     if span > 24:
         diags.append(f"vocal span {span} st is wide; bring the extreme into the same singer's range")
@@ -1272,10 +1285,12 @@ def print_verbose(m: dict, path: str) -> None:
                   f"({duration.get('cap_minutes')} min), {dev_text}; "
                   f"p95 {duration.get('p95_seconds')} s")
     rng = m["range"]
+    rest_sung = m.get("rest_ratio_sung")
+    rest_sung_txt = f"{rest_sung:.2f}" if rest_sung is not None else "n/a"
     print(f"VOCAL range {rng['low_name']}-{rng['high_name']} ({rng['span']} st; "
           f"p50 {m['bands']['vocal_span']['p50'] if m['bands'].get('vocal_span') else '?'}, "
           f"p90 {m['bands']['vocal_span']['p90'] if m['bands'].get('vocal_span') else '?'})"
-          f"  onsets {m['onsets_per_beat']:.2f}/beat  rest {m['rest_ratio']:.2f}")
+          f"  onsets {m['onsets_per_beat']:.2f}/beat  rest {m['rest_ratio']:.2f} (all) / {rest_sung_txt} (sung)")
     if m.get("maqam_fit") is not None:
         print(f"MAQAM {m.get('maqam')} fit {m['maqam_fit']:.0%}  "
               f"expected pc {m.get('maqam_expected')}")
@@ -1324,10 +1339,11 @@ def print_verbose(m: dict, path: str) -> None:
               f"ins {var.get('ins_variety')}  chords {var.get('chord_variety')}")
     if m.get("variety_flags"):
         print("VARIETY FLAGS " + "; ".join(m["variety_flags"][:6]))
-    if m.get("target_compare"):
-        print("TARGET (profile) " + "; ".join(
-            d["text"] + ("" if d["actionable"] else " (info)")
-            for d in m["target_compare"][:14]))
+    if m.get("reference_deltas"):
+        print("REFERENCE (profile, n = 4; context only) " + "; ".join(
+            m["reference_deltas"][:14]))
+    if m.get("target_deltas"):
+        print("TARGET (owner) " + "; ".join(m["target_deltas"][:14]))
     if m.get("flag_locations"):
         print("LOCATIONS (full) " + " | ".join(
             f"{k}: {format_bars(v, 1000) or 'none'}"
@@ -1365,7 +1381,8 @@ def main() -> int:
     ap.add_argument("--craft-thresholds", default=None,
                     help="craft_thresholds.json (default: ../assets/craft_thresholds.json)")
     ap.add_argument("--target-profile", default=None,
-                    help="target_profile.json (default: ../assets/target_profile.json)")
+                    help="optional reference profile (target_profile.json); "
+                         "not loaded unless passed")
     ap.add_argument("--novelty-bank", default=None,
                     help="corpus_fingerprints.bin (default: ../assets/corpus_fingerprints.bin)")
     ap.add_argument("--strict", action="store_true",

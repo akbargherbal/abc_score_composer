@@ -58,7 +58,8 @@ class PaceFixTests(unittest.TestCase):
             json.dump(data, f)
         p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
                  os.path.join(ASSETS, "example_song.abc"), "--report", rep,
-                 "--json"])
+                 "--json", "--target-profile",
+                 os.path.join(ASSETS, "target_profile.json")])
         flags = json.loads(p.stdout)["pace_flags"]
         self.assertTrue(any("add" in f and "tempo <= " in f for f in flags),
                         flags)

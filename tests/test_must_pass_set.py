@@ -21,6 +21,7 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 FIXTURES = os.path.join(BASE, "tests", "fixtures", "good")
+PROFILE = os.path.join(BASE, "assets", "target_profile.json")
 GOOD = ["s00"] + [f"g{i:02d}" for i in range(1, 16)]
 
 STYLE_LINE = re.compile(
@@ -38,9 +39,9 @@ def inspect(path):
     binary = os.environ.get("ABC2MIDI") or shutil.which("abc2midi")
     extra = ["--abc2midi", binary] if binary else []
     plain = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path,
-                 "--json"] + extra)
+                 "--json", "--target-profile", PROFILE] + extra)
     strict = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path,
-                  "--json", "--strict"] + extra)
+                  "--json", "--strict", "--target-profile", PROFILE] + extra)
     card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path] + extra)
     try:
         data = json.loads(plain.stdout)

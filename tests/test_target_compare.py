@@ -24,8 +24,13 @@ def run(args):
                           text=True, cwd=BASE)
 
 
-def inspect(abc, report=None, strict=False):
+PROFILE = os.path.join(ASSETS, "target_profile.json")
+
+
+def inspect(abc, report=None, strict=False, profile=True):
     args = [os.path.join(SCRIPTS, "validate_and_inspect.py"), abc, "--json"]
+    if profile:
+        args += ["--target-profile", PROFILE]
     if report:
         args += ["--report", report]
     if strict:
@@ -54,8 +59,9 @@ class TargetCompareTests(unittest.TestCase):
         self.assertTrue(any(d["metric"] == "chords" and not d["actionable"]
                             for d in data_bear["target_compare"]))
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
-                       bear, "--verbose"]).stdout
+                       bear, "--verbose", "--target-profile", PROFILE]).stdout
         self.assertIn("chords", verbose)
+        self.assertIn("REFERENCE", verbose)
 
     def test_seconds_per_line_gates_with_a_report(self):
         tmp = tempfile.mkdtemp(prefix="abc_pace_")
@@ -94,8 +100,18 @@ class TargetCompareTests(unittest.TestCase):
                  "--intake", os.path.join(ASSETS, "example_intake.json")])
         self.assertEqual(p.returncode, 0, p.stdout)
         data = inspect(abc, rep, strict=True)
-        self.assertFalse(any(d.startswith("step ") for d in data["target_deltas"]))
+        self.assertFalse(any(d.startswith("step ")
+                             for d in data["reference_deltas"]))
+        self.assertEqual(data["target_deltas"], [])
         self.assertTrue(any(f.startswith("ACCEPTED") for f in data["flags"]))
+
+    def test_profile_is_not_loaded_by_default(self):
+        bear = os.path.join(TARGET, "agent", "bear_agent_4-4_93bpm.abc")
+        data = inspect(bear, profile=False)
+        self.assertFalse(data["target_loaded"])
+        self.assertEqual(data["target_compare"], [])
+        self.assertEqual(data["reference_deltas"], [])
+        self.assertEqual(data["target_deltas"], [])
 
     def test_target_defaults_drop_the_taste_bands(self):
         self.assertNotIn("vocal_span", DEFAULT_TARGETS)
@@ -113,6 +129,13 @@ class ComparisonDisplayTests(unittest.TestCase):
     def test_normal_values_keep_two_decimals(self):
         self.assertEqual(format_comparison(0.21, 0.23), ("0.21", "0.23"))
         self.assertEqual(format_comparison(3, 4), ("3", "4"))
+
+
+class RestRatioTests(unittest.TestCase):
+    def test_sung_ratio_excludes_instrumental_bars(self):
+        data = inspect(os.path.join(ASSETS, "example_song.abc"), profile=False)
+        self.assertAlmostEqual(data["rest_ratio"], 0.287, places=2)
+        self.assertAlmostEqual(data["rest_ratio_sung"], 0.109, places=2)
 
 
 class CraftTargetTests(unittest.TestCase):

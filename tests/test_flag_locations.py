@@ -13,6 +13,7 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 ASSETS = os.path.join(BASE, "assets")
+PROFILE = os.path.join(ASSETS, "target_profile.json")
 BEAR = os.path.join(BASE, "tests", "fixtures", "target", "agent",
                     "bear_agent_4-4_93bpm.abc")
 EXAMPLE = os.path.join(ASSETS, "example_song.abc")
@@ -25,7 +26,7 @@ def run(args):
 
 def inspect(path, *extra):
     p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path, "--json",
-             *extra])
+             "--target-profile", PROFILE, *extra])
     return json.loads(p.stdout)
 
 
@@ -55,7 +56,7 @@ class FlagLocationTests(unittest.TestCase):
         self.assertIn("long_note", locs)
         self.assertGreater(len(locs["rhythm_variety"]), 0)
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
-                       BEAR, "--verbose"]).stdout
+                       BEAR, "--verbose", "--target-profile", PROFILE]).stdout
         self.assertIn("LOCATIONS (full)", verbose)
 
 

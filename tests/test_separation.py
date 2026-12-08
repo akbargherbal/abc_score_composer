@@ -39,7 +39,7 @@ def measure(label: str) -> dict:
     path = os.path.join(FIXTURES, group, f"{label}.abc")
     p = subprocess.run(
         [sys.executable, os.path.join(SCRIPTS, "validate_and_inspect.py"),
-         path, "--json"],
+         path, "--json", "--target-profile", PROFILE],
         capture_output=True, text=True, cwd=BASE)
     if p.returncode != 0:
         raise AssertionError(f"{label}: inspect exited {p.returncode}\n{p.stdout}")
@@ -81,7 +81,7 @@ class SeparationTests(unittest.TestCase):
         self.assertLess(repeat_min, self.good_repeat_min())
 
     def test_no_good_score_is_flagged_for_step_or_repeat(self):
-        flagged = {label: [d for d in data.get("target_deltas") or []
+        flagged = {label: [d for d in data.get("reference_deltas") or []
                            if d.startswith(("step ", "repeat "))]
                    for label, data in self.good.items()}
         self.assertEqual({k: v for k, v in flagged.items() if v}, {})
@@ -89,7 +89,7 @@ class SeparationTests(unittest.TestCase):
     def test_every_weak_score_is_flagged_for_both(self):
         missing = {label: [m for m in ("step", "repeat")
                            if not any(d.startswith(m + " ")
-                                      for d in data.get("target_deltas") or [])]
+                                      for d in data.get("reference_deltas") or [])]
                    for label, data in self.weak.items()}
         self.assertEqual({k: v for k, v in missing.items() if v}, {})
 
