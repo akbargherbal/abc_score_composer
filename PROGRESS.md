@@ -4,6 +4,21 @@ Branch: `main` (from `ebdc3d8`)
 Plan: `docs/archive/PLAN_0.2.22.md`
 Last updated: 2026-12-09   Tests: 259 passed, 3 skipped (abc2midi present)
 
+## 0.2.23 (planned) — corpus reuse audit
+
+The corpus is the owner's own 4–5/5-star Arabic pop selection, made for copying,
+adapting, remixing and mixing. This release audits every agent-facing surface
+for explicit, soft or implicit barriers to reuse and replaces them with
+reuse-permissive instructions plus provenance.
+
+- [ ] audit `SKILL.md`, `references/`, script output, `.opencode/agents/composer.md`, the facilitator prompt and the debug template
+- [ ] remove or reframe "do not copy", "novelty", "too close", "original" language
+- [ ] make the corpus visible and easy to reuse (retrieval/import) and record what was used
+- [ ] acceptance tests: a score that reuses or copies corpus material passes; the composer sees no discouraging similarity line
+- [ ] write the audit plan from `docs/CORPUS_REUSE_NOTE.md` §5
+
+Scope note: `docs/CORPUS_REUSE_NOTE.md`.
+
 ## 0.2.22 (native ABC output + final stop bar)
 
 - [x] compiler: paired native `V:` groups, one music line per voice, 1–4 bars

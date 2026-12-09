@@ -14,10 +14,12 @@ its `novelty_check.check()` is broken.
 ## Source corpus
 
 - 670 Suno-generated songs, transcribed with SheetSage2 into two-voice ABC.
+- The source selection is **4–5/5-star Arabic pop**.
 - 599 kept after near-duplicate removal (71 near-duplicate files removed).
 - 596 have a usable vocal track and are represented in the fingerprint bank.
 - Transcriptions use 12-TET quantization, so there are no quarter-tones.
-- The corpus has no lyrics, no quality ratings, and no human curation.
+- The corpus has no lyrics and no rating labels; it has no expert human
+  curation beyond the star-rating selection.
 
 **The phrases and fingerprints derive from AI-generated songs.** They are
 advisory composition aids, not human-authored reference material and not a

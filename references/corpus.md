@@ -1,6 +1,6 @@
 # Corpus reference
 
-Mined from the 670 SheetSage2 files. Empty-vocal files are excluded from vocal statistics; off-meter bars are ignored for phrase lengths. The corpus has **no `w:` lyrics**, so melisma and text-setting cannot be benchmarked from it.
+Mined from the 670 SheetSage2 transcriptions of a **4–5/5-star Arabic pop** selection. Empty-vocal files are excluded from vocal statistics; off-meter bars are ignored for phrase lengths. The corpus has **no `w:` lyrics** and no rating labels in the transcriptions, so melisma and text-setting cannot be benchmarked from it.
 
 ## Target profile (0.2.6)
 
