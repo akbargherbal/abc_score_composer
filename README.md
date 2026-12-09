@@ -15,9 +15,10 @@ Version 0.2.x adds the missing **vocal craft** layer. The corpus can measure a
 transcription, but it has no lyrics, so it cannot tell whether a tune follows
 the words. Since 0.2.19 the default inspector card is deliberately minimal:
 hard gates, the lyric `DURATION` result and the measured vocal range. CRAFT,
-target comparison, variety, PACE, corpus bands and novelty remain in the JSON
-and under `--verbose`; they are references measured on a small sample, not
-targets, and the agent is not asked to chase them. Since 0.2.7 the score length
+target comparison, variety, PACE and corpus bands remain in the JSON and under
+`--verbose`; the source match is reviewer-only (`--sources`). They are
+references measured on a small sample, not targets, and the agent is not asked
+to chase them. Since 0.2.7 the score length
 is bounded by the Arabic letter count in the lyrics. Form plans, per-bar meter,
 intra-bar chords and declared style exceptions are optional Blueprint features.
 Since 0.2.8 a `compile_abc.py --check` dry run reports all fill problems at
@@ -149,7 +150,7 @@ the AI-generated source corpus) is in `assets/PROVENANCE.md`.
 
 - **Phrase seeds.** `assets/phrase_bank.json` holds 48 real vocal phrases in
   the Blueprint `degree:beats` grammar. Intake prints up to three matching
-  8-beat seeds with `--seeds N` (default `0`, off; cap 3):
+  8-beat seeds by default (`--seeds N`, cap 3; `--seeds 0` opts out):
 
   ```bash
   python3 scripts/intake_lyrics.py --in prompt.txt -o intake.json \
@@ -159,11 +160,14 @@ the AI-generated source corpus) is in `assets/PROVENANCE.md`.
   Seeds are stdout-only: `intake.json` and the skeleton are unchanged. They
   are offered only for 8-beat lines; a 16-beat shatr gets no seed rather than a
   mismatched one. `mode=any` marks a fallback when the maqam has no matching
-  phrase. The whole block is capped at 400 bytes and carries no source key.
-- **Novelty advisory.** `scripts/novelty_check.py` compares a compiled melody
-  with `assets/corpus_fingerprints.bin` (a 630 KB bottom-256 sketch of 596
-  deduped songs, stamped threshold `0.08`). The inspector prints a `NOVELTY`
-  line under `--verbose` only. It never fails a build or rewrites a melody.
+  phrase. The whole block is capped at 400 bytes; each seed names its source
+  and bars.
+- **Source match (reviewer-only).** `scripts/novelty_check.py` compares a
+  compiled melody with `assets/corpus_fingerprints.bin` (a 630 KB bottom-256
+  sketch of 596 deduped songs, stamped threshold `0.08`). It prints a neutral
+  `SOURCE MATCH` line, with no status or verdict. The inspector shows it only
+  with `--sources`; default and `--verbose` are silent. It never fails a build
+  or rewrites a melody.
 - **Dedup profile candidate.** `assets/corpus_profile.dedup.candidate.json` is
   for inspection only; `assets/corpus_profile.json` is unchanged.
 
@@ -185,8 +189,8 @@ fallback, a full compile/validate round trip, the report `line_map`,
 bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
 profile regeneration, form plans and per-bar meter, intra-bar chords, target
 comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
-novelty controls, the syllable-driven line grid, and the seed budget, schema
-guard, and 16-beat rule. The 0.2.22 suite is 259 tests, 3 skipped.
+source-match controls, the syllable-driven line grid, and the seed budget,
+schema guard, and 16-beat rule. The 0.2.23 suite is 275 tests, 3 skipped.
 
 ## Files
 
@@ -199,10 +203,10 @@ guard, and 16-beat rule. The 0.2.22 suite is 259 tests, 3 skipped.
 - `assets/target_profile.json` — `target_profile/2`: LoRA range, tessitura, harmony, Ins/melody bands, defaults, and source.
 - `assets/example_*` — a working 30-bar example (prompt, intake, skeleton, Blueprint, ABC).
 - `assets/phrase_bank.json` — 48 optional 8/16-beat vocal phrases (`phrase_bank/2`).
-- `assets/corpus_fingerprints.bin` — bottom-256 novelty sketch (630 KB, threshold 0.08).
+- `assets/corpus_fingerprints.bin` — bottom-256 source-match sketch (630 KB, threshold 0.08).
 - `assets/corpus_profile.dedup.candidate.json` — deduped profile candidate, inspection only.
 - `assets/PROVENANCE.md` — abcsim tag/commit, source corpus, SHA-256 for every asset.
-- `scripts/novelty_check.py` — stdlib-only advisory novelty check.
-- `tests/fixtures/` — the reference scores, the form-plan fixture, the target/sectioned fixtures, and the novelty control.
-- `docs/DEBUG_SESSION_TEMPLATE.md` — the generic 0.2.22 debug-session zip and setup steps (session artifact; not installed by `install.sh`).
-- `docs/SESSION_CONTEXT.md` — the v0.2.22 debugging idea, state and reading order.
+- `scripts/novelty_check.py` — stdlib-only neutral source matcher (reviewer-only).
+- `tests/fixtures/` — the reference scores, the form-plan fixture, the target/sectioned fixtures, and the source-match control.
+- `docs/DEBUG_SESSION_TEMPLATE.md` — the generic 0.2.23 debug-session zip and setup steps (session artifact; not installed by `install.sh`).
+- `docs/SESSION_CONTEXT.md` — the v0.2.23 debugging idea, state and reading order.

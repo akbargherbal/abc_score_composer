@@ -218,8 +218,8 @@ The preflight does not fix anything. A defect is evidence.
 
 | path | content |
 |---|---|
-| `.opencode/skills/abc-score-writer/` | 0.2.22 skill (native ABC output + stop bar; scripts, references, assets) |
-| `.opencode/agents/composer.md` | composer subagent; chooses tempo/form, fixes hard gates only |
+| `.opencode/skills/abc-score-writer/` | 0.2.23 skill (corpus reuse + native ABC output + stop bar; scripts, references, assets) |
+| `.opencode/agents/composer.md` | composer subagent; chooses tempo/form, fixes hard gates, reuses source with provenance |
 | `sessions/from_the_end/inputs/` | empty except `README.md`; put the score here |
 | `sessions/from_the_end/preflight.py` | preflight script (copy/defect check) |
 | `sessions/from_the_end/measure.py` | local inspector wrapper; emits duration, notes/syllable and target-profile status |
@@ -234,7 +234,7 @@ The preflight does not fix anything. A defect is evidence.
 | `sessions/from_the_end/DEBUG_REPORT.md` | structured deliverable, including process defects |
 | `docs/ai_tools_principles.md` | the charter |
 | `docs/SESSION_CONTEXT.md` | read first: the idea, the state, the reading order |
-| `docs/PROVENANCE.md` | what 0.2.22 changed and why; no prior-run target |
+| `docs/PROVENANCE.md` | what 0.2.23 changed and why; no prior-run target |
 
 ## Provenance
 
@@ -253,6 +253,8 @@ The preflight does not fix anything. A defect is evidence.
   paired-voice ABC + default stop bar) and keeps the r2.4 protocol. The
   template docs name the native format so a debug session can catch a
   regression.
+- r2.5 rebuilds the inner skill from 0.2.23 (corpus reuse audit) and keeps the
+  r2.4 protocol.
 - This is a session artifact, not part of the installed skill. `install.sh`
   does not copy `docs/` or the template.
 

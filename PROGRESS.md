@@ -3,6 +3,7 @@
 Branch: `main` (from `9ccfc82`)
 Plan: `docs/archive/PLAN_0.2.23.md`
 Last updated: 2026-12-09   Tests: 275 passed, 3 skipped (abc2midi present)
+Next: `docs/DELIBERATION_paradigm_shift.md` — the paradigm deliberation. No code or release until the smallest experiment is agreed.
 
 ## 0.2.23 (released) — corpus reuse audit
 

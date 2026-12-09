@@ -1,13 +1,16 @@
 # Note to future self: the corpus is source material
 
 **Date:** 2026-12-09  
-**Target release:** **v0.2.23** (planned; `VERSION` stays 0.2.22 until the
-release work starts).  
+**Applied in:** **v0.2.23** (released 2026-12-09).
+
 **Status:** policy note. It overrides any earlier wording, test, prompt or tool
 message that implies copying from the corpus is prohibited, discouraged, or
 suspicious.  
 **Read with:** `docs/DELIBERATION_paradigm_shift.md`,
 `references/corpus.md`, `assets/PROVENANCE.md`.
+
+The audit is complete. §4 records the **pre-audit** state, not the current
+state. For current behavior, see `CHANGELOG.md` 0.2.23 and `SKILL.md`.
 
 ---
 
@@ -74,7 +77,7 @@ reuse; a tool that quietly makes the agent avoid it has failed the purpose.
 
 ---
 
-## 4. Known places to audit (current state)
+## 4. Pre-audit snapshot (historical)
 
 | Place | Current state | What to do |
 |---|---|---|
@@ -96,7 +99,7 @@ reuse; a tool that quietly makes the agent avoid it has failed the purpose.
 
 ---
 
-## 5. The audit plan to write next
+## 5. The audit plan (applied in 0.2.23)
 
 A separate plan should make this concrete. At minimum:
 
