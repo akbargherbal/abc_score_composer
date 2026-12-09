@@ -1,0 +1,275 @@
+# Migration notes: the skill and the paradigm
+
+**Subtitle:** Anticipated problems, anti-patterns and open questions
+
+**Status:** OPEN — a living record for the migration sessions. No code.  
+**Opened:** 2026-12-09  
+**Owner:** the project owner  
+**Companion:** `docs/DELIBERATION_paradigm_shift.md`  
+**Rule:** record what might break, rot or turn into ceremony *before* anything is
+changed. This is a risk map, not a plan.
+
+> A living document: the current understanding, not the history. When a finding
+> is superseded, replace it; when a decision is made, it goes in the
+> deliberation’s decision log. Do not append a second version.
+
+**In one paragraph.** The skill works. The paradigm is a different way of
+deciding. The migration is not an import: the v0223 session ran blind to this
+skill, so its words and artifacts collide with ours. The technical surface is
+small — the tools, gates and notation stay — which is exactly why the danger is
+absorption rather than breakage. The migration must rename honestly, make the
+shape a source rather than a ritual, and prove the change with the ear. This
+document keeps the anticipated problems visible while we do that.
+
+---
+
+## 0. How to read this
+
+- One problem per section; a finding is written down before it is solved.
+- **Feature or shift?** unchanged from the deliberation.
+- **No code, no schema.** This is anticipation, not implementation.
+- If a finding is settled, it moves to the deliberation’s decision log; if it is
+  wrong, it is replaced. This file is not a second deliberation.
+
+---
+
+## 1. The frame
+
+- **Migration, not import.** The v0223 session had no context of this skill. It
+  used “brief” and “shape” innocently. Take the *habits*, not the table.
+- **The skill is not sacred.** It can be renamed, reordered and cut. What must
+  survive: the tools, the hard gates, native ABC, the notation math.
+- **JS→TS, not an engine swap.** Add the new layer gradually; keep the runtime
+  working; let the ear be the compiler.
+- **The Antara plan is a specimen, not a target.** The value is the missing
+  habit, not the artifacts.
+
+---
+
+## 2. Vocabulary collisions
+
+| Word | In the skill today | In the paradigm | Resolution |
+|---|---|---|---|
+| **brief** | the style block intake parses; `intake_lyrics.py` calls its output “a compact structural brief” | the interpreter’s approved reading | reserve **brief** for the reading; call the old one the **style prompt** |
+| **shape** | only “line shape” (a craft term, a smaller unit) | the composer’s one-page piece shape | **shape** = the page; “line shape” stays a craft term |
+| **form plan** | `form_plan/1` JSON, authoritative for sections and bars | the machine-readable translation of the shape | keep **form plan** for the JSON; the shape feeds it |
+
+**Settled in principle:** brief = the reading; style prompt = the raw style
+block; shape = the composer’s page; form plan = the JSON.
+
+**Still open:** the arrow. Who reads the style prompt? The composer still needs
+tempo, maqam and meter, which prose does not carry. Does the brief carry them,
+does the composer keep the style prompt for technical parameters, or does the
+shape decide them? This is the first real decision, not a label.
+
+---
+
+## 3. Paper on the wall
+
+A document is paper when it is approved, admired and filed — and never open at
+the moment a decision is made. It fails one of two ways: it decides nothing, or
+it decides the *judgment* instead of the music.
+
+Working names for the failure modes:
+
+### 3.1 The brief
+
+- **The Mirror** (and **the Adjective**). Restates the input in better prose, or
+  says “powerful yet tender.” No bar can honor it or violate it.
+- **The Spec** (and **the Cage**). Specifies so much it becomes a second
+  implementation. The composer obeys the letter and the reading dies; or quietly
+  disobeys and the brief is a lie.
+- **The Late Brief** (and **the Confident Guess**). Arrives after the score, or
+  never in the composer’s context; or the interpreter asserts a meaning the
+  owner never gave. The decision was already made — by time, or by the
+  interpreter.
+- **The Brief That Sings.** The prose is so moving the owner approves the
+  writing, not the song. The brief does the emotional work; the score gets a
+  pass. The most dangerous, because it looks like success.
+
+### 3.2 The shape
+
+- **The Form Plan in Prose** (and **the Default**). Section order and bars, no
+  relations — it duplicates intake. Or “cold, then hot, then quiet” with no
+  proportions, and the composer’s habits fill the gaps.
+- **The Spreadsheet** (and **the Tyrant**). Density 8, intensity 7, 16 bars: the
+  owner cannot judge it, the composer fills to numbers, the ear is replaced by a
+  table. Or the shape becomes a gate and deviation is forbidden.
+- **The Filing Cabinet** (and **the Diary**). Approved, then never opened during
+  the fill; the composer fills left to right and the shape fades. Or written
+  after the notes, always true, never guiding.
+- **The Permission Slip** (and **the Trailer**). The composer writes the plan
+  for the music it already intends, so the plan certifies the default. Or the
+  story is so vivid the owner hears the imagined piece and credits the written
+  one.
+
+### 3.3 Shared
+
+- **The Ritual.** Produced because the process requires it. Delete it and
+  nothing changes.
+- **The Duplicate.** The brief and the shape say the same thing at two lengths.
+- **The Verdict.** The document becomes the judge: “the brief says X, so it is
+  good.” The ear is displaced.
+- **The Product.** The paperwork is delivered as if it were the song.
+
+### 3.4 The four tests
+
+1. **Deletion.** If we delete it, which decision changes?
+2. **Contradiction.** Can the score prove it wrong?
+3. **Swap.** Swap it with another song’s document. Does the output change?
+4. **Timing.** Who reads it, and is there still a decision to make when they do?
+
+### 3.5 Signals of absorption
+
+| Signal | What it means |
+|---|---|
+| The form matches the lyric headers | the shape did not overrule the skeleton |
+| The shape is in the package but not in the fill | filing cabinet |
+| The read-back names checks, not bars | the shape was adjectives |
+| The owner retells the brief, not the piece | the brief sings; no witness |
+| The old loop sentence survives | the order did not change |
+
+---
+
+## 4. The shape as a source, not a judge
+
+A source is read from, not answered to. The brief says *why*; the shape says
+*when*; the notes say *how*. Each is the next link’s premise, not its judge.
+
+**Its influence is over three things only:**
+
+- **Order** — what happens, in what sequence, for how long. The form plan can
+  carry this.
+- **Relation** — what returns, what contrasts, what is withheld, where the peak
+  sits relative to the density. The form plan cannot carry this; it is why the
+  shape exists.
+- **Memory** — the whole-piece view a bar-by-bar fill cannot hold.
+
+**It is not a source of:**
+
+- **Content** — pitches, rhythms, ornaments. The fill decides.
+- **Verdict** — good or bad. The ear decides.
+- **Permission** — whether to proceed. The owner decides.
+
+**Two measures of influence:**
+
+- **Leverage.** Change the shape and the music should change. Move the peak and
+  the density, register and silence follow; change the return and the last
+  section follows; delete the shape and the skeleton’s default returns.
+- **Legibility.** A judge says “no.” A source says “this is what you are
+  deviating from.” The shape does not forbid departure; it makes departure mean
+  something.
+
+---
+
+## 5. Preventing the shape from becoming ritual
+
+The test is the definition: **if deleting it changes nothing, it is ceremony.**
+The skill already gives the seam: `SKILL.md` says the skeleton is *“a starting
+point, not a decision.”* The shape is supposed to be that decision.
+
+**The comparison:** if the shape leaves the skeleton’s form intact — same
+sections, same proportions, no new relation — it decided nothing.
+
+**Four conditions for a real shape:**
+
+1. **It overrules the default at least once.** The peak in the wound, not the
+   battle; a return the headers do not have; a silence the default would not
+   leave. A shape that cannot lose is a ritual.
+2. **The form plan is derived from it, not from the skeleton.** The form plan is
+   where the shape becomes enforceable in the only way the skill allows:
+   section order and bar counts. Delete the shape and the skeleton’s form wins
+   again.
+3. **The fill is written against its relations, section by section.** The form
+   plan carries order and bars; the shape carries sparsest, return, hang. If the
+   composer fills left to right and never opens the shape, it is a filing
+   cabinet.
+4. **The read-back answers it.** Each relation gets a bar number or an
+   admission. A claim that cannot be answered with a bar was an adjective;
+   delete it.
+
+**The human condition: a witness.** The owner sees the story before the notes
+and can retell it in 60 seconds. A shape only its author reads is a diary.
+Approval is the moment the shape becomes someone else’s expectation.
+
+**The trap:** fixing ritual by making the shape a gate. If it becomes a schema
+or a pass/fail check, it turns into the Spreadsheet or the Tyrant. The shape is a
+source, not a judge. The form plan carries the bars; the composer holds the
+relations; the tools measure; the ear decides.
+
+**A ritual has no witness and no wager. Give the shape both.**
+
+---
+
+## 6. Difficulty
+
+**Technically small; behaviorally large.** The tools barely move. The risk is not
+breakage; it is absorption — doing the migration superficially and changing
+nothing.
+
+**Easy:**
+
+- The rename (a handful of doc lines).
+- The new artifacts are prose; no schema, no dependency.
+- The form plan already exists and is authoritative.
+- Compile, inspect, validate, package are untouched.
+
+**Small but fiddly:**
+
+- `SKILL.md` is a **1,180-word contract** with a test that pins its headings
+  (`tests/test_skill_md_contract.py`). Brief and shape cannot be appended; they
+  must replace detail or move to references.
+- `scripts/intake_lyrics.py` (~65 KB) prints corpus seeds by default and target
+  p50s. Putting the corpus after the shape means changing that default or the
+  role’s attention; the file has golden tests.
+- The composer role lives inside
+  `docs/templates/abc-debug-template-0.2.23.zip`. Easy to edit; still a packaged
+  artifact.
+
+**Genuinely hard:**
+
+- Making the shape a source, not a ritual. No tool enforces it.
+- Making the owner the witness. The process cannot force attention.
+- Changing the default and the order. The old loop remains the path of least
+  resistance.
+- Proving it with the ear.
+
+**The comparison:** a JS→TS migration with a weak compiler. Types can be added,
+but nothing forces the runtime to be right; behaviour and tests do. Here the
+“compiler” checks notation only. The strategy is checked by listening.
+
+**Bottom line:** low risk of breaking; high risk of doing it and nothing
+changing. Easy to perform; hard to make real.
+
+---
+
+## 7. Open questions
+
+| # | Question | Lean |
+|---|---|---|
+| 1 | Who reads the style prompt, and what does the brief carry? | the arrow is open; the composer may still need it for tempo, maqam, meter |
+| 2 | Does the shape travel in the package? | yes, with the contract and the decision record |
+| 3 | Is the shape approved before notes, or only seen? | seen and retold in 60 seconds; approval is the stronger form |
+| 4 | How is the read-back recorded? | one line per relation: bar or admission |
+| 5 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
+| 6 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
+| 7 | What counts as “not absorbed”? | the shape changes the form; the ear hears it |
+
+---
+
+## 8. Pointers
+
+| Document | What it is |
+|---|---|
+| `docs/DELIBERATION_paradigm_shift.md` | the paradigm, the tests, the experiments |
+| `docs/CONTRACT_antara.md` | the six promises and the decision record |
+| `SKILL.md` | the agent-facing contract; the loop and the word budget |
+| `scripts/intake_lyrics.py` | seeds, p50s, intake |
+| `tests/test_skill_md_contract.py` | the word budget and fixed headings |
+| `docs/templates/abc-debug-template-0.2.23.zip` | the live composer role |
+| `local_workspace/v0223/` | the foreign session and its artifacts |
+
+---
+
+*Anticipation, not a plan. When a finding is settled, it moves to the
+deliberation’s decision log.*
