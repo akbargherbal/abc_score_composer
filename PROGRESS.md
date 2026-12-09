@@ -1,7 +1,7 @@
 # abc-score-writer 0.2.22: progress
 
 Branch: `main` (from `ebdc3d8`)
-Plan: `local_workspace/v0222/PLAN_0.2.22.md`
+Plan: `docs/archive/PLAN_0.2.22.md`
 Last updated: 2026-12-09   Tests: 259 passed, 3 skipped (abc2midi present)
 
 ## 0.2.22 (native ABC output + final stop bar)
@@ -21,6 +21,8 @@ Last updated: 2026-12-09   Tests: 259 passed, 3 skipped (abc2midi present)
 Suite: 259 passed, 3 skipped (abc2midi present). Dist and template extracted and
 checked; the 0.2.22 package passes its own suite.
 
+Archive: `docs/archive/PLAN_0.2.22.md`.
+
 ## 0.2.21 (the P0 contract + r2.4 debug-session fixes)
 
 - [x] P0 charter pass: remove `SHARE_MAX`, tempo defaults/floors, default targets;
@@ -34,6 +36,10 @@ checked; the 0.2.22 package passes its own suite.
 - [x] Instrument texture reference and the notation-demo label
 - [x] duration/test-reference doc fixes
 - [x] release: `dist/abc-score-writer-0.2.21.zip` and `.skill`
+
+Archive: `docs/archive/PLAN_0.2.21.md`,
+`docs/archive/DECISION_0.2.21.md`,
+`docs/archive/SNAGS_R2.3_VERIFICATION.md`.
 
 ## 0.2.20 (the frame, not the tempo)
 
