@@ -15,7 +15,11 @@ Last updated: 2026-12-09   Tests: 259 passed, 3 skipped (abc2midi present)
 - [x] tests: native format, note/rest ending, meter, durations, trim parity
 - [x] example and main goldens refreshed; validation goldens unchanged
 - [x] debug template 0.2.22 (`docs/templates/abc-debug-template-0.2.22.zip`)
-- [ ] release: `dist/abc-score-writer-0.2.22.zip` and `.skill`
+- [x] release: `dist/abc-score-writer-0.2.22.zip` and `.skill`
+- [x] template: `docs/templates/abc-debug-template-0.2.22.zip`
+
+Suite: 259 passed, 3 skipped (abc2midi present). Dist and template extracted and
+checked; the 0.2.22 package passes its own suite.
 
 ## 0.2.21 (the P0 contract + r2.4 debug-session fixes)
 
