@@ -11,6 +11,7 @@ workflow produced it, so the archive lists in pipeline order:
     04_song.abc
     05_song.report.json
     06_song.validation.abc
+    07_provenance.json         optional source-use receipt
 
 The numbers are fixed slots, not a running count: a skipped optional file
 leaves a gap rather than renumbering the rest, so ``01_`` is always the
@@ -44,6 +45,7 @@ SLOTS = [
     ("abc", "04", "song.abc", True),
     ("report", "05", "song.report.json", True),
     ("validation", "06", "song.validation.abc", True),
+    ("provenance", "07", "provenance.json", False),
 ]
 
 

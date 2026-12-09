@@ -24,6 +24,19 @@ SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
 | `flag_exceptions` | A declared trait the owner accepts: `[{"flag":"<verbose flag>","reason":"why"}]`. Prints `ACCEPTED` in the JSON/verbose card; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
 | `breath_beats` | Explicit trailing breath, honoured as written. If the bar has no room, a non-blocking `breath_space` note is reported and notes are left unchanged. |
+| `provenance` | Optional list of source-use receipts. The compiler copies it to the report; `package_out.py --provenance` adds `07_provenance.json`. It never blocks a score. |
+
+A provenance entry is a receipt, not a verdict:
+
+```json
+{"line":"verse_1.L1","kind":"phrase","phrase_id":"P001",
+ "source_id":"suno-0031.abc","source_bars":[63,64],
+ "adaptation":"kept rhythm; new ending"}
+```
+
+`kind` is `phrase`, `section` or `whole-song`. A whole-song copy uses
+`"source_bars":"all"` or the bar range. Copying, adapting and remixing the
+owner's corpus are allowed and encouraged. `corpus_use.py` writes this list.
 
 Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/metrics.md`.
 
@@ -184,6 +197,8 @@ an error: the notes stay exactly as written.
 
 The default card prints the hard-gate result, the lyric `DURATION` result and
 the measured `VOCAL range`; `TARGET edited` and a failing `DURATION` also print.
-`--verbose` adds the full measurement card, `LOCATIONS` and novelty. `--json` exposes every measurement, including
-`target_compare` and `target_deltas`. On success the default card is the `OK`
-line plus the range and duration lines.
+`--verbose` adds the full measurement card and `LOCATIONS`. The source match is
+reviewer-only and appears only with `--sources`; it is a neutral receipt, not a
+verdict. `--json` exposes every measurement, including `target_compare`,
+`target_deltas` and (with `--sources`) `source_match`. On success the default
+card is the `OK` line plus the range and duration lines.

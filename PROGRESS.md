@@ -1,23 +1,30 @@
-# abc-score-writer 0.2.22: progress
+# abc-score-writer 0.2.23: progress
 
-Branch: `main` (from `ebdc3d8`)
-Plan: `docs/archive/PLAN_0.2.22.md`
-Last updated: 2026-12-09   Tests: 259 passed, 3 skipped (abc2midi present)
+Branch: `main` (from `9ccfc82`)
+Plan: `docs/archive/PLAN_0.2.23.md`
+Last updated: 2026-12-09   Tests: 275 passed, 3 skipped (abc2midi present)
 
-## 0.2.23 (planned) — corpus reuse audit
+## 0.2.23 (released) — corpus reuse audit
 
 The corpus is the owner's own 4–5/5-star Arabic pop selection, made for copying,
 adapting, remixing and mixing. This release audits every agent-facing surface
 for explicit, soft or implicit barriers to reuse and replaces them with
 reuse-permissive instructions plus provenance.
 
-- [ ] audit `SKILL.md`, `references/`, script output, `.opencode/agents/composer.md`, the facilitator prompt and the debug template
-- [ ] remove or reframe "do not copy", "novelty", "too close", "original" language
-- [ ] make the corpus visible and easy to reuse (retrieval/import) and record what was used
-- [ ] acceptance tests: a score that reuses or copies corpus material passes; the composer sees no discouraging similarity line
-- [ ] write the audit plan from `docs/CORPUS_REUSE_NOTE.md` §5
+- [x] audit `SKILL.md`, `references/`, script output, `.opencode/agents/composer.md`, the facilitator prompt and the debug template
+- [x] remove or reframe "do not copy", "novelty", "too close", "original" language
+- [x] make the corpus visible and easy to reuse (retrieval/import) and record what was used
+- [x] acceptance tests: a score that reuses or copies corpus material passes; the composer sees no discouraging similarity line
+- [x] write the audit plan from `docs/CORPUS_REUSE_NOTE.md` §5 → `docs/PLAN_0.2.23.md`
 
-Scope note: `docs/CORPUS_REUSE_NOTE.md`.
+Plan: `docs/archive/PLAN_0.2.23.md`. Scope note: `docs/CORPUS_REUSE_NOTE.md`.
+
+Suite: 275 passed, 3 skipped (abc2midi present). Dist and template extracted and
+checked; the 0.2.23 package passes its own suite.
+
+Archive: `docs/archive/PLAN_0.2.23.md`.
+
+Decision log: `docs/DELIBERATION_paradigm_shift.md` §12.2 (2026-12-09).
 
 ## 0.2.22 (native ABC output + final stop bar)
 

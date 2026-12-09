@@ -791,6 +791,7 @@ proposal changes none of those four, the brief will be absorbed.
 |---|---|---|
 | 2026-12-09 | Open this deliberation; do not implement yet | accepted |
 | 2026-12-09 | Reframe the document from brief/shape/corpus to the paradigm shift | accepted |
+| 2026-12-09 | **0.2.23 corpus reuse audit**: the corpus is the owner's source material; copying, adapting and remixing are allowed and encouraged. The audit removes "do not copy", "novelty", "plagiarism", "too close", "not original", "avoid" from agent-facing surfaces. The corpus is visible (CORPUS line, default SEED phrases, `corpus_use.py`), provenance is a receipt (`meta.provenance`, `07_provenance.json`), the source matcher (`novelty_check.py`) is neutral and reviewer-only (`--sources`). No originality gate. | accepted |
 | — | — | no design decisions yet |
 
 ---

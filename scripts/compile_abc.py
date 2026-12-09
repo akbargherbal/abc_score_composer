@@ -1349,6 +1349,13 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     report.update(more)
     if line_plan_applied:
         report["line_plan_applied"] = True
+    # Provenance is a receipt, not a gate: copy it through unchanged.
+    provenance = meta.get("provenance")
+    if provenance:
+        report["provenance"] = provenance
+        if not isinstance(provenance, list):
+            report["provenance_note"] = (
+                "provenance is copied as-is; expected a list of entries")
     return {
         "ok": True,
         "abc": abc_text,

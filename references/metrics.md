@@ -124,7 +124,8 @@ The pattern is the sequence of event types and durations in a sung bar:
 The ratio is distinct patterns ÷ sung bars. A copied chorus counts once, so a
 verbatim repeat neither raises nor lowers it. With fixed group counts the
 ceiling is **not** about 0.2: varying how each bar is split raises the ratio,
-and copying a few bar templates lowers it.
+and a run of copied bar templates lowers it. This is a pitch-blind description
+for the reviewer; it never asks the composer to avoid reuse.
 
 ## Hard gates and context
 

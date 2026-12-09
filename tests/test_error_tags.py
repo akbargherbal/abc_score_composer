@@ -120,7 +120,7 @@ class ErrorTagTests(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0)
             self.assertRegex(p.stderr.strip(), r"^\[missing_file\]")
 
-    def test_novelty_error_is_tagged(self):
+    def test_source_match_error_is_tagged(self):
         with tempfile.TemporaryDirectory() as tmp:
             lonely = os.path.join(tmp, "novelty_check.py")
             shutil.copy(os.path.join(SCRIPTS, "novelty_check.py"), lonely)
@@ -128,7 +128,7 @@ class ErrorTagTests(unittest.TestCase):
                      "--bank", os.path.join(ASSETS,
                                             "corpus_fingerprints.bin")])
             self.assertNotEqual(p.returncode, 0)
-            self.assertRegex(p.stderr.strip(), r"^\[novelty\]")
+            self.assertRegex(p.stderr.strip(), r"^\[source_match\]")
 
     def test_success_output_has_no_failure_tag(self):
         with tempfile.TemporaryDirectory() as tmp:

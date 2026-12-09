@@ -2,8 +2,8 @@
 """Contract test for SKILL.md after the 0.2.21 charter fix.
 
 The file is the agent-facing contract, not a patch log.  It must stay short,
-contain no taste thresholds, and keep a single home for each rule.  0.2.22
-adds the compiler-owned output-format section, so the budget grew by 100 words.
+contain no taste thresholds, and keep a single home for each rule.  0.2.22 adds the compiler-owned output-format section; 0.2.23 adds the visible
+corpus/source pointer and provenance line.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import unittest
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(BASE, "SKILL.md")
-MAX_WORDS = 1150
+MAX_WORDS = 1180
 
 
 class SkillMdContractTests(unittest.TestCase):
@@ -33,9 +33,17 @@ class SkillMdContractTests(unittest.TestCase):
             "1–1.3", "1-1.3", "target edited",
             "duration window until", "lyric duration window passes",
             "tempo_defaults", "tempo_floors", "share_max",
+            "do not copy", "not original", "novelty", "plagiarism",
+            "too close", "your own setting", "avoid copying",
         ]
         for phrase in banned:
             self.assertNotIn(phrase, self.lower, phrase)
+
+    def test_corpus_is_visible_and_reusable(self):
+        self.assertIn("corpus", self.lower)
+        self.assertIn("source", self.lower)
+        self.assertIn("provenance", self.lower)
+        self.assertIn("references/corpus.md", self.text)
 
     def test_required_sections(self):
         for heading in (

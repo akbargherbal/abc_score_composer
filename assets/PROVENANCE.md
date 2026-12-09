@@ -21,9 +21,10 @@ its `novelty_check.check()` is broken.
 - The corpus has no lyrics and no rating labels; it has no expert human
   curation beyond the star-rating selection.
 
-**The phrases and fingerprints derive from AI-generated songs.** They are
-advisory composition aids, not human-authored reference material and not a
-plagiarism verdict.
+**The phrases and fingerprints derive from AI-generated songs.** They are the
+owner's source material: copy, adapt and reuse them. The source matcher and the
+provenance ledger are receipts for the human reviewer; they are not warnings,
+originality tests or plagiarism verdicts.
 
 ## Files and SHA-256
 
@@ -33,31 +34,33 @@ plagiarism verdict.
 | `assets/corpus_fingerprints.bin` | 630,382 | `d2bfa38503e8ba6cdaebbfc09b502a4699ac97b038352fbbd0a63a6f1c6b4830` |
 | `assets/corpus_profile.dedup.candidate.json` | 20,371 | `69980610e4db09953fb8473e424ac637e5220103125f440ab3b50d90104df430` |
 | `scripts/novelty_check.py` | 14,736 | `c8e33b842bcd3ceae01977cc01ce0437c6c64c4a8580d7e4a1597d254f0d25c6` |
+| `scripts/corpus_use.py` | 0 | `0` |
 | `tests/fixtures/suno-0100.abc` | 4,563 | `f819582caf1eca48225f87cccb55f7bf91db1afa0e16063c5e767c343597d2d7` |
 
 `tests/fixtures/suno-0100.abc` is an unmodified corpus song from
-`670_arabic_songs_abc_scores.zip` (same abcsim commit). It exists only as the
-positive control for the novelty check; it is not used at composition time.
+`670_arabic_songs_abc_scores.zip` (same abcsim commit). It exists as the
+positive control for the source match and as a whole-song reuse fixture. It is
+source material; copying and adapting it are allowed.
 
 ## What is shipped and what is not
 
 - `phrase_bank.json` — shipped, read by `scripts/intake_lyrics.py` only.
 - `corpus_fingerprints.bin` — shipped (`bottom-256` sketch, stamped threshold
-  `0.08`), read by `scripts/novelty_check.py` only.
+  `0.08`), read by the reviewer-only source matcher.
 - `corpus_profile.dedup.candidate.json` — shipped for inspection only. **Not
   adopted.** `assets/corpus_profile.json` is unchanged.
-- `novelty_check.py` — shipped beside `abc_common.py`.
+- `novelty_check.py` — the source matcher, shipped beside `abc_common.py`.
 - abcsim's `assets/alt/` fingerprint variants (`full`, `k512`, `k128`, `k64`)
   are **not** shipped. Phase 7 may swap one in later.
 - abcsim's own source, tests, and documentation are not copied.
 
-`novelty_check.py` is MIT-licensed (Copyright (c) 2026 akbargherbal), the same
-license as this repository.
+`novelty_check.py` (the source matcher) is MIT-licensed (Copyright (c) 2026
+akbargherbal), the same license as this repository.
 
-## Target profile and target fixtures (not from abcsim)
+## Source profile and fixtures (not from abcsim)
 
-These files are not abcsim assets. They are the owner's target evidence and the
-regression fixtures built from it.
+These files are not abcsim assets. They are the owner's source measurements and
+the regression fixtures built from them.
 
 | File | Role |
 |---|---|

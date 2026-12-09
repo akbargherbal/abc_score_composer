@@ -668,8 +668,11 @@ def build_seed_block(out: dict, phrases: list[dict], limit: int) -> list[str]:
             continue
         phrase, mode_any = got
         tag = " mode=any" if mode_any else ""
-        line = (f"SEED {phrase['id']} {rec['role']} {int(phrase['beats'])}b"
-                f"{tag} {phrase['phrase']}")
+        source = str(phrase.get("source_id") or "corpus")
+        bars = phrase.get("source_bars") or []
+        bar_text = "-".join(str(b) for b in bars) if bars else "?"
+        line = (f"SEED {phrase['id']} source={source} bars={bar_text} "
+                f"{rec['role']} {int(phrase['beats'])}b{tag} {phrase['phrase']}")
         size = len(line.encode("utf-8")) + 1
         if total + size > SEED_MAX_BYTES:
             break
@@ -1051,10 +1054,14 @@ def main() -> int:
     ap.add_argument("--no-fit-duration", action="store_true",
                     help="keep the header-derived skeleton; do not trim it "
                          "to the lyric duration cap")
-    ap.add_argument("--seeds", type=int, default=0,
-                    help="print at most N optional phrase seeds (0=off, cap 3)")
+    ap.add_argument("--seeds", type=int, default=3,
+                    help="print at most N optional phrase seeds (default 3, "
+                         "0=off, cap 3)")
     ap.add_argument("--phrase-bank", default=None,
                     help="phrase_bank.json (default: ../assets/phrase_bank.json)")
+    ap.add_argument("--reviewer", action="store_true",
+                    help="reviewer view: print the target form; the composer "
+                         "does not need it")
     ap.add_argument("--line-plan-profile", default=None,
                     help="line_plan_profile.json (default: "
                          "../assets/line_plan_profile.json)")
@@ -1459,6 +1466,8 @@ def main() -> int:
         return 0
 
     print(f"STYLE maqam={style.get('maqam')} mood={style.get('mood')!r} tempo={tempo}")
+    print("CORPUS source=4-5/5-star Arabic pop (670 songs; 599 deduped; "
+          "596 with vocal); reuse allowed; seed phrases are optional")
     print(f"SECTIONS {totals['sections']}  LINES {totals['lines']}  "
           f"BAYTS {totals['bayts']}  SYLLABLES {totals['syllables']}  "
           f"EST_BARS {totals['est_bars']}")
@@ -1522,11 +1531,11 @@ def main() -> int:
             hints.append(f"REUSE HINT {rec['id']} repeats {first['id']}")
     for line in hints[:6]:
         print(line)
-    if target and target_reference.get("form"):
+    if args.reviewer and target and target_reference.get("form"):
         form = " ".join(f"{k} {v}" for k, v in target_reference["form"].items())
         print(f"\n  target form (n={target_reference.get('n')}, "
               f"{target_reference.get('status')}): {form}")
-        print("  pass --form-plan to use a form other than the prompt's headers")
+        print("  reviewer context only; pass --form-plan to choose another form")
     if args.seeds > 0:
         bank_path = args.phrase_bank or os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "..", "assets",

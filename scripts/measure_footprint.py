@@ -27,7 +27,8 @@ import zipfile
 
 WORD_RE = re.compile(r"\S+", re.UNICODE)
 
-# 0.2.3: also reports seed_block_B, novelty_line_B and package_zip_B.
+# 0.2.3: also reports seed_block_B, source_match_B and package_zip_B.
+# 0.2.23: source_match_B measures the reviewer-only --sources line.
 # Baseline from docs/footprint_*.txt.  Mandatory reading may grow by
 # at most 150 B in 0.2.3.
 # 0.2.4: rebased on 0.2.3 (26605 B).  The 0.2.4 fix plan allows SKILL.md +600 B
@@ -200,9 +201,9 @@ def seed_block_bytes(root: str, prompts: list[str]) -> int:
     return best
 
 
-def novelty_line_bytes(root: str, abc: str, report: str, validation: str,
-                       binary: str | None) -> int:
-    """Longest NOVELTY line printed in verbose mode, in bytes."""
+def source_match_line_bytes(root: str, abc: str, report: str, validation: str,
+                            binary: str | None) -> int:
+    """Longest SOURCE MATCH line in the reviewer-only --sources view."""
     py = sys.executable
     validator = os.path.join(root, "scripts", "validate_and_inspect.py")
     opts = []
@@ -212,9 +213,9 @@ def novelty_line_bytes(root: str, abc: str, report: str, validation: str,
         opts += ["--validation", validation]
     if binary:
         opts += ["--abc2midi", binary]
-    p = subprocess.run([py, validator, abc, "--verbose"] + opts,
+    p = subprocess.run([py, validator, abc, "--verbose", "--sources"] + opts,
                        capture_output=True, text=True, cwd=root)
-    lines = [l for l in p.stdout.splitlines() if l.startswith("NOVELTY ")]
+    lines = [l for l in p.stdout.splitlines() if l.startswith("SOURCE MATCH ")]
     return max((len(l.encode("utf-8")) for l in lines), default=0)
 
 
@@ -274,7 +275,8 @@ def measure(root: str, label: str, binary: str | None) -> dict:
         abc, rv = run_compile(root, tmp)
         report, validation = (rv.split("\0", 1) if "\0" in rv else ("", ""))
         card_ok, card_fail = inspect_card(root, abc, report, validation, binary)
-        novelty_line = novelty_line_bytes(root, abc, report, validation, binary)
+        source_match_line = source_match_line_bytes(root, abc, report,
+                                                    validation, binary)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -299,7 +301,7 @@ def measure(root: str, label: str, binary: str | None) -> dict:
         "card_ok_words": card_ok,
         "card_fail_words": card_fail,
         "seed_block_B": seed_block,
-        "novelty_line_B": novelty_line,
+        "source_match_B": source_match_line,
         "package_zip_B": package_zip,
         "files": rows,
     }
@@ -325,14 +327,14 @@ def main() -> int:
     print(f"{'label':10s} {'skill_B':>8s} {'skill_W':>8s} {'mand_B':>8s} "
           f"{'mand_W':>8s} {'bp_B':>7s} {'skel_B':>7s} {'agent_B':>7s} "
           f"{'bars':>5s} {'B/bar':>7s} {'ok_W':>6s} {'fail_W':>7s} "
-          f"{'seed_B':>7s} {'nov_B':>6s} {'zip_B':>8s} {'abc_B':>6s} {'f/abc':>6s}")
+          f"{'seed_B':>7s} {'src_B':>6s} {'zip_B':>8s} {'abc_B':>6s} {'f/abc':>6s}")
     print(f"{data['label']:10s} {data['skill_bytes']:8d} {data['skill_words']:8d} "
           f"{data['mandatory_bytes']:8d} {data['mandatory_words']:8d} "
           f"{data['blueprint_bytes']:7d} {data['skeleton_bytes']:7d} "
           f"{data['agent_write_bytes']:7d} {data['blueprint_bars']:5d} "
           f"{data['agent_payload_bytes_per_bar']:7.1f} "
           f"{data['card_ok_words']:6d} {data['card_fail_words']:7d} "
-          f"{data['seed_block_B']:7d} {data['novelty_line_B']:6d} "
+          f"{data['seed_block_B']:7d} {data['source_match_B']:6d} "
           f"{data['package_zip_B']:8d} {data['example_abc_bytes']:6d} "
           f"{(data['fill_to_abc_ratio'] or 0):6.2f}")
     if not guard_ok:

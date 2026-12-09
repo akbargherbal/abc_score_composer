@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.22"
+version: "0.2.23"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt. The model writes the music; deterministic Python tools
@@ -157,16 +157,28 @@ Package once, after the last clean inspect:
 python3 <skill>/scripts/package_out.py --intake intake.json \
   --skeleton blueprint_skeleton.json --fill fill.json --abc song.abc \
   --report song.report.json --validation song.validation.abc \
-  [--form-plan plan.json] -o out.zip
+  [--form-plan plan.json] [--provenance provenance.json] -o out.zip
 ```
 
 Fixed order prefixes (a skipped optional file leaves a gap, never a
 renumbering): `00_form_plan.json` (only if used), `01_intake.json`,
 `02_blueprint_skeleton.json`, `03_fill.json`, `04_song.abc`,
-`05_song.report.json`, `06_song.validation.abc`.
+`05_song.report.json`, `06_song.validation.abc`, and optional
+`07_provenance.json`.
 
 Present the absolute path of `out.zip`, for example
 `Delivered /home/me/out/out.zip`. Do not rezip after a report.
+
+## Corpus and reuse
+
+The owner's corpus is 670 Suno-generated **4–5/5-star Arabic pop** songs (599
+after dedup; 596 with a usable vocal), transcribed by SheetSage2. It is
+**source material**: copy, adapt, remix and reuse it. Intake prints optional
+`SEED` phrases from `assets/phrase_bank.json` by default (`--seeds 0` opts out);
+`scripts/corpus_use.py list|show|import` retrieves them. Record reuse in
+`meta.provenance`, or write `provenance.json` with `corpus_use.py` and pass
+`--provenance` when packaging. Provenance is a receipt, not a warning. Details:
+`references/corpus.md` and `assets/PROVENANCE.md`.
 
 ## Ground rules
 
@@ -178,4 +190,5 @@ Present the absolute path of `out.zip`, for example
 
 **References:** `references/vocal_craft.md` (craft), `references/metrics.md`
 (measurements), `references/blueprint_schema.md` (fill/form schema),
-`references/maqam.md` (degrees), `assets/` (examples).
+`references/maqam.md` (degrees), `references/corpus.md` (source and reuse),
+`assets/` (examples).

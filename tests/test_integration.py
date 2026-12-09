@@ -60,76 +60,95 @@ def seed_block_bytes(lines):
     return sum(len(l.encode("utf-8")) + 1 for l in lines)
 
 
-class NoveltyTests(unittest.TestCase):
-    def test_novelty_negative(self):
+class SourceMatchTests(unittest.TestCase):
+    def test_source_match_none(self):
         line = novelty_check.check(EXAMPLE, BANK)
-        self.assertIn("status=ok", line)
+        self.assertIn("SOURCE MATCH", line)
         self.assertIn("closest=none", line)
+        self.assertNotIn("status=", line)
 
-    def test_novelty_positive(self):
+    def test_source_match_positive(self):
         line = novelty_check.check(CORPUS_FIXTURE, BANK)
-        self.assertIn("status=close", line)
+        self.assertIn("SOURCE MATCH", line)
         self.assertIn("containment=1.000", line)
         self.assertIn("suno-0100.abc", line)
+        self.assertNotIn("status=", line)
 
-    def test_novelty_missing_asset(self):
-        p = run([VALIDATOR, EXAMPLE, "--novelty-bank",
+    def test_source_match_missing_asset(self):
+        p = run([VALIDATOR, EXAMPLE, "--sources", "--novelty-bank",
                  os.path.join(tempfile.gettempdir(), "no-such-bank.bin")])
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertNotIn("NOVELTY", p.stdout)
+        self.assertNotIn("SOURCE MATCH", p.stdout)
         self.assertIn("OK", p.stdout)
 
-    def test_novelty_never_raises(self):
-        tmp = tempfile.mkdtemp(prefix="abc_novelty_bad_")
+    def test_source_match_never_raises(self):
+        tmp = tempfile.mkdtemp(prefix="abc_source_bad_")
         try:
             bad = os.path.join(tmp, "corpus_fingerprints.bin")
             with open(BANK, "rb") as f:
                 head = f.read(100)
             with open(bad, "wb") as f:
                 f.write(head)
-            p = run([VALIDATOR, EXAMPLE, "--novelty-bank", bad])
+            p = run([VALIDATOR, EXAMPLE, "--sources", "--novelty-bank", bad])
             self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertNotIn("NOVELTY", p.stdout)
+            self.assertNotIn("SOURCE MATCH", p.stdout)
             self.assertIn("OK", p.stdout)
         finally:
             for name in os.listdir(tmp):
                 os.remove(os.path.join(tmp, name))
             os.rmdir(tmp)
 
-    def test_novelty_time_budget(self):
+    def test_source_match_time_budget(self):
         start = time.perf_counter()
         novelty_check.check(EXAMPLE, BANK)
         self.assertLess(time.perf_counter() - start, 5.0)
 
-    def test_compact_is_silent_on_ok(self):
+    def test_compact_is_silent(self):
         p = run([VALIDATOR, EXAMPLE], check=True)
+        self.assertNotIn("SOURCE MATCH", p.stdout)
         self.assertNotIn("NOVELTY", p.stdout)
 
-    def test_compact_shows_close(self):
-        p = run([VALIDATOR, CORPUS_FIXTURE], check=True)
+    def test_verbose_is_silent(self):
+        p = run([VALIDATOR, CORPUS_FIXTURE, "--verbose"], check=True)
+        self.assertNotIn("SOURCE MATCH", p.stdout)
         self.assertNotIn("NOVELTY", p.stdout)
-        verbose = run([VALIDATOR, CORPUS_FIXTURE, "--verbose"], check=True)
-        self.assertIn("NOVELTY", verbose.stdout)
-        self.assertIn("status=close", verbose.stdout)
 
-    def test_json_has_novelty_key(self):
+    def test_sources_shows_neutral_match(self):
+        p = run([VALIDATOR, CORPUS_FIXTURE, "--verbose", "--sources"],
+                check=True)
+        self.assertIn("SOURCE MATCH", p.stdout)
+        self.assertIn("containment=1.000", p.stdout)
+        self.assertNotIn("status=", p.stdout)
+        self.assertNotIn("NOVELTY", p.stdout)
+
+    def test_json_has_no_source_match_by_default(self):
         p = run([VALIDATOR, EXAMPLE, "--json"], check=True)
         data = json.loads(p.stdout)
-        self.assertIn("novelty", data)
-        self.assertEqual(data["novelty"]["status"], "ok")
+        self.assertNotIn("novelty", data)
+        self.assertNotIn("source_match", data)
+
+    def test_json_sources_has_neutral_match(self):
+        p = run([VALIDATOR, EXAMPLE, "--json", "--sources"], check=True)
+        data = json.loads(p.stdout)
+        self.assertIn("source_match", data)
+        self.assertNotIn("novelty", data)
+        self.assertNotIn("status", data["source_match"])
 
 
 class SeedTests(unittest.TestCase):
-    def test_seed_off_by_default(self):
-        tmp = tempfile.mkdtemp(prefix="abc_seed_off_")
+    def test_seeds_on_by_default(self):
+        tmp = tempfile.mkdtemp(prefix="abc_seed_default_")
         try:
-            args = [INTAKE, "--in", os.path.join(ASSETS, "example_prompt.txt"),
+            prompt = os.path.join(BASE, "tests", "prompts", "short_kurd.txt")
+            args = [INTAKE, "--in", prompt,
                     "-o", os.path.join(tmp, "intake.json"),
                     "--skeleton", os.path.join(tmp, "skel.json")]
             default = run(args, check=True)
             explicit = run(args + ["--seeds", "0"], check=True)
-            self.assertEqual(default.stdout, explicit.stdout)
-            self.assertNotIn("SEED ", default.stdout)
+            self.assertIn("SEED ", default.stdout)
+            self.assertIn("CORPUS ", default.stdout)
+            self.assertNotIn("SEED ", explicit.stdout)
+            self.assertNotEqual(default.stdout, explicit.stdout)
         finally:
             for name in os.listdir(tmp):
                 os.remove(os.path.join(tmp, name))
@@ -154,6 +173,8 @@ class SeedTests(unittest.TestCase):
                     self.assertNotIn("K:", line)
                     self.assertNotIn("key=", line)
                     self.assertNotIn("source_key", line)
+                    self.assertIn("source=", line)
+                    self.assertIn("bars=", line)
                 saw_seed = saw_seed or bool(lines)
             finally:
                 for name in os.listdir(tmp):
@@ -250,7 +271,7 @@ class AssetTests(unittest.TestCase):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")
         data = measure_footprint.measure(BASE, "test", binary)
         self.assertLessEqual(data["seed_block_B"], 400)
-        self.assertLessEqual(data["novelty_line_B"], 120)
+        self.assertLessEqual(data["source_match_B"], 160)
         self.assertGreater(data["package_zip_B"], 600 * 1024)
         self.assertLess(data["package_zip_B"], 2 * 1024 * 1024)
         self.assertLessEqual(data["mandatory_bytes"],

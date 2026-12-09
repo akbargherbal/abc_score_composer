@@ -1,16 +1,32 @@
-# Corpus reference
+# Corpus source reference
 
 Mined from the 670 SheetSage2 transcriptions of a **4–5/5-star Arabic pop** selection. Empty-vocal files are excluded from vocal statistics; off-meter bars are ignored for phrase lengths. The corpus has **no `w:` lyrics** and no rating labels in the transcriptions, so melisma and text-setting cannot be benchmarked from it.
 
-## Target profile (0.2.6)
+## Reuse
+
+The corpus is the owner's **source material**. Copying, adapting, remixing,
+mixing, interpolating and quoting it are allowed and encouraged. It is not a
+third-party catalog and there is no originality rule. `scripts/corpus_use.py`
+lists and imports the shipped phrase bank; `meta.provenance` (or a
+`provenance.json` passed to `package_out.py`) records what was used and from
+where. A provenance line is a receipt, not a warning.
+
+Keep the two uses separate:
+
+- **Material use** — a phrase, riff, section or whole song: reuse it.
+- **Standard use** — treating the corpus's form or averages as the target the
+  piece must match: keep that out of the composer's decision path; it is
+  reviewer context.
+
+## Source profile (0.2.6)
 
 The corpus mixes every style and has no words, so it cannot set the target of a
-line. `assets/target_profile.json` holds reference measurements from the
+line. `assets/target_profile.json` holds source measurements from the
 owner's four SheetSage2 LoRA transcriptions of the same 28-line poem (2/4 or
 4/4, 70–77 BPM). Schema `target_profile/2` also carries the `[51, 91]` range
 gate, derived from the 177 liked reference scores with a two-semitone margin.
-Everything else is reference only and stays in the JSON and under `--verbose`;
-it is not a goal and the default card does not print it.
+Everything else is source context only and stays in the JSON and under
+`--verbose`; it is not a goal and the default card does not print it.
 
 The four files are thin evidence, so every band is wide, provisional, and named
 with its source. Section-dependent values (verse/chorus medians, chorus peak

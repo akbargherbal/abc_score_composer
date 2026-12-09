@@ -97,14 +97,17 @@ class FormPlanTests(unittest.TestCase):
         self.assertNotIn("@chorus.L1", refs)
         self.assertNotIn("chorus_2.L1", p.stdout)
 
-    def test_intake_prints_target_form(self):
+    def test_intake_prints_target_form_for_reviewer(self):
         tmp = tempfile.mkdtemp(prefix="abc_form_print_")
         out = os.path.join(tmp, "intake.json")
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", LYRICS,
-                 "-o", out])
+                 "-o", out, "--reviewer"])
         self.assertIn("target form (n=1, measured)", p.stdout)
         self.assertIn("intro 17", p.stdout)
         self.assertNotIn("fill only voc/ins", p.stdout)
+        default = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in",
+                       LYRICS, "-o", out])
+        self.assertNotIn("target form", default.stdout)
 
     def test_six_bar_verse_compiles(self):
         bp = {

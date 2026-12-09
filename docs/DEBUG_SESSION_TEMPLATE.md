@@ -1,6 +1,6 @@
-# Debug session template (0.2.22, package r2.4)
+# Debug session template (0.2.23, package r2.5)
 
-A generic, self-contained workspace for **debugging** abc-score-writer 0.2.22
+A generic, self-contained workspace for **debugging** abc-score-writer 0.2.23
 on any score. It contains no run artifacts for your score and no previous
 session; you add the brief and, if you have one, a reference and/or a baseline.
 
@@ -18,27 +18,30 @@ records that as `INTERROGATION-QUEUE`, a process defect, not a skill finding.
 
 Package r2.4 adds **mechanical gates** around the protocol: a clean run
 directory at preflight, `freeze.py` before any question, `ask.py` as the only
-interrogation transport, and `snags_lint.py` for the process ledger. The gates
-exist because the r2.3 nahawand facilitator spawned four times, polled the run
-directory, asked a status question, and sent Q1 before the composer finished;
-the kurd facilitator waited and had no session snags.
+interrogation transport, and `snags_lint.py` for the process ledger.
+
+Package r2.5 rebuilds the inner skill for 0.2.23: the corpus reuse audit
+names the owner's 670-song selection as source material, adds visible corpus
+pointers, default seeds, `corpus_use.py`, `meta.provenance`, a neutral
+source matcher, and reviewer-only `--sources`. The composer and facilitator
+prompts invite reuse and ask "what did you reuse?".
 
 ## The file
 
 | item | value |
 |---|---|
-| Archive | `docs/templates/abc-debug-template-0.2.22.zip` |
-| SHA-256 | `ea100b1b7c5480867ed055ee28018210df988007270b2641f7cfa1b9f0b3d5bd` |
-| Size | 797,328 bytes (~0.76 MB) |
-| Inner folder | `abc-debug-template-0.2.22/` |
-| Skill version inside | **0.2.22** (native ABC output + stop bar) |
-| Package revision | **r2.4** (rebuilt 2026-12-09) |
+| Archive | `docs/templates/abc-debug-template-0.2.23.zip` |
+| SHA-256 | `64590bc13746680d5c4f70ec1985aa76e8e000ca44985e9fe5883538da41b23f` |
+| Size | 805,046 bytes (~0.77 MB) |
+| Inner folder | `abc-debug-template-0.2.23/` |
+| Skill version inside | **0.2.23** (corpus reuse audit + native ABC) |
+| Package revision | **r2.5** (rebuilt 2026-12-09) |
 
 Verify after download:
 
 ```bash
-sha256sum docs/templates/abc-debug-template-0.2.22.zip
-# ea100b1b7c5480867ed055ee28018210df988007270b2641f7cfa1b9f0b3d5bd
+sha256sum docs/templates/abc-debug-template-0.2.23.zip
+# 64590bc13746680d5c4f70ec1985aa76e8e000ca44985e9fe5883538da41b23f
 ```
 
 ## Why r2 exists
@@ -130,15 +133,36 @@ r2.4 makes those steps mechanical:
 - `docs/SESSION_SNAGS_TEMPLATE.md` keeps three separate tables: facilitator
   process, skill defects, environment/config.
 
+## Why r2.5 exists
+
+0.2.23 is the corpus reuse audit. The skill now explicitly names the corpus as
+source material and adds visible pointers, default seeds, a retrieval tool, and
+provenance through the pipeline. The inner skill and the composer/facilitator
+prompts were updated:
+
+- **Composer prompt**: invites reuse of reference/corpus material, records
+  provenance; no "do not copy" language.
+- **Facilitator prompt (T3)**: "Read it for shape, delivery and material you
+  can reuse. Copy, adapt or remix what serves the piece; record what you used
+  with `corpus_use.py` or `meta.provenance`. Provenance is a receipt, not a
+  warning."
+- **Interrogation Q9**: "If a reference or corpus score was attached (TEST T3
+  only), what did you reuse or adapt, and from where? Give the provenance
+  entry."
+- **Inner skill**: 0.2.23 `SKILL.md` (1163 words), `corpus_use.py`,
+  `meta.provenance`, source matcher, `--sources` flag.
+
+The r2.4 mechanical gates remain; r2.5 only refreshes the skill and prompts.
+
 ## Use on another machine
 
 ```bash
 git clone https://github.com/akbargherbal/abc_score_composer.git
 cd abc_score_composer
-# main carries the 0.2.22 template
+# main carries the 0.2.23 template
 mkdir -p /path/to/Debugging
-unzip docs/templates/abc-debug-template-0.2.22.zip -d /path/to/Debugging/
-mv /path/to/Debugging/abc-debug-template-0.2.22 \
+unzip docs/templates/abc-debug-template-0.2.23.zip -d /path/to/Debugging/
+mv /path/to/Debugging/abc-debug-template-0.2.23 \
    /path/to/Debugging/v0301_my_score
 ```
 

@@ -1,5 +1,69 @@
 # Changelog
 
+## 0.2.23
+
+**Corpus reuse audit.** The owner's 670-song 4–5/5-star Arabic pop corpus is
+explicitly named as **source material**: copying, adapting, remixing and reusing
+it are allowed and encouraged. Every agent-facing surface was audited for
+discouraging similarity language and rewritten with visible source pointers and
+provenance receipts.
+
+### Policy
+
+- The corpus is the owner's source, not a third-party catalog. Reuse is
+  allowed; provenance is a receipt, not a warning or gate.
+- `SKILL.md`, `references/corpus.md`, `assets/PROVENANCE.md`,
+  `docs/ai_tools_principles.md` and the composer/facilitator prompts now say
+  "source", "reuse" and "provenance"; "novelty", "plagiarism", "too close",
+  "do not copy", "not original" and "avoid" are removed from current docs.
+
+### Visibility and retrieval
+
+- **Intake** prints a `CORPUS` line naming the source and optional `SEED`
+  phrases from the shipped phrase bank (`--seeds 3` default, `--seeds 0` to
+  opt out). The target form is behind `--reviewer` only.
+- **`scripts/corpus_use.py`** — new tool to `list`, `show`, `import` (with
+  provenance stub) and `record` (phrase, section, whole-song) corpus material.
+- **`meta.provenance`** — optional list of source-use entries carried through
+  compile → report → optional `07_provenance.json` in the package zip.
+
+### Source matcher (was "novelty check")
+
+- `scripts/novelty_check.py` reframed as a neutral **source matcher**. It prints
+  `SOURCE MATCH closest=... containment=... matched=... beats` with **no
+  status, verdict or action field**. The threshold parameter is accepted for
+  CLI compatibility but not used or printed.
+- `scripts/validate_and_inspect.py` removes the source match from the default
+  and `--verbose` composer card/JSON. A reviewer-only `--sources` flag adds the
+  neutral receipt to the card and JSON.
+- `--novelty-bank` is kept as an alias for `--source-bank`.
+
+### Tests
+
+- New `tests/test_corpus_reuse.py`: acceptance tests for reuse visibility,
+  retrieval, provenance pipeline, and that reused material passes without
+  discouraging lines.
+- Rewrote `NoveltyTests` → `SourceMatchTests` and `SeedTests` in
+  `tests/test_integration.py` around the new behaviour.
+- Updated `tests/test_skill_md_contract.py`: budget +30 words, banned phrases
+  include "do not copy", "novelty", "plagiarism", etc.; asserts corpus,
+  source, provenance, and `references/corpus.md` are present.
+- Updated `tests/test_form_plan.py`: target form only with `--reviewer`.
+- Updated `tests/test_error_tags.py`: tag is `[source_match]`.
+- `scripts/measure_footprint.py`: `novelty_line_B` → `source_match_B`.
+
+### Debug template
+
+`docs/templates/abc-debug-template-0.2.23.zip` (package r2.5) ships the 0.2.23
+skill with the corpus-reuse prompts. The composer prompt invites reuse and
+provenance recording; the facilitator prompt asks "what did you reuse?".
+
+### Dist
+
+`dist/abc-score-writer-0.2.23.zip` and `.skill` (byte-identical pair).
+
+---
+
 ## 0.2.22
 
 The native format. `song.abc` now uses the YuE2 two-voice layout the downstream

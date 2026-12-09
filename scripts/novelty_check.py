@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""novelty_check.py -- advisory corpus-novelty check for a compiled ABC song.
+"""novelty_check.py -- neutral source match for a compiled ABC song.
 
 Standard library only.  Put this file in Repo B's scripts/ next to
 abc_common.py (the handoff INTEGRATION.md says exactly where).
@@ -9,15 +9,15 @@ interval/rhythm tokens as abcsim.features.tokens_from_notes, hashes 8-token
 n-grams with FNV-1a 32, and compares them with the deduped representative
 bank.
 
-Containment counts each distinct 8-gram of the composition once.
+Containment counts each distinct 8-gram of the composition once.  The result is
+a receipt for the reviewer: it names the closest source and the amount of
+shared material.  It is not a verdict, a warning, or a gate.  Reuse is allowed.
 
 Prints at most one line:
-    NOVELTY closest=suno-0123.abc containment=0.42 matched=18.5 beats status=close
-
-Advisory only: this is a CRAFT-style warning, not a plagiarism verdict.
+    SOURCE MATCH closest=suno-0123.abc containment=0.42 matched=18.5 beats
 
 Usage:
-    python novelty_check.py song.abc [--assets ../assets] [--bank FILE] [--threshold T]
+    python novelty_check.py song.abc [--assets ../assets] [--bank FILE]
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ except ImportError:  # pragma: no cover - only when copied alone
 def _need_repo_b():
     if parse_abc is None:
         raise SystemExit(
-            '[novelty] novelty_check.py must sit beside abc_common.py')
+            '[source_match] novelty_check.py must sit beside abc_common.py')
 
 TOKEN_RE = re.compile(
     r'"(?P<chord>[^"]*)"'
@@ -356,33 +356,50 @@ def beats_tiebreak(notes, prep):
     return lambda matched: matched_beats(notes, matched_positions(prep, matched))
 
 
-def check(abc_path, bank_path, threshold=None):
-    """Return the one-line NOVELTY advisory for a compiled song.
+def match(abc_path, bank_path):
+    """Return the closest source match as a neutral record.
 
-    The only public entry point for the CLI, the skill and the tests.
+    The record has no status, verdict or action field.  Reuse is allowed;
+    the caller decides what to do with the receipt.
     """
     text = Path(abc_path).read_text(encoding='utf-8')
     parsed = parse_for_tokens(text)
     notes = notes_from_parsed(parsed, None)
     tokens = tokens_from_notes(notes)
     if tokens is None:
-        return 'NOVELTY too-short-to-fingerprint'
+        return {'too_short': True, 'closest': None, 'containment': 0.0,
+                'matched_beats': 0.0}
     grams, _ids = composition_grams(tokens)
     if not grams:
-        return 'NOVELTY too-short-to-fingerprint'
-    header, songs = load_bank(bank_path)
-    if threshold is None:
-        threshold = default_threshold(header)
+        return {'too_short': True, 'closest': None, 'containment': 0.0,
+                'matched_beats': 0.0}
+    _header, songs = load_bank(bank_path)
     prep = prepare(grams)
     # Rank by containment; matched beats break ties among equal containment.
     best = best_match(prep, songs, tiebreak=beats_tiebreak(notes, prep))
     if best is None:
-        return 'NOVELTY closest=none containment=0.000 matched=0.0 beats status=ok'
+        return {'too_short': False, 'closest': None, 'containment': 0.0,
+                'matched_beats': 0.0}
     containment, matched, sid = best
     mb = matched_beats(notes, matched_positions(prep, matched))
-    status = 'close' if containment >= threshold else 'ok'
-    return 'NOVELTY closest=%s containment=%.3f matched=%.1f beats status=%s' % (
-        sid, containment, mb, status)
+    return {'too_short': False, 'closest': sid,
+            'containment': round(float(containment), 3),
+            'matched_beats': round(float(mb), 1)}
+
+
+def check(abc_path, bank_path, threshold=None):
+    """Return the one-line neutral SOURCE MATCH receipt for a compiled song.
+
+    ``threshold`` is accepted for command compatibility only; it is not a
+    verdict and is not printed.  Source matching never passes or fails a score.
+    """
+    got = match(abc_path, bank_path)
+    if got['too_short']:
+        return 'SOURCE MATCH too-short-to-fingerprint'
+    if got['closest'] is None:
+        return 'SOURCE MATCH closest=none containment=0.000 matched=0.0 beats'
+    return 'SOURCE MATCH closest=%s containment=%.3f matched=%.1f beats' % (
+        got['closest'], got['containment'], got['matched_beats'])
 
 
 def main(argv=None):
@@ -390,14 +407,13 @@ def main(argv=None):
     ap.add_argument('abc', help='compiled song.abc')
     ap.add_argument('--assets', help='assets folder (default: ../assets beside this script)')
     ap.add_argument('--threshold', type=float, default=None,
-                    help='containment at which the advisory says close '
-                         '(default: the value stamped in the bank header, else %.2f)' % DEFAULT_THRESHOLD)
+                    help=argparse.SUPPRESS)
     ap.add_argument('--bank', help='fingerprint file (default: <assets>/corpus_fingerprints.bin)')
     args = ap.parse_args(argv)
     assets = Path(args.assets) if args.assets else Path(__file__).resolve().parent.parent / 'assets'
     bank = Path(args.bank) if args.bank else assets / 'corpus_fingerprints.bin'
     if not bank.exists():
-        print('NOVELTY unavailable (missing %s)' % bank)
+        print('SOURCE MATCH unavailable (missing %s)' % bank)
         return 2
     _need_repo_b()
     print(check(args.abc, bank, args.threshold))

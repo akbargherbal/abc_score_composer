@@ -168,13 +168,12 @@ def parse_w_melisma(path: str) -> dict | None:
     return {"notes": notes, "syllables": syl, "rate": notes / syl, "source": "w:"}
 
 
-def novelty_report(abc_path: str, bank_path: str | None = None) -> dict | None:
-    """Advisory corpus-novelty line, or None.
+def source_match_report(abc_path: str, bank_path: str | None = None) -> dict | None:
+    """Neutral source-match receipt, or None.
 
-    The novelty check is optional and must never break inspection: a missing
-    asset, a corrupt bank, an unknown maqam, or any exception means skip with
-    no error and no extra output.  The bank header carries the threshold; no
-    threshold is hardcoded here.
+    This is reviewer context, not a composer warning.  It has no status, pass/
+    fail or action field.  A missing asset, a corrupt bank or any exception
+    means skip with no error and no extra output.
     """
     try:
         import novelty_check
@@ -182,14 +181,19 @@ def novelty_report(abc_path: str, bank_path: str | None = None) -> dict | None:
             bank_path = os.path.join(
                 os.path.dirname(os.path.abspath(__file__)), "..", "assets",
                 "corpus_fingerprints.bin")
-        line = novelty_check.check(abc_path, bank_path)
-        if "status=close" in line:
-            status = "close"
-        elif "status=ok" in line:
-            status = "ok"
-        else:
-            status = None
-        return {"line": line, "status": status}
+        got = novelty_check.match(abc_path, bank_path)
+        if got.get("too_short"):
+            return {"line": "SOURCE MATCH too-short-to-fingerprint",
+                    "too_short": True, "closest": None,
+                    "containment": 0.0, "matched_beats": 0.0}
+        closest = got.get("closest")
+        line = ("SOURCE MATCH closest=none containment=0.000 matched=0.0 beats"
+                if closest is None else
+                "SOURCE MATCH closest=%s containment=%.3f matched=%.1f beats"
+                % (closest, got["containment"], got["matched_beats"]))
+        return {"line": line, "too_short": False, "closest": closest,
+                "containment": got["containment"],
+                "matched_beats": got["matched_beats"]}
     except Exception:
         return None
 
@@ -314,7 +318,7 @@ def line_shape(v_bars: list[dict], comp_report: dict | None,
 def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  profile_path: str | None, abc2midi_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
-                 novelty_bank: str | None = None,
+                 source_bank: str | None = None, sources: bool = False,
                  target_profile_path: str | None = None) -> dict:
     parsed = parse_abc(abc_path)
     hdr = parsed["header"]
@@ -1110,8 +1114,12 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "format_notes": native_notes,
     }
     metrics["ok"] = not hard_fail
-    # Advisory only: never changes ok/hard_fail and never raises.
-    metrics["novelty"] = novelty_report(abc_path, novelty_bank)
+    # Reviewer-only receipt: never changes ok/hard_fail and never raises.
+    # It is absent from the composer's card and JSON unless --sources is used.
+    if sources:
+        matched = source_match_report(abc_path, source_bank)
+        if matched:
+            metrics["source_match"] = matched
     return metrics
 
 
@@ -1235,8 +1243,8 @@ def print_compact(m: dict, path: str) -> None:
     """Default card: hard gates, the lyric DURATION window and the range.
 
     0.2.18 removes every taste measurement from this card.  CRAFT, TARGET
-    deltas, VARIETY, PACE, BAND and novelty stay in the JSON and under
-    ``--verbose``.
+    deltas, VARIETY, PACE and BAND stay in the JSON and under ``--verbose``.
+    The source match is reviewer-only and needs ``--sources``.
     """
     errors = m.get("errors") or []
     warnings = m.get("warnings") or []
@@ -1398,9 +1406,9 @@ def print_verbose(m: dict, path: str) -> None:
     print_auto_breath(m)
     print_info_counts(m)
     print_line_shape(m)
-    nov = m.get("novelty") or {}
-    if nov.get("line"):
-        print(nov["line"])
+    sm = m.get("source_match") or {}
+    if sm.get("line"):
+        print(sm["line"])
 
 
 def main() -> int:
@@ -1415,8 +1423,13 @@ def main() -> int:
     ap.add_argument("--target-profile", default=None,
                     help="optional reference profile (target_profile.json); "
                          "not loaded unless passed")
-    ap.add_argument("--novelty-bank", default=None,
-                    help="corpus_fingerprints.bin (default: ../assets/corpus_fingerprints.bin)")
+    ap.add_argument("--source-bank", "--novelty-bank", dest="source_bank",
+                    default=None,
+                    help="corpus_fingerprints.bin (default: "
+                         "../assets/corpus_fingerprints.bin)")
+    ap.add_argument("--sources", action="store_true",
+                    help="reviewer view: add the neutral source match to the "
+                         "card and JSON (never a gate)")
     ap.add_argument("--strict", action="store_true",
                     help="exit 1 when a declared target fails")
     ap.add_argument("--verbose", action="store_true",
@@ -1431,7 +1444,7 @@ def main() -> int:
         r = build_report(args.abc, args.validation, args.report, profile,
                          args.abc2midi, strict=args.strict,
                          craft_thresholds_path=args.craft_thresholds,
-                         novelty_bank=args.novelty_bank,
+                         source_bank=args.source_bank, sources=args.sources,
                          target_profile_path=args.target_profile)
     except Exception as exc:
         print(json.dumps({"ok": False, "errors": [f"[parse] parse: {exc}"]}))
