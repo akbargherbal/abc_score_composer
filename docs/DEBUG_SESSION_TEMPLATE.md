@@ -1,6 +1,6 @@
-# Debug session template (0.2.21, package r2.4)
+# Debug session template (0.2.22, package r2.4)
 
-A generic, self-contained workspace for **debugging** abc-score-writer 0.2.21
+A generic, self-contained workspace for **debugging** abc-score-writer 0.2.22
 on any score. It contains no run artifacts for your score and no previous
 session; you add the brief and, if you have one, a reference and/or a baseline.
 
@@ -27,18 +27,18 @@ the kurd facilitator waited and had no session snags.
 
 | item | value |
 |---|---|
-| Archive | `docs/templates/abc-debug-template-0.2.21.zip` |
-| SHA-256 | `7f6bcc5c72e0e03369f860e861a4b3fd4571b12f127a6eef3525c39121d6926f` |
-| Size | 796,351 bytes (~0.76 MB) |
-| Inner folder | `abc-debug-template-0.2.21/` |
-| Skill version inside | **0.2.21** (P0 / charter) |
-| Package revision | **r2.4** (2026-12-08) |
+| Archive | `docs/templates/abc-debug-template-0.2.22.zip` |
+| SHA-256 | `ea100b1b7c5480867ed055ee28018210df988007270b2641f7cfa1b9f0b3d5bd` |
+| Size | 797,328 bytes (~0.76 MB) |
+| Inner folder | `abc-debug-template-0.2.22/` |
+| Skill version inside | **0.2.22** (native ABC output + stop bar) |
+| Package revision | **r2.4** (rebuilt 2026-12-09) |
 
 Verify after download:
 
 ```bash
-sha256sum docs/templates/abc-debug-template-0.2.21.zip
-# 7f6bcc5c72e0e03369f860e861a4b3fd4571b12f127a6eef3525c39121d6926f
+sha256sum docs/templates/abc-debug-template-0.2.22.zip
+# ea100b1b7c5480867ed055ee28018210df988007270b2641f7cfa1b9f0b3d5bd
 ```
 
 ## Why r2 exists
@@ -135,11 +135,10 @@ r2.4 makes those steps mechanical:
 ```bash
 git clone https://github.com/akbargherbal/abc_score_composer.git
 cd abc_score_composer
-git checkout session/from-the-end
-
+# main carries the 0.2.22 template
 mkdir -p /path/to/Debugging
-unzip docs/templates/abc-debug-template-0.2.21.zip -d /path/to/Debugging/
-mv /path/to/Debugging/abc-debug-template-0.2.21 \
+unzip docs/templates/abc-debug-template-0.2.22.zip -d /path/to/Debugging/
+mv /path/to/Debugging/abc-debug-template-0.2.22 \
    /path/to/Debugging/v0301_my_score
 ```
 
@@ -195,7 +194,7 @@ The preflight does not fix anything. A defect is evidence.
 
 | path | content |
 |---|---|
-| `.opencode/skills/abc-score-writer/` | 0.2.21 skill (SKILL.md, scripts, references, assets) |
+| `.opencode/skills/abc-score-writer/` | 0.2.22 skill (native ABC output + stop bar; scripts, references, assets) |
 | `.opencode/agents/composer.md` | composer subagent; chooses tempo/form, fixes hard gates only |
 | `sessions/from_the_end/inputs/` | empty except `README.md`; put the score here |
 | `sessions/from_the_end/preflight.py` | preflight script (copy/defect check) |
@@ -211,7 +210,7 @@ The preflight does not fix anything. A defect is evidence.
 | `sessions/from_the_end/DEBUG_REPORT.md` | structured deliverable, including process defects |
 | `docs/ai_tools_principles.md` | the charter |
 | `docs/SESSION_CONTEXT.md` | read first: the idea, the state, the reading order |
-| `docs/PROVENANCE.md` | what 0.2.21 changed and why; no prior-run target |
+| `docs/PROVENANCE.md` | what 0.2.22 changed and why; no prior-run target |
 
 ## Provenance
 
@@ -226,6 +225,10 @@ The preflight does not fix anything. A defect is evidence.
 - r2.4 is built from main `abd673d` (0.2.21 plus the inspector/fill/craft
   fixes) and adds `freeze.py`, `ask.py`, `snags_lint.py`, the clean-run-dir
   check, and the three-table SNAGS ledger.
+- The 0.2.22 template rebuilds the inner skill from main `61a8be5` (native
+  paired-voice ABC + default stop bar) and keeps the r2.4 protocol. The
+  template docs name the native format so a debug session can catch a
+  regression.
 - This is a session artifact, not part of the installed skill. `install.sh`
   does not copy `docs/` or the template.
 

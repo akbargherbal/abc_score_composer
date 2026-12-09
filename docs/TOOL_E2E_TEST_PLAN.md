@@ -4,8 +4,8 @@
 **Goal:** prove the facilitator cannot queue interrogation questions in
 production. This is a test of the **tool**, not of score quality.
 **Owner:** the human judge. **Operator/facilitator:** the primary agent.
-**Package:** `abc-debug-template-0.2.21.zip`, r2.4
-(`7f6bcc5c72e0e03369f860e861a4b3fd4571b12f127a6eef3525c39121d6926f`).
+**Package:** `abc-debug-template-0.2.22.zip`, r2.4
+(`ea100b1b7c5480867ed055ee28018210df988007270b2641f7cfa1b9f0b3d5bd`).
 r2.4 keeps the r2.2 transport and adds `freeze.py`, `ask.py` and
 `snags_lint.py`; the transport itself is unchanged. In a real session, freeze
 first and send Phase I questions through `ask.py`; the manual `opencode run`
@@ -55,7 +55,7 @@ Record these in the session log:
 opencode --version
 opencode api get /api/info
 which opencode
-sha256sum docs/templates/abc-debug-template-0.2.21.zip
+sha256sum docs/templates/abc-debug-template-0.2.22.zip
 ```
 
 ## 1. Model: free, large-context, probe first
@@ -103,8 +103,8 @@ Use a copy; never edit the production template or the skill.
 
 ```bash
 mkdir -p /content/debugging
-unzip docs/templates/abc-debug-template-0.2.21.zip -d /content/debugging/
-mv /content/debugging/abc-debug-template-0.2.21 \
+unzip docs/templates/abc-debug-template-0.2.22.zip -d /content/debugging/
+mv /content/debugging/abc-debug-template-0.2.22 \
    /content/debugging/tool_e2e_r22
 cd /content/debugging/tool_e2e_r22
 

@@ -58,8 +58,14 @@ gates, the lyric `DURATION` result and the vocal range; add `--verbose` for the
 full measurement card. `--line-plan plan` prints an optional line card; the
 default intake omits it. The 0.2.17 duration window still applies.
 
-The delivered `song.abc` mirrors the corpus: `V: Vocal` + `V: Ins`, no `w:`
-lyrics, 4-bar voice blocks, chord symbols on the vocal, `Z` for silent bars.
+The delivered `song.abc` uses the YuE2 native two-voice layout: paired
+`V: Vocal` / `V: Ins` blocks, one music line per voice, 1–4 bars per line, no
+`w:` lyrics, chord symbols on the vocal, `Z` for silent bars, and a final
+full-bar rest stop bar when the last bar is not already a rest. The stop bar is
+a technical tail; `bars` and `predicted_seconds` stay the musical values, while
+`native.file_bars` / `native.file_seconds` describe the serialized file.
+`song.validation.abc` keeps the lyric `w:` rows and the older layout for
+abc2midi.
 
 ### Lyric duration window
 
@@ -180,7 +186,7 @@ bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
 profile regeneration, form plans and per-bar meter, intra-bar chords, target
 comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
 novelty controls, the syllable-driven line grid, and the seed budget, schema
-guard, and 16-beat rule. The 0.2.21 suite is 252 tests, 3 skipped.
+guard, and 16-beat rule. The 0.2.22 suite is 259 tests, 3 skipped.
 
 ## Files
 
@@ -198,5 +204,5 @@ guard, and 16-beat rule. The 0.2.21 suite is 252 tests, 3 skipped.
 - `assets/PROVENANCE.md` — abcsim tag/commit, source corpus, SHA-256 for every asset.
 - `scripts/novelty_check.py` — stdlib-only advisory novelty check.
 - `tests/fixtures/` — the reference scores, the form-plan fixture, the target/sectioned fixtures, and the novelty control.
-- `docs/DEBUG_SESSION_TEMPLATE.md` — the generic 0.2.21 debug-session zip and setup steps (session artifact; not installed by `install.sh`).
-- `docs/SESSION_CONTEXT.md` — the v0.2.21 debugging idea, state and reading order.
+- `docs/DEBUG_SESSION_TEMPLATE.md` — the generic 0.2.22 debug-session zip and setup steps (session artifact; not installed by `install.sh`).
+- `docs/SESSION_CONTEXT.md` — the v0.2.22 debugging idea, state and reading order.

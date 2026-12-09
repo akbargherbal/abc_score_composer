@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.2.21"
+version: "0.2.22"
 description: >-
   Compose a complete SheetSage2-style two-voice ABC score from Arabic lyrics
   and a style prompt. The model writes the music; deterministic Python tools
@@ -111,12 +111,30 @@ for the final check. The grid is `L:1/16` unless a sub-1/16 value is inside a
 melisma or `meta.allow_1_32` is set. The compiler never adds a breath or
 shortens a note: write `r:<beats>` yourself when a line needs one.
 
+### Output format (compiler-owned)
+
+`song.abc` is written in the YuE2 native two-voice layout: paired
+`V: Vocal` / `V: Ins` groups, one music line per voice, 1–4 bars per line,
+plain `|`, `M:` fields for meter changes, and no `]`. This is a serialization
+choice; your fill still controls the melody, rhythm, harmony, form and tempo.
+
+The compiler also appends a **final full-bar rest** (`Z|`) to both voices when
+the last bar is not already a rest. It is a technical stop bar, not a musical
+edit: the cadence stays where you wrote it, and the file is one bar longer.
+The report keeps `bars` and `predicted_seconds` for the music and adds
+`native.stop_bars`, `native.file_bars` and `native.file_seconds`.
+
+`song.validation.abc` is auxiliary: it keeps the lyric `w:` rows and the older
+line layout for abc2midi. It is not the runtime score.
+
 **Hard gates (technical, closed):** `bar_sum`, `syl_mismatch`/`no_syl`,
 `grid`, `range` (only when the owner sets `meta.vocal_range`), every `bad_*`
 (`chord`, `motif`, `repeat`, `group`, `tie`, `meter`, `section`, `fill`,
 `meta`, `syl`, `duration`), `empty_section`/`empty_song`, the inspector's
-`voice`/`bar_count`, any `abc2midi` error/warning, and `DURATION
-unrepresentable` (a notation limit, not the lyric window).
+`voice`/`bar_count`/`native_format`, any `abc2midi` error/warning, and
+`DURATION unrepresentable` (a notation limit, not the lyric window).
+`native_format` is compiler-owned: if it fires, fix the Blueprint/fill and
+recompile; never hand-edit `song.abc`.
 
 Fix hard gates. Everything else — duration, non-vocal share, repeat/step,
 rhythm variety, register — is a report. There are no default targets. If the

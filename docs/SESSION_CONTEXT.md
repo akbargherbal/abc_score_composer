@@ -1,4 +1,4 @@
-# Session context — v0.2.21 (P0) / package r2.4 (template)
+# Session context — v0.2.22 (native ABC) / package r2.4 (template)
 
 ## The idea
 
@@ -26,6 +26,19 @@ The four tests: costly error if absent? / is the reference exhaustive? / can an
 expert break it and still be right? / is it a liked-work statistic handed to the
 agent? A "yes" on the second and "no" on the third are required for a gate.
 
+## Where 0.2.22 came from
+
+- The downstream arabmaqamrock parser rejected the v0221 score at
+  `group 1, Ins: expected V: Ins`: the compiler wrote one `V:` per section and
+  then several music lines, not paired 1–4-bar voice groups.
+- The Ins voice ended on a note, not a full-bar rest, so the runtime had no
+  clean stop signal; three of four takes ran to the cap.
+- 0.2.22 changes the serializer: native paired groups, `M:` meter fields, the
+  native duration set, and a default final full-bar rest. The composer's
+  fill/Blueprint grammar is unchanged.
+- The native layout is a closed-format hard gate; the stop bar is a default
+  plus a soft report, and the inspector excludes it from musical metrics.
+
 ## Where 0.2.21 came from
 
 - `docs/charter_audit.md` — the audit of v0.2.20: `SHARE_MAX = 0.20`,
@@ -42,6 +55,14 @@ agent? A "yes" on the second and "no" on the third are required for a gate.
   instrument under every vocal bar, 11 distinct bar rhythms. That run did not
   establish a tool cause; it is one observation, not a verdict for your
   session.
+
+## What 0.2.22 adds
+
+- `song.abc` is the native paired-voice layout; `song.validation.abc` is
+  auxiliary and keeps the lyric `w:` rows.
+- The compiler appends a final full-bar rest when needed and reports
+  `native.stop_bars`, `native.file_bars`, `native.file_seconds`.
+- No new musical rule, threshold, band or target is imposed on the composer.
 
 ## What 0.2.21 claims
 

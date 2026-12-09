@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.2.22
+
+The native format. `song.abc` now uses the YuE2 two-voice layout the downstream
+arabmaqamrock parser accepts, and the compiler adds the final full-bar rest the
+runtime uses as its stop signal. The composer's fill/Blueprint input is
+unchanged; this release touches serialization, not the music.
+
+### Changed
+
+- **Native `song.abc`.** Paired `V: Vocal` / `V: Ins` groups, one music line
+  per voice, 1–4 bars per line, plain `|`, `M:` fields for meter changes and
+  no `]`. The strict downstream parser now accepts the file.
+- **Native durations.** The main score is split into the native unit set
+  (`1,2,3,4,6,8,12,16,24,32,48` at the chosen `L:`), so 7/14/15-unit tokens no
+  longer reach the runtime. The validation `.abc` keeps the abcjs split.
+- **Final stop bar.** When either voice does not end on a full-bar rest, the
+  compiler appends one `Z|` bar to both. It is a technical tail: `bars` and
+  `predicted_seconds` stay musical; `native.stop_bars`, `native.file_bars` and
+  `native.file_seconds` describe the file. The composer may still end on a
+  note.
+- **Inspector.** Added `native_format` as a hard check for compiler output
+  (informational for bare external ABC). A trailing full-bar rest in both
+  voices is trimmed before metrics, so the stop bar does not inflate `bars`,
+  `rest_ratio`, `rest_ratio_sung`, section lengths or the craft checks.
+- **Validation `.abc`.** Unchanged: it keeps the lyric `w:` rows and the older
+  line layout for abc2midi. It is auxiliary, not the runtime score.
+
+### Tests
+
+`python3 -m pytest -q` → 259 passed, 3 skipped. Added
+`tests/test_native_format.py`; updated the meter/form/representable,
+roundtrip, integration and golden fixtures. The main `song.abc` goldens and
+the form report golden were refreshed; the validation goldens are unchanged.
+
+### Debug template
+
+`docs/templates/abc-debug-template-0.2.22.zip` ships the 0.2.22 skill and the
+debug-session protocol. The 0.2.21 zip is replaced; git history keeps it.
+
 ## 0.2.21
 
 The reference is not a target. The P0 charter pass removed the remaining taste

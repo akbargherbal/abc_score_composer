@@ -1,8 +1,21 @@
-# abc-score-writer 0.2.21: progress
+# abc-score-writer 0.2.22: progress
 
-Branch: `p0/charter-fix` (from `main` at `ec8de83`)
-Plan: `docs/charter_audit.md` + the r2.4 debug-session plan
-Last updated: 2026-12-08   Tests: 252 passed, 3 skipped (abc2midi present)
+Branch: `main` (from `ebdc3d8`)
+Plan: `local_workspace/v0222/PLAN_0.2.22.md`
+Last updated: 2026-12-09   Tests: 259 passed, 3 skipped (abc2midi present)
+
+## 0.2.22 (native ABC output + final stop bar)
+
+- [x] compiler: paired native `V:` groups, one music line per voice, 1–4 bars
+- [x] compiler: `M:` fields for meter changes (no inline `[M:...]`)
+- [x] compiler: native duration set (no 7/14/15 units in `song.abc`)
+- [x] compiler: default final full-bar rest; report `native.file_bars` /
+      `native.file_seconds`
+- [x] inspector: `native_format` gate for compiler output; stop-bar trim
+- [x] tests: native format, note/rest ending, meter, durations, trim parity
+- [x] example and main goldens refreshed; validation goldens unchanged
+- [x] debug template 0.2.22 (`docs/templates/abc-debug-template-0.2.22.zip`)
+- [ ] release: `dist/abc-score-writer-0.2.22.zip` and `.skill`
 
 ## 0.2.21 (the P0 contract + r2.4 debug-session fixes)
 
