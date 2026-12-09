@@ -141,11 +141,14 @@ class CompilerSplitTests(unittest.TestCase):
         bp = blueprint_with_unrepresentable()
         split = compile_it(bp)
         original = compile_abc.split_duration
+        original_native = compile_abc.split_units_native
         compile_abc.split_duration = lambda frac: [Fraction(frac)]
+        compile_abc.split_units_native = lambda units: [int(units)]
         try:
             plain = compile_it(bp)
         finally:
             compile_abc.split_duration = original
+            compile_abc.split_units_native = original_native
         # The monkeypatch really disabled the splitter.
         self.assertNotEqual(split["abc"], plain["abc"])
         self.assertTrue(scan_unrepresentable(plain["abc"]))
@@ -180,11 +183,14 @@ class CompilerSplitTests(unittest.TestCase):
     def test_inspector_guard_reports_unrepresentable(self):
         bp = blueprint_with_unrepresentable()
         original = compile_abc.split_duration
+        original_native = compile_abc.split_units_native
         compile_abc.split_duration = lambda frac: [Fraction(frac)]
+        compile_abc.split_units_native = lambda units: [int(units)]
         try:
             plain = compile_it(bp)
         finally:
             compile_abc.split_duration = original
+            compile_abc.split_units_native = original_native
         m = self._metrics(plain, True)
         self.assertFalse(m["ok"])
         self.assertTrue(any(e.startswith("[duration]")

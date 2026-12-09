@@ -86,7 +86,8 @@ class FormPlanTests(unittest.TestCase):
         self.assertEqual([s["kind"] for s in report["sections"]],
                          ["intro", "verse", "chorus", "bridge", "chorus"])
         text = open(abc, encoding="utf-8").read()
-        self.assertIn("[M:1/4]", text)
+        self.assertIn("M:1/4", text)
+        self.assertNotIn("[M:1/4]", text)
 
         # A recomposed final chorus carries its own lyric lines, not the
         # source chorus's syl references.

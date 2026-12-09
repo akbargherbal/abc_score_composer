@@ -2,7 +2,8 @@
 """Contract test for SKILL.md after the 0.2.21 charter fix.
 
 The file is the agent-facing contract, not a patch log.  It must stay short,
-contain no taste thresholds, and keep a single home for each rule.
+contain no taste thresholds, and keep a single home for each rule.  0.2.22
+adds the compiler-owned output-format section, so the budget grew by 100 words.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import unittest
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(BASE, "SKILL.md")
-MAX_WORDS = 1050
+MAX_WORDS = 1150
 
 
 class SkillMdContractTests(unittest.TestCase):

@@ -1,5 +1,5 @@
 {
-  "abc_bytes": 1854,
+  "abc_bytes": 2511,
   "alignment": {
     "bars_with_syl": 123,
     "lines_total": 28,
@@ -18,6 +18,7 @@
     "cap_bars": 132,
     "cap_minutes": 3.53,
     "cap_seconds": 211.84,
+    "file_seconds": 214.9,
     "fit": "form_plan",
     "letters": 571,
     "meter": "2/4",
@@ -36,7 +37,7 @@
   },
   "errors": [],
   "fill_bytes": 6163,
-  "fill_to_abc_ratio": 3.324,
+  "fill_to_abc_ratio": 2.454,
   "ins_notes": 0,
   "line_map": [
     {
@@ -496,6 +497,12 @@
       "max_phrase_seconds": 12
     },
     "tempo": 74
+  },
+  "native": {
+    "file_bars": 133,
+    "file_seconds": 214.9,
+    "layout": "native",
+    "stop_bars": 1
   },
   "ok": true,
   "sections": [

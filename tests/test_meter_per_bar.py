@@ -28,7 +28,8 @@ class MeterPerBarTests(unittest.TestCase):
         }
         res = compile_bp(bp, strict=True)
         self.assertTrue(res["ok"], res.get("errors"))
-        self.assertIn("[M:1/4]", res["abc"])
+        self.assertIn("M:1/4", res["abc"])
+        self.assertNotIn("[M:1/4]", res["abc"])
         parsed = parse_abc(res["abc"], is_text=True)
         self.assertEqual(float(parsed["voices"]["Vocal"][1]["beats"]), 1.0)
         self.assertEqual(float(parsed["voices"]["Vocal"][0]["beats"]), 2.0)

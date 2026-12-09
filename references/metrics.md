@@ -27,6 +27,20 @@ things to fix.
 The **Band** column below is machine-checked against the **Source** column.
 Read `min`/`max` as the inclusive range; `value` as the exact threshold.
 
+## Native stop bar (0.2.22)
+
+The compiler writes `song.abc` in the YuE2 native layout and appends a final
+full-bar rest (`Z|`) to both voices when the last bar is not already a rest.
+That bar is a **technical stop signal**, not music.
+
+The inspector trims one trailing full-bar rest in both voices before measuring:
+it is excluded from `bars`, `rest_ratio`, `rest_ratio_sung`, `bars_with_vocal`,
+`bars_with_ins`, `vocal_active_ratio`, `ins_active_ratio`, section lengths and
+the craft checks. The JSON records it as `native.stop_bar_trimmed`. The
+compiler report records `native.stop_bars`, `native.file_bars` and
+`native.file_seconds`; `bars` and `predicted_seconds` stay the musical values.
+The file may therefore be one bar longer than the measured score.
+
 ## Duration window
 
 From 0.2.15 a lyric with 400–800 Arabic letters is sized by the p95 fit, not

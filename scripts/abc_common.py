@@ -345,6 +345,31 @@ def split_duration(frac_of_whole: Fraction) -> list[Fraction]:
     return parts
 
 
+# YuE2's native parser accepts only these durations, in units of L:.
+# It rejects 5, 7, 9, 10, 11, 13, 14, 15, ... even when abcjs can draw them.
+NATIVE_UNITS = (48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1)
+
+
+def split_units_native(units: int) -> list[int]:
+    """Split integer L: units into parts the YuE2 native parser accepts.
+
+    Greedy is exact because the set includes 1; e.g. 7 -> 6+1, 14 -> 12+2,
+    15 -> 12+3, 31 -> 24+6+1.
+    """
+    value = int(units)
+    if value <= 0:
+        raise ValueError("duration must be positive")
+    parts: list[int] = []
+    rest = value
+    for part in NATIVE_UNITS:
+        while rest >= part:
+            parts.append(part)
+            rest -= part
+    if rest:
+        raise ValueError(f"duration {units} cannot be split into native units")
+    return parts
+
+
 _DUR_TOKEN_RE = re.compile(
     r"""
       (?P<chord>"[^"]*")
@@ -701,6 +726,96 @@ def parse_abc(path_or_text: str, is_text: bool = False) -> dict:
         "order": order,
         "warnings": warnings,
     }
+
+
+VOCAL_DEF = 'V: Vocal clef=treble name="Vocal Melody" snm="Vocal"'
+INS_DEF = 'V: Ins clef=treble name="Ins Melody" snm="Inst."'
+
+
+def native_format_errors(text: str) -> list[str]:
+    """Check the closed YuE2 native two-voice layout.
+
+    This is a *format* check, not a musical check: it does not judge bars,
+    notes, melody, or the final rest.  The compiler owns this shape; a bare
+    external ABC may legitimately differ, so callers decide whether a failure
+    is an error (compiler output) or an informational note (external file).
+    """
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    errors: list[str] = []
+    if len(lines) < 8:
+        return ["[native_format] fewer than 8 header lines"]
+    head = lines[:8]
+    expect = (
+        ("X:1", r"^X:1$"),
+        ("empty T:", r"^T:$"),
+        ("M:n/d", r"^M:[1-9]\d*/[1-9]\d*$"),
+        ("L:1/<power of two>", r"^L:1/(?:1|2|4|8|16|32|64|128|256|512|1024)$"),
+        ("Q:1/4=<int>", r"^Q:1/4=[1-9]\d*$"),
+    )
+    for idx, (label, pattern) in enumerate(expect):
+        if not re.fullmatch(pattern, head[idx]):
+            errors.append(f"[native_format] header line {idx + 1}: expected {label}")
+    if head[5] != VOCAL_DEF:
+        errors.append("[native_format] header line 6: expected the Vocal definition")
+    if head[6] != INS_DEF:
+        errors.append("[native_format] header line 7: expected the Ins definition")
+    if not re.match(r"^K:\S", head[7]):
+        errors.append("[native_format] header line 8: expected K:<key>")
+
+    def music_bars(line: str) -> list[str]:
+        return [bar.strip() for bar in line[:-1].split("|") if bar.strip()]
+
+    cursor = 8
+    group = 0
+    while True:
+        while cursor < len(lines) and (not lines[cursor].strip()
+                                       or lines[cursor].lstrip().startswith("%")):
+            cursor += 1
+        if cursor >= len(lines):
+            break
+        group += 1
+        counts = {}
+        for voice in ("Vocal", "Ins"):
+            if cursor >= len(lines) or lines[cursor].strip() != f"V: {voice}":
+                errors.append(f"[native_format] group {group}: expected V: {voice}")
+                return errors
+            cursor += 1
+            fields = set()
+            while cursor < len(lines) and re.match(r"^[MK]:", lines[cursor].strip()):
+                field = lines[cursor].strip()[0]
+                if field in fields:
+                    errors.append(f"[native_format] group {group}, {voice}: "
+                                  f"duplicate {field}: field")
+                fields.add(field)
+                cursor += 1
+            if cursor >= len(lines):
+                errors.append(f"[native_format] group {group}, {voice}: missing music line")
+                return errors
+            line = lines[cursor].strip()
+            if not line.endswith("|"):
+                errors.append(f"[native_format] group {group}, {voice}: "
+                              f"music line must end with a plain |")
+            if "[M:" in line:
+                errors.append(f"[native_format] group {group}, {voice}: "
+                              f"inline [M:...] is not native; use an M: field")
+            bars = music_bars(line)
+            if not 1 <= len(bars) <= 4:
+                errors.append(f"[native_format] group {group}, {voice}: "
+                              f"expected 1-4 measures, got {len(bars)}")
+            for bar in bars:
+                body = re.sub(r'"[^"]*"', "", bar)
+                for dur in re.finditer(r"(?:[A-Ga-gZz][,']*)(\d*)(?:/\d+)?", body):
+                    units = int(dur.group(1) or 1)
+                    if units not in NATIVE_UNITS:
+                        errors.append(
+                            f"[native_format] group {group}, {voice}: "
+                            f"unsupported native duration {units} in {bar!r}")
+            counts[voice] = len(bars)
+            cursor += 1
+        if counts.get("Vocal") != counts.get("Ins"):
+            errors.append(f"[native_format] group {group}: voices have different "
+                          f"measure counts ({counts.get('Vocal')} vs {counts.get('Ins')})")
+    return errors
 
 
 def bars_equal(parsed: dict) -> tuple[bool, dict]:

@@ -241,9 +241,10 @@ class AssetTests(unittest.TestCase):
         data = measure_footprint.measure(BASE, "test", binary)
         # 0.2.21 keeps the card to the hard-gate line, the measured range and
         # the DURATION reference; the default targets and the range gate are
-        # gone.  The failure card keeps the errors and those lines.
+        # gone.  0.2.22 adds the native-format error on the forced failure
+        # (the mutation breaks the paired-group bar count).
         self.assertEqual(data["card_ok_words"], 13)
-        self.assertEqual(data["card_fail_words"], 44)
+        self.assertEqual(data["card_fail_words"], 55)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

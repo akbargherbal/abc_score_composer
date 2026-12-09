@@ -26,7 +26,8 @@ from statistics import median
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     bar_has_notes, bar_rest_beats, bar_total_beats, dump_json, load_json,
-    midi_to_name, pace_fix, parse_abc, scan_unrepresentable, targets_edited,
+    midi_to_name, native_format_errors, pace_fix, parse_abc,
+    scan_unrepresentable, targets_edited,
 )
 from craft_checks import analyse_craft, analyse_variety, load_thresholds  # noqa: E402
 
@@ -317,6 +318,12 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  target_profile_path: str | None = None) -> dict:
     parsed = parse_abc(abc_path)
     hdr = parsed["header"]
+    try:
+        with open(abc_path, encoding="utf-8", errors="replace") as fh:
+            native_text = fh.read()
+    except OSError:
+        native_text = ""
+    native_errors = native_format_errors(native_text) if native_text else []
     v_bars = parsed["voices"].get("Vocal", [])
     i_bars = parsed["voices"].get("Ins", [])
     if not v_bars:
@@ -324,8 +331,28 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         names = list(parsed["voices"].keys())
         if len(names) >= 2:
             v_bars, i_bars = parsed["voices"][names[0]], parsed["voices"][names[1]]
+
+    # A trailing full-bar rest in both voices is the native stop bar, not
+    # music.  Trim it before any section or metric computation so the tail
+    # does not inflate bars, rest_ratio, or craft counts.
+    native_stop_bar = False
+    if v_bars and i_bars:
+        def _full_rest(bar: dict) -> bool:
+            total = bar_total_beats(bar)
+            return (total > 0 and not bar_has_notes(bar)
+                    and bar_rest_beats(bar) == total)
+        if _full_rest(v_bars[-1]) and _full_rest(i_bars[-1]):
+            v_bars = v_bars[:-1]
+            i_bars = i_bars[:-1]
+            native_stop_bar = True
+
     errors: list[str] = []
     warnings: list[str] = []
+    report_present = bool(report_path and os.path.exists(report_path))
+    if report_present:
+        # The compiler owns this file; a native-format failure is a bug.
+        errors.extend(native_errors)
+    native_notes = [] if report_present else native_errors
     if not v_bars or not i_bars:
         errors.append("[voice] expected two voices (Vocal and Ins)")
     if len(v_bars) != len(i_bars):
@@ -1077,6 +1104,11 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     metrics["warnings"] = warnings
     metrics["flags"] = flags
     metrics["diagnostics"] = diags
+    metrics["native"] = {
+        "layout": "native" if not native_errors else "other",
+        "stop_bar_trimmed": native_stop_bar,
+        "format_notes": native_notes,
+    }
     metrics["ok"] = not hard_fail
     # Advisory only: never changes ok/hard_fail and never raises.
     metrics["novelty"] = novelty_report(abc_path, novelty_bank)

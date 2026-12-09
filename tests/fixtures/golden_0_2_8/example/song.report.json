@@ -1,5 +1,5 @@
 {
-  "abc_bytes": 859,
+  "abc_bytes": 929,
   "alignment": {
     "bars_with_syl": 24,
     "lines_total": 6,
@@ -15,6 +15,7 @@
     "cap_bars": 28,
     "cap_minutes": 0.77,
     "cap_seconds": 46.38,
+    "file_seconds": 48.9,
     "fit": "auto",
     "letters": 125,
     "meter": "2/4",
@@ -23,6 +24,7 @@
     "p95_minutes": 2.5,
     "p95_quantile": 0.95,
     "p95_seconds": 150.17,
+    "predicted_seconds": 47.4,
     "seconds_per_letter": 0.371,
     "skeleton_bars": 30,
     "skeleton_bars_before": 30,
@@ -32,7 +34,7 @@
   },
   "errors": [],
   "fill_bytes": 1351,
-  "fill_to_abc_ratio": 1.573,
+  "fill_to_abc_ratio": 1.454,
   "ins_notes": 42,
   "line_map": [
     {
@@ -146,10 +148,14 @@
     "key": "Dm",
     "maqam": "kurd",
     "meter": "2/4",
-    "targets": {
-      "max_phrase_seconds": 12
-    },
+    "targets": {},
     "tempo": 76
+  },
+  "native": {
+    "file_bars": 31,
+    "file_seconds": 48.9,
+    "layout": "native",
+    "stop_bars": 1
   },
   "ok": true,
   "sections": [

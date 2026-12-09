@@ -27,7 +27,7 @@ from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     LETTERS, degree_to_midi, dump_json, load_json, parse_key, spell_midi,
-    split_duration,
+    split_duration, split_units_native,
 )
 from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, load_thresholds,
@@ -963,16 +963,18 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     def voice_key(voice: str) -> str:
         return "voc" if voice == "Vocal" else "ins"
 
-    def unit_parts(dur, units_per_beat, what):
-        """Integer grid units of one event, split into representable parts.
+    def unit_parts(dur, units_per_beat, what, native=False):
+        """Integer grid units of one event, split into usable parts.
 
-        abcjs cannot draw 5, 9, 10, 11 or 13 units at L:1/16, so those are
-        emitted as several parts (tied notes, consecutive rests).  The
-        in-repo parser merges them back, so metrics do not change.
+        The validation score uses abcjs-representable parts.  The native
+        ``song.abc`` uses the narrower YuE2 native set (no 7/14/15 units), so
+        the runtime parser accepts every token.
         """
         u = dur * units_per_beat
         if u.denominator != 1:
             raise CompileError("grid", f"{what} {dur} does not fit grid")
+        if native:
+            return split_units_native(int(u))
         whole_per_unit = Fraction(1, 4) / units_per_beat
         parts = []
         for part in split_duration(u * whole_per_unit):
@@ -982,7 +984,8 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             parts.append(int(pu))
         return parts
 
-    def render_events(events, chords, voice, beats, units_per_beat, key_info):
+    def render_events(events, chords, voice, beats, units_per_beat, key_info,
+                      native=False):
         out = []
         ci = 0
         position = Fraction(0)
@@ -999,11 +1002,11 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         for ev in events:
             place(position)
             if ev["type"] == "rest":
-                for pu in unit_parts(ev["dur"], units_per_beat, "rest"):
+                for pu in unit_parts(ev["dur"], units_per_beat, "rest", native):
                     out.append("z" + ("" if pu == 1 else str(pu)))
                 had_event = True
             else:
-                parts = unit_parts(ev["dur"], units_per_beat, "note")
+                parts = unit_parts(ev["dur"], units_per_beat, "note", native)
                 pitch = spell_midi(ev["midi"], ev["letter"], key_info)
                 for i, pu in enumerate(parts):
                     txt = pitch + ("" if pu == 1 else str(pu))
@@ -1013,7 +1016,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 had_event = True
             position += ev["dur"]
         if not had_event:
-            for pu in unit_parts(beats, units_per_beat, "rest"):
+            for pu in unit_parts(beats, units_per_beat, "rest", native):
                 out.append("z" + ("" if pu == 1 else str(pu)))
         return "".join(out)
 
@@ -1027,7 +1030,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             return b["chords"]
         return [{"beat": Fraction(0), "symbol": b["ch"]}] if b.get("ch") else []
 
-    def make_tokens(bars, voice, initial_meter):
+    def make_tokens(bars, voice, initial_meter, native=False):
         tokens = []
         run = 0
         current_meter = initial_meter
@@ -1039,31 +1042,32 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 continue
             if run:
                 while run > 4:
-                    tokens.append(("Z4", 4, []))
+                    tokens.append(("Z4", 4, [], None))
                     run -= 4
-                tokens.append(("Z" + ("" if run == 1 else str(run)), run, []))
+                tokens.append(("Z" + ("" if run == 1 else str(run)), run, [], None))
                 run = 0
             txt = render_events(b[voice_key(voice)], bar_chords(b), voice,
-                                b.get("beats"), units_per_beat, key_info)
+                                b.get("beats"), units_per_beat, key_info, native)
+            token_meter = None
             if changed:
-                txt = f"[M:{bar_meter[0]}/{bar_meter[1]}]" + txt
+                token_meter = bar_meter
                 current_meter = bar_meter
-            tokens.append((txt, 1, [b]))
+            tokens.append((txt, 1, [b], token_meter))
         if run:
             while run > 4:
-                tokens.append(("Z4", 4, []))
+                tokens.append(("Z4", 4, [], None))
                 run -= 4
-            tokens.append(("Z" + ("" if run == 1 else str(run)), run, []))
+            tokens.append(("Z" + ("" if run == 1 else str(run)), run, [], None))
         return tokens
 
     def format_tokens(tokens):
         lines = []
         line, n = [], 0
-        for tok, nbars, bars in tokens:
+        for tok, nbars, bars, meter in tokens:
             if n + nbars > 4 and line:
                 lines.append((line, n))
                 line, n = [], 0
-            line.append((tok, nbars, bars))
+            line.append((tok, nbars, bars, meter))
             n += nbars
             if n == 4:
                 lines.append((line, n))
@@ -1072,6 +1076,21 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             lines.append((line, n))
         return lines
 
+    def expand_token_bars(tokens):
+        """One text token per bar, in bar order (Z runs expanded)."""
+        out = []
+        for tok, nbars, _bars, _meter in tokens:
+            if tok.startswith("Z"):
+                out.extend(["Z"] * nbars)
+            else:
+                out.append(tok)
+        return out
+
+    def full_bar_rest(txt):
+        body = re.sub(r'"[^"]*"', "", txt).strip()
+        return bool(re.fullmatch(r"Z[2-4]?|(?:z\d*)+", body))
+
+    native_prev_meter = meter
     for sec in compiled_sections:
         sec_meter = sec["meter"]
         sec_beats = bar_beats(sec_meter)
@@ -1080,23 +1099,25 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         validation_lines.append(marker)
         change = sec_meter != current_meter
         current_meter = sec_meter
+
+        # Validation .abc: the lyric-annotated 4-bar layout.  It is not the
+        # runtime score and keeps its w: rows and inline [M:...] changes.
         for voice in ("Vocal", "Ins"):
             vline = f"V: {voice}"
-            body_lines.append(vline)
             validation_lines.append(vline)
             if change:
-                mline = f"M:{sec_meter[0]}/{sec_meter[1]}"
-                body_lines.append(mline)
-                validation_lines.append(mline)
-            tokens = make_tokens(sec["bars"], voice, sec["meter"])
+                validation_lines.append(f"M:{sec_meter[0]}/{sec_meter[1]}")
+            tokens = make_tokens(sec["bars"], voice, sec["meter"], native=False)
             lines = format_tokens(tokens)
             for line, nbars in lines:
-                text = "|".join(t for t, _, _ in line) + "|"
-                body_lines.append(text)
+                text = "|".join(
+                    (f"[M:{m[0]}/{m[1]}]" if m else "") + t
+                    for t, _, _, m in line
+                ) + "|"
                 validation_lines.append(text)
                 if voice == "Vocal":
                     w_tokens = []
-                    for t, nb, bars in line:
+                    for t, nb, bars, _m in line:
                         if t.startswith("Z"):
                             continue
                         for b in bars:
@@ -1117,6 +1138,45 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                         # abc2midi warns about a music line with no lyric line
                         # once any w: appears; '_' is a harmless placeholder.
                         validation_lines.append("w:_")
+
+        # Native song.abc: paired V groups, one music line per voice,
+        # 1-4 bars per line, M: fields for meter changes.
+        v_tokens = expand_token_bars(
+            make_tokens(sec["bars"], "Vocal", sec["meter"], native=True))
+        i_tokens = expand_token_bars(
+            make_tokens(sec["bars"], "Ins", sec["meter"], native=True))
+        if len(v_tokens) != len(sec["bars"]) or len(i_tokens) != len(sec["bars"]):
+            raise CompileError(
+                "voice",
+                f"{sec['id']}: native token count does not match bars")
+        bar_meters = [
+            parse_meter(b.get("meter") or f"{sec_meter[0]}/{sec_meter[1]}")
+            for b in sec["bars"]
+        ]
+        chunks: list[list[int]] = []
+        current: list[int] = []
+        for idx, bar_meter in enumerate(bar_meters):
+            if current and (bar_meter != bar_meters[idx - 1] or len(current) == 4):
+                chunks.append(current)
+                current = []
+            current.append(idx)
+        if current:
+            chunks.append(current)
+        for chunk in chunks:
+            group_meter = bar_meters[chunk[0]]
+            meter_line = None
+            if group_meter != native_prev_meter:
+                meter_line = f"M:{group_meter[0]}/{group_meter[1]}"
+            body_lines.append("V: Vocal")
+            if meter_line:
+                body_lines.append(meter_line)
+            body_lines.append("|".join(v_tokens[i] for i in chunk) + "|")
+            body_lines.append("V: Ins")
+            if meter_line:
+                body_lines.append(meter_line)
+            body_lines.append("|".join(i_tokens[i] for i in chunk) + "|")
+            native_prev_meter = group_meter
+
         section_report.append({
             "id": sec["id"], "kind": sec["kind"], "meter": f"{sec_meter[0]}/{sec_meter[1]}",
             "bars": len(sec["bars"]), "start_bar": bar_cursor + 1,
@@ -1124,8 +1184,34 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         })
         bar_cursor += len(sec["bars"])
 
+    # The native dialect uses a final full-bar rest as its clean stop signal.
+    # It is a technical tail, not a musical edit: the cadence stays where the
+    # composer wrote it, and the stop bar is one silent bar after it.
+    native_stop_bars = 0
+    last_v = expand_token_bars(
+        make_tokens(compiled_sections[-1]["bars"], "Vocal",
+                    compiled_sections[-1]["meter"], native=True))[-1]
+    last_i = expand_token_bars(
+        make_tokens(compiled_sections[-1]["bars"], "Ins",
+                    compiled_sections[-1]["meter"], native=True))[-1]
+    if not (full_bar_rest(last_v) and full_bar_rest(last_i)):
+        body_lines.extend(["V: Vocal", "Z|", "V: Ins", "Z|"])
+        native_stop_bars = 1
+
     abc_text = "\n".join(header + body_lines) + "\n"
     validation_text = "\n".join(header + validation_lines) + "\n"
+
+    # Exact serialized length, including per-bar meter changes and the stop
+    # bar.  ``predicted_seconds`` below stays the musical length.
+    musical_seconds = 0.0
+    for sec in compiled_sections:
+        for b in sec["bars"]:
+            bm = parse_meter(b.get("meter") or f"{sec['meter'][0]}/{sec['meter'][1]}")
+            musical_seconds += float(bar_beats(bm))
+    musical_seconds = musical_seconds * 60.0 / max(1, tempo)
+    stop_seconds = (float(bar_beats(native_prev_meter)) * 60.0 / max(1, tempo)
+                    if native_stop_bars else 0.0)
+    file_seconds = round(musical_seconds + stop_seconds, 1)
 
     # Coverage and metrics.
     vocal_notes = [e for s in compiled_sections for b in s["bars"] for e in b["voc"] if e["type"] == "note"]
@@ -1227,9 +1313,16 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             duration["intake_predicted_seconds"] = old_predicted
         duration["predicted_seconds"] = round(
             bar_cursor * float(bar_beats(meter)) * 60.0 / max(1, tempo), 1)
+        duration["file_seconds"] = file_seconds
         duration["tempo"] = tempo
     more = {
         "bars": bar_cursor,
+        "native": {
+            "layout": "native",
+            "stop_bars": native_stop_bars,
+            "file_bars": bar_cursor + native_stop_bars,
+            "file_seconds": file_seconds,
+        },
         "sections": section_report,
         "vocal_notes": len(vocal_notes),
         "ins_notes": len(ins_notes),
