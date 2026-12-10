@@ -312,6 +312,7 @@ changing. Easy to perform; hard to make real.
 | 5 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
 | 6 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
 | 7 | What counts as “not absorbed”? | the shape changes the form; the ear hears it |
+| 8 | Where do the shape’s relations live? | the shape page, not the JSON; a relation is answered, not filled (next session’s first question) |
 
 ---
 

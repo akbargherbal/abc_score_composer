@@ -88,14 +88,20 @@ the middle. The brief is a 5-minute read; the contract is 5–7 promises derived
 from it. The first act is reading, not intake. The order is brief → shape →
 corpus → fill.
 
-**Where the discussion is (2026-12-09).** It is on the migration, not the
-experiment: how to bring the v0223 habits into this skill without breaking what
-works. The first obstacle is vocabulary. The skill’s “brief” is a parsed style
-block; the paradigm’s “brief” is the interpreter’s reading. “Form plan” is a
-JSON of section bars; “shape” is a page of relations. The naming is settled in
+**Where the discussion is (2026-12-10).** It is on the **score stage**. The
+shape is a mandatory, unsigned step; the read-back answers five questions; the
+composer’s eight acts are a proposal, not code. The vocabulary is settled in
 principle — **brief** = the reading, **style prompt** = the raw style block,
-**shape** = the composer’s page, **form plan** = the JSON — but the arrow
+**shape** = the composer’s page, **form plan** = the JSON — while the arrow
 between them (who reads what, and what the style prompt still carries) is open.
+
+**Next session opener.** Where do the shape’s relations live: **inside the form
+plan**, or **in the shape page the fill reads**? The form plan carries order and
+bars today; it carries no relation. Put the relations in the JSON and the shape
+risks becoming a spreadsheet; keep them in the page and the page risks being
+ignored. That is the first question of the next session, and the answer decides
+how the fill receives the shape — and therefore whether the fill can run in a
+context that did not write it.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` is melody-only, so harmony is out of scope;
@@ -866,6 +872,7 @@ checks, it is producing a Clerk.
 | 7 | Does the owner approve the shape’s story? | no; the shape is written before the fill, in a separate context, and answerable at the exit |
 | 8 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
 | 9 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
+| 10 | Where do the shape’s relations live — in the form plan or in the shape page? | the shape page; the form plan carries order and bars only — a relation is answered, not filled (lean, not decided) |
 
 ### 11.2 Decision log
 
