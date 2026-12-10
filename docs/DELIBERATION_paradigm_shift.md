@@ -475,6 +475,10 @@ sections and two curves that cross. Density peaks in the battle; intensity peaks
 in the wound, where density is lowest. That is the formal expression of the
 brief’s paradox — it gets quieter and heavier at the same time.
 
+**Specimen, not the project’s song.** The table below is the Antara specimen
+from the v0223 session, kept to show the habit. It is not a template and not the
+project’s next piece; the next song gets its own shape from its own brief.
+
 | Section | Bars | Density | Intensity | Sounds | Job |
 |---|---|---|---|---|---|
 | S1 Warning | 8 | 2 | 2 | voice, oud | cold, public, a banner |
