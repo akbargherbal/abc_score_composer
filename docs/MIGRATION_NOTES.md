@@ -53,11 +53,13 @@ document keeps the anticipated problems visible while we do that.
 | **brief** | the style block intake parses; `intake_lyrics.py` calls its output “a compact structural brief” | the interpreter’s reading | reserve **brief** for the reading; call the old one the **style prompt** |
 | **shape** | only “line shape” (a craft term, a smaller unit) | the composer’s one-page piece shape | **shape** = the page, written inside the composer before a note; “line shape” stays a craft term |
 | **form plan** | `form_plan/1` JSON, authoritative for sections and bars | the machine-readable translation of the shape | keep **form plan** for the structural JSON — order, bars, voice split, metre, copy; the shape feeds it; relations stay on the page |
+| **anchors** | “frame” is the v0223 step name (Step 6); no equivalent unit in the skill | the composer’s three anchor bars: opening, peak, return | use **anchors** for the first of the three moves; “frame” stays the v0223 step name and the header decisions, not ours |
 
 **Settled:** brief = the reading; style prompt = the raw style block; shape =
-the composer’s page; form plan = the JSON. The shape has four parts — spine,
-section table, relations in prose, what was cut — and the relations stay on the
-page; the form plan translates order, bars and the voice split.
+the composer’s page; form plan = the JSON; anchors = the opening, peak and
+return. The shape has four parts — spine, section table, relations in prose,
+what was cut — and the relations stay on the page; the form plan translates
+order, bars and the voice split.
 
 **Decided:** the brief carries technical parameters (tempo, maqam, meter). The
 style prompt is the raw input; the brief extracts what the composer needs.
@@ -254,19 +256,20 @@ sections, same proportions, no new relation — it decided nothing.
    delete it.
 
 **The structural witness.** The owner does not approve the shape. The guard is
-independence: the fill is written in a context that did not write the shape, so
-the shape arrives as a document, not as the writer’s memory, and cannot be
-retrofitted. Mechanical read-back enforces the separation; §6 lists it as the hard part. The read-back answers it with bars; the
-owner checks that answer at the exit, with the score. The human gate is at the
-end, not in the middle.
+answerability: the read-back answers each relation with a bar, and the owner
+checks that answer at the exit, with the score. Independence — a fill context
+that did not write the shape, so it cannot be retrofitted — is parked: the
+harness does not yet force it, and the read-back cannot prove the shape came
+first. The human gate is at the end, not in the middle.
 
 **The trap:** fixing ritual by making the shape a gate. If it becomes a schema
 or a pass/fail check, it turns into the Spreadsheet or the Tyrant. The shape is a
 source, not a judge. The form plan carries the bars; the composer holds the
 relations; the tools measure; the ear decides.
 
-**A ritual has nothing independent to answer to. Give the shape a separate
-context and a wager.**
+**A ritual has nothing independent to answer to. Give the shape a wager — a
+bar, a number, a decision the score can prove wrong — and, when the harness can,
+a separate context.**
 
 ### 5.1 The fill becomes the stage
 
@@ -276,7 +279,7 @@ then fill the plan.” That is the old left-to-right fill with new names: the fo
 plan becomes the skeleton, the shape is never opened, and the score is valid but
 undecided.
 
-The guard is the three moves: **frame first** (opening, peak, return), then fill
+The guard is the three moves: **anchors first** (opening, peak, return), then fill
 against the shape’s relations section by section, then subtract. The read-back
 must answer with a bar or an admission; the decision record must name what the
 brief and shape did not specify.
@@ -302,8 +305,8 @@ predictable as every section the same.
 - Density, intensity and register stay on the shape page as shorthand for the
   relation; the report measures them after the score. The plan carries neither.
 - `plan_lint` is not imported. Technical validation stays; the header-only code
-  path is removed, so the plan is the only way to build a skeleton; the read-back
-  verifies the shape's structural claims.
+  path is to be removed, so the plan becomes the only way to build a skeleton; the
+  read-back checks the shape's structural claims.
 - Defaults are named or removed: the silent chord loop goes; the plan is
   mandatory in the new pipeline, so lyric headers no longer decide; the existing
   `meter_changes` / `metric_break` carry the reference’s metre changes.
@@ -373,11 +376,11 @@ nothing.
 **Genuinely hard:**
 
 - Making the shape a source, not a ritual. No tool enforces it.
-- Making the shape independent of the fill. The process cannot by itself force
-the second context; the harness has to.
-- Changing the default and the order. **The header-only intake path is removed;
-  the form plan is the only way to build a skeleton; the composer role is
-  rewritten to read brief → shape → plan → fill.**
+- Making the shape independent of the fill (parked). The process cannot by
+itself force the second context; the harness has to.
+- Changing the default and the order. **The header-only intake path is to be
+  removed; then the form plan is the only way to build a skeleton; the composer
+  role is rewritten to read brief → shape → plan → fill.**
 - Proving it with the ear.
 
 **The comparison:** a JS→TS migration with a weak compiler. Types can be added,
@@ -395,7 +398,7 @@ changing. Easy to perform; hard to make real.
 |---|---|---|
 | 1 | Who reads the style prompt, and what does the brief carry? | the brief carries technical parameters (tempo, maqam, meter); style prompt is raw input |
 | 2 | Does the shape travel in the package? | yes, with the decision record |
-| 3 | Is the shape approved before notes, or only seen? | neither; written before the fill, answerable at the exit; mechanical read-back verifies shape claims; separate fill context optional (parked) |
+| 3 | Is the shape approved before notes, or only seen? | neither; written before the fill, answerable at the exit; the read-back checks that claims land on bars; independence (a separate fill context) is parked, so a retrofitted shape is possible and undetectable |
 | 4 | How is the read-back recorded? | one line per relation: bar or admission |
 | 5 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
 | 6 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |

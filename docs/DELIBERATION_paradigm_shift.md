@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 4 (2026-12-10) — the score stage is defined; the separate contract is retired.  
+**Session:** 5 (2026-12-10) — the fill is open; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.  
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat (its transcript is not in this workspace); the
@@ -82,10 +82,9 @@ The implementation plan’s five minimums are a **craft floor**, not the definit
 of done. Its “freeze when green” is the old validity gate in new clothes. The
 plan is the best composer workflow we have; it is not yet the paradigm.
 
-The pipeline is linear: owner (lyrics + style) → interpreter (brief) → composer
-(shape) → composer (score) → owner’s judgement. No critic, and
-no signature in the middle. The brief is a 5-minute read; its checkable lines
-are the examples at the end. The first act is reading, not intake. The order is
+The pipeline is linear; the flow is charted in §6. No critic, and no signature
+in the middle. The brief is a 5-minute read; its checkable lines are the
+examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
 
 **Where the discussion is (2026-12-10).** It is on the **score stage**. The
@@ -101,7 +100,10 @@ what was cut. Markdown is packaging. The relations stay on the page; the form
 plan translates order, bars and the voice split. It is a decision, not a plan to satisfy
 the brief. See §5.2.
 
-**Next session, still open.** The fill: anti-patterns (§5.4). Two-context gap parked; mechanical read-back is the gate.
+**Next session, still open.** The fill: the anchors → fill → subtract move, and
+its anti-patterns (MIGRATION_NOTES §5.1, §5.3). Two-context gap parked: nothing
+yet forces the fill into a separate context. The read-back is answerability,
+not a gate; the ear is the only gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
@@ -120,8 +122,8 @@ theme for the next sessions — anticipate the problems before changing anything
 **Parked, not queued.** E1/E2 are drafted. They wait until the integration
 discussion settles and the owner calls for them. The stop rule stays in §10.1.
 
-**Read first:** this block, §0 (how we work), §5 (artifacts), §11 (open
-questions); then `docs/MIGRATION_NOTES.md` (the migration record),
+**Read first:** this block, §0 (how we work), §5 (artifacts), §6 (the flow),
+§11 (open questions); then `docs/MIGRATION_NOTES.md` (the migration record),
 `local_workspace/v0223/docs/brief_antara_horse.md`,
 `local_workspace/v0223/docs/the_interpreter_role.md`,
 `local_workspace/v0223/docs/implementation_plan_composer_antara.md`.
@@ -529,8 +531,8 @@ supplies material. Material use is allowed; standard use is the drag. See
 
 **Input, not memo.** The composer reads the brief rather than the raw tags.
 The brief and shape travel in the package; the read-back and the decision
-record come back with the score. Whether the style prompt still travels for
-technical parameters are carried by the brief (tempo, maqam, meter).
+record come back with the score. The style prompt does not travel; the brief
+carries the technical parameters (tempo, maqam, meter).
 
 ### 5.4 The score stage: shape → form plan → score
 
@@ -543,8 +545,8 @@ carries no density, intensity, register or sounding-voice fields, and no
 page; a relation is answered in the read-back, not filled as a number.
 
 **The hard condition.** The form plan is derived from the shape, not from the
-lyric headers. The header-only code path is removed; the pipeline fails if no
-form plan is supplied. If the plan's sections are `intro / verse / verse / verse / outro`, the
+lyric headers. The header-only code path is to be removed; then the pipeline
+fails if no form plan is supplied. If the plan's sections are `intro / verse / verse / verse / outro`, the
 shape captioned the skeleton. The test: **does the shape overrule the skeleton?**
 The read-back answers with a bar or an admission; if the answer is "nowhere,"
 the shape was a caption.
@@ -559,12 +561,12 @@ material at the head, judge the result at the tail. Nothing in the middle waits
 for a signature. The guard is therefore structural, not human:
 
 - **Order.** The shape exists before the fill.
-- **Separation.** The fill is written in a context that did not write the
-  shape; it receives the shape as a document, not as the writer’s memory. That
-  is what makes a retrofitted shape impossible rather than merely forbidden;
-  mechanical read-back enforces the separation.
 - **Answerability.** The read-back lands on bars; the owner can check the shape
   against the score after the fact, with no approval step.
+- **Independence (parked).** A fill context that did not write the shape would
+  make a retrofitted shape impossible. It is not built: the harness does not yet
+  force the split. Until it does, a shape can be written after the notes and the
+  read-back cannot tell; answerability is real, independence is a known hole.
 
 **The price, stated honestly.** A lazy brief or a generic shape now costs a
 full run before anyone sees it. The mid-pipeline gate was cheap; the exit
@@ -576,8 +578,8 @@ judgement is the only gate left.
 - the text is scanned in code (syllables, metre) before any note;
 - the two notated voices are declared — lead and instrument; extra instruments
   are cues, not lines;
-- the score is written in three moves: **frame** (opening, peak, return), then
-  **fill** against each section’s relations, then **subtract**;
+- the score is written in three moves: **anchors** (opening, peak, return),
+  then **fill** against each section’s relations, then **subtract**;
 - the **read-back** answers the shape: where did it overrule the skeleton, where
   is the peak, what returned changed, what was cut;
 - the **decision record** (see §5) names 3–5 decisions the brief and shape did
@@ -594,7 +596,7 @@ report has one:
 
 | Question | Evidence |
 |---|---|
-| Where does the lead voice stop? | the section’s bars without vocal (`sections[].bars_with_vocal`), `rest_ratio` |
+| Where does the lead voice stop? | the section’s bars without vocal (complement of `sections[].bars_with_vocal`), `rest_ratio` |
 | Where does the height change? | section medians (`sections[].median`, `low`, `high`) |
 | What returns, and what is different? | the shape’s designated return; `variety` signatures, `verbatim_repeats` |
 | Where does the second line stop being an accompaniment? | `ins_variety`, `call_response`, per-section `ins_notes` |
@@ -682,18 +684,31 @@ The change waits for the implementation pass; no code is touched here.
 
 The pipeline is linear:
 
-**Owner (lyrics + style) → Interpreter (brief) → Composer (shape) → Composer
-(score) → Owner’s judgement.**
+```text
+Owner (lyrics + style)
+  → Interpreter (brief)
+  → Composer: shape → form plan → anchors → fill → subtract
+              → read-back + decision record
+  → technical gates (valid)
+  → owner’s ear (composition, neutral render)
+  → YuE2 + LoRA (style + lyrics + score) → song
+  → owner’s ear (song)
+```
+
+The corpus is chosen after the shape, to serve it (§5.4). Keep this chart
+current: it is the one picture of the flow; if the roles or the order change,
+this chart changes.
 
 | Role | Responsibility | Context |
 |---|---|---|
-| **Owner** | intent at the head, judgement at the tail | declares lyrics + style; listens to the final score; no approval inside the pipeline |
+| **Owner** | intent at the head, judgement at the tail | declares lyrics + style; listens to the composition (neutral render) and the song (LoRA); no approval inside the pipeline |
 | **Interpreter** | reads, negotiates, writes the brief as the owner’s representative | separate; prose only; no music tools |
-| **Composer** | shape, then score; uses the tools | brief, shape, lyrics for syllabification; the brief carries tempo, maqam, meter |
+| **Composer** | shape → form plan → anchors → fill → subtract; uses the tools | brief, shape, lyrics for syllabification; the brief carries tempo, maqam, meter |
 
-The shape and the score are both the composer’s work, but the fill runs in a
-a context that receives the shape as a document; mechanical read-back verifies
-shape claims. §5.4’s separation is enforced by verification, not context count.
+The shape and the score are both the composer’s work. The fill receives the
+shape as a document; the read-back checks that its claims land on bars. That is
+answerability, not independence: the separate fill context is parked, so the
+read-back cannot prove the shape came first (§5.4).
 
 No critic for now. The blind evaluator in the v0223 plan is a **report**, not a
 role in the loop; if it becomes a gate, it is a critic, and the pipeline is no
@@ -739,9 +754,9 @@ and **force one non-negotiable** — the spine sentence at the top of the brief.
 ### 6.2 The composer is a writer, not a model
 
 The composer is the configuration: model + instructions + tools + loop. It reads
-the brief, writes the shape before a note, writes the peak and the
-frame first, fills against the shape’s relations, subtracts, and records what it
-decided in the gaps. It may ask **one question** before the shape; the answer is recorded. It
+the brief, writes the shape before a note, writes the anchors first (opening,
+peak, return), fills against the shape’s relations, subtracts, and records what
+it decided in the gaps. It may ask **one question** before the shape; the answer is recorded. It
 does not read the raw lyrics-and-style document as its brief; it reads the
 brief, the shape and the lyrics for syllabification, plus whatever technical
 parameters the open question assigns to the style prompt.
@@ -916,7 +931,7 @@ checks, it is producing a Clerk.
 | 3 | First experiment? | E1 first; E2 only if E1 moves the form |
 | 4 | Stop rule? | §10.1 |
 | 5 | What to remove? | target-form print, the v0223 plan’s taste fields and `plan_lint`, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate, the silent chord loop |
-| 6 | Does the owner approve the shape? | no; the shape is written before the fill and answerable at the exit; mechanical read-back verifies shape claims; separate fill context optional (parked) |
+| 6 | Does the owner approve the shape? | no; the shape is written before the fill and answerable at the exit; the read-back checks that claims land on bars; independence (a separate fill context) is parked, so a retrofitted shape is possible and undetectable |
 | 7 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
 | 8 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
 
@@ -946,14 +961,17 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The reference is a benchmark, not a gold standard**: 8.5/10, and the composer does not yet reach it; the target is the level, not the file (§2.3) | accepted |
 | 2026-12-10 | **The score conditions the song**: style + lyrics + score → YuE2 + LoRA → song; the score owns *what/when* (melody, form, rhythm, instrumentation, prosody); the LoRA owns *how it sounds*; harmony is not the score’s share (§2.4) | accepted |
 | 2026-12-10 | **The LoRA is a filter, not a repair**: a corrupt or undecided score is rendered or ignored, and the LoRA masks the failure; the score must earn the model’s attention. The v0223 documents are a defect catalogue, not a spec (§2.4) | accepted |
-| 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; frame → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
+| 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; anchors → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
 | 2026-12-10 | **The handoff format is the reference’s format**: two voices, melody only, no chord symbols, native metre changes, `%` section markers, stop bar; the section layout is **not** copied — the type and the shape decide the sections (§5.5) | accepted |
 | 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
-| 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is structural — shape before fill, a fill context that did not write the shape, and a read-back that lands on bars (§5.4, §6) | accepted |
+| 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is order and answerability — shape before fill, a read-back that lands on bars; independence (a separate fill context) is parked (§5.4, §6) | accepted |
 | 2026-12-10 | **The read-back answers five questions**: the five diagnostics are not gates but the read-back’s questions — where the voice stops, where the height changes, what returns changed, where the second line becomes a line, which bar is the peak; each answered with a report number or a bar; a falsifiable self-report, not a measurement (§5.4) | accepted |
 | 2026-12-10 | **The shape is finalized**: the composer’s first act, inside the composer and before a note; one human-readable page with spine, section table, relations in prose and what was cut; Markdown is packaging; the relations stay on the page, and the form plan translates order, bars and the voice split; a decision, not a plan to satisfy the brief, and not an approval gate (§5.2, §5.4) | accepted |
-| 2026-12-10 | **The form plan stays structural**: it is the repo’s `form_plan/1` — order, bars, vocal/instrumental split, metre changes, copy/tag — not the v0223 session’s `plan.json` with density/intensity/register/sounding-voice fields and `plan_lint`; relations stay on the shape page; the header-only code path is removed, so the plan is the only way to build a skeleton; the score has two notated voices, the reference format, and extra instruments are cues, not lines (§5.4, §5.5) | accepted |
+| 2026-12-10 | **The form plan stays structural**: it is the repo’s `form_plan/1` — order, bars, vocal/instrumental split, metre changes, copy/tag — not the v0223 session’s `plan.json` with density/intensity/register/sounding-voice fields and `plan_lint`; relations stay on the shape page; the header-only code path is to be removed, so the plan becomes the only way to build a skeleton; the score has two notated voices, the reference format, and extra instruments are cues, not lines (§5.4, §5.5) | accepted |
 | 2026-12-10 | **The separate contract is retired**: it duplicated the brief’s rules and the shape’s schedule; the brief carries its own examples, the read-back answers them, and the decision record stays. The separate document is deleted. | accepted |
+| 2026-12-10 | **The read-back is answerability, not a gate; independence is parked**: the read-back makes claims checkable with a bar or a number; it cannot prove the shape came first; a separate fill context would, but the harness does not force it; the ear is the only gate (§5.4, §6) | accepted |
+| 2026-12-10 | **The three moves are anchors → fill → subtract**: “frame” is retired for our use and remains the v0223 step name; “anchors” names the opening, peak and return (§5.4) | accepted |
+| 2026-12-10 | **The flow chart is in §6**: one picture of the roles and the order; it must be updated whenever either changes (§6) | accepted |
 
 ---
 
