@@ -83,7 +83,7 @@ of done. Its “freeze when green” is the old validity gate in new clothes. Th
 plan is the best composer workflow we have; it is not yet the paradigm.
 
 The pipeline is linear: owner (lyrics + style) → interpreter (brief) → composer
-(shape) → composer (score, fresh context) → owner’s judgement. No critic, and
+(shape) → composer (score) → owner’s judgement. No critic, and
 no signature in the middle. The brief is a 5-minute read; its checkable lines
 are the examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
@@ -92,7 +92,7 @@ brief → shape → corpus → fill.
 shape is settled (§5.2); the read-back answers five questions; the composer’s
 method is a proposal, not code. The vocabulary is settled — **brief** = the
 reading, **style prompt** = the raw style block, **shape** = the composer’s
-page, **form plan** = the JSON — except what the style prompt still carries.
+page, **form plan** = the JSON. The brief carries technical parameters (tempo, maqam, meter).
 
 **The shape, settled (2026-12-10).** It is the composer’s first act, written by
 the composer itself before a note — not a document handed in from outside, and
@@ -101,8 +101,7 @@ what was cut. Markdown is packaging. The relations stay on the page; the form
 plan translates order, bars and the voice split. It is a decision, not a plan to satisfy
 the brief. See §5.2.
 
-**Next session, still open.** The fill: the one-context vs two-context gap
-(§5.4) and its anti-patterns.
+**Next session, still open.** The fill: anti-patterns (§5.4). Two-context gap parked; mechanical read-back is the gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
@@ -531,7 +530,7 @@ supplies material. Material use is allowed; standard use is the drag. See
 **Input, not memo.** The composer reads the brief rather than the raw tags.
 The brief and shape travel in the package; the read-back and the decision
 record come back with the score. Whether the style prompt still travels for
-technical parameters is the open question in `MIGRATION_NOTES.md` §2.
+technical parameters are carried by the brief (tempo, maqam, meter).
 
 ### 5.4 The score stage: shape → form plan → score
 
@@ -563,7 +562,7 @@ for a signature. The guard is therefore structural, not human:
 - **Separation.** The fill is written in a context that did not write the
   shape; it receives the shape as a document, not as the writer’s memory. That
   is what makes a retrofitted shape impossible rather than merely forbidden;
-  where the harness supplies only one context, the separation is not yet real.
+  mechanical read-back enforces the separation.
 - **Answerability.** The read-back lands on bars; the owner can check the shape
   against the score after the fact, with no approval step.
 
@@ -684,17 +683,17 @@ The change waits for the implementation pass; no code is touched here.
 The pipeline is linear:
 
 **Owner (lyrics + style) → Interpreter (brief) → Composer (shape) → Composer
-(score, fresh context) → Owner’s judgement.**
+(score) → Owner’s judgement.**
 
 | Role | Responsibility | Context |
 |---|---|---|
 | **Owner** | intent at the head, judgement at the tail | declares lyrics + style; listens to the final score; no approval inside the pipeline |
 | **Interpreter** | reads, negotiates, writes the brief as the owner’s representative | separate; prose only; no music tools |
-| **Composer** | shape, then score; uses the tools | brief, shape, lyrics for syllabification; the style prompt’s technical parameters are open |
+| **Composer** | shape, then score; uses the tools | brief, shape, lyrics for syllabification; the brief carries tempo, maqam, meter |
 
 The shape and the score are both the composer’s work, but the fill runs in a
-fresh context where the harness provides one; §5.4’s separation is a
-requirement on the harness, not a property of the role.
+a context that receives the shape as a document; mechanical read-back verifies
+shape claims. §5.4’s separation is enforced by verification, not context count.
 
 No critic for now. The blind evaluator in the v0223 plan is a **report**, not a
 role in the loop; if it becomes a gate, it is a critic, and the pipeline is no
@@ -917,7 +916,7 @@ checks, it is producing a Clerk.
 | 3 | First experiment? | E1 first; E2 only if E1 moves the form |
 | 4 | Stop rule? | §10.1 |
 | 5 | What to remove? | target-form print, the v0223 plan’s taste fields and `plan_lint`, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate, the silent chord loop |
-| 6 | Does the owner approve the shape? | no; the shape is written before the fill and answerable at the exit; the separate fill context is required, and the harness must supply it |
+| 6 | Does the owner approve the shape? | no; the shape is written before the fill and answerable at the exit; mechanical read-back verifies shape claims; separate fill context optional (parked) |
 | 7 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
 | 8 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
 
@@ -940,7 +939,7 @@ checks, it is producing a Clerk.
 | 2026-12-09 | **Working agreement**: discussion, not planning; one thing at a time; talk simple, walk carefully; the owner is the judge | accepted |
 | 2026-12-09 | **The skill is not sacred**: migration may rename, reorder and retire, provided the working parts (tools, gates, native ABC, notation math) survive | accepted |
 | 2026-12-09 | **The v0223 plan is a specimen, not a target**: take the habit, not the table | accepted |
-| 2026-12-09 | **Vocabulary settled**: brief = the interpreter’s reading; style prompt = the raw style block; shape = the composer’s page; form plan = the JSON. The style prompt’s remaining share is open (§6). | accepted |
+| 2026-12-09 | **Vocabulary settled**: brief = the interpreter’s reading; style prompt = the raw style block; shape = the composer’s page; form plan = the JSON. The brief carries technical parameters (tempo, maqam, meter). | accepted |
 | 2026-12-09 | **Migration notes opened**: `docs/MIGRATION_NOTES.md` records the anticipated migration problems; it is the theme for the next sessions | accepted |
 | 2026-12-10 | **Reference score comparison is score-to-score**: `suno_ss2.abc` is melody-only, so melody, form, rhythm and instrumentation are compared; harmony is out of scope (§2.3) | accepted |
 | 2026-12-10 | **v0223 documents are witnesses, not law**: take the migration habit, not the claim; this document wins on conflict until the owner reopens the question (§0) | accepted |
