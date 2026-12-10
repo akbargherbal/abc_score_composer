@@ -89,24 +89,25 @@ are the examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
 
 **Where the discussion is (2026-12-10).** It is on the **score stage**. The
-shape is a mandatory, unsigned step; the read-back answers five questions; the
-composer’s method is a proposal, not code. The vocabulary is settled in
-principle — **brief** = the reading, **style prompt** = the raw style block,
-**shape** = the composer’s page, **form plan** = the JSON — while the arrow
-between them (who reads what, and what the style prompt still carries) is open.
+shape is settled (§5.2); the read-back answers five questions; the composer’s
+method is a proposal, not code. The vocabulary is settled — **brief** = the
+reading, **style prompt** = the raw style block, **shape** = the composer’s
+page, **form plan** = the JSON — except what the style prompt still carries.
 
-**Next session opener.** Where do the shape’s relations live: **inside the form
-plan**, or **in the shape page the fill reads**? The form plan carries order and
-bars today; it carries no relation. Put the relations in the JSON and the shape
-risks becoming a spreadsheet; keep them in the page and the page risks being
-ignored. That is the first question of the next session, and the answer decides
-how the fill receives the shape — and therefore whether the fill can run in a
-context that did not write it.
+**The shape, settled (2026-12-10).** It is the composer’s first act, written by
+the composer itself before a note — not a document handed in from outside, and
+not a gate. One human-readable page: spine, section table, relations in prose,
+what was cut. Markdown is packaging. The relations stay on the page; the form
+plan translates order, bars and the voice split. It is a decision, not a plan to satisfy
+the brief. See §5.2.
+
+**Next session, still open.** The fill: the one-context vs two-context gap
+(§5.4) and its anti-patterns.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
-not score to audio. `suno_ss2.abc` (not in this workspace) is melody-only, so
-harmony is out of scope; the comparison is melody, form, rhythm and
-instrumentation.
+not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
+local and gitignored) is melody-only, so harmony is out of scope; the
+comparison is melody, form, rhythm and instrumentation.
 
 **The pipeline context.** The score conditions YuE2 + LoRA; the LoRA is a
 filter, not a repair. The score’s share is *what* and *when*; the LoRA’s is
@@ -242,9 +243,10 @@ paradigm can absorb any document; that is what makes it a paradigm.
 ### 2.3 The reference score: apples to apples
 
 The comparison that started the migration is **score to score**, not score to
-audio. The reference score (`suno_ss2.abc`, not in this workspace) is a
-transcript of a Suno clip; `local_workspace/out.zip`’s `04_song.abc` is the
-composer’s output. Both are scores; the production layer is not the excuse.
+audio. The reference score (`suno_ss2.abc`, in
+`local_workspace/v0223/scores.zip`) is a transcript of a Suno clip;
+`local_workspace/out.zip`’s `04_song.abc` is the composer’s output. Both are
+scores; the production layer is not the excuse.
 The reference is a **benchmark, not a gold standard**: the owner rates it
 8.5/10, and the composer does not yet reach it. The target is the level, not the file. The reference is **melody-only** —
 `Vocal` and `Ins`, no chord symbols — so the comparison covers **melody, form,
@@ -409,8 +411,8 @@ The composer’s job description, in one line:
 > **Obey the brief, argue with it where it is wrong, and fill the gaps with
 > judgement.**
 
-The v0223 continuation named the seven habits: reads the brief as obligations;
-plans the shape before a note; spends attention on the few big decisions;
+The v0223 continuation named the seven habits: reads the brief as checkable
+lines; writes the shape before a note; spends attention on the few big decisions;
 subtracts; thinks in contrasts; reads the score as a listener; throws away its
 own good bars. The rarest one is not a habit:
 
@@ -428,8 +430,8 @@ The brief is one page, two layers: a **5-minute read**, a **60-second retell**.
 - **Brief** — the reading: why it exists, who it is for, what it should do.
   Spine and exclusions. No BPM, no bars, no ABC. Its checkable lines are the
   examples at the end.
-- **Shape** — the timeline: what happens, in what order, where it peaks and
-  stops.
+- **Shape** — the composer’s first act, before a note: one page with the spine,
+  the section table, the relations and what was cut (§5.2).
 - **Decision record** — the second half of the deliverable: 3–5 decisions the
   brief and shape did not specify, each with bar, reason and brief line; at
   least one is a subtraction. If the composer cannot name three, it filled the
@@ -453,6 +455,20 @@ Two rules keep it from becoming ceremony:
 
 ### 5.2 The shape
 
+The shape is the composer’s first act. It is a **one-page, human-readable
+document** — Markdown is packaging, not the point — with four parts:
+
+1. **Spine** — one sentence: what this piece is doing.
+2. **Section table** — bars, density, intensity, sounds, job.
+3. **Relations in prose** — the peak, the return and what changed, the silence,
+   what is withheld, what overrules the lyric skeleton.
+4. **What was cut** — the decisions made by subtraction.
+
+The table alone is a spreadsheet; the prose is what makes it a decision. The
+numbers are shorthand for the relation; the plan does not carry them. The
+**form plan** is its JSON translation — order, bars and the voice split — not a
+second shape.
+
 The v0223 plan contains the first **decided shape** for Antara: six asymmetric
 sections and two curves that cross. Density peaks in the battle; intensity peaks
 in the wound, where density is lowest. That is the formal expression of the
@@ -467,17 +483,31 @@ brief’s paradox — it gets quieter and heavier at the same time.
 | S5 Remembering | 12 | 5 | 6 | + choir (late) | the tribe mourns with him |
 | S6 Return | 8 | 2 | 3 | voice, oud | same notes, new meaning |
 
-This is a **shape**, not a schema. It is the composer’s proposal, and it is not
-submitted for approval: the owner’s judgement is at the exit, not the entrance.
-The shape is answerable to the score — where it peaked, where it stopped, what
-returned — and the read-back must land on bars so the owner can check it
-afterwards. No signature in the middle.
+The **Sounds** column is arrangement guidance from the v0223 session, not a
+voice count. The score has two notated voices, `Vocal` and `Ins` (§5.5); oud,
+band and choir are cues for the renderer, not additional `V:` lines. The v0223
+session did not know the handoff format, so its four names are a specimen, not
+the project’s roster.
+
+This is a **shape**, not a schema, and not a plan to meet the brief. It is the
+composer’s decision about what the brief cannot decide: where the peak sits,
+what is cut, what returns changed. If it reads “the brief says X, so I will do
+Y” line by line, it has become a second brief. It is not submitted for
+approval: the owner’s judgement is at the exit, not the entrance. The shape is
+answerable to the score — where it peaked, where it stopped, what returned — and
+the read-back must land on bars so the owner can check it afterwards. No
+signature in the middle.
 
 One line in the brief does not survive the table literally: the example rule
 says the final section is quieter and sparser than the first, but S6 matches
 S1’s density and is one point higher in intensity. The brief’s own ending —
 same notes, nothing else changes — is the stronger line, and the shape follows
 it. The example rule is illustrative, not a gate.
+
+**Two tests.** **Deletion:** remove the shape; if the score would be the same,
+it was a caption. **Sixty seconds:** read the page, then answer “what will I
+hear at the peak, and what comes back?” If the answer has bars and relations, it
+is a shape; if it has adjectives or compliance, it is a plan wearing the name.
 
 ### 5.3 Workflow is not the pipeline
 
@@ -486,6 +516,13 @@ frame, fill, alignment, lint, profile, render, critique, repair, freeze — are
 the **composer’s internal method**. They are not the situation. The traveling
 artifacts are the brief, the shape, the score and the decision record. Do not
 confuse a better workflow with a changed paradigm.
+
+**Placement is not cosmetic.** The v0223 plan makes the shape Step 3, inside the
+composer — the right instinct. Its pipeline line also puts “shape / timeline”
+before the composer, which turns the decision into a handoff. With no word for a
+composer-internal shape, the other agent reached for the only machine file it
+had, `plan.json`, and gated it with `plan_lint`. The table is evidence; the
+placement, the name and the gate are not.
 
 **Order:** brief → shape → corpus → fill. The shape decides the form; the corpus
 supplies material. Material use is allowed; standard use is the drag. See
@@ -499,9 +536,12 @@ technical parameters is the open question in `MIGRATION_NOTES.md` §2.
 ### 5.4 The score stage: shape → form plan → score
 
 The node after the shape is the **score stage**. Its first act is to translate
-the shape into a **form plan**: sections, bar counts, targets (density,
-intensity, register, sounding voices) and the two curves. That is a
-**translation**, not a new decision.
+the shape into a **form plan**: section order, bar counts, the vocal/instrumental
+split, metre changes and copy/tag. That is a **translation**, not a new decision.
+The plan is the repo’s `form_plan/1`, not the v0223 session’s `plan.json`: it
+carries no density, intensity, register or sounding-voice fields, and no
+`plan_lint`. Those would make the plan the stage. The relations stay on the shape
+page; a relation is answered in the read-back, not filled as a number.
 
 **The hard condition.** The form plan is derived from the shape, not from the
 lyric headers. If its sections are `intro / verse / verse / verse / outro`, the
@@ -533,7 +573,8 @@ judgement is the only gate left.
 
 - the corpus material is chosen **after** the shape, to serve it;
 - the text is scanned in code (syllables, metre) before any note;
-- the voice roster is declared: lead, second line, any other voice;
+- the two notated voices are declared — lead and instrument; extra instruments
+  are cues, not lines;
 - the score is written in three moves: **frame** (opening, peak, return), then
   **fill** against each section’s relations, then **subtract**;
 - the **read-back** answers the shape: where did it overrule the skeleton, where
@@ -575,6 +616,8 @@ The score handed to the generator has the same **file shape** as
 like it.*
 
 - **Two voices**, `Vocal` and `Ins`, defined in the header in the native form.
+  The shape may name oud, band or choir; those are cues for the renderer, not
+  additional `V:` lines.
 - **Melody only.** The reference carries **no chord symbols at all**; neither
   does the handoff. Harmony stays with the LoRA (§2.4); why chords were dropped
   is §5.6.
@@ -619,8 +662,8 @@ fixed four-bar loop, so it can add retries, not remove them.
 
 **The one honest loss.** A chord name can hint at a section’s colour (home /
 away). But the injected default supplies the same hint in every song —
-uniformity, not stability. The form plan (density, intensity) and the shape
-(return) carry that function.
+uniformity, not stability. The shape (return) and the score’s report (density,
+intensity) carry that function.
 
 **Decision.** **The project does not want chords.** Not in the handoff, not in
 the skeleton, not as an internal scaffold: the composer writes melody, and the
@@ -695,9 +738,9 @@ and **force one non-negotiable** — the spine sentence at the top of the brief.
 ### 6.2 The composer is a writer, not a model
 
 The composer is the configuration: model + instructions + tools + loop. It reads
-the brief as obligations, plans the shape before a note, writes the peak and the
-frame first, fills against targets, subtracts, and records what it decided in the
-gaps. It may ask **one question** before the shape; the answer is recorded. It
+the brief, writes the shape before a note, writes the peak and the
+frame first, fills against the shape’s relations, subtracts, and records what it
+decided in the gaps. It may ask **one question** before the shape; the answer is recorded. It
 does not read the raw lyrics-and-style document as its brief; it reads the
 brief, the shape and the lyrics for syllabification, plus whatever technical
 parameters the open question assigns to the style prompt.
@@ -871,11 +914,10 @@ checks, it is producing a Clerk.
 | 2 | Executor or collaborator? | interpreter of the shape; one question; decision record |
 | 3 | First experiment? | E1 first; E2 only if E1 moves the form |
 | 4 | Stop rule? | §10.1 |
-| 5 | What to remove? | target-form print, form-plan detail, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate, the silent chord loop |
+| 5 | What to remove? | target-form print, the v0223 plan’s taste fields and `plan_lint`, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate, the silent chord loop |
 | 6 | Does the owner approve the shape? | no; the shape is written before the fill and answerable at the exit; the separate fill context is required, and the harness must supply it |
 | 7 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
 | 8 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
-| 9 | Where do the shape’s relations live — in the form plan or in the shape page? | the shape page; the form plan carries order and bars only — a relation is answered, not filled (lean, not decided) |
 
 ### 11.2 Decision log
 
@@ -896,7 +938,7 @@ checks, it is producing a Clerk.
 | 2026-12-09 | **Working agreement**: discussion, not planning; one thing at a time; talk simple, walk carefully; the owner is the judge | accepted |
 | 2026-12-09 | **The skill is not sacred**: migration may rename, reorder and retire, provided the working parts (tools, gates, native ABC, notation math) survive | accepted |
 | 2026-12-09 | **The v0223 plan is a specimen, not a target**: take the habit, not the table | accepted |
-| 2026-12-09 | **Vocabulary settled in principle**: brief = the interpreter’s reading; style prompt = the raw style block; shape = the composer’s page; form plan = the JSON. The arrow between them is open. | proposed |
+| 2026-12-09 | **Vocabulary settled**: brief = the interpreter’s reading; style prompt = the raw style block; shape = the composer’s page; form plan = the JSON. The style prompt’s remaining share is open (§6). | accepted |
 | 2026-12-09 | **Migration notes opened**: `docs/MIGRATION_NOTES.md` records the anticipated migration problems; it is the theme for the next sessions | accepted |
 | 2026-12-10 | **Reference score comparison is score-to-score**: `suno_ss2.abc` is melody-only, so melody, form, rhythm and instrumentation are compared; harmony is out of scope (§2.3) | accepted |
 | 2026-12-10 | **v0223 documents are witnesses, not law**: take the migration habit, not the claim; this document wins on conflict until the owner reopens the question (§0) | accepted |
@@ -908,6 +950,8 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
 | 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is structural — shape before fill, a fill context that did not write the shape, and a read-back that lands on bars (§5.4, §6) | accepted |
 | 2026-12-10 | **The read-back answers five questions**: the five diagnostics are not gates but the read-back’s questions — where the voice stops, where the height changes, what returns changed, where the second line becomes a line, which bar is the peak; each answered with a report number or a bar; a falsifiable self-report, not a measurement (§5.4) | accepted |
+| 2026-12-10 | **The shape is finalized**: the composer’s first act, inside the composer and before a note; one human-readable page with spine, section table, relations in prose and what was cut; Markdown is packaging; the relations stay on the page, and the form plan translates order, bars and the voice split; a decision, not a plan to satisfy the brief, and not an approval gate (§5.2, §5.4) | accepted |
+| 2026-12-10 | **The form plan stays structural**: it is the repo’s `form_plan/1` — order, bars, vocal/instrumental split, metre changes, copy/tag — not the external session’s `plan.json` with density/intensity/register/sounding-voice fields and `plan_lint`; relations stay on the shape page; the only migration check is that the plan differs from the lyric headers at least once; the score has two notated voices, the reference format, and extra instruments are cues, not lines (§5.4, §5.5) | accepted |
 | 2026-12-10 | **The separate contract is retired**: it duplicated the brief’s rules and the shape’s schedule; the brief carries its own examples, the read-back answers them, and the decision record stays. The separate document is deleted. | accepted |
 
 ---
@@ -923,6 +967,7 @@ checks, it is producing a Clerk.
 | `local_workspace/v0223/docs/good_music_vs_mediocre_music.md` | the plain-language diagnosis: clock, spreadsheet, movie |
 | `local_workspace/v0223/docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
 | `local_workspace/out.zip` | the composer’s run (local and gitignored): intake, skeleton, fill, score, report |
+| `local_workspace/v0223/scores.zip` | the reference material (local and gitignored): `suno_ss2.abc`, `ai_agent.abc`, the clip |
 | `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, difficulty and open questions |
 | `docs/ai_tools_principles.md` | the charter |
 | `sessions/from_the_end/P0_RESULT.md` | the free-run evidence |

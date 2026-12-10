@@ -51,16 +51,18 @@ document keeps the anticipated problems visible while we do that.
 | Word | In the skill today | In the paradigm | Resolution |
 |---|---|---|---|
 | **brief** | the style block intake parses; `intake_lyrics.py` calls its output “a compact structural brief” | the interpreter’s reading | reserve **brief** for the reading; call the old one the **style prompt** |
-| **shape** | only “line shape” (a craft term, a smaller unit) | the composer’s one-page piece shape | **shape** = the page; “line shape” stays a craft term |
-| **form plan** | `form_plan/1` JSON, authoritative for sections and bars | the machine-readable translation of the shape | keep **form plan** for the JSON; the shape feeds it |
+| **shape** | only “line shape” (a craft term, a smaller unit) | the composer’s one-page piece shape | **shape** = the page, written inside the composer before a note; “line shape” stays a craft term |
+| **form plan** | `form_plan/1` JSON, authoritative for sections and bars | the machine-readable translation of the shape | keep **form plan** for the structural JSON — order, bars, voice split, metre, copy; the shape feeds it; relations stay on the page |
 
-**Settled in principle:** brief = the reading; style prompt = the raw style
-block; shape = the composer’s page; form plan = the JSON.
+**Settled:** brief = the reading; style prompt = the raw style block; shape =
+the composer’s page; form plan = the JSON. The shape has four parts — spine,
+section table, relations in prose, what was cut — and the relations stay on the
+page; the form plan translates order, bars and the voice split.
 
-**Still open:** the arrow. Who reads the style prompt? The composer still needs
-tempo, maqam and meter, which prose does not carry. Does the brief carry them,
-does the composer keep the style prompt for technical parameters, or does the
-shape decide them? This is the first real decision, not a label.
+**Still open:** the arrow after the brief. Who reads the style prompt? The
+composer still needs tempo, maqam and meter, which prose does not carry. Does the
+brief carry them, or does the composer keep the style prompt for technical
+parameters? This is the first real decision after the shape, not a label.
 
 ---
 
@@ -91,6 +93,14 @@ Working names for the failure modes:
 - **The Form Plan in Prose** (and **the Default**). Section order and bars, no
   relations — it duplicates intake. Or “cold, then hot, then quiet” with no
   proportions, and the composer’s habits fill the gaps.
+- **The Plan** (and **the Compliance Memo**). The shape answers the brief line
+  by line — “the brief says X, so I will do Y.” It becomes a second brief, and
+  the peak, the cut and the return are inherited from adjectives. Test: does any
+  line decide something the brief did not?
+- **The Handoff** (and **the Gate**). The shape is written outside the composer,
+  passed in, or approved before notes. Then it is a brief, a permission slip or a
+  gate — not the composer’s first act. The table can be right and the placement
+  still wrong.
 - **The Spreadsheet** (and **the Tyrant**). Density 8, intensity 7, 16 bars: the
   owner cannot judge it, the composer fills to numbers, the ear is replaced by a
   table. Or the shape becomes a gate and deviation is forbidden.
@@ -101,6 +111,9 @@ Working names for the failure modes:
   for the music it already intends, so the plan certifies the default. Or the
   story is so vivid the owner hears the imagined piece and credits the written
   one.
+
+The shape may use density and intensity numbers as shorthand. The fault is when
+the number replaces the relation; §5.2 keeps those numbers out of the plan.
 
 ### 3.3 Shared
 
@@ -179,6 +192,11 @@ Deferred to implementation; the format tolerates chord-free scores.
 
 ## 4. The shape as a source, not a judge
 
+The shape is the composer’s first act: one human-readable page, written before a
+note, inside the composer. It carries the spine, the section table, the relations
+in prose, and what was cut. The form plan is its JSON translation — order, bars
+and the voice split — not the shape itself.
+
 A source is read from, not judged by. The brief says *why*; the shape says
 *when*; the notes say *how*. Each is the next link’s premise, not its judge.
 
@@ -213,6 +231,9 @@ A source is read from, not judged by. The brief says *why*; the shape says
 The test is the definition: **if deleting it changes nothing, it is ceremony.**
 The skill already gives the seam: `SKILL.md` says the skeleton is *“a starting
 point, not a decision.”* The shape is supposed to be that decision.
+
+The four conditions below assume the shape is the composer’s own first act. A
+shape that arrives from outside is already a handoff or a gate.
 
 **The comparison:** if the shape leaves the skeleton’s form intact — same
 sections, same proportions, no new relation — it decided nothing.
@@ -266,6 +287,67 @@ brief and shape did not specify.
 The test is still deletion: remove the shape, translate the skeleton into a form
 plan, fill it. If the score is the same, the shape was a caption.
 
+### 5.2 The plan becomes the stage
+
+The v0223 session’s `plan.json` is not this repo’s form plan. `form_plan/1`
+carries order, bars, the vocal/instrumental split, metre changes and copy/tag.
+The v0223 plan adds density, intensity, register, sounding voices and two
+curves, and gates them with `plan_lint` — adjacent density, equal lengths,
+required peak/silence/return, entry/exit per section. Importing that would make
+the plan the stage: the fill satisfies numbers, lint becomes the composer, and
+forced alternation becomes the new clock — every section different is as
+predictable as every section the same.
+
+**Keep the structural plan; reject the taste gate.**
+
+- The relations stay on the shape page; the fill reads both. A relation is
+  answered in the read-back, not filled as a number.
+- Density, intensity and register stay on the shape page as shorthand for the
+  relation; the report measures them after the score. The plan carries neither.
+- `plan_lint` is not imported. Technical validation stays; the only migration
+  check is that the plan’s order and bars differ from the lyric headers at least
+  once.
+- Defaults are named or removed: the silent chord loop goes; the plan is
+  mandatory in the new pipeline, so lyric headers no longer decide; the existing
+  `meter_changes` / `metric_break` carry the reference’s metre changes.
+- The score has **two notated voices**, the reference format. The four “sounds”
+  in the Antara table are arrangement cues from the v0223 session, not `V:`
+  lines.
+
+### 5.3 Form-plan anti-patterns
+
+The form plan is the structural translation of the shape: order, bars, the
+voice split, metre changes and copy/tag. These are the ways that translation
+goes wrong. None is a gate; the taste gate is §5.2.
+
+- **The Quota.** Bar budgets are fixed before the text is scanned; the fill pads
+  or stretches to fit. Guard: scan syllables and stress first; budgets are
+  ranges or maxima, and the fill may return bars.
+- **The Wrong Machine.** `kind` defaults to `verse`/`chorus`; a qaṣīda or mazhab
+  does not fit the enum. Guard: name the form before the kinds; through-composed
+  is a valid form, and a return is not mandatory.
+- **The Photocopy Plan.** A return is written as `copy_from` with no named
+  change. Guard: every return names its delta — register, texture,
+  instrumentation, tail.
+- **The Roster.** Sounding voices are listed, but entries and exits are not;
+  the arrangement becomes a static list. Guard: per section, name the entry, the
+  exit and what each part carries. Two notated voices; the rest are cues.
+- **The Syllable Squeeze.** `vocal_bars` is fixed before the stress and syllable
+  scan; prosody breaks and the singer fights the tune. Guard: scan the text
+  first; line endings and stress constrain the bar count.
+- **The Uniform Target.** Density, intensity, register and texture all move, or
+  none do; there is no still axis. Guard: the shape names what holds still and
+  what moves; the plan carries only the structure.
+- **The Template.** The Antara table is copied to the next song: six sections,
+  the same crossing. Guard: derive the plan from this song’s shape; the table is
+  evidence of one decision.
+- **The Creep.** Motifs, syllables and per-bar targets enter the plan; it grows
+  into a skeleton or a score, and the fill becomes clerical. Guard: the plan
+  carries order, bars and the voice split; the notes stay with the fill.
+
+**The test for all eight:** if the fill adds no decision the plan did not
+already make, the plan has eaten the fill.
+
 ---
 
 ## 6. Difficulty
@@ -278,7 +360,7 @@ nothing.
 
 - The rename (a handful of doc lines).
 - The new artifacts are prose; no schema, no dependency.
-- The form plan already exists and is authoritative.
+- The form plan already exists; it is authoritative for order and bars.
 - Compile, inspect, validate, package are untouched.
 
 **Small but fiddly:**
@@ -322,7 +404,6 @@ changing. Easy to perform; hard to make real.
 | 5 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
 | 6 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
 | 7 | What counts as “not absorbed”? | the shape changes the form; the ear hears it |
-| 8 | Where do the shape’s relations live? | the shape page, not the JSON; a relation is answered, not filled (next session’s first question) |
 
 ---
 
@@ -335,8 +416,9 @@ changing. Easy to perform; hard to make real.
 | `scripts/intake_lyrics.py` | seeds, p50s, intake |
 | `tests/test_skill_md_contract.py` | the word budget and fixed headings |
 | `docs/templates/abc-debug-template-0.2.23.zip` | the live composer role |
-| `local_workspace/v0223/docs/` | the foreign session’s uploaded documents |
+| `local_workspace/v0223/docs/` | the v0223 session’s uploaded documents |
 | `local_workspace/out.zip` | the composer’s run: intake, skeleton, fill, score, report |
+| `local_workspace/v0223/scores.zip` | the reference material: `suno_ss2.abc`, `ai_agent.abc`, the clip |
 
 ---
 
