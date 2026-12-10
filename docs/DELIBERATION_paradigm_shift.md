@@ -82,11 +82,11 @@ The implementation plan’s five minimums are a **craft floor**, not the definit
 of done. Its “freeze when green” is the old validity gate in new clothes. The
 plan is the best composer workflow we have; it is not yet the paradigm.
 
-The pipeline is linear: owner (lyrics + style) → interpreter (brief) → owner
-approves → composer (shape) → owner sees the shape’s story → composer (score)
-→ owner’s ear. No critic. The brief is a 5-minute read; the contract is 5–7
-promises derived from it. The first act is reading, not intake. The order is
-brief → shape → corpus → fill.
+The pipeline is linear: owner (lyrics + style) → interpreter (brief) → composer
+(shape) → composer (score) → owner’s judgement. No critic, and no signature in
+the middle. The brief is a 5-minute read; the contract is 5–7 promises derived
+from it. The first act is reading, not intake. The order is brief → shape →
+corpus → fill.
 
 **Where the discussion is (2026-12-09).** It is on the migration, not the
 experiment: how to bring the v0223 habits into this skill without breaking what
@@ -372,8 +372,9 @@ worth making.
    executes; the tool scaffolds and mirrors; the corpus is a source; the roles
    disagree. The situation includes **selection**: many candidates plus a
    filter, not one sample plus a prompt.
-4. **End → front.** The owner approves intent at the front and remains the ear
-   at the back.
+4. **End → front.** The owner sets the intent at the front and judges at the
+   back; nothing in between requires a signature. The pipeline runs to a score
+   on its own.
 5. **Releases → experiments.** Progress is a hypothesis, a control and a
    listening verdict.
 
@@ -479,9 +480,11 @@ brief’s paradox — it gets quieter and heavier at the same time.
 | S5 Remembering | 12 | 5 | 6 | + choir (late) | the tribe mourns with him |
 | S6 Return | 8 | 2 | 3 | voice, oud | same notes, new meaning |
 
-This is a **shape**, not a schema. It is the composer’s proposal, and the owner
-should see its story before the notes: where it peaks, where it stops, what
-returns. The owner approves the story, not the notes.
+This is a **shape**, not a schema. It is the composer’s proposal, and it is not
+submitted for approval: the owner’s judgement is at the exit, not the entrance.
+The shape is answerable to the score — where it peaked, where it stopped, what
+returned — and the read-back must land on bars so the owner can check it
+afterwards. No signature in the middle.
 
 ### 5.3 Workflow is not the pipeline
 
@@ -509,6 +512,26 @@ intensity, register, sounding voices) and the two curves. That is a
 lyric headers. If its sections are `intro / verse / verse / verse / outro`, the
 shape captioned the skeleton. The test: **does the shape overrule the skeleton
 at least once?** If not, no notes are written.
+
+**The shape is a mandatory step.** No fill exists before the shape. The loop is
+`intake → shape → form plan → fill`, not `intake → fill`. The implementation’s
+five-step sentence — intake, fill, compile, inspect, package — is the old order
+with new vocabulary (§5.3).
+
+**The owner does not sign the shape.** The owner has two moments: give the
+material at the head, judge the result at the tail. Nothing in the middle waits
+for a signature. The guard is therefore structural, not human:
+
+- **Order.** The shape exists before the fill.
+- **Separation.** The fill is written in a context that did not write the
+  shape; it receives the shape as a document, not as the writer’s memory. A
+  retrofitted shape is impossible, not merely forbidden.
+- **Answerability.** The read-back lands on bars; the owner can check the shape
+  against the score after the fact, with no approval step.
+
+**The price, stated honestly.** A lazy brief or a generic shape now costs a
+full run before anyone sees it. The mid-pipeline gate was cheap; the exit
+judgement is the only gate left.
 
 **Inside the stage:**
 
@@ -599,12 +622,12 @@ The change waits for the implementation pass; no code is touched here.
 
 The pipeline is linear:
 
-**Owner (lyrics + style) → Interpreter (brief) → Owner approves → Composer
-(shape) → Owner sees the shape’s story → Composer (score) → Owner’s ear.**
+**Owner (lyrics + style) → Interpreter (brief) → Composer (shape) → Composer
+(score) → Owner’s judgement.**
 
 | Role | Responsibility | Context |
 |---|---|---|
-| **Owner** | intent, approval, the ear | reads the brief; hears the shape’s story; listens |
+| **Owner** | intent at the head, judgement at the tail | hands the material over; listens to the result; no approval inside the pipeline |
 | **Interpreter** | reads, negotiates, writes the brief | separate; prose only; no music tools |
 | **Composer** | shape, then score; uses the tools | brief, shape, lyrics for syllabification; not raw tags |
 
@@ -724,8 +747,8 @@ Before code. None passed = feature; several = shift.
 | **3. Product** — score → decision record? | score + a one-paragraph note; the record is not yet required | fail |
 | **4. Failure** — can a violated promise fail? | brief checks can fail a score, but they are hard gates, not a report | partial |
 | **5. Order** — reading before intake; shape before notes; corpus after form? | brief → shape → corpus → fill on paper; the live role still says intake first | partial |
-| **6. Role** — who does what, in which context? | interpreter exists in prose; composer is still one agent; no shape approval | partial |
-| **7. Judgment** — where does the human gate sit? | owner approves the brief; ear at the end; “freeze when green” | fail |
+| **6. Role** — who does what, in which context? | the same context writes the shape and the fill; no independent check | partial |
+| **7. Judgment** — where does the human gate sit? | “freeze when green” is the finish line; the human gate exists only at the end | fail |
 | **8. Subtraction** — removes or replaces, or only adds? | replaces the old loop, but adds 14 steps and 10 tools; does not remove the old gate | partial |
 | **9. Ear** — a difference at 0:15 / 1:45 / 3:30? | unknown until E1/E2 | open |
 | **10. Charter** — T1–T4 | the five minimums as hard gates are not exhaustive; an expert can break them | fail |
@@ -747,7 +770,7 @@ a result.
 
 | # | Experiment | Hypothesis | Verdict |
 |---|---|---|---|
-| E1 | Brief gate | an approved brief changes form and shape | form matches the brief, not the headers; the owner hears a difference |
+| E1 | Brief | an interpreter-written brief changes form and shape (no approval) | form matches the brief, not the headers; the owner hears a difference |
 | E2 | Shape | a hand-written shape changes the section profile | medians, density, rests, return follow the shape; the owner hears the crossing |
 | E3 | Read-back | the composer revises against the shape card | the card changes; the ear agrees |
 | E4 | Corpus order | removing the target print and p50s changes the form | the form comes from the poem |
@@ -764,11 +787,11 @@ not a release.
 
 - **E1 control:** raw lyrics + style, current intake-first test role, current
   loop.
-- **E1 treatment:** the approved brief + lyrics for syllabification, same model
-  and tools, brief-first test role; no hand-written shape.
+- **E1 treatment:** the interpreter’s brief + lyrics for syllabification, same
+  model and tools, brief-first test role; no hand-written shape.
 - **E2 control:** the E1 treatment (brief only; the composer self-shapes).
-- **E2 treatment:** the approved brief + the two-curve shape + the contract;
-  same model and tools.
+- **E2 treatment:** the interpreter’s brief + the two-curve shape + the
+  contract; same model and tools.
 - **Both arms:** one run plus local repair; freeze the artifacts; the owner
   listens A/B without labels at 0:15 / 1:45 / 3:30. The facilitator records the
   profile; the owner judges the ear.
@@ -821,7 +844,7 @@ checks, it is producing a Clerk.
 | 4 | First experiment? | E1 first; E2 only if E1 moves the form |
 | 5 | Stop rule? | §10.1 |
 | 6 | What to remove? | target-form print, form-plan detail, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate |
-| 7 | Does the owner approve the shape’s story? | yes; 60 seconds; not the notes |
+| 7 | Does the owner approve the shape’s story? | no; the shape is written before the fill, in a separate context, and answerable at the exit |
 | 8 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
 | 9 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
 
@@ -833,7 +856,7 @@ checks, it is producing a Clerk.
 | 2026-12-09 | Reframe from brief/shape/corpus to the paradigm shift | accepted |
 | 2026-12-09 | **0.2.23 corpus reuse audit**: the corpus is source material; reuse is allowed and encouraged; provenance is a receipt; the source matcher is neutral and reviewer-only; no originality gate | accepted |
 | 2026-12-09 | **Condense this document** to the current understanding; history to pointers | accepted |
-| 2026-12-09 | **Linear pipeline for now**: owner (lyrics + style) → interpreter (brief) → owner approves → composer (shape) → owner sees the shape’s story → composer (score) → owner’s ear. No critic. | accepted |
+| 2026-12-09 | **Linear pipeline for now**: owner (lyrics + style) → interpreter (brief) → owner approves → composer (shape) → owner sees the shape’s story → composer (score) → owner’s ear. No critic. | superseded 2026-12-10 |
 | 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is at `local_workspace/v0223/docs/brief_antara_horse.md` | accepted |
 | 2026-12-09 | **The five minimums are diagnostics, not gates**; “freeze when green” is rejected | accepted |
 | 2026-12-09 | **The 0.2.23 template role is reuse-permissive but still old-loop**; the policy reached the role, the order did not | accepted |
@@ -855,6 +878,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; frame → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
 | 2026-12-10 | **The handoff format is the reference’s format**: two voices, melody only, no chord symbols, native metre changes, `%` section markers, stop bar; the section layout is **not** copied — the type and the shape decide the sections (§5.5) | accepted |
 | 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
+| 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is structural — shape before fill, a fill context that did not write the shape, and a read-back that lands on bars (§5.4, §6) | accepted |
 
 ---
 

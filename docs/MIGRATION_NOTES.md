@@ -50,7 +50,7 @@ document keeps the anticipated problems visible while we do that.
 
 | Word | In the skill today | In the paradigm | Resolution |
 |---|---|---|---|
-| **brief** | the style block intake parses; `intake_lyrics.py` calls its output “a compact structural brief” | the interpreter’s approved reading | reserve **brief** for the reading; call the old one the **style prompt** |
+| **brief** | the style block intake parses; `intake_lyrics.py` calls its output “a compact structural brief” | the interpreter’s reading | reserve **brief** for the reading; call the old one the **style prompt** |
 | **shape** | only “line shape” (a craft term, a smaller unit) | the composer’s one-page piece shape | **shape** = the page; “line shape” stays a craft term |
 | **form plan** | `form_plan/1` JSON, authoritative for sections and bars | the machine-readable translation of the shape | keep **form plan** for the JSON; the shape feeds it |
 
@@ -126,7 +126,7 @@ Working names for the failure modes:
 | The form matches the lyric headers | the shape did not overrule the skeleton |
 | The shape is in the package but not in the fill | filing cabinet |
 | The read-back names checks, not bars | the shape was adjectives |
-| The owner retells the brief, not the piece | the brief sings; no witness |
+| The shape reads like a description of the finished score | it was written after the notes, not before |
 | The old loop sentence survives | the order did not change |
 | Every song carries the same chord loop | a default decided before the composer (3.6) |
 
@@ -225,16 +225,19 @@ sections, same proportions, no new relation — it decided nothing.
    admission. A claim that cannot be answered with a bar was an adjective;
    delete it.
 
-**The human condition: a witness.** The owner sees the story before the notes
-and can retell it in 60 seconds. A shape only its author reads is a diary.
-Approval is the moment the shape becomes someone else’s expectation.
+**The structural witness.** The owner does not approve the shape. The guard is
+independence: the fill is written in a context that did not write the shape, so
+the shape arrives as a document, not as the writer’s memory, and cannot be
+retrofitted. The read-back answers it with bars; the owner checks that answer at
+the exit, with the score. The human gate is at the end, not in the middle.
 
 **The trap:** fixing ritual by making the shape a gate. If it becomes a schema
 or a pass/fail check, it turns into the Spreadsheet or the Tyrant. The shape is a
 source, not a judge. The form plan carries the bars; the composer holds the
 relations; the tools measure; the ear decides.
 
-**A ritual has no witness and no wager. Give the shape both.**
+**A ritual has nothing independent to answer to. Give the shape a separate
+context and a wager.**
 
 ### 5.1 The fill becomes the stage
 
@@ -282,7 +285,8 @@ nothing.
 **Genuinely hard:**
 
 - Making the shape a source, not a ritual. No tool enforces it.
-- Making the owner the witness. The process cannot force attention.
+- Making the shape independent of the fill. The process cannot by itself force
+the second context; the harness has to.
 - Changing the default and the order. The old loop remains the path of least
   resistance.
 - Proving it with the ear.
@@ -302,7 +306,7 @@ changing. Easy to perform; hard to make real.
 |---|---|---|
 | 1 | Who reads the style prompt, and what does the brief carry? | the arrow is open; the composer may still need it for tempo, maqam, meter |
 | 2 | Does the shape travel in the package? | yes, with the contract and the decision record |
-| 3 | Is the shape approved before notes, or only seen? | seen and retold in 60 seconds; approval is the stronger form |
+| 3 | Is the shape approved before notes, or only seen? | neither; written before the fill in a separate context, answerable at the exit |
 | 4 | How is the read-back recorded? | one line per relation: bar or admission |
 | 5 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
 | 6 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
