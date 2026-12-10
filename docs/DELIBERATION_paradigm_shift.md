@@ -584,9 +584,13 @@ away). But the injected default supplies the same hint in every song —
 uniformity, not stability. The form plan (density, intensity) and the shape
 (return) carry that function.
 
-**Decision.** Drop the silent default progression. The injection lives in one
-place, `intake_lyrics.py` (`chord_loop`); nothing else requires a chord. The
-change waits for the implementation pass; no code is touched here.
+**Decision.** **The project does not want chords.** Not in the handoff, not in
+the skeleton, not as an internal scaffold: the composer writes melody, and the
+harmony is the LoRA’s share (§2.4). Concretely, the silent default progression
+is dropped; the injection lives in one place, `intake_lyrics.py`
+(`chord_loop`), and nothing else requires a chord.
+
+The change waits for the implementation pass; no code is touched here.
 
 ---
 
@@ -849,7 +853,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The LoRA is a filter, not a repair**: a corrupt or undecided score is rendered or ignored, and the LoRA masks the failure; the score must earn the model’s attention. The v0223 documents are a defect catalogue, not a spec (§2.4) | accepted |
 | 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; frame → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
 | 2026-12-10 | **The handoff format is the reference’s format**: two voices, melody only, no chord symbols, native metre changes, `%` section markers, stop bar; the section layout is **not** copied — the type and the shape decide the sections (§5.5) | accepted |
-| 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
+| 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
 
 ---
 

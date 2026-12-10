@@ -149,8 +149,9 @@ buys is uniformity in the writing.
 **Signal of absorption:** every song carries the same progression, and nobody
 can say who chose it.
 
-**Action:** remove the injection at the source (one call site), not at the
-compiler. Deferred to implementation; the format tolerates chord-free scores.
+**Action:** the project does not use chords. Remove the injection at the source
+(one call site), not at the compiler. Deferred to implementation; the format
+tolerates chord-free scores.
 
 ---
 
