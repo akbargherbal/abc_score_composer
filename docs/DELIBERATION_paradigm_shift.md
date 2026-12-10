@@ -71,9 +71,9 @@ document rots.
 
 ## Start here
 
-**Where we left (2026-12-09, session 3).** The v0223 continuation produced the
-brief, the interpreter role, the composer’s workflow, the evaluator’s two
-checklists and the vocabulary. The brief now exists at
+**The v0223 continuation (2026-12-09).** It produced the brief, the interpreter
+role, the composer’s workflow, the evaluator’s two checklists and the
+vocabulary. The brief now exists at
 `local_workspace/v0223/docs/brief_antara_horse.md`. It has a spine, exclusions
 and three example rules. Those rules are the checkable lines; there is no
 separate document.
@@ -88,25 +88,26 @@ examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
 
 **Where the discussion is (2026-12-10).** It is on the **score stage**. The
-shape is settled (§5.2); the read-back answers five questions; the composer’s
-method is a proposal, not code. The vocabulary is settled — **brief** = the
-reading, **style prompt** = the raw style block, **shape** = the composer’s
-page, **form plan** = the JSON. The brief carries technical parameters (tempo, maqam, meter).
+shape and the anchors are settled (§5.2, §5.4); the read-back answers five
+questions; the composer’s method is a proposal, not code. The vocabulary is
+settled — **brief** = the reading, **style prompt** = the raw style block,
+**shape** = the composer’s page, **form plan** = the JSON. The brief carries
+technical parameters (tempo, maqam, meter).
 
 **The shape, settled (2026-12-10).** It is the composer’s first act, written by
 the composer itself before a note — not a document handed in from outside, and
 not a gate. One human-readable page: spine, section table, relations in prose,
 what was cut. Markdown is packaging. The relations stay on the page; the form
-plan translates order, bars and the voice split. It is a decision, not a plan to satisfy
-the brief. See §5.2.
+plan translates order, bars and the voice split. It is a decision, not a plan to
+satisfy the brief. See §5.2.
 
 **Anchors, settled (2026-12-10).** The three anchors are opening, peak and
 return. The return must name its change — register, texture, second line, tail or
 journey — before the fill; the read-back points to the bar; the owner judges
 whether it is audible. A return that cannot name a change is a copy.
 
-**Next session, still open.** The fill: the anchors → fill → subtract move, and
-its anti-patterns (MIGRATION_NOTES §5.1, §5.3). Two-context gap parked: nothing
+**Next session: the fill.** The move is anchors → fill → subtract, with its
+anti-patterns in `MIGRATION_NOTES` §5.1 and §5.3. Two-context gap parked: nothing
 yet forces the fill into a separate context. The read-back is answerability,
 not a gate; the ear is the only gate.
 
@@ -511,14 +512,17 @@ signature in the middle.
 
 One line in the brief does not survive the table literally: the example rule
 says the final section is quieter and sparser than the first, but S6 matches
-S1’s density and is one point higher in intensity. The brief’s own ending —
-same notes, nothing else changes — is the stronger line, and the shape follows
-it. The example rule is illustrative, not a gate.
+S1’s density and is one point higher in intensity. The brief’s ending — same
+notes, nothing else changes — is the **Photocopy** under the 2026-12-10 return
+rule: a return that names no change is a copy. The S6 label “new meaning” is a
+claim the composer must earn by naming the carrier — the reference earned it
+with the tail (§2.3). The example rule is illustrative, not a gate.
 
 **Two tests.** **Deletion:** remove the shape; if the score would be the same,
 it was a caption. **Sixty seconds:** read the page, then answer “what will I
-hear at the peak, and what comes back?” If the answer has bars and relations, it
-is a shape; if it has adjectives or compliance, it is a plan wearing the name.
+hear at the peak, and what comes back changed?” If the answer has bars and
+relations, it is a shape; if it has adjectives or compliance, it is a plan
+wearing the name.
 
 ### 5.3 Workflow is not the pipeline
 
@@ -609,7 +613,7 @@ report has one:
 |---|---|
 | Where does the lead voice stop? | the section’s bars without vocal (complement of `sections[].bars_with_vocal`), `rest_ratio` |
 | Where does the height change? | section medians (`sections[].median`, `low`, `high`) |
-| What returns, and what is different? | the shape’s designated return; `variety` signatures, `verbatim_repeats` |
+| What returns, and what is different? | the shape’s designated return and its named change; `variety` signatures, `verbatim_repeats` |
 | Where does the second line stop being an accompaniment? | `ins_variety`, `call_response`, per-section `ins_notes` |
 | Which bar is the peak, and what is absent from it? | the shape’s designated bar; the bar’s sounding parts |
 
@@ -845,7 +849,7 @@ Before code. None passed = feature; several = shift.
 | **1. Unit** — note/bar → decision/shape? | shape, peak, return, decision record (draft) | partial |
 | **2. Default** — what happens when nobody decides? | the old intake loop is still the default; the five minimums are the new default | fail |
 | **3. Product** — score → decision record? | score + a one-paragraph note; the record is not yet required | fail |
-| **4. Failure** — can a violated brief line fail a score? | brief checks can fail a score, but they are hard gates, not a report | partial |
+| **4. Failure** — is a violated brief line a report, not a gate? | the v0223 plan checks the brief, but as a hard gate; the shift wants a read-back report | partial |
 | **5. Order** — reading before intake; shape before notes; corpus after form? | brief → shape → corpus → fill on paper; the live role still says intake first | partial |
 | **6. Role** — who does what, in which context? | the same context writes the shape and the fill; no independent check | partial |
 | **7. Judgment** — where does the human gate sit? | “freeze when green” is the finish line; the human gate exists only at the end | fail |

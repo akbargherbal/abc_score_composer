@@ -57,9 +57,9 @@ document keeps the anticipated problems visible while we do that.
 
 **Settled:** brief = the reading; style prompt = the raw style block; shape =
 the composer’s page; form plan = the JSON; anchors = the opening, peak and
-return. The shape has four parts — spine, section table, relations in prose,
-what was cut — and the relations stay on the page; the form plan translates
-order, bars and the voice split.
+return, with the return naming its change. The shape has four parts — spine,
+section table, relations in prose, what was cut — and the relations stay on the
+page; the form plan translates order, bars and the voice split.
 
 **Decided:** the brief carries technical parameters (tempo, maqam, meter). The
 style prompt is the raw input; the brief extracts what the composer needs.
@@ -279,10 +279,10 @@ then fill the plan.” That is the old left-to-right fill with new names: the fo
 plan becomes the skeleton, the shape is never opened, and the score is valid but
 undecided.
 
-The guard is the three moves: **anchors first** (opening, peak, return), then fill
-against the shape’s relations section by section, then subtract. The read-back
-must answer with a bar or an admission; the decision record must name what the
-brief and shape did not specify.
+The guard is the three moves: **anchors first** (opening, peak, return; the
+return names its change), then fill against the shape’s relations section by
+section, then subtract. The read-back must answer with a bar or an admission;
+the decision record must name what the brief and shape did not specify.
 
 The test is still deletion: remove the shape, translate the skeleton into a form
 plan, fill it. If the score is the same, the shape was a caption.
@@ -363,7 +363,7 @@ move.
 | **The skeleton decides first** | `intake_lyrics.py --skeleton` writes sections, bars, chords and syllables | the composer decides the shape; intake supplies text |
 | **The mechanical fill** | `author_fill.py` cuts lyric lines into bars | the fill decides relations, not cells |
 | **Reuse is copy** | `same_as`, `take`, `from`, `voc_shift`, `vary:end-b2` | a return that changes, not a copy |
-| **Green is the goal** | `test_must_pass_set`, `test_separation`, `--strict` | the ear; gates check syntax only |
+| **Green is the goal** | `test_must_pass_set`, `test_separation` (good vs weak), `--strict` | the ear; gates check syntax only |
 | **Numbers are the only vocabulary** | target bands, `step_ratio`, `repeat_ratio`, p10–p90 | relations and anchors |
 | **The harness skips the interpreter** | the brief is raw lyrics + style; one clean run | brief → shape → plan → fill |
 
@@ -444,7 +444,7 @@ nothing.
 
 - Making the shape a source, not a ritual. No tool enforces it.
 - Making the shape independent of the fill (parked). The process cannot by
-itself force the second context; the harness has to.
+  itself force the second context; the harness has to.
 - Changing the default and the order. **The header-only intake path is to be
   removed; then the form plan is the only way to build a skeleton; the composer
   role is rewritten to read brief → shape → plan → fill.**
