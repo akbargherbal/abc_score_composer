@@ -327,8 +327,8 @@ goes wrong. None is a gate; the taste gate is §5.2.
   does not fit the enum. Guard: name the form before the kinds; through-composed
   is a valid form, and a return is not mandatory.
 - **The Photocopy Plan.** A return is written as `copy_from` with no named
-  change. Guard: every return names its delta — register, texture,
-  instrumentation, tail.
+  change. Guard: every return names its delta — register, texture, second line,
+  tail or journey.
 - **The Roster.** Sounding voices are listed, but entries and exits are not;
   the arrangement becomes a static list. Guard: per section, name the entry, the
   exit and what each part carries. Two notated voices; the rest are cues.

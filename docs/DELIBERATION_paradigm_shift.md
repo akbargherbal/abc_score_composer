@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 5 (2026-12-10) — the fill is open; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.  
+**Session:** 5 (2026-12-10) — anchors settled; the fill is open; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.  
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat (its transcript is not in this workspace); the
@@ -99,6 +99,11 @@ not a gate. One human-readable page: spine, section table, relations in prose,
 what was cut. Markdown is packaging. The relations stay on the page; the form
 plan translates order, bars and the voice split. It is a decision, not a plan to satisfy
 the brief. See §5.2.
+
+**Anchors, settled (2026-12-10).** The three anchors are opening, peak and
+return. The return must name its change — register, texture, second line, tail or
+journey — before the fill; the read-back points to the bar; the owner judges
+whether it is audible. A return that cannot name a change is a copy.
 
 **Next session, still open.** The fill: the anchors → fill → subtract move, and
 its anti-patterns (MIGRATION_NOTES §5.1, §5.3). Two-context gap parked: nothing
@@ -584,7 +589,8 @@ judgement is the only gate left.
 - the two notated voices are declared — lead and instrument; extra instruments
   are cues, not lines;
 - the score is written in three moves: **anchors** (opening, peak, return),
-  then **fill** against each section’s relations, then **subtract**;
+  then **fill** against each section’s relations, then **subtract**; the return
+  anchor names its change, or it is a copy;
 - the **read-back** answers the shape: where did it overrule the skeleton, where
   is the peak, what returned changed, what was cut;
 - the **decision record** (see §5) names 3–5 decisions the brief and shape did
@@ -760,8 +766,8 @@ and **force one non-negotiable** — the spine sentence at the top of the brief.
 
 The composer is the configuration: model + instructions + tools + loop. It reads
 the brief, writes the shape before a note, writes the anchors first (opening,
-peak, return), fills against the shape’s relations, subtracts, and records what
-it decided in the gaps. It may ask **one question** before the shape; the answer is recorded. It
+peak, return; the return names its change), fills against the shape’s relations,
+subtracts, and records what it decided in the gaps. It may ask **one question** before the shape; the answer is recorded. It
 does not read the raw lyrics-and-style document as its brief; it reads the
 brief, the shape and the lyrics for syllabification, plus whatever technical
 parameters the open question assigns to the style prompt.
@@ -978,6 +984,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The read-back is answerability, not a gate; independence is parked**: the read-back makes claims checkable with a bar or a number; it cannot prove the shape came first; a separate fill context would, but the harness does not force it; the ear is the only gate (§5.4, §6) | accepted |
 | 2026-12-10 | **The three moves are anchors → fill → subtract**: “frame” is retired for our use and remains the v0223 step name; “anchors” names the opening, peak and return (§5.4) | accepted |
 | 2026-12-10 | **The flow chart is in §6**: one picture of the roles and the order; it must be updated whenever either changes (§6) | accepted |
+| 2026-12-10 | **The return must name its change**: at the return anchor the composer names, in plain words, what changes — register, texture, second line, tail or journey — before the fill; the read-back points to the bar, and the owner judges whether it is audible; a return that cannot name a change is a copy (§5.4, §6.2) | accepted |
 
 ---
 
