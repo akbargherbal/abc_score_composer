@@ -549,6 +549,25 @@ judgement is the only gate left.
 technical gates (valid), then the ear (beautiful). The LoRA comes after: its
 condition is that the score has **decided**, not merely that it is valid.
 
+**The read-back’s five questions.** The five diagnostics in
+`music_terms_for_abc_evaluation.md` are not gates; they are the read-back’s
+questions. Each is answered with a bar, and with the report’s number where the
+report has one:
+
+| Question | Evidence |
+|---|---|
+| Where does the lead voice stop? | the section’s bars without vocal (`sections[].bars_with_vocal`), `rest_ratio` |
+| Where does the height change? | section medians (`sections[].median`, `low`, `high`) |
+| What returns, and what is different? | the shape’s designated return; `variety` signatures, `verbatim_repeats` |
+| Where does the second line stop being an accompaniment? | `ins_variety`, `call_response`, per-section `ins_notes` |
+| Which bar is the peak, and what is absent from it? | the shape’s designated bar; the bar’s sounding parts |
+
+**What this is, and is not.** It is a **falsifiable self-report**, not a
+measurement: the composer still writes the answer, but the answer cites a
+number or a bar that the owner — or a later script — can check. Four of the
+five can be answered from the report as it stands; the peak’s *quality* cannot
+be measured, only its shape (the designated bar, what is absent from it).
+
 **The failure to avoid.** Letting the fill become the stage. The form plan is
 the measurable skeleton; the shape is the source. Filling the plan without the
 shape’s relations reproduces the old loop under new names.
@@ -879,6 +898,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The handoff format is the reference’s format**: two voices, melody only, no chord symbols, native metre changes, `%` section markers, stop bar; the section layout is **not** copied — the type and the shape decide the sections (§5.5) | accepted |
 | 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
 | 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is structural — shape before fill, a fill context that did not write the shape, and a read-back that lands on bars (§5.4, §6) | accepted |
+| 2026-12-10 | **The read-back answers five questions**: the five diagnostics are not gates but the read-back’s questions — where the voice stops, where the height changes, what returns changed, where the second line becomes a line, which bar is the peak; each answered with a report number or a bar; a falsifiable self-report, not a measurement (§5.4) | accepted |
 
 ---
 

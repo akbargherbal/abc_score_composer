@@ -129,6 +129,7 @@ Working names for the failure modes:
 | The shape reads like a description of the finished score | it was written after the notes, not before |
 | The old loop sentence survives | the order did not change |
 | Every song carries the same chord loop | a default decided before the composer (3.6) |
+| The read-back answers with adjectives | the five questions were not asked |
 
 ### 3.6 The silent default progression
 
