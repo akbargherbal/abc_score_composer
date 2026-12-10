@@ -587,8 +587,9 @@ uniformity, not stability. The form plan (density, intensity) and the shape
 **Decision.** **The project does not want chords.** Not in the handoff, not in
 the skeleton, not as an internal scaffold: the composer writes melody, and the
 harmony is the LoRA’s share (§2.4). Concretely, the silent default progression
-is dropped; the injection lives in one place, `intake_lyrics.py`
-(`chord_loop`), and nothing else requires a chord.
+is dropped; the injection lives on one path, `intake_lyrics.py` (`chord_loop` →
+`resolve_progression` → `build_plan_sections`), and nothing else requires a
+chord. The exact removal items are listed in `MIGRATION_NOTES.md` §3.6.
 
 The change waits for the implementation pass; no code is touched here.
 

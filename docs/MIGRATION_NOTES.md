@@ -149,9 +149,22 @@ buys is uniformity in the writing.
 **Signal of absorption:** every song carries the same progression, and nobody
 can say who chose it.
 
-**Action:** the project does not use chords. Remove the injection at the source
-(one call site), not at the compiler. Deferred to implementation; the format
-tolerates chord-free scores.
+**Action:** the project does not use chords.
+
+**To remove later (deferred, recorded here so it is not lost).**
+
+- `scripts/intake_lyrics.py`: stop writing `ch` into skeleton bars — the four
+  `bars.append({…"ch": …})` sites in `build_plan_sections` (≈994, 1000, 1003,
+  1007) and the `resolve_progression` / `chord_loop` path that feeds them (690,
+  720, 735, 1437). The `--progression` and `--generic-progression` flags go with
+  it, or become explicit opt-in.
+- Nothing at the compiler. `ch` is optional there; absent means no chord symbol,
+  and a full-bar rest is written `Z`.
+- Check before deleting: `build_plan_sections` tolerates an empty loop.
+- Test after deleting: a skeleton with no `ch` compiles, passes the native
+  format check, and raises no `bad_chord`.
+
+Deferred to implementation; the format tolerates chord-free scores.
 
 ---
 
