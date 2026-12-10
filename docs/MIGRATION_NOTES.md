@@ -240,7 +240,7 @@ sections, same proportions, no new relation — it decided nothing.
 
 **Four conditions for a real shape:**
 
-1. **It overrules the default at least once.** The peak in the wound, not the
+1. **It overrules the default.** The peak in the wound, not the
    battle; a return the headers do not have; a silence the default would not
    leave. A shape that cannot lose is a ritual.
 2. **The form plan is derived from it, not from the skeleton.** The form plan is
@@ -304,9 +304,9 @@ predictable as every section the same.
   answered in the read-back, not filled as a number.
 - Density, intensity and register stay on the shape page as shorthand for the
   relation; the report measures them after the score. The plan carries neither.
-- `plan_lint` is not imported. Technical validation stays; the only migration
-  check is that the plan’s order and bars differ from the lyric headers at least
-  once.
+- `plan_lint` is not imported. Technical validation stays; the header-only code
+  path is removed, so the plan is the only way to build a skeleton; the read-back
+  verifies the shape's structural claims.
 - Defaults are named or removed: the silent chord loop goes; the plan is
   mandatory in the new pipeline, so lyric headers no longer decide; the existing
   `meter_changes` / `metric_break` carry the reference’s metre changes.
@@ -380,8 +380,9 @@ nothing.
 - Making the shape a source, not a ritual. No tool enforces it.
 - Making the shape independent of the fill. The process cannot by itself force
 the second context; the harness has to.
-- Changing the default and the order. The old loop remains the path of least
-  resistance.
+- Changing the default and the order. **The header-only intake path is removed;
+  the form plan is the only way to build a skeleton; the composer role is
+  rewritten to read brief → shape → plan → fill.**
 - Proving it with the ear.
 
 **The comparison:** a JS→TS migration with a weak compiler. Types can be added,

@@ -544,9 +544,11 @@ carries no density, intensity, register or sounding-voice fields, and no
 page; a relation is answered in the read-back, not filled as a number.
 
 **The hard condition.** The form plan is derived from the shape, not from the
-lyric headers. If its sections are `intro / verse / verse / verse / outro`, the
-shape captioned the skeleton. The test: **does the shape overrule the skeleton
-at least once?** If not, no notes are written.
+lyric headers. The header-only code path is removed; the pipeline fails if no
+form plan is supplied. If the plan's sections are `intro / verse / verse / verse / outro`, the
+shape captioned the skeleton. The test: **does the shape overrule the skeleton?**
+The read-back answers with a bar or an admission; if the answer is "nowhere,"
+the shape was a caption.
 
 **The shape is a mandatory step.** No fill exists before the shape. The loop is
 `intake → shape → form plan → fill`, not `intake → fill`. The implementation’s
@@ -951,7 +953,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is structural — shape before fill, a fill context that did not write the shape, and a read-back that lands on bars (§5.4, §6) | accepted |
 | 2026-12-10 | **The read-back answers five questions**: the five diagnostics are not gates but the read-back’s questions — where the voice stops, where the height changes, what returns changed, where the second line becomes a line, which bar is the peak; each answered with a report number or a bar; a falsifiable self-report, not a measurement (§5.4) | accepted |
 | 2026-12-10 | **The shape is finalized**: the composer’s first act, inside the composer and before a note; one human-readable page with spine, section table, relations in prose and what was cut; Markdown is packaging; the relations stay on the page, and the form plan translates order, bars and the voice split; a decision, not a plan to satisfy the brief, and not an approval gate (§5.2, §5.4) | accepted |
-| 2026-12-10 | **The form plan stays structural**: it is the repo’s `form_plan/1` — order, bars, vocal/instrumental split, metre changes, copy/tag — not the external session’s `plan.json` with density/intensity/register/sounding-voice fields and `plan_lint`; relations stay on the shape page; the only migration check is that the plan differs from the lyric headers at least once; the score has two notated voices, the reference format, and extra instruments are cues, not lines (§5.4, §5.5) | accepted |
+| 2026-12-10 | **The form plan stays structural**: it is the repo’s `form_plan/1` — order, bars, vocal/instrumental split, metre changes, copy/tag — not the v0223 session’s `plan.json` with density/intensity/register/sounding-voice fields and `plan_lint`; relations stay on the shape page; the header-only code path is removed, so the plan is the only way to build a skeleton; the score has two notated voices, the reference format, and extra instruments are cues, not lines (§5.4, §5.5) | accepted |
 | 2026-12-10 | **The separate contract is retired**: it duplicated the brief’s rules and the shape’s schedule; the brief carries its own examples, the read-back answers them, and the decision record stays. The separate document is deleted. | accepted |
 
 ---
