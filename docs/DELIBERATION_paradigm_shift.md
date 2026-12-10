@@ -8,7 +8,7 @@
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat at
-`local_workspace/v0223/session-8e4fa5b7-660c-4faa-adb8-7f81d2ce34b7.json`
+`local_workspace/v0223/chat/session-8e4fa5b7-660c-4faa-adb8-7f81d2ce34b7.json`
 (formerly v0222)
 **Rule:** no code, no schema, no release until the owner calls for them. Naming
 and symptoms come first; the experiment is a later question, not the next step.
@@ -74,8 +74,8 @@ document rots.
 **Where we left (2026-12-09, session 3).** The v0223 continuation produced the
 brief, the interpreter role, the composer’s workflow, the evaluator’s two
 checklists and the vocabulary. The brief now exists at
-`local_workspace/v0223/docs/brief_antara_horse.md`. It has a spine, exclusions
-and three example rules, but no owner-declared contract yet. The draft is
+`local_workspace/v0223/chat/docs/brief_antara_horse.md`. It has a spine, exclusions
+and three example rules. Its checkable half — the contract — is drafted at
 `docs/CONTRACT_antara.md`: six promises, one page.
 
 The implementation plan’s five minimums are a **craft floor**, not the definition
@@ -123,9 +123,9 @@ owner calls for them. The stop rule stays in §10.1.
 **Read first:** this block, §0 (how we work), §5 (artifacts), §11 (open
 questions); then `docs/MIGRATION_NOTES.md` (the migration record),
 `docs/CONTRACT_antara.md`,
-`local_workspace/v0223/docs/brief_antara_horse.md`,
-`local_workspace/v0223/docs/the_interpreter_role.md`,
-`local_workspace/v0223/docs/implementation_plan_composer_antara.md`.
+`local_workspace/v0223/chat/docs/brief_antara_horse.md`,
+`local_workspace/v0223/chat/docs/the_interpreter_role.md`,
+`local_workspace/v0223/chat/docs/implementation_plan_composer_antara.md`.
 
 **Known contradiction (resolved in part).** The 0.2.23 template composer is now
 reuse-permissive; the “do not copy” ban is gone. But the same role still says
@@ -356,7 +356,7 @@ Evidence: `sessions/from_the_end/P0_RESULT.md`, `feedback.md`,
 | Level | Meaning | Judge | Check |
 |---|---|---|---|
 | **Valid** | notation correct | tool | hard gates |
-| **Decided** | explicit choices on form, register, density, silence, texture, return | tool + owner | consistency with the owner’s plan; a contract, not a taste law |
+| **Decided** | explicit choices on form, register, density, silence, texture, return | tool + owner | consistency with the brief’s promises; a contract, not a taste law |
 | **Beautiful** | the phrase that makes the hair stand up | owner’s ear | not checkable, not guaranteed |
 
 The skill stops at **valid**. The new paradigm adds **decided**. The brief,
@@ -398,8 +398,9 @@ character lives in the unprompted choice, the model is not only an executor; it
 is a collaborator. The better role is **interpreter of the shape**: serves the
 spine, allowed to argue, required to record the decisions it made in the gaps.
 
-**Contract or checklist?** The contract is owner-declared and reported. The five
-minimums are craft diagnostics, not hard gates. The moment the minimums become
+**Contract or checklist?** The contract is the brief’s checkable half,
+reported. The five minimums are craft diagnostics, not hard gates. The moment
+the minimums become
 the freeze condition, the piece is checkbox music. This is the tension the
 v0223 plan did not resolve.
 
@@ -431,12 +432,13 @@ One page, two layers: a **5-minute read**, a **60-second retell**.
 - **Shape** — the timeline: what happens, in what order, where it peaks and
   stops.
 - **Contract** — the checkable part: **5–7 promises**, each traceable to a
-  brief line.
+  brief line. The interpreter derives it as the owner’s representative; the
+  owner does not write it.
 
 ### 5.1 The Antara contract
 
-The brief is now written. The contract draft is `docs/CONTRACT_antara.md`; it has
-six promises and one decision record:
+The brief is now written. Its checkable half — the contract — is drafted at
+`docs/CONTRACT_antara.md`; it has six promises and one decision record:
 
 1. **It drains** — after the battle peak, quieter and sparser to the last bar;
    the final section is quieter and sparser than the first.
@@ -459,7 +461,8 @@ brief did not specify, each with bar, reason and brief line; at least one is a
 subtraction. If the composer cannot name three, it filled the gaps with defaults.
 
 The contract is not the hard gates. The gates are technical; the contract is
-intentional. The tool reports it; the owner judges the promise.
+intentional. The tool reports it; the ear judges whether the promise was worth
+making.
 
 **Current lean:** the contract is a **report the composer must answer before
 packaging**, not a hard gate. That keeps the charter. Whether it should gate is
@@ -652,8 +655,8 @@ The pipeline is linear:
 
 | Role | Responsibility | Context |
 |---|---|---|
-| **Owner** | intent at the head, judgement at the tail | hands the material over; listens to the result; no approval inside the pipeline |
-| **Interpreter** | reads, negotiates, writes the brief | separate; prose only; no music tools |
+| **Owner** | intent at the head, judgement at the tail | declares lyrics + style; listens to the final score; no approval inside the pipeline |
+| **Interpreter** | reads, negotiates, writes the brief and its checkable half as the owner’s representative | separate; prose only; no music tools |
 | **Composer** | shape, then score; uses the tools | brief, shape, lyrics for syllabification; not raw tags |
 
 No critic for now. The blind evaluator in the v0223 plan is a **report**, not a
@@ -665,6 +668,11 @@ longer linear.
 The interpreter’s value is the correction: *these lines are Antara mourning his
 horse; the heroism is armour over the grief.* The style line says “Heroic,
 Tragic, Fierce”; the interpreter says what those three are the faces of.
+
+**The interpreter is the owner’s representative.** It speaks for the intent,
+not for itself; its authority is delegated, not assumed. The mandate is what
+separates representation from invention — the reading must be traceable to the
+material the owner gave, and the owner can revoke it at the ear.
 
 Four ways it goes wrong:
 
@@ -719,8 +727,9 @@ Auteur.
 - **Measurements stay.** The shift adds relations and read-back; it does not
   delete metrics.
 - **The ear is final.** The machine checks decidedness; it cannot check beauty.
-- **The contract is owner-declared.** It checks the plan, not the corpus. A
-  promise, not a taste law.
+- **The contract is the brief’s checkable half.** The interpreter derives it
+  as the owner’s representative, the composer answers it, the ear judges it. It
+  checks the plan, not the corpus. A promise, not a taste law.
 - **The five minimums are diagnostics, not gates.** Full-bar rests, a five-
   semitone lift, seven distinct pitches, a peak with two parts: these are
   craft defaults derived from a small sample. They can be composer targets and
@@ -751,7 +760,7 @@ This table keeps the paradigm-level risks.
 | **Checkbox music** | every promise met, nothing felt | trace to a brief line; cap at 6; the ear |
 | **The checklist as the new validity** | five green checks = “done” | diagnostics, not gates; freeze on the owner’s ear |
 | **The workflow as the product** | fourteen steps, ten tools, no decision record | the traveling artifacts are brief, shape, contract, score, record |
-| **The interpreter as a Mirror / Novelist / Diplomat / Poet** | beautiful prose, no consequence | substitution test; “and therefore?”; one page; owner approval |
+| **The interpreter as a Mirror / Novelist / Diplomat / Poet** | beautiful prose, no consequence | substitution test; “and therefore?”; one page; the ear |
 | **The brief as a new spec** | composer satisfies adjectives, fills gaps with defaults | the brief is a reading; the contract is 5–7 promises; the decision record |
 | **Endless deliberation** | document grows; no experiment | end with a question or an experiment |
 | **Model ceiling** | shape obeyed, still dull | hold the model; add a stronger arm; selection |
@@ -883,12 +892,12 @@ checks, it is producing a Clerk.
 | 2026-12-09 | **0.2.23 corpus reuse audit**: the corpus is source material; reuse is allowed and encouraged; provenance is a receipt; the source matcher is neutral and reviewer-only; no originality gate | accepted |
 | 2026-12-09 | **Condense this document** to the current understanding; history to pointers | accepted |
 | 2026-12-09 | **Linear pipeline for now**: owner (lyrics + style) → interpreter (brief) → owner approves → composer (shape) → owner sees the shape’s story → composer (score) → owner’s ear. No critic. | superseded 2026-12-10 |
-| 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is at `local_workspace/v0223/docs/brief_antara_horse.md` | accepted |
+| 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is at `local_workspace/v0223/chat/docs/brief_antara_horse.md` | accepted |
 | 2026-12-09 | **The five minimums are diagnostics, not gates**; “freeze when green” is rejected | accepted |
 | 2026-12-09 | **The 0.2.23 template role is reuse-permissive but still old-loop**; the policy reached the role, the order did not | accepted |
 | 2026-12-09 | **The v0223 implementation plan is a workflow feature, not the paradigm shift**; it fails product, default, judgment and charter | proposed |
 | 2026-12-09 | **“No chorus” corrected** to “no return / no development”; a qaṣīda may be legitimately through-composed | accepted |
-| 2026-12-09 | **Antara contract draft**: six promises plus a decision record; open for owner approval | proposed |
+| 2026-12-09 | **Antara contract draft**: six promises plus a decision record; open for owner approval | superseded 2026-12-10 |
 | 2026-12-09 | **The owner sees the shape’s story** before notes; 60 seconds, not the notes | proposed |
 | 2026-12-09 | **E1 first, E2 only if E1 moves the form**; stop rule recorded in §10.1 | proposed |
 | 2026-12-09 | **Working agreement**: discussion, not planning; one thing at a time; talk simple, walk carefully; the owner is the judge | accepted |
@@ -906,6 +915,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
 | 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is structural — shape before fill, a fill context that did not write the shape, and a read-back that lands on bars (§5.4, §6) | accepted |
 | 2026-12-10 | **The read-back answers five questions**: the five diagnostics are not gates but the read-back’s questions — where the voice stops, where the height changes, what returns changed, where the second line becomes a line, which bar is the peak; each answered with a report number or a bar; a falsifiable self-report, not a measurement (§5.4) | accepted |
+| 2026-12-10 | **The contract is owner-authorized, not owner-authored**: the owner is present at both ends — declares lyrics + style at the head, listens to the final score at the tail. The interpreter writes the brief and its checkable half as the owner’s representative; the composer answers it; the ear judges it. Nothing in the middle is signed. | accepted |
 
 ---
 
@@ -913,13 +923,13 @@ checks, it is producing a Clerk.
 
 | Document | What it is |
 |---|---|
-| `local_workspace/v0223/` | the continuing chat: session JSON, scores, brief, interpreter role, workflow, vocabulary |
-| `local_workspace/v0223/docs/brief_antara_horse.md` | the Antara brief: the current model of the artifact |
-| `local_workspace/v0223/docs/the_interpreter_role.md` | the interpreter, the four failures and the negotiation |
-| `local_workspace/v0223/docs/implementation_plan_composer_antara.md` | the composer’s fourteen-step workflow, the five minimums and the tool families |
-| `local_workspace/v0223/docs/good_music_vs_mediocre_music.md` | the plain-language diagnosis: clock, spreadsheet, movie |
-| `local_workspace/v0223/docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
-| `docs/CONTRACT_antara.md` | the six promises and the decision record — draft for owner approval |
+| `local_workspace/v0223/chat/` | the continuing chat: session JSON, scores, brief, interpreter role, workflow, vocabulary |
+| `local_workspace/v0223/chat/docs/brief_antara_horse.md` | the Antara brief: the current model of the artifact |
+| `local_workspace/v0223/chat/docs/the_interpreter_role.md` | the interpreter, the four failures and the negotiation |
+| `local_workspace/v0223/chat/docs/implementation_plan_composer_antara.md` | the composer’s fourteen-step workflow, the five minimums and the tool families |
+| `local_workspace/v0223/chat/docs/good_music_vs_mediocre_music.md` | the plain-language diagnosis: clock, spreadsheet, movie |
+| `local_workspace/v0223/chat/docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
+| `docs/CONTRACT_antara.md` | the brief’s checkable half: six promises and the decision record; not an approval step |
 | `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, difficulty and open questions |
 | `docs/ai_tools_principles.md` | the charter |
 | `sessions/from_the_end/P0_RESULT.md` | the free-run evidence |

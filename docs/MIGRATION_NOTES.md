@@ -83,9 +83,8 @@ Working names for the failure modes:
   never in the composer’s context; or the interpreter asserts a meaning the
   owner never gave. The decision was already made — by time, or by the
   interpreter.
-- **The Brief That Sings.** The prose is so moving the owner approves the
-  writing, not the song. The brief does the emotional work; the score gets a
-  pass. The most dangerous, because it looks like success.
+- **The Brief That Sings.** The prose is so moving it does the emotional work;
+  the score gets a pass. The most dangerous, because it looks like success.
 
 ### 3.2 The shape
 
@@ -95,7 +94,7 @@ Working names for the failure modes:
 - **The Spreadsheet** (and **the Tyrant**). Density 8, intensity 7, 16 bars: the
   owner cannot judge it, the composer fills to numbers, the ear is replaced by a
   table. Or the shape becomes a gate and deviation is forbidden.
-- **The Filing Cabinet** (and **the Diary**). Approved, then never opened during
+- **The Filing Cabinet** (and **the Diary**). Written, then never opened during
   the fill; the composer fills left to right and the shape fades. Or written
   after the notes, always true, never guiding.
 - **The Permission Slip** (and **the Trailer**). The composer writes the plan
@@ -111,6 +110,11 @@ Working names for the failure modes:
 - **The Verdict.** The document becomes the judge: “the brief says X, so it is
   good.” The ear is displaced.
 - **The Product.** The paperwork is delivered as if it were the song.
+- **The Countersignature.** The document claims the owner’s authority for rules
+  someone else wrote, without a mandate. Test: name the delegation. The
+  interpreter is the owner’s representative at the front; that is representation,
+  not a counterfeit signature. Without the mandate, it is the interpreter’s
+  taste wearing the owner’s name.
 
 ### 3.4 The four tests
 
@@ -130,6 +134,7 @@ Working names for the failure modes:
 | The old loop sentence survives | the order did not change |
 | Every song carries the same chord loop | a default decided before the composer (3.6) |
 | The read-back answers with adjectives | the five questions were not asked |
+| A contract claims the owner’s voice but names no delegation | the countersignature |
 
 ### 3.6 The silent default progression
 
@@ -326,7 +331,7 @@ changing. Easy to perform; hard to make real.
 | `scripts/intake_lyrics.py` | seeds, p50s, intake |
 | `tests/test_skill_md_contract.py` | the word budget and fixed headings |
 | `docs/templates/abc-debug-template-0.2.23.zip` | the live composer role |
-| `local_workspace/v0223/` | the foreign session and its artifacts |
+| `local_workspace/v0223/chat/` | the foreign session and its artifacts |
 
 ---
 

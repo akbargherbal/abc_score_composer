@@ -1,9 +1,10 @@
 # Contract — Antara
 
-**Status:** draft for owner approval. Not a gate.  
-**Derived from:** `local_workspace/v0223/docs/brief_antara_horse.md`  
-**Rule:** six promises, each traceable to a brief line. The composer answers
-them before packaging. The owner judges the promise; the tool reports evidence.
+**Status:** the brief’s checkable half. Not a gate, not an approval step.  
+**Derived from:** `local_workspace/v0223/chat/docs/brief_antara_horse.md`  
+**Rule:** six promises, each traceable to a brief line. The interpreter derives
+them as the owner’s representative; the composer answers them before packaging;
+the ear judges whether the promise was worth making. The tool reports evidence.
 The technical gates are separate.
 
 ---
