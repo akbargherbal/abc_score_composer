@@ -530,6 +530,30 @@ condition is that the score has **decided**, not merely that it is valid.
 the measurable skeleton; the shape is the source. Filling the plan without the
 shape’s relations reproduces the old loop under new names.
 
+### 5.5 The handoff: the file format is the reference’s format
+
+The score handed to the generator has the same **file shape** as
+`suno_ss2.abc`. The owner’s rule: *whatever form the reference has, we do just
+like it.*
+
+- **Two voices**, `Vocal` and `Ins`, defined in the header in the native form.
+- **Melody only.** The reference carries **no chord symbols at all**; neither
+  does the handoff. Harmony stays with the LoRA (§2.4).
+- **Header values vary** (key, tempo, metre); the field order does not.
+- **Metre changes** are written as an `M:` field after the `V:` line, not
+  inline — as in the reference.
+- **Sections** are marked with `% name` comments.
+- **The end** is a stop bar; no `]`.
+
+**What is not copied: the section layout.** The reference’s
+`intro / verse / chorus / interlude / …` order is one song’s decision, not a
+template. The type (behavioural: unchanged return, changed return, or no
+return) and the shape decide the sections. Copying the layout would make the
+reference a skeleton — the very thing §2.3 and §5.4 forbid.
+
+So: **format copied exactly, layout not copied.** The reference shows how a
+score is written, not what to write.
+
 ---
 
 ## 6. The roles
@@ -790,6 +814,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The score conditions the song**: style + lyrics + score → YuE2 + LoRA → song; the score owns *what/when* (melody, form, rhythm, instrumentation, prosody); the LoRA owns *how it sounds*; harmony is not the score’s share (§2.4) | accepted |
 | 2026-12-10 | **The LoRA is a filter, not a repair**: a corrupt or undecided score is rendered or ignored, and the LoRA masks the failure; the score must earn the model’s attention. The v0223 documents are a defect catalogue, not a spec (§2.4) | accepted |
 | 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; frame → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
+| 2026-12-10 | **The handoff format is the reference’s format**: two voices, melody only, no chord symbols, native metre changes, `%` section markers, stop bar; the section layout is **not** copied — the type and the shape decide the sections (§5.5) | accepted |
 
 ---
 
