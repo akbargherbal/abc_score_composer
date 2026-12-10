@@ -199,6 +199,22 @@ relations; the tools measure; the ear decides.
 
 **A ritual has no witness and no wager. Give the shape both.**
 
+### 5.1 The fill becomes the stage
+
+The score stage is where the old loop re-enters. The new order is shape → form
+plan → score, but it is easy to read as “translate the shape into a form plan,
+then fill the plan.” That is the old left-to-right fill with new names: the form
+plan becomes the skeleton, the shape is never opened, and the score is valid but
+undecided.
+
+The guard is the three moves: **frame first** (opening, peak, return), then fill
+against the shape’s relations section by section, then subtract. The read-back
+must answer with a bar or an admission; the decision record must name what the
+brief and shape did not specify.
+
+The test is still deletion: remove the shape, translate the skeleton into a form
+plan, fill it. If the score is the same, the shape was a caption.
+
 ---
 
 ## 6. Difficulty

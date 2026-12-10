@@ -48,7 +48,9 @@ and treating the skill as fixed while the new ideas are guests. Call it out.
 2. **Migration, not import.** The v0223 session ran blind to this skill, so its
    vocabulary and artifacts do not fit as-is. Take the habits; then refactor,
    merge and retire our own parts so they fit. The analogy is JS→TS, not
-   bolting on an engine.
+   bolting on an engine. **The v0223 documents are witnesses, not law**: where
+   they contradict this document, this document wins until the owner reopens
+   the question.
 3. **Correctness over sacredness.** The skill can be renamed, reordered, cut.
    What must survive is what works — the tools, the gates, native ABC, the
    notation math. “Don’t break things” means don’t break the working parts, not
@@ -94,6 +96,14 @@ JSON of section bars; “shape” is a page of relations. The naming is settled 
 principle — **brief** = the reading, **style prompt** = the raw style block,
 **shape** = the composer’s page, **form plan** = the JSON — but the arrow
 between them (who reads what, and what the style prompt still carries) is open.
+
+**The reference score.** The score-level comparison is §2.3: score to score,
+not score to audio. `suno_ss2.abc` is melody-only, so harmony is out of scope;
+the comparison is melody, form, rhythm and instrumentation.
+
+**The pipeline context.** The score conditions YuE2 + LoRA; the LoRA is a
+filter, not a repair. The score’s share is *what* and *when*; the LoRA’s is
+*how it sounds*. See §2.4.
 
 **The migration record.** The findings are kept in `docs/MIGRATION_NOTES.md`:
 vocabulary, the paper-artifact anti-patterns, the shape as a source, the
@@ -224,6 +234,81 @@ That is a better instrument. It is not a new situation. The score is still the
 product, validity is still the gate, and the release is still progress. The old
 paradigm can absorb any document; that is what makes it a paradigm.
 
+### 2.3 The reference score: apples to apples
+
+The comparison that started the migration is **score to score**, not score to
+audio. `local_workspace/v0223/chat/scores/suno_ss2.abc` is the transcript of a
+Suno clip; `out.zip`’s `04_song.abc` is the composer’s output. Both are scores;
+the production layer is not the excuse. The reference is a **benchmark, not a
+gold standard**: the owner rates it 8.5/10, and the composer does not yet reach
+it. The target is the level, not the file. The reference is **melody-only** —
+`Vocal` and `Ins`, no chord symbols — so the comparison covers **melody, form,
+rhythm and instrumentation**. **Harmony is out of scope**: the file does not
+carry it.
+
+Read side by side, the reference is **decided**, the composer’s score is
+**valid**:
+
+- the reference’s motif returns changed (an F–E–D head at the top of each
+  “chorus”, a different tail each time); the composer’s score gives each verse
+  a new melodic idea, and the only thing that returns is the loop;
+- the reference’s instrumental is a line (runs, sequences, a 2/4 break); the
+  composer’s is a loop (`D,4 z4 | z4 A,4`) — a drone;
+- the reference is 4/4 with 2/4 inserts and rhythmic identity; the composer’s is
+  2/4 throughout with long, even values;
+- the reference has contrast and return (verse, chorus, interlude, chorus);
+  the composer’s is the lyric skeleton (intro, three verses, outro);
+- the reference closes on an interlude and a D; the composer’s fades through
+  eight bars of rest to a low cadence.
+
+The reference’s own labels lie: it says “chorus” three times, but the three
+melodies are not the same. The head returns; the tail changes. **Judge the
+return, not the label** — the rule §2 already states.
+
+**Precedence.** The v0223 documents are witnesses, not law (§0). Take the habit
+that serves the migration; do not copy the claim. Where a v0223 document
+contradicts this deliberation, this document wins until the owner reopens the
+question.
+
+### 2.4 The score conditions the song; the LoRA is a filter
+
+The pipeline is **style + lyrics + score → YuE2 + LoRA → song**. The score is a
+**conditioning input**, not the product. The final product is the audio, and the
+LoRA (`akbargherbal/arabmaqamrock-blend-yue2-lora`) is a major author of its
+sound.
+
+That fixes the division of labour:
+
+- **The score decides _what_ and _when_.** Melody (with prosody), form, rhythm
+  and instrumentation (who enters and leaves) — the four axes of §2.3.
+- **The LoRA decides _how it sounds_.** Timbre, maqam intonation, production,
+  vocal delivery, micro-ornament. Harmony, too, where the handoff is
+  melody-only.
+
+The four axes are not a taste; they are exactly the score’s share of the
+equation. Everything the LoRA renders is not the score’s job.
+
+**The LoRA is a filter, not a repair.** It colours what passes; it cannot invent
+what is absent. A corrupt or undecided score has two fates: it is rendered as
+such, or — worse — the model ignores it, falls back to its average, and the LoRA
+dresses the average. The failure is then **pleasant**, not loud. The filter masks
+the defect; it does not fix it.
+
+So the score must **earn the model’s attention**: it must be decided on the four
+axes before the LoRA can elevate it. A score that is merely valid gives the LoRA
+nothing to carry.
+
+**The v0223 documents are a defect catalogue, not a spec.**
+`music_terms_for_abc_evaluation.md`,
+`implementation_plan_composer_antara.md` and `good_music_vs_mediocre_music.md`
+exist to bound the ways a score goes wrong, not to be implemented whole. Keep the
+defect if it changes one of the four axes; drop it if the LoRA renders it. Many
+of their items are performance or production — the LoRA’s share, not the score’s.
+
+**Evaluation.** Judge the composition with a neutral render (no LoRA), and the
+song through the LoRA. Otherwise the LoRA’s excellence hides the score’s
+weakness.
+
 ---
 
 ## 3. The old paradigm
@@ -278,8 +363,9 @@ worth making.
 
 ### 4.2 The five shifts
 
-1. **Output → decision.** The unit is the decision; the product is the decision
-   record plus the score.
+1. **Output → decision.** The unit is the decision; the composer’s deliverable
+   is the decision record plus the score. The final product is the song the
+   score conditions (§2.4).
 2. **Notes → relations.** Quality lives in contrast, return, silence, density,
    register and texture.
 3. **Model → situation.** The situation supplies the conditions; the model
@@ -361,7 +447,7 @@ six promises and one decision record:
 6. **One voice first, with space** — the first thing heard is one voice, almost
    unaccompanied, in a room where someone has just stopped talking.
 
-The **decision record** is the second half of the product: 3–5 decisions the
+The **decision record** is the second half of the deliverable: 3–5 decisions the
 brief did not specify, each with bar, reason and brief line; at least one is a
 subtraction. If the composer cannot name three, it filled the gaps with defaults.
 
@@ -411,6 +497,38 @@ supplies material. Material use is allowed; standard use is the drag. See
 
 **Input, not memo.** The composer sees the brief, not the raw tags. Brief and
 contract travel in the package; the contract is answered before packaging.
+
+### 5.4 The score stage: shape → form plan → score
+
+The node after the shape is the **score stage**. Its first act is to translate
+the shape into a **form plan**: sections, bar counts, targets (density,
+intensity, register, sounding voices) and the two curves. That is a
+**translation**, not a new decision.
+
+**The hard condition.** The form plan is derived from the shape, not from the
+lyric headers. If its sections are `intro / verse / verse / verse / outro`, the
+shape captioned the skeleton. The test: **does the shape overrule the skeleton
+at least once?** If not, no notes are written.
+
+**Inside the stage:**
+
+- the corpus material is chosen **after** the shape, to serve it;
+- the text is scanned in code (syllables, metre) before any note;
+- the voice roster is declared: lead, second line, any other voice;
+- the score is written in three moves: **frame** (opening, peak, return), then
+  **fill** against each section’s relations, then **subtract**;
+- the **read-back** answers the shape: where did it overrule the skeleton, where
+  is the peak, what returned changed, what was cut;
+- the **decision record** names 3–5 decisions the brief and shape did not
+  specify, one of them a subtraction.
+
+**Output:** the score + the decision record + the checks report. Then the
+technical gates (valid), then the ear (beautiful). The LoRA comes after: its
+condition is that the score has **decided**, not merely that it is valid.
+
+**The failure to avoid.** Letting the fill become the stage. The form plan is
+the measurable skeleton; the shape is the source. Filling the plan without the
+shape’s relations reproduces the old loop under new names.
 
 ---
 
@@ -641,7 +759,8 @@ checks, it is producing a Clerk.
 | 5 | Stop rule? | §10.1 |
 | 6 | What to remove? | target-form print, form-plan detail, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate |
 | 7 | Does the owner approve the shape’s story? | yes; 60 seconds; not the notes |
-| 8 | Is the decision record part of the product? | yes; 3–5 unspecified decisions, one subtraction |
+| 8 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
+| 9 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
 
 ### 11.2 Decision log
 
@@ -665,6 +784,12 @@ checks, it is producing a Clerk.
 | 2026-12-09 | **The v0223 plan is a specimen, not a target**: take the habit, not the table | accepted |
 | 2026-12-09 | **Vocabulary settled in principle**: brief = the interpreter’s reading; style prompt = the raw style block; shape = the composer’s page; form plan = the JSON. The arrow between them is open. | proposed |
 | 2026-12-09 | **Migration notes opened**: `docs/MIGRATION_NOTES.md` records the anticipated migration problems; it is the theme for the next sessions | accepted |
+| 2026-12-10 | **Reference score comparison is score-to-score**: `suno_ss2.abc` is melody-only, so melody, form, rhythm and instrumentation are compared; harmony is out of scope (§2.3) | accepted |
+| 2026-12-10 | **v0223 documents are witnesses, not law**: take the migration habit, not the claim; this document wins on conflict until the owner reopens the question (§0) | accepted |
+| 2026-12-10 | **The reference is a benchmark, not a gold standard**: 8.5/10, and the composer does not yet reach it; the target is the level, not the file (§2.3) | accepted |
+| 2026-12-10 | **The score conditions the song**: style + lyrics + score → YuE2 + LoRA → song; the score owns *what/when* (melody, form, rhythm, instrumentation, prosody); the LoRA owns *how it sounds*; harmony is not the score’s share (§2.4) | accepted |
+| 2026-12-10 | **The LoRA is a filter, not a repair**: a corrupt or undecided score is rendered or ignored, and the LoRA masks the failure; the score must earn the model’s attention. The v0223 documents are a defect catalogue, not a spec (§2.4) | accepted |
+| 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; frame → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
 
 ---
 
