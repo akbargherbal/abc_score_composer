@@ -64,7 +64,7 @@ sums, syllables, grid, `bad_*` syntax, `voice`/`bar_count`, `abc2midi`,
 History is in `CHANGELOG.md` and `PROGRESS.md`, not here.
 
 **Not implemented yet.** `docs/DELIBERATION_paradigm_shift.md` proposes an
-interpreter → brief → contract pipeline. 0.2.23 still runs the one-shot
+interpreter → brief → shape → score pipeline. 0.2.23 still runs the one-shot
 `intake → fill → compile → inspect → package` loop; a debug session tests the
 current skill, not the proposed pipeline.
 

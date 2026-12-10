@@ -134,7 +134,7 @@ Working names for the failure modes:
 | The old loop sentence survives | the order did not change |
 | Every song carries the same chord loop | a default decided before the composer (3.6) |
 | The read-back answers with adjectives | the five questions were not asked |
-| A contract claims the owner’s voice but names no delegation | the countersignature |
+| A document claims the owner’s voice but names no delegation | the countersignature |
 
 ### 3.6 The silent default progression
 
@@ -155,18 +155,21 @@ buys is uniformity in the writing.
 **Signal of absorption:** every song carries the same progression, and nobody
 can say who chose it.
 
-**Action:** the project does not use chords.
+**Decision:** the project does not use chords; removal is deferred to the
+implementation pass.
 
 **To remove later (deferred, recorded here so it is not lost).**
 
-- `scripts/intake_lyrics.py`: stop writing `ch` into skeleton bars — the four
-  `bars.append({…"ch": …})` sites in `build_plan_sections` (≈994, 1000, 1003,
-  1007) and the `resolve_progression` / `chord_loop` path that feeds them (690,
-  720, 735, 1437). The `--progression` and `--generic-progression` flags go with
-  it, or become explicit opt-in.
+- `scripts/intake_lyrics.py`: stop writing `ch` into skeleton bars — the three
+  `bars.append({…"ch": …})` sites in `build_plan_sections` (≈868, 872, 875)
+  and the four in `build_skeleton` (≈994, 1000, 1003, 1007), plus the tonic
+  write at ≈1012, and the `resolve_progression` / `chord_loop` path that feeds
+  them (≈690, 720, 735, 1437). The `--progression` and `--generic-progression`
+  flags go with it, or become explicit opt-in.
 - Nothing at the compiler. `ch` is optional there; absent means no chord symbol,
   and a full-bar rest is written `Z`.
-- Check before deleting: `build_plan_sections` tolerates an empty loop.
+- Check before deleting: `build_plan_sections` and `build_skeleton` tolerate an
+  empty loop.
 - Test after deleting: a skeleton with no `ch` compiles, passes the native
   format check, and raises no `bad_chord`.
 
@@ -176,7 +179,7 @@ Deferred to implementation; the format tolerates chord-free scores.
 
 ## 4. The shape as a source, not a judge
 
-A source is read from, not answered to. The brief says *why*; the shape says
+A source is read from, not judged by. The brief says *why*; the shape says
 *when*; the notes say *how*. Each is the next link’s premise, not its judge.
 
 **Its influence is over three things only:**
@@ -234,8 +237,10 @@ sections, same proportions, no new relation — it decided nothing.
 **The structural witness.** The owner does not approve the shape. The guard is
 independence: the fill is written in a context that did not write the shape, so
 the shape arrives as a document, not as the writer’s memory, and cannot be
-retrofitted. The read-back answers it with bars; the owner checks that answer at
-the exit, with the score. The human gate is at the end, not in the middle.
+retrofitted. Where the harness supplies only one context, the separation is not
+yet real; §6 lists it as the hard part. The read-back answers it with bars; the
+owner checks that answer at the exit, with the score. The human gate is at the
+end, not in the middle.
 
 **The trap:** fixing ritual by making the shape a gate. If it becomes a schema
 or a pass/fail check, it turns into the Spreadsheet or the Tyrant. The shape is a
@@ -278,9 +283,9 @@ nothing.
 
 **Small but fiddly:**
 
-- `SKILL.md` is a **1,180-word contract** with a test that pins its headings
-  (`tests/test_skill_md_contract.py`). Brief and shape cannot be appended; they
-  must replace detail or move to references.
+- `SKILL.md` is a **skill file capped at 1,180 words**, with a test that pins
+  its headings (`tests/test_skill_md_contract.py`). Brief and shape cannot be
+  appended; they must replace detail or move to references.
 - `scripts/intake_lyrics.py` (~65 KB) prints corpus seeds by default and target
   p50s. Putting the corpus after the shape means changing that default or the
   role’s attention; the file has golden tests.
@@ -311,8 +316,8 @@ changing. Easy to perform; hard to make real.
 | # | Question | Lean |
 |---|---|---|
 | 1 | Who reads the style prompt, and what does the brief carry? | the arrow is open; the composer may still need it for tempo, maqam, meter |
-| 2 | Does the shape travel in the package? | yes, with the contract and the decision record |
-| 3 | Is the shape approved before notes, or only seen? | neither; written before the fill in a separate context, answerable at the exit |
+| 2 | Does the shape travel in the package? | yes, with the decision record |
+| 3 | Is the shape approved before notes, or only seen? | neither; written before the fill, answerable at the exit; the separate fill context is required, and the harness must supply it |
 | 4 | How is the read-back recorded? | one line per relation: bar or admission |
 | 5 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
 | 6 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
@@ -326,12 +331,12 @@ changing. Easy to perform; hard to make real.
 | Document | What it is |
 |---|---|
 | `docs/DELIBERATION_paradigm_shift.md` | the paradigm, the tests, the experiments |
-| `docs/CONTRACT_antara.md` | the six promises and the decision record |
-| `SKILL.md` | the agent-facing contract; the loop and the word budget |
+| `SKILL.md` | the agent-facing skill; the loop and the word budget |
 | `scripts/intake_lyrics.py` | seeds, p50s, intake |
 | `tests/test_skill_md_contract.py` | the word budget and fixed headings |
 | `docs/templates/abc-debug-template-0.2.23.zip` | the live composer role |
-| `local_workspace/v0223/chat/` | the foreign session and its artifacts |
+| `local_workspace/v0223/docs/` | the foreign session’s uploaded documents |
+| `local_workspace/out.zip` | the composer’s run: intake, skeleton, fill, score, report |
 
 ---
 

@@ -4,12 +4,12 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 3 — the v0223 continuation is ingested.  
+**Session:** 4 (2026-12-10) — the score stage is defined; the separate contract is retired.  
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
-**Source:** the continuing chat at
-`local_workspace/v0223/chat/session-8e4fa5b7-660c-4faa-adb8-7f81d2ce34b7.json`
-(formerly v0222)
+**Source:** the continuing chat (its transcript is not in this workspace); the
+uploaded v0223 documents are in `local_workspace/v0223/docs/` (local and
+gitignored; formerly v0222)
 **Rule:** no code, no schema, no release until the owner calls for them. Naming
 and symptoms come first; the experiment is a later question, not the next step.
 
@@ -20,7 +20,7 @@ and symptoms come first; the experiment is a later question, not the next step.
 
 **In one paragraph.** The old paradigm asks the model to generate a good score
 and validates the output. The new paradigm designs the situation in which a
-**decided** piece can emerge, makes the score answer to a brief and a contract,
+**decided** piece can emerge, makes the score answer to a brief and a shape,
 and relocates the human to the two ends: intent at the front, the ear at the
 back. The levels are **valid → decided → beautiful**. The brief, the shape and
 the corpus are symptoms without the shift, and instruments inside it. The v0223
@@ -74,23 +74,23 @@ document rots.
 **Where we left (2026-12-09, session 3).** The v0223 continuation produced the
 brief, the interpreter role, the composer’s workflow, the evaluator’s two
 checklists and the vocabulary. The brief now exists at
-`local_workspace/v0223/chat/docs/brief_antara_horse.md`. It has a spine, exclusions
-and three example rules. Its checkable half — the contract — is drafted at
-`docs/CONTRACT_antara.md`: six promises, one page.
+`local_workspace/v0223/docs/brief_antara_horse.md`. It has a spine, exclusions
+and three example rules. Those rules are the checkable lines; there is no
+separate document.
 
 The implementation plan’s five minimums are a **craft floor**, not the definition
 of done. Its “freeze when green” is the old validity gate in new clothes. The
 plan is the best composer workflow we have; it is not yet the paradigm.
 
 The pipeline is linear: owner (lyrics + style) → interpreter (brief) → composer
-(shape) → composer (score) → owner’s judgement. No critic, and no signature in
-the middle. The brief is a 5-minute read; the contract is 5–7 promises derived
-from it. The first act is reading, not intake. The order is brief → shape →
-corpus → fill.
+(shape) → composer (score, fresh context) → owner’s judgement. No critic, and
+no signature in the middle. The brief is a 5-minute read; its checkable lines
+are the examples at the end. The first act is reading, not intake. The order is
+brief → shape → corpus → fill.
 
 **Where the discussion is (2026-12-10).** It is on the **score stage**. The
 shape is a mandatory, unsigned step; the read-back answers five questions; the
-composer’s eight acts are a proposal, not code. The vocabulary is settled in
+composer’s method is a proposal, not code. The vocabulary is settled in
 principle — **brief** = the reading, **style prompt** = the raw style block,
 **shape** = the composer’s page, **form plan** = the JSON — while the arrow
 between them (who reads what, and what the style prompt still carries) is open.
@@ -104,8 +104,9 @@ how the fill receives the shape — and therefore whether the fill can run in a
 context that did not write it.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
-not score to audio. `suno_ss2.abc` is melody-only, so harmony is out of scope;
-the comparison is melody, form, rhythm and instrumentation.
+not score to audio. `suno_ss2.abc` (not in this workspace) is melody-only, so
+harmony is out of scope; the comparison is melody, form, rhythm and
+instrumentation.
 
 **The pipeline context.** The score conditions YuE2 + LoRA; the LoRA is a
 filter, not a repair. The score’s share is *what* and *when*; the LoRA’s is
@@ -116,16 +117,14 @@ vocabulary, the paper-artifact anti-patterns, the shape as a source, the
 anti-ritual conditions, the difficulty and the open questions. That is the
 theme for the next sessions — anticipate the problems before changing anything.
 
-**Parked, not queued.** The Antara contract (`docs/CONTRACT_antara.md`) and
-E1/E2 are drafted. They wait until the integration discussion settles and the
-owner calls for them. The stop rule stays in §10.1.
+**Parked, not queued.** E1/E2 are drafted. They wait until the integration
+discussion settles and the owner calls for them. The stop rule stays in §10.1.
 
 **Read first:** this block, §0 (how we work), §5 (artifacts), §11 (open
 questions); then `docs/MIGRATION_NOTES.md` (the migration record),
-`docs/CONTRACT_antara.md`,
-`local_workspace/v0223/chat/docs/brief_antara_horse.md`,
-`local_workspace/v0223/chat/docs/the_interpreter_role.md`,
-`local_workspace/v0223/chat/docs/implementation_plan_composer_antara.md`.
+`local_workspace/v0223/docs/brief_antara_horse.md`,
+`local_workspace/v0223/docs/the_interpreter_role.md`,
+`local_workspace/v0223/docs/implementation_plan_composer_antara.md`.
 
 **Known contradiction (resolved in part).** The 0.2.23 template composer is now
 reuse-permissive; the “do not copy” ban is gone. But the same role still says
@@ -144,8 +143,8 @@ The chat’s largest sentence:
 > which good music is the only thing that survives.”**
 
 That is not a prompting tip. It is a claim about where quality comes from. The
-brief, the shape, the contract, the corpus and the selection are consequences of
-taking it seriously.
+brief, the shape, the corpus and the selection are consequences of taking it
+seriously.
 
 The shift is from *asking the model* to *designing the situation*: the
 decisions, the roles, the artifacts, the tools, the corpus order, the human gate,
@@ -194,7 +193,7 @@ is ignored because the defaults, the artifacts and the order are stronger.
 | Human gate at the end | the MP3 listen; no approval at the intent |
 | Releases do not move the ear | 22 correctness releases; P0’s verdict |
 | Model is the ceiling | P0: “the model’s choices are the ceiling” |
-| Product is the score package | the brief, shape and contract are not delivered |
+| Product is the score package | the brief, shape and decision record are not delivered |
 | No return, no development | three sections labelled “verse” whose material never comes back |
 | Form labels promise what the notes do not do | the score’s own map is false |
 
@@ -243,17 +242,17 @@ paradigm can absorb any document; that is what makes it a paradigm.
 ### 2.3 The reference score: apples to apples
 
 The comparison that started the migration is **score to score**, not score to
-audio. `local_workspace/v0223/chat/scores/suno_ss2.abc` is the transcript of a
-Suno clip; `out.zip`’s `04_song.abc` is the composer’s output. Both are scores;
-the production layer is not the excuse. The reference is a **benchmark, not a
-gold standard**: the owner rates it 8.5/10, and the composer does not yet reach
-it. The target is the level, not the file. The reference is **melody-only** —
+audio. The reference score (`suno_ss2.abc`, not in this workspace) is a
+transcript of a Suno clip; `local_workspace/out.zip`’s `04_song.abc` is the
+composer’s output. Both are scores; the production layer is not the excuse.
+The reference is a **benchmark, not a gold standard**: the owner rates it
+8.5/10, and the composer does not yet reach it. The target is the level, not the file. The reference is **melody-only** —
 `Vocal` and `Ins`, no chord symbols — so the comparison covers **melody, form,
 rhythm and instrumentation**. **Harmony is out of scope**: the file does not
 carry it.
 
-Read side by side, the reference is **decided**, the composer’s score is
-**valid**:
+Read side by side in the migration session, the reference is **decided**, the
+composer’s score is **valid**:
 
 - the reference’s motif returns changed (an F–E–D head at the top of each
   “chorus”, a different tail each time); the composer’s score gives each verse
@@ -356,16 +355,16 @@ Evidence: `sessions/from_the_end/P0_RESULT.md`, `feedback.md`,
 | Level | Meaning | Judge | Check |
 |---|---|---|---|
 | **Valid** | notation correct | tool | hard gates |
-| **Decided** | explicit choices on form, register, density, silence, texture, return | tool + owner | consistency with the brief’s promises; a contract, not a taste law |
+| **Decided** | explicit choices on form, register, density, silence, texture, return | tool + owner | consistency with the brief’s checkable lines; not a taste law |
 | **Beautiful** | the phrase that makes the hair stand up | owner’s ear | not checkable, not guaranteed |
 
 The skill stops at **valid**. The new paradigm adds **decided**. The brief,
-shape and corpus are its first artifacts; the contract and read-back are its
-checks; the human gate is its judgment.
+shape and corpus are its first artifacts; the brief’s checkable lines and the
+read-back are its checks; the human gate is its judgment.
 
-**Decided is not good.** A decided piece can still fail the ear. The contract
-checks that the score kept its promise; the ear checks whether the promise was
-worth making.
+**Decided is not good.** A decided piece can still fail the ear. The read-back
+checks that the score kept the brief’s lines; the ear checks whether those
+lines were worth keeping.
 
 ### 4.2 The five shifts
 
@@ -386,8 +385,8 @@ worth making.
 
 ### 4.3 Three open tensions
 
-**Spec or environment?** Both. The brief, shape and contract are spec tools;
-selection is an environment tool. The v0223 plan’s `compare.py` — generate three
+**Spec or environment?** Both. The brief and shape are spec tools; selection is
+an environment tool. The v0223 plan’s `compare.py` — generate three
 candidates, run the gates, keep the best — is the first appearance of selection.
 It is still self-selection inside the composer’s context. The stronger form is a
 situation-level stage: N candidates, blind gates, owner’s ear. That is the
@@ -398,11 +397,10 @@ character lives in the unprompted choice, the model is not only an executor; it
 is a collaborator. The better role is **interpreter of the shape**: serves the
 spine, allowed to argue, required to record the decisions it made in the gaps.
 
-**Contract or checklist?** The contract is the brief’s checkable half,
-reported. The five minimums are craft diagnostics, not hard gates. The moment
-the minimums become
-the freeze condition, the piece is checkbox music. This is the tension the
-v0223 plan did not resolve.
+**Checklist or read-back?** The five minimums are craft diagnostics, not hard
+gates. The read-back answers them with bars and numbers. The moment the
+minimums become the freeze condition, the piece is checkbox music. This is the
+tension the v0223 plan did not resolve.
 
 ### 4.4 The writer and the gap
 
@@ -423,50 +421,30 @@ produces character. The decision record is how we see the difference.
 
 ---
 
-## 5. The artifacts: brief, shape, contract
+## 5. The artifacts: brief, shape, decision record
 
-One page, two layers: a **5-minute read**, a **60-second retell**.
+The brief is one page, two layers: a **5-minute read**, a **60-second retell**.
 
 - **Brief** — the reading: why it exists, who it is for, what it should do.
-  Spine and exclusions. No BPM, no bars, no ABC.
+  Spine and exclusions. No BPM, no bars, no ABC. Its checkable lines are the
+  examples at the end.
 - **Shape** — the timeline: what happens, in what order, where it peaks and
   stops.
-- **Contract** — the checkable part: **5–7 promises**, each traceable to a
-  brief line. The interpreter derives it as the owner’s representative; the
-  owner does not write it.
+- **Decision record** — the second half of the deliverable: 3–5 decisions the
+  brief and shape did not specify, each with bar, reason and brief line; at
+  least one is a subtraction. If the composer cannot name three, it filled the
+  gaps with defaults.
 
-### 5.1 The Antara contract
+### 5.1 What the brief carries
 
-The brief is now written. Its checkable half — the contract — is drafted at
-`docs/CONTRACT_antara.md`; it has six promises and one decision record:
+The brief is the interpreter’s reading: a spine, exclusions, and a few example
+lines that show how a feeling becomes something the score can be checked
+against. Those lines are examples, not a second document; the composer answers
+them in the read-back, and the ear judges whether they were worth keeping.
 
-1. **It drains** — after the battle peak, quieter and sparser to the last bar;
-   the final section is quieter and sparser than the first.
-2. **The peak is the barest** — at the key line, every other instrument stops
-   for a full bar; the peak bar has at most two things sounding at once and is in
-   the sparsest section.
-3. **The return is exact** — the last section repeats the opening tune note for
-   note (the same pitch string); only the accompaniment and the context change.
-4. **The elements are scheduled** — metal in the battle, oud in the wound, choir
-   late, tarab in the repeats; no instrument other than the lead voice is
-   present throughout.
-5. **It is not a victory, a wall, or a resolution** — no victory anthem, no wall
-   of sound, no section with all its voices playing throughout; the ending is a
-   farewell, not a triumph.
-6. **One voice first, with space** — the first thing heard is one voice, almost
-   unaccompanied, in a room where someone has just stopped talking.
-
-The **decision record** is the second half of the deliverable: 3–5 decisions the
-brief did not specify, each with bar, reason and brief line; at least one is a
-subtraction. If the composer cannot name three, it filled the gaps with defaults.
-
-The contract is not the hard gates. The gates are technical; the contract is
-intentional. The tool reports it; the ear judges whether the promise was worth
-making.
-
-**Current lean:** the contract is a **report the composer must answer before
-packaging**, not a hard gate. That keeps the charter. Whether it should gate is
-open.
+The brief is not the hard gates. The gates are technical; the brief is
+intentional. The read-back reports what the score did with it; the ear judges
+whether it was worth doing.
 
 Two rules keep it from becoming ceremony:
 
@@ -495,20 +473,28 @@ The shape is answerable to the score — where it peaked, where it stopped, what
 returned — and the read-back must land on bars so the owner can check it
 afterwards. No signature in the middle.
 
+One line in the brief does not survive the table literally: the example rule
+says the final section is quieter and sparser than the first, but S6 matches
+S1’s density and is one point higher in intensity. The brief’s own ending —
+same notes, nothing else changes — is the stronger line, and the shape follows
+it. The example rule is illustrative, not a gate.
+
 ### 5.3 Workflow is not the pipeline
 
 The v0223 plan’s fourteen steps — intake, text, shape, commitments, poles,
 frame, fill, alignment, lint, profile, render, critique, repair, freeze — are
 the **composer’s internal method**. They are not the situation. The traveling
-artifacts are the brief, the shape, the contract, the score and the decision
-record. Do not confuse a better workflow with a changed paradigm.
+artifacts are the brief, the shape, the score and the decision record. Do not
+confuse a better workflow with a changed paradigm.
 
 **Order:** brief → shape → corpus → fill. The shape decides the form; the corpus
 supplies material. Material use is allowed; standard use is the drag. See
 `CORPUS_REUSE_NOTE.md`.
 
-**Input, not memo.** The composer sees the brief, not the raw tags. Brief and
-contract travel in the package; the contract is answered before packaging.
+**Input, not memo.** The composer reads the brief rather than the raw tags.
+The brief and shape travel in the package; the read-back and the decision
+record come back with the score. Whether the style prompt still travels for
+technical parameters is the open question in `MIGRATION_NOTES.md` §2.
 
 ### 5.4 The score stage: shape → form plan → score
 
@@ -525,7 +511,7 @@ at least once?** If not, no notes are written.
 **The shape is a mandatory step.** No fill exists before the shape. The loop is
 `intake → shape → form plan → fill`, not `intake → fill`. The implementation’s
 five-step sentence — intake, fill, compile, inspect, package — is the old order
-with new vocabulary (§5.3).
+with new vocabulary (§2.1).
 
 **The owner does not sign the shape.** The owner has two moments: give the
 material at the head, judge the result at the tail. Nothing in the middle waits
@@ -533,8 +519,9 @@ for a signature. The guard is therefore structural, not human:
 
 - **Order.** The shape exists before the fill.
 - **Separation.** The fill is written in a context that did not write the
-  shape; it receives the shape as a document, not as the writer’s memory. A
-  retrofitted shape is impossible, not merely forbidden.
+  shape; it receives the shape as a document, not as the writer’s memory. That
+  is what makes a retrofitted shape impossible rather than merely forbidden;
+  where the harness supplies only one context, the separation is not yet real.
 - **Answerability.** The read-back lands on bars; the owner can check the shape
   against the score after the fact, with no approval step.
 
@@ -551,8 +538,8 @@ judgement is the only gate left.
   **fill** against each section’s relations, then **subtract**;
 - the **read-back** answers the shape: where did it overrule the skeleton, where
   is the peak, what returned changed, what was cut;
-- the **decision record** names 3–5 decisions the brief and shape did not
-  specify, one of them a subtraction.
+- the **decision record** (see §5) names 3–5 decisions the brief and shape did
+  not specify, one of them a subtraction.
 
 **Output:** the score + the decision record + the checks report. Then the
 technical gates (valid), then the ear (beautiful). The LoRA comes after: its
@@ -578,7 +565,7 @@ five can be answered from the report as it stands; the peak’s *quality* cannot
 be measured, only its shape (the designated bar, what is absent from it).
 
 **The failure to avoid.** Letting the fill become the stage. The form plan is
-the measurable skeleton; the shape is the source. Filling the plan without the
+the measurable structure; the shape is the source. Filling the plan without the
 shape’s relations reproduces the old loop under new names.
 
 ### 5.5 The handoff: the file format is the reference’s format
@@ -601,7 +588,7 @@ like it.*
 `intro / verse / chorus / interlude / …` order is one song’s decision, not a
 template. The type (behavioural: unchanged return, changed return, or no
 return) and the shape decide the sections. Copying the layout would make the
-reference a skeleton — the very thing §2.3 and §5.4 forbid.
+reference a skeleton — the very thing §5.4 forbids.
 
 So: **format copied exactly, layout not copied.** The reference shows how a
 score is written, not what to write.
@@ -638,9 +625,10 @@ uniformity, not stability. The form plan (density, intensity) and the shape
 **Decision.** **The project does not want chords.** Not in the handoff, not in
 the skeleton, not as an internal scaffold: the composer writes melody, and the
 harmony is the LoRA’s share (§2.4). Concretely, the silent default progression
-is dropped; the injection lives on one path, `intake_lyrics.py` (`chord_loop` →
-`resolve_progression` → `build_plan_sections`), and nothing else requires a
-chord. The exact removal items are listed in `MIGRATION_NOTES.md` §3.6.
+is dropped; the injection is local to `intake_lyrics.py` (`chord_loop` →
+`resolve_progression`, then written into bars by `build_plan_sections` and
+`build_skeleton`), and nothing else requires a chord. The exact removal items
+are listed in `MIGRATION_NOTES.md` §3.6.
 
 The change waits for the implementation pass; no code is touched here.
 
@@ -651,13 +639,17 @@ The change waits for the implementation pass; no code is touched here.
 The pipeline is linear:
 
 **Owner (lyrics + style) → Interpreter (brief) → Composer (shape) → Composer
-(score) → Owner’s judgement.**
+(score, fresh context) → Owner’s judgement.**
 
 | Role | Responsibility | Context |
 |---|---|---|
 | **Owner** | intent at the head, judgement at the tail | declares lyrics + style; listens to the final score; no approval inside the pipeline |
-| **Interpreter** | reads, negotiates, writes the brief and its checkable half as the owner’s representative | separate; prose only; no music tools |
-| **Composer** | shape, then score; uses the tools | brief, shape, lyrics for syllabification; not raw tags |
+| **Interpreter** | reads, negotiates, writes the brief as the owner’s representative | separate; prose only; no music tools |
+| **Composer** | shape, then score; uses the tools | brief, shape, lyrics for syllabification; the style prompt’s technical parameters are open |
+
+The shape and the score are both the composer’s work, but the fill runs in a
+fresh context where the harness provides one; §5.4’s separation is a
+requirement on the harness, not a property of the role.
 
 No critic for now. The blind evaluator in the v0223 plan is a **report**, not a
 role in the loop; if it becomes a gate, it is a critic, and the pipeline is no
@@ -706,8 +698,9 @@ The composer is the configuration: model + instructions + tools + loop. It reads
 the brief as obligations, plans the shape before a note, writes the peak and the
 frame first, fills against targets, subtracts, and records what it decided in the
 gaps. It may ask **one question** before the shape; the answer is recorded. It
-does not see the raw lyrics-and-style document; it sees the brief, the shape and
-the lyrics for syllabification.
+does not read the raw lyrics-and-style document as its brief; it reads the
+brief, the shape and the lyrics for syllabification, plus whatever technical
+parameters the open question assigns to the style prompt.
 
 The composer is allowed to argue with the brief. It is not allowed to replace it
 with its own taste. The difference is the decision record: a choice that serves
@@ -723,15 +716,17 @@ Auteur.
   statistics are for the reviewer.
 - **Technical gates stay.** Bar sums, syllables, grid, syntax, `abc2midi`,
   `DURATION unrepresentable`.
-- **Native ABC stays.** It is the runtime contract.
+- **Native ABC stays.** It is the runtime notation.
 - **Measurements stay.** The shift adds relations and read-back; it does not
   delete metrics.
 - **The ear is final.** The machine checks decidedness; it cannot check beauty.
-- **The contract is the brief’s checkable half.** The interpreter derives it
-  as the owner’s representative, the composer answers it, the ear judges it. It
-  checks the plan, not the corpus. A promise, not a taste law.
-- **The five minimums are diagnostics, not gates.** Full-bar rests, a five-
-  semitone lift, seven distinct pitches, a peak with two parts: these are
+- **The brief carries its own checkable lines.** The interpreter writes them
+  as the owner’s representative; the composer answers them in the read-back;
+  the ear judges whether they were worth keeping. They check the plan, not the
+  corpus. Checkable lines, not a taste law.
+- **The five minimums are diagnostics, not gates.** A full-bar rest in the
+  lead, a five-semitone height change, a changed return, seven distinct pitches
+  for the second line, a findable peak with at most two parts: these are
   craft defaults derived from a small sample. They can be composer targets and
   owner evidence. They cannot fail a piece. An expert can break every one of
   them and still be right.
@@ -757,11 +752,11 @@ This table keeps the paradigm-level risks.
 | Risk | Signal | Mitigation |
 |---|---|---|
 | **Bureaucracy** | more artifacts than score | every artifact replaces an old step; one page |
-| **Checkbox music** | every promise met, nothing felt | trace to a brief line; cap at 6; the ear |
+| **Checkbox music** | every check met, nothing felt | trace each line to the brief; the ear |
 | **The checklist as the new validity** | five green checks = “done” | diagnostics, not gates; freeze on the owner’s ear |
-| **The workflow as the product** | fourteen steps, ten tools, no decision record | the traveling artifacts are brief, shape, contract, score, record |
+| **The workflow as the product** | fourteen steps, ten tools, no decision record | the traveling artifacts are brief, shape, score, record |
 | **The interpreter as a Mirror / Novelist / Diplomat / Poet** | beautiful prose, no consequence | substitution test; “and therefore?”; one page; the ear |
-| **The brief as a new spec** | composer satisfies adjectives, fills gaps with defaults | the brief is a reading; the contract is 5–7 promises; the decision record |
+| **The brief as a new spec** | composer satisfies adjectives, fills gaps with defaults | the brief is a reading; its checkable lines are examples; the decision record |
 | **Endless deliberation** | document grows; no experiment | end with a question or an experiment |
 | **Model ceiling** | shape obeyed, still dull | hold the model; add a stronger arm; selection |
 | **Old defaults reassert** | form matches headers; corpus print returns; five minimums become the gate | the shape is the source of the form; charter test |
@@ -779,7 +774,7 @@ Before code. None passed = feature; several = shift.
 | **1. Unit** — note/bar → decision/shape? | shape, peak, return, decision record (draft) | partial |
 | **2. Default** — what happens when nobody decides? | the old intake loop is still the default; the five minimums are the new default | fail |
 | **3. Product** — score → decision record? | score + a one-paragraph note; the record is not yet required | fail |
-| **4. Failure** — can a violated promise fail? | brief checks can fail a score, but they are hard gates, not a report | partial |
+| **4. Failure** — can a violated brief line fail a score? | brief checks can fail a score, but they are hard gates, not a report | partial |
 | **5. Order** — reading before intake; shape before notes; corpus after form? | brief → shape → corpus → fill on paper; the live role still says intake first | partial |
 | **6. Role** — who does what, in which context? | the same context writes the shape and the fill; no independent check | partial |
 | **7. Judgment** — where does the human gate sit? | “freeze when green” is the finish line; the human gate exists only at the end | fail |
@@ -824,8 +819,8 @@ not a release.
 - **E1 treatment:** the interpreter’s brief + lyrics for syllabification, same
   model and tools, brief-first test role; no hand-written shape.
 - **E2 control:** the E1 treatment (brief only; the composer self-shapes).
-- **E2 treatment:** the interpreter’s brief + the two-curve shape + the
-  contract; same model and tools.
+- **E2 treatment:** the interpreter’s brief + the two-curve shape; same model
+  and tools.
 - **Both arms:** one run plus local repair; freeze the artifacts; the owner
   listens A/B without labels at 0:15 / 1:45 / 3:30. The facilitator records the
   profile; the owner judges the ear.
@@ -841,7 +836,7 @@ Write it before the run. A run that cannot fail honestly is not an experiment.
 - **Change the paradigm.** If the form changes but the ear still rejects, the
   problem is not the brief or the shape. It is the material, the selection or the
   model. Move to E4/E6, or E5.
-- **Accept the model ceiling.** If the shape is followed, the contract is
+- **Accept the model ceiling.** If the shape is followed, the read-back is
   answered, the decision record is substantive, the owner still rejects the ear,
   and a stronger model (E5) also fails, then the model is the ceiling for this
   situation. Record it; do not release.
@@ -874,14 +869,13 @@ checks, it is producing a Clerk.
 |---|---|---|
 | 1 | Spec or environment? | both; selection is the missing shift; E6 after E1/E2 |
 | 2 | Executor or collaborator? | interpreter of the shape; one question; decision record |
-| 3 | Contract: report or gate? | report the composer answers; the five minimums are diagnostics |
-| 4 | First experiment? | E1 first; E2 only if E1 moves the form |
-| 5 | Stop rule? | §10.1 |
-| 6 | What to remove? | target-form print, form-plan detail, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate |
-| 7 | Does the owner approve the shape’s story? | no; the shape is written before the fill, in a separate context, and answerable at the exit |
-| 8 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
-| 9 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
-| 10 | Where do the shape’s relations live — in the form plan or in the shape page? | the shape page; the form plan carries order and bars only — a relation is answered, not filled (lean, not decided) |
+| 3 | First experiment? | E1 first; E2 only if E1 moves the form |
+| 4 | Stop rule? | §10.1 |
+| 5 | What to remove? | target-form print, form-plan detail, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate, the silent chord loop |
+| 6 | Does the owner approve the shape? | no; the shape is written before the fill and answerable at the exit; the separate fill context is required, and the harness must supply it |
+| 7 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
+| 8 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
+| 9 | Where do the shape’s relations live — in the form plan or in the shape page? | the shape page; the form plan carries order and bars only — a relation is answered, not filled (lean, not decided) |
 
 ### 11.2 Decision log
 
@@ -892,13 +886,12 @@ checks, it is producing a Clerk.
 | 2026-12-09 | **0.2.23 corpus reuse audit**: the corpus is source material; reuse is allowed and encouraged; provenance is a receipt; the source matcher is neutral and reviewer-only; no originality gate | accepted |
 | 2026-12-09 | **Condense this document** to the current understanding; history to pointers | accepted |
 | 2026-12-09 | **Linear pipeline for now**: owner (lyrics + style) → interpreter (brief) → owner approves → composer (shape) → owner sees the shape’s story → composer (score) → owner’s ear. No critic. | superseded 2026-12-10 |
-| 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is at `local_workspace/v0223/chat/docs/brief_antara_horse.md` | accepted |
+| 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is at `local_workspace/v0223/docs/brief_antara_horse.md` | accepted |
 | 2026-12-09 | **The five minimums are diagnostics, not gates**; “freeze when green” is rejected | accepted |
 | 2026-12-09 | **The 0.2.23 template role is reuse-permissive but still old-loop**; the policy reached the role, the order did not | accepted |
 | 2026-12-09 | **The v0223 implementation plan is a workflow feature, not the paradigm shift**; it fails product, default, judgment and charter | proposed |
 | 2026-12-09 | **“No chorus” corrected** to “no return / no development”; a qaṣīda may be legitimately through-composed | accepted |
-| 2026-12-09 | **Antara contract draft**: six promises plus a decision record; open for owner approval | superseded 2026-12-10 |
-| 2026-12-09 | **The owner sees the shape’s story** before notes; 60 seconds, not the notes | proposed |
+| 2026-12-09 | **The owner sees the shape’s story** before notes; 60 seconds, not the notes | superseded 2026-12-10 |
 | 2026-12-09 | **E1 first, E2 only if E1 moves the form**; stop rule recorded in §10.1 | proposed |
 | 2026-12-09 | **Working agreement**: discussion, not planning; one thing at a time; talk simple, walk carefully; the owner is the judge | accepted |
 | 2026-12-09 | **The skill is not sacred**: migration may rename, reorder and retire, provided the working parts (tools, gates, native ABC, notation math) survive | accepted |
@@ -915,7 +908,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
 | 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is structural — shape before fill, a fill context that did not write the shape, and a read-back that lands on bars (§5.4, §6) | accepted |
 | 2026-12-10 | **The read-back answers five questions**: the five diagnostics are not gates but the read-back’s questions — where the voice stops, where the height changes, what returns changed, where the second line becomes a line, which bar is the peak; each answered with a report number or a bar; a falsifiable self-report, not a measurement (§5.4) | accepted |
-| 2026-12-10 | **The contract is owner-authorized, not owner-authored**: the owner is present at both ends — declares lyrics + style at the head, listens to the final score at the tail. The interpreter writes the brief and its checkable half as the owner’s representative; the composer answers it; the ear judges it. Nothing in the middle is signed. | accepted |
+| 2026-12-10 | **The separate contract is retired**: it duplicated the brief’s rules and the shape’s schedule; the brief carries its own examples, the read-back answers them, and the decision record stays. The separate document is deleted. | accepted |
 
 ---
 
@@ -923,13 +916,13 @@ checks, it is producing a Clerk.
 
 | Document | What it is |
 |---|---|
-| `local_workspace/v0223/chat/` | the continuing chat: session JSON, scores, brief, interpreter role, workflow, vocabulary |
-| `local_workspace/v0223/chat/docs/brief_antara_horse.md` | the Antara brief: the current model of the artifact |
-| `local_workspace/v0223/chat/docs/the_interpreter_role.md` | the interpreter, the four failures and the negotiation |
-| `local_workspace/v0223/chat/docs/implementation_plan_composer_antara.md` | the composer’s fourteen-step workflow, the five minimums and the tool families |
-| `local_workspace/v0223/chat/docs/good_music_vs_mediocre_music.md` | the plain-language diagnosis: clock, spreadsheet, movie |
-| `local_workspace/v0223/chat/docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
-| `docs/CONTRACT_antara.md` | the brief’s checkable half: six promises and the decision record; not an approval step |
+| `local_workspace/v0223/docs/` | the uploaded v0223 documents (local and gitignored): brief, interpreter role, workflow, vocabulary |
+| `local_workspace/v0223/docs/brief_antara_horse.md` | the Antara brief: the current model of the artifact |
+| `local_workspace/v0223/docs/the_interpreter_role.md` | the interpreter, the four failures and the negotiation |
+| `local_workspace/v0223/docs/implementation_plan_composer_antara.md` | the composer’s fourteen-step workflow, the five minimums and the tool families |
+| `local_workspace/v0223/docs/good_music_vs_mediocre_music.md` | the plain-language diagnosis: clock, spreadsheet, movie |
+| `local_workspace/v0223/docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
+| `local_workspace/out.zip` | the composer’s run (local and gitignored): intake, skeleton, fill, score, report |
 | `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, difficulty and open questions |
 | `docs/ai_tools_principles.md` | the charter |
 | `sessions/from_the_end/P0_RESULT.md` | the free-run evidence |
