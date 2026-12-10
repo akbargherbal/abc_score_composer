@@ -116,8 +116,9 @@ filter, not a repair. The score’s share is *what* and *when*; the LoRA’s is
 
 **The migration record.** The findings are kept in `docs/MIGRATION_NOTES.md`:
 vocabulary, the paper-artifact anti-patterns, the shape as a source, the
-anti-ritual conditions, the difficulty and the open questions. That is the
-theme for the next sessions — anticipate the problems before changing anything.
+anti-ritual conditions, the toolchain carriers, the difficulty and the open
+questions. That is the theme for the next sessions — anticipate the problems
+before changing anything.
 
 **Parked, not queued.** E1/E2 are drafted. They wait until the integration
 discussion settles and the owner calls for them. The stop rule stays in §10.1.
@@ -808,9 +809,10 @@ and decided but still not moving is a different problem from a grid.
 
 ## 8. The risks
 
-Migration-specific risks — vocabulary collisions, paper artifacts, the shape as
-a ritual, the absorption problem — are recorded in `docs/MIGRATION_NOTES.md`.
-This table keeps the paradigm-level risks.
+Migration-specific risks — vocabulary collisions, paper artifacts, the shape as a
+ritual, the absorption problem, the toolchain carriers — are recorded in
+`docs/MIGRATION_NOTES.md`; §6 names the tools and assumptions that still pull the
+agent back. This table keeps the paradigm-level risks.
 
 | Risk | Signal | Mitigation |
 |---|---|---|
@@ -991,7 +993,7 @@ checks, it is producing a Clerk.
 | `local_workspace/v0223/docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
 | `local_workspace/out.zip` | the composer’s run (local and gitignored): intake, skeleton, fill, score, report |
 | `local_workspace/v0223/scores.zip` | the reference material (local and gitignored): `suno_ss2.abc`, `ai_agent.abc`, the clip |
-| `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, difficulty and open questions |
+| `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, toolchain carriers, difficulty and open questions |
 | `docs/ai_tools_principles.md` | the charter |
 | `sessions/from_the_end/P0_RESULT.md` | the free-run evidence |
 | `docs/CORPUS_REUSE_NOTE.md` | the corpus reuse policy |

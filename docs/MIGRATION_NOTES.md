@@ -350,7 +350,74 @@ already make, the plan has eaten the fill.
 
 ---
 
-## 6. Difficulty
+## 6. Writing Python in Rust
+
+The migration can fail without breaking anything. The words change; the pipeline
+keeps its shape. The carriers are not in `SKILL.md` — they are in the scripts,
+the schema, the tests and the session harness. Each one still rewards the old
+move.
+
+| Carrier | What it rewards | What the paradigm needs |
+|---|---|---|
+| **One file, one pass** | the blueprint holds shape, bars, notes and syllables together | a shape artifact that exists before the notes |
+| **The skeleton decides first** | `intake_lyrics.py --skeleton` writes sections, bars, chords and syllables | the composer decides the shape; intake supplies text |
+| **The mechanical fill** | `author_fill.py` cuts lyric lines into bars | the fill decides relations, not cells |
+| **Reuse is copy** | `same_as`, `take`, `from`, `voc_shift`, `vary:end-b2` | a return that changes, not a copy |
+| **Green is the goal** | `test_must_pass_set`, `test_separation`, `--strict` | the ear; gates check syntax only |
+| **Numbers are the only vocabulary** | target bands, `step_ratio`, `repeat_ratio`, p10–p90 | relations and anchors |
+| **The harness skips the interpreter** | the brief is raw lyrics + style; one clean run | brief → shape → plan → fill |
+
+**One file, one pass.** The template’s `blueprint_schema.md` says it outright:
+*“The Blueprint is the only file the model composes.”* Shape, bars, chords, notes
+and syllables live in one JSON, written in one go. There is no shape file, no
+anchors file, no decision record, so the shape is whatever the first bars imply —
+the anchors are retrofitted by construction, because the format gives them
+nowhere to exist first.
+
+**The skeleton decides first.** `intake_lyrics.py --skeleton` writes the sections,
+the bar counts, the chords and the syllable references before the composer
+starts. The composer is handed a structural skeleton and fills pitch cells. The
+paradigm says the shape is the composer’s first act; the tool says it is intake’s.
+
+**The mechanical fill.** `author_fill.py` says of itself: *“It is a mechanical
+helper, not a composer: it does not choose pitches.”* It cuts lyric lines into
+bars. A stage that fills cells cannot be the move that decides what is withheld.
+
+**Reuse is copy.** The grammar has `same_as`, `take`, `from`, `voc_shift` and
+`vary:end-b2`. The return is a copy with a small transform. The Photocopy
+anti-pattern is not a risk here; it is a documented feature and the cheapest one.
+
+**Green is the goal.** `test_must_pass_set` requires the good fixtures to show a
+clean card; `test_separation` fixes bands that split good from weak; `--strict`
+can make craft flags hard. The composer learns “pass the inspector.” That is the
+checklist-as-gate, moved into the tests.
+
+**Numbers are the only vocabulary.** `target_profile.json` bands, `step_ratio`,
+`repeat_ratio`, p10–p90. What can be measured is what the model can optimise. The
+anchors have no number, so they are skipped — not from laziness, but because
+nothing asks for them.
+
+**The harness skips the interpreter.** `SESSION_CONTEXT.md` runs the brief as raw
+lyrics + style and says the session is “the brief and the local skill only.” The
+interpreter is documented but not in the loop. The shipped composer role still
+lists `intake, fill, compile, inspect, package`.
+
+**The assumption underneath.** *A richer schema means more control.* It does not.
+A schema that holds everything in one object is a one-pass composer with more
+fields. Control comes from the order of artifacts, not the detail of the format.
+
+**What has already migrated.** `DEFAULT_TARGETS = {}`: “A target exists only when
+the owner declares it.” The tool has stopped supplying the decision. That is the
+model for the rest.
+
+**The test.** After a run, is there an artifact whose existence proves the shape
+came before the notes? Today there is none. Everything is born in the same file
+at the same time. Until there is one, the new paradigm is vocabulary, not
+structure.
+
+---
+
+## 7. Difficulty
 
 **Technically small; behaviorally large.** The tools barely move. The risk is not
 breakage; it is absorption — doing the migration superficially and changing
@@ -392,7 +459,7 @@ changing. Easy to perform; hard to make real.
 
 ---
 
-## 7. Open questions
+## 8. Open questions
 
 | # | Question | Lean |
 |---|---|---|
@@ -406,7 +473,7 @@ changing. Easy to perform; hard to make real.
 
 ---
 
-## 8. Pointers
+## 9. Pointers
 
 | Document | What it is |
 |---|---|
