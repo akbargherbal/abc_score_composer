@@ -128,6 +128,29 @@ Working names for the failure modes:
 | The read-back names checks, not bars | the shape was adjectives |
 | The owner retells the brief, not the piece | the brief sings; no witness |
 | The old loop sentence survives | the order did not change |
+| Every song carries the same chord loop | a default decided before the composer (3.6) |
+
+### 3.6 The silent default progression
+
+`intake_lyrics.py` injects a four-bar chord loop (`i–iv–VI–V`) into every
+skeleton; the CHANGELOG names it: “silent default progression … so it
+compiles.” The composer never chose it. It arrives before the first note and
+colours every melody written over it.
+
+This is the default failure in its purest form: not a bad rule, but a
+**decision made before the decision**. The composer reads a harmony it did not
+ask for, and the score inherits a pop grid that the LoRA re-harmonises anyway.
+
+**The test.** Compile the same blueprint with and without `ch`. The output
+differs only by the chord labels and the spelling of full-bar rests — no pitch,
+no rhythm, no syllable, no bar. The loop buys nothing mechanically; what it
+buys is uniformity in the writing.
+
+**Signal of absorption:** every song carries the same progression, and nobody
+can say who chose it.
+
+**Action:** remove the injection at the source (one call site), not at the
+compiler. Deferred to implementation; the format tolerates chord-free scores.
 
 ---
 

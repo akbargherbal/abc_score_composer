@@ -538,7 +538,8 @@ like it.*
 
 - **Two voices**, `Vocal` and `Ins`, defined in the header in the native form.
 - **Melody only.** The reference carries **no chord symbols at all**; neither
-  does the handoff. Harmony stays with the LoRA (§2.4).
+  does the handoff. Harmony stays with the LoRA (§2.4); why chords were dropped
+  is §5.6.
 - **Header values vary** (key, tempo, metre); the field order does not.
 - **Metre changes** are written as an `M:` field after the `V:` line, not
   inline — as in the reference.
@@ -553,6 +554,39 @@ reference a skeleton — the very thing §2.3 and §5.4 forbid.
 
 So: **format copied exactly, layout not copied.** The reference shows how a
 score is written, not what to write.
+
+### 5.6 Chords: annotation, not scaffold
+
+The reference carries no chord symbols (§5.5). The question was whether the
+composer needs them as a **scaffold** — we may not need a file, yet the agent
+may need what it carries, as it needs the form plan it never hands over.
+
+The test settles the mechanical half. The same blueprint compiled twice, with
+`ch` on every bar and with `ch` removed:
+
+- both `ok: true`, no errors;
+- the whole diff is eight lines: the chord labels, and `Z` where a full-bar rest
+  was spelled `z16`;
+- **no pitch, duration, bar or syllable changes.**
+
+Chords are **annotation**. They cannot improve or degrade the score; the melody
+is identical. Their only possible effect is on the composer’s writing process,
+not on the product.
+
+**They do not prevent retries.** No gate requires them: `chord_distinct_min` is
+a reference flag, muted on the default card, and does not change `ok`. What
+does cause retries — bar sums, section counts, range, native format — is
+independent of harmony. Keeping chords adds a failure class (`bad_chord`) and a
+fixed four-bar loop, so it can add retries, not remove them.
+
+**The one honest loss.** A chord name can hint at a section’s colour (home /
+away). But the injected default supplies the same hint in every song —
+uniformity, not stability. The form plan (density, intensity) and the shape
+(return) carry that function.
+
+**Decision.** Drop the silent default progression. The injection lives in one
+place, `intake_lyrics.py` (`chord_loop`); nothing else requires a chord. The
+change waits for the implementation pass; no code is touched here.
 
 ---
 
@@ -815,6 +849,7 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The LoRA is a filter, not a repair**: a corrupt or undecided score is rendered or ignored, and the LoRA masks the failure; the score must earn the model’s attention. The v0223 documents are a defect catalogue, not a spec (§2.4) | accepted |
 | 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; frame → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
 | 2026-12-10 | **The handoff format is the reference’s format**: two voices, melody only, no chord symbols, native metre changes, `%` section markers, stop bar; the section layout is **not** copied — the type and the shape decide the sections (§5.5) | accepted |
+| 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
 
 ---
 
