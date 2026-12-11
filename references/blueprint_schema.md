@@ -73,7 +73,8 @@ Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/met
 `degree:beats`. Degrees `1,b2,2,b3,3,4,b5,5,b6,6,b7,7` (also `#4`, repeated
 accidentals). Trailing `+`/`-` shift octaves. `1` is tonic in octave 4;
 `b7` is the flat seventh **above** the tonic (C5 in Dm), `b7-` below. Durations
-are beats (`0.25`, `0.5`, `1`, `1.5`, `2`, `3`, `4`; fractions also accepted);
+are beats (`0.25`, `0.5`, `1`, `1.5`, `2`, `3`, `4`; grid fractions also
+accepted);
 trailing `~` ties. `r:<beats>` is a timed rest; `rest` fills a bar and consumes
 no syllable.
 
@@ -82,16 +83,40 @@ syllable, three notes; groups cannot nest or be empty.
 
 ### Exact fractions (not decimals)
 
-The compiler uses rational arithmetic. Decimal approximations fail `bar_sum`:
+The compiler uses rational arithmetic. A decimal is rounded to a 1/64 fraction,
+and the rounded value may still miss the bar:
 
 | Pattern | Result | Why |
 |---|---|---|
-| `1:1 2:1 1:2` | ✓ 3 groups, 4 beats exact | fractions sum to integer |
-| `(1:1/3 2:1/3 3:1/3) 4:1 5:1` | ✓ 3 groups, 4 beats exact | `1/3 + 1/3 + 1/3 = 1` exactly |
-| `(1:.33 2:.33 3:.33) 4:1 5:1` | ✗ bar_sum error | `3 × .33 = 255/64 ≈ 3.98` ≠ 4 |
-| `1:0.25 2:0.25 3:0.25 4:0.25 5:0.25 6:0.25 7:0.25 8:0.25` | ✗ bar_sum error | `8 × 0.25 = 128/64 = 2` ≠ 4 (use fractions: `1:1/4` etc.) |
+| `1:1 2:1 1:2` | ✓ 4 beats | integers |
+| `1:1/4 2:1/4 3:1/4 4:1/4 5:1 6:1 7:1` | ✓ 4 beats | four 1/4-beat notes plus three beats |
+| `1:.33 2:.33 3:.33 4:1 5:2` | ✗ bar_sum | each `.33` is `21/64`; `3 × .33 = 63/64`, plus 3 beats = `255/64`, short by `1/64` |
+| `1:1/3 2:1/3 3:1/3 4:1 5:2` | ✗ grid | `1/3` is exact but not a multiple of a 1/8 beat |
+| `1:1/11` × 11 plus 3 beats | ✗ grid | exact but off-grid; the smallest grid step is a 1/8 beat |
 
-Use exact fractions (`1/3`, `2/3`, `1/4`, `3/4`, `1/2`, `3/2`) for any non-integer duration.
+The grid is `L:1/16` or `L:1/32`; a duration is a multiple of `1/4` or `1/8`
+beat. In practice use `1/8`, `1/4`, `3/8`, `1/2`, `3/4`, `1`, `3/2`. The
+decimals `0.25`, `0.5` and `1.5` are exact and legal; `.33` is not. A value such
+as `1/3`, `2/3` or `1/11` is exact and still off-grid; use a tie or the nearest
+grid value.
+
+### Authoring one line at a time
+
+`author_fill.py` takes a map from intake line id to one `voc` string:
+
+```json
+{"verse_1.L1": "1:.5 b2:.5 1:1",
+ "verse_1.L2": "b3:1 2:1"}
+```
+
+It finds the line’s bars through the skeleton’s `@line` `syl` references, cuts
+the string at the bar lines, and writes one row per bar. `--derive-syl` rewrites
+each bar’s `syl` range from the groups actually written. A note that crosses a
+bar line is an error; use a tie.
+
+`scaffold_fill.py` prints a per-bar template with each bar’s syllable count.
+`compile_abc.py --check-fill` checks bar sums and syllable counts without
+writing ABC.
 
 ## Motifs and reuse
 

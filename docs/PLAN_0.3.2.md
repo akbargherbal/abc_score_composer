@@ -101,7 +101,7 @@ The four defects, in one table:
 |---|---|---|---|
 | 1 | A form plan may allocate fewer bars than the lyric budget | `scripts/intake_lyrics.py:756-768` (`build_plan_sections`) | 11–13 syllables land in one bar; `bar_sum` and `syl_mismatch` fail later. |
 | 2 | `SKILL.md` says “3, 4, or 2” and forbids scripts | `SKILL.md:110-112` | The count is false; the ban hides the shipped helpers. |
-| 3 | The decimal example is wrong | `SKILL.md:115`, `references/blueprint_schema.md:91` | `.33` is `21/64`, not `255/64`. The table’s `.25` row also blames decimals for a plain bar-sum error. |
+| 3 | The decimal example is wrong | `SKILL.md:115`, `references/blueprint_schema.md:91` | `.33` is `21/64`; the bar totals `255/64`. The table’s `.25` row also blames decimals for a plain bar-sum error. |
 | 4 | The scaffold emits an illegal `voc` placeholder | `scripts/scaffold_fill.py` | `/* N syllables */` causes `bad_duration` on every empty bar. It also emits `same_as` sections that must not be in a fill. |
 
 What already works, and stays:
@@ -200,10 +200,10 @@ Check before a full compile:
 
 Hand-write a bar only when it needs an override.
 
-Durations are quarter-note beats. Use exact fractions (`1/3`, `1/4`, `3/2`).
-A decimal is rounded to a 1/64 fraction, so `3 × .33` is `63/64`, not 1.
-A duration must also fit the `L:1/16` or `L:1/32` grid: `1/11` is exact but
-off-grid. Use `1/8`, `1/16`, a triplet (`1/3` of a beat) or a tie.
+Durations are quarter-note beats. Use grid fractions (`1/8`, `1/4`, `1/2`,
+`3/4`, `1`, `3/2`). A decimal is rounded to a 1/64 fraction, so `3 × .33` is
+`63/64` and the bar is short. `1/3` and `1/11` are exact but off-grid; use a
+tie or the nearest grid value.
 ```
 
 - Keep the “model composes; tools measure” sentence, but attach it to pitch, not

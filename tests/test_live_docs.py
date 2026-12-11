@@ -10,6 +10,10 @@ RETIRED = [
     "silent default progression",
     "plan_lint",
     "freeze when green",
+    "3, 4, or 2",
+    "3 × .33 = 255/64",
+    "128/64",
+    "do not write scripts",
 ]
 
 PREFIXES = ("docs/", "references/", "assets/", "scripts/", "tests/")
