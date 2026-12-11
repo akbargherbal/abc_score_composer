@@ -1393,6 +1393,242 @@ def _check_views(result: dict) -> tuple[list[dict], list[dict], list[dict], dict
     return v_bars, i_bars, sections, key_info
 
 
+def _count_syllables_from_syl(syl_ref: str) -> int:
+    if not syl_ref:
+        return 0
+    total = 0
+    parts = syl_ref.replace("@", "").split()
+    for p in parts:
+        if ":" not in p:
+            continue
+        rng = p.split(":")[-1]
+        if "-" not in rng:
+            continue
+        try:
+            a, b = map(int, rng.split("-"))
+            total += b - a + 1
+        except ValueError:
+            continue
+    return total
+
+
+def _count_vocal_groups(voc) -> int:
+    """Count the number of sung groups (syllables) in a voc string.
+    A group is either:
+    - a parenthesized melisma like `(1:.25 b2:.25)` = 1 syllable
+    - a single note/rest token like `1:1` = 1 syllable (if not rest)
+    Rest tokens (`r:...`, `rest`) and comments (`/* ... */`) don't count."""
+    if not voc or not isinstance(voc, str):
+        return 0
+    s = voc.strip()
+    if not s:
+        return 0
+
+    count = 0
+    i = 0
+    while i < len(s):
+        # Skip whitespace
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s):
+            break
+
+        if s[i] == '(':
+            # Parenthesized melisma = 1 syllable
+            count += 1
+            # Find matching ')'
+            depth = 1
+            i += 1
+            while i < len(s) and depth > 0:
+                if s[i] == '(':
+                    depth += 1
+                elif s[i] == ')':
+                    depth -= 1
+                i += 1
+        elif s[i] == 'r':
+            # Rest token: r:beats or rest
+            # Find end of token
+            while i < len(s) and not s[i].isspace():
+                i += 1
+            # Doesn't count as a sung syllable
+        elif s[i] == '/' and i + 1 < len(s) and s[i+1] == '*':
+            # Comment /* ... */
+            i += 2
+            while i < len(s) and not (s[i] == '*' and i + 1 < len(s) and s[i+1] == '/'):
+                i += 1
+            if i < len(s) and s[i] == '*':
+                i += 2  # skip */
+        else:
+            # Note token: degree:beats
+            count += 1
+            while i < len(s) and not s[i].isspace():
+                i += 1
+
+    return count
+
+
+def _extract_voc_ins(row) -> tuple[str, str, str | None, str | None]:
+    """Extract voc, ins, ch, syl from a fill row (array or object format)."""
+    if isinstance(row, dict):
+        return (row.get("voc", ""), row.get("ins", ""),
+                row.get("ch"), row.get("syl"))
+    elif isinstance(row, (list, tuple)):
+        if len(row) >= 2:
+            voc = str(row[0]) if row[0] else ""
+            ins = str(row[1]) if row[1] else ""
+            ch = str(row[2]) if len(row) > 2 and row[2] else None
+            syl = str(row[3]) if len(row) > 3 and row[3] else None
+            return voc, ins, ch, syl
+    return "", "", None, None
+
+
+def _validate_fill_against_skeleton(skeleton: dict, fill: dict) -> list[dict]:
+    """Validate fill.json against blueprint_skeleton.json before compilation.
+    Returns list of error dicts (empty if all ok)."""
+    errors = []
+    skel_sections = {s.get("id"): s for s in skeleton.get("sections") or []}
+    fill_sections = fill.get("fill") or {}
+
+    for sec_id, skel_sec in skel_sections.items():
+        fill_bars = fill_sections.get(sec_id, [])
+        skel_bars = skel_sec.get("bars") or []
+
+        if not fill_bars:
+            errors.append({
+                "code": "missing_section",
+                "section": sec_id,
+                "bar": None,
+                "msg": f"section {sec_id!r} missing in fill.json",
+            })
+            continue
+
+        for i, (skel_bar, fill_bar) in enumerate(zip(skel_bars, fill_bars)):
+            bar_num = i
+            syl_ref = skel_bar.get("syl", "")
+            expected_syl = _count_syllables_from_syl(syl_ref)
+
+            voc, ins, ch, fill_syl = _extract_voc_ins(fill_bar)
+            actual_syl = _count_syllables_from_syl(fill_syl) if fill_syl else expected_syl
+            voc_groups = _count_vocal_groups(voc)
+
+            # Check syl key matches skeleton (only if fill provides one)
+            if fill_syl and fill_syl != syl_ref:
+                errors.append({
+                    "code": "syl_mismatch",
+                    "section": sec_id,
+                    "bar": bar_num,
+                    "msg": f"bar {bar_num+1}: fill.syl {fill_syl!r} != skeleton.syl {syl_ref!r}",
+                })
+
+            # Check vocal group count matches syllable count
+            if expected_syl > 0 and voc_groups != expected_syl:
+                errors.append({
+                    "code": "voc_syl_count",
+                    "section": sec_id,
+                    "bar": bar_num,
+                    "msg": f"bar {bar_num+1}: {voc_groups} vocal groups but {expected_syl} syllables (syl={syl_ref!r})",
+                })
+
+            # Check bar sum with rational arithmetic (only for bars with vocal content)
+            if voc.strip() and voc.strip() != "rest":
+                meter = skel_sec.get("meter") or skel_sec.get("section_meter") or skeleton.get("meta", {}).get("meter") or "4/4"
+                try:
+                    num, den = parse_meter(meter)
+                    beats_per_bar = Fraction(num * 4, den)
+                except Exception:
+                    beats_per_bar = Fraction(4, 1)
+
+                # Sum durations in voc (handle parenthesized melisma groups)
+                total = Fraction(0, 1)
+                s = voc.strip()
+                i = 0
+                while i < len(s):
+                    # Skip whitespace
+                    while i < len(s) and s[i].isspace():
+                        i += 1
+                    if i >= len(s):
+                        break
+
+                    if s[i] == '(':
+                        # Parenthesized melisma - sum durations inside
+                        i += 1
+                        while i < len(s) and s[i] != ')':
+                            # Skip whitespace
+                            while i < len(s) and s[i].isspace():
+                                i += 1
+                            if i >= len(s) or s[i] == ')':
+                                break
+                            # Parse note token
+                            start = i
+                            while i < len(s) and not s[i].isspace() and s[i] != ')':
+                                i += 1
+                            token = s[start:i]
+                            if token:
+                                try:
+                                    dur = as_fraction(token.split(":")[-1]) if ":" in token else as_fraction(token)
+                                    total += dur
+                                except Exception:
+                                    errors.append({
+                                        "code": "bad_duration",
+                                        "section": sec_id,
+                                        "bar": bar_num,
+                                        "msg": f"bar {bar_num+1}: cannot parse duration in token {token!r}",
+                                    })
+                        if i < len(s) and s[i] == ')':
+                            i += 1
+                    elif s[i] == 'r' or s[i] == '/':
+                        # Rest or comment - skip token
+                        while i < len(s) and not s[i].isspace():
+                            i += 1
+                    else:
+                        # Note token
+                        start = i
+                        while i < len(s) and not s[i].isspace():
+                            i += 1
+                        token = s[start:i]
+                        if token:
+                            try:
+                                dur = as_fraction(token.split(":")[-1]) if ":" in token else as_fraction(token)
+                                total += dur
+                            except Exception:
+                                errors.append({
+                                    "code": "bad_duration",
+                                    "section": sec_id,
+                                    "bar": bar_num,
+                                    "msg": f"bar {bar_num+1}: cannot parse duration in token {token!r}",
+                                })
+
+                if total != beats_per_bar:
+                    errors.append({
+                        "code": "bar_sum",
+                        "section": sec_id,
+                        "bar": bar_num,
+                        "msg": f"bar {bar_num+1}: durations sum to {total} (need {beats_per_bar})",
+                    })
+
+        # Extra fill bars beyond skeleton
+        if len(fill_bars) > len(skel_bars):
+            for i in range(len(skel_bars), len(fill_bars)):
+                errors.append({
+                    "code": "extra_bar",
+                    "section": sec_id,
+                    "bar": i,
+                    "msg": f"bar {i+1}: extra bar in fill not in skeleton",
+                })
+
+    # Missing sections in fill
+    for sec_id in skel_sections:
+        if sec_id not in fill_sections:
+            errors.append({
+                "code": "missing_section",
+                "section": sec_id,
+                "bar": None,
+                "msg": f"section {sec_id!r} missing in fill.json",
+            })
+
+    return errors
+
+
 def check_result(result: dict) -> dict:
     """Return the dry-run card: errors, warnings and style flags.
 
@@ -1502,6 +1738,9 @@ def main() -> int:
     ap.add_argument("--check", action="store_true",
                     help="dry run: report all fill problems and style flags "
                          "without writing ABC or running abc2midi")
+    ap.add_argument("--check-fill", action="store_true",
+                    help="validate fill.json against skeleton: bar sums, "
+                         "syllable counts, and rational durations; no ABC output")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--pretty", action="store_true")
     ap.add_argument("--verbose", action="store_true",
@@ -1515,10 +1754,20 @@ def main() -> int:
             raise CompileError("bad_fill", "pass either a full blueprint or --skeleton/--fill")
         if not args.blueprint and not args.skeleton:
             raise CompileError("bad_meta", "pass a blueprint or --skeleton/--fill")
-        if not args.check and not args.out:
-            raise CompileError("bad_meta", "pass -o/--out, or use --check for a dry run")
+        if not args.check and not args.check_fill and not args.out:
+            raise CompileError("bad_meta", "pass -o/--out, or use --check/--check-fill for a dry run")
         if args.skeleton:
-            bp = merge_fill(load_json(args.skeleton), load_json(args.fill))
+            skel = load_json(args.skeleton)
+            fill = load_json(args.fill)
+            bp = merge_fill(skel, fill)
+
+            if args.check_fill:
+                errors = _validate_fill_against_skeleton(skel, fill)
+                if errors:
+                    print(json.dumps({"ok": False, "errors": errors}, indent=2))
+                    return 1
+                print(json.dumps({"ok": True, "errors": [], "msg": "fill.json valid against skeleton"}, indent=2))
+                return 0
         else:
             bp = load_json(args.blueprint)
         intake = load_json(args.intake) if args.intake else None

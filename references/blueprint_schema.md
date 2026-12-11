@@ -80,6 +80,19 @@ no syllable.
 Parentheses group notes sung on one syllable: `(b2:.25 1:.25 b2:.5)` is one
 syllable, three notes; groups cannot nest or be empty.
 
+### Exact fractions (not decimals)
+
+The compiler uses rational arithmetic. Decimal approximations fail `bar_sum`:
+
+| Pattern | Result | Why |
+|---|---|---|
+| `1:1 2:1 1:2` | ✓ 3 groups, 4 beats exact | fractions sum to integer |
+| `(1:1/3 2:1/3 3:1/3) 4:1 5:1` | ✓ 3 groups, 4 beats exact | `1/3 + 1/3 + 1/3 = 1` exactly |
+| `(1:.33 2:.33 3:.33) 4:1 5:1` | ✗ bar_sum error | `3 × .33 = 255/64 ≈ 3.98` ≠ 4 |
+| `1:0.25 2:0.25 3:0.25 4:0.25 5:0.25 6:0.25 7:0.25 8:0.25` | ✗ bar_sum error | `8 × 0.25 = 128/64 = 2` ≠ 4 (use fractions: `1:1/4` etc.) |
+
+Use exact fractions (`1/3`, `2/3`, `1/4`, `3/4`, `1/2`, `3/2`) for any non-integer duration.
+
 ## Motifs and reuse
 
 ```json

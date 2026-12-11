@@ -107,6 +107,13 @@ The skeleton carries sections, bars and `syl` references. Its tempo, meter,
 bars and `syl` are yours to change. There are no default targets and no `ch`
 keys.
 
+⚠️  **CRITICAL: Compose `fill.json` bar-by-bar matching the skeleton's `syl` references exactly.**
+    Do NOT write scripts to generate `fill.json`. The skeleton specifies exact syllable counts per bar
+    (3, 4, or 2) — your vocal line must have exactly that many sung groups per bar.
+
+    ⚠️  Use **exact fractions** for durations (e.g., `1/3`, `2/3`, `1.5`), NOT decimals (`.33`, `.50`).
+    The compiler uses rational arithmetic: `3 × 1/3 = 1` exactly, but `3 × .33 = 255/64 ≈ 3.98` fails bar_sum.
+
 Write `fill.json` with `voc` and `ins` rows. One motif can carry an
 instrumental line. The grammar is `degree:beats`; full schema and examples:
 `references/blueprint_schema.md`. Craft guidance: `references/vocal_craft.md`.
