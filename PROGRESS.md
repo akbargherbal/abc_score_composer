@@ -1,9 +1,23 @@
-# abc-score-writer 0.2.23: progress
+# abc-score-writer 0.3.0: progress
 
-Branch: `main` (from `9ccfc82`)
-Plan: `docs/archive/PLAN_0.2.23.md`
-Last updated: 2026-12-09   Tests: 275 passed, 3 skipped (abc2midi present)
-Next: `docs/DELIBERATION_paradigm_shift.md` — the paradigm deliberation. No code or release until the smallest experiment is agreed.
+Branch: `main` (from `00aac08`)
+Plan: `docs/PLAN_0.3.0.md`
+Last updated: 2026-12-11   Tests: 275 passed, 3 skipped (abc2midi present)
+Next: 0.3.0 step 0 — branch `release/0.3.0`, push the baseline, then `scripts/paper.py`. Not started: the owner asked for no implementation this session. Housekeeping: plan §6.
+
+## 0.3.0 (planned) — the paradigm release
+
+- [ ] 0 baseline: branch `release/0.3.0`, untouched tree pushed (`pre-0.3.0`)
+- [ ] 1 `paper.py` + schemas (C1)
+- [ ] 2 `check_lyrics.py` (C2)
+- [ ] 3 intake re-cut: scan, mandatory form plan, no chords, reader split (C3)
+- [ ] 4 inspector reader split (C4)
+- [ ] 5 packaging `--song-dir` (C5)
+- [ ] 6 SKILL, roles, template zip (C6)
+- [ ] 7 tests, docs, dist, tag `v0.3.0` (C7)
+
+Every item is one commit and a push. `PROGRESS.md` gets three lines in the same
+commit. See `docs/PLAN_0.3.0.md` §6.
 
 ## 0.2.23 (released) — corpus reuse audit
 
@@ -25,7 +39,7 @@ checked; the 0.2.23 package passes its own suite.
 
 Archive: `docs/archive/PLAN_0.2.23.md`.
 
-Decision log: `docs/DELIBERATION_paradigm_shift.md` §12.2 (2026-12-09).
+Decision log: `docs/DELIBERATION_paradigm_shift.md` §11.2 (2026-12-09).
 
 ## 0.2.22 (native ABC output + final stop bar)
 
