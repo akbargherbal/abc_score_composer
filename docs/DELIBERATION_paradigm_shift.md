@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 6 (2026-12-11) — anchors and the fill settled; subtraction prunes within the shape’s spans and clears around the anchors; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.\
+**Session:** 6 (2026-12-11) — the three moves settled (anchors, fill, subtract); the read-back is answerability, not a gate; next theme: the decision record.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat (its transcript is not in this workspace); the
@@ -88,11 +88,12 @@ examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
 
 **Where the discussion is (2026-12-11).** It is on the **score stage**. The
-shape, the anchors and the fill’s method are settled (§5.2, §5.4); subtraction is
-open; the read-back answers five questions; the composer’s method is a proposal,
-not code. The vocabulary is settled — **brief** = the reading, **style prompt** =
-the raw style block, **shape** = the composer’s page, **form plan** = the JSON.
-The brief carries technical parameters (tempo, maqam, meter).
+shape, the anchors, the fill and the subtraction are settled (§5.2, §5.4); the
+read-back answers five questions; the decision record is next; the composer’s
+method is a proposal, not code. The vocabulary is settled — **brief** = the
+reading, **style prompt** = the raw style block, **shape** = the composer’s page,
+**form plan** = the JSON. The brief carries technical parameters (tempo, maqam,
+meter).
 
 **The shape, settled (2026-12-10).** It is the composer’s first act, written by
 the composer itself before a note — not a document handed in from outside, and
@@ -115,17 +116,21 @@ spreadsheet one level up. The fill writes a **bayt** at a time, the ṣadr and
 check. The unit follows the text: bayt for a qaṣīda, line for a refrain song,
 phrase for prose-like lyrics. Its traps are in `MIGRATION_NOTES` §5.4.
 
-**Subtraction, opened (2026-12-11).** It removes rather than polishes: a section
+**Subtraction, settled (2026-12-11).** It removes rather than polishes: a section
 that repeats a job, a phrase that explains the last one, a part that only
-doubles, an ornament that marks nothing, a repeat that adds nothing. It prunes
-inside the spans the shape fixed; a whole-section cut is a shape revision and
-must be said aloud. It clears around the three anchors but does not cut inside
-them; an anchor cut is a revision of a whole-piece decision, said aloud. The
-test: putting the cut back must change something, or it was tidying.
+doubles, an ornament that marks nothing, a repeat that adds nothing. It is one
+pass after the fill, before the read-back; the cutter needs the whole piece to
+see what is redundant. It prunes inside the spans the shape fixed; a
+whole-section cut is a shape revision and must be said aloud. It clears around
+the three anchors but does not cut inside them; an anchor cut is a revision of a
+whole-piece decision, said aloud. The unit is whatever the ear can hear — a bar,
+a part, a phrase, an ornament — and reversibility is the only size rule: put the
+cut back, and something must change, or it was tidying.
 
-**Still open.** Subtraction’s unit and its timing. Two-context gap parked:
-nothing yet forces the fill into a separate context. The read-back is
-answerability, not a gate; the ear is the only gate.
+**Next session: the decision record.** The three moves are settled; the record is
+the artifact that proves they decided. Two-context gap parked: nothing yet forces
+the fill into a separate context. The read-back is answerability, not a gate; the
+ear is the only gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
@@ -624,11 +629,13 @@ list of bars to hit is the spreadsheet one level up. The fill writes a **bayt**
 at a time, the ṣadr and ʿajuz answering each other, with the **shaṭr** as the
 breath and the **section** as the check; the unit follows the text’s own shape.
 
-**The subtraction’s boundary.** Subtraction prunes inside the spans the shape
-fixed; a whole-section cut is a shape revision, said aloud before it happens. It
-clears around the three anchors but does not cut inside them; an anchor cut is a
-revision, said aloud. Its test is reversibility: put the cut back, and something
-must change — if nothing does, it was tidying.
+**The subtraction’s boundary.** Subtraction is one pass after the fill, before
+the read-back. It prunes inside the spans the shape fixed; a whole-section cut is
+a shape revision, said aloud before it happens. It clears around the three
+anchors but does not cut inside them; an anchor cut is a revision, said aloud.
+The unit is whatever the ear can hear — a bar, a part, a phrase, an ornament —
+and the test is reversibility: put the cut back, and something must change; if
+nothing does, it was tidying.
 
 **Output:** the score + the decision record + the checks report. Then the
 technical gates (valid), then the ear (beautiful). The LoRA comes after: its
@@ -1025,6 +1032,7 @@ checks, it is producing a Clerk.
 | 2026-12-11 | **The fill’s unit is the bayt**: write a bayt at a time, the ṣadr and ʿajuz answering each other; the shaṭr is the breath and the section is the check; the unit follows the text’s own shape — bayt for a qaṣīda, line for a refrain song, phrase for prose-like lyrics (§5.4) | accepted |
 | 2026-12-11 | **Subtraction prunes within the spans**: it removes bars, phrases, parts, ornaments and repeats inside the sections the shape fixed; a whole-section cut is a shape revision and must be said aloud, not slid in at the end. The test is reversibility: put the cut back, and something must change, or it was tidying (§5.4) | accepted |
 | 2026-12-11 | **Subtraction clears around the anchors**: it does not cut inside the opening, peak or return; it removes what crowds them so they can be heard. An anchor that needs cutting is a revision of a whole-piece decision, said aloud, exactly like the fill (§5.4) | accepted |
+| 2026-12-11 | **Subtraction is one pass after the fill**: it runs before the read-back, because the cutter needs the whole piece to see what is redundant; the unit is whatever the ear can hear — a bar, a part, a phrase, an ornament — and reversibility is the only size rule (§5.4) | accepted |
 
 ---
 
