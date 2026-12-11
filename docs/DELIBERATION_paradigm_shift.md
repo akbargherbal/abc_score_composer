@@ -71,6 +71,14 @@ document rots.
 
 ## Start here
 
+**Words used here.** **v0223** — the earlier session whose uploaded documents are
+witnesses, not law (§0). **Span** — the range of bars a section occupies; the
+shape fixes the spans. **Bayt** — one two-line unit of a classical poem, made of
+a **ṣadr** (first half-line) and an **ʿajuz** (second half-line) that answer each
+other; a **shaṭr** is one half-line, the breath. **Anchor** — one of the three
+fixed bars: opening, peak, return. **Read-back** — the composer’s report that
+answers the shape with bars and numbers (§5.4).
+
 **The v0223 continuation (2026-12-09).** It produced the brief, the interpreter
 role, the composer’s workflow, the evaluator’s two checklists and the
 vocabulary. The brief now exists at
@@ -89,43 +97,48 @@ brief → shape → corpus → fill.
 
 **Where the discussion is (2026-12-11).** It is on the **score stage**. The
 shape, the anchors, the fill and the subtraction are settled (§5.2, §5.4); the
-read-back answers five questions; the decision record is next; the composer’s
-method is a proposal, not code. The vocabulary is settled — **brief** = the
-reading, **style prompt** = the raw style block, **shape** = the composer’s page,
-**form plan** = the JSON. The brief carries technical parameters (tempo, maqam,
+read-back (§5.4) answers five questions; the decision record is next; the
+composer’s method is a proposal, not code. The vocabulary is settled — **brief**
+= the reading, **style prompt** = the raw style block, **shape** = the composer’s
+page, **form plan** = the JSON translation — order, bars, the voice split, metre
+changes and copy/tag. The brief carries technical parameters (tempo, maqam,
 meter).
 
 **The shape, settled (2026-12-10).** It is the composer’s first act, written by
 the composer itself before a note — not a document handed in from outside, and
 not a gate. One human-readable page: spine, section table, relations in prose,
 what was cut. Markdown is packaging. The relations stay on the page; the form
-plan translates order, bars and the voice split. It is a decision, not a plan to
-satisfy the brief. See §5.2.
+plan translates order, bars, the voice split, metre changes and copy/tag. It is a
+decision, not a plan to satisfy the brief. See §5.2.
 
 **Anchors, settled (2026-12-10).** The three anchors are opening, peak and
 return. The return must name its change — register, texture, second line, tail or
 journey — before the fill; the read-back points to the bar; the owner judges
 whether it is audible. A return that cannot name a change is a copy.
 
-**The fill, settled (2026-12-11).** The shape fixes the spans and the three
-anchor bars; the fill chooses every other bar; the read-back reports the bars.
-The anchors are frozen — a fill that needs a different one stops and says so. A
-relation is a direction, not a coordinate: a list of bars to hit would be the
-spreadsheet one level up. The fill writes a **bayt** at a time, the ṣadr and
-ʿajuz answering each other; the **shaṭr** is the breath, the **section** is the
-check. The unit follows the text: bayt for a qaṣīda, line for a refrain song,
-phrase for prose-like lyrics. Its traps are in `MIGRATION_NOTES` §5.4.
+**The fill, settled (2026-12-11).** The shape fixes the spans and names the three
+anchor bars; the anchor move writes the bars themselves; the fill chooses every bar
+except those three; the read-back reports the bars. The anchors are frozen — a
+fill that needs a different one stops the fill, records the revision, and does
+not edit silently. A relation is a direction, not a coordinate: a list of bars to
+hit would be the spreadsheet one level up. The fill writes a **bayt** at a time,
+the ṣadr and ʿajuz answering each other; the **shaṭr** is the breath, the
+**section** is the check. The unit follows the text: bayt for a qaṣīda, line for
+a refrain song, phrase for prose-like lyrics. Its traps are in `MIGRATION_NOTES`
+§5.4.
 
 **Subtraction, settled (2026-12-11).** It removes rather than polishes: a section
 that repeats a job, a phrase that explains the last one, a part that only
-doubles, an ornament that marks nothing, a repeat that adds nothing. It is one
-pass after the fill, before the read-back; the cutter needs the whole piece to
-see what is redundant. It prunes inside the spans the shape fixed; a
-whole-section cut is a shape revision and must be said aloud. It clears around
-the three anchors but does not cut inside them; an anchor cut is a revision of a
-whole-piece decision, said aloud. The unit is whatever the ear can hear — a bar,
-a part, a phrase, an ornament — and reversibility is the only size rule: put the
-cut back, and something must change, or it was tidying.
+doubles, an ornament that marks nothing, a repeat that adds nothing. This is the
+second cut: the shape cuts before the fill — what the piece will not contain;
+subtraction cuts after it — what the writing produced. It is one pass after the
+fill, before the read-back; the cutter needs the whole piece to see what is
+redundant. It prunes inside the spans the shape fixed; a whole-section cut is a
+shape revision and must be said aloud. It clears around the three anchors but
+does not cut inside them; an anchor cut is a revision of a whole-piece decision,
+said aloud. The unit is whatever the ear can hear — a bar, a part, a phrase, an
+ornament — and reversibility is the only size rule: put the cut back, and
+something must change, or it was tidying.
 
 **Next session: the decision record.** The three moves are settled; the record is
 the artifact that proves they decided. Two-context gap parked: nothing yet forces
@@ -156,12 +169,8 @@ discussion settles and the owner calls for them. The stop rule stays in §10.1.
 `local_workspace/v0223/docs/the_interpreter_role.md`,
 `local_workspace/v0223/docs/implementation_plan_composer_antara.md`.
 
-**Known contradiction (resolved in part).** The 0.2.23 template composer is now
-reuse-permissive; the “do not copy” ban is gone. But the same role still says
-*“follow its loop exactly: intake, fill, compile, inspect, package.”* The policy
-reached the role; the **order** did not. The role is still implementation-first.
-The live role is `.opencode/agents/composer.md` inside
-`docs/templates/abc-debug-template-0.2.23.zip`, not a local `.opencode` path.
+**Known contradiction.** The live composer role is reuse-permissive but still
+implementation-first; the full account, with the role’s path, is §2.1.
 
 ---
 
@@ -250,6 +259,8 @@ But the same role still says: *“Read SKILL.md … and follow its loop exactly:
 intake, fill, compile, inspect, package.”* The policy reached the role; the
 **order** did not. The role is reuse-permissive and still implementation-first.
 That is the remaining contradiction, and it is sharper than the old copying ban.
+The live role is `.opencode/agents/composer.md` inside
+`docs/templates/abc-debug-template-0.2.23.zip`, not a local `.opencode` path.
 
 ### 2.2 The v0223 plan is a feature, not the shift
 
@@ -491,12 +502,14 @@ document** — Markdown is packaging, not the point — with four parts:
 2. **Section table** — bars, density, intensity, sounds, job.
 3. **Relations in prose** — the peak, the return and what changed, the silence,
    what is withheld, what overrules the lyric skeleton.
-4. **What was cut** — the decisions made by subtraction.
+4. **What was cut** — what the shape decides the piece will not contain. This is
+   not the subtraction pass, which runs after the fill and removes what the
+   writing produced (§5.4).
 
 The table alone is a spreadsheet; the prose is what makes it a decision. The
 numbers are shorthand for the relation; the plan does not carry them. The
-**form plan** is its JSON translation — order, bars and the voice split — not a
-second shape.
+**form plan** is its JSON translation — order, bars, the voice split, metre
+changes and copy/tag — not a second shape.
 
 The v0223 plan contains the first **decided shape** for Antara: six asymmetric
 sections and two curves that cross. Density peaks in the battle; intensity peaks
@@ -514,7 +527,7 @@ project’s next piece; the next song gets its own shape from its own brief.
 | S3 Battle peak | 16 | 8 | 7 | full | the horse is hit |
 | S4 **Wound** | 16 | **2** | **10** | voice, oud | **the peak is the barest** |
 | S5 Remembering | 12 | 5 | 6 | + choir (late) | the tribe mourns with him |
-| S6 Return | 8 | 2 | 3 | voice, oud | same notes, new meaning |
+| S6 Return | 8 | 2 | 3 | voice, oud | same notes; the change must be named |
 
 The **Sounds** column is arrangement guidance from the v0223 session, not a
 voice count. The score has two notated voices, `Vocal` and `Ins` (§5.5); oud,
@@ -535,9 +548,9 @@ One line in the brief does not survive the table literally: the example rule
 says the final section is quieter and sparser than the first, but S6 matches
 S1’s density and is one point higher in intensity. The brief’s ending — same
 notes, nothing else changes — is the **Photocopy** under the 2026-12-10 return
-rule: a return that names no change is a copy. The S6 label “new meaning” is a
-claim the composer must earn by naming the carrier — the reference earned it
-with the tail (§2.3). The example rule is illustrative, not a gate.
+rule: a return that names no change is a copy. The S6 row’s “change must be
+named” is a claim the composer must earn by naming the carrier — the reference
+earned it with the tail (§2.3). The example rule is illustrative, not a gate.
 
 **Two tests.** **Deletion:** remove the shape; if the score would be the same,
 it was a caption. **Sixty seconds:** read the page, then answer “what will I
@@ -621,13 +634,16 @@ judgement is the only gate left.
 - the **decision record** (see §5) names 3–5 decisions the brief and shape did
   not specify, one of them a subtraction.
 
-**The fill’s boundary.** The shape fixes the spans and the three anchor bars; the
-fill chooses every other bar; the read-back reports the bars. If the shape names
-a fourth bar, it has started filling; if the fill moves an anchor, it has started
-shaping. The anchors are frozen. A relation is a direction, not a coordinate — a
-list of bars to hit is the spreadsheet one level up. The fill writes a **bayt**
-at a time, the ṣadr and ʿajuz answering each other, with the **shaṭr** as the
-breath and the **section** as the check; the unit follows the text’s own shape.
+**The fill’s boundary.** The shape fixes the spans and names the three anchor
+bars; the anchor move writes the bars themselves; the fill chooses every bar except
+those three; the read-back reports the bars. If the shape names a fourth bar, it
+has started filling; if the fill moves an anchor, it has started shaping. The
+anchors are frozen: a fill that needs a different one stops the fill, records the
+revision, and does not edit silently. A relation is a direction, not a
+coordinate — a list of bars to hit is the spreadsheet one level up. The fill
+writes a **bayt** at a time, the ṣadr and ʿajuz answering each other, with the
+**shaṭr** as the breath and the **section** as the check; the unit follows the
+text’s own shape.
 
 **The subtraction’s boundary.** Subtraction is one pass after the fill, before
 the read-back. It prunes inside the spans the shape fixed; a whole-section cut is
@@ -723,10 +739,10 @@ intensity) carry that function.
 **Decision.** **The project does not want chords.** Not in the handoff, not in
 the skeleton, not as an internal scaffold: the composer writes melody, and the
 harmony is the LoRA’s share (§2.4). Concretely, the silent default progression
-is dropped; the injection is local to `intake_lyrics.py` (`chord_loop` →
-`resolve_progression`, then written into bars by `build_plan_sections` and
-`build_skeleton`), and nothing else requires a chord. The exact removal items
-are listed in `MIGRATION_NOTES.md` §3.6.
+is to be dropped in the implementation pass; the injection is local to
+`intake_lyrics.py` (`chord_loop` → `resolve_progression`, then written into bars
+by `build_plan_sections` and `build_skeleton`), and nothing else requires a
+chord. The exact removal items are listed in `MIGRATION_NOTES.md` §3.6.
 
 The change waits for the implementation pass; no code is touched here.
 
@@ -809,10 +825,11 @@ The composer is the configuration: model + instructions + tools + loop. It reads
 the brief, writes the shape before a note, writes the anchors first (opening,
 peak, return; the return names its change), fills against the shape’s relations
 a bayt at a time with the anchors frozen, subtracts, and records what it decided
-in the gaps. It may ask **one question** before the shape; the answer is recorded. It
-does not read the raw lyrics-and-style document as its brief; it reads the
-brief, the shape and the lyrics for syllabification, plus whatever technical
-parameters the open question assigns to the style prompt.
+in the gaps. It may ask **one question** before the shape; the answer is recorded.
+That is not a signature: the owner does not approve the shape or the plan. It
+does not read the raw lyrics-and-style document as its brief; it reads the brief,
+the shape and the lyrics for syllabification. The brief carries the technical
+parameters (tempo, maqam, meter); the style prompt does not travel.
 
 The composer is allowed to argue with the brief. It is not allowed to replace it
 with its own taste. The difference is the decision record: a choice that serves
@@ -891,7 +908,7 @@ Before code. None passed = feature; several = shift.
 | **5. Order** — reading before intake; shape before notes; corpus after form? | brief → shape → corpus → fill on paper; the live role still says intake first | partial |
 | **6. Role** — who does what, in which context? | the same context writes the shape and the fill; no independent check | partial |
 | **7. Judgment** — where does the human gate sit? | “freeze when green” is the finish line; the human gate exists only at the end | fail |
-| **8. Subtraction** — removes or replaces, or only adds? | replaces the old loop, but adds 14 steps and 10 tools; does not remove the old gate | partial |
+| **8. Subtraction (migration)** — removes or replaces, or only adds? | replaces the old loop, but adds 14 steps and 10 tools; does not remove the old gate | partial |
 | **9. Ear** — a difference at 0:15 / 1:45 / 3:30? | unknown until E1/E2 | open |
 | **10. Charter** — T1–T4 | the five minimums as hard gates are not exhaustive; an expert can break them | fail |
 
@@ -985,11 +1002,14 @@ checks, it is producing a Clerk.
 | 3 | First experiment? | E1 first; E2 only if E1 moves the form |
 | 4 | Stop rule? | §10.1 |
 | 5 | What to remove? | target-form print, the v0223 plan’s taste fields and `plan_lint`, old defaults, “freeze when green,” the five minimums as gates, the blind critique as a gate, the silent chord loop |
-| 6 | Does the owner approve the shape? | no; the shape is written before the fill and answerable at the exit; the read-back checks that claims land on bars; independence (a separate fill context) is parked, so a retrofitted shape is possible and undetectable |
-| 7 | Is the decision record part of the deliverable? | yes; 3–5 unspecified decisions, one subtraction |
-| 8 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
+| 6 | What is the score’s floor for the LoRA? | decided on the four axes; the LoRA renders, not repairs; the exact floor is open |
 
 ### 11.2 Decision log
+
+**Reading the log.** *Proposed* — stated and used, but the owner has not yet
+accepted it; *accepted* — the owner’s decision; *superseded* — replaced by a
+later row, kept only to show the change. Each row cites its section. A reversal
+is a new row, not an edit of the old one.
 
 | Date | Decision | Status |
 |---|---|---|
@@ -1001,10 +1021,10 @@ checks, it is producing a Clerk.
 | 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is at `local_workspace/v0223/docs/brief_antara_horse.md` | accepted |
 | 2026-12-09 | **The five minimums are diagnostics, not gates**; “freeze when green” is rejected | accepted |
 | 2026-12-09 | **The 0.2.23 template role is reuse-permissive but still old-loop**; the policy reached the role, the order did not | accepted |
-| 2026-12-09 | **The v0223 implementation plan is a workflow feature, not the paradigm shift**; it fails product, default, judgment and charter | proposed |
+| 2026-12-09 | **The v0223 implementation plan is a workflow feature, not the paradigm shift**; it fails product, default, judgment and charter | accepted |
 | 2026-12-09 | **“No chorus” corrected** to “no return / no development”; a qaṣīda may be legitimately through-composed | accepted |
 | 2026-12-09 | **The owner sees the shape’s story** before notes; 60 seconds, not the notes | superseded 2026-12-10 |
-| 2026-12-09 | **E1 first, E2 only if E1 moves the form**; stop rule recorded in §10.1 | proposed |
+| 2026-12-09 | **E1 first, E2 only if E1 moves the form**; stop rule recorded in §10.1 | accepted |
 | 2026-12-09 | **Working agreement**: discussion, not planning; one thing at a time; talk simple, walk carefully; the owner is the judge | accepted |
 | 2026-12-09 | **The skill is not sacred**: migration may rename, reorder and retire, provided the working parts (tools, gates, native ABC, notation math) survive | accepted |
 | 2026-12-09 | **The v0223 plan is a specimen, not a target**: take the habit, not the table | accepted |
@@ -1017,18 +1037,18 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The LoRA is a filter, not a repair**: a corrupt or undecided score is rendered or ignored, and the LoRA masks the failure; the score must earn the model’s attention. The v0223 documents are a defect catalogue, not a spec (§2.4) | accepted |
 | 2026-12-10 | **The score stage defined**: shape → form plan → score; the plan is derived from the shape, not the lyric headers; anchors → fill → subtract; read-back and decision record; the fill must not become the stage (§5.4) | accepted |
 | 2026-12-10 | **The handoff format is the reference’s format**: two voices, melody only, no chord symbols, native metre changes, `%` section markers, stop bar; the section layout is **not** copied — the type and the shape decide the sections (§5.5) | accepted |
-| 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is dropped in the implementation pass (§5.6) | accepted |
+| 2026-12-10 | **Chords are annotation, not scaffold**: compiling with and without `ch` changes only the chord labels and the spelling of full-bar rests — no pitch, duration, bar or syllable; no gate requires them; **the project does not want chords** (no handoff, no skeleton, no internal scaffold), and the intake’s silent default progression is to be dropped in the implementation pass (§5.6) | accepted |
 | 2026-12-10 | **The shape is a mandatory step; the owner does not sign it**: owner at the head and the tail only; no brief approval, no shape approval; the guard is order and answerability — shape before fill, a read-back that lands on bars; independence (a separate fill context) is parked (§5.4, §6) | accepted |
 | 2026-12-10 | **The read-back answers five questions**: the five diagnostics are not gates but the read-back’s questions — where the voice stops, where the height changes, what returns changed, where the second line becomes a line, which bar is the peak; each answered with a report number or a bar; a falsifiable self-report, not a measurement (§5.4) | accepted |
-| 2026-12-10 | **The shape is finalized**: the composer’s first act, inside the composer and before a note; one human-readable page with spine, section table, relations in prose and what was cut; Markdown is packaging; the relations stay on the page, and the form plan translates order, bars and the voice split; a decision, not a plan to satisfy the brief, and not an approval gate (§5.2, §5.4) | accepted |
+| 2026-12-10 | **The shape is finalized**: the composer’s first act, inside the composer and before a note; one human-readable page with spine, section table, relations in prose and what was cut; Markdown is packaging; the relations stay on the page, and the form plan translates order, bars, the voice split, metre changes and copy/tag; a decision, not a plan to satisfy the brief, and not an approval gate (§5.2, §5.4) | accepted |
 | 2026-12-10 | **The form plan stays structural**: it is the repo’s `form_plan/1` — order, bars, vocal/instrumental split, metre changes, copy/tag — not the v0223 session’s `plan.json` with density/intensity/register/sounding-voice fields and `plan_lint`; relations stay on the shape page; the header-only code path is to be removed, so the plan becomes the only way to build a skeleton; the score has two notated voices, the reference format, and extra instruments are cues, not lines (§5.4, §5.5) | accepted |
 | 2026-12-10 | **The separate contract is retired**: it duplicated the brief’s rules and the shape’s schedule; the brief carries its own examples, the read-back answers them, and the decision record stays. The separate document is deleted. | accepted |
 | 2026-12-10 | **The read-back is answerability, not a gate; independence is parked**: the read-back makes claims checkable with a bar or a number; it cannot prove the shape came first; a separate fill context would, but the harness does not force it; the ear is the only gate (§5.4, §6) | accepted |
 | 2026-12-10 | **The three moves are anchors → fill → subtract**: “frame” is retired for our use and remains the v0223 step name; “anchors” names the opening, peak and return (§5.4) | accepted |
 | 2026-12-10 | **The flow chart is in §6**: one picture of the roles and the order; it must be updated whenever either changes (§6) | accepted |
 | 2026-12-10 | **The return must name its change**: at the return anchor the composer names, in plain words, what changes — register, texture, second line, tail or journey — before the fill; the read-back points to the bar, and the owner judges whether it is audible; a return that cannot name a change is a copy (§5.4, §6.2) | accepted |
-| 2026-12-11 | **The anchors are frozen during the fill**: the fill may not rewrite the opening, peak or return; if it needs a different one it stops and says so before continuing, because a silent edit would make “anchors first” meaningless (§5.4) | accepted |
-| 2026-12-11 | **The shape fixes three coordinates, not a list**: the shape fixes the spans and the three anchor bars; the fill chooses every other bar; the read-back reports the bars. Relations are directions, not coordinates — a list of bars to hit is the spreadsheet one level up; a shape that names a fourth bar has started filling (§5.4) | accepted |
+| 2026-12-11 | **The anchors are frozen during the fill**: the fill may not rewrite the opening, peak or return; if it needs a different one it stops the fill, records the revision, and does not edit silently, because a silent edit would make “anchors first” meaningless (§5.4) | accepted |
+| 2026-12-11 | **The shape fixes three coordinates, not a list**: the shape fixes the spans and the three anchor bars; the fill chooses every bar except those three; the read-back reports the bars. Relations are directions, not coordinates — a list of bars to hit is the spreadsheet one level up; a shape that names a fourth bar has started filling (§5.4) | accepted |
 | 2026-12-11 | **The fill’s unit is the bayt**: write a bayt at a time, the ṣadr and ʿajuz answering each other; the shaṭr is the breath and the section is the check; the unit follows the text’s own shape — bayt for a qaṣīda, line for a refrain song, phrase for prose-like lyrics (§5.4) | accepted |
 | 2026-12-11 | **Subtraction prunes within the spans**: it removes bars, phrases, parts, ornaments and repeats inside the sections the shape fixed; a whole-section cut is a shape revision and must be said aloud, not slid in at the end. The test is reversibility: put the cut back, and something must change, or it was tidying (§5.4) | accepted |
 | 2026-12-11 | **Subtraction clears around the anchors**: it does not cut inside the opening, peak or return; it removes what crowds them so they can be heard. An anchor that needs cutting is a revision of a whole-piece decision, said aloud, exactly like the fill (§5.4) | accepted |

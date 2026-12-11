@@ -33,7 +33,7 @@ document keeps the anticipated problems visible while we do that.
 
 ---
 
-## 1. The frame
+## 1. The migration posture
 
 - **Migration, not import.** The v0223 session had no context of this skill. It
   used “brief” and “shape” innocently. Take the *habits*, not the table.
@@ -59,7 +59,8 @@ document keeps the anticipated problems visible while we do that.
 the composer’s page; form plan = the JSON; anchors = the opening, peak and
 return, with the return naming its change. The shape has four parts — spine,
 section table, relations in prose, what was cut — and the relations stay on the
-page; the form plan translates order, bars and the voice split.
+page; the form plan translates order, bars, the voice split, metre changes and
+copy/tag.
 
 **Decided:** the brief carries technical parameters (tempo, maqam, meter). The
 style prompt is the raw input; the brief extracts what the composer needs.
@@ -194,8 +195,8 @@ Deferred to implementation; the format tolerates chord-free scores.
 
 The shape is the composer’s first act: one human-readable page, written before a
 note, inside the composer. It carries the spine, the section table, the relations
-in prose, and what was cut. The form plan is its JSON translation — order, bars
-and the voice split — not the shape itself.
+in prose, and what was cut. The form plan is its JSON translation — order, bars,
+the voice split, metre changes and copy/tag — not the shape itself.
 
 A source is read from, not judged by. The brief says *why*; the shape says
 *when*; the notes say *how*. Each is the next link’s premise, not its judge.
@@ -271,7 +272,7 @@ relations; the tools measure; the ear decides.
 bar, a number, a decision the score can prove wrong — and, when the harness can,
 a separate context.**
 
-### 5.1 The fill becomes the stage
+### 5.1 The score stage re-enters the old loop
 
 The score stage is where the old loop re-enters. The new order is shape → form
 plan → score, but it is easy to read as “translate the shape into a form plan,
@@ -284,8 +285,10 @@ return names its change), then fill against the shape’s relations section by
 section, then subtract. The read-back must answer with a bar or an admission;
 the decision record must name what the brief and shape did not specify.
 
-**The boundary.** The shape fixes the spans and the three anchor bars; the fill
-chooses every other bar; the read-back reports the bars. The anchors are frozen.
+**The boundary.** The shape fixes the spans and names the three anchor bars; the
+anchor move writes the bars themselves; the fill chooses every bar except those
+three; the read-back reports the bars. The anchors are frozen: a fill that needs a
+different one stops the fill, records the revision, and does not edit silently.
 A relation is a direction, not a coordinate: a list of bars to hit would be the
 spreadsheet one level up. The fill writes a **bayt** at a time — the ṣadr and
 ʿajuz answer each other — with the **shaṭr** as the breath and the **section** as
@@ -358,7 +361,8 @@ goes wrong. None is a gate; the taste gate is §5.2.
   evidence of one decision.
 - **The Creep.** Motifs, syllables and per-bar targets enter the plan; it grows
   into a skeleton or a score, and the fill becomes clerical. Guard: the plan
-  carries order, bars and the voice split; the notes stay with the fill.
+  carries order, bars, the voice split, metre changes and copy/tag; the notes
+  stay with the fill.
 
 **The test for all eight:** if the fill adds no decision the plan did not
 already make, the plan has eaten the fill.
@@ -433,7 +437,7 @@ move.
 | **Reuse is copy** | `same_as`, `take`, `from`, `voc_shift`, `vary:end-b2` | a return that changes, not a copy |
 | **Green is the goal** | `test_must_pass_set`, `test_separation` (good vs weak), `--strict` | the ear; gates check syntax only |
 | **Numbers are the only vocabulary** | target bands, `step_ratio`, `repeat_ratio`, p10–p90 | relations and anchors |
-| **The harness skips the interpreter** | the brief is raw lyrics + style; one clean run | brief → shape → plan → fill |
+| **The harness skips the interpreter** | the brief is raw lyrics + style; one clean run | read brief → shape → form plan → anchors → fill → subtract → read-back + decision record |
 
 **One file, one pass.** The template’s `blueprint_schema.md` says it outright:
 *“The Blueprint is the only file the model composes.”* Shape, bars, chords, notes
@@ -515,7 +519,8 @@ nothing.
   itself force the second context; the harness has to.
 - Changing the default and the order. **The header-only intake path is to be
   removed; then the form plan is the only way to build a skeleton; the composer
-  role is rewritten to read brief → shape → plan → fill.**
+  role is rewritten to read brief → shape → form plan → anchors → fill → subtract
+  → read-back + decision record.**
 - Proving it with the ear.
 
 **The comparison:** a JS→TS migration with a weak compiler. Types can be added,
@@ -531,13 +536,10 @@ changing. Easy to perform; hard to make real.
 
 | # | Question | Lean |
 |---|---|---|
-| 1 | Who reads the style prompt, and what does the brief carry? | the brief carries technical parameters (tempo, maqam, meter); style prompt is raw input |
-| 2 | Does the shape travel in the package? | yes, with the decision record |
-| 3 | Is the shape approved before notes, or only seen? | neither; written before the fill, answerable at the exit; the read-back checks that claims land on bars; independence (a separate fill context) is parked, so a retrofitted shape is possible and undetectable |
-| 4 | How is the read-back recorded? | one line per relation: bar or admission |
-| 5 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
-| 6 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
-| 7 | What counts as “not absorbed”? | the shape changes the form; the ear hears it |
+| 1 | How is the read-back recorded? | one line per relation: bar or admission |
+| 2 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
+| 3 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
+| 4 | What counts as “not absorbed”? | the shape changes the form; the ear hears it |
 
 ---
 
