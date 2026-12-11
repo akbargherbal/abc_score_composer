@@ -552,9 +552,9 @@ changing. Easy to perform; hard to make real.
 | `scripts/intake_lyrics.py` | seeds, p50s, intake |
 | `tests/test_skill_md_contract.py` | fixed headings test |
 | `docs/templates/abc-debug-template-0.2.23.zip` | the live composer role |
-| `local_workspace/v0223/docs/` | the v0223 session’s uploaded documents |
+| `references/v0223_docs.zip` | the v0223 session’s documents, tracked with the repo |
 | `local_workspace/out.zip` | the composer’s run: intake, skeleton, fill, score, report |
-| `local_workspace/v0223/scores.zip` | the reference material: `suno_ss2.abc`, `ai_agent.abc`, the clip |
+| `references/v0223_docs.zip` → `docs/scores.zip` | the reference material: `suno_ss2.abc`, `ai_agent.abc`, the clip |
 
 ---
 

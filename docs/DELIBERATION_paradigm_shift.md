@@ -7,9 +7,10 @@
 **Session:** 6 (2026-12-11) — the three moves settled (anchors, fill, subtract); the read-back is answerability, not a gate; next theme: the decision record.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
-**Source:** the continuing chat (its transcript is not in this workspace); the
-uploaded v0223 documents are in `local_workspace/v0223/docs/` (local and
-gitignored; formerly v0222)
+**Source:** the continuing chat (its transcript is not in this workspace). The
+v0223 documents travel with the repo as `references/v0223_docs.zip`; extract it
+into `local_workspace/v0223/` when the tools need the loose files (that path is
+gitignored). The bundle was formerly v0222.
 **Rule:** no code, no schema, no release until the owner calls for them. Naming
 and symptoms come first; the experiment is a later question, not the next step.
 
@@ -81,9 +82,8 @@ answers the shape with bars and numbers (§5.4).
 
 **The v0223 continuation (2026-12-09).** It produced the brief, the interpreter
 role, the composer’s workflow, the evaluator’s two checklists and the
-vocabulary. The brief now exists at
-`local_workspace/v0223/docs/brief_antara_horse.md`. It has a spine, exclusions
-and three example rules. Those rules are the checkable lines; there is no
+vocabulary. The brief is `docs/brief_antara_horse.md` inside
+`references/v0223_docs.zip`. It has a spine, exclusions and three example rules. Those rules are the checkable lines; there is no
 separate document.
 
 The implementation plan’s five minimums are a **craft floor**, not the definition
@@ -146,8 +146,8 @@ the fill into a separate context. The read-back is answerability, not a gate; th
 ear is the only gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
-not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
-local and gitignored) is melody-only, so harmony is out of scope; the
+not score to audio. `suno_ss2.abc` (in `docs/scores.zip` inside
+`references/v0223_docs.zip`) is melody-only, so harmony is out of scope; the
 comparison is melody, form, rhythm and instrumentation.
 
 **The pipeline context.** The score conditions YuE2 + LoRA; the LoRA is a
@@ -164,10 +164,10 @@ before changing anything.
 discussion settles and the owner calls for them. The stop rule stays in §10.1.
 
 **Read first:** this block, §0 (how we work), §5 (artifacts), §6 (the flow),
-§11 (open questions); then `docs/MIGRATION_NOTES.md` (the migration record),
-`local_workspace/v0223/docs/brief_antara_horse.md`,
-`local_workspace/v0223/docs/the_interpreter_role.md`,
-`local_workspace/v0223/docs/implementation_plan_composer_antara.md`.
+§11 (open questions); then `docs/MIGRATION_NOTES.md` (the migration record) and,
+inside `references/v0223_docs.zip`,
+`docs/brief_antara_horse.md`, `docs/the_interpreter_role.md` and
+`docs/implementation_plan_composer_antara.md`.
 
 **Known contradiction.** The live composer role is reuse-permissive but still
 implementation-first; the full account, with the role’s path, is §2.1.
@@ -283,8 +283,8 @@ paradigm can absorb any document; that is what makes it a paradigm.
 ### 2.3 The reference score: apples to apples
 
 The comparison that started the migration is **score to score**, not score to
-audio. The reference score (`suno_ss2.abc`, in
-`local_workspace/v0223/scores.zip`) is a transcript of a Suno clip;
+audio. The reference score (`suno_ss2.abc`, in `docs/scores.zip` inside
+`references/v0223_docs.zip`) is a transcript of a Suno clip;
 `local_workspace/out.zip`’s `04_song.abc` is the composer’s output. Both are
 scores; the production layer is not the excuse.
 The reference is a **benchmark, not a gold standard**: the owner rates it
@@ -1018,7 +1018,7 @@ is a new row, not an edit of the old one.
 | 2026-12-09 | **0.2.23 corpus reuse audit**: the corpus is source material; reuse is allowed and encouraged; provenance is a receipt; the source matcher is neutral and reviewer-only; no originality gate | accepted |
 | 2026-12-09 | **Condense this document** to the current understanding; history to pointers | accepted |
 | 2026-12-09 | **Linear pipeline for now**: owner (lyrics + style) → interpreter (brief) → owner approves → composer (shape) → owner sees the shape’s story → composer (score) → owner’s ear. No critic. | superseded 2026-12-10 |
-| 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is at `local_workspace/v0223/docs/brief_antara_horse.md` | accepted |
+| 2026-12-09 | **v0223 continuation ingested**: the brief, interpreter role, composer workflow and vocabulary are current; the brief is `docs/brief_antara_horse.md` inside `references/v0223_docs.zip` | accepted |
 | 2026-12-09 | **The five minimums are diagnostics, not gates**; “freeze when green” is rejected | accepted |
 | 2026-12-09 | **The 0.2.23 template role is reuse-permissive but still old-loop**; the policy reached the role, the order did not | accepted |
 | 2026-12-09 | **The v0223 implementation plan is a workflow feature, not the paradigm shift**; it fails product, default, judgment and charter | accepted |
@@ -1060,14 +1060,14 @@ is a new row, not an edit of the old one.
 
 | Document | What it is |
 |---|---|
-| `local_workspace/v0223/docs/` | the uploaded v0223 documents (local and gitignored): brief, interpreter role, workflow, vocabulary |
-| `local_workspace/v0223/docs/brief_antara_horse.md` | the Antara brief: the current model of the artifact |
-| `local_workspace/v0223/docs/the_interpreter_role.md` | the interpreter, the four failures and the negotiation |
-| `local_workspace/v0223/docs/implementation_plan_composer_antara.md` | the composer’s fourteen-step workflow, the five minimums and the tool families |
-| `local_workspace/v0223/docs/good_music_vs_mediocre_music.md` | the plain-language diagnosis: clock, spreadsheet, movie |
-| `local_workspace/v0223/docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
+| `references/v0223_docs.zip` | the v0223 documents, tracked with the repo: brief, interpreter role, workflow, vocabulary; extract into `local_workspace/v0223/` for loose files |
+| `references/v0223_docs.zip` → `docs/brief_antara_horse.md` | the Antara brief: the current model of the artifact |
+| `references/v0223_docs.zip` → `docs/the_interpreter_role.md` | the interpreter, the four failures and the negotiation |
+| `references/v0223_docs.zip` → `docs/implementation_plan_composer_antara.md` | the composer’s fourteen-step workflow, the five minimums and the tool families |
+| `references/v0223_docs.zip` → `docs/good_music_vs_mediocre_music.md` | the plain-language diagnosis: clock, spreadsheet, movie |
+| `references/v0223_docs.zip` → `docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
 | `local_workspace/out.zip` | the composer’s run (local and gitignored): intake, skeleton, fill, score, report |
-| `local_workspace/v0223/scores.zip` | the reference material (local and gitignored): `suno_ss2.abc`, `ai_agent.abc`, the clip |
+| `references/v0223_docs.zip` → `docs/scores.zip` | the reference material: `suno_ss2.abc`, `ai_agent.abc`, the clip |
 | `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, toolchain carriers, difficulty and open questions |
 | `docs/ai_tools_principles.md` | the charter |
 | `sessions/from_the_end/P0_RESULT.md` | the free-run evidence |
