@@ -32,7 +32,12 @@ FORBIDDEN = [
 
 
 def run_install(*args, env=None):
-    return subprocess.run([INSTALL, *args], cwd=BASE, capture_output=True,
+    install_sh = INSTALL
+    # If install.sh is not executable (e.g., extracted from zip), run via bash
+    if not os.access(install_sh, os.X_OK):
+        return subprocess.run(["bash", install_sh, *args], cwd=BASE, capture_output=True,
+                              text=True, env=env)
+    return subprocess.run([install_sh, *args], cwd=BASE, capture_output=True,
                           text=True, env=env)
 
 

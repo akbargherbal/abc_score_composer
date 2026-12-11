@@ -2,7 +2,9 @@
 
 The Blueprint is the only file the model composes. The compiler turns it into
 SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
-**scale degrees**. Only `meta.key` and `sections` are required.
+**scale degrees**. Only `meta.key` and `sections` are required. Intake builds
+the skeleton from a mandatory form plan; the lyric headers never decide the
+form. Chord symbols are optional and unused.
 
 ## Top level
 
@@ -15,16 +17,16 @@ SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
 | Field | Meaning |
 |---|---|
 | `key` | Plain major/minor key: `Dm`, `Gm`, `F#`, `Bb`; sets `K:` and degree spelling. |
-| `maqam`, `meter`, `tempo` | Report label; default meter `4/4`, tempo 90 BPM. |
+| `maqam`, `meter`, `tempo` | Set by the brief. Intake uses the brief's values; when the brief has no tempo it writes a neutral placeholder and marks it. |
 | `vocal_octave`, `instrument_octave` | Integer octave shifts. |
 | `vocal_range` | `[low, high]` MIDI. Intake writes `[51, 91]`, the liked-reference range with a two-semitone margin; external default `[48, 84]`. |
 | `instrument_range` | `[low, high]` MIDI, default `[36, 96]`. |
 | `title` | Optional `notes.md` label; `T:` stays empty in the ABC. |
-| `targets` | Skeleton defaults (below). Do not edit; an edited/added target prints `TARGET edited`. `craft: true` makes craft flags hard under `--strict`. |
+| `targets` | Owner-declared only. Intake writes none; an edited or added target prints `TARGET edited`. `craft: true` makes craft flags hard under `--strict`. |
 | `flag_exceptions` | A declared trait the owner accepts: `[{"flag":"<verbose flag>","reason":"why"}]`. Prints `ACCEPTED` in the JSON/verbose card; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
 | `breath_beats` | Explicit trailing breath, honoured as written. If the bar has no room, a non-blocking `breath_space` note is reported and notes are left unchanged. |
-| `provenance` | Optional list of source-use receipts. The compiler copies it to the report; `package_out.py --provenance` adds `07_provenance.json`. It never blocks a score. |
+| `provenance` | Optional list of source-use receipts. The compiler copies it to the report; `package_out.py` reads the same list from `provenance.json` in slot 14. It never blocks a score. |
 
 A provenance entry is a receipt, not a verdict:
 
@@ -42,8 +44,8 @@ Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/met
 
 | Target | Kind | Default | Source |
 |---|---|---|---|
-| `max_phrase_seconds` | cap | 12 | heuristic |
-| other measurements | JSON/verbose | not written by intake | not a target; see `references/metrics.md` |
+| `max_phrase_seconds` | cap | none | owner declared |
+| other measurements | JSON/reviewer | not written by intake | not a target; see `references/metrics.md` |
 
 ### Section and bar
 
@@ -55,10 +57,11 @@ Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/met
 - Section `id` is unique; `kind` is `intro`, `verse`, `chorus`, `interlude`,
   `bridge`, `pre-chorus`, `outro`, `silence` (writes `% <kind>`). Section
   `meter` emits `M:` at the boundary.
-- Bar `ch` is a chord symbol **or a list** of `{"beat":0,"symbol":"Dm"}` /
-  `[beat, symbol]` pairs for mid-bar changes. Every symbol is validated; each
-  chord is emitted before the event at its beat. A string is byte-identical to
-  the old one-chord-per-bar output.
+- Bar `ch` is optional and unused by default. When written, it is a chord symbol
+  **or a list** of `{"beat":0,"symbol":"Dm"}` / `[beat, symbol]` pairs for
+  mid-bar changes. Every symbol is validated; each chord is emitted before the
+  event at its beat. A string is byte-identical to the old one-chord-per-bar
+  output. Intake writes no `ch`.
 - `voc` / `ins`: note line or `rest` (whole-bar rest). `syl`: one token per sung
   group, required by `--strict` on vocal bars. `meter`: per-bar override, e.g.
   `"1/4"` in a 2/4 bridge; emits `[M:...]` there and back.
@@ -119,11 +122,12 @@ change that budget.
 
 ## Skeleton
 
-`intake_lyrics.py --skeleton sk.json` writes `meta`, sections, bars, `ch` and
-one `syl` reference per bar. A repeated section named exactly the same gets
-`same_as` with a new `syl` list. Fill `voc`/`ins`; `syl` is a default the fill
-may override. `vocal_range` is `[51, 91]`. The skeleton writes only the two
-targets above; every other measurement stays in the report JSON.
+`intake_lyrics.py --skeleton sk.json --form-plan plan.json --brief brief.json`
+writes `meta`, sections, bars and one `syl` reference per bar. The form plan is
+required; there is no header-only build. The skeleton carries no `ch` and no
+targets. A repeated section named exactly the same gets `same_as` with a new
+`syl` list. Fill `voc`/`ins`; `syl` is a default the fill may override.
+`vocal_range` is `[51, 91]`. Every measurement stays in the report JSON.
 
 ### Form plan (`--form-plan plan.json`)
 
@@ -150,13 +154,6 @@ targets above; every other measurement stays in the report JSON.
 - `meter_changes` is a list of `{bar, meter}`; `metric_break` does the same for
   one bar. `cues` is copied into the section for the report.
 - The plan and source-line mapping are stored in the intake JSON for the report.
-
-### Default harmony
-
-The skeleton carries a silent starting chord order so it compiles. Override a
-bar's `ch` when the melody calls for it; two chords may share a bar with a `ch`
-list above. The silent default is not a style instruction and the default output
-does not name it.
 
 ### Fill
 
@@ -197,8 +194,9 @@ an error: the notes stay exactly as written.
 
 The default card prints the hard-gate result, the lyric `DURATION` result and
 the measured `VOCAL range`; `TARGET edited` and a failing `DURATION` also print.
-`--verbose` adds the full measurement card and `LOCATIONS`. The source match is
-reviewer-only and appears only with `--sources`; it is a neutral receipt, not a
+`--verbose` adds the technical section table and the shape evidence.
+`--reviewer` adds corpus bands, p50s and the target comparison for the owner.
+The source match appears only with `--sources`; it is a neutral receipt, not a
 verdict. `--json` exposes every measurement, including `target_compare`,
 `target_deltas` and (with `--sources`) `source_match`. On success the default
 card is the `OK` line plus the range and duration lines.

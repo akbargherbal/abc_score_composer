@@ -1,0 +1,146 @@
+# Metrics: one definition, one number, one source
+
+This page is the single source of truth for every number the inspector can
+print. Other documents link here instead of repeating a band. If a number here
+and a number in the JSON disagree, the JSON wins and the source repository's
+test suite fails; change both in the same commit.
+
+The inspector keeps every measurement in the JSON and under `--verbose`. The
+default card prints only the hard-gate result, the lyric `DURATION` result and
+the measured vocal range. A measurement never becomes a repair order.
+
+Two files supply the numbers:
+
+- `assets/target_profile.json` — reference bands measured on the owner's four
+  SheetSage2 LoRA transcriptions (`n = 4`, provisional) and on the 177 liked
+  SheetSage2 scores where noted. These are references, not targets. The
+  inspector loads this file only when `--target-profile` is passed with
+  `--reviewer`; the default run measures the score without printing a profile
+  comparison.
+- `assets/craft_thresholds.json` — the structural thresholds used by the
+  advisory craft checks (line/bayt shape, breath, long notes, variety).
+
+Every reference comes from one transcriber (SheetSage2), so the distributions
+may be narrower than actual practice. `assets/corpus_profile.json` is context
+only: it is printed with `--verbose` under `BAND (info)` with `--reviewer` and
+never appears among things to fix.
+
+The **Band** column below is machine-checked against the **Source** column.
+Read `min`/`max` as the inclusive range; `value` as the exact threshold.
+
+## Native stop bar (0.2.22)
+
+The compiler writes `song.abc` in the YuE2 native layout and appends a final
+full-bar rest (`Z|`) to both voices when the last bar is not already a rest.
+That bar is a **technical stop signal**, not music.
+
+The inspector trims one trailing full-bar rest in both voices before measuring:
+it is excluded from `bars`, `rest_ratio`, `rest_ratio_sung`, `bars_with_vocal`,
+`bars_with_ins`, `vocal_active_ratio`, `ins_active_ratio`, section lengths and
+the craft checks. The JSON records it as `native.stop_bar_trimmed`. The
+compiler report records `native.stop_bars`, `native.file_bars` and
+`native.file_seconds`; `bars` and `predicted_seconds` stay the musical values.
+The file may therefore be one bar longer than the measured score.
+
+## Duration window
+
+From 0.2.15 a lyric with 400–800 Arabic letters is sized by the p95 fit, not
+the old 0.371 s/letter ceiling. `cap` is `111.1 + 0.3126 × N` rounded to ten
+seconds; `max` is five seconds under the cap; `min` is 80% of the cap rounded
+down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 220 s.
+328–399 and 801–829 use the same window with a thin-data notice; outside
+328–829 the legacy 0.371 s/letter cap is kept; the composer sets the tempo.
+
+The window is a **reference**, not a gate. Intake may suggest 4-bar
+instrumental blocks (intro and outro first, then interludes) to reach it; the
+composer decides the form. There is no non-vocal share cap and no automatic
+tempo walk. A tempo in the brief is used as given; otherwise the skeleton
+carries a neutral placeholder and the composer sets `meta.tempo`.
+
+| Metric | What it measures | Formula | Band | Source | Note |
+|---|---|---|---|---|---|
+| `quantile` | Fit used for the window cap. | p95 of the letter/duration fit | value 0.95 | target_profile.duration_window.quantile | Definition only. |
+| `cap_round_s` | Rounding step for the cap. | seconds | value 10 | target_profile.duration_window.cap_round_s | Definition only. |
+| `max_margin_s` | Distance from cap to max. | seconds | value 5 | target_profile.duration_window.max_margin_s | Definition only. |
+| `min_floor_frac` | Distance from cap to min. | fraction of cap | value 0.20 | target_profile.duration_window.min_floor_frac | Definition only. |
+| `letters_min` | Lower edge of the full-confidence window. | Arabic `Lo` letters | value 400 | target_profile.duration_window.letters_min | Definition only. |
+| `letters_max` | Upper edge of the full-confidence window. | Arabic `Lo` letters | value 800 | target_profile.duration_window.letters_max | Definition only. |
+| `notice_letters_min` | Lower edge of the thin-data window. | Arabic `Lo` letters | value 328 | target_profile.duration_window.notice_letters_min | The window applies with a notice. |
+| `notice_letters_max` | Upper edge of the thin-data window. | Arabic `Lo` letters | value 829 | target_profile.duration_window.notice_letters_max | The window applies with a notice. |
+
+## Line card (optional)
+
+`--line-plan plan` prints a `LINE PLAN` card and writes `line_plan` into
+`intake.json`. Its defaults are measured on the four favourites, not validated
+targets: starts with a rest 18–23%, inner rest 21–40%, ends with a rest 11–20%;
+at line level, ends in rest or hold 41%, repeat 0.38, leap 0.09. It never enters
+`ok`, `--strict` or the fix-me list. The default intake does not build or print
+it.
+
+## Reference bands
+
+These numbers are measurements on the cited sample, not goals. The inspector
+keeps them in `target_compare`, `band_flags` and the craft/variety objects; the
+default card shows none of them.
+
+| Metric | What it measures | Formula | Band | Source | Note |
+|---|---|---|---|---|---|
+| `seconds_per_lyric_line` | Pace of the words: how long the singer takes per lyric line. | sung span seconds ÷ lyric lines | min 6.52 / max 8.57 | target_profile.bands.seconds_per_lyric_line | n=4 SheetSage2 takes; verbose/JSON only. |
+| `syllables_per_second` | How fast syllables pass in the sung span. | syllables ÷ sung span seconds | min 1.51 / max 2.51 | target_profile.bands.syllables_per_second | n=4 SheetSage2 takes; verbose/JSON only. |
+| `vocal_span` | Distance between the lowest and highest sung pitch. | highest MIDI − lowest MIDI | max 24 | target_profile.bands.vocal_span_max | n=4; the liked 177 median is also 24. Verbose/JSON only; no order. |
+| `ins_active` | Share of all bars where the instrument sounds. | bars with an Ins note ÷ all bars | max 0.50 | target_profile.bands.ins_active_max | n=4 SheetSage2 takes; verbose/JSON only. |
+| `ins_under_vocal` | Share of **sung** bars where the instrument also plays. | bars with both vocal and Ins ÷ bars with vocal | max 0.23 | target_profile.bands.ins_under_vocal_max | n=4 SheetSage2 takes; verbose/JSON only. |
+| `call_response` | Share of vocal-silent bars where the instrument answers. | bars with Ins but no vocal ÷ vocal-silent bars | min 0.69 | target_profile.bands.call_response_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `chord_distinct` | Size of the chord vocabulary. | distinct chord symbols | min 4.5 | target_profile.bands.chord_distinct_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `leap_ratio` | Share of vocal moves larger than a whole step. | leaps ÷ vocal moves | max 0.21 | target_profile.bands.leap_ratio_max | n=4 SheetSage2 takes; verbose/JSON only. |
+| `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.69 | target_profile.bands.step_ratio_max | n=22 rated fixtures; verbose/JSON only. |
+| `repeat_ratio` | Share of vocal moves that repeat the pitch. | repeats ÷ vocal moves | min 0.25 | target_profile.bands.repeat_ratio_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `rest_ratio` | Share of all beats in the Vocal voice that are rest, including whole-bar rests in instrumental-only bars. | vocal rest beats ÷ all beats in the Vocal voice | min 0.23 | target_profile.bands.rest_ratio_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `rest_ratio_sung` | Share of beats that are rest in bars that carry at least one vocal note. | rest beats in sung bars ÷ beats in sung bars | — | derived | Information only; no band and no target. |
+| `onsets_per_beat` | How busy the vocal line is. | vocal notes ÷ vocal beats | max 2.17 | target_profile.bands.onsets_per_beat_max | n=4 SheetSage2 takes; verbose/JSON only. |
+| `long_note_share` | Share of vocal notes held for at least one second. | notes ≥ 1 s ÷ vocal notes | max 0.10 | target_profile.bands.long_note_share_max | n=4 SheetSage2 takes; verbose/JSON only. |
+| `rhythm_variety` | How many different bar rhythms the song uses. | distinct `(type, duration)` bar patterns ÷ sung bars | min 0.28 | target_profile.bands.rhythm_variety_min | n=4 SheetSage2 takes; verbose/JSON only. |
+
+## Structural thresholds
+
+| Threshold | What it measures | Formula | Band | Source | Note |
+|---|---|---|---|---|---|
+| `long_note_seconds` | Duration that counts as a long note. | seconds (`dur_beats × 60 / tempo`) | value 1.0 | craft_thresholds.thresholds.long_note_seconds | Definition only. |
+| `long_note_share` | Same as the reference row, used by the craft check. | long notes ÷ vocal notes | value 0.10 | craft_thresholds.thresholds.long_note_share_max | Verbose/JSON only; no order. |
+| `long_note_share_max_melismatic` | Ceiling selected by `meta.hold_band: melismatic`; ships equal to the default. | notes ≥ 1 s share | value 0.10 | craft_thresholds.thresholds.long_note_share_max_melismatic | Verbose/JSON only; no order. |
+| `line_bars_allowed` | Allowed bars per hemistich. | bars | values 2, 4, 5 | craft_thresholds.thresholds.line_bars_allowed | Use the skeleton's `syl` ranges; a form plan may set another budget. |
+| `bayt_bars` | Bars in one bayt (two hemistichs). | sadr bars + ajuz bars | values 8, 10 | craft_thresholds.thresholds.bayt_bars | 4+4 or 5+5, decided per bayt by syllable count; a form plan may set another budget. |
+| `breath_rest_min` | Shortest rest that counts as a breath. | beats | value 0.5 | craft_thresholds.thresholds.breath_rest_min | A rest you write of at least this length counts as a breath. |
+| `very_short_note_seconds` | Note length below which a note is counted (info only). | `dur_beats × 60 / tempo` | value 0.15 | craft_thresholds.thresholds.very_short_note_seconds | No flag and no gate; the count is printed only under `--verbose`. |
+| `phrase_break_beats` | Rest that separates two phrases. | beats | value 1.5 | craft_thresholds.thresholds.phrase_break_beats | Definition only; it scales with the bar in 2/4. |
+| `min_phrase_notes` | Notes needed to call a phrase a phrase. | notes | value 2 | craft_thresholds.thresholds.min_phrase_notes | Definition only. |
+| `verse_register_range_min` | Fallback range for a verse with no target profile. | semitones | value 12 | craft_thresholds.thresholds.verse_register_range_min | Verbose/JSON only; no order. |
+| `rhythm_variety` | Same as the reference row, used by the variety check. | distinct bar rhythms ÷ sung bars | value 0.28 | craft_thresholds.thresholds.rhythm_variety_min | Verbose/JSON only; no order. |
+| `contour_overlap` | How alike two lines' melodic contours are; used by the variety check. | mean Jaccard overlap | value 0.80 | craft_thresholds.thresholds.contour_overlap_max | Verbose/JSON only; no order. Low confidence (n=1 sectioned file). |
+
+## `rhythm_variety` is pitch-blind
+
+The pattern is the sequence of event types and durations in a sung bar:
+`(note, 0.5), (note, 0.5), (note, 1.0)`. Pitches are deliberately excluded.
+The ratio is distinct patterns ÷ sung bars. A copied chorus counts once, so a
+verbatim repeat neither raises nor lowers it. With fixed group counts the
+ceiling is **not** about 0.2: varying how each bar is split raises the ratio,
+and a run of copied bar templates lowers it. This is a pitch-blind description
+for the reviewer; it never asks the composer to avoid reuse.
+
+## Hard gates and context
+
+Only these block delivery: `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
+`bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
+`bad_section`, any abc2midi error/warning, and `DURATION unrepresentable`.
+The lyric `DURATION` window is a reference, not a gate (see Duration window).
+`TARGET edited` is provenance: restore the value intake wrote, or explain the
+edit to the owner.
+
+Everything else in this file is context. A declared trait may be listed in
+`meta.flag_exceptions` with a reason; the JSON prints `ACCEPTED` instead of
+asking again. That never hides a hard error and never changes a measured number.
+
+The technical card (default and `--verbose`) shows the section table and shape
+evidence. The reviewer card (`--reviewer`) adds corpus bands, p50s and the
+target comparison.

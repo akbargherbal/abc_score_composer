@@ -1,5 +1,78 @@
 # Changelog
 
+## 0.3.0
+
+**The paradigm release.** The model composes; deterministic tools measure. Two
+roles (interpreter, composer) and a song folder with fixed names replace the
+single-agent loop. No default targets, no default chords, no form from lyric
+headers. The hard-gate table is the only thing that blocks delivery.
+
+### The loop
+
+```text
+brief -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
+```
+
+- **Interpreter** reads the request and writes `brief.json` (key, maqam, metre,
+  tempo, numbered lines). No form, no melody, no bars.
+- **Composer** builds `shape.json` (sections, bars, voice split, relations,
+  anchors, cut), generates the mandatory `form_plan.json`, writes `fill.json`
+  (anchors → fill → subtract), then delivers the four owner pages and the
+  archive.
+- **Shape before notes.** The shape is the page the owner hears; the plan is
+  structure only (order, bars, voice split, metre changes, copy/tag). No
+  density or intensity.
+- **Words fixed, layout free.** `lyrics.txt` is the source; `lyrics_working.txt`
+  is the composer's layout. Tags, punctuation and line breaks are free; the
+  word sequence is not. Tashkeel is text; a re-typed mark does not block
+  delivery but is named.
+- **Technical card / reviewer card.** The default card and `--verbose` are
+  technical: bar count, errors, section table, shape evidence. `--reviewer`
+  adds corpus bands, p50s and the target comparison. Bands never gate a score.
+- **Packaging.** `package_out.py --song-dir` runs the word gate and the
+  citation check before writing a zip in pipeline order (00–14). A missing
+  file, broken word or broken citation writes no zip and prints one line.
+
+### References audit (rewritten, not appended)
+
+- `references/blueprint_schema.md`: form plan mandatory; silent default harmony
+  removed; `ch` documented as optional and unused.
+- `references/metrics.md`: reader split documented; technical card vs reviewer
+  card.
+- `references/corpus.md`: corpus chosen after the shape; no seeds by default; no
+  chord loops.
+- `references/vocal_craft.md`: the bayt unit, anchors, subtraction; fixed
+  line-end templates removed.
+- `references/paper.md` (new): the four artifacts and the tool.
+- `references/gates.md` (new): the hard-gate table moved out of `SKILL.md`.
+
+### Roles and template
+
+- `docs/ROLES.md`: the interpreter, the composer and the folder contract.
+- `docs/templates/composer.md` and `interpreter.md`: the two agent files.
+- `docs/templates/abc-debug-template-0.3.0.zip`: rebuilt with the new roles.
+
+### Tests
+
+- Retired: `test_separation.py` (bands as a gate), `test_chord_profile.py`
+  (chord statistics). Fixture scores stay in `tests/fixtures/`.
+- Kept: `test_intra_bar_chords.py` (the compiler still accepts an optional
+  `ch`).
+- New: `test_paper.py`, `test_lyrics_fidelity.py`, `test_form_plan_required.py`,
+  `test_package_v3.py`, `test_roles_contract.py`, `test_live_docs.py` (now
+  scans `SKILL.md`).
+- Updated: `test_intake_kinds.py`, `test_defaults_golden.py`,
+  `test_integration.py`, `test_lyric_duration.py`, `test_recompose.py`,
+  `test_breath.py`, `test_pace.py`, `test_roundtrip.py`, `test_targets.py`,
+  `test_error_tags.py`, `test_line_plan.py`, `test_form_plan.py`,
+  `test_package_out.py`, `test_corpus_reuse.py`, `smoke_deployed.py`.
+
+### Dist
+
+`dist/abc-score-writer-0.3.0.zip` and `.skill` (byte-identical pair).
+
+---
+
 ## 0.2.23
 
 **Corpus reuse audit.** The owner's 670-song 4–5/5-star Arabic pop corpus is

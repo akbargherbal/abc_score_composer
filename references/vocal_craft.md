@@ -19,7 +19,7 @@ The failure this prevents has a name in both traditions:
 | القوس الطبقي | register arc | the verse climbs before the chorus |
 | التجوال السلمي | aimless scalar noodling | notes move, nothing arrives |
 
-## The line plan (optional information)
+The line plan (optional information)
 
 Intake can print a `LINE PLAN` card with `--line-plan plan`. It groups each
 line's words, marks heavy syllables and suggests a start, an inner breath and an
@@ -169,12 +169,12 @@ the repeated notes.
 
 ## What the inspector shows
 
-The default card is the hard-gate result plus the lyric `DURATION` result and
-the measured vocal range. Every other style measurement is in the JSON and
-under `--verbose`, and `references/metrics.md` is the single source for its
-definition. A measurement
-is a question, not a repair order. Fix a hard gate, `TARGET edited` or
-`DURATION`; leave the rest for the review.
+The technical card (default) is the hard-gate result plus the lyric `DURATION`
+result and the measured vocal range. Every other style measurement is in the
+JSON and under `--verbose`, and `references/metrics.md` is the single source for
+its definition. `--reviewer` adds corpus bands, p50s and the target comparison
+for the owner. A measurement is a question, not a repair order. Fix a hard gate,
+`TARGET edited` or `DURATION`; leave the rest for the review.
 
 ## Sanctioned overrides
 

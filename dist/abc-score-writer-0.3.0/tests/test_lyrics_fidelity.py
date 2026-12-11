@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""W2: the lyrics are fixed, the layout is free."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHECK = os.path.join(BASE, "scripts", "check_lyrics.py")
+
+SOURCE = (
+    "[Verse 1 | voice]\n"
+    "وَلَقَدْ ذَكَرْتُكِ وَالرِّمَاحُ نَوَاهِلٌ\n"
+    "مِنِّي وَبِيضُ الْهِنْدِ تَقْطُرُ مِنْ دَمِي\n"
+)
+
+
+def run(source, working):
+    d = tempfile.mkdtemp(prefix="lyrics_")
+    sp = os.path.join(d, "lyrics.txt")
+    wp = os.path.join(d, "lyrics_working.txt")
+    with open(sp, "w", encoding="utf-8") as f:
+        f.write(source)
+    with open(wp, "w", encoding="utf-8") as f:
+        f.write(working)
+    p = subprocess.run([sys.executable, CHECK, d], capture_output=True,
+                       text=True)
+    return p, wp
+
+
+class LyricsFidelityTests(unittest.TestCase):
+    def test_bayt_split_into_four_lines_passes(self):
+        working = (
+            "[Verse 1 | voice]\n"
+            "وَلَقَدْ ذَكَرْتُكِ\n"
+            "وَالرِّمَاحُ نَوَاهِلٌ\n"
+            "مِنِّي وَبِيضُ الْهِنْدِ\n"
+            "تَقْطُرُ مِنْ دَمِي\n"
+        )
+        p, _ = run(SOURCE, working)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("[lyrics] ok", p.stdout)
+
+    def test_added_instrumental_tag_passes(self):
+        working = (
+            "[Verse 1 | voice]\n"
+            "وَلَقَدْ ذَكَرْتُكِ وَالرِّمَاحُ نَوَاهِلٌ\n"
+            "[Instrumental Bridge]\n"
+            "مِنِّي وَبِيضُ الْهِنْدِ تَقْطُرُ مِنْ دَمِي\n"
+        )
+        p, _ = run(SOURCE, working)
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_swapped_halves_fail_at_the_first_moved_word(self):
+        working = (
+            "[Verse 1 | voice]\n"
+            "مِنِّي وَبِيضُ الْهِنْدِ تَقْطُرُ مِنْ دَمِي\n"
+            "وَلَقَدْ ذَكَرْتُكِ وَالرِّمَاحُ نَوَاهِلٌ\n"
+        )
+        p, _ = run(SOURCE, working)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("[lyrics_changed] word 1 moved", p.stderr)
+
+    def test_dropped_hemistich_fails(self):
+        working = (
+            "[Verse 1 | voice]\n"
+            "وَلَقَدْ ذَكَرْتُكِ وَالرِّمَاحُ نَوَاهِلٌ\n"
+        )
+        p, _ = run(SOURCE, working)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("dropped", p.stderr)
+
+    def test_one_changed_letter_fails(self):
+        working = SOURCE.replace("مِنِّي", "مِنَّا")
+        p, _ = run(SOURCE, working)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("changed", p.stderr)
+
+    def test_tashkeel_only_passes_but_is_named(self):
+        working = (
+            "[Verse 1 | voice]\n"
+            "ولقد ذكرتك والرماح نواهل\n"
+            "مني وبيض الهند تقطر من دمي\n"
+        )
+        p, wp = run(SOURCE, working)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("[tashkeel_changed] word 1", p.stdout)
+        self.assertIn("وَلَقَدْ", p.stdout)
+        self.assertIn("ولقد", p.stdout)
+        # The tool never rewrites the working file.
+        with open(wp, encoding="utf-8") as f:
+            self.assertIn("ولقد", f.read())
+
+    def test_letter_forms_stay_distinct(self):
+        # A bare alef is not a hamza alef, and alef maqsura is not yeh.
+        p, _ = run("أَنَا\n", "انا\n")
+        self.assertEqual(p.returncode, 1)
+        p, _ = run("عَلَى\n", "علي\n")
+        self.assertEqual(p.returncode, 1)
+
+    def test_punctuation_and_whitespace_are_layout(self):
+        p, _ = run(
+            "وَلَقَدْ ذَكَرْتُكِ، وَالرِّمَاحُ نَوَاهِلٌ\n",
+            "وَلَقَدْ   ذَكَرْتُكِ\nوَالرِّمَاحُ نَوَاهِلٌ!\n")
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

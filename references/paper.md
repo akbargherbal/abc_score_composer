@@ -19,7 +19,8 @@ paper.py init <song-dir>
 # The song folder is the working directory, or pass --song-dir.
 paper.py add brief "text" [--role spine|exclusion|example] [--checkable "..."]
 paper.py add shape --section "Warning" --id warning --bars 8 --kind intro \
-    --sounds "voice,oud" --job "state the warning"
+    --vocal_bars 8 --instrumental_before 0 --instrumental_after 0 \
+    --job "state the warning"
 paper.py add shape --relation "the return answers the opening"
 paper.py add shape --anchor opening --bar 1
 paper.py add shape --anchor peak --bar 57
@@ -57,13 +58,13 @@ numbers each added line B1, B2, ... and never renumbers.
 ```json
 {"schema": "shape/1", "spine": "...",
  "sections": [
-   {"id": "s1", "name": "Warning", "bars": 8, "density": 2, "intensity": 2,
-    "sounds": ["voice", "oud"], "job": "...", "kind": "intro",
-    "vocal_bars": 8, "instrumental_before": 0, "instrumental_after": 0,
-    "copy_from": null, "tag_from_bar": null, "meter_changes": []}],
+    {"id": "s1", "name": "Warning", "bars": 8,
+     "vocal_bars": 8, "instrumental_before": 0, "instrumental_after": 0,
+     "kind": "intro",
+     "copy_from": null, "tag_from_bar": null, "meter_changes": []}],
  "relations": [{"id": "R1", "text": "..."}],
  "anchors": {"opening": {"bar": 1}, "peak": {"bar": 57},
-             "return": {"bar": 121, "change": "tail"}},
+              "return": {"bar": 121, "change": "tail"}},
  "cut": ["..."]}
 ```
 
@@ -74,8 +75,7 @@ its named change.
 A section id is also the form-plan `source`, so it should match the lyric
 section it takes its words from. `vocal_bars` plus the two instrumental counts
 is the voice split. `meter_changes` is a list of `{"bar": 5, "meter": "1/4"}`
-objects. `density`, `intensity` and `sounds` are for the composer and the page;
-the form plan never carries them.
+objects. The form plan never carries density or intensity.
 
 ## The record
 
