@@ -33,6 +33,7 @@ BANNED = ("novelty", "not original", "plagiarism", "too close", "avoid",
           "do not copy", "your own setting")
 sys.path.insert(0, os.path.join(BASE, "tests"))
 from support.plan_from_headers import write_plan_from_path  # noqa: E402
+from test_package_out import make_song  # noqa: E402
 
 
 def run(args, check=False):
@@ -159,31 +160,29 @@ class ProvenancePipelineTests(unittest.TestCase):
                      "phrase_id": "P001", "source_id": "suno-0031.abc",
                      "source_bars": [63, 64],
                      "adaptation": "kept rhythm; new ending"}
-            fill_path, abc, report, validation = self._compile(tmp, [entry])
+            _fill, _abc, report, _validation = self._compile(tmp, [entry])
             rep = load(report)
             self.assertEqual(rep["provenance"], [entry])
-            prov = write(os.path.join(tmp, "provenance.json"), [entry])
+            song = make_song(tmp)
+            write(os.path.join(song, "provenance.json"), [entry])
             out = os.path.join(tmp, "out.zip")
-            p = run([PACKAGER, "--intake", INTAKE_JSON,
-                     "--skeleton", SKELETON, "--fill", fill_path,
-                     "--abc", abc, "--report", report,
-                     "--validation", validation, "--provenance", prov,
-                     "-o", out], check=True)
-            self.assertIn("07_provenance.json", p.stdout)
+            p = run([PACKAGER, "--song-dir", song, "-o", out], check=True)
+            self.assertIn("14_provenance.json", p.stdout)
             with zipfile.ZipFile(out) as z:
-                self.assertIn("07_provenance.json", z.namelist())
-                self.assertEqual(json.loads(z.read("07_provenance.json")), [entry])
+                self.assertIn("14_provenance.json", z.namelist())
+                self.assertEqual(json.loads(z.read("14_provenance.json")),
+                                 [entry])
 
-    def test_package_without_provenance_is_valid(self):
+    def test_package_requires_the_provenance_slot(self):
         with tempfile.TemporaryDirectory() as tmp:
-            fill_path, abc, report, validation = self._compile(tmp, [])
+            self._compile(tmp, [])
+            song = make_song(tmp)
+            os.remove(os.path.join(song, "provenance.json"))
             out = os.path.join(tmp, "out.zip")
-            p = run([PACKAGER, "--intake", INTAKE_JSON,
-                     "--skeleton", SKELETON, "--fill", fill_path,
-                     "--abc", abc, "--report", report,
-                     "--validation", validation, "-o", out], check=True)
-            with zipfile.ZipFile(out) as z:
-                self.assertNotIn("07_provenance.json", z.namelist())
+            p = run([PACKAGER, "--song-dir", song, "-o", out])
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("provenance.json", p.stderr)
+            self.assertFalse(os.path.exists(out))
 
 
 class ReusedMaterialPassesTests(unittest.TestCase):

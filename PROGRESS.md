@@ -2,8 +2,8 @@
 
 Branch: `release/0.3.0`
 Plan: `docs/PLAN_0.3.0.md`
-Last updated: 2026-12-11   Tests: 277 passed, 3 skipped (abc2midi present)
-Next: W5 packaging `--song-dir`: fixed slot order, word and citation gates.
+Last updated: 2026-12-11   Tests: 280 passed, 3 skipped (abc2midi present)
+Next: W6 SKILL rewrite, roles contract and the 0.3.0 template zip.
 
 ## 0.3.0 — the paradigm release
 
@@ -13,7 +13,7 @@ Next: W5 packaging `--song-dir`: fixed slot order, word and citation gates.
 - [x] 3 `check_lyrics.py` (C3)
 - [x] 4 intake re-cut: scan, mandatory form plan, no chords (C4)
 - [x] 5 inspector reader split: technical card, `--reviewer` for bands (C5)
-- [ ] 6 packaging `--song-dir` (C6)
+- [x] 6 packaging `--song-dir`: 19 fixed slots, both gates (C6)
 - [ ] 7 SKILL, roles, template zip (C7)
 - [ ] 8 tests, docs, README from scratch, dist, tag `v0.3.0` (C8)
 

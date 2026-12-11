@@ -19,6 +19,7 @@ ALLOWLIST=(
   references/vocal_craft.md
   references/maqam.md
   references/corpus.md
+  references/paper.md
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json
@@ -32,6 +33,7 @@ ALLOWLIST=(
   assets/example_blueprint.json
   assets/example_song.abc
   scripts/abc_common.py
+  scripts/check_lyrics.py
   scripts/author_fill.py
   scripts/compile_abc.py
   scripts/craft_checks.py
@@ -39,6 +41,7 @@ ALLOWLIST=(
   scripts/line_plan.py
   scripts/lyric_duration.py
   scripts/novelty_check.py
+  scripts/paper.py
   scripts/package_out.py
   scripts/prosody_weight.py
   scripts/validate_and_inspect.py
