@@ -16,8 +16,8 @@ Compose one sung bayt at a time, not a scale walked up and down. You write the
 music. Python checks the notation. Never hand-write ABC and never edit
 `song.abc`.
 
-The `song` agent in the template workspace owns the unattended run. This page is
-the composer's loop once the brief exists.
+The `song` agent owns the unattended run; this is the composer’s loop once
+the brief exists.
 
 Every song lives in one folder:
 
@@ -29,8 +29,7 @@ provenance.json
 ```
 
 An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
-`RUN.md` beside these files. The composer reads only `brief.json` and
-`lyrics.txt` from that set.
+`RUN.md` there. The composer reads only `brief.json` and `lyrics.txt`.
 
 The paper tool owns the four owner pages: `brief.md`, `shape.md`,
 `record.md`, `read_back.md`. Schema and commands: `references/paper.md`.
@@ -100,23 +99,34 @@ Build the mechanical skeleton, then write the music:
 ```bash
 python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
   -o intake.json --skeleton blueprint_skeleton.json \
-  --form-plan form_plan.json --brief brief.json
+  --form-plan form_plan.json --brief brief.json --strict-density
 ```
+
+The line’s `est_bars` is its bar budget; the section’s `vocal_bars` must cover
+the sum for its lines. Intake names every compressed line and stops.
 
 The skeleton carries sections, bars and `syl` references. Its tempo, meter,
 bars and `syl` are yours to change. There are no default targets and no `ch`
 keys.
 
-⚠️  **CRITICAL: Compose `fill.json` bar-by-bar matching the skeleton's `syl` references exactly.**
-    Do NOT write scripts to generate `fill.json`. The skeleton specifies exact syllable counts per bar
-    (3, 4, or 2) — your vocal line must have exactly that many sung groups per bar.
+`fill.json` takes `voc` and `ins` rows; the grammar is `degree:beats` (schema:
+`references/blueprint_schema.md`). One motif can carry an instrumental line.
+The bar’s `syl` range gives its syllable count; it is not always 3, 4 or 2.
+Write one degree string per lyric line in `lines.json`, then cut it into bars:
 
-    ⚠️  Use **exact fractions** for durations (e.g., `1/3`, `2/3`, `1.5`), NOT decimals (`.33`, `.50`).
-    The compiler uses rational arithmetic: `3 × 1/3 = 1` exactly, but `3 × .33 = 255/64 ≈ 3.98` fails bar_sum.
+```bash
+python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
+  --lines lines.json --out fill.json --derive-syl --intake intake.json
+```
 
-Write `fill.json` with `voc` and `ins` rows. One motif can carry an
-instrumental line. The grammar is `degree:beats`; full schema and examples:
-`references/blueprint_schema.md`. Craft guidance: `references/vocal_craft.md`.
+Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
+with `compile_abc.py --skeleton ... --fill ... --check-fill` before a full
+compile. Hand-write a bar only to override it.
+
+Durations are quarter-note beats. Use exact fractions (`1/3`, `1/4`); a decimal
+is rounded to a 1/64 fraction, so `3 × .33` is `63/64`, not 1. A duration must
+also fit the `L:1/16` or `L:1/32` grid: `1/11` is exact but off-grid. Use `1/8`,
+`1/16`, a triplet or a tie.
 
 Work in this order:
 
@@ -182,9 +192,9 @@ in `provenance.json` with `scripts/corpus_use.py`. Details:
 
 ## Ground rules
 
-- The model composes; tools measure.
-- The brief is the source of parameters; the shape is the source of form.
-- Never hand-write ABC; never edit `song.abc`.
+- The model writes pitch; the tools measure and cut bars.
+- The brief owns parameters; the shape owns form.
+- Never hand-write or edit `song.abc`.
 - Stdlib only, plus `abc2midi`.
 - If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
   `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.

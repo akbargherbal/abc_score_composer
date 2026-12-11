@@ -86,6 +86,15 @@ class SkillMdContractTests(unittest.TestCase):
                        "Lyric headers are the default"):
             self.assertNotIn(phrase, self.text, phrase)
 
+    def test_fill_helpers_are_named(self):
+        for name in ("author_fill.py", "scaffold_fill.py", "--check-fill",
+                     "--strict-density"):
+            self.assertIn(name, self.text, name)
+
+    def test_no_false_fill_rules(self):
+        for phrase in ("3, 4, or 2", "255/64", "Do NOT write scripts"):
+            self.assertNotIn(phrase, self.text, phrase)
+
     def test_frontmatter_matches_VERSION(self):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
             version = f.read().strip()

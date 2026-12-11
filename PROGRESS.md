@@ -2,14 +2,14 @@
 
 Branch: `release/0.3.2`
 Plan: `docs/PLAN_0.3.2.md`
-Last updated: 2026-12-11   Tests: 342 passed, 4 skipped
-Next: W2 — the `SKILL.md` truth pass.
+Last updated: 2026-12-11   Tests: 344 passed, 4 skipped
+Next: W3 — the fraction table.
 
 ## 0.3.2 — make `fill.json` writable
 
 - [x] W0 baseline: `abc2midi`, branch, tag `pre-0.3.2`, suite green
 - [x] W1 density guard: compare each line’s bars to `est_bars`
-- [ ] W2 `SKILL.md` truth pass: name the three helpers, remove false rules
+- [x] W2 `SKILL.md` truth pass: name the three helpers, remove false rules
 - [ ] W3 fraction table: `.33` is `21/64`; `1/11` is off-grid
 - [ ] W4 helper polish: legal scaffold, `same_as` skip, check summary
 - [ ] W5 tests, suite twice
