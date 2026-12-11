@@ -1,20 +1,21 @@
 # abc-score-writer 0.3.0: progress
 
-Branch: `main` (from `00aac08`)
+Branch: `main` (from `5572137`)
 Plan: `docs/PLAN_0.3.0.md`
 Last updated: 2026-12-11   Tests: 275 passed, 3 skipped (abc2midi present)
-Next: 0.3.0 step 0 — branch `release/0.3.0`, push the baseline, then `scripts/paper.py`. Not started: the owner asked for no implementation this session. Housekeeping: plan §6.
+Next: 0.3.0 step 0 — branch `release/0.3.0`, push the tag `pre-0.3.0`; then step 1, clean out the 0.2.x pages. Not started: the owner asked for no implementation this session. Housekeeping: plan §6.
 
 ## 0.3.0 (planned) — the paradigm release
 
-- [ ] 0 baseline: branch `release/0.3.0`, untouched tree pushed (`pre-0.3.0`)
-- [ ] 1 `paper.py` + schemas (C1)
-- [ ] 2 `check_lyrics.py` (C2)
-- [ ] 3 intake re-cut: scan, mandatory form plan, no chords, reader split (C3)
-- [ ] 4 inspector reader split (C4)
-- [ ] 5 packaging `--song-dir` (C5)
-- [ ] 6 SKILL, roles, template zip (C6)
-- [ ] 7 tests, docs, dist, tag `v0.3.0` (C7)
+- [ ] 0 baseline: branch `release/0.3.0`, tag `pre-0.3.0` pushed
+- [ ] 1 clean out: archive 0.2.x docs, new `PROGRESS.md`, in-progress README (C1)
+- [ ] 2 `paper.py` + schemas (C2)
+- [ ] 3 `check_lyrics.py` (C3)
+- [ ] 4 intake re-cut: scan, mandatory form plan, no chords, reader split (C4)
+- [ ] 5 inspector reader split (C5)
+- [ ] 6 packaging `--song-dir` (C6)
+- [ ] 7 SKILL, roles, template zip (C7)
+- [ ] 8 tests, docs, README from scratch, dist, tag `v0.3.0` (C8)
 
 Every item is one commit and a push. `PROGRESS.md` gets three lines in the same
 commit. See `docs/PLAN_0.3.0.md` §6.

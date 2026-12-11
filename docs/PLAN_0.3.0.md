@@ -1,7 +1,8 @@
 # Implementation Plan — 0.3.0
 
 **Date:** 2026-12-11
-**Status:** ready to execute; waiting for the owner's start signal
+**Status:** approved. Implementation starts in a later session and runs
+continuously; the owner does not sign between steps (§6, item 10).
 **Base:** `main` at `00aac08`, `VERSION` 0.2.23
 **Source:** `docs/MIGRATION_NOTES.md` §8 (inventory and the seven questions),
 `docs/DELIBERATION_paradigm_shift.md` §5, §6, §7 and the decision log §11.2
@@ -103,6 +104,7 @@ Where the old loop lives today:
 | `docs/templates/abc-debug-template-0.2.23.zip` → `.opencode/agents/composer.md` | the live composer role; follows the old loop |
 | `scripts/package_out.py` | fixed 00–07 slots |
 | `scripts/intake_lyrics.py` | header form, chord loop, seeds by default |
+| `docs/` live set | nine 0.2.x pages plus a 0.2.23 pointer; `feedback.md` and `README.md` also move to `docs/archive/` in W0 |
 
 The composer role is not in the repo's `.opencode/` (it is gitignored). It
 ships inside the template zip. That is the file to rewrite, then rezip.
@@ -160,6 +162,71 @@ the shape was written before the notes. Independence is parked (deliberation
 ---
 
 ## 5. Workstreams
+
+### W0 — Clean out the 0.2.x tree
+
+Goal: one story in the live tree. After this commit, no file outside
+`docs/archive/` describes the old loop, and no old progress log is read as
+current.
+
+**Archive, do not delete.** `git mv` each into `docs/archive/`:
+
+```text
+docs/charter_audit.md
+docs/CORPUS_REUSE_NOTE.md
+docs/DEBUG_SESSION_TEMPLATE.md
+docs/P0_CHECKPOINT.md
+docs/SESSION_CONTEXT.md
+docs/skill_md_rot_audit.md
+docs/suno_upload_playbook.md
+docs/TEMPLATE_CLEANUP_R2.3.md
+docs/TOOL_E2E_TEST_PLAN.md
+feedback.md        -> docs/archive/feedback_0.2.x.md
+README.md          -> docs/archive/README_0.2.x.md
+```
+
+`docs/PLAN_0.2.23.md` is a three-line pointer to the canonical copy already in
+`docs/archive/`. `git rm` it; moving it would overwrite the real plan.
+
+**Keep live:** `docs/ai_tools_principles.md`,
+`docs/DELIBERATION_paradigm_shift.md`, `docs/MIGRATION_NOTES.md`,
+`docs/PLAN_0.3.0.md`, `docs/templates/`, `docs/archive/`. The design record is
+the one place allowed to describe the old order, because it explains why the
+order was retired. It moves to the archive at release (W8).
+
+**`PROGRESS.md`.** Copy the whole file to `docs/archive/PROGRESS_0.2.x.md`, then
+write a new `PROGRESS.md` with only the 0.3.0 checklist and the top block. The
+new file never mentions a 0.2.x release.
+
+**`README.md`.** Write a short in-progress page, not a guide:
+
+```markdown
+# abc-score-writer 0.3.0 (in progress)
+
+This branch implements 0.3.0. The 0.2.x README is archived at
+`docs/archive/README_0.2.x.md`; it describes the old loop and is not a guide.
+
+Loop: brief -> lyrics_working -> scan -> shape -> form plan -> anchors ->
+fill -> subtract -> inspect -> read-back + record -> deliver.
+
+Read `PROGRESS.md` and `docs/PLAN_0.3.0.md`. The full README is written from
+scratch at release.
+```
+
+The real README is written in W8, from scratch, not by editing this page.
+
+**Guard.** `tests/test_live_docs.py` scans `README.md`, `PROGRESS.md` and
+`references/*.md` for four retired strings:
+`intake -> fill -> compile`, `silent default progression`, `plan_lint`,
+`freeze when green`. `SKILL.md` joins the scan in W6, once it is rewritten;
+before that it still carries the old loop. `docs/`, `docs/archive/` and
+`CHANGELOG.md` are exempt; they are allowed to discuss the old order.
+
+**Done when:** `git ls-files docs/` lists only the four kept docs plus
+`templates/` and `archive/`; the new `PROGRESS.md` has no 0.2.x section; the
+README is the in-progress page; the guard test passes; the suite is green.
+
+---
 
 ### W1 — `scripts/paper.py` (the paper tool)
 
@@ -260,8 +327,8 @@ Normalization for the gate:
 5. Join all lines, collapse whitespace, compare the two strings.
 
 Why these: tags, punctuation and whitespace are layout, not words. The letters
-are the words, so the gate never rewrites one. Step 3 drops the marks only for
-the comparison; the working text keeps them.
+are the words, so the gate never rewrites one. Normalization item 3 drops the
+marks only for the comparison; the working text keeps them.
 
 **Tashkeel is not layout.** The vowel marks are part of the lyric: they fix the
 vowels, and `syllabify_word` uses them, so a mark changes the syllable count and
@@ -428,7 +495,8 @@ keep the banned-taste list, add `references/paper.md` and `docs/ROLES.md` as
 required pointers.
 
 **Done when:** the word count is ≤1,180; the contract test passes; the composer
-role contains no `intake -> fill` loop; the interpreter role mentions no script.
+role contains no `intake -> fill` loop; the interpreter role mentions no script;
+`SKILL.md` is added to `tests/test_live_docs.py` and passes.
 
 ---
 
@@ -436,7 +504,8 @@ role contains no `intake -> fill` loop; the interpreter role mentions no script.
 
 **New:** `test_paper.py`, `test_lyrics_fidelity.py`, `test_form_plan_required.py`,
 `test_package_v3.py`, `test_roles_contract.py` (the two agent files: order words
-present, forbidden words absent).
+present, forbidden words absent), `test_live_docs.py` (created in W0, extended
+to `SKILL.md` in W6).
 
 **Changed:** `test_intake_kinds.py`, `test_defaults_golden.py`,
 `test_integration.py`, `test_lyric_duration.py`, `test_recompose.py`,
@@ -462,15 +531,36 @@ keeps its job with the reviewer split.
 
 ### W8 — docs and release
 
+**`README.md`, written from scratch.** The archive copy is history; do not edit
+it or copy its structure. Sections: what the skill is, the new loop, the song
+folder, the commands, the hard gates, the corpus and reuse, install, tests. No
+0.2.x version history and no old feature list.
+
+**`docs/CONTEXT.md`** (new) — the one page a fresh session reads after
+`PROGRESS.md`: what 0.3.x is, the loop, the four paper artifacts, the folder,
+the two live roles and the additive future ones, the gates, the vocabulary, the
+non-goals, and where the design record lives. Short enough to read on a phone.
+It replaces the archived `SESSION_CONTEXT.md`.
+
+**References audit.** Read each live reference and rewrite the parts that carry
+0.2.x doctrine; never append a second version:
+
+| File | What changes |
+|---|---|
+| `references/blueprint_schema.md` | form plan mandatory; remove the silent default harmony section; `ch` documented as optional and unused |
+| `references/metrics.md` | reader split: technical to the composer, statistical to the owner |
+| `references/corpus.md` | corpus chosen after the shape; no seeds by default; no chord loops |
+| `references/vocal_craft.md` | the new unit (bayt), anchors, subtraction; remove fixed line-end templates |
+| `references/paper.md` | new: the four artifacts and the tool |
+| `references/gates.md` | new: the hard-gate table, moved out of `SKILL.md` |
+
+- **Final sweep.** `git ls-files docs/` shows no 0.2.x page outside
+  `docs/archive/`; every archived pointer resolves; `tests/test_live_docs.py`
+  scans the full live set and passes.
 - `CHANGELOG.md` — 0.3.0 entry, in the same voice as 0.2.23.
-- `README.md` — the new loop, the folder, the commands.
-- `references/paper.md` (new), `references/gates.md` (new),
-  `references/blueprint_schema.md` (mandatory plan, no default harmony),
-  `references/metrics.md` (reader split), `references/corpus.md` (after the
-  shape, no seeds).
-- `docs/DELIBERATION_paradigm_shift.md` — add the decision rows listed in §13.
-- `docs/MIGRATION_NOTES.md` — tick the inventory items this release closes.
-- `docs/skill_md_rot_audit.md` — re-read against the new SKILL; fix rot.
+- `docs/DELIBERATION_paradigm_shift.md` — add the decision rows listed in §13,
+  then move it and `docs/MIGRATION_NOTES.md` to `docs/archive/`. The live tree
+  is 0.3.x only.
 - `PROGRESS.md` — mark the 0.3.0 checklist, record the suite, keep the top block
   accurate.
 - `VERSION` → `0.3.0`; SKILL frontmatter follows (pinned by test).
@@ -497,7 +587,7 @@ environment. Never print it, never write it into a file, a commit message,
 you branched from as `pre-0.3.0` and push the tag; that is the point to return
 to. If the tree is dirty, commit it first as `baseline: 0.2.23, suite green`.
 
-**2. One commit per workstream item.** W1, W2, … W8; split a large workstream
+**2. One commit per workstream item.** W0, W1, … W8; split a large workstream
 into lettered commits (W3a–W3d). Never one commit per session, never one big
 commit at the end. Message:
 `<item>: <what changed> [suite: green|red:<n> expected]`, for example
@@ -538,20 +628,37 @@ binaries that do belong in the repo are `docs/templates/*.zip` and `dist/*.zip`.
 | Checkpoint | Items | Tag |
 |---|---|---|
 | C0 baseline | branch from `main`, tag the base | `pre-0.3.0` |
-| C1 paper | W1 | `v0.3.0-rc1` |
-| C2 words | W2 | — |
-| C3 intake | W3a–W3d | `v0.3.0-rc2` |
-| C4 inspector | W4 | — |
-| C5 package | W5 | `v0.3.0-rc3` |
-| C6 roles | W6 | — |
-| C7 release | W7, W8 | `v0.3.0` |
+| C1 clean | W0 | `v0.3.0-rc1` |
+| C2 paper | W1 | — |
+| C3 words | W2 | — |
+| C4 intake | W3a–W3d | `v0.3.0-rc2` |
+| C5 inspector | W4 | — |
+| C6 package | W5 | `v0.3.0-rc3` |
+| C7 roles | W6 | — |
+| C8 release | W7, W8 | `v0.3.0` |
+
+**10. No signature between steps.** The plan is approved. Run step 0 to step 8
+without asking for approval between workstreams, checkpoints or commits. Stop
+only for four things:
+
+1. a decision the plan leaves open that the charter and the code cannot settle;
+2. a conflict with a decision locked in §1;
+3. a push you cannot fix;
+4. the release tag.
+
+A question answerable from the plan, the code or the four tests is answered
+there, written into `PROGRESS.md`, and the work continues. If a step's outcome
+contradicts the plan's intent, keep the intent, record the deviation in the
+commit message and `PROGRESS.md`, and continue. Do not reopen a locked decision
+because a step got hard.
 
 **Stop rule for a session.** If the context is nearly used, finish the current
 commit, run the suite, push, and write the next item into `PROGRESS.md`. Never
 stop with a half-edited file and no commit.
 
 **What a fresh session reads:** `PROGRESS.md`, this plan, and
-`docs/DELIBERATION_paradigm_shift.md` §11.2. Nothing else is required.
+`docs/DELIBERATION_paradigm_shift.md` §11.2. After the release, the design record
+is archived and `docs/CONTEXT.md` takes its place.
 
 ---
 
@@ -563,22 +670,23 @@ single commits. Green at every checkpoint, run twice.
 | Step | Work | Done when |
 |---|---|---|
 | 0 | Install `abc2midi`; run the suite; tag `pre-0.3.0` | 275 passed, 3 skipped |
-| 1 | `paper.py` + schemas + `references/paper.md` | W1 exit criteria |
-| 2 | `check_lyrics.py` | W2 exit criteria |
-| 3 | intake re-cut (scan, plan mandatory, no chords, reader split) | W3 exit criteria |
-| 4 | inspector reader split | W4 exit criteria |
-| 5 | packaging | W5 exit criteria |
-| 6 | SKILL, roles, template zip | W6 exit criteria |
-| 7 | tests, docs, version, tag | full suite green, zip rebuilt |
+| 1 | clean out: archive 0.2.x docs, new `PROGRESS.md`, in-progress README | W0 exit criteria |
+| 2 | `paper.py` + schemas + `references/paper.md` | W1 exit criteria |
+| 3 | `check_lyrics.py` | W2 exit criteria |
+| 4 | intake re-cut (scan, plan mandatory, no chords, reader split) | W3 exit criteria |
+| 5 | inspector reader split | W4 exit criteria |
+| 6 | packaging | W5 exit criteria |
+| 7 | SKILL, roles, template zip | W6 exit criteria |
+| 8 | tests, docs, README from scratch, dist, tag | full suite green, zip rebuilt |
 
-Steps 1 and 2 are independent and can run in either order. Step 3 needs step 1
-(the brief and the plan generator). Step 5 needs 1–4. Step 6 needs the tool
+Steps 2 and 3 are independent and can run in either order. Step 4 needs step 2
+(the brief and the plan generator). Step 6 needs 2–5. Step 7 needs the tool
 names and the folder fixed.
 
-**Stop points.** After step 2, before the role text: take one real lyric and
-write the four artifacts by hand, then read them. If the shape is a caption or
+**Stop points.** After step 3, and before step 7's role text: take one real lyric
+and write the four artifacts by hand, then read them. If the shape is a caption or
 the record lists only the obvious, the templates are wrong; fix them before W6.
-After step 6, run one real song end to end with the new role and read the pages
+After step 7, run one real song end to end with the new role and read the pages
 again. Revising the text is cheaper than rewriting the role twice.
 
 ---
@@ -653,6 +761,10 @@ anything above.
       carries no seeds, p50s or target form.
 - [ ] The inspector's default card is technical; `--reviewer` adds statistics.
 - [ ] `package_out.py --song-dir` zips the 19 files in order and runs both checks.
+- [ ] The live tree is 0.3.x only: no 0.2.x page outside `docs/archive/`;
+      `tests/test_live_docs.py` passes.
+- [ ] `README.md` and `docs/CONTEXT.md` are written from scratch; `PROGRESS.md`
+      is 0.3.x only and the old log is archived.
 - [ ] `SKILL.md` is ≤1,180 words with the new loop and headings.
 - [ ] `docs/ROLES.md` and both agent files exist; the template zip is rebuilt.
 - [ ] Full suite green (`275` grows; `3` skipped stays).
@@ -667,9 +779,10 @@ anything above.
 
 ## 13. Decision rows to add
 
-Add to `docs/DELIBERATION_paradigm_shift.md` §11.2 when the owner confirms this
-plan. `accepted` marks a decision the owner stated; `proposed` marks a design
-choice this plan makes, which the owner can flip without reopening anything.
+Add to `docs/DELIBERATION_paradigm_shift.md` §11.2 at release (W8), before that
+file is archived. `accepted` marks a decision the owner stated; `proposed` marks
+a design choice this plan makes, which the owner can flip without reopening
+anything.
 
 | Date | Decision | Status |
 |---|---|---|
@@ -681,3 +794,5 @@ choice this plan makes, which the owner can flip without reopening anything.
 | 2026-12-11 | **The form plan is generated from the shape** and checked against it; it carries no density or intensity | proposed |
 | 2026-12-11 | **Package slots are renumbered 00–14** in pipeline order; json and md share a prefix | accepted |
 | 2026-12-11 | **Roles are additive**: interpreter and composer in 0.3.0; critic and manager later without touching the composer | accepted |
+| 2026-12-11 | **The live tree tells one story**: 0.2.x pages move to `docs/archive/`; `README.md` is rewritten from scratch at release; `PROGRESS.md` is 0.3.x only; a guard test keeps retired phrases out | accepted |
+| 2026-12-11 | **`docs/CONTEXT.md` replaces the design record** for fresh sessions once the record is archived | proposed |
