@@ -573,7 +573,8 @@ nothing.
 **Genuinely hard:**
 
 - Making the record a trace, not a quota. A count is easy to audit; the chain is
-  not, and nothing enforces it.
+  not. A citation check can prove the links resolve; only the ear can prove a
+  line is true.
 - Making the shape a source, not a ritual. No tool enforces it.
 - Making the shape independent of the fill (parked). The process cannot by
   itself force the second context; the harness has to.
@@ -594,7 +595,7 @@ changing. Easy to perform; hard to make real.
 
 ## 8. The migration inventory: keep, adapt, retire, build
 
-**Why this section exists.** Eight sessions designed the chain; nothing in it is
+**Why this section exists.** Seven sessions designed the chain; nothing in it is
 wired. This is the working list the implementation plan will be built from. It
 sorts the existing skill by the charter’s four tests, not by taste.
 
@@ -651,14 +652,8 @@ syntax are the charter’s first category, and they already work.
 the owner’s ear. It is the only item that changes the situation rather than the
 wiring, and it is E6 — after E1.
 
-**Two gaps this list exposes.**
-
-- The deliberation says measurements stay; the charter says liked-work
-  statistics never reach the agent. Both hold if the split is stated: the
-  technical report (bar sums, errors) goes to the composer; the statistical
-  report (p50s, bands, separation) goes to the owner.
-- The v0223 plan’s Step 1 gate — “at least ten checkable lines” — is a quota,
-  the same disease as the withdrawn decision count.
+**One gap this list exposes.** The v0223 plan’s Step 1 gate — “at least ten
+checkable lines” — is a quota, the same disease as the withdrawn decision count.
 
 **What must not be built.** A new taste gate; a band the composer chases; a plan
 linter; a quota on decisions; a scorecard that reaches the composer; a second
@@ -687,7 +682,7 @@ new name.
 | 2 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
 | 3 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
 | 4 | What counts as “not absorbed”? | the shape changes the form; the ear hears it |
-| 5 | Does the citation check become a script? | later, with the gates; it checks syntax, not taste |
+| 5 | Does the citation check become a script? | yes, with the gates; it checks syntax, not taste (§8) |
 
 ---
 

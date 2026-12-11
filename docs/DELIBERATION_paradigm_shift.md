@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 7 (2026-12-11) — **closed**: the decision record is a **trace**, not a list of bold ones; the count is withdrawn (§5.7); nothing was drilled, so the trace is unexercised until E1. **Next theme:** the implementation plan, built from the inventory in `MIGRATION_NOTES` §8.\
+**Session:** 7 (2026-12-11) — **closed**: the decision record is a **trace**, not a list of bold ones; the count is withdrawn (§5.7); nothing was drilled, so the trace is unexercised until E1. **Next theme:** the implementation plan, built from the inventory in `MIGRATION_NOTES` §8.  
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat, whose transcript is not in this workspace. That
@@ -99,8 +99,8 @@ role, the composer’s workflow, the evaluator’s two checklists and the
 vocabulary. It was written **blind to this skill** — its author saw a score, not
 our tools — so its plan is an outsider’s diagnosis: adapt it, never execute it
 (`MIGRATION_NOTES` §1). The brief is `docs/brief_antara_horse.md` inside
-`references/v0223_docs.zip`. It has a spine, exclusions and three example rules. Those rules are the checkable lines; there is no
-separate document.
+`references/v0223_docs.zip`. It has a spine, exclusions and three example rules.
+Those rules are the checkable lines; there is no separate document.
 
 The implementation plan’s five minimums are a **craft floor**, not the definition
 of done. Its “freeze when green” is the old validity gate in new clothes. The
@@ -115,12 +115,11 @@ brief → shape → corpus → fill.
 stage**. The shape, the anchors, the fill and the subtraction are settled (§5.2,
 §5.4); the read-back (§5.4) answers five questions; the decision record is
 settled in part — a trace, not a quota (§5.7) — and its ear-side checks have not
-been exercised; the composer’s method is a proposal, not code. The vocabulary is
-settled — **brief**
-= the reading, **style prompt** = the raw style block, **shape** = the composer’s
-page, **form plan** = the JSON translation — order, bars, the voice split, metre
-changes and copy/tag. The brief carries technical parameters (tempo, maqam,
-meter).
+been exercised; the composer’s method is a proposal, not code. The vocabulary
+is settled — **brief** = the reading, **style prompt** = the raw style block,
+**shape** = the composer’s page, **form plan** = the JSON translation — order,
+bars, the voice split, metre changes and copy/tag. The brief carries technical
+parameters (tempo, maqam, meter).
 
 **The shape, settled (2026-12-10).** It is the composer’s first act, written by
 the composer itself before a note — not a document handed in from outside, and
@@ -452,8 +451,8 @@ lines were worth keeping.
    register and texture.
 3. **Model → situation.** The situation supplies the conditions; the model
    executes; the tool scaffolds and mirrors; the corpus is a source; the roles
-   disagree. The situation includes **selection**: many candidates plus a
-   filter, not one sample plus a prompt.
+   hold distinct mandates. The situation includes **selection**: many candidates
+   plus a filter, not one sample plus a prompt.
 4. **End → front.** The owner sets the intent at the front and judges at the
    back; nothing in between requires a signature. The pipeline runs to a score
    on its own.
@@ -472,7 +471,7 @@ missing shift, and it is not first.
 **Executor or collaborator?** Execution is where the unsaid decisions live. If
 character lives in the unprompted choice, the model is not only an executor; it
 is a collaborator. The better role is **interpreter of the shape**: serves the
-spine, allowed to argue, required to record the decisions it made in the gaps.
+spine, decides what it leaves open, and records the decisions it made in the gaps.
 
 **Checklist or read-back?** The five minimums are craft diagnostics, not hard
 gates. The read-back answers them with bars and numbers. The moment the
@@ -836,12 +835,13 @@ shape: R4 = return, tail changed
    │  no → SHAPE
    ▼  3.
 brief: B3 = nothing resolves
-   │  is B3 true of the poem?
+   │  does B3 follow from the input?
    │  no → INTERPRETER
    ▼  4.
-lyrics
-      do the lyrics resolve?
-      yes → the input contradicted itself
+lyrics + style
+      do they agree with each other?
+      no  → the INPUT contradicted itself
+      yes → the chain held; the difference is taste
 ```
 
 Four lookups, one line each. **No entry, no relation: nobody decided that bar** —
@@ -854,8 +854,8 @@ gates.
 
 **What the record is not.** Not a quota — the count was withdrawn because a
 target gets manufactured. Not a verdict — it says where a choice came from, not
-whether it was good; the ear decides that at link 4. Not proof of independence —
-it cannot show the shape came first (§5.4).
+whether it was good; the walk-back locates the cause, and the ear still judges.
+Not proof of independence — it cannot show the shape came first (§5.4).
 
 **The two ends meet here.** The brief was written to make intent auditable; the
 record makes the composer’s use of it auditable. Without both, a mismatch at the
@@ -962,8 +962,11 @@ decision; a choice that serves the model’s cleverness is an Auteur.
 - **Technical gates stay.** Bar sums, syllables, grid, syntax, `abc2midi`,
   `DURATION unrepresentable`.
 - **Native ABC stays.** It is the runtime notation.
-- **Measurements stay.** The shift adds relations and read-back; it does not
-  delete metrics.
+- **Measurements stay, split by reader.** The shift adds relations and read-back;
+  it does not delete metrics. The **technical** report — bar sums, syntax errors,
+  the card’s evidence — goes to the composer. The **statistical** report — target
+  bands, p50s, separation — goes to the owner. Liked-work statistics never reach
+  the composer (charter).
 - **The ear is final.** The machine checks decidedness; it cannot check beauty.
 - **The brief carries its own checkable lines.** The interpreter writes them
   as the owner’s representative; the composer answers them in the read-back;
@@ -1018,7 +1021,7 @@ Before code. None passed = feature; several = shift.
 
 | Test | The v0223 plan | Verdict |
 |---|---|---|
-| **1. Unit** — note/bar → decision/shape? | shape, peak, return, decision record as a count of choices | partial |
+| **1. Unit** — note/bar → decision/shape? | shape, peak, return and the fixed frame; no decision record — the fill is still bar by bar | partial |
 | **2. Default** — what happens when nobody decides? | the old intake loop is still the default; the five minimums are the new default | fail |
 | **3. Product** — score → decision record? | score + a one-paragraph note; the record is not yet required | fail |
 | **4. Failure** — is a violated brief line a report, not a gate? | the v0223 plan checks the brief, but as a hard gate; the shift wants a read-back report | partial |
@@ -1030,8 +1033,8 @@ Before code. None passed = feature; several = shift.
 | **10. Charter** — T1–T4 | the five minimums as hard gates are not exhaustive; an expert can break them | fail |
 
 **Verdict.** The v0223 plan is a **workflow feature**, not the paradigm shift. It
-passes order on paper and partially passes unit, failure and subtraction. It
-fails product, default, judgment and charter. The experiment will tell whether
+partially passes order, unit, failure, role and subtraction. It fails product,
+default, judgment and charter. The experiment will tell whether
 the order alone moves the ear.
 
 **Ink on paper** is the subset: defaults, artifacts, failures, order. Change
@@ -1173,6 +1176,8 @@ is a new row, not an edit of the old one.
 | 2026-12-11 | **Subtraction is one pass after the fill**: it runs before the read-back, because the cutter needs the whole piece to see what is redundant; the unit is whatever the ear can hear — a bar, a part, a phrase, an ornament — and reversibility is the only size rule (§5.4) | accepted |
 | 2026-12-11 | **The decision record is a trace, not a list of bold choices**: four links — lyrics → brief (numbered B#) → shape (numbered R#) → bar; one line per decision (bar, what, serves, alternative), sorted by bar, written at the moment; a wrong bar is traced to its stage in four lookups (§5.7) | accepted |
 | 2026-12-11 | **The count is withdrawn**: “3–5 decisions, at least one a cut” was a quota, and a quota manufactures entries; the record asks what was decided and takes what comes; an unrecorded bar is an undecided bar, and the fault is the composer’s (§5, §5.7, §0) | accepted |
+| 2026-12-11 | **The composer does not argue with the brief**: it fills what the brief leaves open and flags an unrenderable line as a translation failure — one line, at that bar; a choice that serves the spine is a decision, one that serves the model’s cleverness is an Auteur (§6.2, §4.4) | accepted |
+| 2026-12-11 | **Measurements are split by reader**: the technical report (bar sums, syntax errors, the card’s evidence) goes to the composer; the statistical report (target bands, p50s, separation) goes to the owner; liked-work statistics never reach the composer (§7, charter) | accepted |
 | 2026-12-11 | **The record’s only gate is citation resolution**: every B# exists, every R# exists, every bar exists; the check is syntax, not taste; the four ear-side checks locate the culprit, but the ear still judges (§5.7, §7) | accepted, unexercised |
 | 2026-12-11 | **Session 7 closed**: the record is settled as a trace and left unexercised; a drill on invented data would be theatre, and `out.zip` cannot test the chain because it has no numbered lines and no record; the first real use is E1 (§5.7) | accepted |
 | 2026-12-11 | **The migration inventory is recorded** (`MIGRATION_NOTES` §8): keep / adapt / retire / build, sorted by the charter’s four tests; the migration is mostly deletion and rewiring — four wires, one check, one machine (selection); the next session writes the implementation plan from the inventory’s seven questions | accepted |
