@@ -77,7 +77,7 @@ def song_dir(args):
 # --------------------------------------------------------------------------
 
 def cmd_init(args):
-    d = song_dir(args)
+    d = args.song_dir
     os.makedirs(d, exist_ok=True)
     p = paths(d)
     for key, name in (("brief", "brief"), ("shape", "shape"),

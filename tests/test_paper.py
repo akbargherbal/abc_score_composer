@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +30,15 @@ def save(path, data):
 
 
 class PaperTests(unittest.TestCase):
+    def test_init_creates_a_new_folder(self):
+        parent = tempfile.mkdtemp(prefix="paper_parent_")
+        song = os.path.join(parent, "new_song")
+        p = run(["init", song])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        for name in ("brief.json", "shape.json", "record.json",
+                     "read_back.json"):
+            self.assertTrue(os.path.exists(os.path.join(song, name)), name)
+
     def build(self):
         song = tempfile.mkdtemp(prefix="paper_")
         self.assertEqual(run(["init", song]).returncode, 0)
