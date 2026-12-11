@@ -32,11 +32,14 @@ parent passes paths, not file contents. The composer never reads `input.txt` or
 ## The composer loop
 
 ```text
-brief -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
+brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
 ```
 
-The shape comes before a note. The form plan is generated from the shape and is
-mandatory. The fill works anchors first, then fills, then subtracts.
+Scan the words before the shape so the machine sets each section's bar
+budget. The shape comes before a note. The form plan is generated from the
+shape and is mandatory; it re-scans, grows a short section and mirrors the
+correction into the shape. The fill works anchors first, then fills, then
+subtracts.
 
 ## Four paper artifacts
 
@@ -47,8 +50,8 @@ mandatory. The fill works anchors first, then fills, then subtracts.
 | Record | `record.json` | `record.md` | composer |
 | Read-back | `read_back.json` | `read_back.md` | composer |
 
-`paper.py` owns the format: `init`, `add`, `form-plan`, `render`, `check`,
-`render-brief` and `check-brief`. `check-brief` validates the brief schema and
+`paper.py` owns the format: `init`, `add`, `scan-lyrics`, `form-plan`,
+`render`, `check`, `render-brief` and `check-brief`. `check-brief` validates the brief schema and
 its `assumed` fields before the composer starts. `check` resolves citations
 only: every `serves` is a `-`, a `B#` or an `R#`; every bar exists; the plan
 matches the shape.

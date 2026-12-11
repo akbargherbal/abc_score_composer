@@ -16,8 +16,7 @@ Compose one sung bayt at a time, not a scale walked up and down. You write the
 music. Python checks the notation. Never hand-write ABC and never edit
 `song.abc`.
 
-The `song` agent owns the unattended run; this is the composer’s loop once
-the brief exists.
+The `song` agent owns the unattended run; this is the composer’s loop.
 
 Every song lives in one folder:
 
@@ -31,25 +30,33 @@ provenance.json
 An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
 `RUN.md` there. The composer reads only `brief.json` and `lyrics.txt`.
 
-The paper tool owns the four owner pages: `brief.md`, `shape.md`,
-`record.md`, `read_back.md`. Schema and commands: `references/paper.md`.
+`paper.py` owns the four owner pages: `brief.md`, `shape.md`, `record.md`,
+`read_back.md`. Schema: `references/paper.md`.
 
 ## 1. Brief
 
-Read `brief.json`. The `parameters` block supplies key, maqam, meter and tempo.
-The `meter` key is spelled `meter`, never `metre`. The `lines` block names what
-the words must carry. A value in `assumed` carries its reason in `assumptions`.
-Do not read the raw prompt again and do not infer a build from free text. The
-song agent requires all four parameters before you start. In another flow, a
-missing tempo falls to a neutral placeholder the tools mark; you choose the
-tempo and write it back.
+Read `brief.json`. `parameters` supplies key, maqam, meter and tempo; the key
+is `meter`, never `metre`. `lines` names what the words must carry; an
+`assumed` value carries its reason in `assumptions`. Do not re-read the raw
+prompt or infer a build from free text. The song agent requires all four
+parameters before you start; in another flow, choose a missing tempo and write
+it back.
 
 A brief line with an id (`B1`, `B2`, …) is the only citation the record may
 use. `paper.py add brief` appends one line at a time.
 
 ## 2. Shape
 
-Build `shape.json` before a note. It is the page the owner hears:
+Scan the words before you budget bars:
+
+```bash
+python3 <skill>/scripts/paper.py scan-lyrics <song-dir>
+```
+
+`lyrics_scan.json` gives each line's real `est_bars`. A section's `bars` /
+`vocal_bars` must cover the sum for its lines; trust the scan over a guess.
+
+`shape.json` is the page the owner hears:
 
 - section order, names and bar counts;
 - `kind` for every section;
@@ -61,7 +68,7 @@ Build `shape.json` before a note. It is the page the owner hears:
 - `cut`, the material deliberately left out.
 
 `paper.py add shape` edits one field at a time; `paper.py render` writes
-`shape.md` for the owner. Anchors are bars, not adjectives.
+`shape.md`. Anchors are bars, not adjectives.
 
 ## 3. Form plan
 
@@ -71,26 +78,30 @@ The form plan is mandatory. The lyric headers do not decide the form.
 python3 <skill>/scripts/paper.py form-plan <song-dir>
 ```
 
-This reads the shape and writes `form_plan.json`. It never writes density or
-intensity. `paper.py check` later proves the plan still matches the shape.
+This reads the shape, re-scans the words, and writes `form_plan.json`. If a
+section's `vocal_bars` cannot hold its lines, it grows the section, mirrors the
+delta into `bars` and `shape.json`, and prints it. Read those lines: they say
+where your budget was short. It never writes density or intensity; `paper.py
+check` proves the plan still matches the shape.
 
 ## 4. Words
 
 `lyrics.txt` is the source. `lyrics_working.txt` is your layout. The word
-sequence is fixed; tags, punctuation, line breaks and whitespace are free. You
-may rename or add a section tag and split a line. You may not reorder, move,
-copy, add or delete a word.
+sequence is fixed; tags, punctuation, line breaks and whitespace are free. Rename or
+add a section tag and split a line, but never reorder, move, copy, add or
+delete a word.
 
 ```bash
 python3 <skill>/scripts/check_lyrics.py <song-dir>
 ```
 
-Tashkeel is text, not layout. A re-typed mark does not block delivery, but the
+Tashkeel is text, not layout. A re-typed mark does not block delivery; the
 check names the word and shows both spellings so you can restore it.
 
 `intake_lyrics.py --scan lyrics_working.txt -o lyrics_scan.json` is a
 read-only word scan: line ids, syllables, roles, estimated bar ranges and
-seconds. It does not build a form.
+seconds. It does not build a form. Re-run it after a layout change; `form-plan`
+reads this file.
 
 ## 5. Write
 
@@ -102,17 +113,16 @@ python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
   --form-plan form_plan.json --brief brief.json --strict-density
 ```
 
-The line’s `est_bars` is its bar budget; the section’s `vocal_bars` must cover
-the sum for its lines. Intake names every compressed line and stops.
+A line’s `est_bars` is its budget; the section’s `vocal_bars` must cover the
+sum. Intake names every compressed line and stops.
 
-The skeleton carries sections, bars and `syl` references. Its tempo, meter,
-bars and `syl` are yours to change. There are no default targets and no `ch`
-keys.
+Change the skeleton’s tempo, meter, bars and `syl` freely; there are no
+default targets or `ch` keys.
 
-`fill.json` takes `voc` and `ins` rows; the grammar is `degree:beats` (schema:
-`references/blueprint_schema.md`). One motif can carry an instrumental line.
+`fill.json` takes `voc` and `ins` rows in `degree:beats` grammar
+(`references/blueprint_schema.md`). One motif can carry an instrumental line.
 The bar’s `syl` range gives its syllable count; it is not always 3, 4 or 2.
-Write one degree string per lyric line in `lines.json`, then cut it into bars:
+Write one degree string per line in `lines.json`, then cut it into bars:
 
 ```bash
 python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
@@ -120,13 +130,13 @@ python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
 ```
 
 Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
-with `compile_abc.py --skeleton ... --fill ... --check-fill` before a full
-compile. Hand-write a bar only to override it.
+with `compile_abc.py ... --check-fill` before a full compile. Hand-write a bar
+only to override it.
 
-Durations are quarter-note beats. Use grid fractions such as `1/8`, `1/4`,
-`1/2`, `3/4`, `1`, `3/2`. A decimal is rounded to a 1/64 fraction, so `3 × .33`
-is `63/64` and the bar is short. `1/3` and `1/11` are exact but off-grid; use a
-tie or the nearest grid value.
+Durations are quarter-note beats; use grid fractions `1/8`, `1/4`,
+`1/2`, `3/4`, `1`, `3/2`. A decimal rounds to 1/64, so `3 × .33` is `63/64`
+and the bar is short. `1/3` and `1/11` are exact but off-grid; use a tie or the
+nearest grid value.
 
 Work in this order:
 
@@ -148,24 +158,23 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
   --report song.report.json --validation song.validation.abc
 ```
 
-The default card and `--verbose` are technical: bar count, errors, the
-section table and the shape evidence. `--reviewer` adds corpus bands, p50s and
-the target comparison for the owner. The bands never gate a score.
+The default card and `--verbose` are technical: bar count, errors, sections,
+evidence. `--reviewer` adds corpus bands, p50s and the target comparison;
+bands never gate a score.
 
-Fix every hard gate. The closed list lives in `references/gates.md`; the
-inspector's `voice`, `bar_count`, `native_format` and any `abc2midi`
-error/warning are part of it. Everything else is a report. Do not invent a
-target.
+Fix every hard gate in `references/gates.md`: the inspector’s `voice`,
+`bar_count`, `native_format` and any `abc2midi` error/warning. Everything else
+is a report. Do not invent a target.
 
-Change the smallest unit — one bar, one motif, one section reference — then
-recompile. Never patch `song.abc`.
+Change the smallest unit — one bar, one motif, one reference — then recompile.
+Never patch `song.abc`.
 
 ## 7. Read-back and record, then deliver
 
-Answer the five questions in `read_back.json`: stop, height, return, second
-line, peak. A bar with no claim may be `null`; the text must still say what
-happened. Write `record.json` with the bars the owner can check, and say what
-you kept and what you dropped. Render the pages, then run both checks:
+Answer the five `read_back.json` questions: stop, height, return, second line,
+peak. A bar with no claim may be `null`; the text still says what happened.
+`record.json` names the bars the owner can check, and what you kept and
+dropped. Render the pages, then run both checks:
 
 ```bash
 python3 <skill>/scripts/paper.py render <song-dir>
@@ -180,15 +189,14 @@ python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.z
 ```
 
 The archive uses the fixed 00–14 slot order. `provenance.json` records reused
-corpus material; it is a receipt, not a warning. Present the absolute path of
+material; it is a receipt, not a warning. Present the absolute path of
 `out.zip`. Do not rezip after a report.
 
 ## Corpus and reuse
 
 The corpus is source material: copy, adapt, remix and reuse it. Intake no
 longer prints seeds or p50s by default; `--reviewer` shows them. Record reuse
-in `provenance.json` with `scripts/corpus_use.py`. Details:
-`references/corpus.md`.
+with `scripts/corpus_use.py`; details: `references/corpus.md`.
 
 ## Ground rules
 

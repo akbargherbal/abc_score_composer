@@ -42,26 +42,30 @@ value, marks it `assumed`, and records the reason in `assumptions`.
 ## The composer loop
 
 ```text
-brief -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
+brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
 ```
 
 1. **Brief.** The interpreter reads the paste and writes `brief.json`: key,
    maqam, meter, tempo, then the checkable lines (`B1`, `B2`, …).
-2. **Shape.** The composer builds `shape.json` before a note: sections, bars,
-   kinds, voice split, relations, anchors and the material deliberately cut.
-3. **Form plan.** `paper.py form-plan` turns the shape into `form_plan.json`.
-   The plan is mandatory; lyric headers never decide the form.
-4. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
+2. **Scan.** The composer runs `paper.py scan-lyrics` so the words, not a
+   guess, set each section's bar budget.
+3. **Shape.** The composer builds `shape.json` before a note: sections, bars
+   taken from the scan, kinds, voice split, relations, anchors and the material
+   deliberately cut.
+4. **Form plan.** `paper.py form-plan` re-scans, turns the shape into
+   `form_plan.json`, and grows any section whose `vocal_bars` cannot hold its
+   lines. The plan is mandatory; lyric headers never decide the form.
+5. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
    layout: tags, punctuation and line breaks are free, the word sequence is
    not.
-5. **Write.** Intake builds the mechanical skeleton from the brief and the plan.
+6. **Write.** Intake builds the mechanical skeleton from the brief and the plan.
    The composer writes `fill.json`, works anchors first, then fills, then
    subtracts.
-6. **Inspect.** Compile and run the technical card. Fix every hard gate. Change
+7. **Inspect.** Compile and run the technical card. Fix every hard gate. Change
    the smallest unit and recompile; never edit `song.abc`.
-7. **Read-back and record.** Answer the five questions about the finished score
+8. **Read-back and record.** Answer the five questions about the finished score
    and write the bars the owner can check.
-8. **Package.** Run both checks and zip the folder.
+9. **Package.** Run both checks and zip the folder.
 
 ## The song folder
 
@@ -99,6 +103,7 @@ archive keeps the pipeline order: `package_out.py` prefixes each file `00`–`14
 python3 scripts/paper.py init song
 python3 scripts/paper.py add brief "the first line" --role spine
 python3 scripts/paper.py add shape --section "Verse 1" --id verse_1 --bars 8 --kind verse
+python3 scripts/paper.py scan-lyrics song
 python3 scripts/paper.py form-plan song
 python3 scripts/paper.py render song
 python3 scripts/paper.py check song

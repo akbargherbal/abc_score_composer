@@ -115,10 +115,11 @@ Reads the brief and writes the music.
 `record.json`, `read_back.json`, `provenance.json` when the corpus was used,
 and `out.zip`.
 
-The composer builds the shape before a note. It then lets `paper.py form-plan`
-translate the shape, runs intake for the mechanical skeleton, and writes the
-fill. It runs the word gate and the citation check before packaging. It never
-reads `input.txt`, `style.txt`, the raw prompt, seeds or p50s.
+The composer scans the words, builds the shape from that scan, and lets
+`paper.py form-plan` re-scan and fit the bar budget. It then runs intake for
+the mechanical skeleton and writes the fill. It runs the word gate and the
+citation check before packaging. It never reads `input.txt`, `style.txt`, the
+raw prompt, seeds or p50s.
 
 ## Handoff
 

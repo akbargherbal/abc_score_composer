@@ -20,6 +20,7 @@ FILES = {
     "read_back": "read_back.json",
     "form_plan": "form_plan.json",
     "report": "song.report.json",
+    "lyrics_scan": "lyrics_scan.json",
 }
 
 PARAM_KEYS = ("key", "maqam", "meter", "tempo")
@@ -642,37 +643,218 @@ def cmd_check(args):
 
 
 # --------------------------------------------------------------------------
+# scan-lyrics: run intake_lyrics --scan and store lyrics_scan.json
+# --------------------------------------------------------------------------
+
+def _run_scan(d, p):
+    """Scan the words and write lyrics_scan.json. Returns True on success."""
+    # Prefer the laid-out file once it exists: its section tags are the ones the
+    # shape and form plan use. Before layout, scan the raw fixed words.
+    working = os.path.join(d, "lyrics_working.txt")
+    lyrics_path = working if os.path.exists(working) else os.path.join(d, "lyrics.txt")
+    if not os.path.exists(lyrics_path):
+        return False
+    brief_path = p["brief"] if os.path.exists(p["brief"]) else None
+    scan_path = p["lyrics_scan"]
+    script = os.path.join(os.path.dirname(__file__), "intake_lyrics.py")
+    import subprocess
+    cmd = ["python3", script, "--scan", lyrics_path, "-o", scan_path]
+    if brief_path:
+        cmd += ["--brief", brief_path]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stderr, file=sys.stderr)
+        raise SystemExit(f"[paper] scan failed: {result.stderr.strip()}")
+    print(result.stdout.strip())
+    print(f"[paper] scan of {os.path.basename(lyrics_path)} -> {scan_path}")
+    return True
+
+
+def cmd_scan_lyrics(args):
+    d = song_dir(args)
+    p = paths(d)
+    if not _run_scan(d, p):
+        raise SystemExit(f"[paper] missing lyrics.txt in {d}")
+    return 0
+
+
+# --------------------------------------------------------------------------
 # form-plan generator
 # --------------------------------------------------------------------------
+
+def _load_scan(song_dir):
+    """Load lyrics_scan.json if it exists."""
+    scan_path = os.path.join(song_dir, "lyrics_scan.json")
+    if not os.path.exists(scan_path):
+        return None
+    with open(scan_path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _slug_key(text):
+    """Normalize a section name/id/source to a comparable key."""
+    return re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")
+
+
+def _scan_section_bars(scan):
+    """Map normalized scan section key -> summed est_bars.
+
+    Indexes both the slugified header (`verse_1`) and its display name
+    (`Verse 1`), so a shape that names a section "Verse 1" matches too.
+    """
+    totals = {}
+    for line in scan.get("lines", []):
+        keys = {_slug_key(line.get("section", "")),
+                _slug_key(line.get("section_name", ""))}
+        keys.discard("")
+        bars = int(line.get("est_bars") or 0)
+        for key in keys:
+            totals[key] = totals.get(key, 0) + bars
+    return totals
+
+
+def _match_scan_key(sec, scan_totals):
+    """Find the scan section this form-plan section draws its words from.
+
+    Tries source, id, then name (slug-normalized).  Falls back to the section
+    `kind` when the scan header names the kind (e.g. ``verse_1``) and only one
+    candidate exists.  Returns (key, bars) or (None, 0).
+    """
+    candidates = []
+    for field in ("source", "id", "name"):
+        value = sec.get(field)
+        if value:
+            candidates.append(_slug_key(value))
+    for key in candidates:
+        if key in scan_totals:
+            return key, scan_totals[key]
+    # Ignore punctuation/underscore differences: "verse1" vs "verse_1".
+    for cand in candidates:
+        for key, bars in scan_totals.items():
+            if key == cand or key.replace("_", "") == cand.replace("_", ""):
+                return key, bars
+    # Kind fallback for creative section names ("Opening" over "Verse 1").
+    kind = _slug_key(sec.get("kind"))
+    if kind:
+        hits = [(k, b) for k, b in scan_totals.items()
+                if kind in k.split("_")]
+        if len(hits) == 1:
+            return hits[0]
+    return None, 0
+
+
+def _fit_vocal_bars(form_plan, scan, threshold=0.1):
+    """Grow each section's vocal_bars to fit the lyrics; report every change.
+
+    A section cannot carry more words than its bars allow.  If the composer
+    under-budgeted, this grows vocal_bars (and total bars by the same delta)
+    so the lyrics are never silently compressed.  Returns (changes, unmatched),
+    where `unmatched` lists vocal sections with no scan section to match.
+    """
+    changes = []
+    unmatched = []
+    zero = []
+    if not scan:
+        return changes, unmatched, zero
+    scan_totals = _scan_section_bars(scan)
+    if not scan_totals:
+        return changes, unmatched, zero
+    for sec in form_plan.get("sections", []):
+        key, needed = _match_scan_key(sec, scan_totals)
+        have = int(sec.get("vocal_bars") or 0)
+        if key is None or needed <= 0:
+            if have > 0:
+                unmatched.append(sec.get("id"))
+            continue
+        # The section owns words but budgeted no vocal bars. A copy is allowed
+        # to be instrumental; a primary is not, because words cannot be deleted.
+        if have <= 0:
+            if not sec.get("copy_from"):
+                zero.append(sec.get("id"))
+            continue
+        floor = int(needed * (1.0 - threshold))
+        if have < floor:
+            delta = needed - have
+            sec["vocal_bars"] = needed
+            sec["bars"] = int(sec.get("bars") or 0) + delta
+            changes.append({"id": sec.get("id"), "from": have,
+                            "to": needed, "added": delta})
+    return changes, unmatched, zero
+
 
 def cmd_form_plan(args):
     d = song_dir(args)
     p = paths(d)
     shape = load(p["shape"], EMPTY["shape"])
-    sections = []
-    for s in shape.get("sections") or []:
-        entry = {
-            "id": s.get("id"),
-            "kind": s.get("kind") or "verse",
-            "source": s.get("id"),
-            "bars": int(s.get("bars") or 0),
-        }
-        if s.get("instrumental_before"):
-            entry["instrumental_before"] = int(s["instrumental_before"])
-        if s.get("instrumental_after"):
-            entry["instrumental_after"] = int(s["instrumental_after"])
-        if s.get("vocal_bars") is not None:
-            entry["vocal_bars"] = int(s["vocal_bars"])
-        if s.get("copy_from"):
-            entry["copy_from"] = s["copy_from"]
-        if s.get("tag_from_bar"):
-            entry["tag_from_bar"] = int(s["tag_from_bar"])
-        if s.get("meter_changes"):
-            entry["meter_changes"] = s["meter_changes"]
-        sections.append(entry)
-    plan = {"schema": "form_plan/1", "sections": sections}
+
+    def shape_to_plan(shape):
+        sections = []
+        for s in shape.get("sections") or []:
+            entry = {
+                "id": s.get("id"),
+                "name": s.get("name"),
+                "kind": s.get("kind") or "verse",
+                "source": s.get("id"),
+                "bars": int(s.get("bars") or 0),
+            }
+            if s.get("instrumental_before"):
+                entry["instrumental_before"] = int(s["instrumental_before"])
+            if s.get("instrumental_after"):
+                entry["instrumental_after"] = int(s["instrumental_after"])
+            if s.get("vocal_bars") is not None:
+                entry["vocal_bars"] = int(s["vocal_bars"])
+            if s.get("copy_from"):
+                entry["copy_from"] = s["copy_from"]
+            if s.get("tag_from_bar"):
+                entry["tag_from_bar"] = int(s["tag_from_bar"])
+            if s.get("meter_changes"):
+                entry["meter_changes"] = s["meter_changes"]
+            sections.append(entry)
+        return {"schema": "form_plan/1", "sections": sections}
+
+    plan = shape_to_plan(shape)
+
+    # Fit the lyric budget before writing anything: a form plan that cannot
+    # hold its words is the root of the density spiral.
+    # Always rescan first: a missing or stale scan must never under-budget the
+    # form. The scan reads lyrics_working.txt when it exists, else lyrics.txt.
+    if _run_scan(d, p):
+        scan = _load_scan(d)
+    else:
+        scan = None
+        print("[form-plan] no lyrics.txt to scan; cannot guard lyric budget")
+    if scan:
+        changes, unmatched, zero = _fit_vocal_bars(plan, scan)
+        if changes:
+            # Mirror the corrections into shape.json so `paper.py check`
+            # (which compares bars) stays consistent.
+            by_id = {s.get("id"): s for s in shape.get("sections") or []}
+            for ch in changes:
+                s = by_id.get(ch["id"])
+                if s is not None:
+                    s["vocal_bars"] = ch["to"]
+                    s["bars"] = int(s.get("bars") or 0) + ch["added"]
+                print(f"[form-plan] {ch['id']}: vocal_bars {ch['from']} -> "
+                      f"{ch['to']} (+{ch['added']} bars) to fit lyrics")
+            save(p["shape"], shape)
+        if unmatched:
+            print("[form-plan] WARNING: no scan section matches "
+                  + ", ".join(str(x) for x in unmatched)
+                  + "; rename the shape section to match a lyric header, or "
+                  "check `--strict-density` will catch compression")
+        if zero:
+            print("[form-plan] WARNING: section(s) "
+                  + ", ".join(str(x) for x in zero)
+                  + " match lyric words but have vocal_bars=0; give them bars "
+                  "or mark them copy_from")
+        if not changes and not unmatched and not zero:
+            print("[form-plan] lyric budget already fits every section")
+    else:
+        print("[form-plan] no words file to scan; add lyrics.txt to guard "
+              "against lyric compression")
+
     save(p["form_plan"], plan)
-    print(f"[paper] form plan: {len(sections)} sections -> "
+    print(f"[paper] form plan: {len(plan['sections'])} sections -> "
           f"{FILES['form_plan']}")
 
 
@@ -768,6 +950,10 @@ def build_parser():
     p = sub.add_parser("form-plan", help="generate form_plan.json from shape")
     p.add_argument("song_dir")
     p.set_defaults(func=cmd_form_plan)
+
+    p = sub.add_parser("scan-lyrics", help="run intake scan and store lyrics_scan.json")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_scan_lyrics)
     return parser
 
 

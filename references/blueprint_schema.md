@@ -184,7 +184,11 @@ targets. A repeated section named exactly the same gets `same_as` with a new
 ```
 
 - `source` names an intake lyric section; `kind` can override it (`[Verse 2]`
-  as `bridge`). `id` becomes the Blueprint section id.
+  as `bridge`). `id` becomes the Blueprint section id. `name` is optional and
+  helps `paper.py form-plan` match a scan section when the id is creative.
+- `paper.py form-plan` grows `vocal_bars` (and `bars` by the same delta) when
+  the scan says the words need more room, and mirrors the change into
+  `shape.json`.
 - `instrumental_before`, `instrumental_after`, `pickup` carry no `syl`/vocal
   notes. `pickup` is a leading instrumental bar, not a vocal anacrusis.
   `vocal_bars` is used when `bars` is omitted; otherwise the vocal span is

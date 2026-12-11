@@ -32,6 +32,7 @@ paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
 paper.py check-brief <song-dir> [--require-parameters]
 paper.py render-brief <song-dir>
 paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
+paper.py scan-lyrics <song-dir>
 
 paper.py render <song-dir>
 paper.py check <song-dir>
@@ -40,8 +41,9 @@ paper.py form-plan <song-dir>
 
 `paper.py add` works on the current folder by default. `--song-dir DIR` points
 it at a song folder elsewhere. `init`, `check-brief`, `render-brief`,
-`set-param`, `render`, `check` and `form-plan` take the folder as a positional
-argument. `render-brief` writes only `brief.md`; `render` writes all four pages.
+`set-param`, `render`, `check`, `scan-lyrics` and `form-plan` take the folder
+as a positional argument. `render-brief` writes only `brief.md`; `render`
+writes all four pages.
 
 ## The brief
 
@@ -139,11 +141,19 @@ admission and rejects an empty answer.
 
 ## The form plan
 
+`paper.py scan-lyrics` measures the words and writes `lyrics_scan.json`. It
+reads `lyrics_working.txt` once that file exists, otherwise `lyrics.txt`.
+
 `paper.py form-plan` reads the shape's order, bars, kinds, voice split, metre
 changes and copy/tag fields, and writes `form_plan.json` in the existing
-`form_plan/1` schema. It never writes density or intensity. Fix the plan by hand
-if the shape cannot express something; `check` then proves the plan still
-matches the shape.
+`form_plan/1` schema. It re-scans the words first, so a missing or stale scan
+cannot under-budget the plan. If a section's `vocal_bars` are too few to hold
+its scanned lines, it grows them, adds the same delta to `bars`, writes the
+correction into `shape.json`, and prints every change. It warns when a section
+owns words but budgets zero vocal bars, and when a vocal section matches no
+scan section. It never writes density or intensity. Fix the plan by hand if the
+shape cannot express something; `check` then proves the plan still matches the
+shape.
 
 ## What `check` resolves
 

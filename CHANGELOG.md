@@ -19,6 +19,12 @@ string into bars. When a plan squeezes a line, the tool names the line.
 
 ### The lyric budget
 
+- **The scan sets the budget, not a guess.** `paper.py scan-lyrics` measures
+  the words, and `paper.py form-plan` re-scans before it writes the plan.
+- **`form-plan` grows a short section.** When `vocal_bars` cannot hold the
+  scanned lines, it adds the bars, mirrors the correction into `shape.json`,
+  and prints every change. A section that owns words but budgets zero vocal
+  bars warns.
 - **Intake compares each line’s bars to its `est_bars`.** A plan that gives a
   fourteen-syllable line one bar is named, line by line.
 - **`--strict-density` stops the run.** `--allow-dense "reason"` records an

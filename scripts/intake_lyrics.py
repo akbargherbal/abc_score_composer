@@ -1383,9 +1383,10 @@ def main() -> int:
         json.dump(skeleton, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
 
+    has_errors = bool(density.get("errors"))
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=2 if args.pretty else None))
-        return 1 if density.get("errors") else 0
+        return 1 if has_errors else 0
 
     print(f"STYLE maqam={style.get('maqam')} mood={style.get('mood')!r} tempo={tempo}")
     print("CORPUS source=4-5/5-star Arabic pop (670 songs; 599 deduped; "
