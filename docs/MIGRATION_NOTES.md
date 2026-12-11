@@ -284,6 +284,13 @@ return names its change), then fill against the shape’s relations section by
 section, then subtract. The read-back must answer with a bar or an admission;
 the decision record must name what the brief and shape did not specify.
 
+**The boundary.** The shape fixes the spans and the three anchor bars; the fill
+chooses every other bar; the read-back reports the bars. The anchors are frozen.
+A relation is a direction, not a coordinate: a list of bars to hit would be the
+spreadsheet one level up. The fill writes a **bayt** at a time — the ṣadr and
+ʿajuz answer each other — with the **shaṭr** as the breath and the **section** as
+the check. The unit follows the text’s own shape.
+
 The test is still deletion: remove the shape, translate the skeleton into a form
 plan, fill it. If the score is the same, the shape was a caption.
 
@@ -347,6 +354,59 @@ goes wrong. None is a gate; the taste gate is §5.2.
 
 **The test for all eight:** if the fill adds no decision the plan did not
 already make, the plan has eaten the fill.
+
+### 5.4 The fill’s traps
+
+Every trap is a bar that is valid on its own. The fill has the smallest view —
+one bar, then the next — so the locally safe choice wins by default and the
+anchors are undone one plausible bar at a time.
+
+**The seven named pitfalls, at fill time:**
+
+- **The Clock.** The safest next bar is the last bar. Guard: write to the
+  section’s relation, not the previous bar; a repeat is chosen, not defaulted.
+- **The Spreadsheet.** “Fill” means output; an empty bar looks unfinished. Guard:
+  silence is a shape fact with a bar; the fill may leave bars empty.
+- **The Flat Line.** The middle band is never wrong note by note. Guard: the
+  section’s height is a shape fact; the fill may not leave the band.
+- **The Endless First Act.** The return is decided early, so the fill’s version is
+  burying it — the return section treated as another verse, or a competing idea.
+  Guard: the return anchor is frozen; no new home idea after it.
+- **The Amnesiac.** New notes feel like progress. Guard: the home idea is stated
+  before the fill; new material is a decision-record entry.
+- **The Photocopy.** The return bar exists, so paste is cheapest. Guard: the
+  return names its change before the fill, and the fill delivers it at the bar.
+- **The Drone.** A held note cannot clash. Guard: the second line’s entry, exit
+  and cargo are declared; a hold longer than a bar is a marked pedal.
+
+**Five more that bite at the fill:**
+
+- **Delegated feeling.** ABC has no word for expression, so the fill writes one
+  level and assumes a performer. Guard: encode feeling structurally — fewer or
+  longer notes, lower register, a part dropping out.
+- **The Unset Text.** The fill is where note meets syllable. Guard: scan first;
+  one note per syllable unless melisma is marked; return bars rather than stretch
+  a line.
+- **The False Label.** A label is a contract. Guard: no “chorus” whose material
+  does not return.
+- **The Metronome.** The fill inherits the chord grid. Guard: the shape names
+  where a change is delayed.
+- **The Wallpaper.** Ornament is none or everywhere. Guard: ornament only at
+  marked moments, and the fill names what it emphasises.
+
+**The prompt trap.** The glossary’s “what to instruct instead” lines are quotas —
+no two adjacent sections may share a texture, every section needs a rest, no
+instrument from bar one to the end. Handed to the fill, they produce a rest token
+in the least damaging bar, forced alternation (a new Clock), and a grace note on
+the repeat (a Photocopy with a wiggle). They are read-back questions, not fill
+orders. The fill is not kept honest by pre-deciding its cells; it is kept honest
+by subtraction.
+
+**The three places:** before the fill (spans, anchors, silence bar, return
+change, second-line entry and exit, form name, syllable scan); during the fill
+(write to the relation, anchors frozen, chosen repeats, new material recorded,
+empty and returned bars allowed); after the fill (the five read-back questions,
+each with a bar, and the ear as the gate).
 
 ---
 

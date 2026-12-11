@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 5 (2026-12-10) — anchors settled; the fill is open; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.  
+**Session:** 6 (2026-12-11) — anchors settled; the fill’s boundary and unit settled; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat (its transcript is not in this workspace); the
@@ -87,12 +87,12 @@ in the middle. The brief is a 5-minute read; its checkable lines are the
 examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
 
-**Where the discussion is (2026-12-10).** It is on the **score stage**. The
-shape and the anchors are settled (§5.2, §5.4); the read-back answers five
-questions; the composer’s method is a proposal, not code. The vocabulary is
-settled — **brief** = the reading, **style prompt** = the raw style block,
-**shape** = the composer’s page, **form plan** = the JSON. The brief carries
-technical parameters (tempo, maqam, meter).
+**Where the discussion is (2026-12-11).** It is on the **score stage**. The
+shape, the anchors and the fill’s method are settled (§5.2, §5.4); the read-back
+answers five questions; the composer’s method is a proposal, not code. The
+vocabulary is settled — **brief** = the reading, **style prompt** = the raw style
+block, **shape** = the composer’s page, **form plan** = the JSON. The brief
+carries technical parameters (tempo, maqam, meter).
 
 **The shape, settled (2026-12-10).** It is the composer’s first act, written by
 the composer itself before a note — not a document handed in from outside, and
@@ -106,10 +106,19 @@ return. The return must name its change — register, texture, second line, tail
 journey — before the fill; the read-back points to the bar; the owner judges
 whether it is audible. A return that cannot name a change is a copy.
 
-**Next session: the fill.** The move is anchors → fill → subtract, with its
-anti-patterns in `MIGRATION_NOTES` §5.1 and §5.3. Two-context gap parked: nothing
-yet forces the fill into a separate context. The read-back is answerability,
-not a gate; the ear is the only gate.
+**The fill, settled (2026-12-11).** The shape fixes the spans and the three
+anchor bars; the fill chooses every other bar; the read-back reports the bars.
+The anchors are frozen — a fill that needs a different one stops and says so. A
+relation is a direction, not a coordinate: a list of bars to hit would be the
+spreadsheet one level up. The fill writes a **bayt** at a time, the ṣadr and
+ʿajuz answering each other; the **shaṭr** is the breath, the **section** is the
+check. The unit follows the text: bayt for a qaṣīda, line for a refrain song,
+phrase for prose-like lyrics. Its traps are in `MIGRATION_NOTES` §5.4.
+
+**Next session: subtract.** The move is anchors → fill → subtract; the fill’s
+method is settled, so the third move is next. Two-context gap parked: nothing yet
+forces the fill into a separate context. The read-back is answerability, not a
+gate; the ear is the only gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
@@ -600,6 +609,14 @@ judgement is the only gate left.
 - the **decision record** (see §5) names 3–5 decisions the brief and shape did
   not specify, one of them a subtraction.
 
+**The fill’s boundary.** The shape fixes the spans and the three anchor bars; the
+fill chooses every other bar; the read-back reports the bars. If the shape names
+a fourth bar, it has started filling; if the fill moves an anchor, it has started
+shaping. The anchors are frozen. A relation is a direction, not a coordinate — a
+list of bars to hit is the spreadsheet one level up. The fill writes a **bayt**
+at a time, the ṣadr and ʿajuz answering each other, with the **shaṭr** as the
+breath and the **section** as the check; the unit follows the text’s own shape.
+
 **Output:** the score + the decision record + the checks report. Then the
 technical gates (valid), then the ear (beautiful). The LoRA comes after: its
 condition is that the score has **decided**, not merely that it is valid.
@@ -770,8 +787,9 @@ and **force one non-negotiable** — the spine sentence at the top of the brief.
 
 The composer is the configuration: model + instructions + tools + loop. It reads
 the brief, writes the shape before a note, writes the anchors first (opening,
-peak, return; the return names its change), fills against the shape’s relations,
-subtracts, and records what it decided in the gaps. It may ask **one question** before the shape; the answer is recorded. It
+peak, return; the return names its change), fills against the shape’s relations
+a bayt at a time with the anchors frozen, subtracts, and records what it decided
+in the gaps. It may ask **one question** before the shape; the answer is recorded. It
 does not read the raw lyrics-and-style document as its brief; it reads the
 brief, the shape and the lyrics for syllabification, plus whatever technical
 parameters the open question assigns to the style prompt.
@@ -989,6 +1007,9 @@ checks, it is producing a Clerk.
 | 2026-12-10 | **The three moves are anchors → fill → subtract**: “frame” is retired for our use and remains the v0223 step name; “anchors” names the opening, peak and return (§5.4) | accepted |
 | 2026-12-10 | **The flow chart is in §6**: one picture of the roles and the order; it must be updated whenever either changes (§6) | accepted |
 | 2026-12-10 | **The return must name its change**: at the return anchor the composer names, in plain words, what changes — register, texture, second line, tail or journey — before the fill; the read-back points to the bar, and the owner judges whether it is audible; a return that cannot name a change is a copy (§5.4, §6.2) | accepted |
+| 2026-12-11 | **The anchors are frozen during the fill**: the fill may not rewrite the opening, peak or return; if it needs a different one it stops and says so before continuing, because a silent edit would make “anchors first” meaningless (§5.4) | accepted |
+| 2026-12-11 | **The shape fixes three coordinates, not a list**: the shape fixes the spans and the three anchor bars; the fill chooses every other bar; the read-back reports the bars. Relations are directions, not coordinates — a list of bars to hit is the spreadsheet one level up; a shape that names a fourth bar has started filling (§5.4) | accepted |
+| 2026-12-11 | **The fill’s unit is the bayt**: write a bayt at a time, the ṣadr and ʿajuz answering each other; the shaṭr is the breath and the section is the check; the unit follows the text’s own shape — bayt for a qaṣīda, line for a refrain song, phrase for prose-like lyrics (§5.4) | accepted |
 
 ---
 
