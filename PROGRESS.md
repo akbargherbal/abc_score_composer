@@ -1,22 +1,20 @@
-# abc-score-writer 0.3.1: progress
+# abc-score-writer 0.3.2: progress
 
-Branch: `release/0.3.1`
-Plan: `docs/archive/PLAN_0.3.1.md`
+Branch: `release/0.3.2`
+Plan: `docs/PLAN_0.3.2.md`
 Last updated: 2026-12-11   Tests: 337 passed, 4 skipped
-Next: the owner runs the Antara test; tag `v0.3.1` after it passes.
+Next: W1 — the density guard in `intake_lyrics.py`.
 
-## 0.3.1 — the unattended song session
+## 0.3.2 — make `fill.json` writable
 
-- [x] W0 audit fixes: archived plan pointers, dist truth, live link test
-- [x] W1 agent contracts: `agents/song.md`, `interpreter.md`, `composer.md`
-- [x] W2 run protocol: `status.json`, `RUN.md`, `song_state.py`
-- [x] W3 brief contract: `check-brief`, `render-brief`, `set-param`
-- [x] W4 installer, template workspace and dist contract
-- [x] W5 tests: agents, run, brief, template, dist, skill links
-- [x] W6 docs: README, CONTEXT, ROLES, SKILL, DECISIONS
-- [x] W7a full suite twice and the extracted `.zip` suite
-- [ ] W7b one real Antara run (paused; owner tests)
-- [ ] W7c tag `v0.3.1` after the owner's test
+- [x] W0 baseline: `abc2midi`, branch, tag `pre-0.3.2`, suite green
+- [ ] W1 density guard: compare each line’s bars to `est_bars`
+- [ ] W2 `SKILL.md` truth pass: name the three helpers, remove false rules
+- [ ] W3 fraction table: `.33` is `21/64`; `1/11` is off-grid
+- [ ] W4 helper polish: legal scaffold, `same_as` skip, check summary
+- [ ] W5 tests, suite twice
+- [ ] W6 release: `VERSION` 0.3.2, CHANGELOG, dist, owner run, tag
 
-The previous log is archived at `docs/archive/PROGRESS_0.2.x.md`; the 0.3.0
-plan is at `docs/archive/PLAN_0.3.0.md`.
+The 0.3.1 log is archived at `docs/archive/PROGRESS_0.3.1.md`; its real Antara
+run is still the owner’s test. The 0.3.0 plan is at
+`docs/archive/PLAN_0.3.0.md`.
