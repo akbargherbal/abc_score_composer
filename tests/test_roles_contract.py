@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.3.0 W6: the two agent roles say the same order as the skill."""
+"""0.3.1: the three role files say the same order as the skill."""
 
 from __future__ import annotations
 
@@ -9,25 +9,27 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIP = os.path.join(ROOT, "docs", "templates",
-                   "abc-debug-template-0.3.0.zip")
-ROOT_DIR = "abc-debug-template-0.3.0/"
-COMPOSER = ROOT_DIR + ".opencode/agents/composer.md"
-INTERPRETER = ROOT_DIR + ".opencode/agents/interpreter.md"
-ORDER = ["Brief", "Shape", "Form plan", "Words", "Write", "Inspect",
-         "Read-back"]
+                   "abc-song-template-0.3.1.zip")
+ROOT_DIR = "song-workspace/"
+COMPOSER = os.path.join(ROOT, "agents", "composer.md")
+INTERPRETER = os.path.join(ROOT, "agents", "interpreter.md")
+SONG = os.path.join(ROOT, "agents", "song.md")
+ORDER = ["**Brief.**", "**Shape.**", "**Form plan.**", "**Words.**",
+         "**Write.**", "**Inspect.**", "**Read-back and record, then deliver.**"]
 
 
-def read(name: str) -> str:
-    with zipfile.ZipFile(ZIP) as z:
-        return z.read(name).decode("utf-8")
+def read(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 def test_template_zip_exists():
     assert os.path.isfile(ZIP), ZIP
     with zipfile.ZipFile(ZIP) as z:
         names = z.namelist()
-    assert COMPOSER in names, names
-    assert INTERPRETER in names, names
+    assert ROOT_DIR + ".opencode/agents/song.md" in names, names
+    assert ROOT_DIR + ".opencode/agents/composer.md" in names, names
+    assert ROOT_DIR + ".opencode/agents/interpreter.md" in names, names
 
 
 def test_composer_keeps_the_seven_step_order():
@@ -62,6 +64,10 @@ def test_interpreter_mentions_no_script():
         assert name not in text, name
 
 
-def test_roles_page_is_in_the_template():
-    with zipfile.ZipFile(ZIP) as z:
-        assert ROOT_DIR + "docs/ROLES.md" in z.namelist()
+def test_song_body_is_the_run_not_the_music():
+    text = read(SONG).lower()
+    assert "interpreter" in text
+    assert "composer" in text
+    assert "status.json" in text
+    assert "run.md" in text
+    assert "do not compose" in text

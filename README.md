@@ -1,25 +1,59 @@
 # abc-score-writer
 
-Turn a brief and a shape into a complete two-voice Arabic song score in ABC.
+Turn a lyrics-and-style paste into a complete two-voice Arabic song score in
+ABC.
 
 The model writes the music. Deterministic Python tools handle notation maths,
 bar sums, syllable alignment, maqam spelling and abc2midi validation. The tools
 measure; they do not compose. A report is a question, not an order.
 
-## The loop
+## Quickstart
+
+1. Unzip `docs/templates/abc-song-template-0.3.1.zip` and open the
+   `song-workspace/` folder.
+2. Paste the lyrics and the style. The session opens with `song` as the default
+   agent.
+3. Leave. The run does not ask questions.
+4. Return and open `songs/<run>/out.zip`. `status.json` and `RUN.md` say what
+   happened.
+
+The output is the ABC score. `abc2midi` and the owner's synth are the next step;
+this release does not render audio.
+
+## The run
+
+```text
+owner pastes lyrics + style
+  -> song writes input.txt and status.json
+  -> interpreter writes lyrics.txt, style.txt and brief.json
+  -> song runs render-brief and check-brief --require-parameters
+  -> composer writes the shape, score, record, read-back and out.zip
+  -> song verifies, writes status.json done and RUN.md
+  -> owner opens out.zip
+```
+
+`song` is a primary agent. `interpreter` and `composer` are subagents. The
+parent passes paths, not file contents. The composer never reads `input.txt` or
+`style.txt`.
+
+In an unattended run the interpreter never asks. It chooses the most defensible
+value, marks it `assumed`, and records the reason in `assumptions`.
+
+## The composer loop
 
 ```text
 brief -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
 ```
 
-1. **Brief.** The interpreter reads the owner's request and writes `brief.json`:
-   key, maqam, metre, tempo, then the checkable lines (`B1`, `B2`, …).
+1. **Brief.** The interpreter reads the paste and writes `brief.json`: key,
+   maqam, meter, tempo, then the checkable lines (`B1`, `B2`, …).
 2. **Shape.** The composer builds `shape.json` before a note: sections, bars,
    kinds, voice split, relations, anchors and the material deliberately cut.
 3. **Form plan.** `paper.py form-plan` turns the shape into `form_plan.json`.
    The plan is mandatory; lyric headers never decide the form.
 4. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
-   layout: tags, punctuation and line breaks are free, the word sequence is not.
+   layout: tags, punctuation and line breaks are free, the word sequence is
+   not.
 5. **Write.** Intake builds the mechanical skeleton from the brief and the plan.
    The composer writes `fill.json`, works anchors first, then fills, then
    subtracts.
@@ -34,6 +68,10 @@ brief -> shape -> form plan -> words -> write -> inspect -> read-back + record -
 One song is one folder with fixed names, so tools never guess a path:
 
 ```text
+input.txt               the owner's paste, verbatim
+style.txt               the style part, split out
+status.json             the run state
+RUN.md                  the human summary and output path
 lyrics.txt              the words, as given
 lyrics_working.txt      the composer's layout
 brief.json              brief.md
@@ -65,6 +103,13 @@ python3 scripts/paper.py form-plan song
 python3 scripts/paper.py render song
 python3 scripts/paper.py check song
 
+# The brief gate and the run state
+python3 scripts/paper.py check-brief song --require-parameters
+python3 scripts/paper.py render-brief song
+python3 scripts/song_state.py start song
+python3 scripts/song_state.py verify song
+python3 scripts/song_state.py done song --out-zip song/out.zip
+
 # Words
 python3 scripts/check_lyrics.py song
 python3 scripts/intake_lyrics.py --scan song/lyrics_working.txt -o song/lyrics_scan.json
@@ -80,7 +125,7 @@ python3 scripts/validate_and_inspect.py song/song.abc \
   --report song/song.report.json --validation song/song.validation.abc
 
 # Deliver
-python3 scripts/package_out.py --song-dir song -o out.zip
+python3 scripts/package_out.py --song-dir song -o song/out.zip
 ```
 
 `validate_and_inspect.py` prints a technical card by default: bar count, errors,
@@ -110,24 +155,49 @@ percentiles by default; they are reviewer material. Record what was reused in
 ## Install
 
 ```bash
-./install.sh --project DIR     # DIR/.opencode/skills/abc-score-writer
-./install.sh --global          # the current user's skill folder
-./install.sh --list            # the runtime files that will be copied
+./install.sh --project DIR     # the skill and the three agents
+./install.sh --global          # the current user's OpenCode folders
+./install.sh --list            # the runtime files and agent files
 ```
 
-`--claude` installs under `.claude/skills/`; `--force` replaces an existing
-install; `--smoke` runs the deployed end-to-end check. The repository root is
-the skill folder. Tests, docs and development scripts are not copied.
+`--project DIR` writes `DIR/.opencode/skills/abc-score-writer` and
+`DIR/.opencode/agents/{song,interpreter,composer}.md`. `--global` writes under
+`~/.config/opencode/`. The installer copies the three named agent files one at
+a time and never removes the agents folder; other agents survive `--force`.
+
+`--claude` installs the skill under `.claude/skills/` and prints a warning:
+agent files are OpenCode-only in 0.3.1. `--force` replaces an existing skill
+install; `--smoke` runs the deployed end-to-end check and validates the agent
+files. The repository root is the skill folder. Tests, docs and development
+scripts are not copied.
+
+To set the default agent by hand, add this to `opencode.json`:
+
+```json
+{"default_agent": "song"}
+```
 
 Requires Python 3 and `abc2midi`. If it is missing: `apt-get update &&
 apt-get install abcmidi`, `brew install abcMIDI`, or set
 `ABC2MIDI=/path/to/abc2midi`.
+
+## Dist
+
+Two artifacts, two jobs:
+
+- `dist/abc-score-writer-0.3.1.skill` — the **runtime bundle**: the installed
+  skill and the three agents. No tests, no docs, no project config.
+- `dist/abc-score-writer-0.3.1.zip` — the **source archive**: the full
+  repository, including tests and docs.
+
+They are different files with different jobs. One runs; one is the record.
 
 ## Tests
 
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.1.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -136,6 +206,8 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
 ## Where to read next
 
 - `docs/CONTEXT.md` — the one page a fresh session reads after `PROGRESS.md`.
-- `docs/ROLES.md` — the interpreter, the composer and the folder contract.
+- `docs/ROLES.md` — the song, interpreter and composer roles, the modes, the
+  handoff and the unattended rule.
+- `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
-- `docs/PLAN_0.3.0.md` — the design record for this release.
+- `docs/archive/PLAN_0.3.1.md` — the design record for this release.

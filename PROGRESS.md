@@ -1,24 +1,22 @@
-# abc-score-writer 0.3.0: progress
+# abc-score-writer 0.3.1: progress
 
-Branch: `release/0.3.0`
-Plan: `docs/archive/PLAN_0.3.0.md`
-Last updated: 2026-12-11   Tests: 288 passed, 3 skipped (abc2midi present)
-Next: DONE — tag `v0.3.0` and archive plan.
+Branch: `release/0.3.1`
+Plan: `docs/archive/PLAN_0.3.1.md`
+Last updated: 2026-12-11   Tests: 337 passed, 4 skipped
+Next: the owner runs the Antara test; tag `v0.3.1` after it passes.
 
-## 0.3.0 — the paradigm release
+## 0.3.1 — the unattended song session
 
-- [x] 0 baseline: branch `release/0.3.0`, tag `pre-0.3.0` pushed
-- [x] 1 clean out: archive 0.2.x docs, new `PROGRESS.md`, in-progress README (C1)
-- [x] 2 `paper.py` + schemas (C2)
-- [x] 3 `check_lyrics.py` (C3)
-- [x] 4 intake re-cut: scan, mandatory form plan, no chords (C4)
-- [x] 5 inspector reader split: technical card, `--reviewer` for bands (C5)
-- [x] 6 packaging `--song-dir`: 19 fixed slots, both gates (C6)
-- [x] 7 SKILL, roles, 0.3.0 template zip (C7)
-- [x] 8 tests, docs, README from scratch, dist, tag `v0.3.0` (C8)
+- [x] W0 audit fixes: archived plan pointers, dist truth, live link test
+- [x] W1 agent contracts: `agents/song.md`, `interpreter.md`, `composer.md`
+- [x] W2 run protocol: `status.json`, `RUN.md`, `song_state.py`
+- [x] W3 brief contract: `check-brief`, `render-brief`, `set-param`
+- [x] W4 installer, template workspace and dist contract
+- [x] W5 tests: agents, run, brief, template, dist, skill links
+- [x] W6 docs: README, CONTEXT, ROLES, SKILL, DECISIONS
+- [x] W7a full suite twice and the extracted `.zip` suite
+- [ ] W7b one real Antara run (paused; owner tests)
+- [ ] W7c tag `v0.3.1` after the owner's test
 
-Every item is one commit and a push. `PROGRESS.md` gets three lines in the same
-commit. See `docs/PLAN_0.3.0.md` §6.
-
-The 0.2.x log is archived at `docs/archive/PROGRESS_0.2.x.md`. It is history,
-not a guide to this tree.
+The previous log is archived at `docs/archive/PROGRESS_0.2.x.md`; the 0.3.0
+plan is at `docs/archive/PLAN_0.3.0.md`.

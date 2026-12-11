@@ -19,3 +19,5 @@ skills/
 .opencode/
 opencode.json
 local_workspace
+# unattended run output; songs live in a workspace, never in the skill repo
+songs/

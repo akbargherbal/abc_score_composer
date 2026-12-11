@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+"""song_state.py - the durable return contract for one unattended song run.
+
+The ``song`` agent owns the run.  The chat can be closed, so the run state
+lives in ``status.json`` and the human summary lives in ``RUN.md``.  This tool
+writes both files and verifies the delivery; it never composes.
+
+Commands:
+    song_state.py start  <song-dir>
+    song_state.py stage  <song-dir> interpreter|composer
+    song_state.py session <song-dir> interpreter|composer <session-id>
+    song_state.py attempt <song-dir> interpreter|composer
+    song_state.py fail   <song-dir> --stage interpreter|composer --error "one line"
+    song_state.py verify <song-dir> [--out-zip PATH]
+    song_state.py done   <song-dir> [--out-zip PATH]
+    song_state.py run-md <song-dir>
+    song_state.py show   <song-dir> [--json]
+
+Stdlib only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import zipfile
+from datetime import datetime, timezone
+
+STATUS = "status.json"
+RUN_MD = "RUN.md"
+STAGES = ("interpreter", "composer")
+DELIVERY = ("song.abc", "record.json", "read_back.json")
+SONG_SLOT = "09_song.abc"
+
+
+def now() -> str:
+    return (datetime.now(timezone.utc).replace(microsecond=0)
+            .isoformat().replace("+00:00", "Z"))
+
+
+def song_dir(path: str, create: bool = False) -> str:
+    d = os.path.abspath(path)
+    if create:
+        os.makedirs(d, exist_ok=True)
+    elif not os.path.isdir(d):
+        raise SystemExit(f"[run] no such song folder: {path}")
+    return d
+
+
+def status_path(d: str) -> str:
+    return os.path.join(d, STATUS)
+
+
+def load_status(d: str) -> dict:
+    path = status_path(d)
+    if not os.path.isfile(path):
+        raise SystemExit(f"[run] missing {path}; run start first")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"[run] bad {path}: {exc}")
+    if not isinstance(data, dict):
+        raise SystemExit(f"[run] {path} is not an object")
+    return data
+
+
+def save_status(d: str, data: dict) -> None:
+    data["updated_at"] = now()
+    path = status_path(d)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    write_run_md(d, data)
+
+
+def one_line(text: str) -> str:
+    return " ".join(str(text).split())
+
+
+def fail(message: str) -> int:
+    print(f"[run] {one_line(message)}", file=sys.stderr)
+    return 1
+
+
+def cmd_start(args) -> int:
+    d = song_dir(args.song_dir, create=True)
+    stamp = now()
+    data = {
+        "schema": "run/1",
+        "state": "running",
+        "stage": "interpreter",
+        "song_dir": d,
+        "started_at": stamp,
+        "updated_at": stamp,
+        "interpreter_session": None,
+        "composer_session": None,
+        "out_zip": None,
+        "error": None,
+        "attempts": {"interpreter": 0, "composer": 0},
+    }
+    save_status(d, data)
+    print(f"[run] running: interpreter -> {d}")
+    return 0
+
+
+def cmd_stage(args) -> int:
+    if args.stage not in STAGES:
+        return fail(f"stage must be one of: {', '.join(STAGES)}")
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    if data.get("state") != "running":
+        return fail(f"cannot move stage while state is {data.get('state')}")
+    data["stage"] = args.stage
+    save_status(d, data)
+    print(f"[run] stage: {args.stage}")
+    return 0
+
+
+def cmd_session(args) -> int:
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    key = f"{args.role}_session"
+    data[key] = args.session_id
+    save_status(d, data)
+    print(f"[run] {key}: {args.session_id}")
+    return 0
+
+
+def cmd_attempt(args) -> int:
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    attempts = data.setdefault("attempts", {"interpreter": 0, "composer": 0})
+    attempts[args.role] = int(attempts.get(args.role) or 0) + 1
+    save_status(d, data)
+    print(f"[run] attempts.{args.role}: {attempts[args.role]}")
+    return 0
+
+
+def cmd_fail(args) -> int:
+    if args.stage not in STAGES:
+        return fail(f"stage must be one of: {', '.join(STAGES)}")
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    data["state"] = "failed"
+    data["stage"] = args.stage
+    data["error"] = one_line(args.error)
+    save_status(d, data)
+    print(f"[run] failed at {args.stage}: {data['error']}", file=sys.stderr)
+    return 1
+
+
+def delivery_problems(d: str, out_zip: str | None) -> list[str]:
+    problems = []
+    for name in DELIVERY:
+        path = os.path.join(d, name)
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
+            problems.append(f"missing {name}")
+    out = os.path.abspath(out_zip) if out_zip else os.path.join(d, "out.zip")
+    if not os.path.isfile(out) or os.path.getsize(out) == 0:
+        problems.append(f"missing {os.path.basename(out)}")
+        return problems
+    try:
+        with zipfile.ZipFile(out) as z:
+            names = z.namelist()
+    except zipfile.BadZipFile as exc:
+        problems.append(f"bad {os.path.basename(out)}: {exc}")
+        return problems
+    if SONG_SLOT not in names:
+        problems.append(f"{os.path.basename(out)} has no {SONG_SLOT}")
+    return problems
+
+
+def cmd_verify(args) -> int:
+    d = song_dir(args.song_dir)
+    problems = delivery_problems(d, args.out_zip)
+    if problems:
+        return fail("delivery incomplete: " + "; ".join(problems))
+    out = os.path.abspath(args.out_zip) if args.out_zip else os.path.join(
+        d, "out.zip")
+    print(f"[run] verified {out}")
+    return 0
+
+
+def assumed_line(brief: dict) -> str:
+    assumed = brief.get("assumed") or []
+    if not isinstance(assumed, list) or not assumed:
+        return "none"
+    reasons = {}
+    for item in brief.get("assumptions") or []:
+        if isinstance(item, dict) and item.get("field"):
+            reasons[str(item["field"])] = one_line(item.get("why") or "")
+    parts = []
+    for field in assumed:
+        why = reasons.get(str(field)) or "no reason recorded"
+        parts.append(f"{field}: {why}" if why else str(field))
+    return "; ".join(parts)
+
+
+def write_run_md(d: str, data: dict) -> str:
+    brief = {}
+    brief_path = os.path.join(d, "brief.json")
+    if os.path.isfile(brief_path):
+        try:
+            with open(brief_path, encoding="utf-8") as f:
+                brief = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            brief = {}
+    params = brief.get("parameters") or {}
+    pages = [name for name in ("brief.md", "shape.md", "record.md",
+                               "read_back.md")
+             if os.path.isfile(os.path.join(d, name))]
+    out = data.get("out_zip") or "-"
+    lines = [
+        "# Run",
+        "",
+        f"- **State:** {data.get('state', '')}",
+        f"- **Stage:** {data.get('stage', '')}",
+        f"- **Output:** {out}",
+        f"- **Key:** {params.get('key') or '-'}",
+        f"- **Maqam:** {params.get('maqam') or '-'}",
+        f"- **Meter:** {params.get('meter') or '-'}",
+        f"- **Tempo:** {params.get('tempo') if params.get('tempo') is not None else '-'}",
+        f"- **Pages:** {', '.join(pages) if pages else '-'}",
+        f"- **Assumed:** {assumed_line(brief)}",
+        f"- **Updated:** {data.get('updated_at', '')}",
+        "",
+    ]
+    if data.get("error"):
+        lines.insert(5, f"- **Error:** {one_line(data['error'])}")
+    path = os.path.join(d, RUN_MD)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    return path
+
+
+def cmd_run_md(args) -> int:
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    path = write_run_md(d, data)
+    print(f"[run] wrote {path}")
+    return 0
+
+
+def cmd_done(args) -> int:
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    problems = delivery_problems(d, args.out_zip)
+    if problems:
+        return fail("cannot finish: " + "; ".join(problems))
+    out = os.path.abspath(args.out_zip) if args.out_zip else os.path.join(
+        d, "out.zip")
+    data["state"] = "done"
+    data["stage"] = "done"
+    data["out_zip"] = out
+    data["error"] = None
+    save_status(d, data)
+    path = write_run_md(d, data)
+    print(f"[run] done: {out}")
+    print(f"[run] wrote {path}")
+    return 0
+
+
+def cmd_show(args) -> int:
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    print(f"state: {data.get('state')}  stage: {data.get('stage')}")
+    print(f"song_dir: {data.get('song_dir')}")
+    print(f"out_zip: {data.get('out_zip') or '-'}")
+    if data.get("error"):
+        print(f"error: {data['error']}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="song_state.py")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("start")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_start)
+
+    p = sub.add_parser("stage")
+    p.add_argument("song_dir")
+    p.add_argument("stage")
+    p.set_defaults(func=cmd_stage)
+
+    p = sub.add_parser("session")
+    p.add_argument("song_dir")
+    p.add_argument("role", choices=STAGES)
+    p.add_argument("session_id")
+    p.set_defaults(func=cmd_session)
+
+    p = sub.add_parser("attempt")
+    p.add_argument("song_dir")
+    p.add_argument("role", choices=STAGES)
+    p.set_defaults(func=cmd_attempt)
+
+    p = sub.add_parser("fail")
+    p.add_argument("song_dir")
+    p.add_argument("--stage", required=True, choices=STAGES)
+    p.add_argument("--error", required=True)
+    p.set_defaults(func=cmd_fail)
+
+    p = sub.add_parser("verify")
+    p.add_argument("song_dir")
+    p.add_argument("--out-zip", default=None)
+    p.set_defaults(func=cmd_verify)
+
+    p = sub.add_parser("done")
+    p.add_argument("song_dir")
+    p.add_argument("--out-zip", default=None)
+    p.set_defaults(func=cmd_done)
+
+    p = sub.add_parser("run-md")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_run_md)
+
+    p = sub.add_parser("show")
+    p.add_argument("song_dir")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_show)
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    result = args.func(args)
+    return result if isinstance(result, int) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

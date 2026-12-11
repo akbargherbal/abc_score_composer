@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.3.1
+
+**The unattended song session.** Open a session in a song workspace, paste
+lyrics and style, leave; return to `out.zip` with the ABC score. The
+interpreter runs first, the composer second, with no human between them.
+
+### The run
+
+- **`song` is a primary agent.** It owns the folder, writes `input.txt`, starts
+  the interpreter, gates the brief, starts the composer, verifies the delivery,
+  and writes the return files. It never composes.
+- **`interpreter` and `composer` are real subagents.** They have
+  `mode: subagent`, descriptions, permissions and step limits. The parent
+  passes paths, not file contents.
+- **The return contract is `status.json` plus `RUN.md`.** The chat can be
+  closed. `status.json` says `running`, `done` or `failed`, the stage and the
+  absolute `out.zip`. `RUN.md` is the human summary.
+- **The unattended rule.** The interpreter never asks. It chooses the most
+  defensible value, marks it `assumed`, and records the field, value and reason
+  in `assumptions`.
+- **The interpreter splits the paste.** It writes `lyrics.txt` and `style.txt`;
+  the composer reads neither raw file.
+
+### The brief contract
+
+- `paper.py check-brief <song-dir> [--require-parameters]` validates
+  `brief/1`: the four parameter keys, `meter` (not `metre`), tempo range,
+  contiguous `B1..Bn` ids, roles, at least one spine, `style_decisions`
+  objects, and the `assumed`/`assumptions` pair.
+- `paper.py render-brief <song-dir>` writes only `brief.md` and marks an
+  assumed parameter with its reason.
+- `paper.py set-param` is a convenience for the four parameters.
+- `references/paper.md` carries the one schema the interpreter reads.
+
+### Installer, template and dist
+
+- `install.sh` installs the skill and the three agent files. `--force`
+  overwrites only the three named files and never removes the agents folder.
+  `--claude` remains skill-only and prints a warning.
+- `docs/templates/abc-song-template-0.3.1.zip` opens with
+  `default_agent: song`.
+- `dist/abc-score-writer-0.3.1.skill` is the **runtime bundle**: the skill and
+  the three agents, with no tests or docs.
+- `dist/abc-score-writer-0.3.1.zip` is the **source archive**: the full
+  repository.
+- The two artifacts are different by design; they are different files with
+  different jobs.
+
+### Docs
+
+- `README.md` starts with a Quickstart: open the workspace, paste, leave, open
+  `out.zip`.
+- `docs/ROLES.md` adds the song role, the modes, the handoff table and the
+  unattended rule.
+- `docs/CONTEXT.md` adds the handoff diagram and the brief gate.
+- `docs/DECISIONS.md` is the new live decision log.
+- The three live pointers to the archived 0.3.0 plan are fixed, and
+  `test_live_docs.py` now checks links, not only retired phrases.
+
+### Tests
+
+- New: `test_agents.py`, `test_install_agents.py`, `test_template_workspace.py`,
+  `test_brief_contract.py`, `test_run_contract.py`,
+  `test_orchestrator_prompt.py`, `test_dist_truth.py`, `test_skill_links.py`,
+  and the manual `tests/e2e_unattended.py`.
+- Extended: `test_install.py`, `test_live_docs.py`, `test_skill_md_contract.py`
+  and `test_roles_contract.py`.
+- One real Antara run is the release test. The input is the nested
+  `scores.zip` inside `references/v0223_docs.zip`.
+
+---
+
 ## 0.3.0
 
 **The paradigm release.** The model composes; deterministic tools measure. Two
@@ -69,7 +141,9 @@ brief -> shape -> form plan -> words -> write -> inspect -> read-back + record -
 
 ### Dist
 
-`dist/abc-score-writer-0.3.0.zip` and `.skill` (byte-identical pair).
+`dist/abc-score-writer-0.3.0.zip` and `.skill`: two different artifacts. The
+`.zip` is the source archive; the `.skill` is the runtime bundle. They are
+different files with different jobs.
 
 ---
 

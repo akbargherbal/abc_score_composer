@@ -1,6 +1,7 @@
-"""The live tree tells one story: no retired 0.2.x phrase in a live page."""
+"""The live tree tells one story: no retired phrase, no dead pointer."""
 
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -11,11 +12,34 @@ RETIRED = [
     "freeze when green",
 ]
 
+PREFIXES = ("docs/", "references/", "assets/", "scripts/", "tests/")
+ROOT_FILES = {"README.md", "PROGRESS.md", "SKILL.md", "CHANGELOG.md",
+              "VERSION", "install.sh", "AGENTS.md"}
+
 
 def live_pages():
-    pages = [ROOT / "README.md", ROOT / "PROGRESS.md", ROOT / "SKILL.md"]
+    pages = [ROOT / "README.md", ROOT / "PROGRESS.md", ROOT / "SKILL.md",
+             ROOT / "AGENTS.md"]
     pages.extend(sorted((ROOT / "references").glob("*.md")))
-    return [p for p in pages if p.exists()]
+    pages.extend(sorted((ROOT / "docs").glob("*.md")))
+    return [p for p in pages
+            if p.exists() and not p.name.startswith("PLAN_")]
+
+
+def pointers(text):
+    found = set()
+    for match in re.finditer(r"`([A-Za-z0-9_./-]+)`", text):
+        found.add(match.group(1))
+    for match in re.finditer(r"\]\(([^)]+)\)", text):
+        token = match.group(1).strip()
+        if token.startswith(("http://", "https://", "#")):
+            continue
+        found.add(token.split("#", 1)[0])
+    return sorted(token.rstrip(".,;:)") for token in found if token)
+
+
+def is_repo_pointer(token):
+    return token in ROOT_FILES or token.startswith(PREFIXES)
 
 
 def test_no_retired_phrases_in_live_pages():
@@ -26,3 +50,18 @@ def test_no_retired_phrases_in_live_pages():
             if phrase.lower() in text:
                 problems.append(f"{path.relative_to(ROOT)}: {phrase!r}")
     assert not problems, "retired 0.2.x phrases in the live tree:\n" + "\n".join(problems)
+
+
+def test_no_live_pointer_to_a_missing_file():
+    problems = []
+    for path in live_pages():
+        text = path.read_text(encoding="utf-8")
+        for token in pointers(text):
+            if not is_repo_pointer(token):
+                continue
+            if "<" in token or ">" in token or "*" in token:
+                continue
+            target = ROOT / token.rstrip("/")
+            if not target.exists():
+                problems.append(f"{path.relative_to(ROOT)}: {token}")
+    assert not problems, "live pages point at missing files:\n" + "\n".join(problems)

@@ -22,6 +22,10 @@ FILES = {
     "report": "song.report.json",
 }
 
+PARAM_KEYS = ("key", "maqam", "meter", "tempo")
+LINE_ROLES = ("spine", "exclusion", "example")
+METER_RE = re.compile(r"^(\d+)/(\d+)$")
+
 QUESTIONS = ["stop", "height", "return", "second_line", "peak"]
 QUESTION_LABELS = {
     "stop": "Stop",
@@ -32,8 +36,8 @@ QUESTION_LABELS = {
 }
 
 EMPTY = {
-    "brief": {"schema": "brief/1", "parameters": {}, "lines": [],
-              "style_decisions": []},
+    "brief": {"schema": "brief/1", "parameters": {}, "assumed": [],
+              "assumptions": [], "lines": [], "style_decisions": []},
     "shape": {"schema": "shape/1", "spine": "", "sections": [],
               "relations": [], "anchors": {}, "cut": []},
     "record": {"schema": "record/1", "entries": []},
@@ -206,11 +210,22 @@ def cmd_add_readback(args):
 
 def render_brief(brief):
     params = brief.get("parameters") or {}
+    assumed = set(brief.get("assumed") or [])
+    reasons = {}
+    for item in brief.get("assumptions") or []:
+        if isinstance(item, dict) and item.get("field"):
+            reasons[str(item["field"])] = str(item.get("why") or "")
     out = ["# Brief", ""]
     for label, key in (("Key", "key"), ("Maqam", "maqam"),
                        ("Metre", "meter"), ("Tempo", "tempo")):
-        if params.get(key) not in (None, ""):
-            out.append(f"- **{label}:** {params[key]}")
+        value = params.get(key)
+        if value in (None, ""):
+            continue
+        text = f"- **{label}:** {value}"
+        if key in assumed:
+            why = reasons.get(key)
+            text += f" (assumed: {why})" if why else " (assumed)"
+        out.append(text)
     if len(out) > 2:
         out.append("")
     out.append("## Lines")
@@ -218,7 +233,10 @@ def render_brief(brief):
     if not brief.get("lines"):
         out.append("_No lines yet._")
     for line in brief.get("lines") or []:
-        text = f"- **{line['id']}** ({line.get('role', 'spine')}): {line['text']}"
+        if not isinstance(line, dict):
+            continue
+        text = (f"- **{line.get('id', '?')}** "
+                f"({line.get('role', 'spine')}): {line.get('text', '')}")
         if line.get("checkable"):
             text += f" - checkable: {line['checkable']}"
         out.append(text)
@@ -226,6 +244,8 @@ def render_brief(brief):
     if decisions:
         out += ["", "## Style decisions", ""]
         for d in decisions:
+            if not isinstance(d, dict):
+                continue
             out.append(f"- Kept {d.get('kept', '?')}; dropped "
                        f"{d.get('dropped', '?')} - {d.get('why', '')}")
     return "\n".join(out) + "\n"
@@ -310,6 +330,195 @@ def cmd_render(args):
         with open(os.path.join(d, name), "w", encoding="utf-8") as f:
             f.write(text)
     print(f"[paper] rendered {len(pages)} pages in {d}")
+
+
+# --------------------------------------------------------------------------
+# check-brief and render-brief
+# --------------------------------------------------------------------------
+
+class BriefError(ValueError):
+    pass
+
+
+def _is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _check_parameter(key, value):
+    if key in ("key", "maqam"):
+        if not _is_text(value):
+            raise BriefError(f"parameter {key} must be a non-empty string")
+        return
+    if key == "meter":
+        if not isinstance(value, str):
+            raise BriefError("parameter meter must look like N/D")
+        match = METER_RE.match(value.strip())
+        if not match:
+            raise BriefError("parameter meter must look like N/D")
+        if int(match.group(1)) <= 0 or int(match.group(2)) <= 0:
+            raise BriefError("parameter meter must look like N/D")
+        return
+    if key == "tempo":
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise BriefError("parameter tempo must be an integer in 20..300")
+        if not 20 <= value <= 300:
+            raise BriefError("parameter tempo must be an integer in 20..300")
+
+
+def validate_brief(brief, require_parameters=False):
+    """Return None or raise BriefError with one line."""
+    if not isinstance(brief, dict):
+        raise BriefError("brief.json must be an object")
+    if brief.get("schema") != "brief/1":
+        raise BriefError("schema must be brief/1")
+
+    params = brief.get("parameters")
+    if not isinstance(params, dict):
+        raise BriefError("parameters must be an object")
+    if "metre" in params:
+        raise BriefError("metre is not a parameter; use meter")
+    unknown = [key for key in params if key not in PARAM_KEYS]
+    if unknown:
+        raise BriefError("unknown parameter: " + ", ".join(sorted(unknown)))
+    if require_parameters:
+        missing = [key for key in PARAM_KEYS if key not in params]
+        if missing:
+            raise BriefError("missing parameter: " + ", ".join(missing))
+    for key in PARAM_KEYS:
+        if key in params:
+            _check_parameter(key, params[key])
+
+    lines = brief.get("lines")
+    if not isinstance(lines, list) or not lines:
+        raise BriefError("lines must be a non-empty list")
+    spines = 0
+    for index, line in enumerate(lines, 1):
+        if not isinstance(line, dict):
+            raise BriefError(f"line {index} must be an object")
+        expected = f"B{index}"
+        if line.get("id") != expected:
+            raise BriefError(f"line {index}: id must be {expected}")
+        role = line.get("role")
+        if role not in LINE_ROLES:
+            raise BriefError(
+                f"line {index}: role must be one of: {', '.join(LINE_ROLES)}")
+        if role == "spine":
+            spines += 1
+        if not _is_text(line.get("text")):
+            raise BriefError(f"line {index}: empty text")
+    if spines < 1:
+        raise BriefError("lines need at least one spine")
+
+    decisions = brief.get("style_decisions", [])
+    if not isinstance(decisions, list):
+        raise BriefError("style_decisions must be a list of objects")
+    for index, entry in enumerate(decisions, 1):
+        if not isinstance(entry, dict):
+            raise BriefError(
+                f"style_decisions[{index}] must be an object with kept, "
+                "dropped and why")
+        for key in ("kept", "dropped", "why"):
+            if not _is_text(entry.get(key)):
+                raise BriefError(
+                    f"style_decisions[{index}] must be an object with kept, "
+                    "dropped and why")
+
+    assumed = brief.get("assumed", [])
+    if not isinstance(assumed, list):
+        raise BriefError("assumed must be a list of parameter names")
+    seen_assumed = set()
+    for field in assumed:
+        if not isinstance(field, str) or field not in PARAM_KEYS:
+            raise BriefError(f"assumed field {field!r} is not a parameter")
+        if field in seen_assumed:
+            raise BriefError(f"assumed field {field!r} is listed twice")
+        if field not in params:
+            raise BriefError(f"assumed field {field!r} is not in parameters")
+        seen_assumed.add(field)
+
+    assumptions = brief.get("assumptions", [])
+    if not isinstance(assumptions, list):
+        raise BriefError("assumptions must be a list of field/value/why objects")
+    covered = set()
+    for index, item in enumerate(assumptions, 1):
+        if not isinstance(item, dict):
+            raise BriefError(
+                f"assumptions[{index}]: field, value and why are required")
+        field = item.get("field")
+        if not isinstance(field, str) or field not in seen_assumed:
+            raise BriefError(
+                f"assumptions[{index}]: field must be an assumed parameter")
+        if field in covered:
+            raise BriefError(
+                f"assumptions[{index}]: duplicate assumption for {field}")
+        if not _is_text(item.get("why")):
+            raise BriefError(
+                f"assumptions[{index}]: field, value and why are required")
+        if "value" not in item or item.get("value") is None:
+            raise BriefError(
+                f"assumptions[{index}]: field, value and why are required")
+        if str(item.get("value")) != str(params.get(field)):
+            raise BriefError(
+                f"assumptions[{index}]: value does not match parameter "
+                f"{field}")
+        covered.add(field)
+    missing_assumptions = sorted(seen_assumed - covered)
+    if missing_assumptions:
+        raise BriefError("assumed field has no assumption: "
+                         + ", ".join(missing_assumptions))
+    return None
+
+
+def cmd_check_brief(args):
+    d = song_dir(args)
+    try:
+        brief = load(paths(d)["brief"])
+    except SystemExit as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"[brief] bad brief.json: {exc}", file=sys.stderr)
+        return 1
+    try:
+        validate_brief(brief, require_parameters=args.require_parameters)
+    except BriefError as exc:
+        print(f"[brief] {exc}", file=sys.stderr)
+        return 1
+    print(f"[brief] ok: {d}")
+    return 0
+
+
+def cmd_render_brief(args):
+    d = song_dir(args)
+    brief = load(paths(d)["brief"], EMPTY["brief"])
+    text = render_brief(brief)
+    with open(os.path.join(d, "brief.md"), "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"[paper] rendered brief.md in {d}")
+    return 0
+
+
+def cmd_set_param(args):
+    d = song_dir(args)
+    path = paths(d)["brief"]
+    brief = load(path, EMPTY["brief"])
+    params = brief.setdefault("parameters", {})
+    for pair in args.pairs:
+        key, sep, value = pair.partition("=")
+        key = key.strip()
+        if not sep or key not in PARAM_KEYS:
+            raise SystemExit(
+                f"[paper] set-param needs key=value with key in: "
+                f"{', '.join(PARAM_KEYS)}")
+        if key == "tempo":
+            try:
+                value = int(value.strip())
+            except ValueError:
+                raise SystemExit("[paper] tempo must be an integer")
+        params[key] = value.strip() if isinstance(value, str) else value
+    save(path, brief)
+    print("[paper] set " + ", ".join(args.pairs))
+    return 0
 
 
 # --------------------------------------------------------------------------
@@ -536,6 +745,21 @@ def build_parser():
     p = sub.add_parser("render", help="write the four Markdown pages")
     p.add_argument("song_dir")
     p.set_defaults(func=cmd_render)
+
+    p = sub.add_parser("render-brief", help="write only brief.md")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_render_brief)
+
+    p = sub.add_parser("check-brief", help="validate brief.json")
+    p.add_argument("song_dir")
+    p.add_argument("--require-parameters", action="store_true",
+                   help="require key, maqam, meter and tempo")
+    p.set_defaults(func=cmd_check_brief)
+
+    p = sub.add_parser("set-param", help="set parameters in brief.json")
+    p.add_argument("song_dir")
+    p.add_argument("pairs", nargs="+", metavar="key=value")
+    p.set_defaults(func=cmd_set_param)
 
     p = sub.add_parser("check", help="resolve the citations")
     p.add_argument("song_dir")

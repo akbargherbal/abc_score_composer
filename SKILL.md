@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.0"
+version: "0.3.1"
 description: >-
   Compose a complete two-voice Arabic song score from a brief and a shape.
   The model writes the music; deterministic Python tools handle notation,
@@ -16,6 +16,9 @@ Compose one sung bayt at a time, not a scale walked up and down. You write the
 music. Python checks the notation. Never hand-write ABC and never edit
 `song.abc`.
 
+The `song` agent in the template workspace owns the unattended run. This page is
+the composer's loop once the brief exists.
+
 Every song lives in one folder:
 
 ```text
@@ -25,16 +28,22 @@ song.report.json  song.validation.abc  record.json  read_back.json
 provenance.json
 ```
 
+An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
+`RUN.md` beside these files. The composer reads only `brief.json` and
+`lyrics.txt` from that set.
+
 The paper tool owns the four owner pages: `brief.md`, `shape.md`,
 `record.md`, `read_back.md`. Schema and commands: `references/paper.md`.
 
 ## 1. Brief
 
-Read `brief.json`. The `parameters` block supplies key, maqam, metre and tempo.
-The `lines` block names what the words must carry. Do not read the raw prompt
-again and do not infer a build from free text. If the brief has no tempo, the
-tools use a neutral placeholder and mark it; you choose the tempo and write it
-back.
+Read `brief.json`. The `parameters` block supplies key, maqam, meter and tempo.
+The `meter` key is spelled `meter`, never `metre`. The `lines` block names what
+the words must carry. A value in `assumed` carries its reason in `assumptions`.
+Do not read the raw prompt again and do not infer a build from free text. The
+song agent requires all four parameters before you start. In another flow, a
+missing tempo falls to a neutral placeholder the tools mark; you choose the
+tempo and write it back.
 
 A brief line with an id (`B1`, `B2`, …) is the only citation the record may
 use. `paper.py add brief` appends one line at a time.
@@ -150,7 +159,7 @@ python3 <skill>/scripts/check_lyrics.py <song-dir>
 Package once, after the last clean check:
 
 ```bash
-python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o out.zip
+python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip
 ```
 
 The archive uses the fixed 00–14 slot order. `provenance.json` records reused
@@ -173,8 +182,8 @@ in `provenance.json` with `scripts/corpus_use.py`. Details:
 - If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
   `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.
 
-**References:** `references/paper.md` (the four artifacts), `docs/ROLES.md`
-(the roles and the folder contract), `references/gates.md` (hard gates),
-`references/vocal_craft.md` (craft), `references/metrics.md` (measurements),
-`references/blueprint_schema.md` (fill and form schema), `references/maqam.md`
-(degrees), `references/corpus.md` (source and reuse), `assets/` (examples).
+**References:** `references/paper.md` (the four artifacts and the brief schema),
+`references/gates.md` (hard gates), `references/vocal_craft.md` (craft),
+`references/metrics.md` (measurements), `references/blueprint_schema.md` (fill
+and form schema), `references/maqam.md` (degrees), `references/corpus.md`
+(source and reuse), `assets/` (examples).

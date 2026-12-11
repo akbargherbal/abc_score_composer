@@ -29,20 +29,29 @@ paper.py add record --bar 96 --what "tail changed, head kept" \
     --serves R4 --alternative "copy the chorus"
 paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
 
+paper.py check-brief <song-dir> [--require-parameters]
+paper.py render-brief <song-dir>
+paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
+
 paper.py render <song-dir>
 paper.py check <song-dir>
 paper.py form-plan <song-dir>
 ```
 
 `paper.py add` works on the current folder by default. `--song-dir DIR` points
-it at a song folder elsewhere. `init`, `render`, `check` and `form-plan` take
-the folder as a positional argument.
+it at a song folder elsewhere. `init`, `check-brief`, `render-brief`,
+`set-param`, `render`, `check` and `form-plan` take the folder as a positional
+argument. `render-brief` writes only `brief.md`; `render` writes all four pages.
 
 ## The brief
 
 ```json
 {"schema": "brief/1",
  "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
+ "assumed": ["maqam"],
+ "assumptions": [
+   {"field": "maqam", "value": "hijaz",
+    "why": "the style names Maqam Hijaz"}],
  "lines": [
    {"id": "B1", "role": "spine", "text": "..."},
    {"id": "B2", "role": "example", "text": "...", "checkable": "..."}],
@@ -50,8 +59,30 @@ the folder as a positional argument.
    {"kept": "...", "dropped": "...", "why": "..."}]}
 ```
 
-The parameters block is a field, not a numbered line. B1 is the spine. The tool
-numbers each added line B1, B2, ... and never renumbers.
+The parameters block is a field, not a numbered line. Its keys are exactly
+`key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.
+B1 is the spine. The tool numbers each added line B1, B2, ... and never
+renumbers.
+
+In an unattended run every parameter is present. `assumed` names the values the
+interpreter chose; `assumptions` gives the field, the matching value and the
+reason. `check-brief --require-parameters` makes all four mandatory.
+
+`check-brief` rules:
+
+- `schema` is `brief/1`; `parameters` is an object with no unknown keys and no
+  `metre`;
+- `key` and `maqam` are non-empty strings; `meter` is `N/D`; `tempo` is an
+  integer from 20 to 300;
+- `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
+  `exclusion` or `example`; text is non-empty; at least one line is a spine;
+- `style_decisions` is a list of objects with non-empty `kept`, `dropped` and
+  `why`;
+- `assumed` is a list of parameter names; `assumptions` covers every assumed
+  field with the same value and a reason.
+
+`render-brief` marks an assumed parameter on its line:
+`- **Maqam:** kurd (assumed: the style names Kurdish)`.
 
 ## The shape
 

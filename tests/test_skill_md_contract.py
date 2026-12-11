@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 import unittest
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,9 +61,18 @@ class SkillMdContractTests(unittest.TestCase):
             self.assertIn(heading, self.text, heading)
 
     def test_reference_pointers(self):
-        for pointer in ("references/paper.md", "docs/ROLES.md",
-                        "references/gates.md"):
+        for pointer in ("references/paper.md", "references/gates.md"):
             self.assertIn(pointer, self.text, pointer)
+
+    def test_no_docs_pointer(self):
+        self.assertNotIn("docs/", self.text)
+
+    def test_every_pointer_exists(self):
+        sys.path.insert(0, os.path.join(BASE, "tests"))
+        from support.skill_links import pointers
+        for token in pointers(self.text):
+            self.assertTrue(
+                os.path.exists(os.path.join(BASE, token.rstrip("/"))), token)
 
     def test_no_duplicate_craft_rules_section(self):
         self.assertNotIn("## Four rules", self.text)
