@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 6 (2026-12-11) — the three moves settled (anchors, fill, subtract); the read-back is answerability, not a gate; next theme: the decision record.\
+**Session:** 7 (2026-12-11) — the decision record is the **trace** of a decision, not a list of bold ones; the count is withdrawn (§5.7); the ear-side checks are proposed.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat, whose transcript is not in this workspace. That
@@ -48,8 +48,11 @@ one idea at a time. No corporate-speak, no committee language, no jargon unless
 it is explained in the same breath. If a sentence needs a glossary, rewrite the
 sentence. The owner should never have to ask what a sentence means.
 
-**The facilitator’s known failure modes:** bundling several moves into one turn,
-and treating the skill as fixed while the new ideas are guests. Call it out.
+**The facilitator’s known failure modes:** bundling several moves into one turn;
+treating the skill as fixed while the new ideas are guests; and inventing a test
+that rewards being different — a quota for decisions, a bar for contrarianism.
+Call it out. The count in the decision record was one of these, and it is
+withdrawn (§5.7).
 
 **What the owner is optimizing for.**
 
@@ -73,6 +76,8 @@ and the ear. **Feature or shift?** A feature adds a document, a check or a
 number; a shift changes the unit, the default, the product, the failure, the
 order, the role or the judgment. **No code, no schema, no release** until the
 owner calls for them; the experiment is a later question, not the next step.
+**No quotas.** A document that asks for a fixed number of decisions manufactures
+them; ask *what did you decide*, and take what comes.
 **No append-only edits.** The body says what is true now; the decision log says
 what changed. Adding a new claim without reconciling the old one is how this
 document rots.
@@ -106,10 +111,12 @@ in the middle. The brief is a 5-minute read; its checkable lines are the
 examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
 
-**Where the discussion is (2026-12-11).** It is on the **score stage**. The
-shape, the anchors, the fill and the subtraction are settled (§5.2, §5.4); the
-read-back (§5.4) answers five questions; the decision record is next; the
-composer’s method is a proposal, not code. The vocabulary is settled — **brief**
+**Where the discussion is (2026-12-11, session 7).** It is on the **score
+stage**. The shape, the anchors, the fill and the subtraction are settled (§5.2,
+§5.4); the read-back (§5.4) answers five questions; the decision record is
+settled in part — a trace, not a quota (§5.7) — and its ear-side checks have not
+been exercised; the composer’s method is a proposal, not code. The vocabulary is
+settled — **brief**
 = the reading, **style prompt** = the raw style block, **shape** = the composer’s
 page, **form plan** = the JSON translation — order, bars, the voice split, metre
 changes and copy/tag. The brief carries technical parameters (tempo, maqam,
@@ -151,14 +158,21 @@ said aloud. The unit is whatever the ear can hear — a bar, a part, a phrase, a
 ornament — and reversibility is the only size rule: put the cut back, and
 something must change, or it was tidying.
 
-**Next session: the decision record.** It is a short list of choices: 3–5 real
-choices the composer made that the brief and the shape did not tell it to make,
-with at least one cut. Next time we settle four things, in this order:
+**The decision record, settled in part (2026-12-11).** It is not a list of bold
+choices and it is not a quota. It is a **trace**: four links, so a wrong bar can
+be traced to the stage that made it without a hunt — lyrics → brief (numbered
+B#) → shape (numbered R#) → bar. One line per decision: bar, what, serves,
+alternative; sorted by bar; written at the moment of decision. The only gate is
+that the citations resolve. The four ear-side checks are §5.7.
 
-1. What counts as a real choice, and what is only following instructions.
-2. What the list looks like.
-3. When it is written: while working, or afterward.
-4. How the owner checks it at the end.
+The old wording — 3–5 choices, at least one a cut — is withdrawn. A count is a
+target, and a target is manufactured: the composer would deliver exactly three
+disagreements to satisfy the form, and the record would be theatre. No entry is
+also an answer: it says nobody decided that bar.
+
+The line’s four fields, the moment it is written, and the four checks are
+answered on paper; none has been exercised. The owner has accepted the trace; he
+has not yet seen it used.
 
 Two-context gap parked: nothing yet forces the fill into a separate context. The
 read-back is answerability, not a gate; the ear is the only gate.
@@ -467,15 +481,14 @@ tension the v0223 plan did not resolve.
 
 The composer’s job description, in one line:
 
-> **Obey the brief, argue with it where it is wrong, and fill the gaps with
-> judgement.**
+> **Obey the brief, decide what it leaves open, and say what you decided.**
 
 The v0223 continuation named the seven habits: reads the brief as checkable
 lines; writes the shape before a note; spends attention on the few big decisions;
 subtracts; thinks in contrasts; reads the score as a listener; throws away its
 own good bars. The rarest one is not a habit:
 
-> **It makes a choice nobody asked for, and the choice turns out to be right.**
+> **It decides what the brief left open, and the piece is right because of it.**
 
 That is the gap. A compliant writer produces competence; an interpreting writer
 produces character. The decision record is how we see the difference.
@@ -491,17 +504,19 @@ The brief is one page, two layers: a **5-minute read**, a **60-second retell**.
   examples at the end.
 - **Shape** — the composer’s first act, before a note: one page with the spine,
   the section table, the relations and what was cut (§5.2).
-- **Decision record** — the second half of the deliverable: 3–5 decisions the
-  brief and shape did not specify, each with bar, reason and brief line; at
-  least one is a subtraction. If the composer cannot name three, it filled the
-  gaps with defaults.
+- **Decision record** — the trace (§5.7): one line per decision the brief and
+  shape left open — bar, what, serves (B# or R#), alternative — written at the
+  moment, never to a count. No entry is also an answer: it says nobody decided
+  that bar.
 
 ### 5.1 What the brief carries
 
 The brief is the interpreter’s reading: a spine, exclusions, and a few example
 lines that show how a feeling becomes something the score can be checked
 against. Those lines are examples, not a second document; the composer answers
-them in the read-back, and the ear judges whether they were worth keeping.
+them in the read-back, and the ear judges whether they were worth keeping. The
+lines are **numbered** (B1, B2 …) because the read-back and the decision record
+cite them; an unnumbered line cannot be traced (§5.7).
 
 The brief is not the hard gates. The gates are technical; the brief is
 intentional. The read-back reports what the score did with it; the ear judges
@@ -520,7 +535,8 @@ document** — Markdown is packaging, not the point — with four parts:
 1. **Spine** — one sentence: what this piece is doing.
 2. **Section table** — bars, density, intensity, sounds, job.
 3. **Relations in prose** — the peak, the return and what changed, the silence,
-   what is withheld, what overrules the lyric skeleton.
+   what is withheld, what overrules the lyric skeleton. The relations are
+   **numbered** (R1, R2 …) so the record can cite them (§5.7).
 4. **What was cut** — what the shape decides the piece will not contain. This is
    not the subtraction pass, which runs after the fill and removes what the
    writing produced (§5.4).
@@ -650,8 +666,9 @@ judgement is the only gate left.
   anchor names its change, or it is a copy;
 - the **read-back** answers the shape: where did it overrule the skeleton, where
   is the peak, what returned changed, what was cut;
-- the **decision record** (see §5) names 3–5 decisions the brief and shape did
-  not specify, one of them a subtraction.
+- the **decision record** (see §5.7) names what the brief and the shape left
+  open, one line per decision, each citing a bar and a numbered line; a count is
+  never asked for.
 
 **The fill’s boundary.** The shape fixes the spans and names the three anchor
 bars; the anchor move writes the bars themselves; the fill chooses every bar except
@@ -765,6 +782,83 @@ chord. The exact removal items are listed in `MIGRATION_NOTES.md` §3.6.
 
 The change waits for the implementation pass; no code is touched here.
 
+### 5.7 The decision record: the trace
+
+The record is not a list of bold choices. It is the chain that lets a wrong bar
+be traced to the stage that made it — without a hunt.
+
+```text
+User: lyrics + style
+   │
+   ▼
+Interpreter
+   │  brief, numbered:  B1  B2  B3 …
+   ▼
+Composer
+   │  shape, numbered:  R1  R2  R3 …
+   │  anchors → fill → subtract
+   │  record: bar | what | serves | alternative
+   ▼
+Gates (valid)  →  owner’s ear
+```
+
+**What earns an entry.** Not a count. One question: *if this were wrong, would it
+cost a hunt?* If yes, one line; if no, skip it. The three anchors come first,
+because they are already decisions with bars. A cut usually earns one, because
+“where did that go?” is the first question a listener asks.
+
+**The line.** Four fields, sorted by bar:
+
+| Bar | What | Serves | Alternative |
+|---|---|---|---|
+| 96 | tail changed, head kept | R4 | copy the chorus |
+
+Sorted by bar because that is how it is looked up. The **serves** field is the
+link: a brief line (B#) or a shape relation (R#).
+
+**When it is written.** At the moment of decision, one line. Written afterwards,
+it is a report on the score; written during the work, it is a trace of it.
+
+**The four checks when the ear rejects a bar.**
+
+```text
+bar 96
+   │  1. look it up in the record
+   ▼
+record: serves R4
+   │  does the score do what the entry says?
+   │  no → COMPOSER
+   ▼  2.
+shape: R4 = return, tail changed
+   │  does R4 name a change you can hear?
+   │  no → SHAPE
+   ▼  3.
+brief: B3 = nothing resolves
+   │  is B3 true of the poem?
+   │  no → INTERPRETER
+   ▼  4.
+lyrics
+      do the lyrics resolve?
+      yes → the input contradicted itself
+```
+
+Four lookups, one line each. **No entry, no relation: nobody decided that bar** —
+the fault is the composer’s, and that is the fastest verdict of all.
+
+**The only gate: do the citations resolve?** Every B# exists in the brief, every
+R# in the shape, every bar in the score. A broken citation is decoration, not a
+trace. This is a syntax check, not a taste check; it belongs with the technical
+gates.
+
+**What the record is not.** Not a quota — the count was withdrawn because a
+target gets manufactured. Not a verdict — it says where a choice came from, not
+whether it was good; the ear decides that at link 4. Not proof of independence —
+it cannot show the shape came first (§5.4).
+
+**The two ends meet here.** The brief was written to make intent auditable; the
+record makes the composer’s use of it auditable. Without both, a mismatch at the
+ear has two suspects and no evidence.
+
 ---
 
 ## 6. The roles
@@ -850,10 +944,11 @@ does not read the raw lyrics-and-style document as its brief; it reads the brief
 the shape and the lyrics for syllabification. The brief carries the technical
 parameters (tempo, maqam, meter); the style prompt does not travel.
 
-The composer is allowed to argue with the brief. It is not allowed to replace it
-with its own taste. The difference is the decision record: a choice that serves
-the spine is a decision; a choice that serves the model’s cleverness is an
-Auteur.
+The composer does not argue with the brief. It fills what the brief leaves open,
+and it flags a line it cannot render — one line, one reason, at the bar where it
+happens. That is a translation failure, not a difference of taste. It may not
+replace the brief with its own taste: a choice that serves the spine is a
+decision; a choice that serves the model’s cleverness is an Auteur.
 
 ---
 
@@ -904,6 +999,7 @@ agent back. This table keeps the paradigm-level risks.
 | **Checkbox music** | every check met, nothing felt | trace each line to the brief; the ear |
 | **The checklist as the new validity** | five green checks = “done” | diagnostics, not gates; freeze on the owner’s ear |
 | **The workflow as the product** | fourteen steps, ten tools, no decision record | the traveling artifacts are brief, shape, score, record |
+| **The quota record** | exactly three entries, one cut, reasons that cite nothing | no count; each entry cites a bar and a numbered line; the citations must resolve (§5.7) |
 | **The interpreter as a Mirror / Novelist / Diplomat / Poet** | beautiful prose, no consequence | substitution test; “and therefore?”; one page; the ear |
 | **The brief as a new spec** | composer satisfies adjectives, fills gaps with defaults | the brief is a reading; its checkable lines are examples; the decision record |
 | **Endless deliberation** | document grows; no experiment | end with a question or an experiment |
@@ -920,7 +1016,7 @@ Before code. None passed = feature; several = shift.
 
 | Test | The v0223 plan | Verdict |
 |---|---|---|
-| **1. Unit** — note/bar → decision/shape? | shape, peak, return, decision record (draft) | partial |
+| **1. Unit** — note/bar → decision/shape? | shape, peak, return, decision record as a count of choices | partial |
 | **2. Default** — what happens when nobody decides? | the old intake loop is still the default; the five minimums are the new default | fail |
 | **3. Product** — score → decision record? | score + a one-paragraph note; the record is not yet required | fail |
 | **4. Failure** — is a violated brief line a report, not a gate? | the v0223 plan checks the brief, but as a hard gate; the shift wants a read-back report | partial |
@@ -1003,10 +1099,10 @@ Write it before the run. A run that cannot fail honestly is not an experiment.
 Does the owner judge the brief, and does the facilitator ask **“what did the
 piece decide?”** instead of **“did it pass?”**
 
-The decision record is the answer. Ask for it before the green checks. If the
-composer can name three choices the brief did not specify, and one is a
-subtraction, the situation is producing a writer. If it can only name the
-checks, it is producing a Clerk.
+The decision record is the answer. Ask for it before the green checks. If its
+entries resolve — a real bar, a real line, a reason you can hear at that bar —
+the situation is producing a writer. If the entries are the checks under another
+name, or the count is exactly what was asked for, it is producing a Clerk.
 
 ---
 
@@ -1073,6 +1169,9 @@ is a new row, not an edit of the old one.
 | 2026-12-11 | **Subtraction clears around the anchors**: it does not cut inside the opening, peak or return; it removes what crowds them so they can be heard. An anchor that needs cutting is a revision of a whole-piece decision, said aloud, exactly like the fill (§5.4) | accepted |
 | 2026-12-11 | **The bundle’s provenance is recorded**: `references/v0223_docs.zip` is one expert agent’s output on `ai_agent.abc` (v0.2.21/0.2.22, blind to the skill), compared with `suno_ss2.abc` — a Suno track from `kurd_lyrics_style_antara.txt`, transcribed by SheetSage2. The posture is **adapt**: neither ignore it nor implement it; take the habit, rebuild it in our tools (§0, `MIGRATION_NOTES` §1) | accepted |
 | 2026-12-11 | **Subtraction is one pass after the fill**: it runs before the read-back, because the cutter needs the whole piece to see what is redundant; the unit is whatever the ear can hear — a bar, a part, a phrase, an ornament — and reversibility is the only size rule (§5.4) | accepted |
+| 2026-12-11 | **The decision record is a trace, not a list of bold choices**: four links — lyrics → brief (numbered B#) → shape (numbered R#) → bar; one line per decision (bar, what, serves, alternative), sorted by bar, written at the moment; a wrong bar is traced to its stage in four lookups (§5.7) | accepted |
+| 2026-12-11 | **The count is withdrawn**: “3–5 decisions, at least one a cut” was a quota, and a quota manufactures entries; the record asks what was decided and takes what comes; an unrecorded bar is an undecided bar, and the fault is the composer’s (§5, §5.7, §0) | accepted |
+| 2026-12-11 | **The record’s only gate is citation resolution**: every B# exists, every R# exists, every bar exists; the check is syntax, not taste; the four ear-side checks locate the culprit, but the ear still judges (§5.7, §7) | accepted, unexercised |
 
 ---
 

@@ -152,6 +152,12 @@ the number replaces the relation; §5.2 keeps those numbers out of the plan.
   interpreter is the owner’s representative at the front; that is representation,
   not a counterfeit signature. Without the mandate, it is the interpreter’s
   taste wearing the owner’s name.
+- **The Quota Record** (and **The Theatre**). A record of exactly three
+  decisions, one of them a cut, because the process asked for three. The entries
+  exist for the form, not for the piece; delete them and no one asks where
+  anything came from. The tell is the count: a number is a target, and a target
+  gets manufactured. The theatre is any entry written to show the composer
+  decided — a difference made for the record, not for the bar.
 
 ### 3.4 The four tests
 
@@ -171,6 +177,7 @@ the number replaces the relation; §5.2 keeps those numbers out of the plan.
 | The old loop sentence survives | the order did not change |
 | Every song carries the same chord loop | a default decided before the composer (3.6) |
 | The read-back answers with adjectives | the five questions were not asked |
+| The record has exactly the required number of entries | a quota wrote it |
 | A document claims the owner’s voice but names no delegation | the countersignature |
 
 ### 3.6 The silent default progression
@@ -443,6 +450,32 @@ change, second-line entry and exit, form name, syllable scan); during the fill
 empty and returned bars allowed); after the fill (the five read-back questions,
 each with a bar, and the ear as the gate).
 
+### 5.5 The record’s traps
+
+Every entry is a true sentence that costs nothing to write. That is the danger:
+prose is cheap, and a plausible line looks like a decision.
+
+- **The Quota.** The number is the target, so the entries arrive in the required
+  count. Guard: no count; ask *would this cost a hunt if it were wrong?*
+- **The Fabricated Reason.** A line that cites a bar and a relation that do not
+  mean what it says. Guard: the citations must resolve, and the ear must hear
+  the claim at the bar.
+- **The Retrofit.** Written after the score, every entry is true and none
+  guided. Guard: written at the moment of decision; the anchors are the first
+  three because they exist before the fill.
+- **The Theatre.** An entry that exists to show the composer decided — a
+  difference made for the record. Guard: the choice would be made with no record
+  present.
+- **The Orphan.** A bar with no entry and no relation. Guard: an orphan is a
+  verdict, not a gap — nobody decided that bar, and the fault is the composer’s.
+
+**The citation check.** Every B# exists in the brief, every R# in the shape,
+every bar in the score. A broken citation is decoration, not a trace. That is a
+syntax check, not a taste check, so it belongs with the technical gates.
+
+**The test for all five:** if the record could be deleted and no one would ask
+where a decision came from, it was paperwork.
+
 ---
 
 ## 6. Writing Python in Rust
@@ -537,6 +570,8 @@ nothing.
 
 **Genuinely hard:**
 
+- Making the record a trace, not a quota. A count is easy to audit; the chain is
+  not, and nothing enforces it.
 - Making the shape a source, not a ritual. No tool enforces it.
 - Making the shape independent of the fill (parked). The process cannot by
   itself force the second context; the harness has to.
@@ -563,6 +598,7 @@ changing. Easy to perform; hard to make real.
 | 2 | What is removed to make room in `SKILL.md`? | move detail to references; keep the loop sentence honest |
 | 3 | What is the smallest change that would be absorbed? | the rename alone; it changes no decision |
 | 4 | What counts as “not absorbed”? | the shape changes the form; the ear hears it |
+| 5 | Does the citation check become a script? | later, with the gates; it checks syntax, not taste |
 
 ---
 
