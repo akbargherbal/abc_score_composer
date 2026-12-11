@@ -211,6 +211,33 @@ class AuthorFillTests(unittest.TestCase):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("carries lines", p.stderr)
 
+    def test_twelve_syllables_over_four_bars_make_three_groups_each(self):
+        skeleton = {"meta": {"meter": "4/4", "key": "Dm"}, "sections": [
+            {"id": "v1", "kind": "verse", "bars": [
+                {"syl": "@v1.L1:1-3"}, {"syl": "@v1.L1:4-6"},
+                {"syl": "@v1.L1:7-9"}, {"syl": "@v1.L1:10-12"}]}]}
+        skel_path = self.path("skeleton.json")
+        with open(skel_path, "w", encoding="utf-8") as f:
+            json.dump(skeleton, f)
+        intake_path = self.path("intake.json")
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump({"lines": [{"id": "v1.L1",
+                                  "syllables": ["a"] * 12}]}, f)
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v1.L1": ("1:1 2:1 3:2 " * 4).strip()}, f)
+        out = self.path("fill.json")
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", skel_path, "--lines", lines_path,
+                 "--out", out, "--derive-syl", "--intake", intake_path])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        rows = load(out)["fill"]["v1"]
+        self.assertEqual(len(rows), 4)
+        self.assertEqual([sung_groups(row[0]) for row in rows], [3, 3, 3, 3])
+        for row in rows:
+            self.assertEqual(row[0], "1:1 2:1 3:2")
+            self.assertTrue(str(row[3]).startswith("@v1.L1:"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

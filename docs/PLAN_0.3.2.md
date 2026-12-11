@@ -261,13 +261,13 @@ that `1/11` is “too fine”.
 
 - `scaffold_fill.py`:
   - skip sections with `same_as` (a fill must not contain them);
-  - write `"voc": "rest"` and `"ins": "rest"` plus `"syl"` and a
-    `"_syllables": N` note that the merger ignores;
+  - write `"voc": "rest"` and `"ins": "rest"` plus the `syl` range; the range
+    carries the count, because the merger rejects unknown keys;
   - never put a comment in `voc`.
 - `--check-fill`:
   - keep the per-error JSON;
-  - add a one-line summary to the human output: `N bars still need a vocal
-    line; first at verse_1 bar 1`;
+  - add a `summary` field to the JSON and one line to stderr:
+    `N bars still need a vocal line; first at verse_1 bar 1`;
   - do not change the exit code.
 - `author_fill.py`: no behavior change. Add a test for a 12-syllable line over
   4 bars: the rows carry `3/3/3/3` and each bar sums to the meter.

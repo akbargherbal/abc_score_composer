@@ -1482,6 +1482,19 @@ def _extract_voc_ins(row) -> tuple[str, str, str | None, str | None]:
     return "", "", None, None
 
 
+def _fill_summary(errors: list[dict]) -> str | None:
+    """One human line for the common 'not filled yet' case."""
+    empty = [e for e in errors
+             if e.get("code") == "voc_syl_count"
+             and "0 vocal groups" in str(e.get("msg"))]
+    if not empty:
+        return None
+    first = empty[0]
+    bar = int(first.get("bar") or 0) + 1
+    return (f"{len(empty)} bar(s) still need a vocal line; first at "
+            f"{first.get('section')} bar {bar}")
+
+
 def _validate_fill_against_skeleton(skeleton: dict, fill: dict) -> list[dict]:
     """Validate fill.json against blueprint_skeleton.json before compilation.
     Returns list of error dicts (empty if all ok)."""
@@ -1490,6 +1503,10 @@ def _validate_fill_against_skeleton(skeleton: dict, fill: dict) -> list[dict]:
     fill_sections = fill.get("fill") or {}
 
     for sec_id, skel_sec in skel_sections.items():
+        if skel_sec.get("same_as"):
+            # A same_as section is filled through its source and must not
+            # appear in the fill.
+            continue
         fill_bars = fill_sections.get(sec_id, [])
         skel_bars = skel_sec.get("bars") or []
 
@@ -1615,16 +1632,6 @@ def _validate_fill_against_skeleton(skeleton: dict, fill: dict) -> list[dict]:
                     "bar": i,
                     "msg": f"bar {i+1}: extra bar in fill not in skeleton",
                 })
-
-    # Missing sections in fill
-    for sec_id in skel_sections:
-        if sec_id not in fill_sections:
-            errors.append({
-                "code": "missing_section",
-                "section": sec_id,
-                "bar": None,
-                "msg": f"section {sec_id!r} missing in fill.json",
-            })
 
     return errors
 
@@ -1763,11 +1770,16 @@ def main() -> int:
 
             if args.check_fill:
                 errors = _validate_fill_against_skeleton(skel, fill)
-                if errors:
-                    print(json.dumps({"ok": False, "errors": errors}, indent=2))
-                    return 1
-                print(json.dumps({"ok": True, "errors": [], "msg": "fill.json valid against skeleton"}, indent=2))
-                return 0
+                summary = _fill_summary(errors)
+                result = {"ok": not errors, "errors": errors}
+                if summary:
+                    result["summary"] = summary
+                elif not errors:
+                    result["msg"] = "fill.json valid against skeleton"
+                print(json.dumps(result, indent=2))
+                if summary:
+                    print(f"[check-fill] {summary}", file=sys.stderr)
+                return 1 if errors else 0
         else:
             bp = load_json(args.blueprint)
         intake = load_json(args.intake) if args.intake else None
