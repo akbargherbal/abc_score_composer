@@ -292,9 +292,10 @@ spreadsheet one level up. The fill writes a **bayt** at a time — the ṣadr an
 the check. The unit follows the text’s own shape.
 
 **The subtraction’s boundary.** Subtraction prunes inside the spans the shape
-fixed; a whole-section cut is a shape revision, said aloud. Its test is
-reversibility: put the cut back, and something must change. A cut that could be
-restored without a difference was tidying.
+fixed; a whole-section cut is a shape revision, said aloud. It clears around the
+anchors but does not cut inside them; an anchor cut is a revision, said aloud.
+Its test is reversibility: put the cut back, and something must change. A cut
+that could be restored without a difference was tidying.
 
 The test is still deletion: remove the shape, translate the skeleton into a form
 plan, fill it. If the score is the same, the shape was a caption.

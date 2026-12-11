@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 6 (2026-12-11) — anchors and the fill settled; subtraction prunes within the shape’s spans; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.\
+**Session:** 6 (2026-12-11) — anchors and the fill settled; subtraction prunes within the shape’s spans and clears around the anchors; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat (its transcript is not in this workspace); the
@@ -119,12 +119,13 @@ phrase for prose-like lyrics. Its traps are in `MIGRATION_NOTES` §5.4.
 that repeats a job, a phrase that explains the last one, a part that only
 doubles, an ornament that marks nothing, a repeat that adds nothing. It prunes
 inside the spans the shape fixed; a whole-section cut is a shape revision and
-must be said aloud. The test: putting the cut back must change something, or it
-was tidying.
+must be said aloud. It clears around the three anchors but does not cut inside
+them; an anchor cut is a revision of a whole-piece decision, said aloud. The
+test: putting the cut back must change something, or it was tidying.
 
-**Still open.** Where subtraction stops at the anchors, its unit, and its timing.
-Two-context gap parked: nothing yet forces the fill into a separate context. The
-read-back is answerability, not a gate; the ear is the only gate.
+**Still open.** Subtraction’s unit and its timing. Two-context gap parked:
+nothing yet forces the fill into a separate context. The read-back is
+answerability, not a gate; the ear is the only gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
@@ -624,9 +625,10 @@ at a time, the ṣadr and ʿajuz answering each other, with the **shaṭr** as t
 breath and the **section** as the check; the unit follows the text’s own shape.
 
 **The subtraction’s boundary.** Subtraction prunes inside the spans the shape
-fixed; a whole-section cut is a shape revision, said aloud before it happens. Its
-test is reversibility: put the cut back, and something must change — if nothing
-does, it was tidying.
+fixed; a whole-section cut is a shape revision, said aloud before it happens. It
+clears around the three anchors but does not cut inside them; an anchor cut is a
+revision, said aloud. Its test is reversibility: put the cut back, and something
+must change — if nothing does, it was tidying.
 
 **Output:** the score + the decision record + the checks report. Then the
 technical gates (valid), then the ear (beautiful). The LoRA comes after: its
@@ -1022,6 +1024,7 @@ checks, it is producing a Clerk.
 | 2026-12-11 | **The shape fixes three coordinates, not a list**: the shape fixes the spans and the three anchor bars; the fill chooses every other bar; the read-back reports the bars. Relations are directions, not coordinates — a list of bars to hit is the spreadsheet one level up; a shape that names a fourth bar has started filling (§5.4) | accepted |
 | 2026-12-11 | **The fill’s unit is the bayt**: write a bayt at a time, the ṣadr and ʿajuz answering each other; the shaṭr is the breath and the section is the check; the unit follows the text’s own shape — bayt for a qaṣīda, line for a refrain song, phrase for prose-like lyrics (§5.4) | accepted |
 | 2026-12-11 | **Subtraction prunes within the spans**: it removes bars, phrases, parts, ornaments and repeats inside the sections the shape fixed; a whole-section cut is a shape revision and must be said aloud, not slid in at the end. The test is reversibility: put the cut back, and something must change, or it was tidying (§5.4) | accepted |
+| 2026-12-11 | **Subtraction clears around the anchors**: it does not cut inside the opening, peak or return; it removes what crowds them so they can be heard. An anchor that needs cutting is a revision of a whole-piece decision, said aloud, exactly like the fill (§5.4) | accepted |
 
 ---
 
