@@ -727,6 +727,8 @@ def build_plan_sections(out: dict, plan: dict,
     """
     recompose = recompose or set()
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
+    density = out.setdefault("density", {"warnings": [], "errors": [],
+                                         "allowed": None})
     source_sections = out.get("sections") or []
     by_name = {s["key"]: s for s in source_sections}
     built: dict[str, dict] = {}
@@ -766,6 +768,19 @@ def build_plan_sections(out: dict, plan: dict,
                     n = min(n, remaining - (len(recs) - i - 1))
                 allocations.append((rec, n))
                 remaining -= n
+
+        # A line carries a lyric-driven budget from `est_bars`.  The form plan
+        # may compress it, but not silently: record every line below budget.
+        for rec, nbars in allocations:
+            budget = int(rec.get("est_bars") or 0)
+            if budget and nbars < budget:
+                density["warnings"].append({
+                    "line": rec["id"],
+                    "section": sid,
+                    "syllables": int(rec.get("count") or 0),
+                    "bars": int(nbars),
+                    "budget": budget,
+                })
 
         bars: list[dict] = []
 
@@ -1141,6 +1156,12 @@ def main() -> int:
                          "for this section id; repeat or comma-separate ids")
     ap.add_argument("--cadence-reserve", type=int, default=0, metavar="N",
                     help=argparse.SUPPRESS)
+    ap.add_argument("--strict-density", action="store_true",
+                    help="exit 1 when a line gets fewer bars than its "
+                         "lyric-driven est_bars")
+    ap.add_argument("--allow-dense", default=None, metavar="REASON",
+                    help="accept a compressed form plan and record the reason "
+                         "(downgrades --strict-density)")
     ap.add_argument("--seeds", type=int, default=3,
                     help="reviewer only: print at most N optional phrase seeds "
                          "(default 3, 0=off, cap 3)")
@@ -1345,6 +1366,13 @@ def main() -> int:
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars
     budget["bars_delta"] = actual_bars - int(budget["cap_bars"])
+    density = out.setdefault("density", {"warnings": [], "errors": [],
+                                         "allowed": None})
+    if args.allow_dense:
+        density["allowed"] = args.allow_dense
+        density["errors"] = []
+    elif args.strict_density:
+        density["errors"] = list(density["warnings"])
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2, sort_keys=False)
@@ -1357,7 +1385,7 @@ def main() -> int:
 
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=2 if args.pretty else None))
-        return 0
+        return 1 if density.get("errors") else 0
 
     print(f"STYLE maqam={style.get('maqam')} mood={style.get('mood')!r} tempo={tempo}")
     print("CORPUS source=4-5/5-star Arabic pop (670 songs; 599 deduped; "
@@ -1378,6 +1406,14 @@ def main() -> int:
         print(f"WINDOW {win['min_s']}-{win['max_s']} s "
               f"(cap {win['cap_s']} s, p95 raw {win['raw_s']} s)")
     print(f"SKELETON {skeleton_path}  (fill voc/ins; syl is an optional override)")
+    for row in density.get("warnings") or []:
+        print(f"[density] {row['line']}: {row['syllables']} syllables in "
+              f"{row['bars']} bar(s); budget is {row['budget']} bars")
+    if density.get("allowed"):
+        print(f"[density] allowed: {density['allowed']}")
+    if density.get("errors"):
+        print(f"[density] {len(density['errors'])} line(s) below budget; fix the "
+              f"form plan or pass --allow-dense \"reason\"", file=sys.stderr)
     if line_plan is not None:
         for line in card_lines(line_plan, line_records, sections):
             print(line)
@@ -1437,7 +1473,7 @@ def main() -> int:
                 for line in build_seed_block(out, bank.get("phrases") or [],
                                              args.seeds):
                     print(line)
-    return 0
+    return 1 if density.get("errors") else 0
 
 
 if __name__ == "__main__":

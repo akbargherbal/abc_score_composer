@@ -386,7 +386,8 @@ class IntakePlanTests(unittest.TestCase):
             self.assertIn("| end ", row)
             self.assertIn(item["ending"], row)
 
-        section_rows = [ln for ln in stdout.splitlines() if ln.startswith("[")]
+        section_rows = [ln for ln in stdout.splitlines()
+                        if ln.startswith("[") and not ln.startswith("[density]")]
         self.assertEqual(len(section_rows), len(data["sections"]))
         for row, sec in zip(section_rows, data["sections"]):
             self.assertIn(sec["name"], row)

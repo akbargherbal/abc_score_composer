@@ -2,13 +2,13 @@
 
 Branch: `release/0.3.2`
 Plan: `docs/PLAN_0.3.2.md`
-Last updated: 2026-12-11   Tests: 337 passed, 4 skipped
-Next: W1 — the density guard in `intake_lyrics.py`.
+Last updated: 2026-12-11   Tests: 342 passed, 4 skipped
+Next: W2 — the `SKILL.md` truth pass.
 
 ## 0.3.2 — make `fill.json` writable
 
 - [x] W0 baseline: `abc2midi`, branch, tag `pre-0.3.2`, suite green
-- [ ] W1 density guard: compare each line’s bars to `est_bars`
+- [x] W1 density guard: compare each line’s bars to `est_bars`
 - [ ] W2 `SKILL.md` truth pass: name the three helpers, remove false rules
 - [ ] W3 fraction table: `.33` is `21/64`; `1/11` is off-grid
 - [ ] W4 helper polish: legal scaffold, `same_as` skip, check summary
