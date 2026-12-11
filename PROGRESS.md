@@ -2,15 +2,15 @@
 
 Branch: `release/0.3.0`
 Plan: `docs/PLAN_0.3.0.md`
-Last updated: 2026-12-11   Tests: 284 passed, 3 skipped (abc2midi present)
-Next: W2 `scripts/check_lyrics.py` and `tests/test_lyrics_fidelity.py`.
+Last updated: 2026-12-11   Tests: 292 passed, 3 skipped (abc2midi present)
+Next: W3 intake re-cut: scan, mandatory form plan, no chords, reader split.
 
 ## 0.3.0 — the paradigm release
 
 - [x] 0 baseline: branch `release/0.3.0`, tag `pre-0.3.0` pushed
 - [x] 1 clean out: archive 0.2.x docs, new `PROGRESS.md`, in-progress README (C1)
 - [x] 2 `paper.py` + schemas (C2)
-- [ ] 3 `check_lyrics.py` (C3)
+- [x] 3 `check_lyrics.py` (C3)
 - [ ] 4 intake re-cut: scan, mandatory form plan, no chords, reader split (C4)
 - [ ] 5 inspector reader split (C5)
 - [ ] 6 packaging `--song-dir` (C6)
