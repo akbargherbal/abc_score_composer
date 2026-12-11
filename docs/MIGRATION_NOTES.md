@@ -30,6 +30,8 @@ document keeps the anticipated problems visible while we do that.
 - **No code, no schema.** This is anticipation, not implementation.
 - If a finding is settled, it moves to the deliberation’s decision log; if it is
   wrong, it is replaced. This file is not a second deliberation.
+- **§8 is the working list.** Everything before it is risk and reasoning; §8 is
+  what the implementation plan is built from.
 
 ---
 
@@ -590,7 +592,94 @@ changing. Easy to perform; hard to make real.
 
 ---
 
-## 8. Open questions
+## 8. The migration inventory: keep, adapt, retire, build
+
+**Why this section exists.** Eight sessions designed the chain; nothing in it is
+wired. This is the working list the implementation plan will be built from. It
+sorts the existing skill by the charter’s four tests, not by taste.
+
+**The sorting rule** (`docs/ai_tools_principles.md`):
+
+| Test | Question | If yes |
+|---|---|---|
+| Costly error | Does leaving it out cause a silent counting or memory error? | build it |
+| Coverage | Is the reference closed, with no exceptions? | it may be a hard gate |
+| Expert | Can an expert break it and still be right? | never a gate |
+| Separation | Is it a statistic from liked work? | reviewer only |
+
+**Keep.** The parser, the compiler, bar sums, native ABC, `abc2midi`,
+`DURATION unrepresentable`, the syllable and metre scan, `form_plan/1` as the
+structural JSON, provenance receipts, local repair by bar range. Counting and
+syntax are the charter’s first category, and they already work.
+
+**Adapt.**
+
+- **The inspector card** — from pass/fail to evidence: bars and numbers, read by
+  the reviewer, not a target for the composer.
+- **The report** — add the five read-back answers (deliberation §5.4).
+- **`compare.py`** — becomes selection at the situation level: N candidates, a
+  blind structural filter, the owner’s ear picks (E6). The filter may not judge
+  taste.
+- **The blind critique** — a report, never a role or a gate.
+- **The alignment check** — keep one note per syllable; phrase-end alignment
+  becomes a marked exception, because melisma is legitimate.
+
+**Retire.**
+
+- The header-only intake path. Lyric headers may not decide the form.
+- Target-form print, seeds and p50s **in the composer’s context**. The same
+  numbers after the score are a mirror; before it, they are a ruler.
+- `test_separation`, `--strict`, and the target bands as targets.
+- The five minimums as gates.
+- `plan_lint`, and the v0223 plan’s density/intensity/register fields.
+- “Freeze when green.”
+- The silent chord loop (§3.6).
+- “One file, one pass” as a rule. The blueprint stays as the score format; it
+  stops being the only artifact.
+
+**Build — from scratch, and it is little.**
+
+1. **Numbered brief lines** (B1, B2 …). A convention, not code.
+2. **Numbered shape relations** (R1, R2 …). A convention.
+3. **The record, and a home for it in the package.**
+4. **The citation check** — a small script: every B# exists, every R# exists,
+   every bar exists. It is a syntax check, so it may be a hard gate.
+5. **The composer role rewrite** — text: brief → shape → form plan → anchors →
+   fill → subtract → read-back + record.
+
+**The one real machine: selection.** N candidates, a blind structural filter,
+the owner’s ear. It is the only item that changes the situation rather than the
+wiring, and it is E6 — after E1.
+
+**Two gaps this list exposes.**
+
+- The deliberation says measurements stay; the charter says liked-work
+  statistics never reach the agent. Both hold if the split is stated: the
+  technical report (bar sums, errors) goes to the composer; the statistical
+  report (p50s, bands, separation) goes to the owner.
+- The v0223 plan’s Step 1 gate — “at least ten checkable lines” — is a quota,
+  the same disease as the withdrawn decision count.
+
+**What must not be built.** A new taste gate; a band the composer chases; a plan
+linter; a quota on decisions; a scorecard that reaches the composer; a second
+document that repeats the brief. Each would re-import the old paradigm under a
+new name.
+
+**The launch pad: seven questions for the implementation plan.**
+
+1. Where does the brief live, and how are its lines numbered?
+2. Where do the shape relations live, and how are they numbered?
+3. Where does the record live in the package, and what reads it?
+4. What does the composer role say, in what order, and what does it no longer
+   read?
+5. What leaves the composer’s context: seeds, p50s, the target form, the chord
+   loop?
+6. What is the smallest citation check, and where does it run?
+7. What must exist before E1 can fail honestly?
+
+---
+
+## 9. Open questions
 
 | # | Question | Lean |
 |---|---|---|
@@ -602,7 +691,7 @@ changing. Easy to perform; hard to make real.
 
 ---
 
-## 9. Pointers
+## 10. Pointers
 
 | Document | What it is |
 |---|---|

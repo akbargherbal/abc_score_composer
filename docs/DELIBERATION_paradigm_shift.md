@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 7 (2026-12-11) — **closed**: the decision record is a **trace**, not a list of bold ones; the count is withdrawn (§5.7); nothing was drilled, so the trace is unexercised until E1. **Next theme (proposed):** what must change for the chain to exist — numbered lines, the record in the package, the role’s loop.\
+**Session:** 7 (2026-12-11) — **closed**: the decision record is a **trace**, not a list of bold ones; the count is withdrawn (§5.7); nothing was drilled, so the trace is unexercised until E1. **Next theme:** the implementation plan, built from the inventory in `MIGRATION_NOTES` §8.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat, whose transcript is not in this workspace. That
@@ -190,9 +190,9 @@ filter, not a repair. The score’s share is *what* and *when*; the LoRA’s is
 
 **The migration record.** The findings are kept in `docs/MIGRATION_NOTES.md`:
 vocabulary, the paper-artifact anti-patterns, the shape as a source, the
-anti-ritual conditions, the toolchain carriers, the difficulty and the open
-questions. That is the theme for the next sessions — anticipate the problems
-before changing anything.
+anti-ritual conditions, the toolchain carriers, the difficulty, the inventory
+(§8) and the open questions. That is the theme for the next sessions —
+anticipate the problems before changing anything.
 
 **Parked, not queued.** E1/E2 are drafted. They wait until the integration
 discussion settles and the owner calls for them. The stop rule stays in §10.1.
@@ -1175,6 +1175,7 @@ is a new row, not an edit of the old one.
 | 2026-12-11 | **The count is withdrawn**: “3–5 decisions, at least one a cut” was a quota, and a quota manufactures entries; the record asks what was decided and takes what comes; an unrecorded bar is an undecided bar, and the fault is the composer’s (§5, §5.7, §0) | accepted |
 | 2026-12-11 | **The record’s only gate is citation resolution**: every B# exists, every R# exists, every bar exists; the check is syntax, not taste; the four ear-side checks locate the culprit, but the ear still judges (§5.7, §7) | accepted, unexercised |
 | 2026-12-11 | **Session 7 closed**: the record is settled as a trace and left unexercised; a drill on invented data would be theatre, and `out.zip` cannot test the chain because it has no numbered lines and no record; the first real use is E1 (§5.7) | accepted |
+| 2026-12-11 | **The migration inventory is recorded** (`MIGRATION_NOTES` §8): keep / adapt / retire / build, sorted by the charter’s four tests; the migration is mostly deletion and rewiring — four wires, one check, one machine (selection); the next session writes the implementation plan from the inventory’s seven questions | accepted |
 
 ---
 
@@ -1190,7 +1191,7 @@ is a new row, not an edit of the old one.
 | `references/v0223_docs.zip` → `docs/music_terms_for_abc_evaluation.md` | the vocabulary: texture, tessitura, cadence, prosody, qaṣīda, mazhab |
 | `local_workspace/out.zip` | the composer’s run (local and gitignored): intake, skeleton, fill, score, report |
 | `references/v0223_docs.zip` → `docs/scores.zip` | the reference material: `suno_ss2.abc`, `ai_agent.abc`, the clip |
-| `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, toolchain carriers, difficulty and open questions |
+| `docs/MIGRATION_NOTES.md` | the migration record: vocabulary, anti-patterns, toolchain carriers, difficulty, the inventory (§8) and open questions |
 | `docs/ai_tools_principles.md` | the charter |
 | `sessions/from_the_end/P0_RESULT.md` | the free-run evidence |
 | `docs/CORPUS_REUSE_NOTE.md` | the corpus reuse policy |
