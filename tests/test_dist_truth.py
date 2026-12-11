@@ -13,8 +13,11 @@ import zipfile
 import pytest
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKILL = os.path.join(BASE, "dist", "abc-score-writer-0.3.1.skill")
-SOURCE = os.path.join(BASE, "dist", "abc-score-writer-0.3.1.zip")
+with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
+    VERSION = f.read().strip()
+SKILL = os.path.join(BASE, "dist", f"abc-score-writer-{VERSION}.skill")
+SOURCE = os.path.join(BASE, "dist", f"abc-score-writer-{VERSION}.zip")
+PREFIX = f"abc-score-writer-{VERSION}/"
 
 pytestmark = pytest.mark.skipif(
     not (os.path.isfile(SKILL) and os.path.isfile(SOURCE)),
@@ -35,7 +38,7 @@ def sha256(path: str) -> str:
 
 
 def test_skill_is_the_runtime_bundle():
-    prefix = "abc-score-writer-0.3.1/"
+    prefix = PREFIX
     got = [name[len(prefix):] for name in names(SKILL)
            if name.startswith(prefix)]
     for name in (".opencode/agents/song.md",
@@ -55,16 +58,12 @@ def test_skill_is_the_runtime_bundle():
 
 def test_zip_is_the_source_archive():
     got = names(SOURCE)
-    assert "abc-score-writer-0.3.1/README.md" in got
-    assert "abc-score-writer-0.3.1/tests/test_paper.py" in got
-    assert "abc-score-writer-0.3.1/docs/CONTEXT.md" in got
-    assert "abc-score-writer-0.3.1/agents/song.md" in got
-    assert "abc-score-writer-0.3.1/install.sh" in got
-    assert not any(name.startswith("abc-score-writer-0.3.1/.git/")
-                   for name in got)
-    assert not any(name.startswith("abc-score-writer-0.3.1/.opencode/")
-                   for name in got)
-    assert "abc-score-writer-0.3.1/dist/abc-score-writer-0.3.1.zip" not in got
+    for name in ("README.md", "tests/test_paper.py", "docs/CONTEXT.md",
+                 "agents/song.md", "install.sh"):
+        assert PREFIX + name in got, name
+    assert not any(name.startswith(PREFIX + ".git/") for name in got)
+    assert not any(name.startswith(PREFIX + ".opencode/") for name in got)
+    assert PREFIX + f"dist/abc-score-writer-{VERSION}.zip" not in got
 
 
 def test_the_two_artifacts_are_not_identical():
@@ -77,7 +76,7 @@ def test_docs_describe_two_jobs():
         readme = f.read().lower()
     with open(os.path.join(BASE, "CHANGELOG.md"), encoding="utf-8") as f:
         changelog = f.read()
-    entry = changelog.split("## 0.3.1", 1)[1].split("## 0.3.0", 1)[0].lower()
+    entry = changelog.split(f"## {VERSION}", 1)[1].split("\n## ", 1)[0].lower()
     text = readme + "\n" + entry
     assert "byte-identical" not in text
     assert "runtime bundle" in text
@@ -90,7 +89,7 @@ def test_extracted_source_suite_is_green():
     tmp = tempfile.mkdtemp(prefix="dist_suite_")
     with zipfile.ZipFile(SOURCE) as z:
         z.extractall(tmp)
-    root = os.path.join(tmp, "abc-score-writer-0.3.1")
+    root = os.path.join(tmp, f"abc-score-writer-{VERSION}")
     p = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=root,
                        capture_output=True, text=True)
     assert p.returncode == 0, p.stdout[-4000:] + p.stderr[-2000:]

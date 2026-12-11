@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.2
+
+**A fill you can actually write.** The composer no longer does bar arithmetic in
+its head. It writes one pitch string per lyric line, and the helper cuts that
+string into bars. When a plan squeezes a line, the tool names the line.
+
+### The fill path
+
+- **`author_fill.py` is the normal path.** Write one degree string per lyric
+  line in `lines.json`; `--derive-syl` cuts it at the bar lines and counts the
+  groups in each bar. A note that crosses a bar line is an error; use a tie.
+- **`scaffold_fill.py` makes a legal grid.** Every bar is `rest`, and the `syl`
+  range carries its syllable count. `same_as` sections stay out of the fill.
+- **`--check-fill` says what is missing.** It adds a summary such as
+  `24 bars still need a vocal line; first at verse_1 bar 1`.
+- **`SKILL.md` names the three helpers** and drops the false bar-by-bar rule.
+
+### The lyric budget
+
+- **Intake compares each line’s bars to its `est_bars`.** A plan that gives a
+  fourteen-syllable line one bar is named, line by line.
+- **`--strict-density` stops the run.** `--allow-dense "reason"` records an
+  intentional exception instead.
+
+### The duration rule
+
+- **Decimals and the grid are explained correctly.** `.33` rounds to `21/64`,
+  so `3 × .33` is `63/64` and the bar is short. `1/3` and `1/11` are exact but
+  off-grid. `SKILL.md` and `references/blueprint_schema.md` now agree.
+
 ## 0.3.1
 
 **The unattended song session.** Open a session in a song workspace, paste

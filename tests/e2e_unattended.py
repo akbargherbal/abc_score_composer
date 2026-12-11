@@ -30,8 +30,10 @@ import tempfile
 import zipfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
+    VERSION = f.read().strip()
 TEMPLATE = os.path.join(BASE, "docs", "templates",
-                        "abc-song-template-0.3.1.zip")
+                        f"abc-song-template-{VERSION}.zip")
 ARCHIVE = os.path.join(BASE, "references", "v0223_docs.zip")
 LYRIC_NAME = "kurd_lyrics_style_antara.txt"
 

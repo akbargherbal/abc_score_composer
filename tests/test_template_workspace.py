@@ -8,8 +8,10 @@ import os
 import zipfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
+    VERSION = f.read().strip()
 ZIP = os.path.join(BASE, "docs", "templates",
-                   "abc-song-template-0.3.1.zip")
+                   f"abc-song-template-{VERSION}.zip")
 ROOT = "song-workspace/"
 AGENTS = ("song.md", "interpreter.md", "composer.md")
 

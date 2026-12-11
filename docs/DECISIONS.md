@@ -13,3 +13,8 @@ Live decisions for 0.3.x. The 0.2.x deliberation is archived at
 | 2026-12-11 | **0.3.1 installs OpenCode agents; `--claude` remains skill-only** | accepted |
 | 2026-12-11 | **`.skill` is the runtime bundle; `.zip` is the source archive**; they are not byte-identical | accepted |
 | 2026-12-11 | **A real Antara run is the release test**; the input is extracted from `references/v0223_docs.zip` and its nested scores archive | accepted |
+| 2026-12-11 | **`fill.json` v1 stays in 0.3.2**; a pitch-only fill and `rhythm_skeleton.py` wait for 0.4.0 | accepted |
+| 2026-12-11 | **One degree string per lyric line is the default**; `author_fill.py` cuts it into bars | accepted |
+| 2026-12-11 | **Intake warns when a line has fewer bars than `est_bars`**; `--strict-density` fails and `--allow-dense "reason"` records an exception | accepted |
+| 2026-12-11 | **The scaffold emits only legal `rest` bars**; `same_as` sections stay out of `fill.json` | accepted |
+| 2026-12-11 | **No musicality or form-label gate in 0.3.2**; those wait for the review stage | accepted |

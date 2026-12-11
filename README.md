@@ -9,7 +9,7 @@ measure; they do not compose. A report is a question, not an order.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.1.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.2.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -166,7 +166,7 @@ percentiles by default; they are reviewer material. Record what was reused in
 a time and never removes the agents folder; other agents survive `--force`.
 
 `--claude` installs the skill under `.claude/skills/` and prints a warning:
-agent files are OpenCode-only in 0.3.1. `--force` replaces an existing skill
+agent files are OpenCode-only. `--force` replaces an existing skill
 install; `--smoke` runs the deployed end-to-end check and validates the agent
 files. The repository root is the skill folder. Tests, docs and development
 scripts are not copied.
@@ -185,9 +185,9 @@ apt-get install abcmidi`, `brew install abcMIDI`, or set
 
 Two artifacts, two jobs:
 
-- `dist/abc-score-writer-0.3.1.skill` — the **runtime bundle**: the installed
+- `dist/abc-score-writer-0.3.2.skill` — the **runtime bundle**: the installed
   skill and the three agents. No tests, no docs, no project config.
-- `dist/abc-score-writer-0.3.1.zip` — the **source archive**: the full
+- `dist/abc-score-writer-0.3.2.zip` — the **source archive**: the full
   repository, including tests and docs.
 
 They are different files with different jobs. One runs; one is the record.
@@ -197,7 +197,7 @@ They are different files with different jobs. One runs; one is the record.
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.1.zip
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.2.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The

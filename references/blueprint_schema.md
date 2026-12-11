@@ -81,7 +81,7 @@ no syllable.
 Parentheses group notes sung on one syllable: `(b2:.25 1:.25 b2:.5)` is one
 syllable, three notes; groups cannot nest or be empty.
 
-### Exact fractions (not decimals)
+### Fractions, decimals and the grid
 
 The compiler uses rational arithmetic. A decimal is rounded to a 1/64 fraction,
 and the rounded value may still miss the bar:
@@ -90,7 +90,7 @@ and the rounded value may still miss the bar:
 |---|---|---|
 | `1:1 2:1 1:2` | ✓ 4 beats | integers |
 | `1:1/4 2:1/4 3:1/4 4:1/4 5:1 6:1 7:1` | ✓ 4 beats | four 1/4-beat notes plus three beats |
-| `1:.33 2:.33 3:.33 4:1 5:2` | ✗ bar_sum | each `.33` is `21/64`; `3 × .33 = 63/64`, plus 3 beats = `255/64`, short by `1/64` |
+| `1:.33 2:.33 3:.33 4:1 5:2` | ✗ bar_sum | each `.33` is `21/64`; the three make `63/64`, so the bar is short by `1/64` |
 | `1:1/3 2:1/3 3:1/3 4:1 5:2` | ✗ grid | `1/3` is exact but not a multiple of a 1/8 beat |
 | `1:1/11` × 11 plus 3 beats | ✗ grid | exact but off-grid; the smallest grid step is a 1/8 beat |
 
@@ -114,9 +114,11 @@ the string at the bar lines, and writes one row per bar. `--derive-syl` rewrites
 each bar’s `syl` range from the groups actually written. A note that crosses a
 bar line is an error; use a tie.
 
-`scaffold_fill.py` prints a per-bar template with each bar’s syllable count.
-`compile_abc.py --check-fill` checks bar sums and syllable counts without
-writing ABC.
+`scaffold_fill.py` prints a legal per-bar template: each bar is `rest`, and its
+`syl` range gives the syllable count. `same_as` sections are left out because
+they are filled through their source. `compile_abc.py --check-fill` checks bar
+sums and syllable counts without writing ABC, and sums up the bars that still
+need a vocal line.
 
 ## Motifs and reuse
 

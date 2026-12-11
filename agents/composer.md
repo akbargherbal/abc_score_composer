@@ -60,8 +60,10 @@ Read `SKILL.md` at the skill path for the loop. Use its scripts with
    mandatory; the lyric headers never decide the form.
 4. **Words.** Keep `lyrics_working.txt` in the source word order. Tags,
    punctuation and line breaks are free. Tashkeel is text.
-5. **Write.** Run intake with the brief and the form plan for the mechanical
-   skeleton, then write `fill.json`. Work anchors, then fill, then subtract.
+5. **Write.** Run intake with the brief, the form plan and `--strict-density`.
+   Write one degree string per lyric line, cut it with `author_fill.py
+   --derive-syl`, use `scaffold_fill.py` for a blank grid, then check with
+   `--check-fill`. Work anchors, then fill, then subtract.
 6. **Inspect.** Compile and run the technical card. Fix every hard gate. Change
    the smallest unit and recompile; never edit `song.abc`.
 7. **Read-back and record, then deliver.** Answer the five questions in

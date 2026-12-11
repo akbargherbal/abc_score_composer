@@ -1,7 +1,8 @@
 # Implementation Plan — 0.3.2: make `fill.json` writable
 
 **Date:** 2026-12-11
-**Status:** proposed. No code changes until the owner approves §2.
+**Status:** approved; implemented on `release/0.3.2`. The tag waits for the
+owner’s real session.
 **Base:** `release/0.3.1` at `0c9cec2`, plus this plan commit; `VERSION` 0.3.1
 **Source:** `docs/archive/bug_report_v0.3.1.md` (the report as filed)
 **One sentence:** the composer writes one line of music at a time; the tools cut

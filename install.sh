@@ -193,7 +193,7 @@ done
 
 agent_count=0
 if [ "$claude" -eq 1 ]; then
-  echo "[claude] agent files are OpenCode-only in 0.3.1"
+  echo "[claude] agent files are OpenCode-only"
 else
   mkdir -p "$agents_dest"
   for name in "${AGENT_FILES[@]}"; do
@@ -219,7 +219,7 @@ echo "  destination: $dest"
 echo "  skill ID: $SKILL_ID"
 echo "  files: $count"
 if [ "$claude" -eq 1 ]; then
-  echo "  agents: skipped (OpenCode-only in 0.3.1)"
+  echo "  agents: skipped (OpenCode-only)"
 else
   echo "  agents: $agents_dest ($agent_count copied)"
 fi

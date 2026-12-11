@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.1"
+version: "0.3.2"
 description: >-
   Compose a complete two-voice Arabic song score from a brief and a shape.
   The model writes the music; deterministic Python tools handle notation,
@@ -123,10 +123,10 @@ Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
 with `compile_abc.py --skeleton ... --fill ... --check-fill` before a full
 compile. Hand-write a bar only to override it.
 
-Durations are quarter-note beats. Use grid fractions: `1/8`, `1/4`, `1/2`,
-`3/4`, `1`, `3/2`. A decimal is rounded to a 1/64 fraction, so `3 × .33` is
-`63/64` and the bar is short. `1/3` and `1/11` are exact but off-grid; use a tie
-or the nearest grid value.
+Durations are quarter-note beats. Use grid fractions such as `1/8`, `1/4`,
+`1/2`, `3/4`, `1`, `3/2`. A decimal is rounded to a 1/64 fraction, so `3 × .33`
+is `63/64` and the bar is short. `1/3` and `1/11` are exact but off-grid; use a
+tie or the nearest grid value.
 
 Work in this order:
 
