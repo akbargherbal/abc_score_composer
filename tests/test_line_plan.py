@@ -21,8 +21,10 @@ SKELETON = os.path.join(ASSETS, "example_blueprint_skeleton.json")
 FILL = os.path.join(ASSETS, "example_fill.json")
 INTAKE = os.path.join(ASSETS, "example_intake.json")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(BASE, "tests"))
 
 from intake_lyrics import syllabify_line  # noqa: E402
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 from line_plan import (  # noqa: E402
     build_plan, card_lines, load_profile,
 )
@@ -177,9 +179,19 @@ class CompilerPlanTests(unittest.TestCase):
 
 class LegacyModeTests(unittest.TestCase):
     def _intake(self, script, prompt, out, skeleton, *extra):
+        tmp = os.path.dirname(out)
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"),
+                                    tempo=74)
+        brief = os.path.join(tmp, "brief.json")
+        with open(brief, "w", encoding="utf-8") as f:
+            json.dump({"schema": "brief/1",
+                       "parameters": {"key": "Dm", "maqam": "bayati",
+                                      "meter": "2/4", "tempo": 74},
+                       "lines": [], "style_decisions": []}, f)
         return subprocess.run(
             [sys.executable, script, "--in", prompt, "-o", out,
-             "--skeleton", skeleton, *extra],
+             "--skeleton", skeleton, "--form-plan", plan, "--brief", brief,
+             *extra],
             capture_output=True, text=True, cwd=BASE, check=True)
 
     def test_plan_mode_is_opt_in(self):
@@ -316,9 +328,18 @@ class IntakePlanTests(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="abc_line_plan_")
         out = os.path.join(tmp, "intake.json")
         skel = os.path.join(tmp, "skeleton.json")
+        plan = write_plan_from_path(LYRICS, os.path.join(tmp, "plan.json"),
+                                    tempo=74)
+        brief = os.path.join(tmp, "brief.json")
+        with open(brief, "w", encoding="utf-8") as f:
+            json.dump({"schema": "brief/1",
+                       "parameters": {"key": "Dm", "maqam": "bayati",
+                                      "meter": "2/4", "tempo": 74},
+                       "lines": [], "style_decisions": []}, f)
         p = subprocess.run(
             [sys.executable, os.path.join(SCRIPTS, "intake_lyrics.py"),
-             "--in", LYRICS, "-o", out, "--skeleton", skel, *extra],
+             "--in", LYRICS, "-o", out, "--skeleton", skel,
+             "--form-plan", plan, "--brief", brief, *extra],
             capture_output=True, text=True, cwd=BASE, check=True)
         with open(out, encoding="utf-8") as f:
             data = json.load(f)

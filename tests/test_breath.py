@@ -14,6 +14,8 @@ from fractions import Fraction
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 from compile_abc import breath_shortfall, compile_blueprint  # noqa: E402
 from intake_lyrics import bar_syllable_ranges  # noqa: E402
 from validate_and_inspect import print_auto_breath  # noqa: E402
@@ -206,11 +208,12 @@ class CadenceReserveTests(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="abc_reserve_")
         prompt = os.path.join(BASE, "assets", "example_prompt.txt")
         skel = os.path.join(tmp, "skel.json")
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
         p = subprocess.run(
             [sys.executable, os.path.join(SCRIPTS, "intake_lyrics.py"),
              "--in", prompt, "-o", os.path.join(tmp, "intake.json"),
              "--skeleton", skel, "--cadence-reserve", "2",
-             "--generic-progression"],
+             "--form-plan", plan],
             capture_output=True, text=True, cwd=BASE)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn("CADENCE", p.stdout)

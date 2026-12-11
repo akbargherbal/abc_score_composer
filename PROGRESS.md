@@ -2,8 +2,8 @@
 
 Branch: `release/0.3.0`
 Plan: `docs/PLAN_0.3.0.md`
-Last updated: 2026-12-11   Tests: 292 passed, 3 skipped (abc2midi present)
-Next: W3 intake re-cut: scan, mandatory form plan, no chords, reader split.
+Last updated: 2026-12-11   Tests: 277 passed, 3 skipped (abc2midi present)
+Next: W4 inspector reader split: technical by default, bands and p50s under `--reviewer`.
 
 ## 0.3.0 — the paradigm release
 
@@ -11,7 +11,7 @@ Next: W3 intake re-cut: scan, mandatory form plan, no chords, reader split.
 - [x] 1 clean out: archive 0.2.x docs, new `PROGRESS.md`, in-progress README (C1)
 - [x] 2 `paper.py` + schemas (C2)
 - [x] 3 `check_lyrics.py` (C3)
-- [ ] 4 intake re-cut: scan, mandatory form plan, no chords, reader split (C4)
+- [x] 4 intake re-cut: scan, mandatory form plan, no chords (C4)
 - [ ] 5 inspector reader split (C5)
 - [ ] 6 packaging `--song-dir` (C6)
 - [ ] 7 SKILL, roles, template zip (C7)

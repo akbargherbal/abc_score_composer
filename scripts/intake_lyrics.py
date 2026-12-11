@@ -27,10 +27,7 @@ import sys
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from abc_common import (  # noqa: E402
-    DEFAULT_TARGETS, degree_to_midi, load_json, midi_to_name, parse_key,
-)
-from compile_abc import CompileError, validate_chord  # noqa: E402
+from abc_common import load_json  # noqa: E402
 from lyric_duration import (  # noqa: E402
     BARS_PER_PHRASE, MIN_INTRO_BARS, MIN_OUTRO_BARS, PLACEHOLDER_TEMPO,
     SHORT_LINE_BARS, SHORT_LINE_SYLLABLES, WIDE_LINE_BARS,
@@ -681,94 +678,6 @@ def build_seed_block(out: dict, phrases: list[dict], limit: int) -> list[str]:
     return lines
 
 
-def _chord_root(degree: str, key_info: dict) -> str:
-    midi, _letter, _norm = degree_to_midi(degree, key_info)
-    name = midi_to_name(midi, prefer_flats=key_info["prefer_flats"])
-    return re.sub(r"-?\d+$", "", name)
-
-
-def chord_loop(key: str) -> list[str]:
-    """A corpus-common one-chord-per-bar loop: i-iv-VI-V or I-vi-IV-V."""
-    info = parse_key(key)
-    if info["minor"]:
-        specs = [("1", "m"), ("4", "m"), ("b6", ""), ("5", "")]
-    else:
-        specs = [("1", ""), ("6", "m"), ("4", ""), ("5", "")]
-    return [_chord_root(deg, info) + quality for deg, quality in specs]
-
-
-def _transpose_root(root: str, semitones: int, prefer_flats: bool) -> str:
-    pc = (parse_key(root)["tonic_pc"] + semitones) % 12
-    return re.sub(r"-?\d+$", "", midi_to_name(60 + pc, prefer_flats=prefer_flats))
-
-
-def transpose_chord(symbol: str, semitones: int, prefer_flats: bool) -> str:
-    """Transpose a chord root (and slash bass) by semitones, keeping quality."""
-    if not semitones:
-        return symbol
-    m = re.match(r"^([A-G][#b]?)(.*)$", symbol)
-    if not m:
-        return symbol
-    root, rest = m.group(1), m.group(2)
-    if "/" in rest:
-        quality, bass = rest.split("/", 1)
-        return (_transpose_root(root, semitones, prefer_flats) + quality + "/"
-                + _transpose_root(bass, semitones, prefer_flats))
-    return _transpose_root(root, semitones, prefer_flats) + rest
-
-
-def resolve_progression(target: dict | None, key: str,
-                        progression: list[str] | None = None,
-                        harmonic_rhythm: int | None = None,
-                        maqam: str | None = None,
-                        generic: bool = False,
-                        ) -> tuple[list[str], int, str]:
-    """Choose the skeleton's starting progression.
-
-    An explicit ``--progression`` wins.  Otherwise a maqam-specific chord order
-    is used when the profile has one (Kurd and Ajam today); every other maqam
-    keeps the first-appearance order and labels it ``default (no <maqam>
-    entry)``.  ``generic=True`` restores that order, so the 0.2.8 output stays
-    reachable.  If the profile is missing, fall back to the old four-chord
-    loop, clearly labelled.
-    """
-    fallback = chord_loop(key)
-    if progression:
-        return progression, max(1, int(harmonic_rhythm or 2)), "explicit"
-    defaults = (target or {}).get("defaults") or {}
-    by_maqam = ((target or {}).get("progression_by_maqam") or {})
-    entry = None
-    if not generic and maqam:
-        entry = by_maqam.get(str(maqam).lower())
-    prog = None
-    source = None
-    rhythm_default = None
-    if entry:
-        prog = entry.get("progression")
-        source = entry.get("source")
-        rhythm_default = entry.get("harmonic_rhythm_bars")
-    if not prog:
-        prog = defaults.get("progression")
-        if maqam and not generic:
-            source = f"default (no {str(maqam).lower()} entry)"
-        else:
-            source = defaults.get("progression_source")
-        rhythm_default = defaults.get("harmonic_rhythm_bars")
-    if prog:
-        src_key = ((entry or {}).get("key")
-                   or defaults.get("key") or "Dm")
-        try:
-            semitones = (parse_key(key)["tonic_pc"]
-                         - parse_key(src_key)["tonic_pc"]) % 12
-            prefer_flats = parse_key(key)["prefer_flats"]
-        except Exception:
-            semitones, prefer_flats = 0, True
-        prog = [transpose_chord(str(ch), semitones, prefer_flats) for ch in prog]
-        rhythm = max(1, int(harmonic_rhythm or rhythm_default or 2))
-        return prog, rhythm, f"target:{source or 'target profile'}"
-    return fallback, max(1, int(harmonic_rhythm or 1)), "fallback"
-
-
 def bar_syllable_ranges(line_id: str, count: int, bars: int,
                         reserve: int = 0) -> list[str]:
     """Split a line's syllables over its bars, middle-weighted.
@@ -806,8 +715,7 @@ def bar_syllable_ranges(line_id: str, count: int, bars: int,
     return out
 
 
-def build_plan_sections(out: dict, plan: dict, key: str,
-                        loop: list[str], rhythm: int = 1,
+def build_plan_sections(out: dict, plan: dict,
                         recompose: set[str] | None = None,
                         reserve: int = 0) -> list[dict]:
     """Build Blueprint sections from a form_plan/1 document.
@@ -815,8 +723,8 @@ def build_plan_sections(out: dict, plan: dict, key: str,
     The plan names the section order, bar budget, instrumental bars and any
     copy/tag structure.  Lyric lines come from the prompt's matching section;
     syllables are spread over the plan's vocal bars, not a fixed 4 per line.
+    No bar carries a chord.
     """
-    rhythm = max(1, int(rhythm))
     recompose = recompose or set()
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
     source_sections = out.get("sections") or []
@@ -861,18 +769,14 @@ def build_plan_sections(out: dict, plan: dict, key: str,
 
         bars: list[dict] = []
 
-        def chord_at(index: int) -> str:
-            return loop[(index // rhythm) % len(loop)]
-
         for _ in range(before):
-            bars.append({"ch": chord_at(len(bars))})
+            bars.append({})
         for rec, nbars in allocations:
             for rng in bar_syllable_ranges(rec["id"], rec["count"], nbars,
                                            reserve):
-                bar = {"ch": chord_at(len(bars)), "syl": rng}
-                bars.append(bar)
+                bars.append({"syl": rng})
         while len(bars) < total_bars:
-            bars.append({"ch": chord_at(len(bars))})
+            bars.append({})
         # A plan may ask for one bar in a different meter (the reference has a
         # 1/4 bar inside a 2/4 bridge).
         for change in p.get("meter_changes") or []:
@@ -887,6 +791,22 @@ def build_plan_sections(out: dict, plan: dict, key: str,
         entry = {"id": sid, "kind": kind, "bars": bars}
         if p.get("cues"):
             entry["cues"] = p["cues"]
+        if (p.get("copy_from") and sid not in recompose
+                and not p.get("recompose") and not p.get("tag_from_bar")):
+            # A plain copy_from is the form plan's way of saying "same music".
+            # The compiled section follows its source bar for bar, so keep the
+            # smaller same_as form.  A tag (tag_from_bar) needs real bars: its
+            # tail wraps the source differently.
+            copied_syl = [rng for rec, nbars in allocations
+                          for rng in bar_syllable_ranges(
+                              rec["id"], rec["count"], nbars, reserve)]
+            same = {"id": sid, "kind": kind,
+                    "same_as": str(p["copy_from"])}
+            if copied_syl:
+                same["syl"] = copied_syl
+            sections.append(same)
+            built[sid] = same
+            continue
         if p.get("copy_from") and sid not in recompose and not p.get("recompose"):
             src_id = str(p["copy_from"])
             src_sec = built.get(src_id)
@@ -914,29 +834,16 @@ def build_plan_sections(out: dict, plan: dict, key: str,
     return sections
 
 
-def build_skeleton(out: dict, target: dict | None = None,
-                   form_plan: dict | None = None,
-                   loop: list[str] | None = None,
-                   rhythm: int = 1,
+def build_skeleton(out: dict, form_plan: dict,
                    recompose: set[str] | None = None,
-                   generic_progression: bool = False,
-                   cadence_reserve: int = 0,
-                   ins_under_vocal: float | None = None) -> dict:
-    """Fill the mechanical parts: sections, bars, ch, and syl ranges."""
-    recompose = recompose or set()
+                   cadence_reserve: int = 0) -> dict:
+    """Fill the mechanical parts: sections, bars and syl ranges.
+
+    The form plan is required; the lyric headers no longer decide the form.
+    No bar carries a chord.
+    """
     style = out.get("style") or {}
     key = style.get("suggested_key") or "Dm"
-    if loop is None:
-        loop, rhythm, _ = resolve_progression(
-            target, key, maqam=style.get("maqam"),
-            generic=generic_progression)
-    rhythm = max(1, int(rhythm))
-    # No default targets.  A target exists only when the owner declares one.
-    targets = {}
-    if ins_under_vocal is not None:
-        # Owner-declared target, written with provenance so the inspector does
-        # not report it as a tampered default.
-        targets["ins_under_vocal"] = ins_under_vocal
     tempo_value = style.get("tempo_default") or style.get("tempo_hint")
     meta = {
         "key": key,
@@ -944,210 +851,52 @@ def build_skeleton(out: dict, target: dict | None = None,
         "meter": style.get("meter_default") or "4/4",
         "tempo": tempo_value if tempo_value is not None else PLACEHOLDER_TEMPO,
         "vocal_octave": 0,
-        "targets": targets,
-        # Provenance: what intake itself wrote.
-        "intake_targets": dict(targets),
+        "targets": {},
+        "intake_targets": {},
     }
     if tempo_value is None or style.get("tempo_placeholder"):
         meta["tempo_placeholder"] = True
     if meta["maqam"] is None:
         meta.pop("maqam")
 
-    if form_plan:
-        sections = build_plan_sections(out, form_plan, key, loop, rhythm,
-                                       recompose, cadence_reserve)
-        return {"meta": meta, "motifs": {}, "sections": sections}
-
-    line_by_id = {r["id"]: r for r in out.get("lines") or []}
-    sections = []
-    used_sources = {}
-    for sec in out.get("sections") or []:
-        # Only exact repeated names (Chorus, Chorus) share music.  Verse 1 and
-        # Verse 2 are different verses even though both are "verse" sections.
-        base = sec["name"].strip().lower()
-        sec_lines = [line_by_id[x] for x in sec["lines"] if x in line_by_id]
-        source = used_sources.get(base)
-        if (source and source["kind"] == sec["kind"]
-                and source["line_count"] == len(sec_lines)
-                and sec["key"] not in recompose):
-            entry = {
-                "id": sec["key"],
-                "kind": sec["kind"],
-                "same_as": source["id"],
-            }
-            if sec_lines:
-                entry["syl"] = [
-                    rng
-                    for rec in sec_lines
-                    for rng in bar_syllable_ranges(rec["id"], rec["count"],
-                                                   rec["est_bars"], cadence_reserve)
-                ]
-            sections.append(entry)
-            continue
-
-        bars = []
-        if sec_lines:
-            # The duration fit pads the intro head and outro tail with
-            # instrumental bars.  Lyric lines keep their 2/4-bar budget.
-            for _ in range(int(sec.get("instrumental_before") or 0)):
-                idx = len(bars)
-                bars.append({"ch": loop[(idx // rhythm) % len(loop)]})
-            for rec in sec_lines:
-                ranges = bar_syllable_ranges(rec["id"], rec["count"],
-                                             rec["est_bars"], cadence_reserve)
-                for rng in ranges:
-                    idx = len(bars)
-                    bars.append({"ch": loop[(idx // rhythm) % len(loop)], "syl": rng})
-            for _ in range(int(sec.get("instrumental_after") or 0)):
-                idx = len(bars)
-                bars.append({"ch": loop[(idx // rhythm) % len(loop)]})
-        else:
-            total = max(1, _section_total_bars(sec))
-            for i in range(total):
-                bars.append({"ch": loop[(i // rhythm) % len(loop)]})
-        if bars and sec["kind"] == "outro":
-            tonic = re.sub(r"-?\d+$", "",
-                           midi_to_name(parse_key(key)["tonic_midi"],
-                                        prefer_flats=parse_key(key)["prefer_flats"]))
-            bars[-1]["ch"] = tonic + ("m" if parse_key(key)["minor"] else "")
-        sections.append({
-            "id": sec["key"],
-            "kind": sec["kind"],
-            "bars": bars,
-        })
-        used_sources[base] = {"id": sec["key"], "kind": sec["kind"],
-                              "line_count": len(sec_lines)}
-
+    sections = build_plan_sections(out, form_plan, recompose, cadence_reserve)
     return {"meta": meta, "motifs": {}, "sections": sections}
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--in", dest="inp", required=True, help="prompt file, or - for stdin")
-    ap.add_argument("-o", "--out", default="intake.json")
-    ap.add_argument("--profile", default=None,
-                    help="corpus_profile.json (default: ../assets/corpus_profile.json)")
-    ap.add_argument("--target-profile", default=None,
-                    help="target_profile.json (default: ../assets/target_profile.json)")
-    ap.add_argument("--skeleton", default=None,
-                    help="write the mechanical Blueprint skeleton here "
-                         "(default: blueprint_skeleton.json beside -o)")
-    ap.add_argument("--form-plan", default=None,
-                    help="form_plan/1 JSON: section order, bar budgets, "
-                         "instrumental bars and copy/tag structure")
-    ap.add_argument("--recompose", action="append", default=[], metavar="SECTION_ID",
-                    help="emit a normal (bars + syl) section instead of same_as "
-                         "for this section id; repeat or comma-separate ids")
-    ap.add_argument("--progression", default=None,
-                    help="space/comma-separated chord symbols for the skeleton, "
-                         "e.g. \"Dm C Bb Gm Am F A Gm7\" (default: target profile)")
-    ap.add_argument("--harmonic-rhythm", type=int, default=None,
-                    help="bars per chord (default: profile, 2; explicit "
-                         "progression default: 2)")
-    ap.add_argument("--generic-progression", action="store_true",
-                    help="use the profile's generic first-appearance order, "
-                         "not the maqam-specific one (restores 0.2.8)")
-    ap.add_argument("--cadence-reserve", type=int, default=0, metavar="N",
-                    help=argparse.SUPPRESS)
-    ap.add_argument("--ins-under-vocal", type=float, default=None, metavar="X",
-                    help=argparse.SUPPRESS)
-    ap.add_argument("--no-fit-duration", action="store_true",
-                    help="keep the header-derived skeleton; do not trim it "
-                         "to the lyric duration cap")
-    ap.add_argument("--seeds", type=int, default=3,
-                    help="print at most N optional phrase seeds (default 3, "
-                         "0=off, cap 3)")
-    ap.add_argument("--phrase-bank", default=None,
-                    help="phrase_bank.json (default: ../assets/phrase_bank.json)")
-    ap.add_argument("--reviewer", action="store_true",
-                    help="reviewer view: print the target form; the composer "
-                         "does not need it")
-    ap.add_argument("--line-plan-profile", default=None,
-                    help="line_plan_profile.json (default: "
-                         "../assets/line_plan_profile.json)")
-    ap.add_argument("--line-plan", choices=("off", "plan", "legacy"),
-                    default="off",
-                    help="off (default): no line card; plan: optional "
-                         "LINE PLAN card and line_plan JSON; legacy: alias "
-                         "for off")
-    ap.add_argument("--json", action="store_true", help="print full JSON to stdout")
-    ap.add_argument("--pretty", action="store_true")
-    args = ap.parse_args()
+def style_from_params(params: dict) -> dict:
+    """Build the style block from the brief's parameters block only."""
+    tempo_value = params.get("tempo")
+    if isinstance(tempo_value, str) and tempo_value.strip().isdigit():
+        tempo_value = int(tempo_value.strip())
+    maqam = params.get("maqam")
+    return {
+        "raw": "",
+        "tags": [],
+        "maqam": str(maqam).lower() if maqam else None,
+        "mood": None,
+        "tempo_hint": tempo_value,
+        "vocal_tags": [],
+        "instrument_tags": [],
+        "mood_tags": [],
+        "vocal_forward": False,
+        "tempo_default": tempo_value,
+        "meter_default": str(params.get("meter") or "4/4"),
+        "suggested_key": str(params.get("key") or "Dm"),
+        "tempo_placeholder": tempo_value is None,
+    }
 
-    if args.inp == "-":
-        text = sys.stdin.read()
-    else:
-        with open(args.inp, encoding="utf-8") as f:
-            text = f.read()
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
 
-    profile_path = args.profile or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "assets", "corpus_profile.json")
-    profile = None
-    if os.path.exists(profile_path):
-        try:
-            profile = load_json(profile_path)
-        except Exception:
-            profile = None
-
-    target_path = args.target_profile or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "assets",
-        "target_profile.json")
-    target = None
-    if os.path.exists(target_path):
-        try:
-            target = load_json(target_path)
-        except Exception:
-            target = None
-
-    form_plan = None
-    if args.form_plan:
-        try:
-            form_plan = load_json(args.form_plan)
-        except Exception as exc:
-            print(f"[bad_form_plan] bad form plan {args.form_plan}: {exc}",
-                  file=sys.stderr)
-            return 2
-        if form_plan.get("schema") not in (None, "form_plan/1"):
-            print(f"[bad_form_plan] unsupported form plan schema: "
-                  f"{form_plan.get('schema')}", file=sys.stderr)
-            return 2
-
-    recompose = {s.strip() for arg in args.recompose
-                 for s in arg.split(",") if s.strip()}
-    if form_plan:
-        recompose |= {str(p.get("id")) for p in form_plan.get("sections") or []
-                      if p.get("recompose") and p.get("id")}
-
-    progression = None
-    if args.progression:
-        tokens = [t for t in re.split(r"[\s,]+", args.progression.strip()) if t]
-        try:
-            progression = [validate_chord(t) for t in tokens]
-        except CompileError as exc:
-            print(f"[bad_chord] bad progression: {exc}", file=sys.stderr)
-            return 2
-        if not progression:
-            print("[bad_chord] bad progression: no chord symbols",
-                  file=sys.stderr)
-            return 2
-    if args.harmonic_rhythm is not None and args.harmonic_rhythm < 1:
-        print("[bad_option] bad --harmonic-rhythm: must be 1 or more bars "
-              "per chord", file=sys.stderr)
-        return 2
-
+def read_lyrics(text: str, tempo: int) -> tuple[list[dict], list[dict]]:
+    """Group lyric lines under their headers.  This is not a form decision."""
     lines = text.split("\n")
     first_header = None
     for i, line in enumerate(lines):
         if HEADER_RE.match(line):
             first_header = i
             break
-    style_block = "\n".join(lines[:first_header] if first_header is not None else [])
-    style = parse_style(style_block, profile, target)
-    tempo = style.get("tempo_default") or style.get("tempo_hint") or PLACEHOLDER_TEMPO
 
-    sections = []
-    line_records = []
+    sections: list[dict] = []
+    line_records: list[dict] = []
     current = None
     seen_slugs: dict[str, int] = {}
 
@@ -1172,7 +921,8 @@ def main() -> int:
         }
         sections.append(current)
 
-    for raw_line in lines[(first_header or 0):] if first_header is not None else []:
+    body = lines[first_header:] if first_header is not None else lines
+    for raw_line in body:
         line = raw_line.strip()
         if not line:
             continue
@@ -1244,16 +994,12 @@ def main() -> int:
                 "verse", "chorus", "bridge", "pre-chorus"):
             sec["cues"] = "; ".join(
                 part for part in (sec["cues"], "no lyric lines") if part)
+    return sections, line_records
 
-    # 0.2.20: the syllable-driven five-bar grid follows the same switch as the
-    # duration window.  The legacy letter range and ``--no-fit-duration`` keep
-    # the four-bar default byte-identical.
-    letters_total = sum(int(r.get("letters") or 0) for r in line_records)
-    fit_mode = "form_plan" if form_plan else (
-        "off" if args.no_fit_duration else "auto")
-    wide_grid = bool(window_status(letters_total) != "legacy"
-                     and fit_mode != "off")
 
+def assign_roles(sections: list[dict], line_records: list[dict],
+                 tempo: int, wide_grid: bool) -> None:
+    """Assign sadr/ajuz and the syllable-driven bar budget."""
     for sec in sections:
         sec["line_count"] = len(sec["lines"])
         sec["couplets"] = sec["line_count"] // 2
@@ -1293,26 +1039,211 @@ def main() -> int:
             sec["est_bars"] = 4
         sec["bayts"] = sum(1 for r in sec_records if r["role"] == "ajuz")
 
-    # The score length is capped by the words.  From 0.2.15 a letter count in
-    # the measured range uses the p95 window and the meter's tempo; outside it
-    # the 0.371 s/letter cap and tempo 74 stay byte-identical.
+
+def scan_mode(args) -> int:
+    """Read-only word scan.  No form, skeleton, chords, seeds or targets."""
+    path = args.scan
+    if not os.path.exists(path):
+        print(f"[bad_scan] missing {path}", file=sys.stderr)
+        return 2
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    brief = {}
+    if args.brief:
+        if not os.path.exists(args.brief):
+            print(f"[bad_brief] missing {args.brief}", file=sys.stderr)
+            return 2
+        try:
+            brief = load_json(args.brief)
+        except Exception as exc:
+            print(f"[bad_brief] bad brief {args.brief}: {exc}", file=sys.stderr)
+            return 2
+    params = brief.get("parameters") or {}
+    style = style_from_params(params)
+    tempo = int(style.get("tempo_default") or PLACEHOLDER_TEMPO)
+    meter = style.get("meter_default") or "4/4"
+
+    sections, line_records = read_lyrics(text, tempo)
+    letters_total = sum(int(r.get("letters") or 0) for r in line_records)
+    wide_grid = bool(window_status(letters_total) != "legacy")
+    assign_roles(sections, line_records, tempo, wide_grid)
+
+    bar_s = beats_per_bar(meter) * 60.0 / max(1, tempo)
+    lines_out = []
+    for rec in line_records:
+        est = int(rec.get("est_bars") or 0)
+        lo, hi = max(2, est - 1), est + 1
+        lines_out.append({
+            "id": rec["id"],
+            "section": rec["section"],
+            "section_name": rec["section_name"],
+            "text": rec["text"],
+            "role": rec["role"],
+            "bayt": rec["bayt"],
+            "syllables": rec["syllables"],
+            "syllable_count": rec["count"],
+            "letters": rec["letters"],
+            "estimated": rec["estimated"],
+            "est_bars": est,
+            "bar_range": [lo, hi],
+            "seconds": [round(lo * bar_s, 1), round(hi * bar_s, 1)],
+        })
+    data = {
+        "schema": "lyrics_scan/1",
+        "parameters": {
+            "key": style.get("suggested_key"),
+            "maqam": style.get("maqam"),
+            "meter": meter,
+            "tempo": tempo,
+        },
+        "totals": {
+            "lines": len(lines_out),
+            "bayts": sum(1 for r in line_records if r["role"] == "ajuz"),
+            "syllables": sum(r["count"] for r in line_records),
+            "letters": letters_total,
+            "estimated_lines": sum(1 for r in line_records if r["estimated"]),
+        },
+        "lines": lines_out,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"[scan] {len(lines_out)} lines -> {args.out}")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--in", dest="inp", default=None,
+                    help="lyrics_working file, or - for stdin")
+    ap.add_argument("--scan", default=None, metavar="LYRICS",
+                    help="read-only word scan; writes lyrics_scan.json")
+    ap.add_argument("--brief", default=None,
+                    help="brief.json: the parameters block supplies key, "
+                         "maqam, metre and tempo")
+    ap.add_argument("-o", "--out", default="intake.json")
+    ap.add_argument("--profile", default=None,
+                    help="corpus_profile.json (reviewer only)")
+    ap.add_argument("--target-profile", default=None,
+                    help="target_profile.json (reviewer only)")
+    ap.add_argument("--skeleton", default=None,
+                    help="write the mechanical Blueprint skeleton here "
+                         "(default: blueprint_skeleton.json beside -o)")
+    ap.add_argument("--form-plan", default=None,
+                    help="form_plan/1 JSON: section order, bar budgets, "
+                         "instrumental bars and copy/tag structure "
+                         "(required for a build)")
+    ap.add_argument("--recompose", action="append", default=[], metavar="SECTION_ID",
+                    help="emit a normal (bars + syl) section instead of same_as "
+                         "for this section id; repeat or comma-separate ids")
+    ap.add_argument("--cadence-reserve", type=int, default=0, metavar="N",
+                    help=argparse.SUPPRESS)
+    ap.add_argument("--seeds", type=int, default=3,
+                    help="reviewer only: print at most N optional phrase seeds "
+                         "(default 3, 0=off, cap 3)")
+    ap.add_argument("--phrase-bank", default=None,
+                    help="phrase_bank.json (default: ../assets/phrase_bank.json)")
+    ap.add_argument("--reviewer", action="store_true",
+                    help="reviewer view: p50s, target form and seeds; the "
+                         "composer does not need them")
+    ap.add_argument("--line-plan-profile", default=None,
+                    help="line_plan_profile.json (default: "
+                         "../assets/line_plan_profile.json)")
+    ap.add_argument("--line-plan", choices=("off", "plan", "legacy"),
+                    default="off",
+                    help="off (default): no line card; plan: optional "
+                         "LINE PLAN card and line_plan JSON; legacy: alias "
+                         "for off")
+    ap.add_argument("--json", action="store_true", help="print full JSON to stdout")
+    ap.add_argument("--pretty", action="store_true")
+    args = ap.parse_args()
+
+    if args.scan:
+        return scan_mode(args)
+
+    if not args.inp:
+        ap.error("--in is required for a build")
+    if not args.form_plan:
+        print("[no_form_plan] intake needs a form plan; the lyric headers do "
+              "not decide the form", file=sys.stderr)
+        return 1
+
+    if args.inp == "-":
+        text = sys.stdin.read()
+    else:
+        with open(args.inp, encoding="utf-8") as f:
+            text = f.read()
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    try:
+        form_plan = load_json(args.form_plan)
+    except Exception as exc:
+        print(f"[bad_form_plan] bad form plan {args.form_plan}: {exc}",
+              file=sys.stderr)
+        return 2
+    if form_plan.get("schema") not in (None, "form_plan/1"):
+        print(f"[bad_form_plan] unsupported form plan schema: "
+              f"{form_plan.get('schema')}", file=sys.stderr)
+        return 2
+
+    brief = {}
+    if args.brief:
+        if not os.path.exists(args.brief):
+            print(f"[bad_brief] missing {args.brief}", file=sys.stderr)
+            return 2
+        try:
+            brief = load_json(args.brief)
+        except Exception as exc:
+            print(f"[bad_brief] bad brief {args.brief}: {exc}", file=sys.stderr)
+            return 2
+    style = style_from_params(brief.get("parameters") or {})
+    tempo = int(style.get("tempo_default") or PLACEHOLDER_TEMPO)
+
+    recompose = {s.strip() for arg in args.recompose
+                 for s in arg.split(",") if s.strip()}
+    recompose |= {str(p.get("id")) for p in form_plan.get("sections") or []
+                  if p.get("recompose") and p.get("id")}
+
+    # The reviewer is the only reader of corpus p50s and target bands.
+    profile = None
+    target = None
+    if args.reviewer:
+        profile_path = args.profile or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "..", "assets",
+            "corpus_profile.json")
+        if os.path.exists(profile_path):
+            try:
+                profile = load_json(profile_path)
+            except Exception:
+                profile = None
+        target_path = args.target_profile or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "..", "assets",
+            "target_profile.json")
+        if os.path.exists(target_path):
+            try:
+                target = load_json(target_path)
+            except Exception:
+                target = None
+
+    sections, line_records = read_lyrics(text, tempo)
+    letters_total = sum(int(r.get("letters") or 0) for r in line_records)
+    # The syllable-driven five-bar grid follows the measured letter range.
+    wide_grid = bool(window_status(letters_total) != "legacy")
+    assign_roles(sections, line_records, tempo, wide_grid)
+
+    # The score length is reported, not enforced: the form plan owns the form.
     meter_text = style.get("meter_default") or "4/4"
     bars_before = sum(_section_total_bars(s) for s in sections)
-    line_by_id = {r["id"]: r for r in line_records}
     win_status = window_status(letters_total)
     win = window(letters_total)
-    window_applied = bool(fit_mode == "auto" and letters_total
-                          and win_status != "legacy")
-    tempo_choice = None
-    growth = None
-    if window_applied:
-        sung_bars = sum(int(r.get("est_bars") or 0) for r in line_records)
-        tempo_choice = choose_window_tempo(
-            sung_bars, meter_text, win, style.get("tempo_hint"))
-        tempo = tempo_choice["tempo"]
-        style["tempo_default"] = tempo
-        style["tempo_placeholder"] = tempo_choice["auto"]
-        budget = duration_budget(letters_total, tempo, meter_text)
+    budget = duration_budget(letters_total, tempo, meter_text)
+    if letters_total and win_status != "legacy":
+        # The window is a reference band, not a gate: the plan owns the form.
+        # Report the window next to the plan's bar total so the composer can
+        # see both numbers without either one trimming the score.
         budget.update({
             "cap_seconds": win["cap_s"],
             "cap_minutes": round(win["cap_s"] / 60.0, 2),
@@ -1321,47 +1252,19 @@ def main() -> int:
             "p95_bars": bars_for_seconds(win["raw_s"], tempo, meter_text),
             "max_seconds": win["max_s"],
             "min_seconds": win["min_s"],
-            "window": win,
         })
-        growth = grow_sections_to_bars(
-            sections, line_by_id, tempo_choice["instrumental_bars"],
-            meter_text, tempo, len(line_records))
-        fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
-               "trimmed": 0, "over": 0}
-        total_bars = sum(_section_total_bars(s) for s in sections)
-        bar_s = beats_per_bar(meter_text) * 60.0 / max(1, tempo)
-        added = int(growth["added"])
-        budget.update({
-            "fit": "window",
-            "instrumental_bars": added,
-            "non_vocal_share": round(added / total_bars, 3)
-            if total_bars else None,
-            "predicted_seconds": round(total_bars * bar_s, 1),
-            "grow": growth,
-            "tempo_auto": tempo_choice["auto"],
-        })
-        if tempo_choice.get("warning"):
-            budget["notice"] = tempo_choice["warning"]
-        elif win_status == "few":
-            budget["notice"] = (
-                "few data points for this letter count; the window is used "
-                "but is less certain")
-    else:
-        budget = duration_budget(letters_total, tempo, meter_text)
-        if fit_mode == "auto" and letters_total:
-            fit = fit_sections_to_bars(sections, line_by_id, budget["cap_bars"])
-        else:
-            fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
-                   "trimmed": 0, "over": 0}
-        budget.update({"fit": fit_mode})
-        if win_status == "few":
-            budget["notice"] = (
-                "few data points for this letter count; the window is used "
-                "but is less certain")
-        elif win_status == "legacy":
-            budget["notice"] = (
-                "outside the 328-829 letter window; legacy 0.371 s/letter cap "
-                "and tempo 74 are kept")
+    fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
+           "trimmed": 0, "over": 0}
+    budget.update({"fit": "form_plan",
+                   "tempo_auto": bool(style.get("tempo_placeholder"))})
+    if win_status == "few":
+        budget["notice"] = (
+            "few data points for this letter count; the window is used "
+            "but is less certain")
+    elif win_status == "legacy":
+        budget["notice"] = (
+            "outside the 328-829 letter window; legacy 0.371 s/letter cap "
+            "and tempo 74 are kept")
     budget.update({
         "skeleton_bars_before": fit["bars_before"],
         "skeleton_bars": sum(_section_total_bars(s) for s in sections),
@@ -1380,6 +1283,7 @@ def main() -> int:
         "sections": len(sections),
         "estimated_lines": sum(1 for r in line_records if r["estimated"]),
     }
+
     reference = {}
     if profile:
         p = profile["percentiles"]
@@ -1422,31 +1326,21 @@ def main() -> int:
     out.update({
         "totals": totals,
         "duration": budget,
-        "reference": reference,
-        "target_reference": target_reference,
     })
+    if args.reviewer:
+        out["reference"] = reference
+        out["target_reference"] = target_reference
     outliers = line_length_outliers(line_records)
     if outliers:
         out["outliers"] = outliers
-    if form_plan:
-        out["form_plan"] = form_plan
+    out["form_plan"] = form_plan
 
     skeleton_path = args.skeleton or os.path.join(
         os.path.dirname(os.path.abspath(args.out)), "blueprint_skeleton.json")
-    key = style.get("suggested_key") or "Dm"
-    loop, rhythm, _progression_source = resolve_progression(
-        target, key, progression, args.harmonic_rhythm,
-        maqam=style.get("maqam"), generic=args.generic_progression)
     if not 0 <= args.cadence_reserve <= 2:
         ap.error("--cadence-reserve must be 0, 1 or 2")
-    ins_cap = None
-    if args.ins_under_vocal is not None:
-        ins_cap = min(0.5, max(0.05, args.ins_under_vocal))
-    skeleton = build_skeleton(out, target, form_plan, loop=loop, rhythm=rhythm,
-                              recompose=recompose,
-                              generic_progression=args.generic_progression,
-                              cadence_reserve=args.cadence_reserve,
-                              ins_under_vocal=ins_cap)
+    skeleton = build_skeleton(out, form_plan, recompose=recompose,
+                              cadence_reserve=args.cadence_reserve)
     actual_bars = _skeleton_bar_count(skeleton)
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars
@@ -1471,24 +1365,13 @@ def main() -> int:
     print(f"SECTIONS {totals['sections']}  LINES {totals['lines']}  "
           f"BAYTS {totals['bayts']}  SYLLABLES {totals['syllables']}  "
           f"EST_BARS {totals['est_bars']}")
-    fit_note = ""
-    if fit_mode == "form_plan":
-        fit_note = "  [form plan]"
-    elif fit_mode == "off":
-        fit_note = "  [duration cap off]"
-    elif budget.get("fit") == "window":
-        fit_note = "  [window]"
-    elif budget["over"]:
-        fit_note = f"  [over cap by {budget['over']} bars]"
-    elif budget["trimmed"]:
-        fit_note = f"  [trimmed {budget['trimmed']} bars]"
     print(f"DURATION letters={budget['letters']}  "
           f"cap={budget['cap_seconds']:.0f} s "
           f"({budget['cap_minutes']:.1f} min)  "
           f"p95={budget['p95_seconds']:.0f} s  "
           f"bars={budget['skeleton_bars']} "
           f"(cap {budget['cap_bars']}, was "
-          f"{budget['skeleton_bars_before']}){fit_note}")
+          f"{budget['skeleton_bars_before']})  [form plan]")
     if budget.get("notice"):
         print(f"NOTICE {budget['notice']}")
     if win_status != "legacy":
@@ -1516,6 +1399,7 @@ def main() -> int:
     for item in outliers:
         print(f"INFO outlier {item['id']} {item['count']} syl vs median "
               f"{item['median']:g}")
+
     same_as = {str(s.get("id")) for s in skeleton.get("sections") or []
                if s.get("same_as")}
     seen_text: dict[str, dict] = {}
@@ -1531,19 +1415,28 @@ def main() -> int:
             hints.append(f"REUSE HINT {rec['id']} repeats {first['id']}")
     for line in hints[:6]:
         print(line)
-    if args.reviewer and target and target_reference.get("form"):
-        form = " ".join(f"{k} {v}" for k, v in target_reference["form"].items())
-        print(f"\n  target form (n={target_reference.get('n')}, "
-              f"{target_reference.get('status')}): {form}")
-        print("  reviewer context only; pass --form-plan to choose another form")
-    if args.seeds > 0:
-        bank_path = args.phrase_bank or os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), "..", "assets",
-            "phrase_bank.json")
-        bank = load_phrase_bank(bank_path)
-        if bank:
-            for line in build_seed_block(out, bank.get("phrases") or [], args.seeds):
-                print(line)
+
+    if args.reviewer:
+        if reference:
+            flat = [f"{k}={v}" for k, v in reference.items()
+                    if not isinstance(v, (dict, list))]
+            print("REFERENCE " + " ".join(flat))
+            if reference.get("top_forms"):
+                print("REFERENCE forms=" + " | ".join(reference["top_forms"]))
+        if target and target_reference.get("form"):
+            form = " ".join(f"{k} {v}" for k, v in target_reference["form"].items())
+            print(f"\n  target form (n={target_reference.get('n')}, "
+                  f"{target_reference.get('status')}): {form}")
+            print("  reviewer context only; the shape owns the form")
+        if args.seeds > 0:
+            bank_path = args.phrase_bank or os.path.join(
+                os.path.dirname(os.path.abspath(__file__)), "..", "assets",
+                "phrase_bank.json")
+            bank = load_phrase_bank(bank_path)
+            if bank:
+                for line in build_seed_block(out, bank.get("phrases") or [],
+                                             args.seeds):
+                    print(line)
     return 0
 
 

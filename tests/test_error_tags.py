@@ -108,10 +108,9 @@ class ErrorTagTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
                      "--in", os.path.join(BASE, "tests", "sample_prompt.txt"),
-                     "-o", os.path.join(tmp, "intake.json"),
-                     "--progression", "Hm"])
-            self.assertEqual(p.returncode, 2)
-            self.assertRegex(p.stderr.strip(), r"^\[bad_chord\]")
+                     "-o", os.path.join(tmp, "intake.json")])
+            self.assertEqual(p.returncode, 1)
+            self.assertRegex(p.stderr.strip(), r"^\[no_form_plan\]")
 
     def test_package_error_is_tagged(self):
         with tempfile.TemporaryDirectory() as tmp:

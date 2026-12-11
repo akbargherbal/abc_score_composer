@@ -14,7 +14,9 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 ASSETS = os.path.join(BASE, "assets")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(BASE, "tests"))
 from abc_common import DEFAULT_TARGETS, targets_edited  # noqa: E402
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 
 
 def run(args):
@@ -60,9 +62,12 @@ class TargetTests(unittest.TestCase):
     def test_intake_skeleton_uses_no_default_targets(self):
         tmp = tempfile.mkdtemp(prefix="abc_targets_")
         skel = os.path.join(tmp, "skel.json")
+        prompt = os.path.join(ASSETS, "example_prompt.txt")
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
-                 "--in", os.path.join(ASSETS, "example_prompt.txt"),
-                 "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel])
+                 "--in", prompt,
+                 "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel,
+                 "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         meta = load(skel)["meta"]
         self.assertEqual(meta["targets"], {})
@@ -119,72 +124,14 @@ class TargetTests(unittest.TestCase):
         with open(prompt, "w", encoding="utf-8") as f:
             f.write("vocal-forward mix\n" + text)
         skel = os.path.join(tmp, "skel.json")
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
                  "--in", prompt, "-o", os.path.join(tmp, "intake.json"),
-                 "--skeleton", skel])
+                 "--skeleton", skel, "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         data = load(skel)
         self.assertNotIn("ins_under_vocal", data["meta"]["targets"])
         self.assertEqual(data["meta"]["intake_targets"], data["meta"]["targets"])
-
-
-class InsUnderVocalFlagTests(unittest.TestCase):
-    def skeleton_with_flag(self, value):
-        tmp = tempfile.mkdtemp(prefix="abc_ins_cap_")
-        skel = os.path.join(tmp, "skel.json")
-        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
-                 "--in", os.path.join(ASSETS, "example_prompt.txt"),
-                 "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel,
-                 "--ins-under-vocal", str(value),
-                 "--generic-progression"])
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        return tmp, load(skel)
-
-    def test_flag_writes_both_target_maps(self):
-        _, skel = self.skeleton_with_flag(0.3)
-        self.assertEqual(skel["meta"]["targets"]["ins_under_vocal"], 0.3)
-        self.assertEqual(skel["meta"]["intake_targets"]["ins_under_vocal"],
-                         0.3)
-
-    def test_flag_is_clamped_to_the_documented_range(self):
-        _, low = self.skeleton_with_flag(0.01)
-        _, high = self.skeleton_with_flag(0.9)
-        self.assertEqual(low["meta"]["targets"]["ins_under_vocal"], 0.05)
-        self.assertEqual(high["meta"]["targets"]["ins_under_vocal"], 0.5)
-
-    def test_no_target_edited_after_inspection(self):
-        tmp, skel = self.skeleton_with_flag(0.3)
-        example = load(os.path.join(ASSETS, "example_blueprint_skeleton.json"))
-        example["meta"]["targets"] = skel["meta"]["targets"]
-        example["meta"]["intake_targets"] = skel["meta"]["intake_targets"]
-        bp = os.path.join(tmp, "bp.json")
-        with open(bp, "w", encoding="utf-8") as f:
-            json.dump(example, f)
-        abc = os.path.join(tmp, "song.abc")
-        rep = os.path.join(tmp, "song.report.json")
-        val = os.path.join(tmp, "song.validation.abc")
-        p = run([os.path.join(SCRIPTS, "compile_abc.py"),
-                 "--skeleton", bp, "-o", abc,
-                 "--fill", os.path.join(ASSETS, "example_fill.json"),
-                 "--intake", os.path.join(ASSETS, "example_intake.json"),
-                 "--report", rep, "--validation-out", val, "--strict"])
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
-                 "--report", rep, "--validation", val, "--json"])
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        data = json.loads(p.stdout)
-        self.assertFalse(any("TARGET edited" in x
-                             for x in data["target_deltas"] + data["flags"]))
-
-    def test_unset_writes_no_default_targets(self):
-        tmp = tempfile.mkdtemp(prefix="abc_ins_default_")
-        skel = os.path.join(tmp, "skel.json")
-        p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
-                 "--in", os.path.join(ASSETS, "example_prompt.txt"),
-                 "-o", os.path.join(tmp, "intake.json"), "--skeleton", skel,
-                 "--generic-progression"])
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertEqual(load(skel)["meta"]["targets"], {})
 
 
 if __name__ == "__main__":

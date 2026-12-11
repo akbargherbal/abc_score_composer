@@ -19,6 +19,8 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 GOLDEN = os.path.join(BASE, "tests", "fixtures", "golden_0_2_8")
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 
 
 def run(args):
@@ -34,18 +36,17 @@ def read_bytes(path):
         return f.read()
 
 
-def chords(skeleton):
-    return [bar.get("ch") for sec in skeleton["sections"]
-            for bar in sec.get("bars", []) if bar.get("ch")]
-
-
 class DefaultsGoldenTests(unittest.TestCase):
     def intake(self, prompt, name, *extra):
         tmp = tempfile.mkdtemp(prefix="abc_golden_")
         out = os.path.join(tmp, "intake.json")
         skel = os.path.join(tmp, name)
+        args = list(extra)
+        if "--form-plan" not in args:
+            plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
+            args += ["--form-plan", plan]
         run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
-             "-o", out, "--skeleton", skel] + list(extra))
+             "-o", out, "--skeleton", skel] + args)
         return skel, out
 
     def test_bayati_skeleton_has_no_default_targets(self):
@@ -66,23 +67,6 @@ class DefaultsGoldenTests(unittest.TestCase):
         meta = json.loads(read_bytes(skel))["meta"]
         self.assertEqual(meta["targets"], {})
         self.assertNotIn("vocal_range", meta)
-
-    def test_kurd_generic_progression_has_no_default_targets(self):
-        skel, _ = self.intake(
-            os.path.join(BASE, "assets", "example_prompt.txt"),
-            "skeleton.json", "--generic-progression")
-        meta = json.loads(read_bytes(skel))["meta"]
-        self.assertEqual(meta["targets"], {})
-        self.assertNotIn("vocal_range", meta)
-
-    def test_kurd_default_uses_the_maqam_progression(self):
-        skel, _ = self.intake(
-            os.path.join(BASE, "assets", "example_prompt.txt"),
-            "skeleton.json")
-        got = chords(json.loads(read_bytes(skel)))
-        self.assertIn("Eb", got)
-        self.assertNotIn("A", got)
-        self.assertNotIn("Am7", got)
 
     def test_example_compile_matches(self):
         tmp = tempfile.mkdtemp(prefix="abc_golden_example_")

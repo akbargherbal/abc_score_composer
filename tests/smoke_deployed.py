@@ -58,6 +58,21 @@ def syllable_count(syl) -> int:
     return total
 
 
+def example_plan(assets: str, tmp: str) -> str:
+    """A form plan with the shipped example skeleton's section lengths."""
+    with open(os.path.join(assets, "example_blueprint_skeleton.json"),
+              encoding="utf-8") as f:
+        skel = json.load(f)
+    plan = {"schema": "form_plan/1", "sections": [
+        {"id": s["id"], "kind": s.get("kind", "verse"), "source": s["id"],
+         "bars": len(s.get("bars") or [])}
+        for s in skel.get("sections") or []]}
+    path = os.path.join(tmp, "form_plan.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(plan, f)
+    return path
+
+
 def make_fill(skeleton: dict) -> dict:
     """One 1/16 note per syllable, then a rest to fill the bar."""
     meter_default = skeleton.get("meta", {}).get("meter", "4/4")
@@ -112,7 +127,8 @@ def main() -> int:
 
         run([os.path.join(scripts, "intake_lyrics.py"),
              "--in", os.path.join(assets, "example_prompt.txt"),
-             "-o", intake, "--skeleton", skeleton_path], dest)
+             "-o", intake, "--skeleton", skeleton_path,
+             "--form-plan", example_plan(assets, tmp)], dest)
 
         with open(skeleton_path, encoding="utf-8") as f:
             skeleton = json.load(f)

@@ -22,7 +22,9 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 ASSETS = os.path.join(BASE, "assets")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(BASE, "tests"))
 from abc_common import degree_to_midi, parse_key, spell_midi  # noqa: E402
+from support.plan_from_headers import write_plan_from_path, write_plan_from_text  # noqa: E402
 from compile_abc import compile_blueprint  # noqa: E402
 
 
@@ -41,9 +43,12 @@ def load(path):
 class IntakeTests(unittest.TestCase):
     def test_sample_syllables(self):
         out = os.path.join(tempfile.gettempdir(), "abc_intake_test.json")
+        prompt = os.path.join(BASE, "tests", "sample_prompt.txt")
+        plan = write_plan_from_path(prompt, os.path.join(
+            tempfile.gettempdir(), "abc_sample_plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
-                 "--in", os.path.join(BASE, "tests", "sample_prompt.txt"),
-                 "-o", out], check=True)
+                 "--in", prompt,
+                 "-o", out, "--form-plan", plan], check=True)
         data = load(out)
         lines = {l["id"]: l for l in data["lines"]}
         self.assertEqual(lines["verse_1.L1"]["count"], 16)
@@ -66,7 +71,12 @@ class IntakeTests(unittest.TestCase):
         prompt = os.path.join(tempfile.gettempdir(), "abc_unvocalized.txt")
         with open(prompt, "w", encoding="utf-8") as f:
             f.write("Maqam Kurd\n\n[Verse 1]\nاعتدت من وجه خلي بعد فرقته كاسا\n")
-        run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt, "-o", out], check=True)
+        with open(prompt, encoding="utf-8") as f:
+            text = f.read()
+        plan = write_plan_from_text(text, os.path.join(
+            tempfile.gettempdir(), "abc_unvocalized_plan.json"))
+        run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
+             "-o", out, "--form-plan", plan], check=True)
         data = load(out)
         self.assertTrue(data["lines"][0]["estimated"])
         self.assertGreaterEqual(data["lines"][0]["count"], 1)
@@ -233,10 +243,19 @@ class SkeletonTests(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="abc_skeleton_")
         sk_path = os.path.join(tmp, "blueprint_skeleton.json")
         intake = os.path.join(tmp, "intake.json")
+        prompt = os.path.join(ASSETS, "example_prompt.txt")
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"),
+                                    tempo=76)
+        brief = os.path.join(tmp, "brief.json")
+        with open(brief, "w", encoding="utf-8") as f:
+            json.dump({"schema": "brief/1",
+                       "parameters": {"key": "Dm", "maqam": "kurd",
+                                      "meter": "2/4", "tempo": 76},
+                       "lines": [], "style_decisions": []}, f)
         run([os.path.join(SCRIPTS, "intake_lyrics.py"),
-             "--in", os.path.join(ASSETS, "example_prompt.txt"),
+             "--in", prompt,
              "-o", intake, "--skeleton", sk_path,
-             "--generic-progression"], check=True)
+             "--form-plan", plan, "--brief", brief], check=True)
         skeleton = load(sk_path)
         full = load(os.path.join(ASSETS, "example_blueprint.json"))
         skeleton["motifs"] = full.get("motifs", {})
@@ -247,6 +266,8 @@ class SkeletonTests(unittest.TestCase):
             for bar, src in zip(sec["bars"], source["bars"]):
                 bar["voc"] = src.get("voc", "rest")
                 bar["ins"] = src.get("ins", "rest")
+                if src.get("ch"):
+                    bar["ch"] = src["ch"]
                 # The shipped example's music was written to its own syllable
                 # split; copy that too so this test is about the roundtrip, not
                 # about intake's (deliberately different) middle-weighted split.
