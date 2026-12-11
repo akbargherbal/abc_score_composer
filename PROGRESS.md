@@ -1,7 +1,7 @@
 # abc-score-writer 0.3.0: progress
 
 Branch: `release/0.3.0`
-Plan: `docs/PLAN_0.3.0.md`
+Plan: `docs/archive/PLAN_0.3.0.md`
 Last updated: 2026-12-11   Tests: 288 passed, 3 skipped (abc2midi present)
 Next: DONE — tag `v0.3.0` and archive plan.
 
