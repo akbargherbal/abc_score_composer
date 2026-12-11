@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 6 (2026-12-11) — anchors settled; the fill’s boundary and unit settled; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.\
+**Session:** 6 (2026-12-11) — anchors and the fill settled; subtraction prunes within the shape’s spans; the read-back is answerability, not a gate; the three moves are anchors → fill → subtract.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat (its transcript is not in this workspace); the
@@ -88,11 +88,11 @@ examples at the end. The first act is reading, not intake. The order is
 brief → shape → corpus → fill.
 
 **Where the discussion is (2026-12-11).** It is on the **score stage**. The
-shape, the anchors and the fill’s method are settled (§5.2, §5.4); the read-back
-answers five questions; the composer’s method is a proposal, not code. The
-vocabulary is settled — **brief** = the reading, **style prompt** = the raw style
-block, **shape** = the composer’s page, **form plan** = the JSON. The brief
-carries technical parameters (tempo, maqam, meter).
+shape, the anchors and the fill’s method are settled (§5.2, §5.4); subtraction is
+open; the read-back answers five questions; the composer’s method is a proposal,
+not code. The vocabulary is settled — **brief** = the reading, **style prompt** =
+the raw style block, **shape** = the composer’s page, **form plan** = the JSON.
+The brief carries technical parameters (tempo, maqam, meter).
 
 **The shape, settled (2026-12-10).** It is the composer’s first act, written by
 the composer itself before a note — not a document handed in from outside, and
@@ -115,10 +115,16 @@ spreadsheet one level up. The fill writes a **bayt** at a time, the ṣadr and
 check. The unit follows the text: bayt for a qaṣīda, line for a refrain song,
 phrase for prose-like lyrics. Its traps are in `MIGRATION_NOTES` §5.4.
 
-**Next session: subtract.** The move is anchors → fill → subtract; the fill’s
-method is settled, so the third move is next. Two-context gap parked: nothing yet
-forces the fill into a separate context. The read-back is answerability, not a
-gate; the ear is the only gate.
+**Subtraction, opened (2026-12-11).** It removes rather than polishes: a section
+that repeats a job, a phrase that explains the last one, a part that only
+doubles, an ornament that marks nothing, a repeat that adds nothing. It prunes
+inside the spans the shape fixed; a whole-section cut is a shape revision and
+must be said aloud. The test: putting the cut back must change something, or it
+was tidying.
+
+**Still open.** Where subtraction stops at the anchors, its unit, and its timing.
+Two-context gap parked: nothing yet forces the fill into a separate context. The
+read-back is answerability, not a gate; the ear is the only gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` (in `local_workspace/v0223/scores.zip`,
@@ -617,6 +623,11 @@ list of bars to hit is the spreadsheet one level up. The fill writes a **bayt**
 at a time, the ṣadr and ʿajuz answering each other, with the **shaṭr** as the
 breath and the **section** as the check; the unit follows the text’s own shape.
 
+**The subtraction’s boundary.** Subtraction prunes inside the spans the shape
+fixed; a whole-section cut is a shape revision, said aloud before it happens. Its
+test is reversibility: put the cut back, and something must change — if nothing
+does, it was tidying.
+
 **Output:** the score + the decision record + the checks report. Then the
 technical gates (valid), then the ear (beautiful). The LoRA comes after: its
 condition is that the score has **decided**, not merely that it is valid.
@@ -1010,6 +1021,7 @@ checks, it is producing a Clerk.
 | 2026-12-11 | **The anchors are frozen during the fill**: the fill may not rewrite the opening, peak or return; if it needs a different one it stops and says so before continuing, because a silent edit would make “anchors first” meaningless (§5.4) | accepted |
 | 2026-12-11 | **The shape fixes three coordinates, not a list**: the shape fixes the spans and the three anchor bars; the fill chooses every other bar; the read-back reports the bars. Relations are directions, not coordinates — a list of bars to hit is the spreadsheet one level up; a shape that names a fourth bar has started filling (§5.4) | accepted |
 | 2026-12-11 | **The fill’s unit is the bayt**: write a bayt at a time, the ṣadr and ʿajuz answering each other; the shaṭr is the breath and the section is the check; the unit follows the text’s own shape — bayt for a qaṣīda, line for a refrain song, phrase for prose-like lyrics (§5.4) | accepted |
+| 2026-12-11 | **Subtraction prunes within the spans**: it removes bars, phrases, parts, ornaments and repeats inside the sections the shape fixed; a whole-section cut is a shape revision and must be said aloud, not slid in at the end. The test is reversibility: put the cut back, and something must change, or it was tidying (§5.4) | accepted |
 
 ---
 
