@@ -61,7 +61,8 @@ class TargetCompareTests(unittest.TestCase):
         self.assertTrue(any(d["metric"] == "chords" and not d["actionable"]
                             for d in data_bear["target_compare"]))
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
-                       bear, "--verbose", "--target-profile", PROFILE]).stdout
+                       bear, "--reviewer", "--target-profile",
+                       PROFILE]).stdout
         self.assertIn("chords", verbose)
         self.assertIn("REFERENCE", verbose)
 
@@ -178,7 +179,10 @@ class InfoCardTests(unittest.TestCase):
         self.assertNotIn("VARIETY FLAGS", card)
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
                        self.bear, "--verbose"]).stdout
-        self.assertIn("VARIETY", verbose)
+        self.assertNotIn("VARIETY rhythm", verbose)
+        reviewed = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                        self.bear, "--reviewer"]).stdout
+        self.assertIn("VARIETY", reviewed)
         data = inspect(self.bear)
         self.assertEqual(data["craft"]["flags"], [])
         self.assertTrue(any(d["metric"] == "syl/s" and not d["actionable"]

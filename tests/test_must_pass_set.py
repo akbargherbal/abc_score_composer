@@ -43,11 +43,13 @@ def inspect(path):
     strict = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path,
                   "--json", "--strict", "--target-profile", PROFILE] + extra)
     card = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path] + extra)
+    verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), path,
+                   "--verbose"] + extra)
     try:
         data = json.loads(plain.stdout)
     except json.JSONDecodeError:
         data = {}
-    return data, plain.returncode, strict.returncode, card.stdout
+    return data, plain.returncode, strict.returncode, card.stdout, verbose.stdout
 
 
 class MustPassSetTests(unittest.TestCase):
@@ -56,7 +58,7 @@ class MustPassSetTests(unittest.TestCase):
             with self.subTest(label=label):
                 path = os.path.join(FIXTURES, f"{label}.abc")
                 self.assertTrue(os.path.isfile(path), path)
-                data, rc, rc_strict, card = inspect(path)
+                data, rc, rc_strict, card, verbose = inspect(path)
                 self.assertEqual(rc, 0, f"{label}: inspect exit {rc}\n{card}")
                 self.assertEqual(rc_strict, 0,
                                  f"{label}: --strict exit {rc_strict}\n{card}")
@@ -83,6 +85,14 @@ class MustPassSetTests(unittest.TestCase):
                            if ln.startswith(("VOCAL range ", "DURATION "))]
                 self.assertEqual(len(allowed), len(lines) - 1,
                                  f"{label}: unexpected card lines {lines[1:]}")
+                style_verbose = [ln for ln in verbose.splitlines()
+                                 if STYLE_LINE.match(ln)]
+                self.assertFalse(style_verbose,
+                                 f"{label}: style line(s) in verbose "
+                                 f"{style_verbose}")
+                self.assertNotIn("p50", verbose, label)
+                self.assertNotIn("BAND", verbose, label)
+                self.assertNotIn("REFERENCE", verbose, label)
 
 
 if __name__ == "__main__":

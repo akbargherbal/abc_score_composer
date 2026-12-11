@@ -3,7 +3,7 @@
 Branch: `release/0.3.0`
 Plan: `docs/PLAN_0.3.0.md`
 Last updated: 2026-12-11   Tests: 277 passed, 3 skipped (abc2midi present)
-Next: W4 inspector reader split: technical by default, bands and p50s under `--reviewer`.
+Next: W5 packaging `--song-dir`: fixed slot order, word and citation gates.
 
 ## 0.3.0 — the paradigm release
 
@@ -12,7 +12,7 @@ Next: W4 inspector reader split: technical by default, bands and p50s under `--r
 - [x] 2 `paper.py` + schemas (C2)
 - [x] 3 `check_lyrics.py` (C3)
 - [x] 4 intake re-cut: scan, mandatory form plan, no chords (C4)
-- [ ] 5 inspector reader split (C5)
+- [x] 5 inspector reader split: technical card, `--reviewer` for bands (C5)
 - [ ] 6 packaging `--song-dir` (C6)
 - [ ] 7 SKILL, roles, template zip (C7)
 - [ ] 8 tests, docs, README from scratch, dist, tag `v0.3.0` (C8)
