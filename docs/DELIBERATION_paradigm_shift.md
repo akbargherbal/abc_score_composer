@@ -39,6 +39,11 @@ no code. Bring a thought and let the owner react to it. The owner is the judge;
 the facilitator does not deliver an ear verdict or lock a decision the owner has
 not made. Nothing is rushed; the point is to get it right, not to finish.
 
+**How the facilitator talks.** Normal English. Short sentences, everyday words,
+one idea at a time. No corporate-speak, no committee language, no jargon unless
+it is explained in the same breath. If a sentence needs a glossary, rewrite the
+sentence. The owner should never have to ask what a sentence means.
+
 **The facilitator’s known failure modes:** bundling several moves into one turn,
 and treating the skill as fixed while the new ideas are guests. Call it out.
 
@@ -140,10 +145,17 @@ said aloud. The unit is whatever the ear can hear — a bar, a part, a phrase, a
 ornament — and reversibility is the only size rule: put the cut back, and
 something must change, or it was tidying.
 
-**Next session: the decision record.** The three moves are settled; the record is
-the artifact that proves they decided. Two-context gap parked: nothing yet forces
-the fill into a separate context. The read-back is answerability, not a gate; the
-ear is the only gate.
+**Next session: the decision record.** It is a short list of choices: 3–5 real
+choices the composer made that the brief and the shape did not tell it to make,
+with at least one cut. Next time we settle four things, in this order:
+
+1. What counts as a real choice, and what is only following instructions.
+2. What the list looks like.
+3. When it is written: while working, or afterward.
+4. How the owner checks it at the end.
+
+Two-context gap parked: nothing yet forces the fill into a separate context. The
+read-back is answerability, not a gate; the ear is the only gate.
 
 **The reference score.** The score-level comparison is §2.3: score to score,
 not score to audio. `suno_ss2.abc` (in `docs/scores.zip` inside
