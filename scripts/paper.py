@@ -1,0 +1,581 @@
+#!/usr/bin/env python3
+"""paper.py - the one tool that owns the four paper artifacts.
+
+Every artifact has a JSON source the tools read and a Markdown page the owner
+reads.  Stdlib only.  See references/paper.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+
+FILES = {
+    "brief": "brief.json",
+    "shape": "shape.json",
+    "record": "record.json",
+    "read_back": "read_back.json",
+    "form_plan": "form_plan.json",
+    "report": "song.report.json",
+}
+
+QUESTIONS = ["stop", "height", "return", "second_line", "peak"]
+QUESTION_LABELS = {
+    "stop": "Stop",
+    "height": "Height",
+    "return": "Return",
+    "second_line": "Second line",
+    "peak": "Peak",
+}
+
+EMPTY = {
+    "brief": {"schema": "brief/1", "parameters": {}, "lines": [],
+              "style_decisions": []},
+    "shape": {"schema": "shape/1", "spine": "", "sections": [],
+              "relations": [], "anchors": {}, "cut": []},
+    "record": {"schema": "record/1", "entries": []},
+    "read_back": {"schema": "read_back/1", "answers": []},
+}
+
+
+# --------------------------------------------------------------------------
+# loading and saving
+# --------------------------------------------------------------------------
+
+def paths(song_dir):
+    return {k: os.path.join(song_dir, v) for k, v in FILES.items()}
+
+
+def load(path, default=None):
+    if not os.path.exists(path):
+        if default is not None:
+            return json.loads(json.dumps(default))
+        raise SystemExit(f"[paper] missing {path}")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save(path, data):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def song_dir(args):
+    d = getattr(args, "song_dir", None) or "."
+    if not os.path.isdir(d):
+        raise SystemExit(f"[paper] no such song folder: {d}")
+    return d
+
+
+# --------------------------------------------------------------------------
+# init
+# --------------------------------------------------------------------------
+
+def cmd_init(args):
+    d = song_dir(args)
+    os.makedirs(d, exist_ok=True)
+    p = paths(d)
+    for key, name in (("brief", "brief"), ("shape", "shape"),
+                      ("record", "record"), ("read_back", "read_back")):
+        if not os.path.exists(p[name]):
+            save(p[name], EMPTY[key])
+    print(f"[paper] init {d}")
+
+
+# --------------------------------------------------------------------------
+# add
+# --------------------------------------------------------------------------
+
+def slug(text, fallback):
+    s = re.sub(r"[^a-z0-9]+", "_", str(text).lower()).strip("_")
+    return s or fallback
+
+
+def cmd_add_brief(args):
+    d = song_dir(args)
+    path = paths(d)["brief"]
+    brief = load(path, EMPTY["brief"])
+    lines = brief.setdefault("lines", [])
+    n = len(lines) + 1
+    line = {"id": f"B{n}", "role": args.role, "text": args.text}
+    if args.checkable:
+        line["checkable"] = args.checkable
+    lines.append(line)
+    save(path, brief)
+    print(f"[paper] brief {line['id']}: {args.text}")
+
+
+def cmd_add_shape(args):
+    d = song_dir(args)
+    path = paths(d)["shape"]
+    shape = load(path, EMPTY["shape"])
+    touched = False
+
+    if args.spine is not None:
+        shape["spine"] = args.spine
+        touched = True
+    if args.cut is not None:
+        shape.setdefault("cut", []).append(args.cut)
+        touched = True
+    if args.section is not None:
+        sections = shape.setdefault("sections", [])
+        sid = args.id or slug(args.section, f"s{len(sections) + 1}")
+        if any(s.get("id") == sid for s in sections):
+            raise SystemExit(f"[paper] duplicate section id: {sid}")
+        sec = {
+            "id": sid,
+            "name": args.section,
+            "bars": args.bars,
+            "density": args.density,
+            "intensity": args.intensity,
+            "sounds": args.sounds or [],
+            "job": args.job or "",
+            "kind": args.kind,
+            "vocal_bars": args.vocal_bars if args.vocal_bars is not None
+            else args.bars,
+            "instrumental_before": args.instrumental_before or 0,
+            "instrumental_after": args.instrumental_after or 0,
+            "copy_from": args.copy_from,
+            "tag_from_bar": args.tag_from_bar,
+            "meter_changes": args.meter_change or [],
+        }
+        sections.append(sec)
+        touched = True
+        print(f"[paper] shape {sid}: {args.bars} bars")
+    if args.relation is not None:
+        relations = shape.setdefault("relations", [])
+        rid = f"R{len(relations) + 1}"
+        relations.append({"id": rid, "text": args.relation})
+        touched = True
+        print(f"[paper] shape {rid}: {args.relation}")
+    if args.anchor is not None:
+        anchors = shape.setdefault("anchors", {})
+        anchor = {"bar": args.bar}
+        if args.anchor == "return" and args.change:
+            anchor["change"] = args.change
+        anchors[args.anchor] = anchor
+        touched = True
+        print(f"[paper] shape {args.anchor}: bar {args.bar}")
+
+    if not touched:
+        raise SystemExit(
+            "[paper] add shape needs --section, --relation, --anchor, "
+            "--spine or --cut")
+    save(path, shape)
+
+
+def cmd_add_record(args):
+    d = song_dir(args)
+    path = paths(d)["record"]
+    record = load(path, EMPTY["record"])
+    record.setdefault("entries", []).append({
+        "bar": args.bar,
+        "what": args.what,
+        "serves": args.serves,
+        "alternative": args.alternative,
+    })
+    save(path, record)
+    print(f"[paper] record bar {args.bar}: {args.what}")
+
+
+def cmd_add_readback(args):
+    if args.question not in QUESTIONS:
+        raise SystemExit(
+            f"[paper] question must be one of: {', '.join(QUESTIONS)}")
+    d = song_dir(args)
+    path = paths(d)["read_back"]
+    read_back = load(path, EMPTY["read_back"])
+    answers = read_back.setdefault("answers", [])
+    answers = [a for a in answers if a.get("question") != args.question]
+    answers.append({"question": args.question, "text": args.text,
+                    "bar": args.bar})
+    read_back["answers"] = answers
+    save(path, read_back)
+    where = "admission" if args.bar is None else f"bar {args.bar}"
+    print(f"[paper] read-back {args.question}: {where}")
+
+
+# --------------------------------------------------------------------------
+# render
+# --------------------------------------------------------------------------
+
+def render_brief(brief):
+    params = brief.get("parameters") or {}
+    out = ["# Brief", ""]
+    for label, key in (("Key", "key"), ("Maqam", "maqam"),
+                       ("Metre", "meter"), ("Tempo", "tempo")):
+        if params.get(key) not in (None, ""):
+            out.append(f"- **{label}:** {params[key]}")
+    if len(out) > 2:
+        out.append("")
+    out.append("## Lines")
+    out.append("")
+    if not brief.get("lines"):
+        out.append("_No lines yet._")
+    for line in brief.get("lines") or []:
+        text = f"- **{line['id']}** ({line.get('role', 'spine')}): {line['text']}"
+        if line.get("checkable"):
+            text += f" - checkable: {line['checkable']}"
+        out.append(text)
+    decisions = brief.get("style_decisions") or []
+    if decisions:
+        out += ["", "## Style decisions", ""]
+        for d in decisions:
+            out.append(f"- Kept {d.get('kept', '?')}; dropped "
+                       f"{d.get('dropped', '?')} - {d.get('why', '')}")
+    return "\n".join(out) + "\n"
+
+
+def render_shape(shape):
+    out = ["# Shape", ""]
+    if shape.get("spine"):
+        out += [f"**Spine:** {shape['spine']}", ""]
+    out += ["## Sections", "",
+            "| id | section | kind | bars | vocal | in before | in after | "
+            "density | intensity | sounds | job |",
+            "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for s in shape.get("sections") or []:
+        sounds = ", ".join(s.get("sounds") or [])
+        out.append(
+            f"| {s.get('id', '')} | {s.get('name', '')} | {s.get('kind', '')} "
+            f"| {s.get('bars', '')} | {s.get('vocal_bars', '')} "
+            f"| {s.get('instrumental_before', 0)} "
+            f"| {s.get('instrumental_after', 0)} | {s.get('density', '')} "
+            f"| {s.get('intensity', '')} | {sounds} | {s.get('job', '')} |")
+    relations = shape.get("relations") or []
+    if relations:
+        out += ["", "## Relations", ""]
+        for r in relations:
+            out.append(f"- **{r['id']}:** {r['text']}")
+    anchors = shape.get("anchors") or {}
+    if anchors:
+        out += ["", "## Anchors", ""]
+        for name in ("opening", "peak", "return"):
+            a = anchors.get(name)
+            if not a:
+                continue
+            tail = f" (change: {a['change']})" if a.get("change") else ""
+            out.append(f"- **{name.capitalize()}:** bar {a.get('bar')}{tail}")
+    cut = shape.get("cut") or []
+    if cut:
+        out += ["", "## Cut", ""]
+        out += [f"- {c}" for c in cut]
+    return "\n".join(out) + "\n"
+
+
+def render_record(record):
+    out = ["# Record", ""]
+    entries = sorted(record.get("entries") or [],
+                     key=lambda e: (e.get("bar") is None, e.get("bar") or 0))
+    if not entries:
+        out.append("_No entries yet._")
+        return "\n".join(out) + "\n"
+    out += ["| Bar | What | Serves | Alternative |",
+            "|---|---|---|---|"]
+    for e in entries:
+        out.append(f"| {e.get('bar', '')} | {e.get('what', '')} "
+                   f"| {e.get('serves', '')} | {e.get('alternative', '')} |")
+    return "\n".join(out) + "\n"
+
+
+def render_read_back(read_back):
+    out = ["# Read-back", ""]
+    answers = {a.get("question"): a for a in read_back.get("answers") or []}
+    for q in QUESTIONS:
+        a = answers.get(q)
+        if a is None:
+            out.append(f"- **{QUESTION_LABELS[q]}:** _not answered_")
+            continue
+        where = "admission" if a.get("bar") is None else f"bar {a.get('bar')}"
+        out.append(f"- **{QUESTION_LABELS[q]}** ({where}): {a.get('text', '')}")
+    return "\n".join(out) + "\n"
+
+
+def cmd_render(args):
+    d = song_dir(args)
+    p = paths(d)
+    pages = {
+        "brief.md": render_brief(load(p["brief"], EMPTY["brief"])),
+        "shape.md": render_shape(load(p["shape"], EMPTY["shape"])),
+        "record.md": render_record(load(p["record"], EMPTY["record"])),
+        "read_back.md": render_read_back(
+            load(p["read_back"], EMPTY["read_back"])),
+    }
+    for name, text in pages.items():
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    print(f"[paper] rendered {len(pages)} pages in {d}")
+
+
+# --------------------------------------------------------------------------
+# check
+# --------------------------------------------------------------------------
+
+def section_spans(shape):
+    spans, start = [], 1
+    for s in shape.get("sections") or []:
+        bars = int(s.get("bars") or 0)
+        spans.append((start, start + bars - 1, s.get("id")))
+        start += bars
+    return spans
+
+
+def fail(message):
+    print(f"[check] {message}", file=sys.stderr)
+    return 1
+
+
+def cmd_check(args):
+    d = song_dir(args)
+    p = paths(d)
+    try:
+        brief = load(p["brief"])
+        shape = load(p["shape"])
+        record = load(p["record"])
+        read_back = load(p["read_back"])
+        plan = load(p["form_plan"])
+    except SystemExit as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    brief_ids = {line.get("id") for line in brief.get("lines") or []}
+    relation_ids = {r.get("id") for r in shape.get("relations") or []}
+
+    report_path = p["report"]
+    if os.path.exists(report_path):
+        total_bars = int(load(report_path).get("bars") or 0)
+    else:
+        total_bars = sum(int(s.get("bars") or 0)
+                         for s in shape.get("sections") or [])
+    if total_bars <= 0:
+        return fail("no bars: shape and song.report.json are empty")
+
+    # 4. form plan order and bar counts equal the shape's.
+    plan_sections = plan.get("sections") or []
+    shape_sections = shape.get("sections") or []
+    if len(plan_sections) != len(shape_sections):
+        return fail("form plan has "
+                    f"{len(plan_sections)} sections, shape has "
+                    f"{len(shape_sections)}")
+    for i, (ps, ss) in enumerate(zip(plan_sections, shape_sections), 1):
+        if ps.get("id") != ss.get("id"):
+            return fail(f"form plan section {i} is {ps.get('id')}, "
+                        f"shape has {ss.get('id')}")
+        if int(ps.get("bars") or 0) != int(ss.get("bars") or 0):
+            return fail(f"form plan section {i} ({ss.get('id')}) has "
+                        f"{ps.get('bars')} bars, shape has {ss.get('bars')}")
+
+    # 1 + 2. record citations and bars.
+    for i, entry in enumerate(record.get("entries") or [], 1):
+        serves = str(entry.get("serves", "-"))
+        if serves != "-" and serves not in brief_ids \
+                and serves not in relation_ids:
+            return fail(f"record entry {i}: {serves} is not in brief.json "
+                        "or shape.json")
+        bar = entry.get("bar")
+        if not isinstance(bar, int) or isinstance(bar, bool):
+            return fail(f"record entry {i}: bar {bar!r} is not an integer")
+        if not 1 <= bar <= total_bars:
+            return fail(f"record entry {i}: bar {bar} is outside "
+                        f"1..{total_bars}")
+        if not str(entry.get("what") or "").strip():
+            return fail(f"record entry {i}: empty what")
+        if not str(entry.get("alternative") or "").strip():
+            return fail(f"record entry {i}: empty alternative")
+
+    # 3. anchor bars fall inside one section span.
+    spans = section_spans(shape)
+    for name in ("opening", "peak", "return"):
+        anchor = (shape.get("anchors") or {}).get(name)
+        if not anchor:
+            continue
+        bar = anchor.get("bar")
+        if not isinstance(bar, int) or isinstance(bar, bool):
+            return fail(f"anchor {name}: bar {bar!r} is not an integer")
+        if not 1 <= bar <= total_bars:
+            return fail(f"anchor {name}: bar {bar} is outside 1..{total_bars}")
+        if not any(lo <= bar <= hi for lo, hi, _ in spans):
+            return fail(f"anchor {name}: bar {bar} is not inside a "
+                        "section span")
+
+    # 5. read-back: exactly the five question keys, no empty answer.
+    answers = read_back.get("answers") or []
+    seen = [a.get("question") for a in answers]
+    missing = [q for q in QUESTIONS if q not in seen]
+    extra = [q for q in seen if q not in QUESTIONS]
+    if missing:
+        return fail("read-back missing " + ", ".join(missing))
+    if extra:
+        return fail("read-back has unknown question " + ", ".join(
+            str(q) for q in extra))
+    if len(seen) != len(set(seen)):
+        return fail("read-back has a duplicate question")
+    for a in answers:
+        if not str(a.get("text") or "").strip():
+            return fail(f"read-back {a.get('question')}: empty answer")
+        bar = a.get("bar")
+        if bar is None:
+            continue  # an admission is a valid answer
+        if not isinstance(bar, int) or isinstance(bar, bool):
+            return fail(f"read-back {a.get('question')}: bar {bar!r} is not "
+                        "an integer")
+        if not 1 <= bar <= total_bars:
+            return fail(f"read-back {a.get('question')}: bar {bar} is "
+                        f"outside 1..{total_bars}")
+
+    print("[check] ok")
+    return 0
+
+
+# --------------------------------------------------------------------------
+# form-plan generator
+# --------------------------------------------------------------------------
+
+def cmd_form_plan(args):
+    d = song_dir(args)
+    p = paths(d)
+    shape = load(p["shape"], EMPTY["shape"])
+    sections = []
+    for s in shape.get("sections") or []:
+        entry = {
+            "id": s.get("id"),
+            "kind": s.get("kind") or "verse",
+            "source": s.get("id"),
+            "bars": int(s.get("bars") or 0),
+        }
+        if s.get("instrumental_before"):
+            entry["instrumental_before"] = int(s["instrumental_before"])
+        if s.get("instrumental_after"):
+            entry["instrumental_after"] = int(s["instrumental_after"])
+        if s.get("vocal_bars") is not None:
+            entry["vocal_bars"] = int(s["vocal_bars"])
+        if s.get("copy_from"):
+            entry["copy_from"] = s["copy_from"]
+        if s.get("tag_from_bar"):
+            entry["tag_from_bar"] = int(s["tag_from_bar"])
+        if s.get("meter_changes"):
+            entry["meter_changes"] = s["meter_changes"]
+        sections.append(entry)
+    plan = {"schema": "form_plan/1", "sections": sections}
+    save(p["form_plan"], plan)
+    print(f"[paper] form plan: {len(sections)} sections -> "
+          f"{FILES['form_plan']}")
+
+
+# --------------------------------------------------------------------------
+# CLI
+# --------------------------------------------------------------------------
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="paper.py")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("init", help="create empty paper artifacts")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_init)
+
+    add = sub.add_parser("add", help="append one line or row")
+    add_sub = add.add_subparsers(dest="kind", required=True)
+
+    b = add_sub.add_parser("brief")
+    b.add_argument("text")
+    b.add_argument("--role", default="spine",
+                   choices=["spine", "exclusion", "example"])
+    b.add_argument("--checkable", default=None)
+    b.add_argument("--song-dir", default=".")
+    b.set_defaults(func=cmd_add_brief)
+
+    s = add_sub.add_parser("shape")
+    s.add_argument("--section", default=None,
+                   help="section name, one table row")
+    s.add_argument("--id", default=None)
+    s.add_argument("--bars", type=int, default=0)
+    s.add_argument("--kind", default="verse")
+    s.add_argument("--density", type=int, default=0)
+    s.add_argument("--intensity", type=int, default=0)
+    s.add_argument("--sounds", default=None,
+                   help="comma-separated sounding voices")
+    s.add_argument("--job", default="")
+    s.add_argument("--vocal-bars", type=int, default=None)
+    s.add_argument("--instrumental-before", type=int, default=0)
+    s.add_argument("--instrumental-after", type=int, default=0)
+    s.add_argument("--copy-from", default=None)
+    s.add_argument("--tag-from-bar", type=int, default=None)
+    s.add_argument("--meter-change", action="append", default=None,
+                   help='JSON object, e.g. {"bar":5,"meter":"1/4"}')
+    s.add_argument("--relation", default=None)
+    s.add_argument("--anchor", default=None,
+                   choices=["opening", "peak", "return"])
+    s.add_argument("--bar", type=int, default=None)
+    s.add_argument("--change", default=None)
+    s.add_argument("--spine", default=None)
+    s.add_argument("--cut", default=None)
+    s.add_argument("--song-dir", default=".")
+    s.set_defaults(func=cmd_add_shape)
+
+    r = add_sub.add_parser("record")
+    r.add_argument("--bar", type=int, required=True)
+    r.add_argument("--what", required=True)
+    r.add_argument("--serves", default="-")
+    r.add_argument("--alternative", required=True)
+    r.add_argument("--song-dir", default=".")
+    r.set_defaults(func=cmd_add_record)
+
+    rb = add_sub.add_parser("readback")
+    rb.add_argument("--question", required=True, choices=QUESTIONS)
+    rb.add_argument("--text", required=True)
+    rb.add_argument("--bar", type=int, default=None)
+    rb.add_argument("--song-dir", default=".")
+    rb.set_defaults(func=cmd_add_readback)
+
+    p = sub.add_parser("render", help="write the four Markdown pages")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_render)
+
+    p = sub.add_parser("check", help="resolve the citations")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("form-plan", help="generate form_plan.json from shape")
+    p.add_argument("song_dir")
+    p.set_defaults(func=cmd_form_plan)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    # add shape: turn meter-change JSON strings into objects.
+    if getattr(args, "func", None) is cmd_add_shape \
+            and getattr(args, "meter_change", None):
+        changes = []
+        for raw in args.meter_change:
+            try:
+                changes.append(json.loads(raw))
+            except json.JSONDecodeError as exc:
+                print(f"[paper] bad --meter-change {raw!r}: {exc}",
+                      file=sys.stderr)
+                return 1
+        args.meter_change = changes
+    if getattr(args, "func", None) is cmd_add_shape \
+            and getattr(args, "sounds", None):
+        args.sounds = [x.strip() for x in args.sounds.split(",") if x.strip()]
+    if getattr(args, "func", None) is cmd_add_shape \
+            and args.section is not None and args.bar is not None \
+            and args.anchor is None:
+        print("[paper] --bar belongs with --anchor", file=sys.stderr)
+        return 1
+    if getattr(args, "func", None) is cmd_add_shape \
+            and args.anchor is not None and args.bar is None:
+        print("[paper] --anchor needs --bar", file=sys.stderr)
+        return 1
+    result = args.func(args)
+    return result if isinstance(result, int) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
