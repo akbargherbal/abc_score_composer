@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Status:** proposed. No code changes until the owner approves §2.
-**Base:** `release/0.3.1` at `0c9cec2`, `VERSION` 0.3.1
+**Base:** `release/0.3.1` at `0c9cec2`, plus this plan commit; `VERSION` 0.3.1
 **Source:** `docs/archive/bug_report_v0.3.1.md` (the report as filed)
 **One sentence:** the composer writes one line of music at a time; the tools cut
 it into bars, count the syllables and check the sums, so the model stops doing
@@ -86,12 +86,13 @@ These are the decisions to approve. Everything else follows from them.
 
 Measured on this VM on 2026-12-11:
 
-- Branch `release/0.3.1`, `HEAD` `0c9cec2`, `VERSION` 0.3.1.
+- Code base `0c9cec2` on branch `release/0.3.1`; this plan is committed on top.
+  `VERSION` 0.3.1.
 - `python3 -m pytest -q`: **315 passed, 7 skipped, 39 failed**. Every failure
   names `abc2midi: NOT FOUND`. The 0.3.0 plan’s step 0 was to install `abcmidi`;
   this VM does not have it. W0 below fixes that or records the red baseline.
-- `dist/abc-score-writer-0.3.1.zip` matches `HEAD` for the files this plan
-  touches.
+- `dist/abc-score-writer-0.3.1.zip` matches the code base `0c9cec2` for the
+  files this plan touches.
 - The report’s quoted warning exists at `SKILL.md:110-115`.
 
 The four defects, in one table:
@@ -354,7 +355,7 @@ fills, `__pycache__`, `local_workspace/`, audio. The binaries that belong are
 
 | Checkpoint | Items | Tag |
 |---|---|---|
-| C0 baseline | branch from `0c9cec2`, install `abcmidi` | `pre-0.3.2` |
+| C0 baseline | branch from the plan commit on `release/0.3.1`, install `abcmidi` | `pre-0.3.2` |
 | C1 density | W1 | — |
 | C2 docs | W2, W3 | `v0.3.2-rc1` |
 | C3 helpers | W4, W5 | `v0.3.2-rc2` |
