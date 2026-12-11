@@ -7,10 +7,14 @@
 **Session:** 6 (2026-12-11) — the three moves settled (anchors, fill, subtract); the read-back is answerability, not a gate; next theme: the decision record.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
-**Source:** the continuing chat (its transcript is not in this workspace). The
-v0223 documents travel with the repo as `references/v0223_docs.zip`; extract it
-into `local_workspace/v0223/` when the tools need the loose files (that path is
-gitignored). The bundle was formerly v0222.
+**Source:** the continuing chat, whose transcript is not in this workspace. That
+chat ran on one score: this skill’s `ai_agent.abc` (v0.2.21 or v0.2.22, near
+identical to 0.2.23), handed to an expert agent **blind to the skill** and set
+against `suno_ss2.abc` — a Suno track from `kurd_lyrics_style_antara.txt`,
+transcribed by SheetSage2. Its documents travel as
+`references/v0223_docs.zip`; extract to `local_workspace/v0223/` (gitignored)
+when the loose files are needed. The bundle was formerly v0222. Provenance and
+posture: `docs/MIGRATION_NOTES.md` §1.
 **Rule:** no code, no schema, no release until the owner calls for them. Naming
 and symptoms come first; the experiment is a later question, not the next step.
 
@@ -87,7 +91,9 @@ answers the shape with bars and numbers (§5.4).
 
 **The v0223 continuation (2026-12-09).** It produced the brief, the interpreter
 role, the composer’s workflow, the evaluator’s two checklists and the
-vocabulary. The brief is `docs/brief_antara_horse.md` inside
+vocabulary. It was written **blind to this skill** — its author saw a score, not
+our tools — so its plan is an outsider’s diagnosis: adapt it, never execute it
+(`MIGRATION_NOTES` §1). The brief is `docs/brief_antara_horse.md` inside
 `references/v0223_docs.zip`. It has a spine, exclusions and three example rules. Those rules are the checkable lines; there is no
 separate document.
 
@@ -296,7 +302,8 @@ paradigm can absorb any document; that is what makes it a paradigm.
 
 The comparison that started the migration is **score to score**, not score to
 audio. The reference score (`suno_ss2.abc`, in `docs/scores.zip` inside
-`references/v0223_docs.zip`) is a transcript of a Suno clip;
+`references/v0223_docs.zip`) is a transcript of a Suno track — generated from
+`kurd_lyrics_style_antara.txt`, its MP3 turned into ABC by `m-a-p/SheetSage2`;
 `local_workspace/out.zip`’s `04_song.abc` is the composer’s output. Both are
 scores; the production layer is not the excuse.
 The reference is a **benchmark, not a gold standard**: the owner rates it
@@ -1064,6 +1071,7 @@ is a new row, not an edit of the old one.
 | 2026-12-11 | **The fill’s unit is the bayt**: write a bayt at a time, the ṣadr and ʿajuz answering each other; the shaṭr is the breath and the section is the check; the unit follows the text’s own shape — bayt for a qaṣīda, line for a refrain song, phrase for prose-like lyrics (§5.4) | accepted |
 | 2026-12-11 | **Subtraction prunes within the spans**: it removes bars, phrases, parts, ornaments and repeats inside the sections the shape fixed; a whole-section cut is a shape revision and must be said aloud, not slid in at the end. The test is reversibility: put the cut back, and something must change, or it was tidying (§5.4) | accepted |
 | 2026-12-11 | **Subtraction clears around the anchors**: it does not cut inside the opening, peak or return; it removes what crowds them so they can be heard. An anchor that needs cutting is a revision of a whole-piece decision, said aloud, exactly like the fill (§5.4) | accepted |
+| 2026-12-11 | **The bundle’s provenance is recorded**: `references/v0223_docs.zip` is one expert agent’s output on `ai_agent.abc` (v0.2.21/0.2.22, blind to the skill), compared with `suno_ss2.abc` — a Suno track from `kurd_lyrics_style_antara.txt`, transcribed by SheetSage2. The posture is **adapt**: neither ignore it nor implement it; take the habit, rebuild it in our tools (§0, `MIGRATION_NOTES` §1) | accepted |
 | 2026-12-11 | **Subtraction is one pass after the fill**: it runs before the read-back, because the cutter needs the whole piece to see what is redundant; the unit is whatever the ear can hear — a bar, a part, a phrase, an ornament — and reversibility is the only size rule (§5.4) | accepted |
 
 ---
@@ -1072,7 +1080,7 @@ is a new row, not an edit of the old one.
 
 | Document | What it is |
 |---|---|
-| `references/v0223_docs.zip` | the v0223 documents, tracked with the repo: brief, interpreter role, workflow, vocabulary; extract into `local_workspace/v0223/` for loose files |
+| `references/v0223_docs.zip` | the v0223 documents, tracked with the repo: brief, interpreter role, workflow, vocabulary; written by an agent blind to the skill (§0, `MIGRATION_NOTES` §1); extract into `local_workspace/v0223/` for loose files |
 | `references/v0223_docs.zip` → `docs/brief_antara_horse.md` | the Antara brief: the current model of the artifact |
 | `references/v0223_docs.zip` → `docs/the_interpreter_role.md` | the interpreter, the four failures and the negotiation |
 | `references/v0223_docs.zip` → `docs/implementation_plan_composer_antara.md` | the composer’s fourteen-step workflow, the five minimums and the tool families |

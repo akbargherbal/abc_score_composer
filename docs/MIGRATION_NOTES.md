@@ -35,6 +35,29 @@ document keeps the anticipated problems visible while we do that.
 
 ## 1. The migration posture
 
+**Where the bundle came from (owner’s account, 2026-12-11).** The owner took this
+skill’s output — `ai_agent.abc`, written by v0.2.21 or v0.2.22, near-identical to
+0.2.23 in implementation — and gave that score to an expert AI agent **without
+telling it which skill produced it**. The chat asked one question: why can’t
+`ai_agent.abc` be like `suno_ss2.abc`? The comparison score is not a person’s
+work: it is a Suno track generated from the lyrics and style in
+`kurd_lyrics_style_antara.txt`, whose MP3 was transcribed to ABC with
+`m-a-p/SheetSage2`. Heard as audio, it is alive where the skill’s own score is
+boring. `references/v0223_docs.zip` is the record of that chat.
+
+**Why the provenance matters.** The agent was blind to the skill. It diagnosed a
+**score**, not a pipeline, and never saw our tools, formats or gates. Its
+documents are therefore an **outsider’s diagnosis**: strong on what the notes are
+missing, unreliable on how this repo works. Its fourteen steps, `plan.json`,
+`plan_lint` and `compare.py` are inventions for a toolchain it never saw. They are
+not instructions about this project.
+
+**Two traps, one posture.** Ignoring the bundle throws away the only expert
+reading we have. Implementing it imports a pipeline that does not fit. We do
+neither: we **adapt**. Take the habit, rebuild it in our own words and tools,
+leave the rest. The bundle is inspiration and a defect catalogue — not a spec, not
+a plan to execute.
+
 - **Migration, not import.** The v0223 session had no context of this skill. It
   used “brief” and “shape” innocently. Take the *habits*, not the table.
 - **The skill is not sacred.** It can be renamed, reordered and cut. What must
