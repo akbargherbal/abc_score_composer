@@ -139,7 +139,7 @@ class FormPlanRequiredTests(unittest.TestCase):
             with open(abc, encoding="utf-8") as f:
                 music = f.read()
             self.assertIsNone(re.search(r'"[A-G][^"]*"(?=[A-GzZ^_=])', music))
-            self.assertNotIn("[chord]", p.stdout)
+            self.assertNotIn("bad_chord", p.stdout + p.stderr)
 
 
 if __name__ == "__main__":

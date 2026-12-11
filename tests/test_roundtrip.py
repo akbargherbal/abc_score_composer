@@ -234,8 +234,8 @@ class CraftTests(unittest.TestCase):
         self.assertLessEqual(data["craft"]["metrics"]["long_note_share"], 0.10)
         self.assertEqual(data["pace_flags"], [])
 
-    # Separation of good and weak scores now lives in tests/test_separation.py
-    # (07-score.txt, 11-score.txt and 16-score.txt were retired by the user).
+    # 0.3.0 retired test_separation.py: bands are reviewer evidence, not a
+    # gate. The good and weak fixture scores stay in tests/fixtures/.
 
 
 class SkeletonTests(unittest.TestCase):

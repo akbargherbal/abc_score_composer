@@ -3,7 +3,7 @@
 Branch: `release/0.3.0`
 Plan: `docs/PLAN_0.3.0.md`
 Last updated: 2026-12-11   Tests: 288 passed, 3 skipped (abc2midi present)
-Next: W7 test pass: chord-free compile, must-pass reviewer split, retired gate tests.
+Next: W8 docs and release: README from scratch, CONTEXT, reference audit, dist, tag `v0.3.0`.
 
 ## 0.3.0 — the paradigm release
 
@@ -15,7 +15,7 @@ Next: W7 test pass: chord-free compile, must-pass reviewer split, retired gate t
 - [x] 5 inspector reader split: technical card, `--reviewer` for bands (C5)
 - [x] 6 packaging `--song-dir`: 19 fixed slots, both gates (C6)
 - [x] 7 SKILL, roles, 0.3.0 template zip (C7)
-- [ ] 8 tests, docs, README from scratch, dist, tag `v0.3.0` (C8)
+- [ ] 8 tests, docs, README from scratch, dist, tag `v0.3.0` (C8) — tests done (W7)
 
 Every item is one commit and a push. `PROGRESS.md` gets three lines in the same
 commit. See `docs/PLAN_0.3.0.md` §6.
