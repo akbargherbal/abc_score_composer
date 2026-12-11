@@ -13,9 +13,8 @@ RETIRED = [
 
 
 def live_pages():
-    pages = [ROOT / "README.md", ROOT / "PROGRESS.md"]
+    pages = [ROOT / "README.md", ROOT / "PROGRESS.md", ROOT / "SKILL.md"]
     pages.extend(sorted((ROOT / "references").glob("*.md")))
-    # SKILL.md joins the scan in W6, once it is rewritten.
     return [p for p in pages if p.exists()]
 
 

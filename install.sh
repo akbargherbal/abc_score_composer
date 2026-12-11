@@ -20,6 +20,7 @@ ALLOWLIST=(
   references/maqam.md
   references/corpus.md
   references/paper.md
+  references/gates.md
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json
