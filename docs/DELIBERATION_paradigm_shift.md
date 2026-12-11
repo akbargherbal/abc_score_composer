@@ -4,7 +4,7 @@
 
 **Status:** OPEN — deliberating, not implementing.  
 **Opened:** 2026-12-09  
-**Session:** 7 (2026-12-11) — the decision record is the **trace** of a decision, not a list of bold ones; the count is withdrawn (§5.7); the ear-side checks are proposed.\
+**Session:** 7 (2026-12-11) — **closed**: the decision record is a **trace**, not a list of bold ones; the count is withdrawn (§5.7); nothing was drilled, so the trace is unexercised until E1. **Next theme (proposed):** what must change for the chain to exist — numbered lines, the record in the package, the role’s loop.\
 **Owner:** the project owner  
 **Facilitator:** the agent working in this repository  
 **Source:** the continuing chat, whose transcript is not in this workspace. That
@@ -172,7 +172,9 @@ also an answer: it says nobody decided that bar.
 
 The line’s four fields, the moment it is written, and the four checks are
 answered on paper; none has been exercised. The owner has accepted the trace; he
-has not yet seen it used.
+has not yet seen it used. **The theme is closed:** no drill was run, because a
+drill on invented data is theatre too. The first real user is E1, and a run
+without numbered lines and a record cannot test it.
 
 Two-context gap parked: nothing yet forces the fill into a separate context. The
 read-back is answerability, not a gate; the ear is the only gate.
@@ -1172,6 +1174,7 @@ is a new row, not an edit of the old one.
 | 2026-12-11 | **The decision record is a trace, not a list of bold choices**: four links — lyrics → brief (numbered B#) → shape (numbered R#) → bar; one line per decision (bar, what, serves, alternative), sorted by bar, written at the moment; a wrong bar is traced to its stage in four lookups (§5.7) | accepted |
 | 2026-12-11 | **The count is withdrawn**: “3–5 decisions, at least one a cut” was a quota, and a quota manufactures entries; the record asks what was decided and takes what comes; an unrecorded bar is an undecided bar, and the fault is the composer’s (§5, §5.7, §0) | accepted |
 | 2026-12-11 | **The record’s only gate is citation resolution**: every B# exists, every R# exists, every bar exists; the check is syntax, not taste; the four ear-side checks locate the culprit, but the ear still judges (§5.7, §7) | accepted, unexercised |
+| 2026-12-11 | **Session 7 closed**: the record is settled as a trace and left unexercised; a drill on invented data would be theatre, and `out.zip` cannot test the chain because it has no numbered lines and no record; the first real use is E1 (§5.7) | accepted |
 
 ---
 
