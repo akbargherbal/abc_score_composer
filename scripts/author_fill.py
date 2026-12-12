@@ -281,6 +281,33 @@ def derive_line_syl(line_id: str, cells: list[str], expected: int) -> list[str]:
     return ranges
 
 
+def apply_rhythm(text: str, slots: list[dict], line_id: str) -> str:
+    """Put the plan's beats under a degree-only line.
+
+    Each space-separated unit is one slot.  A parenthesised group ``(2/b3)``
+    sings two pitches on one slot and splits that slot's beats evenly, the same
+    way the compiler reads a group.
+    """
+    units = split_units(text)
+    if len(units) != len(slots):
+        raise FillError(
+            f"{line_id} has {len(units)} pitches but the rhythm plan has "
+            f"{len(slots)} slots")
+    out: list[str] = []
+    for index, (unit, slot) in enumerate(zip(units, slots), start=1):
+        beat = Fraction(str(slot["beats"]))
+        if unit.startswith("(") and unit.endswith(")"):
+            pitches = unit[1:-1].replace("/", " ").split()
+            if len(pitches) != 2:
+                raise FillError(
+                    f"{line_id} slot {index}: a group holds two pitches")
+            half = fmt_beats(beat / 2)
+            out.append(f"({pitches[0]}:{half} {pitches[1]}:{half})")
+        else:
+            out.append(f"{unit}:{fmt_beats(beat)}")
+    return " ".join(out)
+
+
 def load_merge(path: str | None) -> dict:
     if not path:
         return {"meta": {}, "motifs": {}, "fill": {}}
@@ -308,12 +335,21 @@ def main() -> int:
                          "groups actually written (needs --intake)")
     ap.add_argument("--intake", default=None,
                     help="intake.json, required with --derive-syl")
+    ap.add_argument("--rhythm", default=None,
+                    help="rhythm_plan.json; makes --lines degrees only and "
+                         "takes every duration from the plan")
+    ap.add_argument("--pitch", action="store_true",
+                    help="say out loud that --lines carries degrees, not "
+                         "durations (implied by --rhythm)")
     args = ap.parse_args()
     if args.derive_syl and not args.intake:
         ap.error("--derive-syl needs --intake")
+    if args.pitch and not args.rhythm:
+        ap.error("--pitch needs --rhythm: the plan owns the durations")
 
     skeleton = load_json(args.skeleton)
     lines = load_json(args.lines)
+    rhythm = load_json(args.rhythm) if args.rhythm else None
     intake = load_json(args.intake) if args.intake else None
     intake_lines = ({line["id"]: line for line in (intake or {}).get("lines", [])}
                     if intake else {})
@@ -336,6 +372,17 @@ def main() -> int:
 
     for line_id, text in lines.items():
         bars = owners[line_id]
+        if rhythm is not None:
+            plan_line = (rhythm.get("lines") or {}).get(line_id)
+            if plan_line is None:
+                print(f"[bad_fill] {line_id}: not in --rhythm", file=sys.stderr)
+                return 2
+            try:
+                text = apply_rhythm(str(text), plan_line.get("slots") or [],
+                                    line_id)
+            except FillError as exc:
+                print(f"[bad_fill] {line_id}: {exc}", file=sys.stderr)
+                return 2
         try:
             cells = cut_line(str(text), bars, 2 if args.breath else 0)
         except FillError as exc:

@@ -30,7 +30,7 @@ The two problems this release set out to fix:
 1. **Length is arithmetic.** Time = bars × beats ÷ tempo. The 0.3.2 run made
    147 bars at 84 BPM = 7:00.
 2. **Monotony is composition.** The 0.3.2 run sang for 231 s without a rest,
-   used 7 bar rhythms in 138 bars, and held 42% of notes for a second or more.
+   used 7 bar rhythms in 138 bars, and held 42% of notes for a beat or more.
 
 The 0.3.3 run shows which half of that landed: the first problem is fixed, the
 second is not. Numbers below.
@@ -60,7 +60,7 @@ research notes already name.
 | length | 7:00 | 6:19 | brief 4:30–7:00 |
 | longest run without a rest | 231 s | 16.5 s | — |
 | distinct bar rhythms | 5% | 8% | floor 28% |
-| notes held ≥1 s | 42% | 70% | ceiling 10% |
+| notes held ≥1 beat | 42% | 70% | ceiling 10% (seconds, not beats) |
 | chorus lift | — | +7 semitones | — |
 | call and response | — | 0.92 | floor 0.69 |
 
