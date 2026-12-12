@@ -15,7 +15,7 @@ rather than renumbering the rest.
     07_blueprint_skeleton.json
     08_fill.json
     09_song.abc
-    10_song.report.json
+    10_song.report.json       10_craft.json
     11_song.validation.abc
     12_record.json           12_record.md
     13_read_back.json        13_read_back.md
@@ -60,6 +60,7 @@ SLOTS = [
     ("08", "fill.json", "fill.json", True),
     ("09", "song.abc", "song.abc", True),
     ("10", "song.report.json", "song.report.json", True),
+    ("10", "craft.json", "craft.json", False),
     ("11", "song.validation.abc", "song.validation.abc", True),
     ("12", "record.json", "record.json", True),
     ("12", "record.md", "record.md", True),
@@ -181,7 +182,32 @@ def gate(cmd: list[str]) -> str | None:
     return lines[-1] if lines else f"{os.path.basename(cmd[0])} failed"
 
 
-def build(song_dir: str, out: str) -> list[str]:
+def craft_reason(song_dir: str, allow: str | None) -> str | None:
+    """Block on a fail that no waiver names; record an explicit exception."""
+    path = os.path.join(song_dir, "craft.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return "[craft] craft.json is not readable JSON"
+    if allow:
+        data["allow_craft"] = allow
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        return None
+    for row in data.get("tests") or []:
+        if row.get("status") == "fail":
+            return (f"[craft] {row.get('test')} FAIL: {row.get('detail')}; "
+                    "fix it, waive it in the brief, or pass "
+                    "--allow-craft \"reason\"")
+    return None
+
+
+def build(song_dir: str, out: str, allow_craft: str | None = None,
+          require_craft: bool = False) -> list[str]:
     """Write ``out`` and return the archive member names in order."""
     missing = missing_files(song_dir)
     if missing:
@@ -194,6 +220,12 @@ def build(song_dir: str, out: str) -> list[str]:
         raise SystemExit(reason)
     reason = gate([sys.executable, os.path.join(SCRIPTS, "paper.py"), "check",
                    song_dir])
+    if reason:
+        raise SystemExit(reason)
+    if require_craft and not os.path.isfile(os.path.join(song_dir, "craft.json")):
+        raise SystemExit("[craft] package_out: craft.json is missing; the "
+                         "composer passes --require-craft")
+    reason = craft_reason(song_dir, allow_craft)
     if reason:
         raise SystemExit(reason)
 
@@ -235,13 +267,22 @@ def main(argv: list[str] | None = None) -> int:
                     help="song folder with the fixed file names")
     ap.add_argument("-o", "--out", default="out.zip",
                     help="archive to write (default: out.zip)")
+    ap.add_argument("--require-craft", action="store_true",
+                    help="refuse to package when craft.json is missing")
+    ap.add_argument("--allow-craft", default=None, metavar="REASON",
+                    help="record why a failing craft row is delivered")
     args = ap.parse_args(argv)
     if not os.path.isdir(args.song_dir):
         print(f"[missing_file] package_out: no such song folder: "
               f"{args.song_dir}", file=sys.stderr)
         return 1
     try:
-        members = build(args.song_dir, args.out)
+        reason = (args.allow_craft or "").strip()
+        if args.allow_craft is not None and not reason:
+            print("[craft] --allow-craft needs a reason", file=sys.stderr)
+            return 1
+        members = build(args.song_dir, args.out, allow_craft=reason or None,
+                        require_craft=args.require_craft)
     except SystemExit as exc:
         print(str(exc), file=sys.stderr)
         return 1

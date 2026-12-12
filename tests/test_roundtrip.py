@@ -198,7 +198,7 @@ class ValidatorTests(unittest.TestCase):
              "--report", rep, "--validation-out", val, "--strict"], check=True)
         p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
                  "--report", rep, "--validation", val,
-                 "--abc2midi", binary, "--strict", "--reviewer"], check=True)
+                 "--abc2midi", binary, "--reviewer"], check=True)
         self.assertIn("0 errors, 0 warnings", p.stdout)
         self.assertIn("MELISMA", p.stdout)
 

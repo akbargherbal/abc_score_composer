@@ -53,10 +53,28 @@
     "verse_register_range_min": 12,
     "rhythm_variety_min": 0.28,
     "contour_overlap_max": 0.8,
-    "very_short_note_seconds": 0.15
+    "very_short_note_seconds": 0.15,
+    "phrasing": 1,
+    "tessitura_chorus": 3.0,
+    "tessitura_outer": 2.0,
+    "variation_bars": 0.75,
+    "variation_cadences": 3,
+    "counterpoint_pitches": 3,
+    "climax_margin": 2.0
   },
   "variety": {
     "provisional": true,
     "calibration": "whole-song ratio calibrated on the four LoRA files; per-kind ratio remains provisional. Reference only, not a target."
+  },
+  "glossary": {
+    "status": "hard by default",
+    "why": "The five ear tests and the declared style targets can block a delivery. The interpreter may waive one test in the brief, with a reason. These are not corpus bands.",
+    "tests": [
+      "phrasing",
+      "tessitura",
+      "variation",
+      "counterpoint",
+      "climax"
+    ]
   }
 }

@@ -2,9 +2,10 @@
 
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
-Last updated: 2026-12-12   Tests: 405 passed, 4 skipped, 0 failed
-Last: W2 the interpreter reconciles style: spine, ledger, targets, waivers.
-Next: W3: the five ear tests as a craft report and `NOTATION OK`.
+Last updated: 2026-12-12   Tests: 417 passed, 4 skipped, 0 failed
+Last: W3 the five ear tests are a hard craft report; the card says
+`NOTATION OK`.
+Next: W4: the room table chooses the tempo before the brief.
 
 Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
 (`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the
@@ -19,7 +20,7 @@ The 0.3.4 page is `docs/archive/PROGRESS_0.3.4.md`.
 - [x] W0 baseline: branch, `pre-0.3.5`, `abcmidi` if possible, suite
 - [x] W1 one build, one truth (installer + claude artifact)
 - [x] W2 spine, style ledger and targets in the brief
-- [ ] W3 craft report with the five ear tests; `NOTATION OK` headline
+- [x] W3 craft report with the five ear tests; `NOTATION OK` headline
 - [ ] W4 room table: tempo chosen before the brief
 - [ ] W5 form-plan identity, ceiling refusal, `--apply`
 - [ ] W6 `plan.json` before the fill; plan-vs-score check

@@ -279,8 +279,8 @@ class AssetTests(unittest.TestCase):
         # the DURATION reference; the default targets and the range gate are
         # gone.  0.2.22 adds the native-format error on the forced failure
         # (the mutation breaks the paired-group bar count).
-        self.assertEqual(data["card_ok_words"], 13)
-        self.assertEqual(data["card_fail_words"], 55)
+        self.assertEqual(data["card_ok_words"], 85)
+        self.assertEqual(data["card_fail_words"], 126)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

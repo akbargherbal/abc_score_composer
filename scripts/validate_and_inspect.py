@@ -27,9 +27,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     bar_has_notes, bar_rest_beats, bar_total_beats, dump_json, load_json,
     midi_to_name, native_format_errors, pace_fix, parse_abc,
-    scan_unrepresentable, targets_edited,
+    scan_unrepresentable, targets_edited, waivers_edited,
 )
-from craft_checks import analyse_craft, analyse_variety, load_thresholds  # noqa: E402
+from craft_checks import (  # noqa: E402
+    analyse_craft, analyse_variety, glossary_tests, load_thresholds, summarise,
+)
 
 
 # Pitch classes relative to the tonic for a 12-tone approximation of each maqam.
@@ -508,6 +510,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     alignment = None
     targets = {}
     intake_targets = {}
+    waivers = []
+    intake_waivers = []
     auto_breath = []
     breath_beats = None
     maqam = None
@@ -530,6 +534,9 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 sec["same_as"] = rs.get("same_as")
         targets = (comp_report.get("meta") or {}).get("targets") or {}
         intake_targets = (comp_report.get("meta") or {}).get("intake_targets") or {}
+        waivers = (comp_report.get("meta") or {}).get("waivers") or []
+        intake_waivers = ((comp_report.get("meta") or {}).get("intake_waivers")
+                          or [])
         maqam = (comp_report.get("meta") or {}).get("maqam")
         accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
         auto_breath = comp_report.get("auto_breath") or []
@@ -570,6 +577,14 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                           craft_th, target, tempo=hdr.get("Q"))
     # Variety signals: flags only, never part of ok/hard_fail or the craft gate.
     variety = analyse_variety(v_bars, i_bars, sections, hdr["key"], comp_report, craft_th)
+    glossary = []
+    if report_present:
+        glossary = glossary_tests(v_bars, i_bars, sections, hdr["key"],
+                                  comp_report, targets, waivers, craft_th)
+    craft["checked"] = report_present
+    craft["tests"] = glossary
+    craft["summary"] = summarise(glossary)
+    craft["waivers_edited"] = waivers_edited(waivers, intake_waivers)
 
     def is_accepted(text: str) -> bool:
         for item in accepted_flags:
@@ -1059,21 +1074,19 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     # abc2midi exits 0 even on errors, and a track-length warning is a real
     # voice-alignment problem. Treat both as hard failures.
     hard_fail = bool(errors) or bool(warnings)
-    # Hard gates are bar sums, range, syllables, grid, bad_*, abc2midi and
-    # structural phrase limits.  Tessitura lift, Ins density and other style
-    # targets are reported but never hard-fail a build.
-    STYLE_TARGET_KEYS = {"chorus_lift", "call_response", "ins_under_vocal"}
+    # Every declared target and every default ear test is hard under --strict.
+    # There is no style exemption any more: a promise is a promise.
     target_fail = any(
         k.endswith("_ok") and v is False
-        and k[:-3] not in STYLE_TARGET_KEYS
         for k, v in metrics.get("targets", {}).items()
     )
     if strict and target_fail:
         hard_fail = True
-    # CRAFT is advisory by default.  A Blueprint can opt in to a hard gate by
-    # declaring meta.targets.craft = true and compiling/validating --strict.
-    if strict and targets.get("craft") and craft.get("flags"):
-        hard_fail = True
+    if strict and report_present:
+        if any(row["status"] == "fail" for row in glossary):
+            hard_fail = True
+        if metrics.get("targets_edited") or craft.get("waivers_edited"):
+            hard_fail = True
 
     metrics["variety"] = variety["metrics"]
     metrics["variety_flags"] = variety["flags"]
@@ -1239,6 +1252,45 @@ def duration_line(m: dict) -> str | None:
     return f"DURATION {actual} s OK"
 
 
+def write_craft(path: str, m: dict) -> None:
+    craft = m.get("craft") or {}
+    data = {
+        "schema": "craft/1",
+        "checked": bool(craft.get("checked")),
+        "tests": craft.get("tests") or [],
+        "summary": craft.get("summary") or {"pass": 0, "fail": 0, "waived": 0},
+        "targets_edited": m.get("targets_edited") or [],
+        "waivers_edited": craft.get("waivers_edited") or [],
+        "read_back": craft.get("read_back") or {},
+        "readback_edited": craft.get("readback_edited") or [],
+        "abc2midi": m.get("abc2midi") or {},
+    }
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def craft_card_lines(m: dict) -> list[str]:
+    """The craft block that follows the notation headline."""
+    craft = m.get("craft") or {}
+    if not craft.get("checked"):
+        return ["CRAFT not checked (no report)"]
+    out = []
+    for row in craft.get("tests") or []:
+        label = str(row.get("test"))
+        status = str(row.get("status", "")).upper()
+        out.append(f"CRAFT {label:<13} {status:<6} {row.get('detail', '')}")
+    summary = craft.get("summary") or {}
+    out.append("CRAFT "
+               f"{summary.get('pass', 0)} pass / "
+               f"{summary.get('fail', 0)} fail / "
+               f"{summary.get('waived', 0)} waived")
+    for item in craft.get("waivers_edited") or []:
+        out.append(f"CRAFT warrant edited: {item.get('name')} "
+                   f"{item.get('default')} -> {item.get('value')}")
+    return out
+
+
 def print_compact(m: dict, path: str) -> None:
     """Default card: hard gates, the lyric DURATION window and the range.
 
@@ -1258,14 +1310,16 @@ def print_compact(m: dict, path: str) -> None:
     if ok:
         midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
                 else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
-        print(f"OK {m['bars']} bars {m['meter']} {m['key']} {m['tempo']} BPM "
-              f"| {midi}")
+        print(f"NOTATION OK {m['bars']} bars {m['meter']} {m['key']} "
+              f"{m['tempo']} BPM | {midi}")
         if rng:
             print(rng)
         if dur:
             print(dur)
         for item in proven:
             print(item)
+        for line in craft_card_lines(m):
+            print(line)
         return
     print(f"FILE {path}")
     if am.get("available") and (am.get("errors") or am.get("warnings")):
@@ -1285,6 +1339,8 @@ def print_compact(m: dict, path: str) -> None:
         print(rng)
     for item in proven:
         print(item)
+    for line in craft_card_lines(m):
+        print(line)
 
 
 def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
@@ -1375,6 +1431,8 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
                   f"line-lengths {cm.get('line_lengths')}  "
                   f"breath-misses {cm.get('breath_misses')}")
             print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]) if craft.get("flags") else "CRAFT OK")
+        for line in craft_card_lines(m):
+            print(line)
         var = m.get("variety") or {}
         if var:
             rv = " ".join(f"{k} {v['ratio']:.2f}" for k, v in (var.get("rhythm_variety") or {}).items())
@@ -1440,6 +1498,8 @@ def main() -> int:
                     default=None,
                     help="corpus_fingerprints.bin (default: "
                          "../assets/corpus_fingerprints.bin)")
+    ap.add_argument("--craft-out", default=None,
+                    help="write the craft report to this JSON file")
     ap.add_argument("--sources", action="store_true",
                     help="reviewer view: add the neutral source match to the "
                          "card and JSON (never a gate)")
@@ -1467,6 +1527,8 @@ def main() -> int:
         print(json.dumps({"ok": False, "errors": [f"[parse] parse: {exc}"]}))
         return 2
 
+    if args.craft_out:
+        write_craft(args.craft_out, r)
     if args.json:
         print(dump_json(r, None, pretty=args.pretty))
     elif args.verbose or args.reviewer:

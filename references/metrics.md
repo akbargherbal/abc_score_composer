@@ -131,6 +131,13 @@ default card shows none of them.
 | `verse_register_range_min` | Fallback range for a verse with no target profile. | semitones | value 12 | craft_thresholds.thresholds.verse_register_range_min | Verbose/JSON only; no order. |
 | `rhythm_variety` | Same as the reference row, used by the variety check. | distinct bar rhythms ÷ sung bars | value 0.28 | craft_thresholds.thresholds.rhythm_variety_min | Verbose/JSON only; no order. |
 | `contour_overlap` | How alike two lines' melodic contours are; used by the variety check. | mean Jaccard overlap | value 0.80 | craft_thresholds.thresholds.contour_overlap_max | Verbose/JSON only; no order. Low confidence (n=1 sectioned file). |
+| `phrasing` | Full-bar vocal rests a sung section needs. | rests per sung section | value 1 | craft_thresholds.thresholds.phrasing | Hard gate: every verse/chorus of 8+ sung bars needs one. |
+| `tessitura_chorus` | Height move a chorus must carry. | chorus mean − verse mean, semitones | value 3.0 | craft_thresholds.thresholds.tessitura_chorus | Hard gate: one clear height move, chorus or outer sections. |
+| `tessitura_outer` | Height move the first and last sections may carry instead. | last mean − first mean, semitones, either direction | value 2.0 | craft_thresholds.thresholds.tessitura_outer | Hard gate: either this or the chorus lift. |
+| `variation_bars` | Distinct bar patterns a score needs. | distinct (type, duration) patterns ÷ sung bars | value 0.75 | craft_thresholds.thresholds.variation_bars | Hard gate: both this and cadence types must pass. |
+| `variation_cadences` | Distinct cadence types a score needs. | distinct (end degree, end rhythm) pairs | value 3 | craft_thresholds.thresholds.variation_cadences | Hard gate: both this and bar patterns must pass. |
+| `counterpoint_pitches` | Pitches that make an instrument phrase. | distinct pitches in one run | value 3 | craft_thresholds.thresholds.counterpoint_pitches | Hard gate: each non-final sung section with an instrument line. |
+| `climax_margin` | How far the peak must stand above the next bar. | semitones | value 2.0 | craft_thresholds.thresholds.climax_margin | Hard gate: the plan's climax bar must be the peak and prepared. |
 
 ## `rhythm_variety` is pitch-blind
 
@@ -149,8 +156,12 @@ Only these block delivery: `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
 `bad_section`, any abc2midi error/warning, `duration_over`, `empty_provenance`,
 and `DURATION unrepresentable`. The lyric window itself is a reference; only
 its `max`, carried in the brief as `ceiling_seconds`, is a gate.
-`TARGET edited` is provenance: restore the value intake wrote, or explain the
-edit to the owner.
+
+When a `song.report.json` is present, the five craft tests and every declared
+style target are gates too: a `FAIL` row closes `--strict` unless the
+interpreter waived that test in the brief. `TARGET edited` and an edited waiver
+are hard gates now: restore what intake copied, or write the change into the
+brief before the run.
 
 Everything else in this file is context. A declared trait may be listed in
 `meta.flag_exceptions` with a reason; the JSON prints `ACCEPTED` instead of

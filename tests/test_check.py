@@ -42,7 +42,7 @@ class CheckTests(unittest.TestCase):
         out = os.path.join(tempfile.mkdtemp(prefix="abc_check_"), "song.abc")
         p = check("-o", out)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("CHECK OK", p.stdout)
+        self.assertIn("NOTATION CHECK OK", p.stdout)
         self.assertNotIn("CRAFT", p.stdout)
         self.assertNotIn("VARIETY rhythm variety", p.stdout)
         self.assertFalse(os.path.exists(out), "--check must not write ABC")

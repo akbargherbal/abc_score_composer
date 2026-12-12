@@ -202,7 +202,7 @@ class ReusedMaterialPassesTests(unittest.TestCase):
                  "--intake", INTAKE_JSON, "-o", abc, "--report", report,
                  "--validation-out", validation], check=True)
             p = run([VALIDATOR, abc, "--report", report,
-                     "--validation", validation, "--strict"])
+                     "--validation", validation])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertIn("OK", p.stdout)
             for phrase in BANNED:

@@ -44,17 +44,42 @@ difference names the word but exits 0; restore the marks when you can.
 `null` is a valid read-back bar: it says the shape asked for something the
 score did not deliver. The text must still say what happened.
 
-## Declared targets
+## Craft
 
-There are no default targets. If the owner declares a target in
-`meta.targets`, `compile_abc.py --strict` and
-`validate_and_inspect.py --strict` can fail it. That is an owner decision, not
-a composer default. Bands, p50s and the target comparison are reviewer view,
-never gates.
+A craft result is a gate, not a taste note. `validate_and_inspect.py` prints
+five ear tests on every run that has a `song.report.json`:
+
+| Test | What must be true |
+|---|---|
+| `phrasing` | every sung verse or chorus of 8+ bars stops for a full bar |
+| `tessitura` | the chorus lifts by 3 st, or the last section moves 2 st from the first |
+| `variation` | 0.75 distinct bar patterns and 3 distinct cadence types |
+| `counterpoint` | every non-final sung section with an instrument line has a 3-pitch phrase |
+| `climax` | one unique peak, 2 st above the next bar or prepared by a thinning bar |
+
+The numbers live in `assets/craft_thresholds.json`; the definitions are in
+`references/metrics.md`. A declared style target in `meta.targets` is hard for
+the same reason: the interpreter wrote the number, so the score proves it.
+
+- Under `--strict`, any `FAIL` row closes the gate.
+- An interpreter waiver in `brief.json` (`{"kind": "test", "name": ...,
+  "why": ...}`) lifts one test and prints the reason. A declared target is not
+  waivable.
+- An edited target or waiver is a hard gate: `meta.targets` must equal
+  `meta.intake_targets`, and the waivers must equal `meta.intake_waivers`.
+- A bare ABC with no `song.report.json` prints `CRAFT not checked (no report)`
+  and does not gate. The tests need a section map and the compiler's line map;
+  guessing them would invent a result.
+
+Bands, p50s and the corpus target comparison remain reviewer view. They are
+not gates.
 
 ## Packaging
 
-`package_out.py` runs the words gate and the paper check before writing a zip.
-A missing fixed-name file, a broken word, or a broken citation writes no zip
-and prints one line. `empty_provenance` is the fourth: slot 14 must be a list
-(`[]` when nothing was reused, or the entries from `corpus_use.py`), never `{}`.
+`package_out.py` runs the words gate, the paper check and the craft gate
+before writing a zip. A missing fixed-name file, a broken word, a broken
+citation, or an unwaived `FAIL` in `craft.json` writes no zip and prints one
+line. `--require-craft` makes a missing `craft.json` a failure; the composer
+passes it. `--allow-craft "reason"` records why a failing row is delivered.
+`empty_provenance` is the last check: slot 14 must be a list (`[]` when
+nothing was reused, or the entries from `corpus_use.py`), never `{}`.

@@ -73,7 +73,7 @@ class MustPassSetTests(unittest.TestCase):
                     self.assertEqual(data.get(key), [], f"{label}: {key}")
                 lines = card.splitlines()
                 first = lines[0] if lines else ""
-                self.assertTrue(first.startswith("OK "),
+                self.assertTrue(first.startswith("NOTATION OK "),
                                 f"{label}: first line {first!r}")
                 self.assertNotIn("TARGET matches profile", first,
                                  f"{label}: first line {first!r}")
@@ -82,7 +82,8 @@ class MustPassSetTests(unittest.TestCase):
                 later = [ln for ln in lines[1:] if STYLE_LINE.match(ln)]
                 self.assertFalse(later, f"{label}: style line(s) on card {later}")
                 allowed = [ln for ln in lines[1:]
-                           if ln.startswith(("VOCAL range ", "DURATION "))]
+                           if ln.startswith(("VOCAL range ", "DURATION ",
+                                             "CRAFT not checked"))]
                 self.assertEqual(len(allowed), len(lines) - 1,
                                  f"{label}: unexpected card lines {lines[1:]}")
                 style_verbose = [ln for ln in verbose.splitlines()

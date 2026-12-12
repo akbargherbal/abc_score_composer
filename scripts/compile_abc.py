@@ -1704,7 +1704,7 @@ def print_check(result: dict, verbose: bool = False) -> None:
         return
     report = result["report"]
     meta = report["meta"]
-    print(f"CHECK OK  {report['bars']} bars  {meta['key']} {meta['meter']}  "
+    print(f"NOTATION CHECK OK  {report['bars']} bars  {meta['key']} {meta['meter']}  "
           f"{meta['tempo']} BPM  | no ABC written, abc2midi not run")
     print(f"vocal {report['vocal_notes']} notes / {report['syllables']} syl"
           + (f" ({report['melisma_rate']:.2f} notes/syl)"
@@ -1861,7 +1861,7 @@ def main() -> int:
         print(dump_json(report, None, pretty=args.pretty))
     else:
         r = report
-        print(f"OK  {args.out}  {r['bars']} bars  {r['meta']['key']} {r['meta']['meter']} "
+        print(f"NOTATION OK  {args.out}  {r['bars']} bars  {r['meta']['key']} {r['meta']['meter']} "
               f"L:{r['meta']['grid']}  {r['meta']['tempo']} BPM")
         print(f"vocal {r['vocal_notes']} notes / {r['syllables']} syl"
               + (f" ({r['melisma_rate']:.2f})" if r['melisma_rate'] else "")
