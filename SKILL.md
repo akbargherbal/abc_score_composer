@@ -154,6 +154,19 @@ Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
 with `compile_abc.py ... --check-fill` before a full compile. Hand-write a bar
 only to override it.
 
+Before you cut a line into bars, look at the shapes the corpus uses at this
+meter and syllable count:
+
+```bash
+python3 <skill>/scripts/rhythm_menu.py --skeleton blueprint_skeleton.json \
+  --out rhythm_menu.json
+```
+
+`rhythm_menu.json` lists, for every sung bar, the real bar rhythms from the
+corpus with the same syllable count, most common first. Copy one, bend it, or
+ignore it; nothing scores the result. The card also prints how many corpus bars
+use that count. A count the corpus barely uses is still shown, with its count,
+and never blocked.
 
 Durations are quarter-note beats; use grid fractions `1/8`, `1/4`,
 `1/2`, `3/4`, `1`, `3/2`. A decimal rounds to 1/64, so `3 × .33` is `63/64`
