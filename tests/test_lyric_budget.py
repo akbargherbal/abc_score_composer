@@ -71,7 +71,7 @@ class LyricBudgetTests(unittest.TestCase):
              {"schema": "shape/1", "sections": sections})
 
     def form_plan(self):
-        return run([PAPER, "form-plan", self.dir])
+        return run([PAPER, "form-plan", self.dir, "--apply"])
 
     def test_scan_lyrics_writes_a_real_budget(self):
         p = run([PAPER, "scan-lyrics", self.dir])

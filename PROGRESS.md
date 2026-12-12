@@ -2,9 +2,10 @@
 
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
-Last updated: 2026-12-12   Tests: 422 passed, 4 skipped, 0 failed
-Last: W4 the room table chooses the tempo before the brief.
-Next: W5: form-plan identity, the ceiling refusal and `--apply`.
+Last updated: 2026-12-12   Tests: 427 passed, 4 skipped, 0 failed
+Last: W5 form-plan is a dry run; two choruses stay separate; a growth over
+the ceiling is refused with the numbers.
+Next: W6: `plan.json` before the fill, and plan-vs-score.
 
 Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
 (`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the
@@ -21,7 +22,7 @@ The 0.3.4 page is `docs/archive/PROGRESS_0.3.4.md`.
 - [x] W2 spine, style ledger and targets in the brief
 - [x] W3 craft report with the five ear tests; `NOTATION OK` headline
 - [x] W4 room table: tempo chosen before the brief
-- [ ] W5 form-plan identity, ceiling refusal, `--apply`
+- [x] W5 form-plan identity, ceiling refusal, `--apply`
 - [ ] W6 `plan.json` before the fill; plan-vs-score check
 - [ ] W7 computed read-back; contour and repeat views
 - [ ] W8 second-voice rule, helpers in numbered phases, revision loop

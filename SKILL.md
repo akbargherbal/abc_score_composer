@@ -117,14 +117,23 @@ tempo. The tempo is the interpreter's.
 The form plan is mandatory. The lyric headers do not decide the form.
 
 ```bash
-python3 <skill>/scripts/paper.py form-plan <song-dir>
+python3 <skill>/scripts/paper.py form-plan <song-dir>          # dry run
+python3 <skill>/scripts/paper.py form-plan <song-dir> --apply  # write
 ```
 
-This reads the shape, re-scans the words, and writes `form_plan.json`. If a
-section's `vocal_bars` cannot hold its lines, it grows the section, mirrors the
-delta into `bars` and `shape.json`, and prints it. Read those lines: they say
-where your budget was short. It never writes density or intensity; `paper.py
-check` proves the plan still matches the shape.
+The dry run reads the shape, re-scans the words, and prints the proposed
+growth plus the total bars and seconds. It writes neither `form_plan.json` nor
+`shape.json`. Read those lines: they say where your budget was short. Two
+choruses with the same name get separate budgets; matching starts from the
+section id.
+
+If the proposed growth would push the song past the brief's `ceiling_seconds`,
+the command writes neither file and exits 2 with both. Do not raise the
+tempo yourself: return the brief to the interpreter for a faster tempo, or keep
+the written bars and record the density waiver at intake. Once the dry run is
+right, `--apply` writes `form_plan.json` and mirrors the delta into `bars` and
+`shape.json`. It never writes density or intensity; `paper.py check` proves the
+plan still matches the shape.
 
 ## 4. Words
 

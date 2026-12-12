@@ -206,16 +206,27 @@ admission and rejects an empty answer.
 `paper.py scan-lyrics` measures the words and writes `lyrics_scan.json`. It
 reads `lyrics_working.txt` once that file exists, otherwise `lyrics.txt`.
 
-`paper.py form-plan` reads the shape's order, bars, kinds, voice split, metre
-changes and copy/tag fields, and writes `form_plan.json` in the existing
-`form_plan/1` schema. It re-scans the words first, so a missing or stale scan
-cannot under-budget the plan. If a section's `vocal_bars` are too few to hold
-its scanned lines, it grows them, adds the same delta to `bars`, writes the
+`paper.py form-plan` is a dry run by default. It reads the shape's order,
+bars, kinds, voice split, metre changes and copy/tag fields, re-scans the words
+first, and prints the proposed changes plus the total bars and seconds. Neither
+`form_plan.json` nor `shape.json` is written without `--apply`; the scan it
+refreshes is measured, not a choice. The scan is always fresh, so a missing or
+stale file cannot under-budget the plan.
+
+Matching starts from the member's `source`, then `id`. A display name or `kind`
+matches only when it points to one scan section, so two choruses named "Chorus"
+keep separate budgets. If a section's `vocal_bars` are too few to hold its
+scanned lines, `--apply` grows them, adds the same delta to `bars`, writes the
 correction into `shape.json`, and prints every change. It warns when a section
-owns words but budgets zero vocal bars, and when a vocal section matches no
-scan section. It never writes density or intensity. Fix the plan by hand if the
-shape cannot express something; `check` then proves the plan still matches the
-shape.
+owns words but budgets zero vocal bars, and when a vocal section matches no scan
+section.
+
+Before writing, `--apply` computes `total_bars × beats × 60 / tempo`. If that
+is over the brief's `ceiling_seconds`, it writes neither file and exits 2 with
+the bars, seconds and ceiling. Return the brief for a faster tempo, or keep the
+written bars and record the density waiver at intake. The command never writes
+density or intensity. Fix the plan by hand if the shape cannot express
+something; `check` then proves the plan still matches the shape.
 
 ## What `check` resolves
 

@@ -186,9 +186,15 @@ targets. A repeated section named exactly the same gets `same_as` with a new
 - `source` names an intake lyric section; `kind` can override it (`[Verse 2]`
   as `bridge`). `id` becomes the Blueprint section id. `name` is optional and
   helps `paper.py form-plan` match a scan section when the id is creative.
-- `paper.py form-plan` grows `vocal_bars` (and `bars` by the same delta) when
-  the scan says the words need more room, and mirrors the change into
-  `shape.json`.
+- `paper.py form-plan` is a dry run by default: it prints the proposed growth
+  and the total bars and seconds, and writes neither output file. `--apply`
+  grows `vocal_bars` (and `bars` by the same delta) when the scan says the
+  words need more room, and mirrors the change into `shape.json`.
+- Matching starts from `source`, then `id`. A display name or `kind` must name
+  exactly one scan section, so two choruses with the same name stay separate.
+- If the growth would be over the brief's `ceiling_seconds`, neither output
+  file is written, the command exits 2, and the message gives the bars, seconds
+  and ceiling.
 - `instrumental_before`, `instrumental_after`, `pickup` carry no `syl`/vocal
   notes. `pickup` is a leading instrumental bar, not a vocal anacrusis.
   `vocal_bars` is used when `bars` is omitted; otherwise the vocal span is

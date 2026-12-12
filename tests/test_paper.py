@@ -75,7 +75,7 @@ class PaperTests(unittest.TestCase):
             if change:
                 args += ["--change", change]
             self.assertEqual(run(args).returncode, 0)
-        self.assertEqual(run(["form-plan", song]).returncode, 0)
+        self.assertEqual(run(["form-plan", song, "--apply"]).returncode, 0)
         self.assertEqual(run(["add", "record", "--bar", "9",
                               "--what", "oud drops out under the voice",
                               "--serves", "R1", "--alternative",

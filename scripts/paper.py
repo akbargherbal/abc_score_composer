@@ -14,6 +14,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lyric_duration import beats_per_bar  # noqa: E402
 from style_targets import STATUSES, TARGETS, TESTS  # noqa: E402
 
 FILES = {
@@ -915,49 +916,64 @@ def _slug_key(text):
 
 
 def _scan_section_bars(scan):
-    """Map normalized scan section key -> summed est_bars.
+    """Index the scan by section id, display name and kind.
 
-    Indexes both the slugified header (`verse_1`) and its display name
-    (`Verse 1`), so a shape that names a section "Verse 1" matches too.
+    A display name can point at more than one id when two choruses share it.
+    That is not a match: budgeting one chorus from the other is the 0.3.4 bug.
     """
-    totals = {}
+    by_id = {}
+    by_name = {}
     for line in scan.get("lines", []):
-        keys = {_slug_key(line.get("section", "")),
-                _slug_key(line.get("section_name", ""))}
-        keys.discard("")
+        sid = _slug_key(line.get("section", ""))
+        name = _slug_key(line.get("section_name", ""))
+        if not sid:
+            continue
         bars = int(line.get("est_bars") or 0)
-        for key in keys:
-            totals[key] = totals.get(key, 0) + bars
-    return totals
+        row = by_id.setdefault(sid, {"bars": 0, "name": name})
+        row["bars"] += bars
+        if name:
+            by_name.setdefault(name, set()).add(sid)
+    by_kind = {}
+    for sid in by_id:
+        kind = sid.split("_", 1)[0]
+        by_kind.setdefault(kind, []).append(sid)
+    return {"by_id": by_id, "by_name": by_name, "by_kind": by_kind}
 
 
-def _match_scan_key(sec, scan_totals):
+def _match_scan_key(sec, scan_index):
     """Find the scan section this form-plan section draws its words from.
 
-    Tries source, id, then name (slug-normalized).  Falls back to the section
-    `kind` when the scan header names the kind (e.g. ``verse_1``) and only one
-    candidate exists.  Returns (key, bars) or (None, 0).
+    Ids come first and never merge.  A display name matches only when it
+    points to exactly one id.  A kind matches only when exactly one id exists.
     """
-    candidates = []
-    for field in ("source", "id", "name"):
-        value = sec.get(field)
-        if value:
-            candidates.append(_slug_key(value))
-    for key in candidates:
-        if key in scan_totals:
-            return key, scan_totals[key]
-    # Ignore punctuation/underscore differences: "verse1" vs "verse_1".
-    for cand in candidates:
-        for key, bars in scan_totals.items():
-            if key == cand or key.replace("_", "") == cand.replace("_", ""):
-                return key, bars
-    # Kind fallback for creative section names ("Opening" over "Verse 1").
-    kind = _slug_key(sec.get("kind"))
-    if kind:
-        hits = [(k, b) for k, b in scan_totals.items()
-                if kind in k.split("_")]
-        if len(hits) == 1:
-            return hits[0]
+    if not scan_index:
+        return None, 0
+    by_id = scan_index.get("by_id") or {}
+    by_name = scan_index.get("by_name") or {}
+    by_kind = scan_index.get("by_kind") or {}
+
+    def key_of(value):
+        return _slug_key(value)
+
+    for field in ("source", "id"):
+        key = key_of(sec.get(field))
+        if key in by_id:
+            return key, by_id[key]["bars"]
+    for field in ("source", "id"):
+        cand = key_of(sec.get(field))
+        for key in by_id:
+            if key.replace("_", "") == cand.replace("_", ""):
+                return key, by_id[key]["bars"]
+    for field in ("name", "source", "id"):
+        cand = key_of(sec.get(field))
+        ids = by_name.get(cand, set())
+        if len(ids) == 1:
+            key = next(iter(ids))
+            return key, by_id[key]["bars"]
+    kind = key_of(sec.get("kind"))
+    ids = by_kind.get(kind) or []
+    if len(ids) == 1:
+        return ids[0], by_id[ids[0]]["bars"]
     return None, 0
 
 
@@ -974,11 +990,11 @@ def _fit_vocal_bars(form_plan, scan, threshold=0.1):
     zero = []
     if not scan:
         return changes, unmatched, zero
-    scan_totals = _scan_section_bars(scan)
-    if not scan_totals:
+    scan_index = _scan_section_bars(scan)
+    if not scan_index.get("by_id"):
         return changes, unmatched, zero
     for sec in form_plan.get("sections", []):
-        key, needed = _match_scan_key(sec, scan_totals)
+        key, needed = _match_scan_key(sec, scan_index)
         have = int(sec.get("vocal_bars") or 0)
         if key is None or needed <= 0:
             if have > 0:
@@ -1041,20 +1057,40 @@ def cmd_form_plan(args):
     else:
         scan = None
         print("[form-plan] no lyrics.txt to scan; cannot guard lyric budget")
+    changes, unmatched, zero = [], [], []
     if scan:
         changes, unmatched, zero = _fit_vocal_bars(plan, scan)
+        total_bars = sum(int(s.get("bars") or 0)
+                         for s in plan.get("sections") or [])
+        brief = load(p["brief"], EMPTY["brief"])
+        params = brief.get("parameters") or {}
+        duration = brief.get("duration") or {}
+        tempo = params.get("tempo")
+        meter = params.get("meter") or "4/4"
+        ceiling = duration.get("ceiling_seconds")
+        seconds = None
+        if tempo and ceiling:
+            try:
+                seconds = (total_bars * beats_per_bar(str(meter)) * 60.0
+                           / float(tempo))
+            except (TypeError, ValueError, ZeroDivisionError):
+                seconds = None
         if changes:
-            # Mirror the corrections into shape.json so `paper.py check`
-            # (which compares bars) stays consistent.
-            by_id = {s.get("id"): s for s in shape.get("sections") or []}
             for ch in changes:
-                s = by_id.get(ch["id"])
-                if s is not None:
-                    s["vocal_bars"] = ch["to"]
-                    s["bars"] = int(s.get("bars") or 0) + ch["added"]
                 print(f"[form-plan] {ch['id']}: vocal_bars {ch['from']} -> "
                       f"{ch['to']} (+{ch['added']} bars) to fit lyrics")
-            save(p["shape"], shape)
+        if seconds is not None:
+            print(f"[form-plan] {total_bars} bars = {int(round(seconds))} s "
+                  f"at {tempo} BPM; the ceiling is {ceiling} s.")
+        if (changes and seconds is not None
+                and seconds > float(ceiling)):
+            print(f"[form-plan] the lyric budget needs {total_bars} bars = "
+                  f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
+            print("[form-plan] no section was grown. Return the brief for a "
+                  "faster tempo, or")
+            print("            keep the written bars and record the density "
+                  "waiver at intake.")
+            return 2
         if unmatched:
             print("[form-plan] WARNING: no scan section matches "
                   + ", ".join(str(x) for x in unmatched)
@@ -1071,6 +1107,19 @@ def cmd_form_plan(args):
         print("[form-plan] no words file to scan; add lyrics.txt to guard "
               "against lyric compression")
 
+    if not args.apply:
+        print("[form-plan] dry run: no files written; add --apply to write")
+        return 0
+    if changes:
+        # Mirror the corrections into shape.json so `paper.py check`
+        # (which compares bars) stays consistent.  Only --apply does this.
+        by_id = {s.get("id"): s for s in shape.get("sections") or []}
+        for ch in changes:
+            s = by_id.get(ch["id"])
+            if s is not None:
+                s["vocal_bars"] = ch["to"]
+                s["bars"] = int(s.get("bars") or 0) + ch["added"]
+        save(p["shape"], shape)
     save(p["form_plan"], plan)
     print(f"[paper] form plan: {len(plan['sections'])} sections -> "
           f"{FILES['form_plan']}")
@@ -1173,6 +1222,8 @@ def build_parser():
 
     p = sub.add_parser("form-plan", help="generate form_plan.json from shape")
     p.add_argument("song_dir")
+    p.add_argument("--apply", action="store_true",
+                   help="write form_plan.json and mirror into shape.json")
     p.set_defaults(func=cmd_form_plan)
 
     p = sub.add_parser("scan-lyrics", help="run intake scan and store lyrics_scan.json")

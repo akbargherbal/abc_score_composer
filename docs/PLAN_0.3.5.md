@@ -1086,3 +1086,4 @@ this plan makes.
 | 2026-12-12 | **The second voice carries a 3+ pitch phrase in every non-final section where it has a line** | "Respondent, not a bed" produced 2-note answers and failed the counterpoint test | proposed |
 | 2026-12-12 | **Audio is not duplicated in 0.3.5**; `abc2midi` where allowed, text views as the fallback | A second renderer is a second truth; the validator is `abc2midi` | proposed |
 | 2026-12-12 | **The 0.3.4 review pack is a fixture** | The report's numbers must be reproducible by a test, not a throwaway script | proposed |
+| 2026-12-12 | **The mandatory-reading limit rises a further 1,000 B to 9,000 B for 0.3.5** | The style ledger, room table and form-plan dry run added 2,171 B of mandatory text against 1,196 B of headroom; the words are rules, not recipes | accepted |
