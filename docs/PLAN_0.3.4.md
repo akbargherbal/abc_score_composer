@@ -1,197 +1,268 @@
-# Implementation Plan — 0.3.4: the rhythm plan
+# Implementation Plan — 0.3.4: words, time, and a vocabulary of rhythms
 
 **Date:** 2026-12-12
-**Status:** approved by the owner's instruction "do what's right here and
-necessary"; the 0.4.0 deferral in `PLAN_0.3.2.md` is not binding.
-**Base:** `main` at `3eb0602`, `VERSION` 0.3.3
-**Source:** the 0.3.3 claude.ai run (`PROGRESS.md`, "The 0.3.3 claude.ai run —
-evaluated")
-**One sentence:** code chooses how long every note lasts; the model chooses the
-pitch.
+**Status:** rewritten on the owner's instruction. Replaces the earlier 0.3.4
+plan (rhythm assigned by code), which the owner rejected.
+**Base:** `release/0.3.4`, branch from `main` at `3eb0602`, `VERSION` 0.3.3
+**Source:** the 0.3.3 claude.ai run; the evaluation is archived at
+`docs/archive/PROGRESS_0.3.3.md`
+**One sentence:** the ceiling comes from the words; the composer works under it;
+the corpus offers rhythm shapes it may use or ignore.
 
 ---
 
 ## 0. In plain words
 
-The 0.3.3 score passed every gate and still sounded dull. The cause is in the
-package, not in the gates: the model wrote every duration by hand, from a
-four-item table it made up (`compose.py`). Seven notes in ten were a second or
-more; eight bar rhythms covered 108 bars.
+Last session made a 6:19 song. Every check passed. It sounded boring.
 
-Three sources name the same fix, and one of them is the research already in this
-repo: the program builds the rhythm, the model writes pitch against it. This
-release builds that.
+Three causes, and only one of them was the model being lazy:
 
-It is not a taste gate. It does not ask the model to try harder. It removes the
-decision.
+1. **The words were spread too thin.** 342 syllables over 6:19 is one syllable
+   every 1.1 seconds. The same words at the measured natural pace are 3:08.
+2. **Nothing knew the limit.** The words can honestly carry 4:25. The brief
+   asked 6:19. No step compared the two. One field, `duration.over`, was typed
+   as `0` and never measured.
+3. **The composer had no rhythm examples.** `SKILL.md` taught legal note values
+   but never showed a rhythm. So the model invented four and used them 108
+   times. The repo was holding 63 real bar rhythms and never offered them.
 
----
-
-## 1. What changes
-
-- New `scripts/rhythm_plan.py`: reads the skeleton and the lyric weights, writes
-  `rhythm_plan.json` — one cell of durations per bar and, per line, a `voc`
-  template whose pitches are holes.
-- New `assets/rhythm_cells.json`: the cell library, as data. Meters, syllable
-  counts, tags (`plain`, `dotted`, `sync`, `held`). Tuning happens here, not in
-  code.
-- `author_fill.py` gains `--rhythm rhythm_plan.json --pitch`: the line string
-  carries degrees only, and the planned beats are applied. The model cannot type
-  a duration.
-- `compile_abc.py --check-rhythm rhythm_plan.json`: the fill must match the plan
-  bar for bar; a changed duration is an error naming the bar.
-- New `scripts/rhythm_diff.py`: plan versus fill, slot by slot, plus the two
-  numbers that failed (variety, long-note share). This is the evaluation
-  instrument.
-- `SKILL.md` §5 and `references/blueprint_schema.md` teach the pitch-only line.
-- `package_out.py` packs the whole song folder under `work/` and writes a real
-  `provenance.json`; each script appends one line to `trace.jsonl`.
+So this release is not a new rule. It is three missing pieces of plumbing.
 
 ---
 
-## 2. Decisions
+## 1. The workflow this has to scale
 
-1. **Rhythm is code-owned from 0.3.4.** The model writes degrees. This reverses
-   the 0.4.0 deferral; the owner made the call, and 0.3.2 is not a credible
-   reference for scope.
-2. **`fill.json` keeps its schema.** The plan changes the *input* to
-   `author_fill.py`, not the compiled artifact. Existing fills still compile.
-3. **The plan is deterministic.** Same lyrics, same skeleton, same plan. Seeded
-   by line id, not by wall clock or `hash()`.
-4. **The plan is tunable data.** Cells and section bias live in
-   `assets/rhythm_cells.json`.
-5. **Line ends are held, not cut.** A line's last bar uses a `held` cell, so the
-   "Stop" rule is satisfied by the note, not by an inserted rest.
-6. **The numbers are for the owner.** `rhythm_diff.py` reports variety and
-   long-note share; neither becomes a gate. The cheap way to raise variety is
-   random short notes.
-7. **The pack is the record.** No chat export is read. A pack that cannot name
+Same five steps for a 12-line lyric or a 60-line one. Nothing in them knows this
+song.
+
+1. **Lyric and style come in.**
+2. **The interpreter reads and prices.** It runs one counting command, then does
+   its own job: says what the poem is about, and says what the length costs.
+3. **The brief carries the ceiling.** One number, derived from the words. The
+   owner approves the brief, not the number.
+4. **The composer works inside it.** Any length up to the ceiling. Shorter is
+   normal. It sees the brief, not the poem.
+5. **The end check is one inequality.** Song seconds ≤ ceiling. Arithmetic, not
+   taste. A failure names the bars to cut.
+
+**The scaling rule: derive, never store.**
+
+- letters ← the lyric
+- ceiling seconds ← letters × the measured pace
+- bars ← ceiling and the brief's tempo
+- syllables per bar ← syllables ÷ bars
+
+The 0.3.3 failure was one *stored* constant (`BARS_PER_PHRASE = 4` in
+`lyric_duration.py`) fighting a *derived* ceiling. Stored and derived drift
+apart. Both must be derived.
+
+On the 0.3.3 lyric the chain reads: 507 letters → 188 s natural → 265 s ceiling
+→ 76 bars at 69 BPM → about five syllables per bar, against 3.6 today. The
+density problem fixes itself once the ceiling is applied, and the corpus is not
+consulted to get there.
+
+---
+
+## 2. What changes
+
+| Piece | From | To |
+|---|---|---|
+| `scripts/song_budget.py` (new) | — | one card: letters, natural length, ceiling, bar budget |
+| `brief.json` | a wish, `270–420` | the wish, plus the derived ceiling and its price |
+| `scripts/rhythm_menu.py` (new) | — | per bar, the corpus shapes that fit |
+| `assets/rhythm_vocab.json` (new) | — | 63 real bar rhythms, durations only, built from the phrase bank |
+| `intake_lyrics.py` | `"over": 0` typed | the real difference, or nothing claimed |
+| `compile_abc.py` | no length check | `duration_over`, naming the bars to cut |
+| `measure_targets.py` | long = 1 beat | long = 1 second, scaled by tempo |
+| `package_out.py`, `provenance.json`, `trace.jsonl` | 3-byte provenance | the agent's own scripts and what ran |
+
+Already on the branch and now dropped: `assets/rhythm_cells.json` (hand-made
+shapes) and the `rhythm_plan.py` mode that assigns a cell to every bar. The
+owner's objection stands: choosing `1 1 2` over `1 2 1` is phrasing, and
+phrasing belongs to the composer. `author_fill.py --rhythm/--pitch` is reverted
+with it; the menu is enough for this release.
+
+---
+
+## 3. Decisions
+
+1. **Duration is a derived ceiling, not a chosen target.** The lyric's letters
+   set the maximum. Nothing stores it.
+2. **There is no floor.** A song under the ceiling is normal. The 0.3.3 window's
+   `min_s` becomes a note, not a rule.
+3. **An overrun is a hard error.** It is arithmetic, like a bar sum. The same
+   inequality is checked twice: when the brief is written, and when the score is
+   compiled. No taste is judged.
+4. **Rhythm is offered, not assigned.** The corpus shapes are material. The
+   composer may use, bend or ignore them, and nothing scores the result.
+5. **The vocabulary is corpus-built, not hand-built.** Real shapes from real
+   songs; no template distilled from a small sample.
+6. **The interpreter gets counting tools, not note tools.** It must not write
+   ABC. It must not do arithmetic by hand either. This changes the settled
+   reading of the interpreter document, and it is recorded in
+   `docs/DECISIONS.md`.
+7. **The corpus stays optional.** Its averages are never a target the song must
+   match.
+8. **`fill.json` keeps its schema.** Nothing in this release changes the
+   compiled artifact.
+9. **The pack is the record.** No chat export is read; a pack that cannot name
    its own cause is incomplete.
 
 ---
 
-## 3. Workstreams
+## 4. Workstreams
 
-### W0 — baseline
+### W0 — baseline (done)
 
-Branch `release/0.3.4` from `main` at `v0.3.3` (or `main` if the tag waits).
-Tag `pre-0.3.4`. Suite recorded. Checklist written here.
+Branch `release/0.3.4`, tag `pre-0.3.4`, suite recorded (350 passed, 7 skipped,
+39 `abc2midi` failures — the VM has no `abcmidi`).
 
-### W1 — the cell library and `rhythm_plan.py` (P0)
+### W1 — the budget card (P0)
 
-`assets/rhythm_cells.json`: for 4/4, syllable counts 1–8, at least three
-non-held cells and one `held` cell per count. Every cell sums to 4 beats. No
-duration below `1/2`. `held` means the last note is `3/2` or longer.
+`scripts/song_budget.py --lyrics lyrics.txt --tempo 69 --meter 4/4
+[--out budget.json]`
 
-`scripts/rhythm_plan.py`:
+- Reuses `lyric_duration.py`. Adds no constants.
+- Prints one card: letters, natural seconds (`0.371 s/letter`), ceiling seconds
+  (p95, rounded, five seconds under), the bar budget at that tempo and meter,
+  and syllables per bar — syllables counted from the lyric with
+  `prosody_weight.weights` and labelled an estimate.
+- Writes `budget/1`.
 
-```bash
-python3 scripts/rhythm_plan.py --skeleton blueprint_skeleton.json \
-  --intake intake.json --out rhythm_plan.json
-```
+**Done when:** on the 0.3.3 lyric it prints 507 letters, 188 s, 265 s, 76 bars;
+on `assets/example_*` it prints without error; a different tempo changes the bar
+budget and nothing else.
 
-- Read every bar's `@line:a-b` syllable range and the line's weights from
-  `prosody_weight.weights`.
-- Pick a cell: hard filter (sum, `held` only at line end, heavy syllable not on
-  `1/2` if avoidable), then a deterministic rotation so no two adjacent bars in
-  a section share a cell.
-- Section bias: intro/outro `plain` and `held`; verse `plain` and `dotted`;
-  chorus adds `sync`.
-- Write `rhythm_plan/1` with `meta`, `sections`, `lines` (slots, cells, `voc`
-  template), and `totals`.
-- Print one line per section and a totals line.
+### W2 — the brief carries the ceiling (P0)
 
-**Done when:** every bar in the plan sums to its meter; the plan covers every
-skeleton bar that carries a line; two runs give identical JSON; the 0.3.3
-skeleton produces distinct cells in every line.
+- `SKILL.md` §1: run the budget card before writing the brief.
+- `brief.json` `duration` gains `ceiling_seconds` and `natural_seconds`; the
+  brief also carries the `bar_budget` from the card, so the form is built to fit
+  instead of being trimmed afterwards.
+- `paper.py check` fails a brief whose `max_seconds` exceeds its own
+  `ceiling_seconds`, unless a reason is recorded with `--allow-long`. The check
+  is an inequality on numbers already in the file; it recomputes nothing.
+- `agents/interpreter.md`: allow shell for `song_budget.py` only; every other
+  shell action stays denied, and note writing stays impossible. The role text
+  says counting tools are expected.
+- The research document keeps its wording; the later reading is recorded in
+  `docs/DECISIONS.md` (counting tools yes, note tools no).
 
-### W2 — pitch-only authoring (P0)
+**Done when:** the 0.3.3 brief (270–420 s) is rejected against its 265 s
+ceiling; a brief inside the ceiling passes; `--allow-long` needs a reason.
 
-`author_fill.py --rhythm rhythm_plan.json --pitch --lines lines.json`:
+### W3 — the rhythm vocabulary (P0)
 
-- degrees only: `"1 2 b3 4"`, groups allowed `"(b3/2)"`;
-- beats come from the plan; a degree count that does not match the plan's slots
-  fails with the line and the slot number;
-- the output is the same `fill.json` v1 rows as today.
+- `scripts/build_rhythm_vocab.py`: read `assets/phrase_bank.json`, cut each
+  phrase into bars of its meter, keep the durations, drop the pitches, count the
+  distinct shapes. Write `rhythm_vocab/1` with `meter`, `syllables`, `beats`,
+  `count`, `sources`.
+- `scripts/rhythm_menu.py --skeleton skeleton.json --vocab rhythm_vocab.json
+  [--out rhythm_menu.json]`: for each sung bar, the shapes that fit its syllable
+  count and meter, most common first. Bars whose density the corpus barely uses
+  are named in one line — 3 syllables in a 4-beat bar appears once in 48
+  phrases — but that is a remark, not an error.
+- Delete `assets/rhythm_cells.json`; `rhythm_plan.py` becomes `rhythm_menu.py`,
+  keeping only the slot reader and the prosody weights. Revert
+  `author_fill.py --rhythm/--pitch` and `tests/test_rhythm_plan.py` with it.
 
-`compile_abc.py --check-rhythm rhythm_plan.json` compares the fill to the plan:
-same beats per slot, same rests, same bar sums; error `rhythm_changed` names the
-bar.
+**Done when:** every shape sums to its meter; the menu covers every sung bar of
+the 0.3.3 skeleton; 4-syllable bars get at least eight shapes; a 2/4 skeleton
+also gets a menu; the menu never fails for a thin syllable count.
 
-**Done when:** the 0.3.3 fill, rewritten pitch-only from its own degrees,
-reproduces itself; a one-beat edit fails `--check-rhythm` at that bar.
+### W4 — the end check (P0)
 
-### W3 — the diff (P0)
+- `compile_abc.py` computes the score's seconds at its own tempo and compares it
+  to the brief's ceiling.
+- Over: error `duration_over` with the actual seconds, the ceiling, and the bars
+  to cut.
+- Under: silence. `--allow-long` with a reason is the only way past.
+- `intake_lyrics.py` stops writing `"over": 0`; it records the real difference
+  when it can, and claims nothing when it cannot.
 
-`scripts/rhythm_diff.py --plan rhythm_plan.json --fill fill.json --report
-song.report.json --out rhythm_diff.md`:
+**Done when:** the 0.3.3 score reports 379 s against 265 s and names about 32
+bars; a score at 250 s passes; no code path writes a zero it did not measure.
 
-- per line: planned cells, written cells, slots changed;
-- totals: bars, distinct rhythms, long-note share, held notes at line ends;
-- one verdict line: `plan used` or `plan changed at N bars`.
+### W5 — one report for the eyes (P1)
 
-**Done when:** the 0.3.3 fill shows `plan changed` everywhere (it was written by
-hand), and a fill produced by W2 shows `plan used`.
+- `measure_targets.py` counts a long note in **seconds**, scaled by tempo.
+  `craft_checks.py` already does; the two share one definition and the beat
+  definition goes.
+- The card prints: distinct bar rhythms, long-note share, syllables per bar,
+  seconds per syllable, and the ceiling next to the actual.
+- Reviewer only. None of it becomes a gate.
 
-### W4 — the pack (P1)
+**Done when:** one long-note definition is left in the code; the card shows the
+ceiling beside the song; the 0.3.3 score reads 5% long by seconds, not 70%.
 
-- `provenance.json`: skill version, `VERSION`, run id, input fingerprint (sha256
-  of `lyrics.txt` + `style.txt`), and the scripts that ran.
-- `trace.jsonl`: one line per script call — argv, version, input fingerprints,
-  exit code, seconds. Appended by a small helper in `abc_common.py`.
-- `package_out.py`: add `work/` for every file the agent wrote that is not a
-  slot; require a non-empty `provenance.json`.
+### W6 — the pack (P1)
 
-**Done when:** the 0.3.3 package, rebuilt with these, contains `compose.py` and
-names it in the trace.
+- `provenance.json`: skill version, `VERSION`, input fingerprint, scripts run.
+- `trace.jsonl`: one line per script call — argv, version, fingerprints, exit
+  code, seconds.
+- `package_out.py`: add `work/` for every agent-written file that is not a slot;
+  refuse an empty `provenance.json`.
 
-### W5 — docs and tests
+**Done when:** the 0.3.3 package, rebuilt, contains `compose.py` and names it in
+the trace.
 
-`SKILL.md` §5 (write degrees, not durations), `references/blueprint_schema.md`
-(the pitch-only form), `references/metrics.md` (the diff), `CHANGELOG.md`.
-Tests: `tests/test_rhythm_plan.py`, `tests/test_rhythm_diff.py`,
-`tests/test_pitch_only.py`, plus one contract test that `SKILL.md` no longer
-shows a hand-typed duration in the authoring example.
+### W7 — docs, tests, release
 
-### W6 — release
-
-`VERSION` 0.3.4, SKILL frontmatter, dist, extracted suite, owner run on the same
-brief and lyrics as the 0.3.3 run. Tag `v0.3.4` after that run.
+- `SKILL.md` §1 and §5, `references/blueprint_schema.md`,
+  `references/metrics.md`, `CHANGELOG.md`.
+- Tests: `tests/test_song_budget.py`, `tests/test_rhythm_vocab.py`,
+  `tests/test_duration_gate.py`, plus a contract test that no code writes
+  `"over": 0` without measuring.
+- `VERSION` 0.3.4, SKILL frontmatter, dist, extracted suite.
+- One owner run on the same lyric and style as the 0.3.3 run.
 
 ---
 
-## 4. Housekeeping
+## 5. Housekeeping
 
-Branch `release/0.3.4`, baseline tag `pre-0.3.4`, release tag `v0.3.4`. One
-checkpoint per workstream: C1 W1, C2 W2+W3, C3 W4, C4 W6. One commit per item,
-pushed. `PROGRESS.md` in the same commit, three lines: last item, next item,
-suite. Resume: fetch, read the git log and `PROGRESS.md`, run the suite, continue
-at `Next`. No force-push, squash or rebase. If a push fails: say so, keep
-committing, `git bundle` after each step.
+Branch `release/0.3.4`, baseline tag `pre-0.3.4`, release tag `v0.3.4`.
 
-Stop only for an open decision, a conflict with §2, an unfixable push, or the
+Checkpoints: C1 W1+W2, C2 W3, C3 W4+W5, C4 W6, C5 W7.
+
+One commit per workstream item, pushed after each. `PROGRESS.md` in the same
+commit, three lines: last item, next item, suite result. No force-push, squash
+or rebase of a shared branch. If a push fails: say so, keep committing, write a
+`git bundle` after each step.
+
+Resume: fetch, read the git log and `PROGRESS.md`, run the suite, continue at
+`Next`.
+
+Stop only for an open decision, a conflict with §3, an unfixable push, or the
 release tag.
 
+Before each push, read the changed docs for rot, contradiction and confusion.
+
 ---
 
-## 5. Out of scope
+## 6. Out of scope
 
-- Any new taste gate. The numbers stay reports.
-- Melisma in the plan. v1 is one pitch per slot; groups stay hand-written and
-  are reported as `changed`.
-- Re-tuning `est_bars`.
+- Any new taste gate. The rhythm and variety numbers stay reports.
+- Comparing a score to corpus averages.
+- Melisma.
+- Pitch-only authoring (`author_fill.py --rhythm/--pitch`). Removed from the
+  branch and deferred; the menu is enough here.
 - Changing the fill schema or the compiled ABC.
+- Re-tuning `est_bars` from corpus data.
 
 ---
 
-## 6. Definition of done
+## 7. Definition of done
 
-- [ ] `rhythm_plan.json` sums to the meter on every bar, is deterministic, and
-      covers every sung bar of the 0.3.3 skeleton.
-- [ ] A pitch-only line compiles through `author_fill.py --rhythm`.
-- [ ] `--check-rhythm` fails on any hand-edited duration, naming the bar.
-- [ ] `rhythm_diff.py` separates "plan used" from "plan changed".
-- [ ] The pack contains the agent's own scripts and a non-empty `provenance`;
-      a reader can name the cause with no chat log.
+- [ ] `song_budget.py` derives letters, natural length, ceiling and bars from a
+      lyric, with no stored numbers.
+- [ ] A brief above its ceiling fails; one inside it passes.
+- [ ] The vocabulary is built from the phrase bank, not written by hand; every
+      shape sums to its meter.
+- [ ] The menu covers every sung bar and never fails on a thin bar.
+- [ ] A score over the brief's ceiling fails with the bars to cut named; a score
+      under it does not.
+- [ ] One long-note definition remains.
+- [ ] The pack contains the agent's own scripts and a non-empty provenance; a
+      reader can name the cause with no chat log.
 - [ ] Suite green with `abc2midi`, run twice; extracted `dist/` green.
 - [ ] Changed docs pass the rot / contradiction / confusion read.
