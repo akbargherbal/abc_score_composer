@@ -277,13 +277,22 @@ at 104 and permits it at 112 (257 s). Both workstreams are required.
 
 ### W0 — baseline, branch, and the environment
 
-**Files:** `PROGRESS.md`, `docs/archive/PROGRESS_0.3.4.md`.
+**Files:** `PROGRESS.md`, `docs/archive/PROGRESS_0.3.4.md`,
+`scripts/measure_footprint.py`.
 
 - `git switch -c release/0.3.5` from `release/0.3.4` at `1caba9b`.
 - Tag the base `pre-0.3.5`; push the branch and the tag.
 - Try `apt-get update && apt-get install -y abcmidi`, then `abc2midi -ver`.
-  If it installs, run the suite and record the green count. If it cannot, record
-  the exact error and keep the red set named in every commit message.
+  If it installs, run the suite and record the count and any remaining failure.
+  If it cannot, record the exact error and keep the red set named in every
+  commit message.
+- On this VM `abcmidi` installs (`abc2midi 4.88`) and the suite drops from 40
+  failures to one. The one left is the mandatory-reading guard: `SKILL.md` grew
+  by 1,564 B in 0.3.4 for the length card and the ceiling block, and the limit
+  was never raised. Raise `MANDATORY_GROWTH_LIMIT` by 2,000 B, following the
+  0.2.14 precedent, and name the 0.3.4 additions in the comment. This guard is
+  about reading load, not a song ceiling: the asset caps and the other footprint
+  rows do not move. 0.3.5 adds pointers to `SKILL.md`, not recipes.
 - The plan commit already made `PROGRESS.md` the 0.3.5 page and archived the
   0.3.4 page. Update the suite line and confirm the archive; do not write a
   second copy.
@@ -291,7 +300,7 @@ at 104 and permits it at 112 (257 s). Both workstreams are required.
   make it.
 
 **Done when:** the branch and `pre-0.3.5` are pushed; `PROGRESS.md` names 0.3.5;
-the suite result is written down, green or red with the cause named.
+the suite result is written down, green, or red with the cause named.
 
 ---
 
@@ -1073,6 +1082,7 @@ this plan makes.
 | 2026-12-12 | **`plan.json` precedes the fill**; the score is compared to its committed numbers | 62 bar patterns in 96 bars is what left-to-right writing produces | proposed |
 | 2026-12-12 | **The read-back is computed**; the model writes only the explanation of a fail | The 0.3.4 read-back claimed verse 2 was higher; it was +1.4 st | proposed |
 | 2026-12-12 | **All shipped artifacts come from one source**; the claude upload is a checked overlay | The reviewed run used an artifact with a different `paper.py` and no `scaffold_fill.py` | proposed |
+| 2026-12-12 | **The mandatory-reading limit rises by 2,000 B, once, to cover 0.3.4's length card and ceiling block** | The 0.3.4 additions were real and the limit was never raised, so a real suite failure hid behind the missing `abc2midi` | accepted |
 | 2026-12-12 | **The second voice carries a 3+ pitch phrase in every non-final section where it has a line** | "Respondent, not a bed" produced 2-note answers and failed the counterpoint test | proposed |
 | 2026-12-12 | **Audio is not duplicated in 0.3.5**; `abc2midi` where allowed, text views as the fallback | A second renderer is a second truth; the validator is `abc2midi` | proposed |
 | 2026-12-12 | **The 0.3.4 review pack is a fixture** | The report's numbers must be reproducible by a test, not a throwaway script | proposed |

@@ -2,19 +2,22 @@
 
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
-Last updated: 2026-12-12   Tests: 360 passed, 7 skipped, 40 failed
-Next: W0: tag `pre-0.3.5`, try `abcmidi`, record the suite, continue at W1.
+Last updated: 2026-12-12   Tests: 383 passed, 4 skipped, 0 failed
+Last: W0 baseline, `pre-0.3.5`, `abcmidi`, green suite.
+Next: W1a: add `scripts/scaffold_fill.py` to the installer allowlist and the
+artifact content test.
 
-Suite: source 360 passed, 7 skipped, 40 failed. Every failure names
-`abc2midi: NOT FOUND`; the VM has no `abcmidi`. The last commit of each
-workstream must add no failure beyond that named set. The 0.3.4 page is
-`docs/archive/PROGRESS_0.3.4.md`.
+Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
+(`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the
+mandatory-reading limit by 2,000 B: `SKILL.md` grew 1,564 B in 0.3.4 and the
+limit was never raised, so a real failure was hidden behind the missing binary.
+The 0.3.4 page is `docs/archive/PROGRESS_0.3.4.md`.
 
 ## 0.3.5 — the score must prove it kept the brief
 
 - [x] plan written, checked against the report and the code
 - [x] plan amended to the interpreter's negotiation method (v0.2.23 role)
-- [ ] W0 baseline: branch, `pre-0.3.5`, `abcmidi` if possible, suite
+- [x] W0 baseline: branch, `pre-0.3.5`, `abcmidi` if possible, suite
 - [ ] W1 one build, one truth (installer + claude artifact)
 - [ ] W2 spine, style ledger and targets in the brief
 - [ ] W3 craft report with the five ear tests; `NOTATION OK` headline
