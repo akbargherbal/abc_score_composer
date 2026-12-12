@@ -3,8 +3,8 @@
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: audit complete; W3a, W3b, W3c and W4b checked and fixed.
-Next: W7 release build and E2E.
+Last: audit W3a follow-up; keep-bars no longer says the budget already fits.
+Next: W7 release commit and owner run.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.

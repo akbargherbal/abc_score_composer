@@ -291,6 +291,7 @@ class FormPlanCeilingTests(unittest.TestCase):
         self.assertIn("[form-plan] keep-bars: 3 sung bars + 1 answer bar "
                       "per line", p.stdout)
         self.assertIn("80 bars", p.stdout)
+        self.assertNotIn("already fits every section", p.stdout)
         self.assertEqual(open(os.path.join(tmp, "shape.json"), "rb").read(),
                          before)
         plan = load(os.path.join(tmp, "form_plan.json"))

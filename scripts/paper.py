@@ -1407,6 +1407,7 @@ def cmd_form_plan(args):
         scan = None
         print("[form-plan] no lyrics.txt to scan; cannot guard lyric budget")
     changes, unmatched, zero = [], [], []
+    written = []
     if scan:
         if keep_reason:
             # Keep the shape as written: no growth, no silent cut.
@@ -1414,8 +1415,8 @@ def cmd_form_plan(args):
                                                          scan)
             if written:
                 print("[form-plan] keep-bars: the written bars are short of "
-                      f"the lyric budget in {len(written)} section(s); the "
-                      "density waiver names them")
+                      f"the lyric budget in {len(written)} section(s); intake "
+                      "will list the lines and --allow-dense accepts them")
             changes, unmatched, zero = [], _unmatched, _zero
         else:
             changes, unmatched, zero = _fit_vocal_bars(plan, scan)
@@ -1482,7 +1483,7 @@ def cmd_form_plan(args):
                   + ", ".join(str(x) for x in zero)
                   + " match lyric words but have vocal_bars=0; give them bars "
                   "or mark them copy_from")
-        if not changes and not unmatched and not zero:
+        if not changes and not unmatched and not zero and not written:
             print("[form-plan] lyric budget already fits every section")
     else:
         print("[form-plan] no words file to scan; add lyrics.txt to guard "
