@@ -1109,6 +1109,7 @@ def scan_mode(args) -> int:
             "bar_range": [lo, hi],
             "seconds": [round(lo * bar_s, 1), round(hi * bar_s, 1)],
         })
+    placeholder = bool(style.get("tempo_placeholder"))
     data = {
         "schema": "lyrics_scan/1",
         "parameters": {
@@ -1116,11 +1117,13 @@ def scan_mode(args) -> int:
             "maqam": style.get("maqam"),
             "meter": meter,
             "tempo": tempo,
-            "tempo_placeholder": bool(style.get("tempo_placeholder")),
+            "tempo_placeholder": placeholder,
             "seconds_note": (
-                "seconds are at the placeholder tempo "
-                f"{tempo}; the brief's tempo replaces it, and est_bars does "
-                "not depend on tempo"),
+                f"seconds are at the placeholder tempo {tempo}; the brief's "
+                "tempo replaces it, and est_bars does not depend on tempo"
+                if placeholder else
+                f"seconds use the brief's tempo {tempo}; est_bars does not "
+                "depend on tempo"),
         },
         "totals": {
             "lines": len(lines_out),
