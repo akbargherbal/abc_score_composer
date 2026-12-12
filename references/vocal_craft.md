@@ -40,54 +40,11 @@ lengths.
 A short passage can be an interlude or a bridge; a section kind is not a
 quality judgement.
 
-## Four rules, with the reason
+## The rules are in the skill
 
-### 1. Cut the melody to the line
-
-Four or five bars per shatr and eight or ten per bayt is the default: a bayt
-whose lines average 13 syllables or more takes five, so the words get longer
-note values instead of a faster tempo. A very short line may take two bars, and
-a form plan may give a section a longer intro or a bridge. Never squeeze a whole
-bayt into four. The listener needs a stable amount of time
-per line to know which line is being sung; the plan, not a fixed rule, sets that
-budget.
-
-### 2. Take the breath you want
-
-A rest you write is kept exactly. The compiler never inserts one and never
-shortens a note to make room. Put a `rest` or `r:<b>` in the line's last bar
-when the line should breathe; a `hold` or a run-on ending needs no gap. Do not
-end every line the same way.
-
-### 3. Build a cell, then develop it
-
-Use a four-to-six-note motif with a clear rhythm. State it in the first sadr.
-Bring it back in the ajuz or the next verse with one of the Blueprint
-transforms, or with a changed ending:
-
-```json
-"motifs": {
-  "V1": {"voc": "(1:.5 b2:.5) (1:.5 b2:.5) 1:2"},
-  "V2": {"voc": "V1 vary:end-4"}
-}
-```
-
-Literal repetition is the other failure: the same phrase opening in every line
-sounds mechanical. Keep the cell recognisable, vary its tail or sequence it.
-
-### 4. Make an arc, and contrast the rhythm
-
-"Deep" is timbre, not an octave. A verse can sit high and narrow for tarab or
-operatic delivery; starting low is a default for a low-target style, not a law.
-A chorus can lift by median, by peak or by density. The whole song should still
-fit one singer.
-
-Rhythm carries the same story. Give each line its own pattern of note values;
-do not loop one template over the lines. A hemistich may recite on one note for
-several syllables and fall at the end; a repeated note is declamation, not
-literal repetition. Length follows syllable weight: mix short and long values,
-hold on a heavy syllable and at a phrase end. About 1 to 1.3 notes per syllable
-is a default, not a rule.
+The five questions in `SKILL.md` §5 are the rules for setting a bayt. This page
+is the example, not a second rule list. The motif grammar is in
+`references/blueprint_schema.md`.
 
 ## Worked bayt: eight bars (notation demo)
 

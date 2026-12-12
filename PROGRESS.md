@@ -3,7 +3,7 @@
 Branch: `release/0.3.3`
 Plan: `docs/PLAN_why_in_the_loop.md`
 Last updated: 2026-12-12   Tests: 334 passed, 7 skipped, 39 failed
-Next: W1 — subtract the duplicates; no new sentence yet.
+Next: W2 — the eight rules in `SKILL.md`, the interpreter's pace duty.
 
 The 39 failures are the `abc2midi` baseline: every one names
 `abc2midi: NOT FOUND`. The VM has no `abcmidi`. This is recorded, not hidden.
@@ -11,7 +11,7 @@ The 39 failures are the `abc2midi` baseline: every one names
 ## 0.3.3 — put the why where it acts
 
 - [x] W0 baseline: branch `release/0.3.3`, tag `pre-0.3.3`, suite recorded
-- [ ] W1 subtract: one home per rule; no new sentence
+- [x] W1 subtract: composer card points at the loop; craft reference keeps the example
 - [ ] W2 the eight rules: five questions, two arithmetic rules, one owner rule
 - [ ] W3 roles and memory: interpreter pace, ROLES, DECISIONS, CONTEXT
 - [ ] W4 release: `VERSION` 0.3.3, CHANGELOG, dist, extracted suite
