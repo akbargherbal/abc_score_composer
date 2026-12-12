@@ -3,9 +3,10 @@
 Branch: `release/0.3.7`
 Plan: `docs/PLAN_0.3.7.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: W1c the working lyric: the copy is in the loop, the scan reads the
-working file, and the missing-file error names the copy.
-Next: W1d, the hook rule and the plan measures.
+Last: W1d the hook rule and the plan measures: rhythm-only on the plan, the
+variation gate's tail-or-pitch rule stated apart, `mean_pitch` defined, a
+return counted per two-bar cell.
+Next: W1e, merge and decoration.
 
 The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 `docs/REVIEW_0.3.6_FEEDBACK.md`.
@@ -20,7 +21,7 @@ The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 - [x] W1a the 3+1 truth
 - [x] W1b both intake commands
 - [x] W1c the working lyric
-- [ ] W1d the hook rule and the plan measures
+- [x] W1d the hook rule and the plan measures
 - [ ] W1e merge and decoration
 - [ ] W1f the claude.ai environment
 - [ ] W2a the compressed room table

@@ -13,7 +13,7 @@ that is not listed here fails `paper.py check --require-plan`.
 | Field | Accepted | Notes |
 |---|---|---|
 | `sections[].id` | a section id from `shape.json` | every shape section must appear |
-| `sections[].mean_pitch` | integer MIDI 0–127 | required when the section has `vocal_bars > 0` |
+| `sections[].mean_pitch` | integer MIDI 0–127 | required when the section has `vocal_bars > 0`; the score mean is unweighted, tolerance ±2 semitones |
 | `sections[].texture` | any non-empty text | free text, not an enum |
 | `sections[].voices` | non-empty list of strings | e.g. `["voc", "oud"]` |
 | `sections[].second_voice` | `answer`, `silent`, `pedal` | exactly one |
@@ -28,6 +28,12 @@ that is not listed here fails `paper.py check --require-plan`.
 
 `paper.py plan` writes `plan.json` with these fields empty. Fill them before a
 note; `paper.py check --require-plan` refuses an empty field.
+
+**The hook check.** `hook.statements` must start at distinct bars. The plan
+check compares the last two vocal bars of each statement by rhythm only — the
+note/rest types and their durations. A pitch-only change does not pass. The
+craft variation gate is a different check: it accepts a returning cell with a
+changed tail or a different pitch sequence.
 
 ## 2. The fill envelope
 

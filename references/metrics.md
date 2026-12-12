@@ -152,7 +152,12 @@ ceiling is **not** about 0.2: varying how each bar is split raises the ratio,
 and a run of copied bar templates lowers it. This is a pitch-blind description
 of the gate: it asks for at least 0.28 distinct patterns and for one cell that
 returns with a changed tail or pitch. Reuse is wanted in that one return and
-bounded everywhere else.
+bounded everywhere else. A return is counted per cell, and a cell is two sung
+bars.
+
+The plan's hook check is not this gate. It compares the last two vocal bars of
+each hook statement by rhythm only; a pitch-only change fails it. This gate
+accepts a changed tail or a different pitch sequence.
 
 ## Hard gates and context
 

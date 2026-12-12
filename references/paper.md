@@ -286,9 +286,10 @@ required field is filled, and that the hook and climax bars fall inside the
 song.
 
 `validate_and_inspect.py --plan plan.json` measures the score against it: a
-section mean within two semitones, a claimed order with the right sign, each
-line's end degree, the highest vocal bar for the climax, distinct hook
-statements with one changed tail, and the promised second voice. A mismatch
+section mean within two semitones (the mean is unweighted), a claimed order
+with the right sign, each line's end degree, the highest vocal bar for the
+climax, hook statements at distinct bars with a changed rhythm in the last two
+vocal bars of at least one statement, and the promised second voice. A mismatch
 prints the measured delta and exits 1 under `--strict`.
 
 ## What `check` resolves
