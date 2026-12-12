@@ -24,7 +24,7 @@ Three causes, and only one of them was the model being lazy:
    as `0` and never measured.
 3. **The composer had no rhythm examples.** `SKILL.md` taught legal note values
    but never showed a rhythm. So the model invented four and used them 108
-   times. The repo was holding 63 real bar rhythms and never offered them.
+   times. The repo was holding 62 real bar rhythms and never offered them.
 
 So this release is not a new rule. It is three missing pieces of plumbing.
 
@@ -70,7 +70,7 @@ consulted to get there.
 | `scripts/song_budget.py` (new) | — | one card: letters, natural length, ceiling, bar budget |
 | `brief.json` | a wish, `270–420` | the wish, plus the derived ceiling and its price |
 | `scripts/rhythm_menu.py` (new) | — | per bar, the corpus shapes that fit |
-| `assets/rhythm_vocab.json` (new) | — | 63 real bar rhythms, durations only, built from the phrase bank |
+| `assets/rhythm_vocab.json` (new) | — | 62 real bar rhythms, durations only, built from the phrase bank |
 | `intake_lyrics.py` | `"over": 0` typed | the real difference, or nothing claimed |
 | `compile_abc.py` | no length check | `duration_over`, naming the bars to cut |
 | `measure_targets.py` | long = 1 beat | long = 1 second, scaled by tempo |
@@ -161,8 +161,8 @@ ceiling; a brief inside the ceiling passes; `--allow-long` needs a reason.
 - `scripts/rhythm_menu.py --skeleton skeleton.json --vocab rhythm_vocab.json
   [--out rhythm_menu.json]`: for each sung bar, the shapes that fit its syllable
   count and meter, most common first. Bars whose density the corpus barely uses
-  are named in one line — 3 syllables in a 4-beat bar appears once in 48
-  phrases — but that is a remark, not an error.
+  are named in one line — the card prints how many corpus bars use that count
+  — but that is a remark, not an error.
 - Delete `assets/rhythm_cells.json`; `rhythm_plan.py` becomes `rhythm_menu.py`,
   keeping only the slot reader and the prosody weights. Revert
   `author_fill.py --rhythm/--pitch` and `tests/test_rhythm_plan.py` with it.
@@ -199,11 +199,10 @@ ceiling beside the song; the 0.3.3 score reads 5% long by seconds, not 70%.
 
 ### W6 — the pack (P1)
 
-- `provenance.json`: skill version, `VERSION`, input fingerprint, scripts run.
-- `trace.jsonl`: one line per script call — argv, version, fingerprints, exit
-  code, seconds.
-- `package_out.py`: add `work/` for every agent-written file that is not a slot;
-  refuse an empty `provenance.json`.
+- `trace.jsonl`: one line per packaged file — name, role, size, sha256 — plus
+  the skill version and the input hashes at the top.
+- `provenance.json` stays the reuse ledger (a list); an empty `{}` is refused.
+- `package_out.py`: add `work/` for every agent-written file that is not a slot.
 
 **Done when:** the 0.3.3 package, rebuilt, contains `compose.py` and names it in
 the trace.

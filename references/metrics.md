@@ -42,7 +42,7 @@ compiler report records `native.stop_bars`, `native.file_bars` and
 `native.file_seconds`; `bars` and `predicted_seconds` stay the musical values.
 The file may therefore be one bar longer than the measured score.
 
-## Duration window
+## Duration window, ceiling and the gate
 
 From 0.2.15 a lyric with 400–800 Arabic letters is sized by the p95 fit, not
 the old 0.371 s/letter ceiling. `cap` is `111.1 + 0.3126 × N` rounded to ten
@@ -51,11 +51,22 @@ down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 220 s.
 328–399 and 801–829 use the same window with a thin-data notice; outside
 328–829 the legacy 0.371 s/letter cap is kept; the composer sets the tempo.
 
-The window is a **reference**, not a gate. Intake may suggest 4-bar
-instrumental blocks (intro and outro first, then interludes) to reach it; the
-composer decides the form. There is no non-vocal share cap and no automatic
-tempo walk. A tempo in the brief is used as given; otherwise the skeleton
-carries a neutral placeholder and the composer sets `meta.tempo`.
+`song_budget.py` prints that chain as one card: letters → natural seconds →
+`max` as the ceiling → bars at the brief's tempo and meter. The interpreter
+copies the numbers into `brief.json`. The window's `min` is a note, not a
+floor; a shorter song is normal.
+
+`max` is the one hard length number. `paper.py check-brief` rejects a
+`duration.max_seconds` above `ceiling_seconds`; `compile_abc.py` fails
+`duration_over` when the finished file is longer, and names the bars to cut.
+A non-empty `duration.allow_long` is the only way past either check, and it is
+part of the pack.
+
+The window itself stays a reference. Intake may suggest 4-bar instrumental
+blocks (intro and outro first, then interludes) to reach it; the composer
+decides the form. There is no non-vocal share cap and no automatic tempo walk.
+A tempo in the brief is used as given; otherwise the skeleton carries a neutral
+placeholder and the composer sets `meta.tempo`.
 
 | Metric | What it measures | Formula | Band | Source | Note |
 |---|---|---|---|---|---|
@@ -100,6 +111,9 @@ default card shows none of them.
 | `onsets_per_beat` | How busy the vocal line is. | vocal notes ÷ vocal beats | max 2.17 | target_profile.bands.onsets_per_beat_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `long_note_share` | Share of vocal notes held for at least one second. | notes ≥ 1 s ÷ vocal notes | max 0.10 | target_profile.bands.long_note_share_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `rhythm_variety` | How many different bar rhythms the song uses. | distinct `(type, duration)` bar patterns ÷ sung bars | min 0.28 | target_profile.bands.rhythm_variety_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `seconds_per_syllable` | How much time each sung syllable gets. | total seconds ÷ lyric syllables | — | derived | Above the natural 0.371 s/letter pace, the words are being held. |
+| `syllables_per_sung_bar` | How dense the vocal line is. | lyric syllables ÷ bars that carry a vocal note | — | derived | A report; the corpus vocabulary is optional material, never a target. |
+| `ceiling_seconds` | The length the lyric can carry. | p95 window `max` for the letter count | — | derived | `measure_targets.py` prints it beside the score and shows the difference. |
 
 ## Structural thresholds
 
@@ -132,8 +146,9 @@ for the reviewer; it never asks the composer to avoid reuse.
 
 Only these block delivery: `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
 `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
-`bad_section`, any abc2midi error/warning, and `DURATION unrepresentable`.
-The lyric `DURATION` window is a reference, not a gate (see Duration window).
+`bad_section`, any abc2midi error/warning, `duration_over`, `empty_provenance`,
+and `DURATION unrepresentable`. The lyric window itself is a reference; only
+its `max`, carried in the brief as `ceiling_seconds`, is a gate.
 `TARGET edited` is provenance: restore the value intake wrote, or explain the
 edit to the owner.
 

@@ -3,11 +3,11 @@
 
 Three artifacts, three jobs:
 
-    docs/templates/abc-song-template-0.3.3.zip
+    docs/templates/abc-song-template-<version>.zip
         A ready workspace: opencode.json, the three agents and the skill.
-    dist/abc-score-writer-0.3.3.skill
+    dist/abc-score-writer-<version>.skill
         The runtime bundle: the skill and the three agents.
-    dist/abc-score-writer-0.3.3.zip
+    dist/abc-score-writer-<version>.zip
         The source archive: the full repository.
 
 The skill and agent files come from ``install.sh``, so the artifacts cannot

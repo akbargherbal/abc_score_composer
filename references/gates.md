@@ -19,6 +19,7 @@ score can accept a gate away.
 | `native_format` | the file uses the compiler's two-voice layout | recompile; never hand-edit `song.abc` |
 | `abc2midi` | abc2midi reports no error or warning | fix the notation |
 | `DURATION unrepresentable` | a duration cannot be written on the grid | change the duration |
+| `duration_over` | the finished file is longer than the brief's `duration.ceiling_seconds` | cut about the named bars, add words to the lyric, or record `duration.allow_long` |
 
 `ch` is optional and never required. A chord-free score is clean.
 
@@ -55,4 +56,5 @@ never gates.
 
 `package_out.py` runs the words gate and the paper check before writing a zip.
 A missing fixed-name file, a broken word, or a broken citation writes no zip
-and prints one line.
+and prints one line. `empty_provenance` is the fourth: slot 14 must be a list
+(`[]` when nothing was reused, or the entries from `corpus_use.py`), never `{}`.

@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.3"
+version: "0.3.4"
 description: >-
   Compose a complete two-voice Arabic song score from a brief and a shape.
   The model writes the music; deterministic Python tools handle notation,
@@ -21,10 +21,10 @@ The `song` agent owns the unattended run; this is the composer’s loop.
 Every song lives in one folder:
 
 ```text
-lyrics.txt  lyrics_working.txt  brief.json  shape.json  form_plan.json
-lyrics_scan.json  intake.json  blueprint_skeleton.json  fill.json  song.abc
-song.report.json  song.validation.abc  record.json  read_back.json
-provenance.json
+lyrics.txt  lyrics_working.txt  budget.json  brief.json  shape.json
+form_plan.json  lyrics_scan.json  intake.json  blueprint_skeleton.json
+rhythm_menu.json  fill.json  song.abc  song.report.json
+song.validation.abc  record.json  read_back.json  provenance.json  trace.jsonl
 ```
 
 An unattended run also keeps `input.txt`, `style.txt`, `status.json` and

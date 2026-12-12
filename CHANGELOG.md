@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.3.4
+
+**The length comes from the words, and the corpus is finally offered.** The
+0.3.3 run made a 6:19 song that passed every check and sounded boring. 342
+syllables over 379 s is one syllable every 1.1 s; the same words hold about
+3:08 at the measured pace and 4:25 at the outer envelope. No step compared the
+two, and one field said `over: 0` without measuring anything. The model also
+never saw a rhythm shape, so it used four for the whole song.
+
+### Length
+
+- **`scripts/song_budget.py` is the length card.** It derives letters → natural
+  seconds → ceiling → bars at the brief's tempo and meter, and estimates
+  syllables per bar. Nothing is stored between runs.
+- **The brief carries the ceiling.** `duration` gains `ceiling_seconds`,
+  `natural_seconds` and `bar_budget`. `check-brief` rejects a `max_seconds`
+  above the ceiling; `--allow-long "reason"` records the one exception.
+- **The end check is one inequality.** `compile_abc.py` fails `duration_over`
+  when the file is longer than the brief's ceiling, and names the bars to cut.
+  Under is silence; a shorter song is normal.
+- **Intake stops claiming zero.** It reports the skeleton's seconds against the
+  ceiling when a brief is present, and `null` when it cannot measure.
+- **The interpreter may count.** It gets exactly one shell command,
+  `song_budget.py`; it still writes no notes and no ABC.
+
+### Rhythm
+
+- **`assets/rhythm_vocab.json` is built from the phrase bank.** 39 phrases cut
+  cleanly into 84 bars at 4/4, giving 62 distinct bar rhythms, durations only.
+  Nine phrases whose notes cross a bar line are left out and counted.
+- **`scripts/rhythm_menu.py` offers, and chooses nothing.** For every sung bar
+  it lists the corpus shapes with the same syllable count, most common first,
+  and prints how many corpus bars use that count. A thin count falls back to
+  the nearest shape and never fails.
+- **The hand-made cell library and the assign-every-duration plan are gone.**
+  Choice of `1 1 2` over `1 2 1` is phrasing, and phrasing belongs to the
+  composer.
+
+### Eyes and record
+
+- **One long-note definition.** A long note is one second at the score tempo,
+  everywhere; `measure_targets.py` no longer counts one beat.
+- **The length card shows the ceiling beside the song**, with seconds per
+  syllable and syllables per sung bar. Reviewer only; no new gate.
+- **The pack explains itself.** `15_trace.jsonl` names every packaged file with
+  its size and sha256, plus the skill version and input hashes; `16_work/`
+  carries the agent's own scripts. `provenance.json` stays the reuse ledger and
+  an empty `{}` is refused.
+
 ## 0.3.3
 
 **Each rule now says why it exists.** The 0.3.2 run was 7:00 long and sounded
