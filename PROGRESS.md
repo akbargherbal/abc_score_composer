@@ -3,8 +3,8 @@
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 458 passed, 4 skipped, 0 failed
-Last: W1a the plan line lookup; a compiled plan finds every line end.
-Next: W1b one work prefix.
+Last: W1b one work prefix; `16_work/` appears once in the zip and the trace.
+Next: W1c the read-back label.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
@@ -16,7 +16,7 @@ The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
       is a doc gap, not a code gate); 6.3 is stronger than reported
 - [x] W0 baseline: branch, `pre-0.3.6`, `abcmidi`, suite twice
 - [x] W1a the plan line lookup
-- [ ] W1b one work prefix
+- [x] W1b one work prefix
 - [ ] W1c the read-back label
 - [ ] W2a `abc2midi` absence is soft
 - [ ] W2b one install rule

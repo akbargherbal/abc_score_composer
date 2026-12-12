@@ -120,6 +120,14 @@ def work_files(song_dir: str, out: str) -> list[str]:
     return sorted(found)
 
 
+def work_arc(rel: str) -> str:
+    """The archive name for an agent file, with one ``16_work/`` at most."""
+    rel = rel.replace(os.sep, "/")
+    if rel.startswith(WORK_PREFIX):
+        return rel
+    return WORK_PREFIX + rel
+
+
 def provenance_is_ledger(path: str) -> bool:
     """A ledger is a list; ``{}`` is the 0.3.3 empty file that taught nothing."""
     try:
@@ -154,8 +162,11 @@ def write_trace(song_dir: str, out: str) -> str:
                           "sha256": sha256(candidate)})
     for rel in work_files(song_dir, out):
         candidate = os.path.join(song_dir, rel)
-        lines.append({"file": WORK_PREFIX + rel.replace(os.sep, "/"),
-                      "role": "agent", "bytes": os.path.getsize(candidate),
+        arc = work_arc(rel)
+        if any(row.get("file") == arc for row in lines):
+            raise SystemExit(f"[collision] package_out: two files map to {arc}")
+        lines.append({"file": arc, "role": "agent",
+                      "bytes": os.path.getsize(candidate),
                       "sha256": sha256(candidate)})
     with open(path, "w", encoding="utf-8") as f:
         for line in lines:
@@ -255,7 +266,10 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
         z.write(trace, "15_" + TRACE)
         members.append("15_" + TRACE)
         for rel in work_files(song_dir, out):
-            arc = WORK_PREFIX + rel.replace(os.sep, "/")
+            arc = work_arc(rel)
+            if arc in members:
+                raise SystemExit(
+                    f"[collision] package_out: two files map to {arc}")
             z.write(os.path.join(song_dir, rel), arc)
             members.append(arc)
     os.replace(tmp, out)

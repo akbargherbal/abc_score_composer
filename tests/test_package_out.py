@@ -168,6 +168,38 @@ class PackageOutTests(unittest.TestCase):
                                 and row.get("role") == "agent"
                                 for row in trace))
 
+    def test_a_file_in_16_work_keeps_one_prefix(self):
+        """0.3.6 W1b: the archive and the trace both say 16_work once."""
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            os.makedirs(os.path.join(song, "16_work"))
+            write(os.path.join(song, "16_work", "compose.py"), "print(1)\n")
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with zipfile.ZipFile(out) as z:
+                names = z.namelist()
+                trace = [json.loads(line) for line in
+                         z.read("15_trace.jsonl").decode("utf-8").splitlines()]
+            self.assertIn("16_work/compose.py", names)
+            self.assertNotIn("16_work/16_work/compose.py", names)
+            rows = [row for row in trace if row.get("role") == "agent"]
+            self.assertEqual([row["file"] for row in rows],
+                             ["16_work/compose.py"])
+
+    def test_two_files_that_map_to_one_arc_name_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            write(os.path.join(song, "compose.py"), "print(1)\n")
+            os.makedirs(os.path.join(song, "16_work"))
+            write(os.path.join(song, "16_work", "compose.py"), "print(2)\n")
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("[collision]", p.stderr)
+            self.assertIn("16_work/compose.py", p.stderr)
+            self.assertFalse(os.path.exists(out))
+
     def test_craft_json_rides_in_slot_10(self):
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp)
