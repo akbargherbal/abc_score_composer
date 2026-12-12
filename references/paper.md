@@ -29,7 +29,7 @@ paper.py add record --bar 96 --what "tail changed, head kept" \
     --serves R4 --alternative "copy the chorus"
 paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
 
-paper.py check-brief <song-dir> [--require-parameters]
+paper.py check-brief <song-dir> [--require-parameters] [--require-duration]
 paper.py render-brief <song-dir>
 paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
 paper.py scan-lyrics <song-dir>
@@ -75,6 +75,7 @@ the arithmetic fit.
 In an unattended run every parameter is present. `assumed` names the values the
 interpreter chose; `assumptions` gives the field, the matching value and the
 reason. `check-brief --require-parameters` makes all four mandatory.
+`--require-duration` makes the range mandatory for a live run.
 
 `check-brief` rules:
 

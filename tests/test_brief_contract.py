@@ -51,7 +51,7 @@ def check(tmp, *extra):
 def test_valid_unattended_brief_passes():
     with tempfile.TemporaryDirectory() as tmp:
         write_brief(tmp, VALID)
-        p = check(tmp, "--require-parameters")
+        p = check(tmp, "--require-parameters", "--require-duration")
         assert p.returncode == 0, p.stderr
         assert "[brief] ok" in p.stdout
 
@@ -138,6 +138,9 @@ def test_duration_is_optional():
         write_brief(tmp, data)
         p = check(tmp, "--require-parameters")
         assert p.returncode == 0, p.stderr
+        p = check(tmp, "--require-parameters", "--require-duration")
+        assert p.returncode == 1
+        assert "missing duration" in p.stderr
 
 
 def test_non_contiguous_ids_and_bad_roles_are_rejected():

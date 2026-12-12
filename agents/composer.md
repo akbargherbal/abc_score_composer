@@ -51,7 +51,8 @@ reviewer view. They are the owner's material. If you need one, report it.
 
 ## The seven steps
 
-1. **Brief.** Read `brief.json`. If a parameter is missing, stop and report it.
+1. **Brief.** Read `brief.json`. If a parameter or the duration range is
+   missing, stop and report it.
 2. **Shape.** Build `shape.json` before a note. Render `shape.md`.
 3. **Form plan.** Generate `form_plan.json`. The lyric headers never decide the form.
 4. **Words.** Keep the source word order. Tags, punctuation and line breaks are free.

@@ -52,8 +52,8 @@ brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + 
 Scan the words before the shape so the machine sets each section's bar
 budget. The shape comes before a note. The form plan is generated from the
 shape and is mandatory; it re-scans, grows a short section and mirrors the
-correction into the shape. The fill works anchors first, then fills, then
-subtracts.
+correction into the shape. The fill answers the five questions in `SKILL.md`
+§5, then subtracts.
 
 ## Four paper artifacts
 
@@ -65,10 +65,10 @@ subtracts.
 | Read-back | `read_back.json` | `read_back.md` | composer |
 
 `paper.py` owns the format: `init`, `add`, `scan-lyrics`, `form-plan`,
-`render`, `check`, `render-brief` and `check-brief`. `check-brief` validates the brief schema and
-its `assumed` fields before the composer starts. `check` resolves citations
-only: every `serves` is a `-`, a `B#` or an `R#`; every bar exists; the plan
-matches the shape.
+`render`, `check`, `render-brief` and `check-brief`. `check-brief` validates
+the brief schema, its assumed fields and its duration range before the composer
+starts. `check` resolves citations only: every `serves` is a `-`, a `B#` or an
+`R#`; every bar exists; the plan matches the shape.
 
 ## The song folder
 
@@ -110,8 +110,8 @@ The composer does not read seeds, p50s or target bands while writing.
 
 ## Vocabulary
 
-- **Brief** — the interpreter's reading, with key, maqam, meter, tempo and the
-  numbered lines.
+- **Brief** — the interpreter's reading, with key, maqam, meter, tempo, the
+  duration range and the numbered lines.
 - **Shape** — the page the owner hears: sections, bars, voice split, relations,
   anchors, cut.
 - **Bayt** — one poem unit: sadr (first hemistich) and ajuz (second).
@@ -126,12 +126,12 @@ The composer does not read seeds, p50s or target bands while writing.
 ## Non-goals
 
 No candidate selection (E6), no critic, no manager, no separate fill context,
-and no new gate, band or threshold in 0.3.1.
+and no new musical gate, band or threshold in 0.3.3.
 
 ## Where the design lives
 
 The design record and migration notes are archived beside the 0.2.x log:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The release plans are
-`docs/archive/PLAN_0.3.0.md` and `docs/archive/PLAN_0.3.1.md`. Live decisions
-are in `docs/DECISIONS.md`.
+`docs/archive/PLAN_0.3.0.md`, `docs/archive/PLAN_0.3.1.md` and
+`docs/archive/PLAN_0.3.3.md`. Live decisions are in `docs/DECISIONS.md`.

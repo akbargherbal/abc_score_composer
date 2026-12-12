@@ -61,7 +61,7 @@ means a new run, not a stalled one.
 ## The schema
 
 Read `<skill>/references/paper.md` §The brief for the full schema. Write this
-shape, with all four parameters present:
+shape, with all four parameters and a duration range present:
 
 ```json
 {
@@ -91,7 +91,7 @@ Rules:
   reason.
 
 Do not render the page. The song agent runs `render-brief` and
-`check-brief --require-parameters` after you return.
+`check-brief --require-parameters --require-duration` after you return.
 
 ## The four ways this role goes wrong
 

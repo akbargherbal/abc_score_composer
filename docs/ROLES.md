@@ -18,7 +18,7 @@ its commands. No role owns the whole song alone.
 owner pastes lyrics + style into a session whose default agent is song
   -> song writes songs/<slug>-<timestamp>/input.txt and status.json
   -> interpreter writes lyrics.txt, style.txt and brief.json
-  -> song runs render-brief and check-brief --require-parameters
+  -> song runs render-brief and check-brief --require-parameters --require-duration
   -> composer writes the shape, plan, score, record, read-back and out.zip
   -> song verifies, writes status.json done and RUN.md
   -> owner opens out.zip

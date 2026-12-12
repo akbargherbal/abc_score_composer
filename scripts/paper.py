@@ -378,7 +378,7 @@ def _check_parameter(key, value):
             raise BriefError("parameter tempo must be an integer in 20..300")
 
 
-def validate_brief(brief, require_parameters=False):
+def validate_brief(brief, require_parameters=False, require_duration=False):
     """Return None or raise BriefError with one line."""
     if not isinstance(brief, dict):
         raise BriefError("brief.json must be an object")
@@ -402,7 +402,10 @@ def validate_brief(brief, require_parameters=False):
             _check_parameter(key, params[key])
 
     duration = brief.get("duration")
-    if duration is not None:
+    if duration is None:
+        if require_duration:
+            raise BriefError("missing duration")
+    else:
         if not isinstance(duration, dict):
             raise BriefError(
                 "duration must be an object with min_seconds and max_seconds")
@@ -514,7 +517,8 @@ def cmd_check_brief(args):
         print(f"[brief] bad brief.json: {exc}", file=sys.stderr)
         return 1
     try:
-        validate_brief(brief, require_parameters=args.require_parameters)
+        validate_brief(brief, require_parameters=args.require_parameters,
+                       require_duration=args.require_duration)
     except BriefError as exc:
         print(f"[brief] {exc}", file=sys.stderr)
         return 1
@@ -969,6 +973,8 @@ def build_parser():
     p.add_argument("song_dir")
     p.add_argument("--require-parameters", action="store_true",
                    help="require key, maqam, meter and tempo")
+    p.add_argument("--require-duration", action="store_true",
+                   help="require the duration range")
     p.set_defaults(func=cmd_check_brief)
 
     p = sub.add_parser("set-param", help="set parameters in brief.json")

@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.3.3
+
+**Each rule now says why it exists.** The 0.3.2 run was 7:00 long and sounded
+regular. The text said what to do but not why, so the action was done and the
+point was missed. This release puts one reason beside each rule, in one home.
+It adds no new musical rule, target or gate; the brief gains one schema check
+for the duration range.
+
+### Length
+
+- **Time is arithmetic.** Total time = bars × beats ÷ tempo. `SKILL.md` says to
+  check it before the first note.
+- **The interpreter sets the tempo and a `duration` range.** `brief.json` now
+  carries `min_seconds` and `max_seconds`; `check-brief` validates them and
+  `brief.md` renders the range.
+- **The composer spends the range.** It changes the bar count, never the tempo.
+  In a manual flow with no interpreter, it may fill a missing tempo.
+
+### Craft
+
+- **Five questions are the writing rules.** Stop, height, return, second line
+  and peak now guide the fill and the read-back. They replace the separate rule
+  list in `references/vocal_craft.md`, which keeps the worked bayt.
+- **`est_bars` is a budget, not a floor.** A wide line may take an extra bar.
+- **Rhythm variety is information.** The 0.28 flag stays a report; the number
+  does not separate good from bad cleanly.
+
+### One home
+
+- **`agents/composer.md` points at `SKILL.md`.** It keeps the seven step labels
+  and the boundaries, not a second copy of the loop.
+- **The arbitrary `SKILL.md` word cap is gone.** Length is governed by the
+  one-home rule, not by a word count.
+- **`docs/DECISIONS.md` has a Why column.** New rows fill it; old rows are not
+  backfilled.
+
 ## 0.3.2
 
 **A fill you can actually write.** The composer no longer does bar arithmetic in

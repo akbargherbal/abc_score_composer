@@ -1,14 +1,15 @@
 # abc-score-writer 0.3.3: progress
 
 Branch: `release/0.3.3`
-Plan: `docs/PLAN_why_in_the_loop.md`
-Last updated: 2026-12-12   Tests: 335 passed, 7 skipped, 40 failed
-Next: W4 — build the 0.3.3 template and artifacts; the suite must pass without
-the stale-template failure.
+Plan: `docs/archive/PLAN_0.3.3.md`
+Last updated: 2026-12-12   Tests: 336 passed, 7 skipped, 39 failed
+Next: the owner runs one real session from the extracted 0.3.3 skill. Tag
+`v0.3.3` only after that run passes.
 
-Thirty-nine failures are the `abc2midi` baseline: every one names
-`abc2midi: NOT FOUND`. The VM has no `abcmidi`. The fortieth is the stale 0.3.2
-template; W4 rebuilds it. Both are recorded, not hidden.
+Suite: source 336 passed, 7 skipped, 39 failed; extracted `dist/` 332 passed,
+11 skipped, 39 failed. Every failure names `abc2midi: NOT FOUND`. The VM has no
+`abcmidi`. The deployed smoke test stops on the same missing binary. This is
+recorded, not hidden.
 
 ## 0.3.3 — put the why where it acts
 
@@ -17,7 +18,7 @@ template; W4 rebuilds it. Both are recorded, not hidden.
 - [x] W2 the eight rules: five questions, two arithmetic rules, one owner rule
 - [x] W2b the brief carries a validated `duration` range
 - [x] W3 roles and memory: interpreter pace, ROLES, DECISIONS, CONTEXT
-- [ ] W4 release: `VERSION` 0.3.3, CHANGELOG, dist, extracted suite
+- [x] W4 release: `VERSION` 0.3.3, CHANGELOG, dist, extracted suite
 
 The two problems this release addresses:
 

@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.2"
+version: "0.3.3"
 description: >-
   Compose a complete two-voice Arabic song score from a brief and a shape.
   The model writes the music; deterministic Python tools handle notation,
@@ -39,9 +39,9 @@ Read `brief.json`. `parameters` supplies key, maqam, meter and tempo; the key
 is `meter`, never `metre`. `duration` gives the time range the finished song
 must land in. `lines` names what the words must carry; an `assumed` value
 carries its reason in `assumptions`. Do not re-read the raw prompt or infer a
-build from free text. The song agent requires all four parameters before you
-start; a manual flow with no interpreter may choose a missing tempo and write
-it back.
+build from free text. The song agent requires all four parameters and a
+duration range before you start; a manual flow with no interpreter may choose a
+missing tempo and write it back.
 
 A brief line with an id (`B1`, `B2`, …) is the only citation the record may
 use. `paper.py add brief` appends one line at a time.
@@ -60,7 +60,7 @@ sum. Trust the scan over a guess.
 
 Check the arithmetic before a note: total time = bars × beats ÷ tempo. The
 brief's `duration` is the range; if the sum cannot land inside it, change the
-bar count, not the tempo. The interpreter owns the tempo.
+bar count, not the tempo. The tempo is the interpreter's.
 
 `shape.json` is the page the owner hears:
 
@@ -119,8 +119,7 @@ python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
   --form-plan form_plan.json --brief brief.json --strict-density
 ```
 
-A line's `est_bars` is its budget; the section's `vocal_bars` must cover the
-sum. Intake names every line that comes in under budget and stops.
+Intake names every line that comes in under its bar budget and stops.
 
 Change the skeleton's meter, bars and `syl` freely; there are no default
 targets or `ch` keys. The tempo is the brief's, and it stays.
@@ -144,18 +143,19 @@ Durations are quarter-note beats; use grid fractions `1/8`, `1/4`,
 and the bar is short. `1/3` and `1/11` are exact but off-grid; use a tie or the
 nearest grid value.
 
-Work in this order. Each question is a rule, not a review note:
+While you write, answer these five questions. Each is a rule, not a review
+note:
 
-1. **Peak.** Put the peak where the shape says. A peak the listener cannot
-   find is not a peak.
+1. **Stop.** End each line with a rest or a hold. The ear hears a line end only
+   when the voice stops.
 2. **Height.** Give sections different medians, peaks or density. If nothing
    is higher, nothing is a chorus.
 3. **Return.** State a cell, then change its tail. A repeated opening is
    recognition; an identical repeat is a photocopy.
 4. **Second line.** Leave bars where the oud speaks alone. An instrument under
    every syllable is a carpet, not a conversation.
-5. **Stop.** End each line with a rest or a hold. The ear hears a line end only
-   when the voice stops.
+5. **Peak.** Put the peak where the shape says. A peak the listener cannot
+   find is not a peak.
 
 Then subtract: remove notes that only decorate. Keep the bayt.
 
@@ -190,7 +190,7 @@ Answer the five questions from §5 in `read_back.json`: stop, height, return,
 second_line, peak. A bar with no claim may be `null`; the text still says what
 happened.
 `record.json` names the bars the owner can check, and what you kept and
-dropped. Render the pages, then run both checks:
+dropped. Render the pages, then run the checks:
 
 ```bash
 python3 <skill>/scripts/paper.py render <song-dir>

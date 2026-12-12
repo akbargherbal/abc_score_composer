@@ -1,7 +1,8 @@
 # Plan: put the why where it acts — 0.3.3
 
 **Date:** 2026-12-12
-**Status:** proposed. No skill text changes until the owner approves.
+**Status:** implemented on `release/0.3.3` on 2026-12-12. Tag `v0.3.3` waits for
+the owner's real run from the extracted skill.
 **Base:** `release/0.3.2` at `ace0853`; `VERSION` 0.3.2
 **Source:** this session's comparison of `suno_ss2.abc`, `ai_agent.abc` and the
 0.3.2 run; the charter `docs/ai_tools_principles.md`.
@@ -13,8 +14,9 @@ and the two diagnosis docs stay out of the loop.
 The last run was 7:00 and sounded regular. The text told the agent what to do,
 but not why. So the agent did the action and missed the point. This release
 rewrites the instructions so each rule carries its reason in one clause. It
-adds no rule, no target and no gate. No script changes unless C2(a) is chosen;
-then it carries one small schema change.
+adds no new musical rule or target. The one exception is C2(a): the brief gains
+a validated `duration` range, which is the time range the owner asked for, not
+a taste threshold.
 
 The rewrite also removes duplicates: the composer file repeats the loop, and
 the craft reference repeats the rules. One home each.
@@ -262,7 +264,7 @@ These are live conflicts. The rewrite cannot be clean until each has one answer.
 | # | Conflict | Plan's recommendation | Status |
 |---|---|---|---|
 | C1 | `ROLES.md:91` says the interpreter names the tempo; `SKILL.md:119` says the composer changes tempo freely. | Interpreter sets tempo and range; composer fits the exact length inside it. | accepted 2026-12-12 |
-| C2 | The brief schema has no duration field (`references/paper.md:51-71`), so the interpreter's range has nowhere to live. | **(a) accepted:** a `duration` block in `brief.json`, validated by `check-brief`, with a render line and a test. | accepted 2026-12-12 |
+| C2 | The brief schema has no duration field (`references/paper.md:51-71`), so the interpreter's range has nowhere to live. | **(a) accepted:** a `duration` block in `brief.json`, validated by `check-brief`, with `--require-duration` for a live run, a render line and a test. | accepted 2026-12-12 |
 | C3 | `docs/ai_tools_principles.md` forbids taste thresholds; `rhythm_variety_min` 0.28 is a number from a small sample. | Demote rhythm variety to information on the default card. Keep the measurement. | accepted 2026-12-12 |
 | C4 | `SKILL.md:116` calls `est_bars` the budget; the scan's `bar_range` allows one bar either side. | Say "budget, not a floor." A wide line may take four bars. | accepted 2026-12-12 |
 | C5 | `composer.md:53-72` and `SKILL.md:106-150` both own the loop. | `SKILL.md` owns it; `composer.md` points. | plan only |
@@ -469,7 +471,31 @@ stop with a half-edited file and no commit.
 - Every craft rule has one clause of why, at the point of use.
 - No rule appears twice.
 - The composer's loop is five questions plus two arithmetic rules.
-- No new target, band or number enters the agent's loop.
+- No new taste target, band or statistic enters the agent's loop; the duration
+  range is the owner's, not a corpus number.
 - A fresh session can read `CONTEXT.md` and `DECISIONS.md` and know why the
   skill is shaped this way.
 - Nothing in the agent-facing text contradicts the code.
+
+## 13. Outcome
+
+Shipped as planned, with one code change that the owner's rule required and
+that C2 allowed:
+
+- C1 accepted: the interpreter sets tempo and a duration range; the composer
+  spends it by choosing bars.
+- C2 **(a)** accepted: `brief.json` gained an optional `duration` block,
+  `check-brief` validates it, `--require-duration` makes it mandatory in the
+  unattended gate, `brief.md` renders it, and `tests/test_brief_contract.py`
+  covers it.
+- C3 accepted: rhythm variety stays a report; the 0.28 number is not a goal.
+- C4 accepted: `est_bars` is a budget, not a floor.
+- The `SKILL.md` word cap was removed before W0, at the owner's request. There
+  is no word target in the tests or the plan.
+
+Suite: source tree 336 passed, 7 skipped, 39 failed; extracted `dist/` tree 332
+passed, 11 skipped, 39 failed. Every failure names `abc2midi: NOT FOUND`; the
+VM has no `abcmidi`. The deployed smoke test stops on the same missing binary.
+
+Open: the owner runs one real session from the extracted 0.3.3 skill. Tag
+`v0.3.3` only after that run passes.
