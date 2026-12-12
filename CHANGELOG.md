@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.3.7
+
+**The truth in the small print.** The 0.3.6 run passed every gate and still
+made the agent work around the pages. Intake was described as building a 3+1
+line it never builds. One page said `--strict-density`; the compressed path
+needs `--allow-dense`. The loop listed a working lyric no step created. The
+hook check was rhythm-only in code while two pages said "tail or pitch". The
+budget card could not answer a planned bar count. The read-back ignored the
+answer bar the phrasing gate counted. This release makes the words match the
+tools, adds one budget option, and moves no craft gate or threshold.
+
+### The pages say what the tools do
+
+- **The 3+1 line is a hand step.** Intake splits a section's vocal bars across
+  its lines by syllable share. `SKILL.md` §4 and `references/inputs.md` now say
+  to move the syllables into the first three bars, empty the last bar's `syl`
+  and fill it with `rest`. An intake option that reserves the answer bar is
+  0.4.0 work. The 0.3.6 E2E log carries a dated correction.
+- **Both intake commands are shown.** §5, the composer and the README print a
+  natural pair and a compressed pair side by side; the `--allow-dense` reason
+  must match `form_plan.keep_bars.reason`.
+- **The working lyric is created.** The loop copies `lyrics.txt` to
+  `lyrics_working.txt` before the first scan and edits only the working file.
+  `check_lyrics.py` names the copy when the file is missing.
+- **The hook check is rhythm-only.** The plan compares the last two vocal bars
+  of each hook statement by rhythm. The variation gate is the check that
+  accepts a changed tail or a different pitch sequence.
+- **The measures are defined.** `mean_pitch` is an unweighted note mean within
+  two semitones; a return is counted per two-bar cell. The read-back says
+  "returning cell(s)".
+- **The counterpoint numbers name their section sets.** The card counts the
+  eligible non-final sections of 8+ sung bars with an instrument line; the
+  read-back counts every section with an instrument line. Both sentences name
+  the set; the gate is unchanged.
+- **The decoration sentence is gone.** `references/inputs.md` no longer invites
+  ornamenting line ends to reach a target.
+
+### The tools tell one more truth
+
+- **`song_budget.py --bars N`** answers the room table for a planned bar count
+  instead of the scan's need. `bars_needed` and `bar_budget` stay measured; the
+  card says "planned N bars". Below one beat per syllable the card adds one
+  warning, never a gate.
+- **The read-back counts an answer bar.** A line ends with a rest when its last
+  sung bar trails off or the next bar is a full-bar vocal rest. The phrasing
+  gate is untouched. The shipped craft example now reads 6 of 6.
+- **`author_fill.py --merge` is on the page.** Write `ins` once; re-cut the
+  vocal without losing the instrument line.
+- **The claude.ai environment names the folder.** `/mnt/user-data/outputs/`,
+  `present_files` or `SendUserFile`, and `out.zip` as the delivery with
+  `09_song.abc` inside.
+
+### The suite tells the truth without `abc2midi`
+
+A missing binary is soft in the skill, so it is soft in the tests. The
+must-pass set allows the soft `NOTATION not checked` line, and the fail-card
+word count has its own expected value on each host.
+
+The mandatory-reading budget moves from 14,000 to 15,300 B to hold the new
+pages. It is a reading-cost ledger, not a song gate.
+
 ## 0.3.6
 
 **Rules that agree, and an example that passes.** The 0.3.5 run passed notation

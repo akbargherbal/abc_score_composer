@@ -3,14 +3,14 @@
 Branch: `release/0.3.7`
 Plan: `docs/PLAN_0.3.7.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: W2d the suite without `abc2midi`: the soft card line is allowed, and the
-fail-card word count has its own expected value on each host.
-Next: W3, release build and the E2E log.
+Last: W3 build: `VERSION` 0.3.7, changelog, four artifacts and the 0.3.7
+template. Suite with `abc2midi` 494 passed, 4 skipped; without it 491 passed,
+7 skipped. Both green.
+Next: the owner's live run. I write `docs/archive/E2E_0.3.7.md` from that run,
+then tag `v0.3.7`.
 
-Expected red until W3: `tests/test_template_workspace.py` compares the agents
-inside `docs/templates/abc-song-template-0.3.6.zip`. The zip is rebuilt under
-the 0.3.7 name in W3; until then one test is red. Every other test is green.
-Suite: with `abc2midi` 493 passed, 4 skipped; without it 490 passed, 7 skipped.
+The end-to-end log is deliberately not written yet. The owner is running it
+personally; the log records that run, not a rehearsal.
 
 The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 `docs/REVIEW_0.3.6_FEEDBACK.md`.
