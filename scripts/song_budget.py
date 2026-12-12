@@ -53,8 +53,64 @@ def tempo_text(tempo: float) -> str:
     return str(int(tempo)) if float(tempo).is_integer() else f"{tempo:g}"
 
 
+def scan_bars(scan: dict) -> int:
+    """The lyric's form budget: the sum of every line's ``est_bars``."""
+    return sum(int(row.get("est_bars") or 0)
+               for row in (scan.get("lines") or []))
+
+
+def scan_syllables(scan: dict) -> int:
+    total = (scan.get("totals") or {}).get("syllables")
+    if total is not None:
+        return int(total)
+    return sum(int(row.get("syllables") or row.get("syllable_count") or 0)
+               for row in (scan.get("lines") or []))
+
+
+def tempo_table(scan: dict, ceiling_seconds: float, meter: str,
+                tempo_min: float = 90, tempo_max: float = 115,
+                step: float = 1) -> list[dict]:
+    """One row per tempo: bars, seconds, fit, and the room per syllable.
+
+    ``beats/syllable`` is the honest answer to "is there room for melisma?".
+    The first fitting tempo is marked, because that is the cheapest tempo that
+    keeps the words inside their ceiling.
+    """
+    bars = scan_bars(scan)
+    syllables = scan_syllables(scan)
+    beats = beats_per_bar(meter)
+    rows: list[dict] = []
+    if not bars or beats <= 0 or step <= 0:
+        return rows
+    first = None
+    tempo = float(tempo_min)
+    while tempo <= float(tempo_max) + 1e-9:
+        seconds = bars * beats * 60.0 / tempo
+        fits = seconds <= float(ceiling_seconds) + 1e-9
+        row = {
+            "tempo": int(tempo) if float(tempo).is_integer() else round(tempo, 3),
+            "bars": bars,
+            "seconds": int(round(seconds)),
+            "seconds_exact": round(seconds, 1),
+            "fits": bool(fits),
+            "syllables_per_bar": (round(syllables / bars, 2)
+                                  if syllables else None),
+            "beats_per_syllable": (round(bars * beats / syllables, 2)
+                                   if syllables else None),
+            "first": False,
+        }
+        if fits and first is None:
+            first = row["tempo"]
+            row["first"] = True
+        rows.append(row)
+        tempo += float(step)
+    return rows
+
+
 def build(text: str, tempo: float, meter: str,
-          quantile: float = DEFAULT_CAP_QUANTILE) -> dict:
+          quantile: float = DEFAULT_CAP_QUANTILE,
+          scan: dict | None = None, tempo_min: float = 90,
+          tempo_max: float = 115, step: float = 1) -> dict:
     """Return the budget for one lyric text.  Pure: it writes nothing."""
     letters = arabic_letters(text)
     status = window_status(letters)
@@ -70,7 +126,7 @@ def build(text: str, tempo: float, meter: str,
         warnings.append(
             f"{letters} letters is outside the measured "
             f"{lo}-{hi} range; the ceiling is extrapolated")
-    return {
+    budget = {
         "schema": SCHEMA,
         "letters": letters,
         "tempo": int(tempo) if float(tempo).is_integer() else tempo,
@@ -90,6 +146,15 @@ def build(text: str, tempo: float, meter: str,
         "source": ("lyric_duration: natural cap 0.371 s/letter; "
                    "ceiling = p95 fit minus five seconds"),
     }
+    if scan is not None:
+        table = tempo_table(scan, ceiling, meter, tempo_min, tempo_max, step)
+        budget["bars_needed"] = scan_bars(scan)
+        budget["scan_syllables"] = scan_syllables(scan)
+        budget["tempo_table"] = table
+        fitted = [row["tempo"] for row in table if row["fits"]]
+        budget["first_fitting_tempo"] = fitted[0] if fitted else None
+        budget["tempo_range"] = [tempo_min, tempo_max]
+    return budget
 
 
 def print_card(budget: dict, out: str | None) -> None:
@@ -107,6 +172,28 @@ def print_card(budget: dict, out: str | None) -> None:
               f"(estimate, over the whole budget)")
     for line in budget["warnings"]:
         print(f"[budget] note: {line}")
+    table = budget.get("tempo_table") or []
+    if table:
+        print("tempo  bars  seconds  fits  syl/bar  beats/syl")
+        for row in table:
+            fits = "yes" if row["fits"] else "no"
+            if row.get("first"):
+                fits += " *"
+            syl = (f"{row['syllables_per_bar']:.2f}"
+                   if row.get("syllables_per_bar") is not None else "n/a")
+            per = (f"{row['beats_per_syllable']:.2f}"
+                   if row.get("beats_per_syllable") is not None else "n/a")
+            print(f"{row['tempo']:5} {row['bars']:5} {row['seconds']:7} "
+                  f"{fits:>5} {syl:>7} {per:>10}")
+        first = budget.get("first_fitting_tempo")
+        if first is not None:
+            print(f"[budget] first fitting tempo: {first} BPM")
+        else:
+            lo, hi = budget.get("tempo_range") or ("?", "?")
+            print(f"[budget] no tempo in {lo}-{hi} fits the "
+                  f"{budget['ceiling_seconds']} s ceiling.")
+            print("[budget] keep the range and record a density waiver, or "
+                  "leave the range and record why.")
     if out:
         print(f"[budget] wrote {out}")
 
@@ -124,6 +211,14 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Derive a lyric's length ceiling and bar budget.")
     ap.add_argument("--lyrics", required=True, help="lyrics file, tags allowed")
+    ap.add_argument("--scan", default=None, metavar="SCAN",
+                    help="lyrics_scan.json; adds the tempo room table")
+    ap.add_argument("--tempo-min", type=float, default=90,
+                    help="first tempo in the room table (default: 90)")
+    ap.add_argument("--tempo-max", type=float, default=115,
+                    help="last tempo in the room table (default: 115)")
+    ap.add_argument("--step", type=float, default=1,
+                    help="tempo step in the room table (default: 1)")
     ap.add_argument("--tempo", required=True, type=float,
                     help="the brief's tempo in BPM")
     ap.add_argument("--meter", required=True,
@@ -144,9 +239,28 @@ def main(argv: list[str] | None = None) -> int:
     if beats_per_bar(args.meter) <= 0:
         print(f"[bad_meter] {args.meter} is not a meter", file=sys.stderr)
         return 2
+    if args.step <= 0:
+        print(f"[bad_step] {args.step:g} is not a step", file=sys.stderr)
+        return 2
+    if args.tempo_min > args.tempo_max:
+        print(f"[bad_range] tempo-min {args.tempo_min:g} is above "
+              f"tempo-max {args.tempo_max:g}", file=sys.stderr)
+        return 2
+    scan = None
+    if args.scan:
+        if not os.path.isfile(args.scan):
+            print(f"[bad_scan] missing {args.scan}", file=sys.stderr)
+            return 2
+        try:
+            scan = json.loads(read_text(args.scan))
+        except Exception as exc:
+            print(f"[bad_scan] bad scan {args.scan}: {exc}", file=sys.stderr)
+            return 2
 
     text = read_text(args.lyrics)
-    budget = build(text, args.tempo, args.meter, float(args.quantile))
+    budget = build(text, args.tempo, args.meter, float(args.quantile),
+                   scan=scan, tempo_min=float(args.tempo_min),
+                   tempo_max=float(args.tempo_max), step=float(args.step))
     if not budget["letters"]:
         print("[bad_lyrics] no Arabic letters in "
               f"{args.lyrics}", file=sys.stderr)

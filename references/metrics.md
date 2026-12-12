@@ -114,6 +114,9 @@ default card shows none of them.
 | `seconds_per_syllable` | How much time each sung syllable gets. | total seconds ÷ lyric syllables | — | derived | Above the natural 0.371 s/letter pace, the words are being held. |
 | `syllables_per_sung_bar` | How dense the vocal line is. | lyric syllables ÷ bars that carry a vocal note | — | derived | A report; the corpus vocabulary is optional material, never a target. |
 | `ceiling_seconds` | The length the lyric can carry. | p95 window `max` for the letter count | — | derived | `measure_targets.py` prints it beside the score and shows the difference. |
+| `bars_needed` | Bars the lyric's form needs. | sum of `lyrics_scan.json` line `est_bars` | — | derived | The tempo table holds these bars while it moves the tempo. |
+| `beats_per_syllable` | Room a syllable has at a tempo. | bars × beats per bar ÷ scan syllables | — | derived | The honest melisma room; higher means more space. |
+| `tempo_table` | Every tempo in the requested range with its cost. | bars, seconds, fit, syllables/bar, beats/syllable | — | derived | The first fitting tempo is marked; it never changes the words or the ceiling. |
 
 ## Structural thresholds
 

@@ -46,14 +46,16 @@ def test_song_may_launch_only_the_two_children():
     assert ("shell", "python3 **/scripts/song_state.py *", "allow") in got
 
 
-def test_interpreter_shell_is_the_budget_card_only():
+def test_interpreter_shell_is_the_scan_and_the_budget_card_only():
     meta, _ = agent("interpreter.md")
     got = rules(meta)
     assert ("shell", "*", "deny") in got
     allowed = [rule for rule in got
                if rule[0] == "shell" and rule[2] == "allow"]
-    assert allowed == [("shell", "python3 **/scripts/song_budget.py *",
-                        "allow")]
+    assert set(allowed) == {
+        ("shell", "python3 **/scripts/intake_lyrics.py --scan *", "allow"),
+        ("shell", "python3 **/scripts/song_budget.py *", "allow"),
+    }
     assert ("subagent", "*", "deny") in got
     assert ("skill", "*", "deny") in got
 

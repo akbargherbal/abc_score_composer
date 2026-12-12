@@ -39,14 +39,22 @@ An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
 
 ## 1. Brief
 
-Before the brief, run the length card on the words:
+Run the scan, then the room table, then write the brief. The tempo is the
+interpreter's; a faster tempo is chosen before the brief, never after.
 
 ```bash
+python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics.txt \
+  -o <song-dir>/lyrics_scan.json
 python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
-  --tempo 69 --meter 4/4 --out <song-dir>/budget.json
+  --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 4/4 \
+  --tempo-min 90 --tempo-max 115 --step 1 \
+  --out <song-dir>/budget.json
 ```
 
-It prints the letters, the natural length, the ceiling and the bar budget. The
+The card prints the letters, the natural length, the ceiling, the bar budget
+and one row per tempo: bars, seconds, fit, syllables per bar and beats per
+syllable. `beats/syllable` is the room a syllable has; it is the honest answer
+to whether the style can be melismatic. The first fitting tempo is marked. The
 ceiling is the hard maximum; a shorter song is normal. If the owner's range sits
 above the ceiling, the lyric needs more words or the song gets shorter.
 

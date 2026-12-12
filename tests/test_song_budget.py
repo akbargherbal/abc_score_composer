@@ -14,6 +14,9 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(BASE, "scripts", "song_budget.py")
 LYRICS = os.path.join(BASE, "tests", "fixtures", "target", "lyrics_only.txt")
 EXAMPLE = os.path.join(BASE, "assets", "example_prompt.txt")
+REVIEW = os.path.join(BASE, "tests", "fixtures", "review_0_3_4")
+REVIEW_LYRICS = os.path.join(REVIEW, "lyrics.txt")
+REVIEW_SCAN = os.path.join(REVIEW, "lyrics_scan.json")
 sys.path.insert(0, os.path.join(BASE, "scripts"))
 
 from lyric_duration import (  # noqa: E402
@@ -75,6 +78,83 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("[budget]", p.stdout)
         self.assertIn("note:", p.stdout)
+
+    def test_the_room_table_uses_the_scan_bar_need(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "budget.json")
+            p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
+                     "--tempo", "104", "--meter", "4/4",
+                     "--tempo-min", "104", "--tempo-max", "115",
+                     "--step", "1", "--out", out])
+            self.assertEqual(p.returncode, 0, p.stderr)
+            data = read(out)
+            rows = {row["tempo"]: row for row in data["tempo_table"]}
+            self.assertEqual(data["bars_needed"], 120)
+            self.assertEqual(data["ceiling_seconds"], 265)
+            self.assertEqual(rows[104]["seconds"], 277)
+            self.assertEqual(rows[104]["fits"], False)
+            self.assertEqual(rows[109]["seconds"], 264)
+            self.assertEqual(rows[109]["fits"], True)
+            self.assertEqual(rows[109]["first"], True)
+            self.assertEqual(rows[112]["seconds"], 257)
+            self.assertEqual(rows[115]["seconds"], 250)
+            self.assertEqual(data["first_fitting_tempo"], 109)
+            self.assertEqual(rows[109]["syllables_per_bar"], 2.85)
+            self.assertEqual(rows[109]["beats_per_syllable"], 1.4)
+            self.assertIn("tempo  bars  seconds  fits", p.stdout)
+            self.assertIn("109   120     264", p.stdout)
+            self.assertIn("first fitting tempo: 109 BPM", p.stdout)
+
+    def test_the_room_table_does_not_change_the_words_or_the_ceiling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            slow = os.path.join(tmp, "slow.json")
+            fast = os.path.join(tmp, "fast.json")
+            base = ["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
+                    "--meter", "4/4", "--tempo-min", "104",
+                    "--tempo-max", "115", "--step", "1"]
+            run([*base, "--tempo", "104", "--out", slow])
+            run([*base, "--tempo", "109", "--out", fast])
+            a, b = read(slow), read(fast)
+            for key in ("letters", "natural_seconds", "ceiling_seconds",
+                        "meter", "bars_needed", "scan_syllables"):
+                self.assertEqual(a[key], b[key], key)
+            self.assertEqual(a["tempo_table"][1]["bars"],
+                             b["tempo_table"][1]["bars"])
+
+    def test_a_short_lyric_fits_at_every_tempo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lyrics = os.path.join(tmp, "lyrics.txt")
+            with open(lyrics, "w", encoding="utf-8") as f:
+                f.write(("قلبي " * 5 + "\n") * 2)
+            scan = os.path.join(tmp, "scan.json")
+            with open(scan, "w", encoding="utf-8") as f:
+                json.dump({"schema": "lyrics_scan/1",
+                           "totals": {"syllables": 20},
+                           "lines": [{"id": "L1", "est_bars": 4}]}, f)
+            out = os.path.join(tmp, "budget.json")
+            p = run(["--lyrics", lyrics, "--scan", scan, "--tempo", "90",
+                     "--meter", "4/4", "--tempo-min", "90",
+                     "--tempo-max", "115", "--step", "5", "--out", out])
+            self.assertEqual(p.returncode, 0, p.stderr)
+            data = read(out)
+            self.assertTrue(data["tempo_table"])
+            self.assertTrue(all(row["fits"] for row in data["tempo_table"]))
+
+    def test_a_missing_scan_is_one_clear_error(self):
+        p = run(["--lyrics", REVIEW_LYRICS, "--scan",
+                 "/no/such/scan.json", "--tempo", "104", "--meter", "4/4"])
+        self.assertEqual(p.returncode, 2)
+        self.assertEqual(p.stderr.strip(),
+                         "[bad_scan] missing /no/such/scan.json")
+
+    def test_no_fitting_tempo_prints_both_choices(self):
+        p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
+                 "--tempo", "104", "--meter", "4/4",
+                 "--tempo-min", "90", "--tempo-max", "104", "--step", "1"])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("no tempo in 90.0-104.0 fits the 265 s ceiling", p.stdout)
+        self.assertIn("density waiver", p.stdout)
+        self.assertIn("leave the range", p.stdout)
 
     def test_a_lyric_without_arabic_letters_is_an_error(self):
         with tempfile.TemporaryDirectory() as tmp:

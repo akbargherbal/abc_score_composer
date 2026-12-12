@@ -100,8 +100,12 @@ It is optional so an older brief still loads, but a live run writes it. The
 numbers come from `scripts/song_budget.py`: `min_seconds` and `max_seconds` are
 what the owner asked for, `ceiling_seconds` is what the words can carry,
 `natural_seconds` is the lyric at the measured pace, and `bar_budget` is the
-bars at the brief's tempo and meter. The composer builds to the bar budget and
-cannot change the tempo to make the arithmetic fit. A song under `min_seconds`
+bars at the brief's tempo and meter. `budget.json` may also carry the scan's
+`bars_needed` and the `tempo_table`: one row per tempo with bars, seconds, fit,
+syllables per bar and beats per syllable. The table chooses nothing; the
+interpreter writes the chosen tempo and its reason in `assumptions`. The
+composer builds to the bar budget and cannot change the tempo to make the
+arithmetic fit. A song under `min_seconds`
 is fine; a song over `ceiling_seconds` is not.
 
 In an unattended run every parameter is present. `assumed` names the values the

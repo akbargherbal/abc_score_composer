@@ -19,6 +19,9 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
+    resource: "python3 **/scripts/intake_lyrics.py --scan *"
+    effect: allow
+  - action: shell
     resource: "python3 **/scripts/song_budget.py *"
     effect: allow
   - action: skill
@@ -64,24 +67,38 @@ means a new run, not a stalled one.
 
 ## The length card
 
-Run this once, after `lyrics.txt` exists and you have chosen the tempo and
-meter:
+Run the scan first, then the room table, then write the brief. The tempo is
+yours; a faster tempo is chosen here, before the brief, never after.
 
 ```bash
+python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics.txt \
+  -o <song-dir>/lyrics_scan.json
 python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
-  --tempo 69 --meter 4/4 --out <song-dir>/budget.json
+  --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 4/4 \
+  --tempo-min 90 --tempo-max 115 --step 1 \
+  --out <song-dir>/budget.json
 ```
 
-It counts; you read. Never count letters by hand. The card gives:
+The scan counts lines and syllables; it writes no notes. The table adds one row
+per tempo: bars, seconds, whether it fits the ceiling, syllables per bar and
+beats per syllable. The last number is the room a syllable has; it is the
+honest answer to "is there room for melisma?" The first fitting tempo is marked.
+
+Pick a tempo that fits, or record the price. If no tempo in the range fits,
+there are two choices: keep the range and record a density waiver, or leave the
+range and record why in `assumptions`. Do not ask the owner. Never raise the
+ceiling to fit the wish, and never inflate the ceiling for a melismatic style.
+
+The card gives:
 
 - `natural_seconds`: the lyric at the measured pace;
 - `ceiling_seconds`: the most these words can carry;
-- `bar_budget`: bars at your tempo and meter;
-- `syllables_per_bar`: an estimate, never a target.
+- `bar_budget`: bars at the chosen tempo and meter;
+- `bars_needed`: the scan's form need, which the tempo table uses;
+- `syllables_per_bar` and `beats_per_syllable`: room, never a target.
 
-Copy those numbers into `duration`. If the owner asked for more than the
-ceiling, put the price on the table: add words to the lyric, or shorten the
-song. Never raise the ceiling to fit the wish.
+Copy the card's `ceiling_seconds`, `natural_seconds` and `bar_budget` into
+`duration`, and write the chosen tempo with its reason in `assumptions`.
 
 ## The schema
 
