@@ -20,3 +20,4 @@ Live decisions for 0.3.x. The 0.2.x deliberation is archived at
 | 2026-12-11 | **Strict intake is the backstop, not the first guard**; the plan must fit the words before a skeleton exists | accepted |
 | 2026-12-11 | **The scaffold emits only legal `rest` bars**; `same_as` sections stay out of `fill.json` | accepted |
 | 2026-12-11 | **No musicality or form-label gate in 0.3.2**; those wait for the review stage | accepted |
+| 2026-12-12 | **The `SKILL.md` word cap is removed**; length is governed by the one-home rule and the imperative count, not by a word number (the cap was an arbitrary 1050 → 1150 → 1180 ratchet) | accepted |

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Contract test for the 0.3.0 SKILL.md.
 
-The file is the agent-facing contract, not a patch log.  It must stay short,
-contain no taste thresholds, and keep a single home for each rule.  The seven
-steps are the loop; the detailed schemas live in references.
+The file is the agent-facing contract, not a patch log.  It must contain no
+taste thresholds and keep a single home for each rule.  The seven steps are the
+loop; the detailed schemas live in references.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ import unittest
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(BASE, "SKILL.md")
-MAX_WORDS = 1180
 
 
 class SkillMdContractTests(unittest.TestCase):
@@ -24,9 +23,6 @@ class SkillMdContractTests(unittest.TestCase):
         with open(SKILL, encoding="utf-8") as f:
             cls.text = f.read()
         cls.lower = cls.text.lower()
-
-    def test_word_budget(self):
-        self.assertLessEqual(len(self.text.split()), MAX_WORDS)
 
     def test_no_taste_thresholds(self):
         banned = [

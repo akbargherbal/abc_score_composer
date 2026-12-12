@@ -76,9 +76,11 @@ Counted with `grep -cE '\b(Never|never|Do not|do not|must|Must|only|Only)\b'`.
 The rewrite must land at or below these counts. Reasons replace vague text;
 they do not stack on top of it.
 
-`SKILL.md` is also near its word cap: 1167 words today, 1180 in
-`tests/test_skill_md_contract.py`. Every reason must be paid for by a cut.
-That is why the order of work is subtract first, then add.
+The word cap is gone. On 2026-12-12 the owner removed `MAX_WORDS` and its test:
+the number was an arbitrary ceiling (1050 → 1150 → 1180), not a measured
+limit. Length is now governed by the one-home rule and the imperative count,
+not by a word number. The order of work is still subtract first, then add,
+because duplicates are the real bloat.
 
 ---
 
@@ -165,7 +167,6 @@ is a subtraction that carries a reason, not an addition.
 - Keep `Do not invent a target`. It is the charter in one line.
 - Do not add a `docs/` pointer: `tests/test_skill_md_contract.py` bans it.
 - Do not use the words "Four rules": the same test bans them.
-- Stay inside the 1180-word cap.
 
 ### 5.2 `agents/composer.md`
 
@@ -321,7 +322,7 @@ test in the same commit.
 
 | Test | It pins |
 |---|---|
-| `tests/test_skill_md_contract.py` | 1180-word cap; the eight section headings; `references/paper.md`, `gates.md`, `vocal_craft.md`; no `docs/` pointer; no "Four rules"; fill helper names; frontmatter version = `VERSION` |
+| `tests/test_skill_md_contract.py` | the eight section headings; `references/paper.md`, `gates.md`, `vocal_craft.md`; no `docs/` pointer; no "Four rules"; fill helper names; frontmatter version = `VERSION` |
 | `tests/test_roles_contract.py` | composer keeps the seven step labels in order; interpreter keeps the four traps and the two tests; interpreter text has no script name or `python` |
 | `tests/test_live_docs.py` | no retired 0.2.x phrase; no live pointer to a missing file |
 | `tests/test_agents.py` | modes, permissions and step counts |
@@ -365,8 +366,8 @@ suite is green.
 - Add the interpreter's pace duty. It must not name a script or `python`, per
   `tests/test_roles_contract.py`.
 
-**Done when:** `SKILL.md` is at or under 1180 words, the skill tests are green,
-and the five rules fit on one screen.
+**Done when:** the skill tests are green, no rule has two homes, and the five
+rules fit on one screen.
 
 ### W3 — roles and memory
 
