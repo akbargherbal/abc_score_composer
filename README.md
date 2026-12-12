@@ -188,14 +188,17 @@ apt-get install abcmidi`, `brew install abcMIDI`, or set
 
 ## Dist
 
-Two artifacts, two jobs:
+Three artifacts, three jobs:
 
 - `dist/abc-score-writer-0.3.3.skill` — the **runtime bundle**: the installed
   skill and the three agents. No tests, no docs, no project config.
 - `dist/abc-score-writer-0.3.3.zip` — the **source archive**: the full
   repository, including tests and docs.
+- `dist/claude/abc-score-writer-0.3.3.skill` — the **claude.ai upload**: the
+  top folder is `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
-They are different files with different jobs. One runs; one is the record.
+They are different files with different jobs. One runs in OpenCode; one is
+uploaded to claude.ai; one is the record.
 
 ## Tests
 
