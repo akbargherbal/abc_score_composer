@@ -78,9 +78,10 @@ are not the same code:
 | `SKILL.md` | one-conversation workflow | OpenCode composer loop plus agent cards |
 
 The OpenCode `.skill` also lacks `scaffold_fill.py`, because `install.sh` does
-not list it. So B1 is true for both shipped artifacts; B2 and B6 are true for
-the claude upload and already fixed in the source. The delivered brief has no
-`ceiling_seconds`, and the current `check-brief` rejects it:
+not list it. So B1 is true for both shipped artifacts; B2 is true for the
+claude upload and already fixed in the source; B6 is an upload-only path guess.
+The delivered brief has no `ceiling_seconds`, and the current `check-brief`
+rejects it:
 
 ```text
 [brief] duration.ceiling_seconds is missing; run scripts/song_budget.py on
