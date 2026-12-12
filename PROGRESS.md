@@ -2,10 +2,10 @@
 
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
-Last updated: 2026-12-12   Tests: 427 passed, 4 skipped, 0 failed
-Last: W5 form-plan is a dry run; two choruses stay separate; a growth over
-the ceiling is refused with the numbers.
-Next: W6: `plan.json` before the fill, and plan-vs-score.
+Last updated: 2026-12-12   Tests: 433 passed, 4 skipped, 0 failed
+Last: W6a `paper.py plan` writes the template; `check --require-plan`
+validates every section, line, hook bar and the climax.
+Next: W6b: the score is compared to the plan, with the measured delta.
 
 Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
 (`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the

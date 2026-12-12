@@ -23,6 +23,7 @@ FILES = {
     "record": "record.json",
     "read_back": "read_back.json",
     "form_plan": "form_plan.json",
+    "plan": "plan.json",
     "report": "song.report.json",
     "lyrics_scan": "lyrics_scan.json",
 }
@@ -47,6 +48,9 @@ EMPTY = {
               "relations": [], "anchors": {}, "cut": []},
     "record": {"schema": "record/1", "entries": []},
     "read_back": {"schema": "read_back/1", "answers": []},
+    "plan": {"schema": "plan/1", "form": "", "sections": [], "lines": [],
+             "hook": {"bars": [], "statements": []},
+             "climax": {"bar": None, "prepared_by": ""}},
 }
 
 
@@ -759,6 +763,160 @@ def fail(message):
     return 1
 
 
+DEGREE_RE = re.compile(r"^([#b]*)([1-7])([+\-]*)$")
+SECOND_VOICES = ("answer", "silent", "pedal")
+
+
+def validate_plan(plan, shape, scan, total_bars):
+    """Return every reason `plan.json` cannot guide the fill yet."""
+    errors = []
+    if plan.get("schema") != "plan/1":
+        errors.append('schema is not "plan/1"')
+    if not _is_text(plan.get("form")):
+        errors.append("form is empty")
+
+    shape_sections = shape.get("sections") or []
+    by_id = {s.get("id"): s for s in shape_sections}
+    plan_sections = plan.get("sections") or []
+    if not plan_sections:
+        errors.append("no sections")
+    seen = []
+    for i, sec in enumerate(plan_sections, 1):
+        sid = sec.get("id")
+        if not _is_text(sid):
+            errors.append(f"section {i}: id is empty")
+            continue
+        if sid in seen:
+            errors.append(f"section {i}: duplicate id {sid}")
+        seen.append(sid)
+        source = by_id.get(sid)
+        if source is None:
+            errors.append(f"section {i}: {sid} is not in shape.json")
+            continue
+        vocal = int(source.get("vocal_bars") or 0)
+        pitch = sec.get("mean_pitch")
+        if pitch is None:
+            if vocal > 0:
+                errors.append(f"section {sid}: mean_pitch is empty")
+        elif (not isinstance(pitch, int) or isinstance(pitch, bool)
+              or not 0 <= pitch <= 127):
+            errors.append(f"section {sid}: mean_pitch {pitch!r} is not MIDI")
+        if not _is_text(sec.get("texture")):
+            errors.append(f"section {sid}: texture is empty")
+        voices = sec.get("voices")
+        if (not isinstance(voices, list) or not voices
+                or not all(_is_text(v) for v in voices)):
+            errors.append(f"section {sid}: voices must be a non-empty list")
+        if sec.get("second_voice") not in SECOND_VOICES:
+            errors.append(f"section {sid}: second_voice is not "
+                          "answer, silent or pedal")
+    missing = [s.get("id") for s in shape_sections if s.get("id") not in seen]
+    if missing:
+        errors.append("shape section(s) missing: " + ", ".join(missing))
+
+    scan_lines = scan.get("lines") or []
+    scan_ids = [r.get("id") for r in scan_lines if r.get("id")]
+    plan_lines = plan.get("lines") or []
+    if not plan_lines:
+        errors.append("no lines")
+    line_seen = []
+    for i, row in enumerate(plan_lines, 1):
+        lid = row.get("id")
+        if not _is_text(lid):
+            errors.append(f"line {i}: id is empty")
+            continue
+        if lid in line_seen:
+            errors.append(f"line {i}: duplicate id {lid}")
+        line_seen.append(lid)
+        if lid not in scan_ids:
+            errors.append(f"line {i}: {lid} is not in lyrics_scan.json")
+        if not _is_text(row.get("cadence")):
+            errors.append(f"line {lid}: cadence is empty")
+        degree = row.get("end_degree")
+        if not _is_text(degree) or not DEGREE_RE.match(degree.strip()):
+            errors.append(f"line {lid}: end_degree {degree!r} is not a degree")
+    missing = [lid for lid in scan_ids if lid not in line_seen]
+    if missing:
+        errors.append("scan line(s) missing: " + ", ".join(missing))
+
+    def bar_ok(bar):
+        return (isinstance(bar, int) and not isinstance(bar, bool)
+                and 1 <= bar <= total_bars)
+
+    hook = plan.get("hook") or {}
+    hook_bars = hook.get("bars") or []
+    if not hook_bars:
+        errors.append("hook.bars is empty")
+    for bar in hook_bars:
+        if not bar_ok(bar):
+            errors.append(f"hook bar {bar!r} is outside 1..{total_bars}")
+    statements = hook.get("statements") or []
+    if not statements:
+        errors.append("hook.statements is empty")
+    stated = []
+    for i, row in enumerate(statements, 1):
+        bar = row.get("bar")
+        if not bar_ok(bar):
+            errors.append(f"hook statement {i}: bar {bar!r} is outside "
+                          f"1..{total_bars}")
+        elif hook_bars and bar not in hook_bars:
+            errors.append(f"hook statement {i}: bar {bar} is not a hook bar")
+        if bar in stated:
+            errors.append(f"hook statement {i}: duplicate bar {bar}")
+        stated.append(bar)
+        if not _is_text(row.get("change")):
+            errors.append(f"hook statement {i}: change is empty")
+
+    climax = plan.get("climax") or {}
+    bar = climax.get("bar")
+    if not bar_ok(bar):
+        errors.append(f"climax bar {bar!r} is outside 1..{total_bars}")
+    prepared = climax.get("prepared_by")
+    if not _is_text(prepared):
+        errors.append("climax.prepared_by is empty")
+    elif prepared not in seen:
+        errors.append(f"climax.prepared_by {prepared} is not a plan section")
+    return errors
+
+
+def cmd_plan(args):
+    d = song_dir(args)
+    p = paths(d)
+    if os.path.exists(p["plan"]) and not args.force:
+        print(f"[paper] {FILES['plan']} exists; edit it or use --force",
+              file=sys.stderr)
+        return 1
+    shape = load(p["shape"], EMPTY["shape"])
+    scan = load(p["lyrics_scan"], {"schema": "lyrics_scan/1", "lines": []})
+    sections = []
+    for sec in shape.get("sections") or []:
+        vocal = int(sec.get("vocal_bars") or 0)
+        sections.append({
+            "id": sec.get("id"),
+            "mean_pitch": None,
+            "texture": "medium",
+            "voices": ["voc", "oud"],
+            "second_voice": "answer" if vocal > 0 else "silent",
+        })
+    lines = [{"id": row.get("id"), "cadence": "", "end_degree": ""}
+             for row in scan.get("lines") or [] if row.get("id")]
+    plan = {
+        "schema": "plan/1",
+        "form": " ".join(str(s.get("kind") or "verse")
+                         for s in shape.get("sections") or []),
+        "sections": sections,
+        "lines": lines,
+        "hook": {"bars": [], "statements": []},
+        "climax": {"bar": None, "prepared_by": ""},
+    }
+    save(p["plan"], plan)
+    print(f"[paper] plan: {len(sections)} sections, {len(lines)} lines -> "
+          f"{FILES['plan']}")
+    print("[paper] fill every mean_pitch, cadence, end_degree, hook and "
+          "climax before the fill")
+    return 0
+
+
 def cmd_check(args):
     d = song_dir(args)
     p = paths(d)
@@ -767,7 +925,7 @@ def cmd_check(args):
         shape = load(p["shape"])
         record = load(p["record"])
         read_back = load(p["read_back"])
-        plan = load(p["form_plan"])
+        form_plan = load(p["form_plan"])
     except SystemExit as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -785,7 +943,7 @@ def cmd_check(args):
         return fail("no bars: shape and song.report.json are empty")
 
     # 4. form plan order and bar counts equal the shape's.
-    plan_sections = plan.get("sections") or []
+    plan_sections = form_plan.get("sections") or []
     shape_sections = shape.get("sections") or []
     if len(plan_sections) != len(shape_sections):
         return fail("form plan has "
@@ -856,6 +1014,20 @@ def cmd_check(args):
         if not 1 <= bar <= total_bars:
             return fail(f"read-back {a.get('question')}: bar {bar} is "
                         f"outside 1..{total_bars}")
+
+    if os.path.exists(p["plan"]) or getattr(args, "require_plan", False):
+        if not os.path.exists(p["plan"]):
+            return fail("plan.json is required but missing")
+        plan_data = load(p["plan"], EMPTY["plan"])
+        errors = validate_plan(plan_data, shape,
+                               load(p["lyrics_scan"],
+                                    {"schema": "lyrics_scan/1", "lines": []}),
+                               total_bars)
+        if errors:
+            for err in errors:
+                print(f"[check] plan: {err}", file=sys.stderr)
+            return 1
+        print("[check] plan ok")
 
     print("[check] ok")
     return 0
@@ -1218,7 +1390,15 @@ def build_parser():
 
     p = sub.add_parser("check", help="resolve the citations")
     p.add_argument("song_dir")
+    p.add_argument("--require-plan", action="store_true",
+                   help="require a filled plan.json")
     p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("plan", help="write the plan.json template")
+    p.add_argument("song_dir")
+    p.add_argument("--force", action="store_true",
+                   help="replace an existing plan.json")
+    p.set_defaults(func=cmd_plan)
 
     p = sub.add_parser("form-plan", help="generate form_plan.json from shape")
     p.add_argument("song_dir")
