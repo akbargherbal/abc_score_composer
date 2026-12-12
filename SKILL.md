@@ -16,7 +16,11 @@ Compose one sung bayt at a time, not a scale walked up and down. You write the
 music. Python checks the notation. Never hand-write ABC and never edit
 `song.abc`.
 
+<!-- environment:start -->
 The `song` agent owns the unattended run; this is the composer’s loop.
+The skill lives at `.opencode/skills/abc-score-writer`. Run its scripts with
+`python3 <skill>/scripts/paper.py ...`.
+<!-- environment:end -->
 
 Every song lives in one folder:
 
