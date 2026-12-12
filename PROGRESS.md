@@ -2,11 +2,10 @@
 
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
-Last updated: 2026-12-12   Tests: 439 passed, 4 skipped, 0 failed
-Last: W6 `plan.json` comes before the fill and the score is measured against
-its section means, line ends, climax, hook and second voice.
-Next: W7: the read-back is computed from the score, plus the contour and
-matrix views.
+Last updated: 2026-12-12   Tests: 446 passed, 4 skipped, 0 failed
+Last: W7 the read-back is measured from the craft card; edited numbers and a
+pass with an excuse fail; `--contour` and `--matrix` are reviewer views.
+Next: W8: the revision loop, the second pass and the release checks.
 
 Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
 (`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the

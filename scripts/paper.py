@@ -915,6 +915,106 @@ def cmd_plan(args):
     return 0
 
 
+READBACK_TESTS = {
+    "stop": "phrasing",
+    "height": "tessitura",
+    "return": "variation",
+    "second_line": "counterpoint",
+    "peak": "climax",
+}
+
+
+def _readback_text(question, measured):
+    """One plain sentence from the numbers; never a claim of its own."""
+    if question == "stop":
+        first = measured.get("first_full_rest")
+        lines = measured.get("lines") or 0
+        rests = measured.get("line_ends_with_rest") or 0
+        head = (f"the voice first stops for a full bar at bar {first}"
+                if first else "the voice never stops for a full bar")
+        return f"{head}; {rests} of {lines} lines end with a rest"
+    if question == "height":
+        means = measured.get("means") or {}
+        pairs = [(k, v) for k, v in means.items()
+                 if str(k).lower().startswith("verse") and v is not None]
+        lift = measured.get("chorus_lift")
+        outer = measured.get("first_to_last")
+        bits = [f"{name} at {value}" for name, value in pairs]
+        if len(pairs) >= 2:
+            change = pairs[-1][1] - pairs[0][1]
+            bits.append(f"{pairs[-1][0]} {change:+.1f} st against {pairs[0][0]}")
+        if lift is not None:
+            bits.append(f"chorus {lift:+.1f} st above the verse mean")
+        if outer is not None:
+            bits.append(f"first to last {outer:+.1f} st")
+        return "; ".join(bits) if bits else "no sung section to compare"
+    if question == "return":
+        rows = measured.get("returns") or []
+        if not rows:
+            return "no section returns with the same head"
+        changed = sum(1 for row in rows if row.get("tail_changed"))
+        names = ", ".join(f"{row.get('section')} from {row.get('source')}"
+                          for row in rows[:4])
+        return (f"{len(rows)} return(s), {changed} with a changed tail: "
+                f"{names}")
+    if question == "second_line":
+        bars = measured.get("instrument_bars") or 0
+        with_ins = measured.get("sections_with_instrument") or []
+        contour = measured.get("contour_sections") or []
+        return (f"the instrument plays {bars} bars; {len(contour)} of "
+                f"{len(with_ins)} section(s) answer with a three-pitch phrase")
+    peak = measured
+    if peak.get("bar") is None:
+        return "no vocal note to peak on"
+    extra = " unique" if peak.get("unique") else ""
+    return (f"bar {peak['bar']} is the{extra} peak at {peak['pitch']} MIDI, "
+            f"+{peak['margin']} st over the next bar")
+    return ""
+
+
+def cmd_measure_readback(args):
+    d = song_dir(args)
+    p = paths(d)
+    if not args.craft:
+        print("[paper] measure-readback needs --craft craft.json",
+              file=sys.stderr)
+        return 1
+    try:
+        craft = load(args.craft)
+    except (SystemExit, OSError, json.JSONDecodeError) as exc:
+        print(f"[paper] bad craft file {args.craft}: {exc}", file=sys.stderr)
+        return 1
+    measured = craft.get("read_back") or {}
+    if not measured:
+        print("[paper] craft.json has no read_back block", file=sys.stderr)
+        return 1
+    status = {row.get("test"): row.get("status")
+              for row in craft.get("tests") or []}
+    old = load(p["read_back"], EMPTY["read_back"])
+    old_by_q = {row.get("question"): row
+                for row in old.get("answers") or []}
+    answers = []
+    for question in QUESTIONS:
+        block = measured.get(question) or {}
+        answer = {
+            "question": question,
+            "measured": block,
+            "text": _readback_text(question, block),
+        }
+        mapped = READBACK_TESTS[question]
+        if status.get(mapped) == "fail":
+            explain = (old_by_q.get(question) or {}).get("explain")
+            if explain:
+                answer["explain"] = explain
+        answers.append(answer)
+    save(p["read_back"], {"schema": "read_back/1", "measured": True,
+                          "answers": answers})
+    for answer in answers:
+        print(f"READ-BACK {answer['question']} {answer['text']}")
+    print(f"[paper] measured read-back -> {FILES['read_back']}")
+    return 0
+
+
 def cmd_check(args):
     d = song_dir(args)
     p = paths(d)
@@ -1026,6 +1126,30 @@ def cmd_check(args):
                 print(f"[check] plan: {err}", file=sys.stderr)
             return 1
         print("[check] plan ok")
+
+    if getattr(args, "craft", None):
+        try:
+            craft = load(args.craft)
+        except (SystemExit, OSError, json.JSONDecodeError) as exc:
+            return fail(f"bad craft file {args.craft}: {exc}")
+        expected = craft.get("read_back") or {}
+        actual = {row.get("question"): row.get("measured")
+                  for row in read_back.get("answers") or []}
+        if not read_back.get("measured") or not actual:
+            return fail("read_back.json is not measured; run "
+                        "measure-readback")
+        for question in QUESTIONS:
+            if actual.get(question) != expected.get(question):
+                return fail(f"read-back {question} does not match the "
+                            "measured craft")
+        status = {row.get("test"): row.get("status")
+                  for row in craft.get("tests") or []}
+        for answer in read_back.get("answers") or []:
+            question = answer.get("question")
+            if answer.get("explain") and status.get(
+                    READBACK_TESTS.get(question)) == "pass":
+                return fail(f"read-back {question}: explain is allowed only "
+                            "on a fail")
 
     print("[check] ok")
     return 0
@@ -1390,7 +1514,15 @@ def build_parser():
     p.add_argument("song_dir")
     p.add_argument("--require-plan", action="store_true",
                    help="require a filled plan.json")
+    p.add_argument("--craft", default=None,
+                   help="craft.json; recompute the measured read-back")
     p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("measure-readback",
+                       help="write read_back.json from craft.json")
+    p.add_argument("song_dir")
+    p.add_argument("--craft", default=None, help="craft.json")
+    p.set_defaults(func=cmd_measure_readback)
 
     p = sub.add_parser("plan", help="write the plan.json template")
     p.add_argument("song_dir")

@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""0.3.5 W7: the five read-back answers are measured, not asserted."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(BASE, "scripts")
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from test_form_plan import reviewed_shape, song_with_shape  # noqa: E402
+from test_plan import fill_plan  # noqa: E402
+
+PAPER = os.path.join(SCRIPTS, "paper.py")
+REVIEW = os.path.join(BASE, "tests", "fixtures", "review_0_3_4")
+GOOD = os.path.join(BASE, "tests", "fixtures", "craft_good")
+
+
+def run(args):
+    return subprocess.run([sys.executable] + args, capture_output=True,
+                          text=True, cwd=BASE)
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def song_with_craft(tmp, base=REVIEW):
+    song_with_shape(tmp, 112, 265, reviewed_shape(40))
+    run([PAPER, "form-plan", tmp, "--apply"])
+    run([PAPER, "plan", tmp])
+    fill_plan(tmp)
+    craft = os.path.join(tmp, "craft.json")
+    p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+             os.path.join(base, "song.abc"),
+             "--report", os.path.join(base, "song.report.json"),
+             "--craft-out", craft])
+    assert p.returncode == 0, p.stderr
+    return craft
+
+
+def test_the_readback_is_written_from_the_measured_craft():
+    with tempfile.TemporaryDirectory() as tmp:
+        craft = song_with_craft(tmp)
+        p = run([PAPER, "measure-readback", tmp, "--craft", craft])
+        assert p.returncode == 0, p.stderr
+        data = load(os.path.join(tmp, "read_back.json"))
+        assert data["measured"] is True
+        answers = {a["question"]: a for a in data["answers"]}
+        assert set(answers) == {"stop", "height", "return", "second_line",
+                                "peak"}
+        assert answers["height"]["measured"]["means"]["verse_2"] == 67.1
+        assert "+2.1 st" in answers["height"]["text"]
+        assert answers["peak"]["measured"]["bar"] == 45
+        assert "bar 45" in answers["peak"]["text"]
+        assert "READ-BACK stop" in p.stdout
+
+
+def test_a_hand_edited_number_fails_the_check():
+    with tempfile.TemporaryDirectory() as tmp:
+        craft = song_with_craft(tmp)
+        run([PAPER, "measure-readback", tmp, "--craft", craft])
+        path = os.path.join(tmp, "read_back.json")
+        data = load(path)
+        for answer in data["answers"]:
+            if answer["question"] == "height":
+                answer["measured"]["chorus_lift"] = 9.0
+        write(path, data)
+        p = run([PAPER, "check", tmp, "--craft", craft])
+        assert p.returncode == 1
+        assert "read-back height does not match" in p.stderr
+
+
+def test_an_explanation_is_allowed_on_a_fail_and_refused_on_a_pass():
+    with tempfile.TemporaryDirectory() as tmp:
+        craft = song_with_craft(tmp)
+        run([PAPER, "measure-readback", tmp, "--craft", craft])
+        path = os.path.join(tmp, "read_back.json")
+        data = load(path)
+        for answer in data["answers"]:
+            if answer["question"] == "stop":
+                answer["explain"] = "the style asked for a through line"
+            if answer["question"] == "height":
+                answer["explain"] = "the chorus is not higher"
+        write(path, data)
+        p = run([PAPER, "check", tmp, "--craft", craft])
+        assert p.returncode == 1
+        assert "read-back height: explain is allowed only on a fail" in p.stderr
+        for answer in data["answers"]:
+            answer.pop("explain", None)
+        write(path, data)
+        p = run([PAPER, "check", tmp, "--craft", craft])
+        assert p.returncode == 0, p.stderr
+
+
+def test_the_good_pack_reads_back_as_a_pass():
+    with tempfile.TemporaryDirectory() as tmp:
+        song_with_shape(tmp, 112, 265, reviewed_shape(40))
+        craft = os.path.join(tmp, "craft.json")
+        p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                 os.path.join(GOOD, "song.abc"),
+                 "--report", os.path.join(GOOD, "song.report.json"),
+                 "--craft-out", craft])
+        assert p.returncode == 0
+        p = run([PAPER, "measure-readback", tmp, "--craft", craft])
+        assert p.returncode == 0, p.stderr
+        data = load(os.path.join(tmp, "read_back.json"))
+        peak = [a for a in data["answers"] if a["question"] == "peak"][0]
+        assert "bar 30" in peak["text"]
+        assert "unique" in peak["text"]

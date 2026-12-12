@@ -141,13 +141,11 @@ Then commit the musical plan before a note:
 python3 <skill>/scripts/paper.py plan <song-dir>
 ```
 
-It writes `plan.json` with every shape section and every scanned line. Fill
-each section's `mean_pitch` in MIDI, its `texture`, `voices` and
-`second_voice`; fill each line's `cadence` and `end_degree`; add the hook bars
-and statements and the climax bar with its `prepared_by` section. `paper.py
-check --require-plan` validates it. The composer reads this plan before the
-fill, and `validate_and_inspect.py --plan plan.json` measures the score against
-it.
+It writes `plan.json` with every section and line. Fill each section's
+`mean_pitch`, `texture`, `voices` and `second_voice`; each line's `cadence` and
+`end_degree`; the hook and the climax with its `prepared_by`. `paper.py check
+--require-plan` validates it; `validate_and_inspect.py --plan plan.json` then
+measures the score against it.
 
 ## 4. Words
 
@@ -259,17 +257,24 @@ Never patch `song.abc`.
 
 ## 7. Read-back and record, then deliver
 
-Answer the five questions from §5 in `read_back.json`: stop, height, return,
-second_line, peak. A bar with no claim may be `null`; the text still says what
-happened.
-`record.json` names the bars the owner can check, and what you kept and
-dropped. Render the pages, then run the checks:
+Run the measured read-back:
+
+```bash
+python3 <skill>/scripts/paper.py measure-readback <song-dir> --craft craft.json
+```
+
+It writes the five answers from §5 with the measured numbers and one sentence
+each. Add `explain` only to a failed answer. `record.json` names the bars the
+owner can check, and what you kept and dropped. Render and check:
 
 ```bash
 python3 <skill>/scripts/paper.py render <song-dir>
-python3 <skill>/scripts/paper.py check <song-dir>
+python3 <skill>/scripts/paper.py check <song-dir> --craft craft.json
 python3 <skill>/scripts/check_lyrics.py <song-dir>
 ```
+
+`validate_and_inspect.py --contour` prints a low/mid/high sparkline and
+`--matrix` a same/different block. Both are reviewer views, never gates.
 
 Package once, after the last clean check:
 

@@ -733,6 +733,147 @@ def _climax(v_bars: list[dict]) -> dict:
             "peak_bars": top_bars}
 
 
+def _readback_sections(v_bars: list[dict], i_bars: list[dict],
+                       sections: list[dict], compiler_report: dict | None):
+    rows = (compiler_report or {}).get("sections")
+    if isinstance(rows, list) and rows:
+        out = []
+        for row in rows:
+            start = int(row.get("start_bar") or 1) - 1
+            count = int(row.get("bars") or 0)
+            out.append({"id": row.get("id") or row.get("kind"),
+                        "kind": row.get("kind") or row.get("id"),
+                        "bars": v_bars[start:start + count],
+                        "ins": i_bars[start:start + count]})
+        return out
+    return [{"id": sec.get("id") or sec.get("label"),
+             "kind": sec.get("kind") or sec.get("label"),
+             "bars": v_bars[int(sec.get("start_bar") or 1) - 1:
+                           int(sec.get("start_bar") or 1) - 1
+                           + int(sec.get("bars") or 0)],
+             "ins": i_bars[int(sec.get("start_bar") or 1) - 1:
+                          int(sec.get("start_bar") or 1) - 1
+                          + int(sec.get("bars") or 0)]}
+            for sec in sections or []]
+
+
+def read_back_metrics(v_bars: list[dict], i_bars: list[dict],
+                      sections: list[dict], compiler_report: dict | None = None,
+                      thresholds: dict | None = None) -> dict:
+    """The five measured answers, before any sentence is written."""
+    th = dict(DEFAULTS)
+    th.update({k: v for k, v in (thresholds or {}).items() if k in th})
+    secs = _readback_sections(v_bars, i_bars, sections, compiler_report)
+
+    def notes(bars):
+        return [ev for bar in bars for ev in bar.get("events") or []
+                if ev.get("type") == "note"]
+
+    def bar_notes(bar):
+        return [ev for ev in bar.get("events") or [] if ev.get("type") == "note"]
+
+    means = {}
+    for sec in secs:
+        vals = [ev["midi"] for ev in notes(sec["bars"])]
+        means[sec["id"]] = round(statistics.mean(vals), 1) if vals else None
+
+    verse = [means[s["id"]] for s in secs
+             if str(s["kind"]).lower().startswith("verse")
+             and means[s["id"]] is not None]
+    chorus = [means[s["id"]] for s in secs
+              if str(s["kind"]).lower().startswith("chorus")
+              and means[s["id"]] is not None]
+    vmean = statistics.mean(verse) if verse else None
+    cmean = statistics.mean(chorus) if chorus else None
+    lift = round(cmean - vmean, 1) if vmean is not None and cmean is not None else None
+    known = [(s["id"], means[s["id"]]) for s in secs if means[s["id"]] is not None]
+    outer = (round(known[-1][1] - known[0][1], 1)
+             if len(known) >= 2 else None)
+
+    first_vocal = next((i for i, bar in enumerate(v_bars)
+                        if bar_notes(bar)), 0)
+    first_rest = next((i + 1 for i, bar in enumerate(v_bars[first_vocal:],
+                                                      first_vocal)
+                       if not bar_notes(bar)), None)
+    line_map = (compiler_report or {}).get("line_map") or []
+    line_ends = [row for row in line_map if row.get("end_rest") is not None]
+    line_rests = sum(1 for row in line_ends
+                     if float(row["end_rest"]) >= float(th["breath_rest_min"]))
+
+    # A return is a later section with the same head and a different tail.
+    returns = []
+    for i, sec in enumerate(secs):
+        for earlier in secs[:i]:
+            if len(sec["bars"]) != len(earlier["bars"]) or not sec["bars"]:
+                continue
+            if _rhythm_tuple(sec["bars"]) == _rhythm_tuple(earlier["bars"]):
+                returns.append({"section": sec["id"], "source": earlier["id"],
+                                "tail_changed": False})
+                break
+            head = max(1, len(sec["bars"]) - 2)
+            if (_pattern_tuple(sec["bars"][:head])
+                    == _pattern_tuple(earlier["bars"][:head])):
+                tail_changed = (_pattern_tuple(sec["bars"][head:])
+                                != _pattern_tuple(earlier["bars"][head:]))
+                returns.append({"section": sec["id"],
+                                "source": earlier["id"],
+                                "tail_changed": tail_changed})
+                break
+
+    def contour(bars):
+        run, best = set(), 0
+        for bar in bars:
+            for ev in bar.get("events") or []:
+                if ev.get("type") == "note":
+                    run.add(int(ev["midi"]))
+                else:
+                    best = max(best, len(run))
+                    run = set()
+        return max(best, len(run))
+
+    contour_sections = [s["id"] for s in secs
+                        if notes(s["bars"]) and contour(s["ins"]) >= 3]
+    ins_sections = [s["id"] for s in secs if notes(s["ins"])]
+    ins_bars = sum(1 for bar in i_bars if bar_notes(bar))
+
+    peaks = [(i + 1, max((ev["midi"] for ev in bar_notes(bar)), default=None))
+             for i, bar in enumerate(v_bars)]
+    peaks = [(bar, pitch) for bar, pitch in peaks if pitch is not None]
+    peak = {"bar": None, "pitch": None, "margin": None, "unique": False}
+    if peaks:
+        top = max(pitch for _bar, pitch in peaks)
+        top_bars = [bar for bar, pitch in peaks if pitch == top]
+        others = [pitch for _bar, pitch in peaks if pitch != top]
+        peak = {"bar": top_bars[0], "pitch": top, "unique": len(top_bars) == 1,
+                "margin": top - max(others) if others else top}
+
+    return {
+        "stop": {"first_full_rest": first_rest,
+                 "line_ends_with_rest": line_rests,
+                 "lines": len(line_ends)},
+        "height": {"means": means, "verse_mean": vmean, "chorus_mean": cmean,
+                   "chorus_lift": lift, "first_to_last": outer},
+        "return": {"returns": returns},
+        "second_line": {"instrument_bars": ins_bars,
+                        "sections_with_instrument": ins_sections,
+                        "contour_sections": contour_sections},
+        "peak": peak,
+    }
+
+
+def _rhythm_tuple(bars):
+    return tuple(tuple((ev.get("type"), round(float(ev.get("dur") or 0), 3),
+                        ev.get("midi"))
+                       for ev in bar.get("events") or [])
+                 for bar in bars)
+
+
+def _pattern_tuple(bars):
+    return tuple(tuple((ev.get("type"), round(float(ev.get("dur") or 0), 3))
+                       for ev in bar.get("events") or [])
+                 for bar in bars)
+
+
 def glossary_tests(v_bars: list[dict], i_bars: list[dict],
                    sections: list[dict], key_info: dict,
                    compiler_report: dict | None = None,

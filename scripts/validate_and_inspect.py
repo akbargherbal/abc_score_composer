@@ -30,7 +30,8 @@ from abc_common import (  # noqa: E402
     scan_unrepresentable, targets_edited, waivers_edited,
 )
 from craft_checks import (  # noqa: E402
-    analyse_craft, analyse_variety, glossary_tests, load_thresholds, summarise,
+    analyse_craft, analyse_variety, glossary_tests, load_thresholds,
+    read_back_metrics, summarise,
 )
 
 
@@ -771,6 +772,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     craft["tests"] = glossary
     craft["summary"] = summarise(glossary)
     craft["waivers_edited"] = waivers_edited(waivers, intake_waivers)
+    craft["read_back"] = read_back_metrics(v_bars, i_bars, sections,
+                                           comp_report, craft_th)
 
     def is_accepted(text: str) -> bool:
         for item in accepted_flags:
@@ -1687,6 +1690,69 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
         print(sm["line"])
 
 
+def _section_blocks(abc_path: str):
+    parsed = parse_abc(abc_path)
+    v_bars = parsed["voices"].get("Vocal") or []
+    blocks = []
+    for bar in v_bars:
+        label = bar.get("section") or "unlabelled"
+        if not blocks or blocks[-1][0] != label:
+            blocks.append((label, []))
+        blocks[-1][1].append(bar)
+    return v_bars, blocks
+
+
+def print_contour(abc_path: str) -> None:
+    """One line per section: one L/M/H character per bar."""
+    v_bars, blocks = _section_blocks(abc_path)
+    pitches = [ev["midi"] for bar in v_bars for ev in bar.get("events") or []
+               if ev.get("type") == "note"]
+    if not pitches:
+        print("CONTOUR no vocal notes")
+        return
+    low, high = min(pitches), max(pitches)
+    span = max(1, high - low)
+    for label, bars in blocks:
+        chars = []
+        for bar in bars:
+            values = [ev["midi"] for ev in bar.get("events") or []
+                      if ev.get("type") == "note"]
+            if not values:
+                chars.append("-")
+                continue
+            level = (mean(values) - low) / span
+            chars.append("L" if level < 1 / 3 else "H" if level >= 2 / 3
+                         else "M")
+        print(f"CONTOUR {label:<12} {''.join(chars)}")
+
+
+def _matrix_signature(bar: dict) -> tuple:
+    notes = [ev for ev in bar.get("events") or [] if ev.get("type") == "note"]
+    if not notes:
+        return ("rest",)
+    durations = tuple(round(float(ev.get("dur") or 0), 3) for ev in notes)
+    pitches = [int(ev["midi"]) for ev in notes]
+    contour = tuple("u" if b > a else "d" if b < a else "s"
+                    for a, b in zip(pitches, pitches[1:]))
+    return durations, contour
+
+
+def print_matrix(abc_path: str, cap: int = 16) -> None:
+    """A compact self-similarity block per section (reviewer only)."""
+    _v_bars, blocks = _section_blocks(abc_path)
+    for label, bars in blocks:
+        shown = bars[:cap]
+        sigs = [_matrix_signature(bar) for bar in shown]
+        print(f"MATRIX {label} ({len(bars)} bars)")
+        print("      " + "".join(str((i // 10) % 10) for i in range(1, len(shown) + 1)))
+        print("      " + "".join(str(i % 10) for i in range(1, len(shown) + 1)))
+        for i, sig in enumerate(sigs):
+            row = "".join("=" if sig == other else "." for other in sigs)
+            print(f"{i + 1:>4}  {row}")
+        if len(bars) > cap:
+            print(f"      ... {len(bars) - cap} more bars")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("abc")
@@ -1718,6 +1784,10 @@ def main() -> int:
     ap.add_argument("--reviewer", action="store_true",
                     help="reviewer view: add corpus bands, p50s and the "
                          "target comparison (implies --verbose)")
+    ap.add_argument("--contour", action="store_true",
+                    help="reviewer view: per-section pitch sparkline")
+    ap.add_argument("--matrix", action="store_true",
+                    help="reviewer view: per-section self-similarity block")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--pretty", action="store_true")
     args = ap.parse_args()
@@ -1743,6 +1813,10 @@ def main() -> int:
         print_verbose(r, args.abc, reviewer=args.reviewer)
     else:
         print_compact(r, args.abc)
+    if args.contour:
+        print_contour(args.abc)
+    if args.matrix:
+        print_matrix(args.abc)
     return 0 if r.get("ok") else 1
 
 

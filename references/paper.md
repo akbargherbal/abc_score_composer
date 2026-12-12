@@ -201,6 +201,27 @@ The five questions are fixed: `stop`, `height`, `return`, `second_line`,
 did not deliver. The text must still name what happened. `check` accepts an
 admission and rejects an empty answer.
 
+A live run writes the read-back from the score instead:
+
+```bash
+python3 scripts/paper.py measure-readback <song-dir> --craft craft.json
+```
+
+Each answer then carries a `measured` block and a generated `text`, plus one
+top-level `"measured": true`:
+
+```json
+{"schema": "read_back/1", "measured": true, "answers": [
+  {"question": "height",
+   "measured": {"means": {"verse_1": 65, "verse_2": 67.1}, "chorus_lift": 6.0},
+   "text": "verse_2 +2.1 st against verse_1; chorus +6.0 st above the verse mean"}]}
+```
+
+`paper.py check --craft craft.json` recomputes the numbers from the craft file
+and fails when a `measured` block was edited. An `explain` is allowed only when
+that question's test failed; a pass with an excuse fails the check. The old
+`add readback` route remains for a song with no report.
+
 ## The form plan
 
 `paper.py scan-lyrics` measures the words and writes `lyrics_scan.json`. It
