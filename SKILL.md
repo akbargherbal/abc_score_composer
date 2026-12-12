@@ -273,7 +273,8 @@ python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
 ```
 
 Write `ins` once. If only the vocal changes, re-run with `--merge old_fill.json`:
-it keeps `ins`, `ch`, `syl` and meta and replaces only `voc`.
+it keeps `ins`, `ch`, `syl` and meta and replaces the `voc` of the lines you
+pass.
 
 Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
 with `compile_abc.py ... --check-fill` before a full compile. Hand-write a bar

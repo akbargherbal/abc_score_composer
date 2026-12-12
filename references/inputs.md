@@ -110,8 +110,9 @@ Both are real and do different jobs:
 
 ## 6. Melisma
 
-The melisma rate is total vocal notes ÷ total syllables. Ornamenting a few line
-ends can reach the target; you do not need a note on every syllable.
+The melisma rate is total vocal notes ÷ total syllables. The rate counts every
+vocal note, so decoration raises it. Do not add decoration to reach a target
+the song does not support.
 
 ## 7. Merged verses
 
