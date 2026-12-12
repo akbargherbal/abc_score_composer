@@ -3,14 +3,8 @@
 Branch: `release/0.3.7`
 Plan: `docs/PLAN_0.3.7.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: W3 build: `VERSION` 0.3.7, changelog, four artifacts and the 0.3.7
-template. Suite with `abc2midi` 494 passed, 4 skipped; without it 491 passed,
-7 skipped. Both green.
-Next: the owner's live run. I write `docs/archive/E2E_0.3.7.md` from that run,
-then tag `v0.3.7`.
-
-The end-to-end log is deliberately not written yet. The owner is running it
-personally; the log records that run, not a rehearsal.
+Last: tag `v0.3.7` after the owner's run. Branch head `587e7b1`.
+Next: write `docs/archive/E2E_0.3.7.md` from the owner's run output.
 
 The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 `docs/REVIEW_0.3.6_FEEDBACK.md`.
@@ -32,9 +26,10 @@ The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 - [x] W2b the answer bar in the read-back
 - [x] W2c cells and the counterpoint denominators
 - [x] W2d the suite without `abc2midi`
-- [ ] W3 release build, E2E, changelog, artifacts
-- [ ] owner run
-- [ ] tag `v0.3.7` (owner's call)
+- [x] W3 release build, changelog, artifacts
+- [x] owner run
+- [x] tag `v0.3.7`
+- [ ] the E2E log from the owner's run
 
 ## Why this release exists
 
