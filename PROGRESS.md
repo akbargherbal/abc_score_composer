@@ -2,18 +2,21 @@
 
 Branch: `release/0.3.3`
 Plan: `docs/PLAN_why_in_the_loop.md`
-Last updated: 2026-12-12   Tests: 334 passed, 7 skipped, 39 failed
-Next: W2 — the eight rules in `SKILL.md`, the interpreter's pace duty.
+Last updated: 2026-12-12   Tests: 335 passed, 7 skipped, 40 failed
+Next: W4 — build the 0.3.3 template and artifacts; the suite must pass without
+the stale-template failure.
 
-The 39 failures are the `abc2midi` baseline: every one names
-`abc2midi: NOT FOUND`. The VM has no `abcmidi`. This is recorded, not hidden.
+Thirty-nine failures are the `abc2midi` baseline: every one names
+`abc2midi: NOT FOUND`. The VM has no `abcmidi`. The fortieth is the stale 0.3.2
+template; W4 rebuilds it. Both are recorded, not hidden.
 
 ## 0.3.3 — put the why where it acts
 
 - [x] W0 baseline: branch `release/0.3.3`, tag `pre-0.3.3`, suite recorded
 - [x] W1 subtract: composer card points at the loop; craft reference keeps the example
-- [ ] W2 the eight rules: five questions, two arithmetic rules, one owner rule
-- [ ] W3 roles and memory: interpreter pace, ROLES, DECISIONS, CONTEXT
+- [x] W2 the eight rules: five questions, two arithmetic rules, one owner rule
+- [x] W2b the brief carries a validated `duration` range
+- [x] W3 roles and memory: interpreter pace, ROLES, DECISIONS, CONTEXT
 - [ ] W4 release: `VERSION` 0.3.3, CHANGELOG, dist, extracted suite
 
 The two problems this release addresses:

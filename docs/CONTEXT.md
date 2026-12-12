@@ -10,6 +10,20 @@ brief and a shape, writes one sung bayt at a time, and delivers a song folder
 with four owner pages. There are no default targets, no default chords and no
 form built from lyric headers.
 
+## The two failures this skill is fixing
+
+The 0.3.2 run was 7:00 and sounded regular.
+
+1. **Length is arithmetic.** Time = bars × beats ÷ tempo. The run made 147 bars
+   at 84 BPM. The interpreter sets the tempo and a duration range; the composer
+   spends it.
+2. **Monotony is composition.** The run sang for 231 s without a rest, used few
+   bar rhythms, and kept the oud under every vocal bar. The five writing
+   questions fix the stop, height, return, second line and peak.
+
+The numbers are evidence, not targets. They live in `PROGRESS.md` and the
+decision log.
+
 ## The unattended run
 
 The owner pastes lyrics and style into a session whose default agent is `song`,

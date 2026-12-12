@@ -68,58 +68,22 @@ the file to exist.
 
 ## The song agent (primary)
 
-Owns one run. It reads the owner's message, makes the folder, writes
-`input.txt`, and starts the two children in order.
-
-**Input:** the owner's lyrics-and-style paste.
-**Output:** `input.txt`, `status.json`, `RUN.md`, and the absolute path of
-`out.zip`.
-
-It runs only the brief and delivery commands: `paper.py render-brief`,
-`paper.py check-brief`, `song_state.py`, and the inspector when it needs a
-delivery card. It does not write the brief, the shape, the score, the record or
-the read-back.
+Owns one run: the folder, the handoff and the return files. It runs only the
+brief and delivery commands. It never composes or interprets. Card:
+`agents/song.md`.
 
 ## Interpreter (subagent)
 
-Reads the owner's paste and writes the brief. It does not choose a form, a
-melody or a bar.
-
-**Input:** `input.txt`.
-**Output:** `lyrics.txt`, `style.txt` and `brief.json`.
-
-The interpreter names the key, maqam, meter and tempo, turns the request into
-checkable lines (`B1`, `B2`, …), and records style decisions in
-`style_decisions`: what was kept, what was dropped, and why. It does not render;
-the parent runs `render-brief` and `check-brief`.
-
-It does not write `shape.json`, does not run intake, and does not touch
-`song.abc`. It carries four failure modes in mind:
-
-1. **A missing parameter is not a default.** In an unattended run, choose the
-   most defensible value, mark it `assumed`, and give the reason.
-2. **A line is not a section.** The brief says what the words must carry; the
-   shape decides where.
-3. **A reference is not a command.** Name the source and let the composer
-   decide how to use it.
-4. **A promise is not a check.** A line becomes checkable only when the shape
-   gives it a relation or an anchor.
+Reads the owner's paste and writes the brief. It names the key, maqam, meter,
+tempo and the duration range, turns the request into checkable lines, and
+records style decisions. It does not choose a form, a melody or a bar. Card:
+`agents/interpreter.md`.
 
 ## Composer (subagent)
 
-Reads the brief and writes the music.
-
-**Input:** `brief.json` and `lyrics.txt`.
-**Output:** `lyrics_working.txt`, `shape.json` (built from the brief),
-`form_plan.json`, `fill.json`, `song.abc`, `song.report.json`,
-`record.json`, `read_back.json`, `provenance.json` when the corpus was used,
-and `out.zip`.
-
-The composer scans the words, builds the shape from that scan, and lets
-`paper.py form-plan` re-scan and fit the bar budget. It then runs intake for
-the mechanical skeleton and writes the fill. It runs the word gate and the
-citation check before packaging. It never reads `input.txt`, `style.txt`, the
-raw prompt, seeds or p50s.
+Reads the brief and writes the music: shape, form plan, fill, score, record,
+read-back and `out.zip`. It never reads `input.txt` or `style.txt`. Card:
+`agents/composer.md`.
 
 ## Handoff
 

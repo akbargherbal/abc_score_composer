@@ -261,10 +261,10 @@ These are live conflicts. The rewrite cannot be clean until each has one answer.
 
 | # | Conflict | Plan's recommendation | Status |
 |---|---|---|---|
-| C1 | `ROLES.md:91` says the interpreter names the tempo; `SKILL.md:119` says the composer changes tempo freely. | Interpreter sets tempo and range; composer fits the exact length inside it. | needs owner |
-| C2 | The brief schema has no duration field (`references/paper.md:51-71`), so the interpreter's range has nowhere to live. | Two honest options. **(a)** Add a `duration` block and a `check-brief` check; 0.3.3 then carries one small schema change and a test. **(b)** Keep 0.3.3 docs-only; the interpreter sets tempo, and the composer derives the range from the scan. (a) matches your earlier rule; (b) matches "no code this pass". | needs owner |
-| C3 | `docs/ai_tools_principles.md` forbids taste thresholds; `rhythm_variety_min` 0.28 is a number from a small sample. | Demote rhythm variety to information on the default card. Keep the measurement. | needs owner |
-| C4 | `SKILL.md:116` calls `est_bars` the budget; the scan's `bar_range` allows one bar either side. | Say "budget, not a floor." A wide line may take four bars. | needs owner |
+| C1 | `ROLES.md:91` says the interpreter names the tempo; `SKILL.md:119` says the composer changes tempo freely. | Interpreter sets tempo and range; composer fits the exact length inside it. | accepted 2026-12-12 |
+| C2 | The brief schema has no duration field (`references/paper.md:51-71`), so the interpreter's range has nowhere to live. | **(a) accepted:** a `duration` block in `brief.json`, validated by `check-brief`, with a render line and a test. | accepted 2026-12-12 |
+| C3 | `docs/ai_tools_principles.md` forbids taste thresholds; `rhythm_variety_min` 0.28 is a number from a small sample. | Demote rhythm variety to information on the default card. Keep the measurement. | accepted 2026-12-12 |
+| C4 | `SKILL.md:116` calls `est_bars` the budget; the scan's `bar_range` allows one bar either side. | Say "budget, not a floor." A wide line may take four bars. | accepted 2026-12-12 |
 | C5 | `composer.md:53-72` and `SKILL.md:106-150` both own the loop. | `SKILL.md` owns it; `composer.md` points. | plan only |
 
 C1–C4 change settled or half-settled behaviour. If approved, each gets a row
