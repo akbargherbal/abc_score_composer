@@ -23,6 +23,11 @@ as a backfill.
 | 2026-12-11 | **The scaffold emits only legal `rest` bars**; `same_as` sections stay out of `fill.json` | — | accepted |
 | 2026-12-11 | **No musicality or form-label gate in 0.3.2**; those wait for the review stage | — | accepted |
 | 2026-12-12 | **The `SKILL.md` word cap is removed**; length is governed by the one-home rule, not by a word number | The cap was an arbitrary 1050 → 1150 → 1180 ratchet, not a measured limit | accepted |
+| 2026-12-12 | **The interpreter writes a spine and a style ledger**; every style word is kept, adapted, scheduled or dropped with its price | The 0.3.4 brief named the style but did not prove the score kept it | accepted |
+| 2026-12-12 | **The tempo is chosen from the room table before the brief**; the composer cannot raise it later, and the ceiling is not inflated for melisma | 120 bars at 104 BPM need 277 s against a 265 s ceiling; 109 BPM fits | accepted |
+| 2026-12-12 | **The five ear tests are hard by default, each waivable in the brief** | The owner heard phrasing and counterpoint fail while every notation gate passed | accepted |
+| 2026-12-12 | **`plan.json` precedes the fill**; the score is measured against its committed section means, line ends, hook, climax and second voice | A score that promises nothing cannot be checked for keeping the promise | accepted |
+| 2026-12-12 | **The read-back is computed, not asserted**; the model adds an explanation only to a failed answer | The 0.3.4 read-back claimed a lift it did not measure | accepted |
 | 2026-12-12 | **The interpreter sets the tempo and a duration range; the composer fits the exact length inside it** | Time is arithmetic, not taste; a composer who can change the tempo can dodge the length target | amended: the range became a derived ceiling, with no floor (rows below) |
 | 2026-12-12 | **`brief.json` carries an optional `duration` block**; `check-brief` validates `min_seconds` and `max_seconds` | The range has nowhere else to live; a range in prose is not checkable | accepted |
 | 2026-12-12 | **Rhythm variety is information, not a target**; the 0.28 floor stays a report | The good fixture has more uniform note lengths than the bad run; the cheap way to raise the number is random short notes | accepted |

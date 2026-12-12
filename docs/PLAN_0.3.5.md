@@ -863,7 +863,8 @@ agent re-checks craft before delivery.
 - `tests/test_report_fixture.py` runs the craft report and the plan check on
   the fixture and asserts the §3 baseline: 1.08 notes/syllable, 0.65 distinct
   bars, +1.4 st verse lift, 0 full-bar verse rests, 2-note answers, tessitura
-  PASS, and the summary `2 pass / 4 fail / 0 waived`.
+  PASS, and the five tests at `2 pass / 4 fail`. The declared `chorus_lift`
+  target also passes, so the full row summary is `3 pass / 4 fail / 0 waived`.
 - Update the golden cards (`test_must_pass_set`, `test_check`,
   `test_defaults_golden`) for `NOTATION OK`, the `CRAFT` line and the
   `not checked` line on a bare ABC.

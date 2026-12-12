@@ -59,8 +59,9 @@ read_back.md               the same page for the owner to read   composer render
 provenance.json            corpus material that was reused       composer writes
 ```
 
-The build files sit beside them: `intake.json`, `blueprint_skeleton.json`,
-`fill.json`, `song.abc`, `song.report.json`, `song.validation.abc`. The
+The build files sit beside them: `budget.json`, `intake.json`,
+`blueprint_skeleton.json`, `fill.json`, `song.abc`, `song.report.json`,
+`song.validation.abc`, `craft.json`. The
 packager reads the same names and writes `out.zip`.
 
 In the unattended flow the interpreter writes `lyrics.txt` by splitting the

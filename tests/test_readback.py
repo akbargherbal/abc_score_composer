@@ -60,8 +60,8 @@ def test_the_readback_is_written_from_the_measured_craft():
         answers = {a["question"]: a for a in data["answers"]}
         assert set(answers) == {"stop", "height", "return", "second_line",
                                 "peak"}
-        assert answers["height"]["measured"]["means"]["verse_2"] == 67.1
-        assert "+2.1 st" in answers["height"]["text"]
+        assert answers["height"]["measured"]["means"]["verse_2"] == 67.6
+        assert "+1.4 st" in answers["height"]["text"]
         assert answers["peak"]["measured"]["bar"] == 45
         assert "bar 45" in answers["peak"]["text"]
         assert "READ-BACK stop" in p.stdout

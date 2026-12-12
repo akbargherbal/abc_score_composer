@@ -2,10 +2,10 @@
 
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
-Last updated: 2026-12-12   Tests: 448 passed, 4 skipped, 0 failed
-Last: W8 the composer has a numbered revision loop; the song agent re-runs the
-craft gate, and `song_state.py verify` checks the plan and craft summary.
-Next: W9: docs, version, artifacts and the release.
+Last updated: 2026-12-12   Tests: 452 passed, 4 skipped, 0 failed
+Last: W9 docs, version 0.3.5, the three artifacts, the reviewed-pack archive
+and the fixture test.
+Next: tag `v0.3.5`, publish the GitHub release, archive this plan.
 
 Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
 (`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the

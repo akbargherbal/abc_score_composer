@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.4"
+version: "0.3.5"
 description: >-
   Compose a complete two-voice Arabic song score from a brief and a shape.
   The model writes the music; deterministic Python tools handle notation,

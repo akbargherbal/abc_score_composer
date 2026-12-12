@@ -1,0 +1,188 @@
+{
+  "schema": "craft/1",
+  "checked": true,
+  "tests": [
+    {
+      "test": "phrasing",
+      "status": "fail",
+      "value": 0,
+      "target": 1,
+      "detail": "no full-bar vocal rest in verse_1, verse_2, chorus, chorus_2"
+    },
+    {
+      "test": "tessitura",
+      "status": "pass",
+      "value": 5.0,
+      "target": 3.0,
+      "detail": "chorus +5.0 st (target +3); first to last +0.0 st (target 2 either way)"
+    },
+    {
+      "test": "variation",
+      "status": "fail",
+      "value": 0.646,
+      "target": 0.75,
+      "detail": "0.65 distinct bars (target 0.75); 2 cadence types (target 3)",
+      "bars": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104
+      ]
+    },
+    {
+      "test": "counterpoint",
+      "status": "fail",
+      "value": 0,
+      "target": 5,
+      "detail": "no 3-pitch instrument phrase in verse_1, verse_2, chorus, chorus_2, bridge"
+    },
+    {
+      "test": "climax",
+      "status": "pass",
+      "value": 45,
+      "target": 2.0,
+      "detail": "bar 45, 77 MIDI, +3 st over the next bar",
+      "bars": [
+        45
+      ]
+    },
+    {
+      "test": "melisma",
+      "status": "fail",
+      "value": 1.08,
+      "target": 1.4,
+      "detail": "1.08 notes per syllable (target 1.4)"
+    },
+    {
+      "test": "chorus_lift",
+      "status": "pass",
+      "value": 5.0,
+      "target": 3,
+      "detail": "chorus +5.0 st (target +3)"
+    }
+  ],
+  "summary": {
+    "pass": 3,
+    "fail": 4,
+    "waived": 0
+  },
+  "targets_edited": [],
+  "waivers_edited": [],
+  "read_back": {
+    "stop": {
+      "first_full_rest": null,
+      "line_ends_with_rest": 24,
+      "lines": 24
+    },
+    "height": {
+      "means": {
+        "intro": null,
+        "verse_1": 66.2,
+        "verse_2": 67.6,
+        "chorus": 72,
+        "chorus_2": 72,
+        "bridge": 69,
+        "outro": 67
+      },
+      "verse_mean": 66.9,
+      "chorus_mean": 72,
+      "chorus_lift": 5.1,
+      "first_to_last": 0.8
+    },
+    "return": {
+      "returns": []
+    },
+    "second_line": {
+      "instrument_bars": 104,
+      "sections_with_instrument": [
+        "intro",
+        "verse_1",
+        "verse_2",
+        "chorus",
+        "chorus_2",
+        "bridge",
+        "outro"
+      ],
+      "contour_sections": []
+    },
+    "peak": {
+      "bar": 45,
+      "pitch": 77,
+      "unique": true,
+      "margin": 3
+    }
+  },
+  "readback_edited": [],
+  "abc2midi": {
+    "available": true,
+    "version": "4.88 February 22 2024 abc2midi",
+    "exit": 0,
+    "errors": [],
+    "warnings": [],
+    "stdout": "4.88 February 22 2024 abc2midi\nwriting MIDI file /dev/null"
+  }
+}

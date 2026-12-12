@@ -184,13 +184,13 @@ def inspect(directory, plan, *extra):
 
 def test_a_plan_that_overstates_the_verse_lift_fails_with_the_delta():
     with tempfile.TemporaryDirectory() as tmp:
-        plan = plan_for(REVIEW, {"intro": None, "verse_1": 65, "verse_2": 70,
+        plan = plan_for(REVIEW, {"intro": None, "verse_1": 66, "verse_2": 70,
                                  "chorus": 72, "chorus_2": 72, "bridge": 69,
                                  "outro": 67})
         p = inspect(REVIEW, plan, "--strict")
         assert p.returncode == 1, p.stdout + p.stderr
         assert "PLAN mean_pitch:verse_2" in p.stdout
-        assert "plan 70 vs measured 67.1 (-2.9 st)" in p.stdout
+        assert "plan 70 vs measured 67.6 (-2.4 st)" in p.stdout
 
 
 def test_a_corrected_plan_passes_against_the_score():
@@ -214,7 +214,7 @@ def test_a_missing_climax_fails():
 
 def test_a_hook_with_two_identical_statements_fails():
     with tempfile.TemporaryDirectory() as tmp:
-        plan = plan_for(REVIEW, {"intro": None, "verse_1": 65, "verse_2": 67,
+        plan = plan_for(REVIEW, {"intro": None, "verse_1": 66, "verse_2": 68,
                                  "chorus": 72, "chorus_2": 72, "bridge": 69,
                                  "outro": 67}, second="pedal",
                         hook={"bars": [1, 2, 3, 4],
@@ -228,7 +228,7 @@ def test_a_hook_with_two_identical_statements_fails():
 
 def test_a_promised_answer_with_no_contour_fails():
     with tempfile.TemporaryDirectory() as tmp:
-        plan = plan_for(REVIEW, {"intro": None, "verse_1": 65, "verse_2": 67,
+        plan = plan_for(REVIEW, {"intro": None, "verse_1": 66, "verse_2": 68,
                                  "chorus": 72, "chorus_2": 72, "bridge": 69,
                                  "outro": 67}, second="answer")
         p = inspect(REVIEW, plan, "--strict")

@@ -55,20 +55,23 @@ shape and is mandatory; it re-scans, grows a short section and mirrors the
 correction into the shape. The fill answers the five questions in `SKILL.md`
 §5, then subtracts.
 
-## Four paper artifacts
+## Paper artifacts and sources
 
 | Artifact | JSON | Page | Who writes it |
 |---|---|---|---|
 | Brief | `brief.json` | `brief.md` | interpreter |
 | Shape | `shape.json` | `shape.md` | composer |
+| Form plan | `form_plan.json` | — | composer |
+| Plan | `plan.json` | — | composer |
 | Record | `record.json` | `record.md` | composer |
 | Read-back | `read_back.json` | `read_back.md` | composer |
 
-`paper.py` owns the format: `init`, `add`, `scan-lyrics`, `form-plan`,
-`render`, `check`, `render-brief` and `check-brief`. `check-brief` validates
-the brief schema, its assumed fields, its duration range and its ceiling before
-the composer starts. `check` resolves citations only: every `serves` is a `-`, a `B#` or an
-`R#`; every bar exists; the plan matches the shape.
+`paper.py` owns the format: `init`, `add`, `scan-lyrics`, `form-plan`, `plan`,
+`measure-readback`, `render`, `check`, `render-brief` and `check-brief`.
+`check-brief` validates the brief schema, its assumed fields, its duration
+range and its ceiling before the composer starts. `check` resolves citations,
+the form plan and the committed plan; `check --craft` also compares the stated
+read-back with the measured craft report.
 
 ## The song folder
 

@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.3.5
+
+**The score now has to prove it kept the brief.** The 0.3.4 run passed every
+notation gate and still sounded plain: 1.08 notes per syllable, 0.65 distinct
+bar patterns, a two-note oud answer, and a read-back that claimed a lift it did
+not measure. This release puts the style words and the ear tests into the run.
+
+### The brief and the length
+
+- **The brief carries a spine and a style ledger.** Every style word is kept,
+  adapted, scheduled or dropped, and each row carries its price. Declared
+  targets have numbers; the interpreter may waive a test only with a reason.
+- **The tempo is chosen from a room table before the brief.** The scan supplies
+  the form's bars, the table shows seconds and beats per syllable at each
+  tempo, and the first fitting tempo is marked. The composer cannot change it.
+
+### The form and the plan
+
+- **`form-plan` is a dry run.** It prints the proposed growth and the total
+  bars and seconds; `--apply` writes. A growth past the brief's ceiling is
+  refused with both numbers. Two choruses with the same name keep separate
+  budgets.
+- **`plan.json` comes before the fill.** It commits section means, line ends,
+  the hook and the climax. `validate_and_inspect.py --plan` measures the score
+  against them and prints the delta.
+
+### The ear tests
+
+- **The five tests are a hard craft report.** Phrasing, tessitura, variation,
+  counterpoint and climax, plus every declared target, appear on the card.
+  `--strict` fails a `FAIL` row unless the brief waived it. A bare ABC prints
+  `CRAFT not checked (no report)` and does not gate.
+- **The read-back is measured.** `paper.py measure-readback` writes the five
+  numbers and a generated sentence; `check --craft` rejects an edited number
+  and an excuse on a passing answer. `--contour` and `--matrix` are reviewer
+  views.
+- **The composer has a numbered revision loop.** Inspect, revise the named
+  unit, recompile, up to three passes. The `song` agent re-runs the craft gate
+  and `song_state.py verify` checks the plan, the craft summary and the zip.
+
+### Build and evidence
+
+- **One build, one truth.** `install.sh` and the three release artifacts share
+  one source; `build_claude_skill.py --check` proves the claude upload matches.
+- **The reviewed 0.3.4 pack is a fixture and an archive.** It reproduces the
+  baseline: 1.08 notes per syllable, 0.65 distinct bars, +1.4 st verse lift, no
+  full-bar verse rest, two-note answers, and the same fail set.
+- **The mandatory-reading limit rises by 2,700 B.** The new rules are in
+  `SKILL.md`; the numbers stay in the references.
+
 ## 0.3.4
 
 **The length comes from the words, and the corpus is finally offered.** The

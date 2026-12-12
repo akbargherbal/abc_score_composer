@@ -1,0 +1,522 @@
+{
+  "schema": "lyrics_scan/1",
+  "parameters": {
+    "key": "Dm",
+    "maqam": "kurd",
+    "meter": "4/4",
+    "tempo": 104
+  },
+  "totals": {
+    "lines": 24,
+    "bayts": 12,
+    "syllables": 342,
+    "letters": 816,
+    "estimated_lines": 0
+  },
+  "lines": [
+    {
+      "id": "verse_1.L1",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_1.L2",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_1.L3",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 2,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_1.L4",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 2,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_1.L5",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 3,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_1.L6",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 3,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_1.L7",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 4,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_1.L8",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 4,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "chorus.L1",
+      "section": "chorus",
+      "section_name": "Chorus",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "chorus.L2",
+      "section": "chorus",
+      "section_name": "Chorus",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L1",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L2",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L3",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 2,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L4",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 2,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L5",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 3,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L6",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 3,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L7",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 4,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "verse_2.L8",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 4,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "chorus_2.L1",
+      "section": "chorus_2",
+      "section_name": "Chorus 2",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "chorus_2.L2",
+      "section": "chorus_2",
+      "section_name": "Chorus 2",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "bridge.L1",
+      "section": "bridge",
+      "section_name": "Bridge",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "bridge.L2",
+      "section": "bridge",
+      "section_name": "Bridge",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "outro.L1",
+      "section": "outro",
+      "section_name": "Outro",
+      "text": "...",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    },
+    {
+      "id": "outro.L2",
+      "section": "outro",
+      "section_name": "Outro",
+      "text": "...",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": 14,
+      "syllable_count": 14,
+      "letters": 34,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        9.2,
+        13.8
+      ]
+    }
+  ]
+}
