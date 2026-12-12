@@ -210,9 +210,10 @@ targets. A repeated section named exactly the same gets `same_as` with a new
 `compile_abc.py --skeleton sk.json --fill fill.json` reads `fill[section]` as
 one `[voc, ins]` row per skeleton bar. A row may be a dict with `voc`, `ins`,
 `ch`, `syl` (or `[voc, ins, ch, syl]`): `ch`/`syl` override skeleton defaults.
-`same_as` sections must not appear. `meta`/`motifs` are optional.
+`same_as` sections must not appear. `meta`/`motifs` are optional. The full
+envelope and the rest-bar forms are in `references/inputs.md`.
 `compile_abc.py --check` needs no `-o`: it reports all bar errors and
-craft/variety, writes nothing.
+craft/variety, writes nothing; `--check-fill` checks the fill alone.
 
 ## Report line map
 

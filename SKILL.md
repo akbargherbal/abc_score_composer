@@ -22,6 +22,16 @@ The skill lives at `.opencode/skills/abc-score-writer`. Run its scripts with
 `python3 <skill>/scripts/paper.py ...`.
 <!-- environment:end -->
 
+The loop, in order. Every accepted value is in `references/inputs.md`.
+
+1. `intake_lyrics.py --scan` — words to `lyrics_scan.json`.
+2. `song_budget.py` — the room table and the tempo ceiling.
+3. `brief.json` — parameters, duration, spine and style ledger.
+4. `paper.py form-plan` — the bar budget per section.
+5. `paper.py plan`, then `fill.json` — the music.
+6. `validate_and_inspect.py --strict` — the card and `craft.json`.
+7. `package_out.py` — `out.zip`.
+
 Every song lives in one folder:
 
 ```text
@@ -39,8 +49,10 @@ An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
 
 ## 1. Brief
 
-Run the scan, then the room table, then write the brief. The tempo is the
-interpreter's; a faster tempo is chosen before the brief, never after.
+Run the scan, then the room table, then write the brief. In one unattended or
+claude.ai conversation you are also the interpreter: choose the tempo from the
+room table, inside the owner's range, before the brief, and record the reason
+in `assumptions`. After the brief is written the tempo is fixed.
 
 ```bash
 python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics.txt \
@@ -96,7 +108,7 @@ Check the arithmetic before a note: total time = bars × beats ÷ tempo. Start
 from the brief's `bar_budget`. `duration.max_seconds` and the derived
 `ceiling_seconds` are the wall; `min_seconds` is the owner's wish, and a shorter
 song is fine. If the sum cannot fit the ceiling, change the bar count, not the
-tempo. The tempo is the interpreter's.
+tempo; the brief's tempo is fixed once written.
 
 `shape.json` is the page the owner hears:
 
@@ -130,9 +142,8 @@ choruses with the same name get separate budgets; matching starts from the
 section id.
 
 If the proposed growth would push the song past the brief's `ceiling_seconds`,
-the command writes neither file and exits 2 with both. Do not raise the
-tempo yourself. Either return the brief to the interpreter for a faster
-tempo, or keep the written bars and say why:
+the command writes neither file and exits 2 with both. The tempo is already
+fixed; do not raise it now. Keep the written bars and say why:
 
 ```bash
 python3 <skill>/scripts/paper.py form-plan <song-dir> \
@@ -374,7 +385,8 @@ with `scripts/corpus_use.py`; details: `references/corpus.md`.
   install packages; a local host that wants the check follows the README in
   the repository.
 
-**References:** `references/paper.md` (the four artifacts and the brief schema),
+**References:** `references/inputs.md` (every accepted plan and fill value),
+`references/paper.md` (the four artifacts and the brief schema),
 `references/gates.md` (hard gates), `references/vocal_craft.md` (craft),
 `references/metrics.md` (measurements), `references/blueprint_schema.md` (fill
 and form schema), `references/maqam.md` (degrees), `references/corpus.md`

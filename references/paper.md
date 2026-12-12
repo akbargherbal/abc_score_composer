@@ -254,7 +254,8 @@ or intensity. Fix the plan by hand if the shape cannot express something;
 
 ## The plan
 
-`plan.json` is the musical plan, committed before the fill.
+`plan.json` is the musical plan, committed before the fill. Accepted values for
+every field are in `references/inputs.md`.
 
 ```json
 {"schema": "plan/1", "form": "mazhab",

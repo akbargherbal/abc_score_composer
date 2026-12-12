@@ -20,6 +20,7 @@ SKILL_ID="abc-score-writer"
 ALLOWLIST=(
   SKILL.md
   references/blueprint_schema.md
+  references/inputs.md
   references/metrics.md
   references/vocal_craft.md
   references/maqam.md

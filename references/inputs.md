@@ -1,0 +1,119 @@
+# Inputs: what `plan.json` and `fill.json` accept
+
+This is the page to open when you are about to type a plan or a fill. The
+structural examples stay in `references/paper.md` and
+`references/blueprint_schema.md`; this page lists the accepted values in one
+place.
+
+## 1. Plan enums
+
+`paper.py plan` writes every section and line. Fill the fields below. A value
+that is not listed here fails `paper.py check --require-plan`.
+
+| Field | Accepted | Notes |
+|---|---|---|
+| `sections[].id` | a section id from `shape.json` | every shape section must appear |
+| `sections[].mean_pitch` | integer MIDI 0–127 | required when the section has `vocal_bars > 0` |
+| `sections[].texture` | any non-empty text | free text, not an enum |
+| `sections[].voices` | non-empty list of strings | e.g. `["voc", "oud"]` |
+| `sections[].second_voice` | `answer`, `silent`, `pedal` | exactly one |
+| `lines[].id` | a line id from `lyrics_scan.json` | e.g. `verse_1.L1` |
+| `lines[].cadence` | any non-empty text | free text, not an enum |
+| `lines[].end_degree` | `1`–`7` with optional `b`/`#` and `+`/`-` | e.g. `5`, `b2`, `1+` |
+| `hook.bars` | integers inside `1..total_bars` | at least one |
+| `hook.statements[].bar` | an integer inside `1..total_bars` | no duplicate bars |
+| `hook.statements[].change` | any non-empty text | e.g. `tail` |
+| `climax.bar` | an integer inside `1..total_bars` | |
+| `climax.prepared_by` | a plan section id | the section that prepares the peak |
+
+`paper.py plan` writes `plan.json` with these fields empty. Fill them before a
+note; `paper.py check --require-plan` refuses an empty field.
+
+## 2. The fill envelope
+
+`fill.json` is three top-level keys:
+
+```json
+{
+  "meta": {},
+  "motifs": {"R1": {"ins": "1:.25 b2:.25 1:.25 b7-:.25 1:1"}},
+  "fill": {
+    "verse_1": [
+      ["1:.5 b2:.5 1:1", "R1"],
+      ["5:.5 4:.5 3:1", "rest"]
+    ]
+  }
+}
+```
+
+- `meta` and `motifs` are optional.
+- `fill` is required: one key per section, one row per skeleton bar, in order.
+- A `same_as` section is filled through its source and must not appear.
+- An unknown section name is an error that names the known sections.
+
+Each row is one of:
+
+| Form | Meaning |
+|---|---|
+| `["voc", "ins"]` | the two voices |
+| `["voc", "ins", "ch", "syl"]` | plus a chord and a syllable range |
+| `{"voc": "...", "ins": "...", "ch": "...", "syl": "..."}` | the same, by name |
+
+`ch` and `syl` override the skeleton; omitted ones are kept.
+
+## 3. Rest bars
+
+- A **full-bar rest** is the string `rest`. In the skeleton the bar's `syl` is
+  `""`; in the fill the row is `["rest", "..."]`.
+- An **in-bar rest** is `r:<beats>` inside a voice string, e.g. `r:1 5:1`.
+- A **3-plus-1 line** is three sung bars and one answer bar. The last skeleton
+  bar of the line has `syl: ""`; its fill row starts with `rest`. The words fit
+  the first three bars. Intake then needs `--allow-dense` with the reason.
+
+```json
+{"ch": "Gm", "syl": ""}
+```
+
+```json
+["rest", "r:1 5:1"]
+```
+
+`author_fill.py --derive-syl` leaves a trailing empty-`syl` bar alone and cuts
+the line into the bars that carry it.
+
+## 4. Key, octave and range
+
+`1` is the tonic in octave 4. In Dm that is D4 (MIDI 62); `1+` is D5 (74), and
+`b2` is Eb4 (63). Accidentals go before the degree, octave marks after it.
+
+`meta.vocal_range` is `[low, high]` in MIDI, default `[51, 91]` (Eb3 to G6). A
+low degree in a high key can fall under the low bound. Example: in Dm, `5-` is
+A3 (57), inside the range; in Gm, `5-` is D3 (50), one semitone under it. Pick
+the key that keeps the written degrees inside the range, or transpose the
+line.
+
+## 5. Command names
+
+Both are real and do different jobs:
+
+- `compile_abc.py ... --check-fill` checks the fill only. Use it while writing.
+- `compile_abc.py ... --check` compiles the score in memory and reports every
+  error. Use it before the full build.
+
+## 6. Melisma
+
+The melisma rate is total vocal notes ÷ total syllables. Ornamenting a few line
+ends can reach the target; you do not need a note on every syllable.
+
+## 7. Merged verses
+
+The phrasing test runs per compiled section. If two verses are merged into one
+section, one full-bar rest between them satisfies the test; you do not need one
+rest for each verse.
+
+## 8. Why the plan comes first
+
+The plan is a commitment device. Writing `mean_pitch` after compiling would let
+the score define the promise, and the check would compare the score with
+itself. Write the plan first; `paper.py check --require-plan` refuses a plan
+that is missing a section or a line.
