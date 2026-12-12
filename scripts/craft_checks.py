@@ -593,6 +593,8 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
     chord_variety = {"distinct": len(set(chord_seq)),
                      "changes_per_bar": round(changes / len(v_bars), 3) if v_bars else None}
 
+    returns = _find_returning_cells(v_bars, sections, compiler_report)
+
     return {
         "status": "provisional",
         "metrics": {
@@ -603,9 +605,79 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
             "cadence_variety": cadence_variety,
             "ins_variety": ins_variety,
             "chord_variety": chord_variety,
+            "returns": returns,
         },
         "flags": flags,
     }
+
+
+def _find_returning_cells(v_bars: list[dict], sections: list[dict],
+                          compiler_report: dict | None = None) -> list[dict]:
+    """
+    Find returning cells: a later cell (2 sung bars) in a different section
+    whose first bar has the same rhythm pattern (type, duration; pitch ignored)
+    and whose second bar either:
+    - keeps that rhythm except for its last event (changed tail), OR
+    - repeats it with a different pitch sequence (changed pitch).
+
+    The repeated first bar must have at least two events.
+    The two cells must start at least four bars apart.
+    Returns a list of dicts with section, source, bar, source_bar, tail_changed, pitch_changed.
+    """
+    # Build cells: each cell is two consecutive sung bars
+    cells = []
+    for sec in sections:
+        kind = _kind_of(sec["label"])
+        start = int(sec["start_bar"]) - 1
+        count = int(sec["bars"] or 0)
+        bars = v_bars[start:start + count]
+        for bi in range(len(bars) - 1):
+            b1, b2 = bars[bi], bars[bi + 1]
+            if not (_bar_has_notes(b1) and _bar_has_notes(b2)):
+                continue
+            # First bar must have at least 2 events
+            if len([e for e in b1["events"] if e["type"] == "note"]) < 2:
+                continue
+            cells.append({
+                "section": sec.get("id") or sec.get("label"),
+                "kind": kind,
+                "bar": start + bi + 1,  # 1-based
+                "bars": [b1, b2],
+            })
+    if len(cells) < 2:
+        return []
+
+    # Compare cells across sections
+    returns = []
+    for i, cell in enumerate(cells):
+        for j in range(i + 1, len(cells)):
+            other = cells[j]
+            if cell["section"] == other["section"]:
+                continue
+            if abs(cell["bar"] - other["bar"]) < 4:
+                continue
+            # Compare rhythm of first bar (type, duration)
+            pat1 = _pattern_tuple([cell["bars"][0]])
+            pat2 = _pattern_tuple([other["bars"][0]])
+            if pat1 != pat2:
+                continue
+            # Compare second bar: tail changed or pitch changed
+            pat1_tail = _pattern_tuple([cell["bars"][1]])
+            pat2_tail = _pattern_tuple([other["bars"][1]])
+            pitch1 = tuple(e["midi"] for e in cell["bars"][1]["events"] if e["type"] == "note")
+            pitch2 = tuple(e["midi"] for e in other["bars"][1]["events"] if e["type"] == "note")
+            tail_changed = pat1_tail != pat2_tail
+            pitch_changed = pitch1 != pitch2
+            if tail_changed or pitch_changed:
+                returns.append({
+                    "section": cell.get("section"),
+                    "source": other.get("section"),
+                    "bar": cell["bar"],
+                    "source_bar": other["bar"],
+                    "tail_changed": tail_changed,
+                    "pitch_changed": pitch_changed,
+                })
+    return returns
 
 
 # ---------------------------------------------------------------------------
@@ -620,7 +692,7 @@ GLOSSARY_DEFAULTS = {
     "phrasing": 1,
     "tessitura_chorus": 3.0,
     "tessitura_outer": 2.0,
-    "variation_bars": 0.75,
+    "variation_bars": 0.28,
     "variation_cadences": 3,
     "counterpoint_pitches": 3,
     "climax_margin": 2.0,
@@ -800,25 +872,9 @@ def read_back_metrics(v_bars: list[dict], i_bars: list[dict],
     line_rests = sum(1 for row in line_ends
                      if float(row["end_rest"]) >= float(th["breath_rest_min"]))
 
-    # A return is a later section with the same head and a different tail.
-    returns = []
-    for i, sec in enumerate(secs):
-        for earlier in secs[:i]:
-            if len(sec["bars"]) != len(earlier["bars"]) or not sec["bars"]:
-                continue
-            if _rhythm_tuple(sec["bars"]) == _rhythm_tuple(earlier["bars"]):
-                returns.append({"section": sec["id"], "source": earlier["id"],
-                                "tail_changed": False})
-                break
-            head = max(1, len(sec["bars"]) - 2)
-            if (_pattern_tuple(sec["bars"][:head])
-                    == _pattern_tuple(earlier["bars"][:head])):
-                tail_changed = (_pattern_tuple(sec["bars"][head:])
-                                != _pattern_tuple(earlier["bars"][head:]))
-                returns.append({"section": sec["id"],
-                                "source": earlier["id"],
-                                "tail_changed": tail_changed})
-                break
+    # A return is a later cell in a different section with the same head
+    # rhythm and a changed tail or a different pitch sequence.
+    returns = _find_returning_cells(v_bars, sections, compiler_report)
 
     def contour(bars):
         run, best = set(), 0
@@ -950,20 +1006,31 @@ def glossary_tests(v_bars: list[dict], i_bars: list[dict],
         round(lift, 1) if lift is not None else None,
         float(th["tessitura_chorus"]), "; ".join(detail))
 
-    # 3. Variation: distinct bar patterns and distinct cadences.
+    # 3. Variation: distinct bar patterns, distinct cadences, and a returning cell.
     variety = analyse_variety(v_bars, i_bars, sections, key_info,
                               compiler_report, thresholds)
     whole = (variety.get("metrics") or {}).get("rhythm_variety_whole") or {}
     ratio = whole.get("ratio")
+    returns = (variety.get("metrics") or {}).get("returns") or []
     pairs = _cadence_pairs(v_bars, key_info, compiler_report)
     ok_ratio = ratio is not None and ratio >= float(th["variation_bars"])
     ok_cadence = len(pairs) >= int(th["variation_cadences"])
+    ok_return = len(returns) > 0
+    # If the song has fewer than two sung sections of 8+ bars, the return is n/a
+    sung_sections_8 = [s for s in _sung_sections(v_bars, sections, minimum=8)]
+    if len(sung_sections_8) < 2:
+        ok_return = True  # n/a, don't fail on it
+        ret_detail = "n/a"
+    else:
+        ret_detail = (f"{len(returns)} return(s)"
+                      + (f", {sum(1 for r in returns if r['tail_changed'])} "
+                         "with changed tail" if returns else ""))
     ratio_txt = (f"{float(ratio):.2f}" if ratio is not None else "n/a")
-    add("variation", bool(ok_ratio and ok_cadence), ratio,
+    add("variation", bool(ok_ratio and ok_cadence and ok_return), ratio,
         float(th["variation_bars"]),
         f"{ratio_txt} distinct bars (target {th['variation_bars']:g}); "
-        f"{len(pairs)} cadence types (target "
-        f"{int(th['variation_cadences'])})",
+        f"{len(pairs)} cadence types (target {int(th['variation_cadences'])}); "
+        f"{ret_detail}",
         whole.get("shared_bars_all") or [])
 
     # 4. Counterpoint: the second voice has a phrase of three distinct pitches

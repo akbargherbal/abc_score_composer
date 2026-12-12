@@ -111,6 +111,38 @@ def test_the_corrected_pack_passes_every_test_and_target():
         assert load(craft)["summary"] == {"pass": 7, "fail": 0, "waived": 0}
 
 
+def test_the_good_pack_reports_one_return():
+    with tempfile.TemporaryDirectory() as tmp:
+        craft = os.path.join(tmp, "craft.json")
+        p = inspect(GOOD_ABC, GOOD_REPORT, craft)
+        assert p.returncode == 0, p.stdout + p.stderr
+        rows = card_rows(p.stdout)
+        assert rows["variation"]["status"] == "PASS"
+        assert "return(s)" in rows["variation"]["detail"]
+        data = load(craft)
+        returns = data["read_back"]["return"]["returns"]
+        assert returns, "the good fixture needs one returning cell"
+        assert any(row.get("tail_changed") or row.get("pitch_changed")
+                   for row in returns)
+
+
+def test_a_pack_without_a_return_fails_variation():
+    with tempfile.TemporaryDirectory() as tmp:
+        abc, report, craft = copy_good(tmp)
+        with open(abc, encoding="utf-8") as f:
+            text = f.read()
+        # Restore the old chorus rhythm: the returning cell is gone, but the
+        # distinct-bar ratio is still high.
+        with open(abc, "w", encoding="utf-8") as f:
+            f.write(text.replace("c16|c4c12|", "c6c2c8|c6c4c6|", 1))
+        p = inspect(abc, report, craft)
+        assert p.returncode == 0, p.stdout + p.stderr
+        rows = card_rows(p.stdout)
+        assert rows["variation"]["status"] == "FAIL"
+        assert "0 return(s)" in rows["variation"]["detail"]
+        assert "0.98 distinct bars" in rows["variation"]["detail"]
+
+
 def test_a_bare_abc_says_not_checked_and_does_not_gate():
     p = run([VALIDATOR, os.path.join(BASE, "tests", "fixtures", "good",
                                      "s00.abc"), "--strict"])
