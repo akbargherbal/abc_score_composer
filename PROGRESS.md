@@ -3,8 +3,8 @@
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 470 passed, 4 skipped, 0 failed
-Last: W4a variation 0.28 with a returning-cell check; the good fixture passes.
-Next: W4c the craft example model.
+Last: W4c the craft example model passes 5/5 with a return and a 3+1 line.
+Next: W5 one authoring page; the fast path.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
@@ -25,7 +25,7 @@ The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 - [x] W3c 3-plus-1 line; the false warnings
 - [x] W4a variation 0.28 and the return check
 - [x] W4b the docs match the gate
-- [ ] W4c an example that passes 5/5
+- [x] W4c an example that passes 5/5
 - [ ] W5 one authoring page; the fast path
 - [ ] W6 the ledger groups and the record minimum
 - [ ] W7 release build, E2E with and without `abc2midi`

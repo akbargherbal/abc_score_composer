@@ -242,6 +242,11 @@ Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
 with `compile_abc.py ... --check-fill` before a full compile. Hand-write a bar
 only to override it.
 
+When a bar needs a model, open `assets/example_craft_fill.json`: it is a small
+score that passes all five ear tests, keeps a returning cell with a changed
+tail, and ends each sung section on a full-bar answer. The shipped
+`assets/example_fill.json` teaches the grammar only.
+
 Before you cut a line into bars, look at the shapes the corpus uses at this
 meter and syllable count:
 

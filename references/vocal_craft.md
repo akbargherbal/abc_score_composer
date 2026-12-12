@@ -83,7 +83,14 @@ What the ear gets:
 
 The matching intro, chorus and outro are in
 `assets/example_blueprint.json`; the compiled result is
-`assets/example_song.abc`.
+`assets/example_song.abc`. That file teaches the fill grammar; it is not the
+craft model.
+
+The craft model is `assets/example_craft_blueprint_skeleton.json` with
+`assets/example_craft_fill.json`: it passes all five ear tests, carries a
+returning cell with a changed tail, has one full-bar answer bar per sung
+section, and rises to a prepared climax. Use it when a bar needs an example of
+a score that passes the card.
 
 The `ins` line here demonstrates bar-filling grammar, not the reference
 texture; see **Instrument texture** below.

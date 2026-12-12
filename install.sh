@@ -40,6 +40,9 @@ ALLOWLIST=(
   assets/example_fill.json
   assets/example_blueprint.json
   assets/example_song.abc
+  assets/example_craft_blueprint_skeleton.json
+  assets/example_craft_fill.json
+  assets/example_craft_intake.json
   scripts/abc_common.py
   scripts/check_lyrics.py
   scripts/author_fill.py
