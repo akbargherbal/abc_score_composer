@@ -1,212 +1,221 @@
 # abc-score-writer
 
-A lean, deterministic skill for composing SheetSage2-style two-voice ABC
-scores from Arabic lyrics and a style prompt.
+Turn a lyrics-and-style paste into a complete two-voice Arabic song score in
+ABC.
 
-The model writes a **Blueprint** (scale degrees, beats, syllables, chords,
-motifs). Python does the notation math and validation. No third-party packages.
+The model writes the music. Deterministic Python tools handle notation maths,
+bar sums, syllable alignment, maqam spelling and abc2midi validation. The tools
+measure; they do not compose. A report is a question, not an order.
 
-This is a clean-room replacement for the legacy `02_maqam-score`
-patch-by-patch workflow. The old architecture mixed composition with notation
-repair; this one separates them: the model composes, the compiler and
-inspector measure, and the model patches the Blueprint rather than the ABC.
+## Quickstart
 
-Version 0.2.x adds the missing **vocal craft** layer. The corpus can measure a
-transcription, but it has no lyrics, so it cannot tell whether a tune follows
-the words. Since 0.2.19 the default inspector card is deliberately minimal:
-hard gates, the lyric `DURATION` result and the measured vocal range. CRAFT,
-target comparison, variety, PACE and corpus bands remain in the JSON and under
-`--verbose`; the source match is reviewer-only (`--sources`). They are
-references measured on a small sample, not targets, and the agent is not asked
-to chase them. Since 0.2.7 the score length
-is bounded by the Arabic letter count in the lyrics. Form plans, per-bar meter,
-intra-bar chords and declared style exceptions are optional Blueprint features.
-Since 0.2.8 a `compile_abc.py --check` dry run reports all fill problems at
-once, and `references/metrics.md` is the single source of truth for every
-number. The rules, terminology and a worked eight-bar bayt are in
-`references/vocal_craft.md`; profile provenance is in `references/corpus.md`.
-All bands are provisional and advisory.
+1. Unzip `docs/templates/abc-song-template-0.3.3.zip` and open the
+   `song-workspace/` folder.
+2. Paste the lyrics and the style. The session opens with `song` as the default
+   agent.
+3. Leave. The run does not ask questions.
+4. Return and open `songs/<run>/out.zip`. `status.json` and `RUN.md` say what
+   happened.
 
-## Quick start
+The output is the ABC score. `abc2midi` and the owner's synth are the next step;
+this release does not render audio.
 
-Run these from the installed skill folder (the repository root in a checkout):
+## The run
 
-```bash
-SKILL=/path/to/project/.opencode/skills/abc-score-writer
-
-python3 "$SKILL/scripts/intake_lyrics.py" --in prompt.txt -o intake.json \
-  --skeleton blueprint_skeleton.json
-
-# optional: a target form
-python3 "$SKILL/scripts/intake_lyrics.py" --in prompt.txt -o intake.json \
-  --skeleton blueprint_skeleton.json \
-  --form-plan form.json
-
-python3 "$SKILL/scripts/compile_abc.py" \
-  --skeleton blueprint_skeleton.json --fill fill.json -o song.abc \
-  --intake intake.json --report song.report.json \
-  --validation-out song.validation.abc --strict
-
-python3 "$SKILL/scripts/validate_and_inspect.py" song.abc \
-  --report song.report.json --validation song.validation.abc \
-  --abc2midi /path/to/abc2midi
+```text
+owner pastes lyrics + style
+  -> song writes input.txt and status.json
+  -> interpreter writes lyrics.txt, style.txt and brief.json
+  -> song runs render-brief and check-brief --require-parameters --require-duration
+  -> composer writes the shape, score, record, read-back and out.zip
+  -> song verifies, writes status.json done and RUN.md
+  -> owner opens out.zip
 ```
 
-Write `voc`/`ins` rows in `fill.json`; `syl` defaults to the skeleton but may
-be overridden per bar. The skeleton carries a silent starting chord order, so
-the score compiles without a harmony decision. The inspector prints the hard
-gates, the lyric `DURATION` result and the vocal range; add `--verbose` for the
-full measurement card. `--line-plan plan` prints an optional line card; the
-default intake omits it. The 0.2.17 duration window still applies.
+`song` is a primary agent. `interpreter` and `composer` are subagents. The
+parent passes paths, not file contents. The composer never reads `input.txt` or
+`style.txt`.
 
-The delivered `song.abc` uses the YuE2 native two-voice layout: paired
-`V: Vocal` / `V: Ins` blocks, one music line per voice, 1–4 bars per line, no
-`w:` lyrics, chord symbols on the vocal, `Z` for silent bars, and a final
-full-bar rest stop bar when the last bar is not already a rest. The stop bar is
-a technical tail; `bars` and `predicted_seconds` stay the musical values, while
-`native.file_bars` / `native.file_seconds` describe the serialized file.
-`song.validation.abc` keeps the lyric `w:` rows and the older layout for
-abc2midi.
+In an unattended run the interpreter never asks. It chooses the most defensible
+value, marks it `assumed`, and records the reason in `assumptions`.
 
-### Lyric duration window
+## The composer loop
 
-Intake sizes the score from the words. From 0.2.15 a lyric with 400–800 Arabic
-letters (Unicode `Lo` in U+0600–U+06FF, so tashkeel, punctuation and Latin text
-do not count) uses the p95 fit `111.1 + 0.3126 × N`, rounded to ten seconds:
-the cap is 280 s at N = 553, the accepted window is 230–275 s. 328–399 and
-801–829 use the same window with a thin-data notice; outside 328–829 the old
-`0.371 s/letter` cap and tempo 74 are kept.
+```text
+brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
+```
 
-The window is filled with 4-bar instrumental blocks (intro and outro first,
-then interludes) and never by lengthening a verse or chorus line. The tempo
-starts at 66 BPM for 2/4 and 110 for 4/4, walks down until a block fits, and
-non-vocal bars stay at or below 20% (`share_max`). A tempo in the brief wins;
-if it needs a larger share, intake prints a warning instead of changing it.
-An explicit `--form-plan` is authoritative (the window is reported, not
-enforced), and `--no-fit-duration` keeps the header-derived form. The compiled
-score's report carries the window, and the inspector's `DURATION` line flags
-both an overrun above `max` and a score below `min`.
+1. **Brief.** The interpreter reads the paste and writes `brief.json`: key,
+   maqam, meter, tempo, then the checkable lines (`B1`, `B2`, …).
+2. **Scan.** The composer runs `paper.py scan-lyrics` so the words, not a
+   guess, set each section's bar budget.
+3. **Shape.** The composer builds `shape.json` before a note: sections, bars
+   taken from the scan, kinds, voice split, relations, anchors and the material
+   deliberately cut.
+4. **Form plan.** `paper.py form-plan` re-scans, turns the shape into
+   `form_plan.json`, and grows any section whose `vocal_bars` cannot hold its
+   lines. The plan is mandatory; lyric headers never decide the form.
+5. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
+   layout: tags, punctuation and line breaks are free, the word sequence is
+   not.
+6. **Write.** Intake builds the mechanical skeleton from the brief and the plan.
+   The composer writes `fill.json`, works anchors first, then fills, then
+   subtracts.
+7. **Inspect.** Compile and run the technical card. Fix every hard gate. Change
+   the smallest unit and recompile; never edit `song.abc`.
+8. **Read-back and record.** Answer the five questions about the finished score
+   and write the bars the owner can check.
+9. **Package.** Run both checks and zip the folder.
+
+## The song folder
+
+One song is one folder with fixed names, so tools never guess a path:
+
+```text
+input.txt               the owner's paste, verbatim
+style.txt               the style part, split out
+status.json             the run state
+RUN.md                  the human summary and output path
+lyrics.txt              the words, as given
+lyrics_working.txt      the composer's layout
+brief.json              brief.md
+shape.json              shape.md
+form_plan.json
+lyrics_scan.json
+intake.json
+blueprint_skeleton.json
+fill.json
+song.abc
+song.report.json
+song.validation.abc
+record.json             record.md
+read_back.json          read_back.md
+provenance.json         corpus material that was reused
+```
+
+JSON is for tools, Markdown is for the owner, and a pair shares a name. The
+archive keeps the pipeline order: `package_out.py` prefixes each file `00`–`14`.
+
+## Commands
+
+```bash
+# Owner pages
+python3 scripts/paper.py init song
+python3 scripts/paper.py add brief "the first line" --role spine
+python3 scripts/paper.py add shape --section "Verse 1" --id verse_1 --bars 8 --kind verse
+python3 scripts/paper.py scan-lyrics song
+python3 scripts/paper.py form-plan song
+python3 scripts/paper.py render song
+python3 scripts/paper.py check song
+
+# The brief gate and the run state
+python3 scripts/paper.py check-brief song --require-parameters --require-duration
+python3 scripts/paper.py render-brief song
+python3 scripts/song_state.py start song
+python3 scripts/song_state.py verify song
+python3 scripts/song_state.py done song --out-zip song/out.zip
+
+# Words
+python3 scripts/check_lyrics.py song
+python3 scripts/intake_lyrics.py --scan song/lyrics_working.txt -o song/lyrics_scan.json
+
+# Build
+python3 scripts/intake_lyrics.py --in song/lyrics_working.txt \
+  -o song/intake.json --skeleton song/blueprint_skeleton.json \
+  --form-plan song/form_plan.json --brief song/brief.json
+python3 scripts/compile_abc.py --skeleton song/blueprint_skeleton.json \
+  --fill song/fill.json -o song/song.abc --intake song/intake.json \
+  --report song/song.report.json --validation-out song/song.validation.abc --strict
+python3 scripts/validate_and_inspect.py song/song.abc \
+  --report song/song.report.json --validation song/song.validation.abc
+
+# Deliver
+python3 scripts/package_out.py --song-dir song -o song/out.zip
+```
+
+`validate_and_inspect.py` prints a technical card by default: bar count, errors,
+the section table and the shape evidence. `--reviewer` adds corpus bands, p50s
+and the target comparison for the owner. Bands never gate a score.
+
+## Hard gates
+
+Only these block delivery:
+
+- bar sums, syllable resolution (`syl_mismatch` / `no_syl`), grid and range;
+- an optional chord, motif, repeat, group or tie that does not resolve;
+- a missing or duplicate section, a broken meter, an empty score;
+- both voices covering the same bars, and the compiler's two-voice layout;
+- any abc2midi error or warning;
+- a duration that cannot be written on the grid.
+
+`references/gates.md` is the closed list. Everything else is a report.
+
+## Corpus and reuse
+
+The corpus is the owner's source material: copy, adapt, remix and reuse it. It
+is chosen after the shape, never before it. Intake does not print seeds or
+percentiles by default; they are reviewer material. Record what was reused in
+`provenance.json`; it is a receipt, not a warning. See `references/corpus.md`.
 
 ## Install
 
-The repository root **is** the skill folder. Install it with the allowlist
-script; it copies only runtime files, never `tests/`, `docs/`, release notes or
-development scripts:
-
 ```bash
-# from the repository root (the root is the skill folder)
-./install.sh --project /path/to/your/project
-# OpenCode:  /path/to/your/project/.opencode/skills/abc-score-writer
-./install.sh --project /path/to/your/project --claude
-# Claude Code: /path/to/your/project/.claude/skills/abc-score-writer
-./install.sh --global              # ~/.config/opencode/skills/abc-score-writer
-./install.sh --global --claude     # ~/.claude/skills/abc-score-writer
+./install.sh --project DIR     # the skill and the three agents
+./install.sh --global          # the current user's OpenCode folders
+./install.sh --list            # the runtime files and agent files
 ```
 
-The destination directory name **is** the skill ID: it must stay
-`abc-score-writer`, because OpenCode and Claude Code derive the skill name from
-the folder. `--force` replaces a non-empty destination; `--list` prints the
-allowlist without copying anything.
+`--project DIR` writes `DIR/.opencode/skills/abc-score-writer` and
+`DIR/.opencode/agents/{song,interpreter,composer}.md`. `--global` writes under
+`~/.config/opencode/`. The installer copies the three named agent files one at
+a time and never removes the agents folder; other agents survive `--force`.
 
-`abc2midi` is required for validation. Install it with your package manager
-(`apt-get install abcmidi`, `brew install abcMIDI`) or set `ABC2MIDI`.
+`--claude` installs the skill under `.claude/skills/` and prints a warning:
+agent files are OpenCode-only. `--force` replaces an existing skill
+install; `--smoke` runs the deployed end-to-end check and validates the agent
+files. The repository root is the skill folder. Tests, docs and development
+scripts are not copied.
 
-## Corpus profile
+To set the default agent by hand, add this to `opencode.json`:
 
-`assets/corpus_profile.json` is mined from the 670-file SheetSage2 corpus.
-`references/corpus.md` is the readable summary. Rerun the miner with:
-
-```bash
-python3 scripts/mine_corpus.py --corpus /path/to/670_arabic_songs_abc_scores \
-  --out assets/corpus_profile.json
+```json
+{"default_agent": "song"}
 ```
 
-## Target profile (0.2.6)
+Requires Python 3 and `abc2midi`. If it is missing: `apt-get update &&
+apt-get install abcmidi`, `brew install abcMIDI`, or set
+`ABC2MIDI=/path/to/abc2midi`.
 
-`assets/target_profile.json` (schema `target_profile/2`) holds reference
-measurements from the owner's four LoRA transcriptions of the same 28-line
-poem: meter/tempo defaults, the `[51, 91]` range gate, chord and Ins figures,
-melody ratios and pace. Section-dependent metrics are one-file evidence (`n=1`)
-from `goldfish_sectioned.abc`; the four-file bands are marked provisional. The
-numbers stay in the JSON and under `--verbose`; they are not orders. The corpus
-stays for structural statistics only. Regenerate from a folder of ABC files,
-the words, and a labelled file:
+## Dist
 
-```bash
-python3 scripts/measure_targets.py --abc-dir /path/to/transcriptions \
-  --lyrics words.txt --sectioned labelled.abc \
-  -o assets/target_profile.json
-```
+Three artifacts, three jobs:
 
-Every band is wide, provisional, and named with its source in the JSON. The
-The owner's real Style-block brief (`wolf_lyrics_style.txt`) was not in the fix
-pack, so intake was checked on the lyrics-only file.
+- `dist/abc-score-writer-0.3.3.skill` — the **runtime bundle**: the installed
+  skill and the three agents. No tests, no docs, no project config.
+- `dist/abc-score-writer-0.3.3.zip` — the **source archive**: the full
+  repository, including tests and docs.
+- `dist/abc-score-writer-0.3.3-claude.skill` — the **claude.ai upload**: the
+  top folder is `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
-## Optional abcsim assets (0.2.3)
-
-Three assets from `akbargherbal/abcsim` are shipped, all optional and read by
-scripts rather than by the model. Their provenance (tag, commit, SHA-256, and
-the AI-generated source corpus) is in `assets/PROVENANCE.md`.
-
-- **Phrase seeds.** `assets/phrase_bank.json` holds 48 real vocal phrases in
-  the Blueprint `degree:beats` grammar. Intake prints up to three matching
-  8-beat seeds by default (`--seeds N`, cap 3; `--seeds 0` opts out):
-
-  ```bash
-  python3 scripts/intake_lyrics.py --in prompt.txt -o intake.json \
-    --skeleton blueprint_skeleton.json --seeds 3
-  ```
-
-  Seeds are stdout-only: `intake.json` and the skeleton are unchanged. They
-  are offered only for 8-beat lines; a 16-beat shatr gets no seed rather than a
-  mismatched one. `mode=any` marks a fallback when the maqam has no matching
-  phrase. The whole block is capped at 400 bytes; each seed names its source
-  and bars.
-- **Source match (reviewer-only).** `scripts/novelty_check.py` compares a
-  compiled melody with `assets/corpus_fingerprints.bin` (a 630 KB bottom-256
-  sketch of 596 deduped songs, stamped threshold `0.08`). It prints a neutral
-  `SOURCE MATCH` line, with no status or verdict. The inspector shows it only
-  with `--sources`; default and `--verbose` are silent. It never fails a build
-  or rewrites a melody.
-- **Dedup profile candidate.** `assets/corpus_profile.dedup.candidate.json` is
-  for inspection only; `assets/corpus_profile.json` is unchanged.
-
-Coverage is uneven: the bank has 8 Kurd, 8 hijaz, 8 rast, 15 nahawand, and
-**1 bayati** phrase, and only 3 of 48 phrases are 16-beat. Bayati and 16-beat
-lines usually fall back or get no seed. The corpus is AI-generated (Suno,
-transcribed with SheetSage2), so a seed is a starting contour, not a quality
-guarantee. Phase 6 (does seeding help?) was not run in this environment; seeds
-therefore stay off by default.
+They are different files with different jobs. One runs in OpenCode; one is
+uploaded to claude.ai; one is the record.
 
 ## Tests
 
 ```bash
-ABC2MIDI=/path/to/abc2midi python3 -m unittest discover -s tests -p 'test_*.py'
+python3 -m pytest -q
+python3 tests/smoke_deployed.py <installed skill dir>
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.3.zip
 ```
 
-The tests cover Arabic syllabification and sadr/ajuz roles, the unvocalized
-fallback, a full compile/validate round trip, the report `line_map`,
-bar-sum/chord/syllable rejection, craft separation, the LoRA flags matrix and
-profile regeneration, form plans and per-bar meter, intra-bar chords, target
-comparison, accepted style flags, the intake `SCORE` stop, a miner smoke test,
-source-match controls, the syllable-driven line grid, and the seed budget,
-schema guard, and 16-beat rule. The 0.2.23 suite is 275 tests, 3 skipped.
+The suite needs `abc2midi` for the validation tests; without it they skip. The
+must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
 
-## Files
+## Where to read next
 
-- `SKILL.md` — the workflow the model follows.
-- `references/blueprint_schema.md` — full Blueprint schema, `line_map`, form plans, and error codes.
-- `references/metrics.md` — the one authoritative table of metric definitions, formulas, reference bands and sources.
-- `references/vocal_craft.md` — prosody, phrase shape, motif, register and form.
-- `references/corpus.md` — corpus percentiles, forms, chord loops, riffs, dedup note.
-- `assets/craft_thresholds.json` — provisional craft thresholds and calibration.
-- `assets/target_profile.json` — `target_profile/2`: LoRA range, tessitura, harmony, Ins/melody bands, defaults, and source.
-- `assets/example_*` — a working 30-bar example (prompt, intake, skeleton, Blueprint, ABC).
-- `assets/phrase_bank.json` — 48 optional 8/16-beat vocal phrases (`phrase_bank/2`).
-- `assets/corpus_fingerprints.bin` — bottom-256 source-match sketch (630 KB, threshold 0.08).
-- `assets/corpus_profile.dedup.candidate.json` — deduped profile candidate, inspection only.
-- `assets/PROVENANCE.md` — abcsim tag/commit, source corpus, SHA-256 for every asset.
-- `scripts/novelty_check.py` — stdlib-only neutral source matcher (reviewer-only).
-- `tests/fixtures/` — the reference scores, the form-plan fixture, the target/sectioned fixtures, and the source-match control.
-- `docs/DEBUG_SESSION_TEMPLATE.md` — the generic 0.2.23 debug-session zip and setup steps (session artifact; not installed by `install.sh`).
-- `docs/SESSION_CONTEXT.md` — the v0.2.23 debugging idea, state and reading order.
+- `docs/CONTEXT.md` — the one page a fresh session reads after `PROGRESS.md`.
+- `docs/ROLES.md` — the song, interpreter and composer roles, the modes, the
+  handoff and the unattended rule.
+- `docs/DECISIONS.md` — the live decisions.
+- `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
+- `docs/archive/PLAN_0.3.3.md` — the design record for this release.

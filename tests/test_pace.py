@@ -14,7 +14,9 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 ASSETS = os.path.join(BASE, "assets")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(BASE, "tests"))
 from abc_common import pace_fix  # noqa: E402
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 
 
 def run(args):
@@ -37,9 +39,11 @@ class PaceFixTests(unittest.TestCase):
         with open(prompt, "w", encoding="utf-8") as f:
             f.write("74 BPM\n[Verse 1]\n"
                     "يا ليلُ يا ليلُ يا ليلُ يا ليلُ...\n")
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
                  "-o", os.path.join(tmp, "intake.json"),
-                 "--skeleton", os.path.join(tmp, "skel.json")])
+                 "--skeleton", os.path.join(tmp, "skel.json"),
+                 "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn("PACE", p.stdout)
         self.assertNotIn("s/line", p.stdout)

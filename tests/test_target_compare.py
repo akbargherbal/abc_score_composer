@@ -15,7 +15,9 @@ SCRIPTS = os.path.join(BASE, "scripts")
 ASSETS = os.path.join(BASE, "assets")
 TARGET = os.path.join(BASE, "tests", "fixtures", "target")
 sys.path.insert(0, os.path.join(BASE, "scripts"))
+sys.path.insert(0, os.path.join(BASE, "tests"))
 from abc_common import DEFAULT_TARGETS  # noqa: E402
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 from validate_and_inspect import format_comparison  # noqa: E402
 
 
@@ -59,7 +61,8 @@ class TargetCompareTests(unittest.TestCase):
         self.assertTrue(any(d["metric"] == "chords" and not d["actionable"]
                             for d in data_bear["target_compare"]))
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
-                       bear, "--verbose", "--target-profile", PROFILE]).stdout
+                       bear, "--reviewer", "--target-profile",
+                       PROFILE]).stdout
         self.assertIn("chords", verbose)
         self.assertIn("REFERENCE", verbose)
 
@@ -151,8 +154,10 @@ class IntakeStopTests(unittest.TestCase):
     def test_trailing_score_is_not_lyrics(self):
         tmp = tempfile.mkdtemp(prefix="abc_stop_")
         out = os.path.join(tmp, "intake.json")
+        prompt = os.path.join(TARGET, "lyrics_only.txt")
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
-                 "--in", os.path.join(TARGET, "lyrics_only.txt"), "-o", out])
+                 "--in", prompt, "-o", out, "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         data = json.load(open(out, encoding="utf-8"))
         self.assertEqual(data["totals"]["lines"], 28)
@@ -174,7 +179,10 @@ class InfoCardTests(unittest.TestCase):
         self.assertNotIn("VARIETY FLAGS", card)
         verbose = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
                        self.bear, "--verbose"]).stdout
-        self.assertIn("VARIETY", verbose)
+        self.assertNotIn("VARIETY rhythm", verbose)
+        reviewed = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                        self.bear, "--reviewer"]).stdout
+        self.assertIn("VARIETY", reviewed)
         data = inspect(self.bear)
         self.assertEqual(data["craft"]["flags"], [])
         self.assertTrue(any(d["metric"] == "syl/s" and not d["actionable"]

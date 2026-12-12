@@ -14,6 +14,26 @@
 
 The test: the owner should never have to ask what a sentence means.
 
+## When you write a plan
+
+- Every plan has a housekeeping section, in the same shape as
+  `docs/PLAN_0.3.2.md` §5. This applies to docs-only plans too.
+- It names the branch, the baseline tag, one checkpoint per workstream, and the
+  release tag.
+- One commit per workstream item. Push after every commit. A step that is not
+  pushed is not done.
+- `PROGRESS.md` goes in the same commit: last item, next item, suite result.
+- Give the resume protocol: fetch, read the log and `PROGRESS.md`, run the
+  suite, continue at `Next`.
+- No force-push, squash or rebase of a shared branch.
+- If a push fails, say so, keep committing, and write a `git bundle` after each
+  step.
+- Do not commit generated output.
+- Do not ask between workstreams. Stop only for an open decision, a conflict
+  with the plan, a push you cannot fix, or the release tag.
+- If context runs low: finish the commit, run the suite, push, and write the
+  next item into `PROGRESS.md`.
+
 ## Before you push to GitHub
 
 - You check the docs you changed in this session. Not every `.md` file — only the

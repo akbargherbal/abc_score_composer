@@ -32,8 +32,28 @@ FORBIDDEN = [
 
 
 def run_install(*args, env=None):
-    return subprocess.run([INSTALL, *args], cwd=BASE, capture_output=True,
+    install_sh = INSTALL
+    # If install.sh is not executable (e.g., extracted from zip), run via bash
+    if not os.access(install_sh, os.X_OK):
+        return subprocess.run(["bash", install_sh, *args], cwd=BASE, capture_output=True,
+                              text=True, env=env)
+    return subprocess.run([install_sh, *args], cwd=BASE, capture_output=True,
                           text=True, env=env)
+
+
+def listed_sets():
+    p = run_install("--list")
+    assert p.returncode == 0, p.stderr
+    skill, agents, section = [], [], None
+    for line in p.stdout.splitlines():
+        line = line.strip()
+        if line == "[skill]":
+            section = "skill"
+        elif line == "[agents]":
+            section = "agents"
+        elif line:
+            (skill if section == "skill" else agents).append(line)
+    return skill, agents
 
 
 def frontmatter(path):
@@ -60,6 +80,9 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(version, repo_version)
             self.assertIn(dest, p.stdout)
             self.assertIn("skill ID: " + SKILL_ID, p.stdout)
+            agents = os.path.join(tmp, ".opencode", "agents")
+            for name in ("song.md", "interpreter.md", "composer.md"):
+                self.assertTrue(os.path.isfile(os.path.join(agents, name)), name)
 
     def test_claude_install_uses_the_claude_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -69,13 +92,15 @@ class InstallTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(dest, "SKILL.md")))
             self.assertFalse(os.path.exists(
                 os.path.join(tmp, ".opencode", "skills", SKILL_ID)))
+            self.assertFalse(os.path.exists(
+                os.path.join(tmp, ".opencode", "agents")))
+            self.assertIn("OpenCode-only", p.stdout)
 
     def test_allowlist_matches_the_deployed_tree(self):
         with tempfile.TemporaryDirectory() as tmp:
-            p = run_install("--list")
-            self.assertEqual(p.returncode, 0, p.stderr)
-            listed = [line for line in p.stdout.splitlines() if line.strip()]
+            listed, agents = listed_sets()
             self.assertGreater(len(listed), 20)
+            self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md"])
             dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
             p = run_install("--project", tmp)
             self.assertEqual(p.returncode, 0, p.stderr)
@@ -92,6 +117,14 @@ class InstallTests(unittest.TestCase):
             for rel in FORBIDDEN:
                 self.assertFalse(os.path.exists(os.path.join(dest, rel)), rel)
             self.assertFalse(any("__pycache__" in path for path in deployed))
+            agent_dest = os.path.join(tmp, ".opencode", "agents")
+            installed_agents = sorted(os.listdir(agent_dest))
+            self.assertEqual(installed_agents, sorted(agents))
+            for name in agents:
+                with open(os.path.join(BASE, "agents", name), "rb") as f:
+                    expected = f.read()
+                with open(os.path.join(agent_dest, name), "rb") as f:
+                    self.assertEqual(f.read(), expected, name)
 
     def test_existing_destination_needs_force(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -102,6 +135,22 @@ class InstallTests(unittest.TestCase):
             forced = run_install("--project", tmp, "--force")
             self.assertEqual(forced.returncode, 0, forced.stderr)
 
+    def test_force_keeps_an_unrelated_agent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            agents = os.path.join(tmp, ".opencode", "agents")
+            os.makedirs(agents)
+            other = os.path.join(agents, "other.md")
+            with open(other, "w", encoding="utf-8") as f:
+                f.write("---\ndescription: other\nmode: subagent\n---\n")
+            p = run_install("--project", tmp, "--force")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertTrue(os.path.isfile(other))
+            song = os.path.join(agents, "song.md")
+            with open(os.path.join(BASE, "agents", "song.md"), "rb") as f:
+                expected = f.read()
+            with open(song, "rb") as f:
+                self.assertEqual(f.read(), expected)
+
     def test_global_uses_home(self):
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, HOME=home)
@@ -109,6 +158,8 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stderr)
             dest = os.path.join(home, ".config", "opencode", "skills", SKILL_ID)
             self.assertTrue(os.path.isfile(os.path.join(dest, "SKILL.md")))
+            agents = os.path.join(home, ".config", "opencode", "agents")
+            self.assertTrue(os.path.isfile(os.path.join(agents, "song.md")))
             p = run_install("--global", "--claude", env=env)
             self.assertEqual(p.returncode, 0, p.stderr)
             dest = os.path.join(home, ".claude", "skills", SKILL_ID)

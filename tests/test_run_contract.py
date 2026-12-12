@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""0.3.1 W2: one stub run writes status.json and RUN.md."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATE = os.path.join(BASE, "scripts", "song_state.py")
+
+
+def run(*args):
+    return subprocess.run([sys.executable, STATE, *args], cwd=BASE,
+                          capture_output=True, text=True)
+
+
+def load(tmp):
+    with open(os.path.join(tmp, "status.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def make_delivery(tmp, brief=None):
+    brief = brief or {
+        "schema": "brief/1",
+        "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4",
+                       "tempo": 80},
+        "assumed": ["maqam"],
+        "assumptions": [{"field": "maqam", "value": "kurd",
+                         "why": "the style names Maqam Kurd"}],
+        "lines": [{"id": "B1", "role": "spine", "text": "the warning"}],
+        "style_decisions": [],
+    }
+    with open(os.path.join(tmp, "brief.json"), "w", encoding="utf-8") as f:
+        json.dump(brief, f)
+    for name in ("song.abc", "record.json", "read_back.json"):
+        with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+            f.write("{}" if name.endswith(".json") else "X:1\n")
+    for name in ("brief.md", "shape.md", "record.md", "read_back.md"):
+        with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+            f.write("# page\n")
+    out = os.path.join(tmp, "out.zip")
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("09_song.abc", "X:1\n")
+    return out
+
+
+def test_stub_run_moves_running_to_done():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = run("start", tmp)
+        assert p.returncode == 0, p.stderr
+        data = load(tmp)
+        assert data["schema"] == "run/1"
+        assert data["state"] == "running"
+        assert data["stage"] == "interpreter"
+        assert data["attempts"] == {"interpreter": 0, "composer": 0}
+        assert data["song_dir"] == os.path.abspath(tmp)
+        assert os.path.isfile(os.path.join(tmp, "RUN.md"))
+
+        assert run("attempt", tmp, "interpreter").returncode == 0
+        assert run("session", tmp, "interpreter", "ses_1").returncode == 0
+        assert run("stage", tmp, "composer").returncode == 0
+        out = make_delivery(tmp)
+        assert run("verify", tmp).returncode == 0
+        p = run("done", tmp, "--out-zip", out)
+        assert p.returncode == 0, p.stderr
+
+        data = load(tmp)
+        assert data["state"] == "done"
+        assert data["stage"] == "done"
+        assert data["out_zip"] == os.path.abspath(out)
+        assert data["interpreter_session"] == "ses_1"
+        assert data["attempts"]["interpreter"] == 1
+        run_md = open(os.path.join(tmp, "RUN.md"), encoding="utf-8").read()
+        assert os.path.abspath(out) in run_md
+        assert "**Key:** Dm" in run_md
+        assert "**Maqam:** kurd" in run_md
+        assert "**Meter:** 4/4" in run_md
+        assert "**Tempo:** 80" in run_md
+        assert "brief.md, shape.md, record.md, read_back.md" in run_md
+        assert "maqam: the style names Maqam Kurd" in run_md
+
+
+def test_failure_is_one_line_and_stops():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        p = run("fail", tmp, "--stage", "interpreter",
+                "--error", "brief.json: metre is not a parameter")
+        assert p.returncode == 1
+        data = load(tmp)
+        assert data["state"] == "failed"
+        assert data["stage"] == "interpreter"
+        assert data["error"] == "brief.json: metre is not a parameter"
+        assert "\n" not in data["error"]
+        run_md = open(os.path.join(tmp, "RUN.md"), encoding="utf-8").read()
+        assert "**State:** failed" in run_md
+        assert "brief.json: metre is not a parameter" in run_md
+
+
+def test_verify_names_the_missing_artifact():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        p = run("verify", tmp)
+        assert p.returncode == 1
+        assert "missing song.abc" in p.stderr
+
+
+def test_done_refuses_an_incomplete_delivery():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        with open(os.path.join(tmp, "song.abc"), "w", encoding="utf-8") as f:
+            f.write("X:1\n")
+        p = run("done", tmp)
+        assert p.returncode == 1
+        assert "cannot finish" in p.stderr
+        assert load(tmp)["state"] == "running"
+
+
+def test_show_reports_the_stage():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        p = run("show", tmp)
+        assert p.returncode == 0
+        assert "running" in p.stdout
+        assert "interpreter" in p.stdout

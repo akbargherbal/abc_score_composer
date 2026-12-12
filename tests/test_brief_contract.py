@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""0.3.1 W3: brief.json is a contract, not prose."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAPER = os.path.join(BASE, "scripts", "paper.py")
+
+VALID = {
+    "schema": "brief/1",
+    "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
+    "duration": {"min_seconds": 210, "max_seconds": 270},
+    "assumed": ["maqam"],
+    "assumptions": [
+        {"field": "maqam", "value": "kurd",
+         "why": "the style names Maqam Kurd"}
+    ],
+    "lines": [
+        {"id": "B1", "role": "spine", "text": "the warning"},
+        {"id": "B2", "role": "example", "text": "one line"},
+    ],
+    "style_decisions": [
+        {"kept": "oud", "dropped": "choir", "why": "space for the voice"}
+    ],
+}
+
+
+def run(args, cwd=BASE):
+    return subprocess.run([sys.executable, PAPER, *args], cwd=cwd,
+                          capture_output=True, text=True)
+
+
+def write_brief(tmp, data):
+    path = os.path.join(tmp, "brief.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    return path
+
+
+def check(tmp, *extra):
+    return run(["check-brief", tmp, *extra])
+
+
+def test_valid_unattended_brief_passes():
+    with tempfile.TemporaryDirectory() as tmp:
+        write_brief(tmp, VALID)
+        p = check(tmp, "--require-parameters", "--require-duration")
+        assert p.returncode == 0, p.stderr
+        assert "[brief] ok" in p.stdout
+
+
+def test_metre_is_rejected():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["parameters"]["metre"] = data["parameters"].pop("meter")
+        write_brief(tmp, data)
+        p = check(tmp, "--require-parameters")
+        assert p.returncode == 1
+        assert "metre" in p.stderr and "meter" in p.stderr
+
+
+def test_string_style_decisions_is_rejected():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["style_decisions"] = ["kept oud", "dropped choir"]
+        write_brief(tmp, data)
+        p = check(tmp, "--require-parameters")
+        assert p.returncode == 1
+        assert "style_decisions" in p.stderr
+
+
+def test_missing_parameter_passes_only_without_the_flag():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        del data["parameters"]["tempo"]
+        data["assumed"] = []
+        data["assumptions"] = []
+        write_brief(tmp, data)
+        assert check(tmp).returncode == 0
+        p = check(tmp, "--require-parameters")
+        assert p.returncode == 1
+        assert "missing parameter: tempo" in p.stderr
+
+
+def test_bad_tempo_values_are_rejected():
+    for tempo in ("80", 10, 999, True):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = json.loads(json.dumps(VALID))
+            data["parameters"]["tempo"] = tempo
+            write_brief(tmp, data)
+            p = check(tmp)
+            assert p.returncode == 1, tempo
+            assert "tempo" in p.stderr
+
+
+def test_bad_meter_is_rejected():
+    for meter in ("4", "four/four", "4/0"):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = json.loads(json.dumps(VALID))
+            data["parameters"]["meter"] = meter
+            write_brief(tmp, data)
+            p = check(tmp)
+            assert p.returncode == 1, meter
+            assert "meter" in p.stderr
+
+
+def test_bad_duration_is_rejected():
+    bad = [
+        "3:30-4:30",
+        {"min_seconds": 210},
+        {"min_seconds": 210, "max_seconds": 270, "target": 240},
+        {"min_seconds": "210", "max_seconds": 270},
+        {"min_seconds": 10, "max_seconds": 270},
+        {"min_seconds": 300, "max_seconds": 270},
+        {"min_seconds": True, "max_seconds": 270},
+    ]
+    for duration in bad:
+        with tempfile.TemporaryDirectory() as tmp:
+            data = json.loads(json.dumps(VALID))
+            data["duration"] = duration
+            write_brief(tmp, data)
+            p = check(tmp)
+            assert p.returncode == 1, duration
+            assert "duration" in p.stderr
+
+
+def test_duration_is_optional():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        del data["duration"]
+        write_brief(tmp, data)
+        p = check(tmp, "--require-parameters")
+        assert p.returncode == 0, p.stderr
+        p = check(tmp, "--require-parameters", "--require-duration")
+        assert p.returncode == 1
+        assert "missing duration" in p.stderr
+
+
+def test_non_contiguous_ids_and_bad_roles_are_rejected():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["lines"][1]["id"] = "B3"
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "id must be B2" in p.stderr
+
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["lines"][0]["role"] = "chorus"
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "role" in p.stderr
+
+
+def test_a_spine_is_required():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["lines"][0]["role"] = "example"
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "spine" in p.stderr
+
+
+def test_assumed_needs_a_matching_assumption():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["assumed"] = ["maqam", "tempo"]
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "tempo" in p.stderr
+
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["assumptions"][0]["value"] = "hijaz"
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "value does not match" in p.stderr
+
+
+def test_render_brief_writes_only_one_page_and_marks_assumed():
+    with tempfile.TemporaryDirectory() as tmp:
+        write_brief(tmp, VALID)
+        p = run(["render-brief", tmp])
+        assert p.returncode == 0, p.stderr
+        assert os.path.isfile(os.path.join(tmp, "brief.md"))
+        for name in ("shape.md", "record.md", "read_back.md"):
+            assert not os.path.exists(os.path.join(tmp, name)), name
+        text = open(os.path.join(tmp, "brief.md"), encoding="utf-8").read()
+        assert "**Maqam:** kurd (assumed: the style names Maqam Kurd)" in text
+        assert "**Duration:** 3:30-4:30 (210-270 s)" in text
+        assert "**B1** (spine): the warning" in text
+
+
+def test_set_param_writes_all_four():
+    with tempfile.TemporaryDirectory() as tmp:
+        write_brief(tmp, {"schema": "brief/1", "parameters": {},
+                          "lines": [{"id": "B1", "role": "spine",
+                                     "text": "x"}],
+                          "style_decisions": []})
+        p = run(["set-param", tmp, "key=Dm", "maqam=kurd", "meter=4/4",
+                 "tempo=80"])
+        assert p.returncode == 0, p.stderr
+        data = json.load(open(os.path.join(tmp, "brief.json"),
+                              encoding="utf-8"))
+        assert data["parameters"] == {"key": "Dm", "maqam": "kurd",
+                                      "meter": "4/4", "tempo": 80}

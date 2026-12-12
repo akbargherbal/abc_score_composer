@@ -26,8 +26,16 @@ import tempfile
 import zipfile
 from fractions import Fraction
 
-FIXED_SLOTS = ["01_intake.json", "02_blueprint_skeleton.json", "03_fill.json",
-               "04_song.abc", "05_song.report.json", "06_song.validation.abc"]
+FIXED_SLOTS = [
+    "00_lyrics.txt", "01_lyrics_working.txt",
+    "02_brief.json", "02_brief.md", "03_shape.json", "03_shape.md",
+    "04_form_plan.json", "05_lyrics_scan.json", "06_intake.json",
+    "07_blueprint_skeleton.json", "08_fill.json", "09_song.abc",
+    "10_song.report.json", "11_song.validation.abc",
+    "12_record.json", "12_record.md",
+    "13_read_back.json", "13_read_back.md",
+    "14_provenance.json",
+]
 SYL_RE = re.compile(r"@([^:\s]+):(\d+)-(\d+)")
 
 
@@ -56,6 +64,21 @@ def syllable_count(syl) -> int:
     for _line, start, end in SYL_RE.findall(str(syl or "")):
         total += int(end) - int(start) + 1
     return total
+
+
+def example_plan(assets: str, tmp: str) -> str:
+    """A form plan with the shipped example skeleton's section lengths."""
+    with open(os.path.join(assets, "example_blueprint_skeleton.json"),
+              encoding="utf-8") as f:
+        skel = json.load(f)
+    plan = {"schema": "form_plan/1", "sections": [
+        {"id": s["id"], "kind": s.get("kind", "verse"), "source": s["id"],
+         "bars": len(s.get("bars") or [])}
+        for s in skel.get("sections") or []]}
+    path = os.path.join(tmp, "form_plan.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(plan, f)
+    return path
 
 
 def make_fill(skeleton: dict) -> dict:
@@ -102,17 +125,29 @@ def main() -> int:
     assets = os.path.join(dest, "assets")
     tmp = tempfile.mkdtemp(prefix="abc_smoke_")
     try:
-        intake = os.path.join(tmp, "intake.json")
-        skeleton_path = os.path.join(tmp, "blueprint_skeleton.json")
-        fill_path = os.path.join(tmp, "fill.json")
-        abc = os.path.join(tmp, "song.abc")
-        report = os.path.join(tmp, "song.report.json")
-        validation = os.path.join(tmp, "song.validation.abc")
+        song = os.path.join(tmp, "song")
+        os.makedirs(song)
+        intake = os.path.join(song, "intake.json")
+        skeleton_path = os.path.join(song, "blueprint_skeleton.json")
+        fill_path = os.path.join(song, "fill.json")
+        abc = os.path.join(song, "song.abc")
+        report = os.path.join(song, "song.report.json")
+        validation = os.path.join(song, "song.validation.abc")
         out = os.path.join(tmp, "out.zip")
+        prompt = os.path.join(assets, "example_prompt.txt")
+        with open(prompt, encoding="utf-8") as f:
+            lyrics = f.read()
+        for name in ("lyrics.txt", "lyrics_working.txt"):
+            with open(os.path.join(song, name), "w", encoding="utf-8") as f:
+                f.write(lyrics)
+        with open(os.path.join(song, "lyrics_scan.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "lyrics_scan/1", "lines": []}, f)
 
         run([os.path.join(scripts, "intake_lyrics.py"),
-             "--in", os.path.join(assets, "example_prompt.txt"),
-             "-o", intake, "--skeleton", skeleton_path], dest)
+             "--in", prompt,
+             "-o", intake, "--skeleton", skeleton_path,
+             "--form-plan", example_plan(assets, song)], dest)
 
         with open(skeleton_path, encoding="utf-8") as f:
             skeleton = json.load(f)
@@ -130,10 +165,52 @@ def main() -> int:
         if not first.startswith("OK"):
             fail("inspector did not print an OK card: " + first)
 
+        with open(report, encoding="utf-8") as f:
+            report_data = json.load(f)
+        plan_path = os.path.join(song, "form_plan.json")
+        with open(plan_path, encoding="utf-8") as f:
+            plan = json.load(f)
+        sections = []
+        for sec in skeleton.get("sections") or []:
+            bars = len(sec.get("bars") or [])
+            if sec.get("same_as"):
+                bars = len(next(x for x in skeleton["sections"]
+                                if x["id"] == sec["same_as"])["bars"])
+            sections.append({"id": sec["id"],
+                             "name": sec["id"].replace("_", " ").title(),
+                             "bars": bars,
+                             "kind": sec.get("kind") or "verse"})
+        meta = skeleton.get("meta") or {}
+        brief = {"schema": "brief/1",
+                 "parameters": {"key": meta.get("key"),
+                                "maqam": meta.get("maqam"),
+                                "meter": meta.get("meter"),
+                                "tempo": meta.get("tempo")},
+                 "lines": [{"id": "B1", "role": "spine",
+                            "text": "the first line"}],
+                 "style_decisions": []}
+        shape = {"schema": "shape/1", "spine": "one pass",
+                 "sections": sections, "relations": [], "anchors": {},
+                 "cut": []}
+        record = {"schema": "record/1", "entries": [
+            {"bar": 1, "what": "the voice enters", "serves": "B1",
+             "alternative": "start with oud"}]}
+        answers = [{"question": q, "text": "answered in the score", "bar": 1}
+                   for q in ("stop", "height", "return", "second_line",
+                             "peak")]
+        for name, data in (("brief.json", brief), ("shape.json", shape),
+                           ("record.json", record),
+                           ("read_back.json", {"schema": "read_back/1",
+                                               "answers": answers})):
+            with open(os.path.join(song, name), "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+        with open(os.path.join(song, "provenance.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump([], f)
+        run([os.path.join(scripts, "paper.py"), "render", song], dest)
+
         run([os.path.join(scripts, "package_out.py"),
-             "--intake", intake, "--skeleton", skeleton_path,
-             "--fill", fill_path, "--abc", abc, "--report", report,
-             "--validation", validation, "-o", out], dest)
+             "--song-dir", song, "-o", out], dest)
 
         with zipfile.ZipFile(out) as z:
             names = z.namelist()

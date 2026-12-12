@@ -24,6 +24,8 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 ASSETS = os.path.join(BASE, "assets")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 
 import measure_footprint  # noqa: E402
 import novelty_check  # noqa: E402
@@ -136,19 +138,26 @@ class SourceMatchTests(unittest.TestCase):
 
 
 class SeedTests(unittest.TestCase):
-    def test_seeds_on_by_default(self):
+    def _plan(self, prompt, tmp):
+        return write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
+
+    def test_seeds_are_reviewer_only(self):
         tmp = tempfile.mkdtemp(prefix="abc_seed_default_")
         try:
             prompt = os.path.join(BASE, "tests", "prompts", "short_kurd.txt")
+            plan = self._plan(prompt, tmp)
             args = [INTAKE, "--in", prompt,
                     "-o", os.path.join(tmp, "intake.json"),
-                    "--skeleton", os.path.join(tmp, "skel.json")]
+                    "--skeleton", os.path.join(tmp, "skel.json"),
+                    "--form-plan", plan]
             default = run(args, check=True)
-            explicit = run(args + ["--seeds", "0"], check=True)
-            self.assertIn("SEED ", default.stdout)
+            reviewed = run(args + ["--reviewer"], check=True)
+            explicit = run(args + ["--reviewer", "--seeds", "0"], check=True)
+            self.assertNotIn("SEED ", default.stdout)
+            self.assertIn("SEED ", reviewed.stdout)
             self.assertIn("CORPUS ", default.stdout)
             self.assertNotIn("SEED ", explicit.stdout)
-            self.assertNotEqual(default.stdout, explicit.stdout)
+            self.assertNotEqual(reviewed.stdout, explicit.stdout)
         finally:
             for name in os.listdir(tmp):
                 os.remove(os.path.join(tmp, name))
@@ -166,7 +175,8 @@ class SeedTests(unittest.TestCase):
                 p = run([INTAKE, "--in", prompt,
                          "-o", os.path.join(tmp, "intake.json"),
                          "--skeleton", os.path.join(tmp, "skel.json"),
-                         "--seeds", "3"], check=True)
+                         "--form-plan", self._plan(prompt, tmp),
+                         "--reviewer", "--seeds", "3"], check=True)
                 lines = seed_lines(p.stdout)
                 self.assertLessEqual(seed_block_bytes(lines), 400, prompt)
                 for line in lines:
@@ -186,10 +196,12 @@ class SeedTests(unittest.TestCase):
         # Every example-prompt line is a 4-bar shatr (16 beats).
         tmp = tempfile.mkdtemp(prefix="abc_seed_16_")
         try:
-            p = run([INTAKE, "--in", os.path.join(ASSETS, "example_prompt.txt"),
+            prompt = os.path.join(ASSETS, "example_prompt.txt")
+            p = run([INTAKE, "--in", prompt,
                      "-o", os.path.join(tmp, "intake.json"),
                      "--skeleton", os.path.join(tmp, "skel.json"),
-                     "--seeds", "3"], check=True)
+                     "--form-plan", self._plan(prompt, tmp),
+                     "--reviewer", "--seeds", "3"], check=True)
             self.assertEqual(seed_lines(p.stdout), [])
         finally:
             for name in os.listdir(tmp):
@@ -204,11 +216,13 @@ class SeedTests(unittest.TestCase):
             bad = os.path.join(tmp, "bank.json")
             with open(bad, "w", encoding="utf-8") as f:
                 json.dump(bank, f)
-            p = run([INTAKE, "--in",
-                     os.path.join(BASE, "tests", "prompts", "short_kurd.txt"),
+            prompt = os.path.join(BASE, "tests", "prompts", "short_kurd.txt")
+            p = run([INTAKE, "--in", prompt,
                      "-o", os.path.join(tmp, "intake.json"),
                      "--skeleton", os.path.join(tmp, "skel.json"),
-                     "--seeds", "3", "--phrase-bank", bad], check=True)
+                     "--form-plan", self._plan(prompt, tmp),
+                     "--reviewer", "--seeds", "3", "--phrase-bank", bad],
+                    check=True)
             self.assertEqual(seed_lines(p.stdout), [])
         finally:
             for name in os.listdir(tmp):
@@ -228,11 +242,12 @@ class SeedTests(unittest.TestCase):
     def test_bayati_falls_back_to_mode_any(self):
         tmp = tempfile.mkdtemp(prefix="abc_seed_bayati_")
         try:
-            p = run([INTAKE, "--in",
-                     os.path.join(BASE, "tests", "prompts", "short_bayati.txt"),
+            prompt = os.path.join(BASE, "tests", "prompts", "short_bayati.txt")
+            p = run([INTAKE, "--in", prompt,
                      "-o", os.path.join(tmp, "intake.json"),
                      "--skeleton", os.path.join(tmp, "skel.json"),
-                     "--seeds", "3"], check=True)
+                     "--form-plan", self._plan(prompt, tmp),
+                     "--reviewer", "--seeds", "3"], check=True)
             lines = seed_lines(p.stdout)
             self.assertTrue(lines)
             self.assertTrue(any("mode=any" in line for line in lines))

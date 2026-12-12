@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""0.3.1: the three role files say the same order as the skill."""
+
+from __future__ import annotations
+
+import os
+import re
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as f:
+    VERSION = f.read().strip()
+ZIP = os.path.join(ROOT, "docs", "templates",
+                   f"abc-song-template-{VERSION}.zip")
+ROOT_DIR = "song-workspace/"
+COMPOSER = os.path.join(ROOT, "agents", "composer.md")
+INTERPRETER = os.path.join(ROOT, "agents", "interpreter.md")
+SONG = os.path.join(ROOT, "agents", "song.md")
+ORDER = ["**Brief.**", "**Shape.**", "**Form plan.**", "**Words.**",
+         "**Write.**", "**Inspect.**", "**Read-back and record, then deliver.**"]
+
+
+def read(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def test_template_zip_exists():
+    assert os.path.isfile(ZIP), ZIP
+    with zipfile.ZipFile(ZIP) as z:
+        names = z.namelist()
+    assert ROOT_DIR + ".opencode/agents/song.md" in names, names
+    assert ROOT_DIR + ".opencode/agents/composer.md" in names, names
+    assert ROOT_DIR + ".opencode/agents/interpreter.md" in names, names
+
+
+def test_composer_keeps_the_seven_step_order():
+    text = read(COMPOSER)
+    positions = []
+    for word in ORDER:
+        at = text.find(word)
+        assert at >= 0, word
+        positions.append(at)
+    assert positions == sorted(positions), positions
+
+
+def test_composer_has_no_old_loop():
+    text = read(COMPOSER).lower()
+    assert "intake -> fill -> compile" not in text
+    assert "intake->fill->compile" not in text
+
+
+def test_interpreter_names_the_four_failures_and_two_tests():
+    text = read(INTERPRETER)
+    for word in ("Mirror", "Novelist", "Diplomat", "Poet"):
+        assert word in text, word
+    assert "Substitution Test" in text
+    assert "And Therefore?" in text
+
+
+def test_interpreter_mentions_no_script():
+    text = read(INTERPRETER)
+    assert ".py" not in text, "script name in interpreter role"
+    assert not re.search(r"\bpython3?\b", text), "python in interpreter role"
+    for name in ("paper.py", "intake", "compile_abc", "package_out"):
+        assert name not in text, name
+
+
+def test_song_body_is_the_run_not_the_music():
+    text = read(SONG).lower()
+    assert "interpreter" in text
+    assert "composer" in text
+    assert "status.json" in text
+    assert "run.md" in text
+    assert "do not compose" in text

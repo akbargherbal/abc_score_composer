@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Install the abc-score-writer skill from this checkout.
+# Install the abc-score-writer skill and its OpenCode agents from this checkout.
 #
 # The repository root is the skill folder.  Only an explicit allowlist of
 # runtime files is copied: tests, docs, release notes and development scripts
 # never reach a user's project.  The destination directory name is the skill
 # ID, so it is always "abc-score-writer".
+#
+# The three agents live beside the skill:
+#   .opencode/agents/{song,interpreter,composer}.md
+# They are copied one file at a time.  The installer never removes the agents
+# folder; other agents may live there.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,6 +24,8 @@ ALLOWLIST=(
   references/vocal_craft.md
   references/maqam.md
   references/corpus.md
+  references/paper.md
+  references/gates.md
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json
@@ -32,16 +39,26 @@ ALLOWLIST=(
   assets/example_blueprint.json
   assets/example_song.abc
   scripts/abc_common.py
+  scripts/check_lyrics.py
   scripts/author_fill.py
   scripts/compile_abc.py
+  scripts/corpus_use.py
   scripts/craft_checks.py
   scripts/intake_lyrics.py
   scripts/line_plan.py
   scripts/lyric_duration.py
   scripts/novelty_check.py
+  scripts/paper.py
   scripts/package_out.py
   scripts/prosody_weight.py
+  scripts/song_state.py
   scripts/validate_and_inspect.py
+)
+
+AGENT_FILES=(
+  song.md
+  interpreter.md
+  composer.md
 )
 
 usage() {
@@ -51,14 +68,19 @@ Usage:
   ./install.sh --global  [--claude] [--force] [--smoke]
   ./install.sh --list
 
-  --project DIR   Install into DIR/.opencode/skills/abc-score-writer
-                  (or DIR/.claude/skills/abc-score-writer with --claude).
-  --global        Install into ~/.config/opencode/skills/abc-score-writer
-                  (or ~/.claude/skills/abc-score-writer with --claude).
+  --project DIR   Install into DIR/.opencode/skills/abc-score-writer and
+                  DIR/.opencode/agents (or DIR/.claude/skills/abc-score-writer
+                  with --claude).
+  --global        Install into ~/.config/opencode/skills/abc-score-writer and
+                  ~/.config/opencode/agents (or ~/.claude/skills/abc-score-writer
+                  with --claude).
   --claude        Use the Claude Code skills folder instead of OpenCode's.
-  --force         Replace a non-empty destination directory.
-  --smoke         Run the deployed-folder smoke check after copying.
-  --list          Print the allowlist, one path per line, and copy nothing.
+                  Agent files are OpenCode-only; this prints a warning.
+  --force         Replace a non-empty skill destination and overwrite the three
+                  named agent files.  Other agents are never removed.
+  --smoke         Run the deployed-folder smoke check after copying, then
+                  validate the three agent files.
+  --list          Print the skill files and the agent files, and copy nothing.
 EOF
 }
 
@@ -109,7 +131,10 @@ while [ "$#" -gt 0 ]; do
 done
 
 if [ "$list_only" -eq 1 ]; then
+  echo "[skill]"
   printf '%s\n' "${ALLOWLIST[@]}"
+  echo "[agents]"
+  printf '%s\n' "${AGENT_FILES[@]}"
   exit 0
 fi
 
@@ -126,14 +151,18 @@ if [ -n "$project" ]; then
   project="$(cd "$project" && pwd)"
   if [ "$claude" -eq 1 ]; then
     dest="$project/.claude/skills/$SKILL_ID"
+    agents_dest=""
   else
     dest="$project/.opencode/skills/$SKILL_ID"
+    agents_dest="$project/.opencode/agents"
   fi
 elif [ "$global_mode" -eq 1 ]; then
   if [ "$claude" -eq 1 ]; then
     dest="$HOME/.claude/skills/$SKILL_ID"
+    agents_dest=""
   else
     dest="$HOME/.config/opencode/skills/$SKILL_ID"
+    agents_dest="$HOME/.config/opencode/agents"
   fi
 else
   echo "install.sh: pass --project DIR or --global" >&2
@@ -162,6 +191,26 @@ for rel in "${ALLOWLIST[@]}"; do
   cp -p "$src" "$dest/$rel"
 done
 
+agent_count=0
+if [ "$claude" -eq 1 ]; then
+  echo "[claude] agent files are OpenCode-only"
+else
+  mkdir -p "$agents_dest"
+  for name in "${AGENT_FILES[@]}"; do
+    src="$SCRIPT_DIR/agents/$name"
+    if [ ! -f "$src" ]; then
+      echo "install.sh: missing source file: agents/$name" >&2
+      exit 1
+    fi
+    if [ -e "$agents_dest/$name" ] && [ "$force" -ne 1 ]; then
+      echo "  kept: $agents_dest/$name (pass --force to overwrite)"
+      continue
+    fi
+    cp -p "$src" "$agents_dest/$name"
+    agent_count=$((agent_count + 1))
+  done
+fi
+
 dest="$(cd "$dest" && pwd)"
 count="$(find "$dest" -type f | wc -l | tr -d ' ')"
 
@@ -169,6 +218,11 @@ echo "Installed $SKILL_ID"
 echo "  destination: $dest"
 echo "  skill ID: $SKILL_ID"
 echo "  files: $count"
+if [ "$claude" -eq 1 ]; then
+  echo "  agents: skipped (OpenCode-only)"
+else
+  echo "  agents: $agents_dest ($agent_count copied)"
+fi
 
 if [ "$smoke" -eq 1 ]; then
   helper="$SCRIPT_DIR/tests/smoke_deployed.py"
@@ -177,4 +231,12 @@ if [ "$smoke" -eq 1 ]; then
     exit 1
   fi
   python3 "$helper" "$dest"
+  if [ "$claude" -eq 0 ]; then
+    checker="$SCRIPT_DIR/tests/check_agents.py"
+    if [ ! -f "$checker" ]; then
+      echo "install.sh: --smoke needs tests/check_agents.py in this checkout" >&2
+      exit 1
+    fi
+    python3 "$checker" "$agents_dest"
+  fi
 fi

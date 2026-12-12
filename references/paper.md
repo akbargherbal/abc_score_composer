@@ -1,0 +1,188 @@
+# Paper
+
+Four artifacts carry the composer's thinking. Each has a JSON source that the
+tools read and a Markdown page that the owner reads. `scripts/paper.py` owns the
+format; agents never hand-format a page.
+
+| Artifact | Source | Page | Written by |
+|---|---|---|---|
+| Brief | `brief.json` | `brief.md` | interpreter |
+| Shape | `shape.json` | `shape.md` | composer |
+| Record | `record.json` | `record.md` | composer |
+| Read-back | `read_back.json` | `read_back.md` | composer |
+
+## Commands
+
+```bash
+paper.py init <song-dir>
+
+# The song folder is the working directory, or pass --song-dir.
+paper.py add brief "text" [--role spine|exclusion|example] [--checkable "..."]
+paper.py add shape --section "Warning" --id warning --bars 8 --kind intro \
+    --vocal_bars 8 --instrumental_before 0 --instrumental_after 0 \
+    --job "state the warning"
+paper.py add shape --relation "the return answers the opening"
+paper.py add shape --anchor opening --bar 1
+paper.py add shape --anchor peak --bar 57
+paper.py add shape --anchor return --bar 121 --change tail
+paper.py add record --bar 96 --what "tail changed, head kept" \
+    --serves R4 --alternative "copy the chorus"
+paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
+
+paper.py check-brief <song-dir> [--require-parameters] [--require-duration]
+paper.py render-brief <song-dir>
+paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
+paper.py scan-lyrics <song-dir>
+
+paper.py render <song-dir>
+paper.py check <song-dir>
+paper.py form-plan <song-dir>
+```
+
+`paper.py add` works on the current folder by default. `--song-dir DIR` points
+it at a song folder elsewhere. `init`, `check-brief`, `render-brief`,
+`set-param`, `render`, `check`, `scan-lyrics` and `form-plan` take the folder
+as a positional argument. `render-brief` writes only `brief.md`; `render`
+writes all four pages.
+
+## The brief
+
+```json
+{"schema": "brief/1",
+ "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
+ "duration": {"min_seconds": 210, "max_seconds": 270},
+ "assumed": ["maqam"],
+ "assumptions": [
+   {"field": "maqam", "value": "hijaz",
+    "why": "the style names Maqam Hijaz"}],
+ "lines": [
+   {"id": "B1", "role": "spine", "text": "..."},
+   {"id": "B2", "role": "example", "text": "...", "checkable": "..."}],
+ "style_decisions": [
+   {"kept": "...", "dropped": "...", "why": "..."}]}
+```
+
+The parameters block is a field, not a numbered line. Its keys are exactly
+`key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.
+B1 is the spine. The tool numbers each added line B1, B2, ... and never
+renumbers.
+
+`duration` is the interpreter's time range for the finished song, in seconds.
+It is optional so an older brief still loads, but a live run writes it. The
+composer uses it to choose the bar count; it cannot change the tempo to make
+the arithmetic fit.
+
+In an unattended run every parameter is present. `assumed` names the values the
+interpreter chose; `assumptions` gives the field, the matching value and the
+reason. `check-brief --require-parameters` makes all four mandatory.
+`--require-duration` makes the range mandatory for a live run.
+
+`check-brief` rules:
+
+- `schema` is `brief/1`; `parameters` is an object with no unknown keys and no
+  `metre`;
+- `key` and `maqam` are non-empty strings; `meter` is `N/D`; `tempo` is an
+  integer from 20 to 300;
+- `duration`, when present, is an object with exactly `min_seconds` and
+  `max_seconds`, both integers from 30 to 1800, and `min_seconds` is smaller
+  than `max_seconds`;
+- `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
+  `exclusion` or `example`; text is non-empty; at least one line is a spine;
+- `style_decisions` is a list of objects with non-empty `kept`, `dropped` and
+  `why`;
+- `assumed` is a list of parameter names; `assumptions` covers every assumed
+  field with the same value and a reason.
+
+`render-brief` marks an assumed parameter on its line:
+`- **Maqam:** kurd (assumed: the style names Kurdish)`. A duration renders as
+`- **Duration:** 3:30-4:30 (210-270 s)`.
+
+## The shape
+
+```json
+{"schema": "shape/1", "spine": "...",
+ "sections": [
+    {"id": "s1", "name": "Warning", "bars": 8,
+     "vocal_bars": 8, "instrumental_before": 0, "instrumental_after": 0,
+     "kind": "intro",
+     "copy_from": null, "tag_from_bar": null, "meter_changes": []}],
+ "relations": [{"id": "R1", "text": "..."}],
+ "anchors": {"opening": {"bar": 1}, "peak": {"bar": 57},
+              "return": {"bar": 121, "change": "tail"}},
+ "cut": ["..."]}
+```
+
+Sections are the table. Relations are numbered R1, R2, ... by the tool. The
+three anchors are a separate field: opening, peak and return. The return carries
+its named change.
+
+A section id is also the form-plan `source`, so it should match the lyric
+section it takes its words from. `vocal_bars` plus the two instrumental counts
+is the voice split. `meter_changes` is a list of `{"bar": 5, "meter": "1/4"}`
+objects. The form plan never carries density or intensity.
+
+## The record
+
+```json
+{"schema": "record/1", "entries": [
+  {"bar": 96, "what": "tail changed, head kept",
+   "serves": "R4", "alternative": "copy the chorus"}]}
+```
+
+The record is a trace, not a quota. There is no count. Sort by bar on the page.
+`serves` is `-`, a B# or an R#. `-` means nobody specified that bar, and the
+check accepts it.
+
+## The read-back
+
+```json
+{"schema": "read_back/1", "answers": [
+  {"question": "stop", "text": "voice stops at bar 48", "bar": 48},
+  {"question": "height", "text": "median rises five semitones", "bar": 49},
+  {"question": "return", "text": "chorus returns with a new tail", "bar": 97},
+  {"question": "second_line", "text": "ins answers the voice at bar 64",
+   "bar": 64},
+  {"question": "peak", "text": "barest bar; only voice and oud", "bar": 57}]}
+```
+
+The five questions are fixed: `stop`, `height`, `return`, `second_line`,
+`peak`. A `null` bar is an admission: the shape asked for something the score
+did not deliver. The text must still name what happened. `check` accepts an
+admission and rejects an empty answer.
+
+## The form plan
+
+`paper.py scan-lyrics` measures the words and writes `lyrics_scan.json`. It
+reads `lyrics_working.txt` once that file exists, otherwise `lyrics.txt`.
+
+`paper.py form-plan` reads the shape's order, bars, kinds, voice split, metre
+changes and copy/tag fields, and writes `form_plan.json` in the existing
+`form_plan/1` schema. It re-scans the words first, so a missing or stale scan
+cannot under-budget the plan. If a section's `vocal_bars` are too few to hold
+its scanned lines, it grows them, adds the same delta to `bars`, writes the
+correction into `shape.json`, and prints every change. It warns when a section
+owns words but budgets zero vocal bars, and when a vocal section matches no
+scan section. It never writes density or intensity. Fix the plan by hand if the
+shape cannot express something; `check` then proves the plan still matches the
+shape.
+
+## What `check` resolves
+
+All rules are syntax:
+
+1. Every `serves` is `-`, a B# in `brief.json`, or an R# in `shape.json`.
+2. Every record and read-back bar is an integer in `1..bars` from
+   `song.report.json` (or the shape's total when the report is absent).
+3. Every anchor bar falls inside one section span.
+4. The form plan's section order and bar counts equal the shape's.
+5. The read-back has exactly the five question keys, no duplicates and no empty
+   answer.
+
+One break prints one line and exits 1:
+
+```text
+[check] record entry 3: R4 is not in brief.json or shape.json
+```
+
+The check resolves citations, not precedence. It cannot prove the shape was
+written before the notes.

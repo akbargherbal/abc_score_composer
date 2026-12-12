@@ -16,6 +16,7 @@ FORM = os.path.join(BASE, "tests", "fixtures", "form", "goldfish_form.json")
 LYRICS = os.path.join(BASE, "tests", "fixtures", "target", "lyrics_only.txt")
 sys.path.insert(0, os.path.join(BASE, "tests"))
 from test_intake_kinds import make_fill, _dur, _syl_count  # noqa: E402
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
 
 
 def run(args, check=False):
@@ -101,12 +102,12 @@ class FormPlanTests(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="abc_form_print_")
         out = os.path.join(tmp, "intake.json")
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", LYRICS,
-                 "-o", out, "--reviewer"])
+                 "-o", out, "--form-plan", FORM, "--reviewer"])
         self.assertIn("target form (n=1, measured)", p.stdout)
         self.assertIn("intro 17", p.stdout)
         self.assertNotIn("fill only voc/ins", p.stdout)
         default = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in",
-                       LYRICS, "-o", out])
+                       LYRICS, "-o", out, "--form-plan", FORM])
         self.assertNotIn("target form", default.stdout)
 
     def test_six_bar_verse_compiles(self):
@@ -128,9 +129,11 @@ class FormPlanTests(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="abc_interlude_")
         intake = os.path.join(tmp, "intake.json")
         skeleton = os.path.join(tmp, "skeleton.json")
+        prompt = os.path.join(BASE, "tests", "prompts", "short_kurd.txt")
+        plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
-                 "--in", os.path.join(BASE, "tests", "prompts", "short_kurd.txt"),
-                 "-o", intake, "--skeleton", skeleton])
+                 "--in", prompt,
+                 "-o", intake, "--skeleton", skeleton, "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         refs = ["@verse_1.L1:1-1", "@verse_1.L1:2-2", "@verse_1.L2:1-1",
                 "@verse_1.L2:2-2", "@verse_2.L1:1-1", "@verse_2.L1:2-2"]

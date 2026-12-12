@@ -5,24 +5,25 @@ print. Other documents link here instead of repeating a band. If a number here
 and a number in the JSON disagree, the JSON wins and the source repository's
 test suite fails; change both in the same commit.
 
-0.2.18 keeps every measurement in the JSON and under `--verbose`. The default
-card prints only the hard-gate result, the lyric `DURATION` result and the
-measured vocal range. A measurement never becomes a repair order.
+The inspector keeps every measurement in the JSON and under `--verbose`. The
+default card prints only the hard-gate result, the lyric `DURATION` result and
+the measured vocal range. A measurement never becomes a repair order.
 
 Two files supply the numbers:
 
 - `assets/target_profile.json` — reference bands measured on the owner's four
   SheetSage2 LoRA transcriptions (`n = 4`, provisional) and on the 177 liked
   SheetSage2 scores where noted. These are references, not targets. The
-  inspector loads this file only when `--target-profile` is passed; the
-  default run measures the score without printing a profile comparison.
+  inspector loads this file only when `--target-profile` is passed with
+  `--reviewer`; the default run measures the score without printing a profile
+  comparison.
 - `assets/craft_thresholds.json` — the structural thresholds used by the
   advisory craft checks (line/bayt shape, breath, long notes, variety).
 
 Every reference comes from one transcriber (SheetSage2), so the distributions
 may be narrower than actual practice. `assets/corpus_profile.json` is context
-only: it is printed with `--verbose` under `BAND (info)` and never appears among
-things to fix.
+only: it is printed with `--verbose` under `BAND (info)` with `--reviewer` and
+never appears among things to fix.
 
 The **Band** column below is machine-checked against the **Source** column.
 Read `min`/`max` as the inclusive range; `value` as the exact threshold.
@@ -133,9 +134,13 @@ Only these block delivery: `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
 `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
 `bad_section`, any abc2midi error/warning, and `DURATION unrepresentable`.
 The lyric `DURATION` window is a reference, not a gate (see Duration window).
-`TARGET edited` is provenance: restore the value intake
-wrote, or explain the edit to the owner.
+`TARGET edited` is provenance: restore the value intake wrote, or explain the
+edit to the owner.
 
 Everything else in this file is context. A declared trait may be listed in
 `meta.flag_exceptions` with a reason; the JSON prints `ACCEPTED` instead of
 asking again. That never hides a hard error and never changes a measured number.
+
+The technical card (default and `--verbose`) shows the section table and shape
+evidence. The reviewer card (`--reviewer`) adds corpus bands, p50s and the
+target comparison.

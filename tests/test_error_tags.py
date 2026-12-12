@@ -18,6 +18,8 @@ SKELETON = os.path.join(ASSETS, "example_blueprint_skeleton.json")
 FILL = os.path.join(ASSETS, "example_fill.json")
 INTAKE = os.path.join(ASSETS, "example_intake.json")
 TAG_RE = r"^\s*\[[a-z_]+\]"
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from test_package_out import make_song  # noqa: E402
 
 
 def run(args, cwd=BASE):
@@ -108,14 +110,16 @@ class ErrorTagTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = run([os.path.join(SCRIPTS, "intake_lyrics.py"),
                      "--in", os.path.join(BASE, "tests", "sample_prompt.txt"),
-                     "-o", os.path.join(tmp, "intake.json"),
-                     "--progression", "Hm"])
-            self.assertEqual(p.returncode, 2)
-            self.assertRegex(p.stderr.strip(), r"^\[bad_chord\]")
+                     "-o", os.path.join(tmp, "intake.json")])
+            self.assertEqual(p.returncode, 1)
+            self.assertRegex(p.stderr.strip(), r"^\[no_form_plan\]")
 
     def test_package_error_is_tagged(self):
         with tempfile.TemporaryDirectory() as tmp:
+            song = os.path.join(tmp, "empty")
+            os.makedirs(song)
             p = run([os.path.join(SCRIPTS, "package_out.py"),
+                     "--song-dir", song,
                      "-o", os.path.join(tmp, "out.zip")])
             self.assertNotEqual(p.returncode, 0)
             self.assertRegex(p.stderr.strip(), r"^\[missing_file\]")
@@ -145,21 +149,9 @@ class ErrorTagTests(unittest.TestCase):
             for marker in ("[bad_", "[missing_", "[internal]"):
                 self.assertNotIn(marker, p.stdout + p.stderr)
 
-            files = {}
-            for name in ("intake.json", "blueprint_skeleton.json",
-                         "fill.json", "song.abc", "song.report.json",
-                         "song.validation.abc"):
-                path = os.path.join(tmp, name)
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write("x")
-                files[name] = path
+            song = make_song(tmp)
             p = run([os.path.join(SCRIPTS, "package_out.py"),
-                     "--intake", files["intake.json"],
-                     "--skeleton", files["blueprint_skeleton.json"],
-                     "--fill", files["fill.json"],
-                     "--abc", files["song.abc"],
-                     "--report", files["song.report.json"],
-                     "--validation", files["song.validation.abc"],
+                     "--song-dir", song,
                      "-o", os.path.join(tmp, "out.zip")])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertNotIn("[missing_", p.stdout + p.stderr)

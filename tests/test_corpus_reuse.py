@@ -31,6 +31,9 @@ FILL = os.path.join(ASSETS, "example_fill.json")
 INTAKE_JSON = os.path.join(ASSETS, "example_intake.json")
 BANNED = ("novelty", "not original", "plagiarism", "too close", "avoid",
           "do not copy", "your own setting")
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from support.plan_from_headers import write_plan_from_path  # noqa: E402
+from test_package_out import make_song  # noqa: E402
 
 
 def run(args, check=False):
@@ -74,29 +77,33 @@ class VisibilityTests(unittest.TestCase):
         self.assertIn("allowed and encouraged", text)
         self.assertNotIn("do not copy", text)
 
-    def test_default_intake_names_corpus_and_offers_seeds(self):
+    def test_default_intake_names_corpus_without_seeds(self):
+        prompt = os.path.join(BASE, "tests", "prompts", "short_kurd.txt")
         with tempfile.TemporaryDirectory() as tmp:
-            p = run([INTAKE, "--in",
-                     os.path.join(BASE, "tests", "prompts", "short_kurd.txt"),
-                     "-o", os.path.join(tmp, "i.json"),
-                     "--skeleton", os.path.join(tmp, "s.json")], check=True)
-            self.assertIn("CORPUS ", p.stdout)
-            self.assertIn("SEED ", p.stdout)
-            self.assertNotIn("target form", p.stdout)
-            off = run([INTAKE, "--in",
-                       os.path.join(BASE, "tests", "prompts", "short_kurd.txt"),
-                       "-o", os.path.join(tmp, "i2.json"),
-                       "--skeleton", os.path.join(tmp, "s2.json"),
-                       "--seeds", "0"], check=True)
-            self.assertNotIn("SEED ", off.stdout)
-
-    def test_reviewer_form_is_opt_in(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            p = run([INTAKE, "--in",
-                     os.path.join(BASE, "tests", "prompts", "short_kurd.txt"),
+            plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
+            p = run([INTAKE, "--in", prompt,
                      "-o", os.path.join(tmp, "i.json"),
                      "--skeleton", os.path.join(tmp, "s.json"),
-                     "--reviewer"], check=True)
+                     "--form-plan", plan], check=True)
+            self.assertIn("CORPUS ", p.stdout)
+            self.assertNotIn("SEED ", p.stdout)
+            self.assertNotIn("target form", p.stdout)
+            reviewed = run([INTAKE, "--in", prompt,
+                            "-o", os.path.join(tmp, "i2.json"),
+                            "--skeleton", os.path.join(tmp, "s2.json"),
+                            "--form-plan", plan, "--reviewer",
+                            "--seeds", "0"], check=True)
+            self.assertNotIn("SEED ", reviewed.stdout)
+
+    def test_seeds_and_target_form_are_reviewer_only(self):
+        prompt = os.path.join(BASE, "tests", "prompts", "short_kurd.txt")
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = write_plan_from_path(prompt, os.path.join(tmp, "plan.json"))
+            p = run([INTAKE, "--in", prompt,
+                     "-o", os.path.join(tmp, "i.json"),
+                     "--skeleton", os.path.join(tmp, "s.json"),
+                     "--form-plan", plan, "--reviewer"], check=True)
+            self.assertIn("SEED ", p.stdout)
             self.assertIn("target form", p.stdout)
 
 
@@ -153,31 +160,29 @@ class ProvenancePipelineTests(unittest.TestCase):
                      "phrase_id": "P001", "source_id": "suno-0031.abc",
                      "source_bars": [63, 64],
                      "adaptation": "kept rhythm; new ending"}
-            fill_path, abc, report, validation = self._compile(tmp, [entry])
+            _fill, _abc, report, _validation = self._compile(tmp, [entry])
             rep = load(report)
             self.assertEqual(rep["provenance"], [entry])
-            prov = write(os.path.join(tmp, "provenance.json"), [entry])
+            song = make_song(tmp)
+            write(os.path.join(song, "provenance.json"), [entry])
             out = os.path.join(tmp, "out.zip")
-            p = run([PACKAGER, "--intake", INTAKE_JSON,
-                     "--skeleton", SKELETON, "--fill", fill_path,
-                     "--abc", abc, "--report", report,
-                     "--validation", validation, "--provenance", prov,
-                     "-o", out], check=True)
-            self.assertIn("07_provenance.json", p.stdout)
+            p = run([PACKAGER, "--song-dir", song, "-o", out], check=True)
+            self.assertIn("14_provenance.json", p.stdout)
             with zipfile.ZipFile(out) as z:
-                self.assertIn("07_provenance.json", z.namelist())
-                self.assertEqual(json.loads(z.read("07_provenance.json")), [entry])
+                self.assertIn("14_provenance.json", z.namelist())
+                self.assertEqual(json.loads(z.read("14_provenance.json")),
+                                 [entry])
 
-    def test_package_without_provenance_is_valid(self):
+    def test_package_requires_the_provenance_slot(self):
         with tempfile.TemporaryDirectory() as tmp:
-            fill_path, abc, report, validation = self._compile(tmp, [])
+            self._compile(tmp, [])
+            song = make_song(tmp)
+            os.remove(os.path.join(song, "provenance.json"))
             out = os.path.join(tmp, "out.zip")
-            p = run([PACKAGER, "--intake", INTAKE_JSON,
-                     "--skeleton", SKELETON, "--fill", fill_path,
-                     "--abc", abc, "--report", report,
-                     "--validation", validation, "-o", out], check=True)
-            with zipfile.ZipFile(out) as z:
-                self.assertNotIn("07_provenance.json", z.namelist())
+            p = run([PACKAGER, "--song-dir", song, "-o", out])
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("provenance.json", p.stderr)
+            self.assertFalse(os.path.exists(out))
 
 
 class ReusedMaterialPassesTests(unittest.TestCase):

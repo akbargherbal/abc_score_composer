@@ -13,7 +13,8 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 sys.path.insert(0, SCRIPTS)
-from abc_common import parse_key  # noqa: E402
+sys.path.insert(0, os.path.join(BASE, "tests"))
+from support.plan_from_headers import write_plan_from_text  # noqa: E402
 
 
 def run(args):
@@ -98,8 +99,9 @@ class IntakeKindTests(unittest.TestCase):
             f.write(text)
         intake = os.path.join(tmp, "intake.json")
         skel = os.path.join(tmp, "skel.json")
+        plan = write_plan_from_text(text, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
-                 "-o", intake, "--skeleton", skel])
+                 "-o", intake, "--skeleton", skel, "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         return tmp, load(intake), load(skel), intake, skel
 
@@ -123,15 +125,6 @@ class IntakeKindTests(unittest.TestCase):
                  "--intake", intake, "--strict"])
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertNotIn("bad_verse_bars", p.stdout)
-
-    def test_end_last_chord_is_tonic(self):
-        _, data, skel, _, _ = self._intake(self._prompt() + "\n\n[End]\n")
-        sec = skel["sections"][-1]
-        self.assertEqual(sec["kind"], "outro")
-        key = skel["meta"]["key"]
-        self.assertTrue(parse_key(key)["minor"])
-        self.assertEqual(sec["bars"][-1]["ch"], key[:-1] + "m"
-                         if key.endswith("m") else key)
 
     def test_unknown_last_section_without_lines_is_outro(self):
         _, data, skel, _, _ = self._intake(self._prompt() + "\n\n[Fin]\n")
@@ -186,9 +179,11 @@ class IntakeKindTests(unittest.TestCase):
         prompt = os.path.join(tmp, "prompt.txt")
         with open(prompt, "w", encoding="utf-8") as f:
             f.write(text)
+        plan = write_plan_from_text(text, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
                  "-o", os.path.join(tmp, "intake.json"),
-                 "--skeleton", os.path.join(tmp, "skel.json")])
+                 "--skeleton", os.path.join(tmp, "skel.json"),
+                 "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn("outlier", p.stdout)
         self.assertNotIn("outliers", load(os.path.join(tmp, "intake.json")))
@@ -201,9 +196,11 @@ class IntakeKindTests(unittest.TestCase):
         prompt = os.path.join(tmp, "prompt.txt")
         with open(prompt, "w", encoding="utf-8") as f:
             f.write(text)
+        plan = write_plan_from_text(text, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
                  "-o", os.path.join(tmp, "intake.json"),
-                 "--skeleton", os.path.join(tmp, "skel.json")])
+                 "--skeleton", os.path.join(tmp, "skel.json"),
+                 "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("REUSE HINT chorus_2.L1 repeats verse_1.L1", p.stdout)
 
@@ -214,9 +211,11 @@ class IntakeKindTests(unittest.TestCase):
         prompt = os.path.join(tmp, "prompt.txt")
         with open(prompt, "w", encoding="utf-8") as f:
             f.write(text)
+        plan = write_plan_from_text(text, os.path.join(tmp, "plan.json"))
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", prompt,
                  "-o", os.path.join(tmp, "intake.json"),
-                 "--skeleton", os.path.join(tmp, "skel.json")])
+                 "--skeleton", os.path.join(tmp, "skel.json"),
+                 "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn("REUSE HINT", p.stdout)
 

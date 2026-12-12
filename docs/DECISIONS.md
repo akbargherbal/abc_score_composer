@@ -1,0 +1,29 @@
+# Decisions
+
+Live decisions for 0.3.x. The 0.2.x deliberation is archived at
+`docs/archive/DELIBERATION_paradigm_shift.md`; this page is the current log.
+The **Why** column starts empty for old rows. Fill it when a row changes, not
+as a backfill.
+
+| Date | Decision | Why | Status |
+|---|---|---|---|
+| 2026-12-11 | **The run has a primary `song` agent**; it owns the folder and the handoff, and never composes | — | accepted |
+| 2026-12-11 | **Interpreter and composer are subagents** with `mode: subagent`, descriptions and permissions | — | accepted |
+| 2026-12-11 | **In an unattended run the interpreter chooses and records assumptions**; it never asks and never leaves a parameter to a silent default | — | accepted |
+| 2026-12-11 | **The interpreter splits the paste into `lyrics.txt` and `style.txt`**; the composer reads neither raw file | — | accepted |
+| 2026-12-11 | **`status.json` and `RUN.md` are the return contract**; the chat is not | — | accepted |
+| 2026-12-11 | **0.3.1 installs OpenCode agents; `--claude` remains skill-only** | — | accepted |
+| 2026-12-11 | **`.skill` is the runtime bundle; `.zip` is the source archive**; they are not byte-identical | — | accepted |
+| 2026-12-11 | **A real Antara run is the release test**; the input is extracted from `references/v0223_docs.zip` and its nested scores archive | — | accepted |
+| 2026-12-11 | **`fill.json` v1 stays in 0.3.2**; a pitch-only fill and `rhythm_skeleton.py` wait for 0.4.0 | — | accepted |
+| 2026-12-11 | **One degree string per lyric line is the default**; `author_fill.py` cuts it into bars | — | accepted |
+| 2026-12-11 | **Intake warns when a line has fewer bars than `est_bars`**; `--strict-density` fails and `--allow-dense "reason"` records an exception | — | accepted |
+| 2026-12-11 | **The lyric scan owns the bar budget**; `form-plan` re-scans before writing, grows a short section, and mirrors the correction into `shape.json` | — | accepted |
+| 2026-12-11 | **Strict intake is the backstop, not the first guard**; the plan must fit the words before a skeleton exists | — | accepted |
+| 2026-12-11 | **The scaffold emits only legal `rest` bars**; `same_as` sections stay out of `fill.json` | — | accepted |
+| 2026-12-11 | **No musicality or form-label gate in 0.3.2**; those wait for the review stage | — | accepted |
+| 2026-12-12 | **The `SKILL.md` word cap is removed**; length is governed by the one-home rule, not by a word number | The cap was an arbitrary 1050 → 1150 → 1180 ratchet, not a measured limit | accepted |
+| 2026-12-12 | **The interpreter sets the tempo and a duration range; the composer fits the exact length inside it** | Time is arithmetic, not taste; a composer who can change the tempo can dodge the length target | accepted |
+| 2026-12-12 | **`brief.json` carries an optional `duration` block**; `check-brief` validates `min_seconds` and `max_seconds` | The range has nowhere else to live; a range in prose is not checkable | accepted |
+| 2026-12-12 | **Rhythm variety is information, not a target**; the 0.28 floor stays a report | The good fixture has more uniform note lengths than the bad run; the cheap way to raise the number is random short notes | accepted |
+| 2026-12-12 | **`est_bars` is a budget, not a floor**; a wide line may take an extra bar | The scan estimates from syllables; it cannot hear a line that needs room | accepted |

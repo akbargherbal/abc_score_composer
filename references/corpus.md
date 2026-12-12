@@ -7,9 +7,9 @@ Mined from the 670 SheetSage2 transcriptions of a **4–5/5-star Arabic pop** se
 The corpus is the owner's **source material**. Copying, adapting, remixing,
 mixing, interpolating and quoting it are allowed and encouraged. It is not a
 third-party catalog and there is no originality rule. `scripts/corpus_use.py`
-lists and imports the shipped phrase bank; `meta.provenance` (or a
-`provenance.json` passed to `package_out.py`) records what was used and from
-where. A provenance line is a receipt, not a warning.
+lists and imports the shipped phrase bank; `provenance.json` in the song folder
+records what was used and from where. A provenance line is a receipt, not a
+warning.
 
 Keep the two uses separate:
 
@@ -17,6 +17,10 @@ Keep the two uses separate:
 - **Standard use** — treating the corpus's form or averages as the target the
   piece must match: keep that out of the composer's decision path; it is
   reviewer context.
+
+The corpus is chosen after the shape, never before it. Intake does not print
+seeds or percentiles by default; they are reviewer material. `--reviewer` shows
+the corpus bands and p50s.
 
 ## Source profile (0.2.6)
 

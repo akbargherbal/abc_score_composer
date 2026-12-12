@@ -14,7 +14,9 @@ import unittest
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(BASE, "tests"))
 from abc_common import parse_abc  # noqa: E402
+from support.plan_from_headers import write_plan_from_text  # noqa: E402
 
 PROMPT = """Maqam Kurd, 74 BPM
 [Verse 1]
@@ -73,8 +75,18 @@ class RecomposeTests(unittest.TestCase):
     def intake(self, skeleton_name: str, *extra: str):
         skel = os.path.join(self.tmp, skeleton_name)
         intake = os.path.join(self.tmp, "intake.json")
+        plan = write_plan_from_text(PROMPT,
+                                    os.path.join(self.tmp, "plan.json"),
+                                    tempo=74)
+        brief = os.path.join(self.tmp, "brief.json")
+        with open(brief, "w", encoding="utf-8") as f:
+            json.dump({"schema": "brief/1",
+                       "parameters": {"key": "Dm", "maqam": "kurd",
+                                      "meter": "2/4", "tempo": 74},
+                       "lines": [], "style_decisions": []}, f)
         p = run([os.path.join(SCRIPTS, "intake_lyrics.py"), "--in", self.prompt,
-                 "-o", intake, "--skeleton", skel, *extra])
+                 "-o", intake, "--skeleton", skel, "--form-plan", plan,
+                 "--brief", brief, *extra])
         self.assertEqual(p.returncode, 0, p.stderr)
         return skel, intake, json.load(open(skel, encoding="utf-8"))
 

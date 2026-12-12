@@ -1,5 +1,226 @@
 # Changelog
 
+## 0.3.3
+
+**Each rule now says why it exists.** The 0.3.2 run was 7:00 long and sounded
+regular. The text said what to do but not why, so the action was done and the
+point was missed. This release puts one reason beside each rule, in one home.
+It adds no new musical rule, target or gate; the brief gains one schema check
+for the duration range.
+
+### Length
+
+- **Time is arithmetic.** Total time = bars × beats ÷ tempo. `SKILL.md` says to
+  check it before the first note.
+- **The interpreter sets the tempo and a `duration` range.** `brief.json` now
+  carries `min_seconds` and `max_seconds`; `check-brief` validates them and
+  `brief.md` renders the range.
+- **The composer spends the range.** It changes the bar count, never the tempo.
+  In a manual flow with no interpreter, it may fill a missing tempo.
+
+### Craft
+
+- **Five questions are the writing rules.** Stop, height, return, second line
+  and peak now guide the fill and the read-back. They replace the separate rule
+  list in `references/vocal_craft.md`, which keeps the worked bayt.
+- **`est_bars` is a budget, not a floor.** A wide line may take an extra bar.
+- **Rhythm variety is information.** The 0.28 flag stays a report; the number
+  does not separate good from bad cleanly.
+
+### One home
+
+- **`agents/composer.md` points at `SKILL.md`.** It keeps the seven step labels
+  and the boundaries, not a second copy of the loop.
+- **The arbitrary `SKILL.md` word cap is gone.** Length is governed by the
+  one-home rule, not by a word count.
+- **`docs/DECISIONS.md` has a Why column.** New rows fill it; old rows are not
+  backfilled.
+- **A separate claude.ai upload** is in `dist/abc-score-writer-0.3.3-claude.skill`:
+  top folder `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
+
+## 0.3.2
+
+**A fill you can actually write.** The composer no longer does bar arithmetic in
+its head. It writes one pitch string per lyric line, and the helper cuts that
+string into bars. When a plan squeezes a line, the tool names the line.
+
+### The fill path
+
+- **`author_fill.py` is the normal path.** Write one degree string per lyric
+  line in `lines.json`; `--derive-syl` cuts it at the bar lines and counts the
+  groups in each bar. A note that crosses a bar line is an error; use a tie.
+- **`scaffold_fill.py` makes a legal grid.** Every bar is `rest`, and the `syl`
+  range carries its syllable count. `same_as` sections stay out of the fill.
+- **`--check-fill` says what is missing.** It adds a summary such as
+  `24 bars still need a vocal line; first at verse_1 bar 1`.
+- **`SKILL.md` names the three helpers** and drops the false bar-by-bar rule.
+
+### The lyric budget
+
+- **The scan sets the budget, not a guess.** `paper.py scan-lyrics` measures
+  the words, and `paper.py form-plan` re-scans before it writes the plan.
+- **`form-plan` grows a short section.** When `vocal_bars` cannot hold the
+  scanned lines, it adds the bars, mirrors the correction into `shape.json`,
+  and prints every change. A section that owns words but budgets zero vocal
+  bars warns.
+- **Intake compares each line’s bars to its `est_bars`.** A plan that gives a
+  fourteen-syllable line one bar is named, line by line.
+- **`--strict-density` stops the run.** `--allow-dense "reason"` records an
+  intentional exception instead.
+
+### The duration rule
+
+- **Decimals and the grid are explained correctly.** `.33` rounds to `21/64`,
+  so `3 × .33` is `63/64` and the bar is short. `1/3` and `1/11` are exact but
+  off-grid. `SKILL.md` and `references/blueprint_schema.md` now agree.
+
+## 0.3.1
+
+**The unattended song session.** Open a session in a song workspace, paste
+lyrics and style, leave; return to `out.zip` with the ABC score. The
+interpreter runs first, the composer second, with no human between them.
+
+### The run
+
+- **`song` is a primary agent.** It owns the folder, writes `input.txt`, starts
+  the interpreter, gates the brief, starts the composer, verifies the delivery,
+  and writes the return files. It never composes.
+- **`interpreter` and `composer` are real subagents.** They have
+  `mode: subagent`, descriptions, permissions and step limits. The parent
+  passes paths, not file contents.
+- **The return contract is `status.json` plus `RUN.md`.** The chat can be
+  closed. `status.json` says `running`, `done` or `failed`, the stage and the
+  absolute `out.zip`. `RUN.md` is the human summary.
+- **The unattended rule.** The interpreter never asks. It chooses the most
+  defensible value, marks it `assumed`, and records the field, value and reason
+  in `assumptions`.
+- **The interpreter splits the paste.** It writes `lyrics.txt` and `style.txt`;
+  the composer reads neither raw file.
+
+### The brief contract
+
+- `paper.py check-brief <song-dir> [--require-parameters]` validates
+  `brief/1`: the four parameter keys, `meter` (not `metre`), tempo range,
+  contiguous `B1..Bn` ids, roles, at least one spine, `style_decisions`
+  objects, and the `assumed`/`assumptions` pair.
+- `paper.py render-brief <song-dir>` writes only `brief.md` and marks an
+  assumed parameter with its reason.
+- `paper.py set-param` is a convenience for the four parameters.
+- `references/paper.md` carries the one schema the interpreter reads.
+
+### Installer, template and dist
+
+- `install.sh` installs the skill and the three agent files. `--force`
+  overwrites only the three named files and never removes the agents folder.
+  `--claude` remains skill-only and prints a warning.
+- `docs/templates/abc-song-template-0.3.1.zip` opens with
+  `default_agent: song`.
+- `dist/abc-score-writer-0.3.1.skill` is the **runtime bundle**: the skill and
+  the three agents, with no tests or docs.
+- `dist/abc-score-writer-0.3.1.zip` is the **source archive**: the full
+  repository.
+- The two artifacts are different by design; they are different files with
+  different jobs.
+
+### Docs
+
+- `README.md` starts with a Quickstart: open the workspace, paste, leave, open
+  `out.zip`.
+- `docs/ROLES.md` adds the song role, the modes, the handoff table and the
+  unattended rule.
+- `docs/CONTEXT.md` adds the handoff diagram and the brief gate.
+- `docs/DECISIONS.md` is the new live decision log.
+- The three live pointers to the archived 0.3.0 plan are fixed, and
+  `test_live_docs.py` now checks links, not only retired phrases.
+
+### Tests
+
+- New: `test_agents.py`, `test_install_agents.py`, `test_template_workspace.py`,
+  `test_brief_contract.py`, `test_run_contract.py`,
+  `test_orchestrator_prompt.py`, `test_dist_truth.py`, `test_skill_links.py`,
+  and the manual `tests/e2e_unattended.py`.
+- Extended: `test_install.py`, `test_live_docs.py`, `test_skill_md_contract.py`
+  and `test_roles_contract.py`.
+- One real Antara run is the release test. The input is the nested
+  `scores.zip` inside `references/v0223_docs.zip`.
+
+---
+
+## 0.3.0
+
+**The paradigm release.** The model composes; deterministic tools measure. Two
+roles (interpreter, composer) and a song folder with fixed names replace the
+single-agent loop. No default targets, no default chords, no form from lyric
+headers. The hard-gate table is the only thing that blocks delivery.
+
+### The loop
+
+```text
+brief -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
+```
+
+- **Interpreter** reads the request and writes `brief.json` (key, maqam, metre,
+  tempo, numbered lines). No form, no melody, no bars.
+- **Composer** builds `shape.json` (sections, bars, voice split, relations,
+  anchors, cut), generates the mandatory `form_plan.json`, writes `fill.json`
+  (anchors → fill → subtract), then delivers the four owner pages and the
+  archive.
+- **Shape before notes.** The shape is the page the owner hears; the plan is
+  structure only (order, bars, voice split, metre changes, copy/tag). No
+  density or intensity.
+- **Words fixed, layout free.** `lyrics.txt` is the source; `lyrics_working.txt`
+  is the composer's layout. Tags, punctuation and line breaks are free; the
+  word sequence is not. Tashkeel is text; a re-typed mark does not block
+  delivery but is named.
+- **Technical card / reviewer card.** The default card and `--verbose` are
+  technical: bar count, errors, section table, shape evidence. `--reviewer`
+  adds corpus bands, p50s and the target comparison. Bands never gate a score.
+- **Packaging.** `package_out.py --song-dir` runs the word gate and the
+  citation check before writing a zip in pipeline order (00–14). A missing
+  file, broken word or broken citation writes no zip and prints one line.
+
+### References audit (rewritten, not appended)
+
+- `references/blueprint_schema.md`: form plan mandatory; silent default harmony
+  removed; `ch` documented as optional and unused.
+- `references/metrics.md`: reader split documented; technical card vs reviewer
+  card.
+- `references/corpus.md`: corpus chosen after the shape; no seeds by default; no
+  chord loops.
+- `references/vocal_craft.md`: the bayt unit, anchors, subtraction; fixed
+  line-end templates removed.
+- `references/paper.md` (new): the four artifacts and the tool.
+- `references/gates.md` (new): the hard-gate table moved out of `SKILL.md`.
+
+### Roles and template
+
+- `docs/ROLES.md`: the interpreter, the composer and the folder contract.
+- `docs/templates/composer.md` and `interpreter.md`: the two agent files.
+- `docs/templates/abc-debug-template-0.3.0.zip`: rebuilt with the new roles.
+
+### Tests
+
+- Retired: `test_separation.py` (bands as a gate), `test_chord_profile.py`
+  (chord statistics). Fixture scores stay in `tests/fixtures/`.
+- Kept: `test_intra_bar_chords.py` (the compiler still accepts an optional
+  `ch`).
+- New: `test_paper.py`, `test_lyrics_fidelity.py`, `test_form_plan_required.py`,
+  `test_package_v3.py`, `test_roles_contract.py`, `test_live_docs.py` (now
+  scans `SKILL.md`).
+- Updated: `test_intake_kinds.py`, `test_defaults_golden.py`,
+  `test_integration.py`, `test_lyric_duration.py`, `test_recompose.py`,
+  `test_breath.py`, `test_pace.py`, `test_roundtrip.py`, `test_targets.py`,
+  `test_error_tags.py`, `test_line_plan.py`, `test_form_plan.py`,
+  `test_package_out.py`, `test_corpus_reuse.py`, `smoke_deployed.py`.
+
+### Dist
+
+`dist/abc-score-writer-0.3.0.zip` and `.skill`: two different artifacts. The
+`.zip` is the source archive; the `.skill` is the runtime bundle. They are
+different files with different jobs.
+
+---
+
 ## 0.2.23
 
 **Corpus reuse audit.** The owner's 670-song 4–5/5-star Arabic pop corpus is

@@ -1287,8 +1287,13 @@ def print_compact(m: dict, path: str) -> None:
         print(item)
 
 
-def print_verbose(m: dict, path: str) -> None:
-    """Full card, including corpus bands and every diagnostic."""
+def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
+    """Technical card; ``reviewer`` adds bands, p50s and target comparison.
+
+    The composer needs the error list, the section table and the shape
+    evidence.  The corpus bands and the owner's target numbers are a second
+    reader's material, so they stay behind ``--reviewer`` even in verbose.
+    """
     print(f"FILE {path}")
     am = m.get("abc2midi", {})
     if am.get("available"):
@@ -1299,7 +1304,7 @@ def print_verbose(m: dict, path: str) -> None:
     print(f"FORM {m['bars']} bars  {m['meter']}  {m['key']}  {m['tempo']} BPM  "
           f"| " + " ".join(f"{s['label']} {s['bars']}" for s in m["sections"]))
     pace = m.get("pace") or {}
-    if pace.get("syllables_per_second") is not None:
+    if reviewer and pace.get("syllables_per_second") is not None:
         band = pace.get("band") or {}
         band_text = (f"  band {band.get('min')}-{band.get('max')}"
                      if band.get("min") is not None else "")
@@ -1327,69 +1332,77 @@ def print_verbose(m: dict, path: str) -> None:
     rng = m["range"]
     rest_sung = m.get("rest_ratio_sung")
     rest_sung_txt = f"{rest_sung:.2f}" if rest_sung is not None else "n/a"
-    print(f"VOCAL range {rng['low_name']}-{rng['high_name']} ({rng['span']} st; "
-          f"p50 {m['bands']['vocal_span']['p50'] if m['bands'].get('vocal_span') else '?'}, "
-          f"p90 {m['bands']['vocal_span']['p90'] if m['bands'].get('vocal_span') else '?'})"
-          f"  onsets {m['onsets_per_beat']:.2f}/beat  rest {m['rest_ratio']:.2f} (all) / {rest_sung_txt} (sung)")
-    if m.get("maqam_fit") is not None:
+    band_text = ""
+    if reviewer and m["bands"].get("vocal_span"):
+        vs = m["bands"]["vocal_span"]
+        band_text = f"; p50 {vs.get('p50', '?')}, p90 {vs.get('p90', '?')}"
+    print(f"VOCAL range {rng['low_name']}-{rng['high_name']} ({rng['span']} st"
+          f"{band_text})  onsets {m['onsets_per_beat']:.2f}/beat  "
+          f"rest {m['rest_ratio']:.2f} (all) / {rest_sung_txt} (sung)")
+    if reviewer and m.get("maqam_fit") is not None:
         print(f"MAQAM {m.get('maqam')} fit {m['maqam_fit']:.0%}  "
               f"expected pc {m.get('maqam_expected')}")
-    print(f"MOTION step {m['step_ratio']:.2f}  leap {m['leap_ratio']:.2f}  "
-          f"repeat {m['repeat_ratio']:.2f}  dominant dur {m['dominant_duration_share']:.2f}"
-          if m['dominant_duration_share'] is not None else
-          f"MOTION step {m['step_ratio']:.2f}  leap {m['leap_ratio']:.2f}  repeat {m['repeat_ratio']:.2f}")
-    if m.get("chorus_lift") is not None:
-        cb = m["bands"].get("chorus_lift") or {}
-        print(f"REGISTER verse {m.get('verse_median')}  chorus {m.get('chorus_median')}  "
-              f"lift {m['chorus_lift']:+.0f} st  "
-              f"(p50 {cb.get('p50', '?')}, p90 {cb.get('p90', '?')})")
-    if m.get("call_response") is not None:
-        print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
-              f"under-vocal {(m.get('ins_under_vocal') or 0):.2f}  "
-              f"call-response {m['call_response']:.2f}")
+    if reviewer:
+        print(f"MOTION step {m['step_ratio']:.2f}  leap {m['leap_ratio']:.2f}  "
+              f"repeat {m['repeat_ratio']:.2f}  dominant dur {m['dominant_duration_share']:.2f}"
+              if m['dominant_duration_share'] is not None else
+              f"MOTION step {m['step_ratio']:.2f}  leap {m['leap_ratio']:.2f}  repeat {m['repeat_ratio']:.2f}")
+        if m.get("chorus_lift") is not None:
+            cb = m["bands"].get("chorus_lift") or {}
+            print(f"REGISTER verse {m.get('verse_median')}  chorus {m.get('chorus_median')}  "
+                  f"lift {m['chorus_lift']:+.0f} st  "
+                  f"(p50 {cb.get('p50', '?')}, p90 {cb.get('p90', '?')})")
+        if m.get("call_response") is not None:
+            print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
+                  f"under-vocal {(m.get('ins_under_vocal') or 0):.2f}  "
+                  f"call-response {m['call_response']:.2f}")
+        else:
+            print(f"INS active {m['bars_with_ins']}/{m['bars']} bars")
+        mel = m.get("melisma")
+        if mel:
+            tgt = m.get("targets", {}).get("melisma")
+            print(f"MELISMA {mel['rate']:.2f} notes/syl ({mel.get('notes')} notes / "
+                  f"{mel.get('syllables')} syl)" + (f"  target {tgt} {'OK' if mel['rate'] >= tgt else 'LOW'}" if tgt else ""))
+        if m["sections"]:
+            print("SECTIONS " + " | ".join(
+                f"{s['label']} {s['bars']}b med {s['median']} ({s['vocal_notes']}n, ins {s['ins_notes']})"
+                for s in m["sections"]))
+        craft = m.get("craft") or {}
+        cm = craft.get("metrics") or {}
+        if cm:
+            print(f"CRAFT long-notes {_num(cm.get('long_note_share'))}  "
+                  f"register-range {_num(cm.get('verse_register_range'), '{:.0f}')}  "
+                  f"line-lengths {cm.get('line_lengths')}  "
+                  f"breath-misses {cm.get('breath_misses')}")
+            print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]) if craft.get("flags") else "CRAFT OK")
+        var = m.get("variety") or {}
+        if var:
+            rv = " ".join(f"{k} {v['ratio']:.2f}" for k, v in (var.get("rhythm_variety") or {}).items())
+            co = " ".join(f"{k} {v['mean']:.2f}" for k, v in (var.get("contour_overlap") or {}).items())
+            cv = var.get("cadence_variety") or {}
+            print(f"VARIETY rhythm {rv or 'n/a'}  contour-overlap {co or 'n/a'}  "
+                  f"final degrees {cv.get('distinct', 'n/a')} distinct (top share {cv.get('top_share', 'n/a')})  "
+                  f"ins {var.get('ins_variety')}  chords {var.get('chord_variety')}")
+        if m.get("variety_flags"):
+            print("VARIETY FLAGS " + "; ".join(m["variety_flags"][:6]))
+        if m.get("reference_deltas"):
+            print("REFERENCE (profile, n = 4; context only) " + "; ".join(
+                m["reference_deltas"][:14]))
+        if m.get("target_deltas"):
+            print("TARGET (owner) " + "; ".join(m["target_deltas"][:14]))
+        if m.get("band_flags"):
+            print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     else:
         print(f"INS active {m['bars_with_ins']}/{m['bars']} bars")
-    mel = m.get("melisma")
-    if mel:
-        tgt = m.get("targets", {}).get("melisma")
-        print(f"MELISMA {mel['rate']:.2f} notes/syl ({mel.get('notes')} notes / "
-              f"{mel.get('syllables')} syl)" + (f"  target {tgt} {'OK' if mel['rate'] >= tgt else 'LOW'}" if tgt else ""))
-    print(f"PHRASE longest {m['longest_vocal_run']['seconds']}s  |  "
-          f"CHORDS {m['chord_changes_per_bar']:.2f}/bar  "
-          f"{', '.join(list(m['chord_qualities'])[:6])}")
-    if m["sections"]:
-        print("SECTIONS " + " | ".join(
-            f"{s['label']} {s['bars']}b med {s['median']} ({s['vocal_notes']}n, ins {s['ins_notes']})"
-            for s in m["sections"]))
-    craft = m.get("craft") or {}
-    cm = craft.get("metrics") or {}
-    if cm:
-        print(f"CRAFT long-notes {_num(cm.get('long_note_share'))}  "
-              f"register-range {_num(cm.get('verse_register_range'), '{:.0f}')}  "
-              f"line-lengths {cm.get('line_lengths')}  "
-              f"breath-misses {cm.get('breath_misses')}")
-        print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]) if craft.get("flags") else "CRAFT OK")
-    var = m.get("variety") or {}
-    if var:
-        rv = " ".join(f"{k} {v['ratio']:.2f}" for k, v in (var.get("rhythm_variety") or {}).items())
-        co = " ".join(f"{k} {v['mean']:.2f}" for k, v in (var.get("contour_overlap") or {}).items())
-        cv = var.get("cadence_variety") or {}
-        print(f"VARIETY rhythm {rv or 'n/a'}  contour-overlap {co or 'n/a'}  "
-              f"final degrees {cv.get('distinct', 'n/a')} distinct (top share {cv.get('top_share', 'n/a')})  "
-              f"ins {var.get('ins_variety')}  chords {var.get('chord_variety')}")
-    if m.get("variety_flags"):
-        print("VARIETY FLAGS " + "; ".join(m["variety_flags"][:6]))
-    if m.get("reference_deltas"):
-        print("REFERENCE (profile, n = 4; context only) " + "; ".join(
-            m["reference_deltas"][:14]))
-    if m.get("target_deltas"):
-        print("TARGET (owner) " + "; ".join(m["target_deltas"][:14]))
+        if m["sections"]:
+            print("SECTIONS " + " | ".join(
+                f"{s['label']} {s['bars']}b ({s['vocal_notes']}n, ins {s['ins_notes']})"
+                for s in m["sections"]))
+    print(f"PHRASE longest {m['longest_vocal_run']['seconds']}s")
     if m.get("flag_locations"):
         print("LOCATIONS (full) " + " | ".join(
             f"{k}: {format_bars(v, 1000) or 'none'}"
             for k, v in m["flag_locations"].items()))
-    if m.get("band_flags"):
-        print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     if m["flags"]:
         print("FLAGS " + "; ".join(m["flags"][:10]))
     if m["diagnostics"]:
@@ -1433,7 +1446,11 @@ def main() -> int:
     ap.add_argument("--strict", action="store_true",
                     help="exit 1 when a declared target fails")
     ap.add_argument("--verbose", action="store_true",
-                    help="print the full card, including corpus bands")
+                    help="print the technical card: sections and the shape "
+                         "evidence")
+    ap.add_argument("--reviewer", action="store_true",
+                    help="reviewer view: add corpus bands, p50s and the "
+                         "target comparison (implies --verbose)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--pretty", action="store_true")
     args = ap.parse_args()
@@ -1452,8 +1469,8 @@ def main() -> int:
 
     if args.json:
         print(dump_json(r, None, pretty=args.pretty))
-    elif args.verbose:
-        print_verbose(r, args.abc)
+    elif args.verbose or args.reviewer:
+        print_verbose(r, args.abc, reviewer=args.reviewer)
     else:
         print_compact(r, args.abc)
     return 0 if r.get("ok") else 1

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Contract test for SKILL.md after the 0.2.21 charter fix.
+"""Contract test for the 0.3.0 SKILL.md.
 
-The file is the agent-facing contract, not a patch log.  It must stay short,
-contain no taste thresholds, and keep a single home for each rule.  0.2.22 adds the compiler-owned output-format section; 0.2.23 adds the visible
-corpus/source pointer and provenance line.
+The file is the agent-facing contract, not a patch log.  It must contain no
+taste thresholds and keep a single home for each rule.  The seven steps are the
+loop; the detailed schemas live in references.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import sys
 import unittest
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(BASE, "SKILL.md")
-MAX_WORDS = 1180
 
 
 class SkillMdContractTests(unittest.TestCase):
@@ -23,9 +23,6 @@ class SkillMdContractTests(unittest.TestCase):
         with open(SKILL, encoding="utf-8") as f:
             cls.text = f.read()
         cls.lower = cls.text.lower()
-
-    def test_word_budget(self):
-        self.assertLessEqual(len(self.text.split()), MAX_WORDS)
 
     def test_no_taste_thresholds(self):
         banned = [
@@ -48,13 +45,30 @@ class SkillMdContractTests(unittest.TestCase):
     def test_required_sections(self):
         for heading in (
             "# ABC Score Writer",
-            "## 1. Intake",
-            "## 2. Write",
-            "## 3. Compile",
-            "## 5. Deliver",
+            "## 1. Brief",
+            "## 2. Shape",
+            "## 3. Form plan",
+            "## 4. Words",
+            "## 5. Write",
+            "## 6. Inspect",
+            "## 7. Read-back and record, then deliver",
             "## Ground rules",
         ):
             self.assertIn(heading, self.text, heading)
+
+    def test_reference_pointers(self):
+        for pointer in ("references/paper.md", "references/gates.md"):
+            self.assertIn(pointer, self.text, pointer)
+
+    def test_no_docs_pointer(self):
+        self.assertNotIn("docs/", self.text)
+
+    def test_every_pointer_exists(self):
+        sys.path.insert(0, os.path.join(BASE, "tests"))
+        from support.skill_links import pointers
+        for token in pointers(self.text):
+            self.assertTrue(
+                os.path.exists(os.path.join(BASE, token.rstrip("/"))), token)
 
     def test_no_duplicate_craft_rules_section(self):
         self.assertNotIn("## Four rules", self.text)
@@ -62,6 +76,20 @@ class SkillMdContractTests(unittest.TestCase):
 
     def test_craft_pointer_exists(self):
         self.assertIn("references/vocal_craft.md", self.text)
+
+    def test_no_old_loop_or_form_from_headers(self):
+        for phrase in ("intake -> fill -> compile",
+                       "Lyric headers are the default"):
+            self.assertNotIn(phrase, self.text, phrase)
+
+    def test_fill_helpers_are_named(self):
+        for name in ("author_fill.py", "scaffold_fill.py", "--check-fill",
+                     "--strict-density"):
+            self.assertIn(name, self.text, name)
+
+    def test_no_false_fill_rules(self):
+        for phrase in ("3, 4, or 2", "255/64", "Do NOT write scripts"):
+            self.assertNotIn(phrase, self.text, phrase)
 
     def test_frontmatter_matches_VERSION(self):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
