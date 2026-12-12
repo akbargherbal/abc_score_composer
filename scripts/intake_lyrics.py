@@ -393,7 +393,7 @@ def fit_sections_to_bars(sections: list[dict], line_by_id: dict,
         "bars_before": before,
         "cap_bars": int(cap_bars),
         "trimmed": 0,
-        "over": 0,
+        "over_bars": max(0, over),
     }
     if not primaries or over <= 0:
         return summary
@@ -444,7 +444,7 @@ def fit_sections_to_bars(sections: list[dict], line_by_id: dict,
         if flexible:
             _refresh_section_bars(primaries, line_by_id)
     summary["trimmed"] = over - max(0, need)
-    summary["over"] = max(0, need)
+    summary["over_bars"] = max(0, need)
     _sync_followers(followers, primaries)
     return summary
 
@@ -1275,7 +1275,7 @@ def main() -> int:
             "min_seconds": win["min_s"],
         })
     fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
-           "trimmed": 0, "over": 0}
+           "trimmed": 0}
     budget.update({"fit": "form_plan",
                    "tempo_auto": bool(style.get("tempo_placeholder"))})
     if win_status == "few":
@@ -1290,7 +1290,6 @@ def main() -> int:
         "skeleton_bars_before": fit["bars_before"],
         "skeleton_bars": sum(_section_total_bars(s) for s in sections),
         "trimmed": fit["trimmed"],
-        "over": fit["over"],
         "window_status": win_status,
         "window": win,
     })
@@ -1366,6 +1365,27 @@ def main() -> int:
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars
     budget["bars_delta"] = actual_bars - int(budget["cap_bars"])
+    # The brief's ceiling is the hard maximum.  Measure the skeleton against it
+    # now, so an over-budget form is named before a note is written.  Without a
+    # brief there is no ceiling, and nothing is claimed.
+    brief_duration = brief.get("duration") or {}
+    ceiling = brief_duration.get("ceiling_seconds")
+    if isinstance(ceiling, int) and not isinstance(ceiling, bool):
+        skeleton_seconds = (actual_bars * beats_per_bar(meter_text)
+                            * 60.0 / max(1, int(tempo)))
+        over = round(max(0.0, skeleton_seconds - ceiling), 1)
+        budget.update({
+            "ceiling_seconds": ceiling,
+            "skeleton_seconds": round(skeleton_seconds, 1),
+            "over": over,
+            "over_bars": (bars_for_seconds(over, tempo, meter_text)
+                          if over else 0),
+        })
+        reason = brief_duration.get("allow_long")
+        if isinstance(reason, str) and reason.strip():
+            budget["allow_long"] = reason.strip()
+    else:
+        budget.update({"over": None, "over_bars": None})
     density = out.setdefault("density", {"warnings": [], "errors": [],
                                          "allowed": None})
     if args.allow_dense:
@@ -1406,6 +1426,13 @@ def main() -> int:
     if win_status != "legacy":
         print(f"WINDOW {win['min_s']}-{win['max_s']} s "
               f"(cap {win['cap_s']} s, p95 raw {win['raw_s']} s)")
+    if budget.get("ceiling_seconds") is not None:
+        tail = "fits"
+        if budget.get("over"):
+            tail = (f"+{budget['over']:.0f} s; cut about "
+                    f"{budget['over_bars']} bars")
+        print(f"CEILING {budget['ceiling_seconds']} s; skeleton "
+              f"{budget['skeleton_seconds']:.0f} s ({tail})")
     print(f"SKELETON {skeleton_path}  (fill voc/ins; syl is an optional override)")
     for row in density.get("warnings") or []:
         print(f"[density] {row['line']}: {row['syllables']} syllables in "

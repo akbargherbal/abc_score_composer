@@ -32,6 +32,7 @@ from abc_common import (  # noqa: E402
 from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, load_thresholds,
 )
+from lyric_duration import bars_for_seconds  # noqa: E402
 
 CHORD_QUALITIES = [
     "", "m", "maj7", "m7", "7", "6", "m6", "m7b5", "dim", "aug", "sus2",
@@ -1356,6 +1357,29 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         if not isinstance(provenance, list):
             report["provenance_note"] = (
                 "provenance is copied as-is; expected a list of entries")
+    # The brief's ceiling is the hard maximum.  This is arithmetic, like a bar
+    # sum: under is normal, over is an error that names the bars to cut.
+    ceiling = (duration or {}).get("ceiling_seconds")
+    if isinstance(ceiling, int) and not isinstance(ceiling, bool):
+        actual = float(duration.get("file_seconds")
+                       or duration.get("predicted_seconds") or 0)
+        reason = str((duration or {}).get("allow_long") or "").strip()
+        if actual > ceiling and not reason:
+            over = round(actual - ceiling, 1)
+            cut = bars_for_seconds(over, tempo, f"{meter[0]}/{meter[1]}")
+            return {
+                "ok": False,
+                "errors": [{
+                    "code": "duration_over",
+                    "msg": (f"the score is {actual:.0f} s and the brief's "
+                            f"ceiling is {ceiling} s (+{over:.0f} s). Cut "
+                            f"about {cut} bars, or record why in "
+                            "duration.allow_long"),
+                }],
+                "warnings": warnings,
+                "sections": [],
+                "meta": meta,
+            }
     return {
         "ok": True,
         "abc": abc_text,

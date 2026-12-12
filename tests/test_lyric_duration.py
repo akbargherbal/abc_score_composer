@@ -179,7 +179,7 @@ class FitTests(unittest.TestCase):
     def test_under_cap_is_untouched(self):
         fit = fit_sections_to_bars(self.sections, self.lines, 48)
         self.assertEqual(fit["trimmed"], 0)
-        self.assertEqual(fit["over"], 0)
+        self.assertEqual(fit["over_bars"], 0)
         self.assertEqual(sum(_section_total_bars(s) for s in self.sections), 40)
         self.assertTrue(all(r["est_bars"] == 4 for r in self.lines.values()))
 
@@ -187,7 +187,7 @@ class FitTests(unittest.TestCase):
         fit = fit_sections_to_bars(self.sections, self.lines, 32)
         self.assertEqual(fit["bars_before"], 40)
         self.assertEqual(fit["trimmed"], 8)
-        self.assertEqual(fit["over"], 0)
+        self.assertEqual(fit["over_bars"], 0)
         self.assertEqual(sum(_section_total_bars(s) for s in self.sections), 32)
 
         by_id = {s["key"]: s for s in self.sections}
@@ -202,7 +202,7 @@ class FitTests(unittest.TestCase):
     def test_small_overshoot_is_left_alone(self):
         fit = fit_sections_to_bars(self.sections, self.lines, 38)
         self.assertEqual(fit["trimmed"], 0)
-        self.assertEqual(fit["over"], 0)
+        self.assertEqual(fit["over_bars"], 2)
         self.assertEqual(sum(_section_total_bars(s) for s in self.sections), 40)
 
 
@@ -249,7 +249,7 @@ class IntakeTests(unittest.TestCase):
         self.assertTrue(d["tempo_auto"])
         self.assertEqual(d["skeleton_bars"], _skeleton_bar_count(skel))
         self.assertEqual(d["trimmed"], 0)
-        self.assertEqual(d["over"], 0)
+        self.assertIsNone(d["over"])
         self.assertGreater(d["skeleton_bars"], 100)
 
     def test_form_plan_is_authoritative(self):

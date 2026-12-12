@@ -33,11 +33,14 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import parse_abc  # noqa: E402
-from craft_checks import analyse_variety, rhythm_variety_ratio  # noqa: E402
+from craft_checks import (  # noqa: E402
+    analyse_variety, load_thresholds, rhythm_variety_ratio,
+)
 from intake_lyrics import HEADER_RE, syllabify_line  # noqa: E402
 from lyric_duration import (  # noqa: E402
     CAP_ROUND_SECONDS, DEFAULT_CAP_QUANTILE, WINDOW_FLOOR_FRACTION,
     WINDOW_LETTERS, WINDOW_MARGIN_SECONDS, WINDOW_NOTICE_LETTERS,
+    arabic_letters, window,
 )
 
 # A lyrics file may carry the score it was transcribed from after the words.
@@ -46,7 +49,7 @@ STOP_RE = re.compile(r"^\s*(?:X:|SCORE\b|%|V:|M:|L:|Q:|K:)", re.I)
 SEPARATOR_RE = re.compile(r"^[-—–_.…\s]+$")
 ELLIPSIS_RE = re.compile(r"(?:\.{2,}|…)\s*$")
 
-LONG_NOTE_BEATS = 1.0
+LONG_NOTE_SECONDS = float(load_thresholds()["long_note_seconds"])
 RUN_BREAK_BEATS = 0.5
 
 
@@ -56,11 +59,12 @@ def read_text(path: str) -> str:
 
 
 def count_lyrics(path: str | None) -> dict | None:
-    """Count lyric lines and syllables, ignoring headers and any trailing ABC."""
+    """Count lyric letters, lines and syllables, ignoring headers and any ABC."""
     if not path:
         return None
     lines = 0
     syllables = 0
+    letters = 0
     for raw in read_text(path).split("\n"):
         line = raw.strip()
         if not line:
@@ -75,11 +79,17 @@ def count_lyrics(path: str | None) -> dict | None:
         tokens, _count, _estimated = syllabify_line(text)
         lines += 1
         syllables += len(tokens)
-    return {"file": os.path.basename(path), "lines": lines, "syllables": syllables}
+        letters += arabic_letters(text)
+    return {"file": os.path.basename(path), "lines": lines,
+            "syllables": syllables, "letters": letters}
 
 
-def _event_span(v_bars: list[dict]) -> tuple[float, int, int, float]:
-    """Return (sung span beats, note count, long-note count, longest run beats)."""
+def _event_span(v_bars: list[dict], tempo: float) -> tuple[float, int, int, float]:
+    """Return (sung span beats, note count, long-note count, longest run beats).
+
+    A "long note" is one second or more of singing, the same definition the
+    craft checks use; a beat is not comparable across tempos.
+    """
     position = 0.0
     first = None
     last = None
@@ -95,7 +105,7 @@ def _event_span(v_bars: list[dict]) -> tuple[float, int, int, float]:
                     first = position
                 last = position + dur
                 notes += 1
-                if dur >= LONG_NOTE_BEATS:
+                if dur * 60.0 / max(1.0, float(tempo)) >= LONG_NOTE_SECONDS:
                     long_notes += 1
                 run += dur
                 best_run = max(best_run, run)
@@ -203,7 +213,7 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
     meter = f"{header['M'][0]}/{header['M'][1]}"
     total_beats = sum(float(bar.get("beats", 0)) for bar in v_bars)
     total_seconds = total_beats * 60.0 / tempo
-    span_beats, notes, long_notes, run_beats = _event_span(v_bars)
+    span_beats, notes, long_notes, run_beats = _event_span(v_bars, tempo)
     span_seconds = span_beats * 60.0 / tempo
     note_count = max(1, notes)
 
@@ -274,10 +284,22 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
         row["seconds_per_lyric_line"] = round(span_seconds / lyrics["lines"], 2)
         row["syllables_per_second"] = round(lyrics["syllables"] / span_seconds, 3)
         row["notes_per_syllable"] = round(notes / lyrics["syllables"], 3)
+        row["seconds_per_syllable"] = round(
+            total_seconds / lyrics["syllables"], 3)
+        row["syllables_per_sung_bar"] = (
+            round(lyrics["syllables"] / bars_with_vocal, 2)
+            if bars_with_vocal else None)
+        ceiling = window(lyrics.get("letters") or 0)["max_s"]
+        row["ceiling_seconds"] = ceiling
+        row["over_ceiling_seconds"] = round(total_seconds - ceiling, 1)
     else:
         row["seconds_per_lyric_line"] = None
         row["syllables_per_second"] = None
         row["notes_per_syllable"] = None
+        row["seconds_per_syllable"] = None
+        row["syllables_per_sung_bar"] = None
+        row["ceiling_seconds"] = None
+        row["over_ceiling_seconds"] = None
     return row
 
 
@@ -635,7 +657,17 @@ def main() -> int:
               f"{_fmt(row['total_minutes'], 5, '.2f')}")
     print("* measured but excluded from the profile")
     if lyrics:
-        print(f"LYRICS {lyrics['lines']} lines, {lyrics['syllables']} syllables")
+        print(f"LYRICS {lyrics['lines']} lines, {lyrics['syllables']} "
+              f"syllables, {lyrics['letters']} letters")
+        for row in rows:
+            if row.get("ceiling_seconds") is None:
+                continue
+            over = row["over_ceiling_seconds"]
+            verdict = f"+{over:.0f} s" if over > 0 else f"{over:.0f} s"
+            print(f"LENGTH {row['file']}: {row['total_seconds']:.0f} s vs "
+                  f"ceiling {row['ceiling_seconds']} s ({verdict}); "
+                  f"{_fmt(row['syllables_per_sung_bar'], 4)} syl/sung bar; "
+                  f"{_fmt(row['seconds_per_syllable'], 4)} s/syl")
     bands = profile["bands"]
     print(f"BANDS pace {bands['syllables_per_second']['min']}-"
           f"{bands['syllables_per_second']['max']} syl/s  "
