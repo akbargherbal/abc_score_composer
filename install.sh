@@ -51,6 +51,7 @@ ALLOWLIST=(
   scripts/paper.py
   scripts/package_out.py
   scripts/prosody_weight.py
+  scripts/song_budget.py
   scripts/song_state.py
   scripts/validate_and_inspect.py
 )

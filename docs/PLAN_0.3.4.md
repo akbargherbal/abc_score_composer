@@ -139,9 +139,10 @@ budget and nothing else.
 - `brief.json` `duration` gains `ceiling_seconds` and `natural_seconds`; the
   brief also carries the `bar_budget` from the card, so the form is built to fit
   instead of being trimmed afterwards.
-- `paper.py check` fails a brief whose `max_seconds` exceeds its own
-  `ceiling_seconds`, unless a reason is recorded with `--allow-long`. The check
-  is an inequality on numbers already in the file; it recomputes nothing.
+- `paper.py check-brief` fails a brief whose `max_seconds` exceeds its own
+  `ceiling_seconds`, unless a reason is recorded with `--allow-long`. The reason
+  is stored in `duration.allow_long`, so the record survives the check. The
+  check is an inequality on numbers already in the file; it recomputes nothing.
 - `agents/interpreter.md`: allow shell for `song_budget.py` only; every other
   shell action stays denied, and note writing stays impossible. The role text
   says counting tools are expected.
@@ -176,7 +177,8 @@ also gets a menu; the menu never fails for a thin syllable count.
   to the brief's ceiling.
 - Over: error `duration_over` with the actual seconds, the ceiling, and the bars
   to cut.
-- Under: silence. `--allow-long` with a reason is the only way past.
+- Under: silence. A non-empty `duration.allow_long` is the only way past, and
+  the error prints it.
 - `intake_lyrics.py` stops writing `"over": 0`; it records the real difference
   when it can, and claims nothing when it cannot.
 

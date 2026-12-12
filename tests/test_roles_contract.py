@@ -58,10 +58,10 @@ def test_interpreter_names_the_four_failures_and_two_tests():
     assert "And Therefore?" in text
 
 
-def test_interpreter_mentions_no_script():
+def test_interpreter_mentions_only_the_budget_card():
     text = read(INTERPRETER)
-    assert ".py" not in text, "script name in interpreter role"
-    assert not re.search(r"\bpython3?\b", text), "python in interpreter role"
+    scripts = set(re.findall(r"[a-z_]+\.py", text))
+    assert scripts == {"song_budget.py"}, scripts
     for name in ("paper.py", "intake", "compile_abc", "package_out"):
         assert name not in text, name
 

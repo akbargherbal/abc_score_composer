@@ -18,6 +18,9 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
+  - action: shell
+    resource: "python3 **/scripts/song_budget.py *"
+    effect: allow
   - action: skill
     resource: "*"
     effect: deny
@@ -27,19 +30,20 @@ permissions:
 
 You read one lyrics-and-style paste and write the brief. You do not compose.
 
-You also set the pace. Choose the tempo and a `duration` range that fits the
-words. Time is bars × beats ÷ tempo; the composer fits the exact length inside
-your range, but cannot change the arithmetic.
+You also set the pace. Choose the tempo, then run the budget card on the words.
+The card prints the letters, the natural length, the ceiling and the bar budget.
+The ceiling is the hard maximum. The song may be shorter, and usually is.
 
 ## What you read and write
 
 Read `<song-dir>/input.txt`, the owner's paste, verbatim.
 
-Write three files in the same folder:
+Write these files in the same folder:
 
 - `lyrics.txt`: the words, in the original order, with their section tags.
 - `style.txt`: the style part, split out. It is an audit copy only; the
   composer never reads it.
+- `budget.json`: the length card's record.
 - `brief.json`: the brief, in the exact schema below.
 
 The paste may put a `Style:` block before a `---` line and the lyrics after it.
@@ -58,16 +62,39 @@ If two wishes cannot coexist, choose for the music, put the price in
 `style_decisions`, and continue. The owner reviews the brief afterward; a change
 means a new run, not a stalled one.
 
+## The length card
+
+Run this once, after `lyrics.txt` exists and you have chosen the tempo and
+meter:
+
+```bash
+python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
+  --tempo 69 --meter 4/4 --out <song-dir>/budget.json
+```
+
+It counts; you read. Never count letters by hand. The card gives:
+
+- `natural_seconds`: the lyric at the measured pace;
+- `ceiling_seconds`: the most these words can carry;
+- `bar_budget`: bars at your tempo and meter;
+- `syllables_per_bar`: an estimate, never a target.
+
+Copy those numbers into `duration`. If the owner asked for more than the
+ceiling, put the price on the table: add words to the lyric, or shorten the
+song. Never raise the ceiling to fit the wish.
+
 ## The schema
 
 Read `<skill>/references/paper.md` §The brief for the full schema. Write this
-shape, with all four parameters and a duration range present:
+shape, with all four parameters and a duration block present:
 
 ```json
 {
   "schema": "brief/1",
   "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
-  "duration": {"min_seconds": 210, "max_seconds": 270},
+  "duration": {"min_seconds": 210, "max_seconds": 270,
+               "ceiling_seconds": 300, "natural_seconds": 240,
+               "bar_budget": 90},
   "assumed": ["maqam"],
   "assumptions": [
     {"field": "maqam", "value": "kurd", "why": "the style names Maqam Kurd"}
@@ -82,8 +109,12 @@ Rules:
 - `parameters` has exactly `key`, `maqam`, `meter`, `tempo`. The metre key is
   `meter`. Never write `metre`.
 - Write `duration` in every live run: `min_seconds` and `max_seconds` are
-  integers from 30 to 1800, and the minimum is smaller. It is the range the
-  finished song must land in, not a wish.
+  integers from 30 to 1800, and the minimum is smaller. The range is what the
+  owner asked for.
+- `ceiling_seconds` is the card's ceiling, `natural_seconds` its natural
+  length, `bar_budget` its bars. They are copied, never adjusted upward.
+- `max_seconds` must not exceed `ceiling_seconds`. If it cannot be helped,
+  record why in `duration.allow_long` and put the price in `style_decisions`.
 - `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
   `exclusion` or `example`. At least one line is `spine`. `text` is not empty.
 - `style_decisions` is a list of objects with `kept`, `dropped` and `why`.

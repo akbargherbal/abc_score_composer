@@ -35,13 +35,27 @@ An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
 
 ## 1. Brief
 
+Before the brief, run the length card on the words:
+
+```bash
+python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
+  --tempo 69 --meter 4/4 --out <song-dir>/budget.json
+```
+
+It prints the letters, the natural length, the ceiling and the bar budget. The
+ceiling is the hard maximum; a shorter song is normal. If the owner's range sits
+above the ceiling, the lyric needs more words or the song gets shorter.
+
 Read `brief.json`. `parameters` supplies key, maqam, meter and tempo; the key
-is `meter`, never `metre`. `duration` gives the time range the finished song
-must land in. `lines` names what the words must carry; an `assumed` value
-carries its reason in `assumptions`. Do not re-read the raw prompt or infer a
-build from free text. The song agent requires all four parameters and a
-duration range before you start; a manual flow with no interpreter may choose a
-missing tempo and write it back.
+is `meter`, never `metre`. `duration` carries the owner's range and the card's
+`ceiling_seconds`, `natural_seconds` and `bar_budget`. `lines` names what the
+words must carry; an `assumed` value carries its reason in `assumptions`. Do
+not re-read the raw prompt or infer a build from free text. The song agent
+requires all four parameters and a duration block before you start; a manual
+flow with no interpreter may choose a missing tempo and write it back.
+
+`paper.py check-brief` rejects a `max_seconds` above `ceiling_seconds`. The one
+way past is `--allow-long "reason"`, which records the choice in the brief.
 
 A brief line with an id (`B1`, `B2`, …) is the only citation the record may
 use. `paper.py add brief` appends one line at a time.
@@ -58,9 +72,11 @@ python3 <skill>/scripts/paper.py scan-lyrics <song-dir>
 line may take an extra bar; a section's `bars` / `vocal_bars` must cover the
 sum. Trust the scan over a guess.
 
-Check the arithmetic before a note: total time = bars × beats ÷ tempo. The
-brief's `duration` is the range; if the sum cannot land inside it, change the
-bar count, not the tempo. The tempo is the interpreter's.
+Check the arithmetic before a note: total time = bars × beats ÷ tempo. Start
+from the brief's `bar_budget`. `duration.max_seconds` and the derived
+`ceiling_seconds` are the wall; `min_seconds` is the owner's wish, and a shorter
+song is fine. If the sum cannot fit the ceiling, change the bar count, not the
+tempo. The tempo is the interpreter's.
 
 `shape.json` is the page the owner hears:
 
@@ -137,6 +153,7 @@ python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
 Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
 with `compile_abc.py ... --check-fill` before a full compile. Hand-write a bar
 only to override it.
+
 
 Durations are quarter-note beats; use grid fractions `1/8`, `1/4`,
 `1/2`, `3/4`, `1`, `3/2`. A decimal rounds to 1/64, so `3 × .33` is `63/64`

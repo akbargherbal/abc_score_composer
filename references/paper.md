@@ -30,6 +30,7 @@ paper.py add record --bar 96 --what "tail changed, head kept" \
 paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
 
 paper.py check-brief <song-dir> [--require-parameters] [--require-duration]
+                          [--allow-long REASON]
 paper.py render-brief <song-dir>
 paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
 paper.py scan-lyrics <song-dir>
@@ -50,7 +51,9 @@ writes all four pages.
 ```json
 {"schema": "brief/1",
  "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
- "duration": {"min_seconds": 210, "max_seconds": 270},
+ "duration": {"min_seconds": 210, "max_seconds": 270,
+              "ceiling_seconds": 300, "natural_seconds": 240,
+              "bar_budget": 90},
  "assumed": ["maqam"],
  "assumptions": [
    {"field": "maqam", "value": "hijaz",
@@ -67,15 +70,19 @@ The parameters block is a field, not a numbered line. Its keys are exactly
 B1 is the spine. The tool numbers each added line B1, B2, ... and never
 renumbers.
 
-`duration` is the interpreter's time range for the finished song, in seconds.
+`duration` is the interpreter's time block for the finished song, in seconds.
 It is optional so an older brief still loads, but a live run writes it. The
-composer uses it to choose the bar count; it cannot change the tempo to make
-the arithmetic fit.
+numbers come from `scripts/song_budget.py`: `min_seconds` and `max_seconds` are
+what the owner asked for, `ceiling_seconds` is what the words can carry,
+`natural_seconds` is the lyric at the measured pace, and `bar_budget` is the
+bars at the brief's tempo and meter. The composer builds to the bar budget and
+cannot change the tempo to make the arithmetic fit. A song under `min_seconds`
+is fine; a song over `ceiling_seconds` is not.
 
 In an unattended run every parameter is present. `assumed` names the values the
 interpreter chose; `assumptions` gives the field, the matching value and the
 reason. `check-brief --require-parameters` makes all four mandatory.
-`--require-duration` makes the range mandatory for a live run.
+`--require-duration` makes the duration block mandatory for a live run.
 
 `check-brief` rules:
 
@@ -83,9 +90,15 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   `metre`;
 - `key` and `maqam` are non-empty strings; `meter` is `N/D`; `tempo` is an
   integer from 20 to 300;
-- `duration`, when present, is an object with exactly `min_seconds` and
-  `max_seconds`, both integers from 30 to 1800, and `min_seconds` is smaller
-  than `max_seconds`;
+- `duration`, when present, is an object with `min_seconds` and `max_seconds`,
+  both integers from 30 to 1800, and `min_seconds` is smaller than
+  `max_seconds`;
+- `ceiling_seconds` is required and is an integer from 30 to 1800;
+  `natural_seconds`, when present, is an integer from 1 to 1800; `bar_budget`,
+  when present, is a positive integer;
+- `max_seconds` must not exceed `ceiling_seconds`. `allow_long` is a non-empty
+  reason that lifts that one rule, and `check-brief --allow-long REASON` writes
+  it into the brief;
 - `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
   `exclusion` or `example`; text is non-empty; at least one line is a spine;
 - `style_decisions` is a list of objects with non-empty `kept`, `dropped` and
@@ -95,7 +108,8 @@ reason. `check-brief --require-parameters` makes all four mandatory.
 
 `render-brief` marks an assumed parameter on its line:
 `- **Maqam:** kurd (assumed: the style names Kurdish)`. A duration renders as
-`- **Duration:** 3:30-4:30 (210-270 s)`.
+`- **Duration:** 3:30-4:30 (210-270 s)`, with the ceiling and the natural pace
+on the line below. A recorded override renders as `- **Length override:** ...`.
 
 ## The shape
 

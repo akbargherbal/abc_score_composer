@@ -234,6 +234,17 @@ def render_brief(brief):
         if isinstance(low, int) and isinstance(high, int):
             out.append(f"- **Duration:** {_clock(low)}-{_clock(high)} "
                        f"({low}-{high} s)")
+        ceiling = duration.get("ceiling_seconds")
+        natural = duration.get("natural_seconds")
+        if isinstance(ceiling, int):
+            line = (f"- **Ceiling:** {_clock(ceiling)} ({ceiling} s) "
+                    "from the lyric")
+            if isinstance(natural, int):
+                line += f"; natural pace {_clock(natural)}"
+            out.append(line)
+        reason = duration.get("allow_long")
+        if isinstance(reason, str) and reason.strip():
+            out.append(f"- **Length override:** {reason.strip()}")
     if len(out) > 2:
         out.append("")
     out.append("## Lines")
@@ -410,7 +421,9 @@ def validate_brief(brief, require_parameters=False, require_duration=False):
             raise BriefError(
                 "duration must be an object with min_seconds and max_seconds")
         unknown = [key for key in duration
-                   if key not in ("min_seconds", "max_seconds")]
+                   if key not in ("min_seconds", "max_seconds",
+                                  "ceiling_seconds", "natural_seconds",
+                                  "bar_budget", "allow_long")]
         if unknown:
             raise BriefError(
                 "unknown duration key: " + ", ".join(sorted(unknown)))
@@ -424,6 +437,36 @@ def validate_brief(brief, require_parameters=False, require_duration=False):
         if duration["min_seconds"] >= duration["max_seconds"]:
             raise BriefError(
                 "duration.min_seconds must be less than max_seconds")
+        ceiling = duration.get("ceiling_seconds")
+        if not isinstance(ceiling, int) or isinstance(ceiling, bool):
+            raise BriefError(
+                "duration.ceiling_seconds is missing; run "
+                "scripts/song_budget.py on the lyric and copy its ceiling")
+        if not 30 <= ceiling <= 1800:
+            raise BriefError(
+                "duration.ceiling_seconds must be an integer in 30..1800")
+        natural = duration.get("natural_seconds")
+        if natural is not None and (
+                not isinstance(natural, int) or isinstance(natural, bool)
+                or not 0 < natural <= 1800):
+            raise BriefError(
+                "duration.natural_seconds must be an integer in 1..1800")
+        bars = duration.get("bar_budget")
+        if bars is not None and (
+                not isinstance(bars, int) or isinstance(bars, bool)
+                or bars <= 0):
+            raise BriefError(
+                "duration.bar_budget must be a positive integer")
+        reason = duration.get("allow_long")
+        if reason is not None and not _is_text(reason):
+            raise BriefError(
+                "duration.allow_long must be a non-empty reason")
+        if duration["max_seconds"] > ceiling and reason is None:
+            raise BriefError(
+                f"duration.max_seconds {duration['max_seconds']} s is above "
+                f"the lyric ceiling {ceiling} s: the words cannot carry that "
+                "long. Add words to the lyric, lower max_seconds, or record "
+                "why with check-brief --allow-long \"reason\"")
 
     lines = brief.get("lines")
     if not isinstance(lines, list) or not lines:
@@ -516,6 +559,14 @@ def cmd_check_brief(args):
     except (OSError, json.JSONDecodeError) as exc:
         print(f"[brief] bad brief.json: {exc}", file=sys.stderr)
         return 1
+    reason = (args.allow_long or "").strip()
+    if args.allow_long is not None and not reason:
+        print("[brief] --allow-long needs a reason", file=sys.stderr)
+        return 1
+    if reason and isinstance(brief.get("duration"), dict):
+        brief["duration"]["allow_long"] = reason
+        save(paths(d)["brief"], brief)
+        print(f"[brief] recorded allow-long: {reason}")
     try:
         validate_brief(brief, require_parameters=args.require_parameters,
                        require_duration=args.require_duration)
@@ -974,7 +1025,9 @@ def build_parser():
     p.add_argument("--require-parameters", action="store_true",
                    help="require key, maqam, meter and tempo")
     p.add_argument("--require-duration", action="store_true",
-                   help="require the duration range")
+                   help="require the duration block")
+    p.add_argument("--allow-long", default=None, metavar="REASON",
+                   help="record why max_seconds may exceed the lyric ceiling")
     p.set_defaults(func=cmd_check_brief)
 
     p = sub.add_parser("set-param", help="set parameters in brief.json")
