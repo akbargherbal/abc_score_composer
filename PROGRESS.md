@@ -3,7 +3,7 @@
 Branch: `release/0.3.4`
 Plan: `docs/PLAN_0.3.4.md`
 Last updated: 2026-12-12   Tests: 350 passed, 7 skipped, 39 failed
-Next: W6 — the pack: `15_trace.jsonl`, `16_work/`, a real provenance ledger.
+Next: W7 — docs, tests, `VERSION` 0.3.4, the release build, and one owner run on the same lyric.
 
 Suite: source 350 passed, 7 skipped, 39 failed. Every failure names
 `abc2midi: NOT FOUND`; the VM has no `abcmidi`. Same red set as 0.3.3.
@@ -16,7 +16,7 @@ Suite: source 350 passed, 7 skipped, 39 failed. Every failure names
 - [x] W3 rhythm vocabulary built from the phrase bank; `rhythm_menu.py`
 - [x] W4 `duration_over` at compile; intake reports the real overrun
 - [x] W5 one long-note definition; one report for the eyes
-- [ ] W6 the pack: `trace.jsonl`, real `provenance.json`, `work/`
+- [x] W6 the pack: `15_trace.jsonl`, `16_work/`, ledger checked
 - [ ] W7 docs, tests, release, owner run, tag
 
 ## Why this release exists

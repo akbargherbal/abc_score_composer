@@ -20,6 +20,8 @@ rather than renumbering the rest.
     12_record.json           12_record.md
     13_read_back.json        13_read_back.md
     14_provenance.json
+    15_trace.jsonl
+    16_work/...              every agent-written file that is not a slot
 
 Before writing, it runs the two hard gates: ``check_lyrics.py`` (the words are
 fixed) and ``paper.py check`` (citations resolve).  A broken gate prints one
@@ -32,10 +34,14 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
+from datetime import datetime, timezone
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 
@@ -63,8 +69,96 @@ SLOTS = [
 ]
 
 
+TRACE = "trace.jsonl"
+WORK_PREFIX = "16_work/"
+
+
 def archive_name(prefix: str, name: str) -> str:
     return f"{prefix}_{name}"
+
+
+def sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def skill_version() -> str:
+    """The version in SKILL.md, which always sits beside scripts/."""
+    path = os.path.join(os.path.dirname(SCRIPTS), "SKILL.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                hit = re.match(r"\s*version:\s*\"?([^\"\s]+)", line)
+                if hit:
+                    return hit.group(1)
+    except OSError:
+        pass
+    return "unknown"
+
+
+def work_files(song_dir: str, out: str) -> list[str]:
+    """Agent-written files in the song folder, relative and sorted."""
+    slots = {name for _prefix, name, _arc, _required in SLOTS}
+    skip_dirs = {".git", "__pycache__", ".pytest_cache"}
+    out_abs = os.path.abspath(out)
+    found = []
+    for root, dirs, files in os.walk(song_dir):
+        dirs[:] = sorted(d for d in dirs if d not in skip_dirs)
+        for name in sorted(files):
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, song_dir)
+            if rel in slots or rel == TRACE or name.endswith(".tmp"):
+                continue
+            if os.path.abspath(path) == out_abs:
+                continue
+            found.append(rel)
+    return sorted(found)
+
+
+def provenance_is_ledger(path: str) -> bool:
+    """A ledger is a list; ``{}`` is the 0.3.3 empty file that taught nothing."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return isinstance(json.load(f), list)
+    except (OSError, json.JSONDecodeError):
+        return False
+
+
+def write_trace(song_dir: str, out: str) -> str:
+    """Write trace.jsonl: the run record the zip carries."""
+    path = os.path.join(song_dir, TRACE)
+    inputs = {}
+    for name in ("input.txt", "lyrics.txt", "lyrics_working.txt", "brief.json"):
+        candidate = os.path.join(song_dir, name)
+        if os.path.isfile(candidate):
+            inputs[name] = sha256(candidate)
+    lines = [{
+        "schema": "trace/1",
+        "tool": "package_out.py",
+        "version": skill_version(),
+        "at": datetime.now(timezone.utc).replace(microsecond=0)
+              .isoformat().replace("+00:00", "Z"),
+        "inputs": inputs,
+    }]
+    for prefix, name, _arc, _required in SLOTS:
+        candidate = os.path.join(song_dir, name)
+        if os.path.isfile(candidate):
+            arc = archive_name(prefix, name)
+            lines.append({"file": arc, "role": "slot",
+                          "bytes": os.path.getsize(candidate),
+                          "sha256": sha256(candidate)})
+    for rel in work_files(song_dir, out):
+        candidate = os.path.join(song_dir, rel)
+        lines.append({"file": WORK_PREFIX + rel.replace(os.sep, "/"),
+                      "role": "agent", "bytes": os.path.getsize(candidate),
+                      "sha256": sha256(candidate)})
+    with open(path, "w", encoding="utf-8") as f:
+        for line in lines:
+            f.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
+    return path
 
 
 def missing_files(song_dir: str) -> list[str]:
@@ -103,6 +197,14 @@ def build(song_dir: str, out: str) -> list[str]:
     if reason:
         raise SystemExit(reason)
 
+    provenance = os.path.join(song_dir, "provenance.json")
+    if not provenance_is_ledger(provenance):
+        raise SystemExit(
+            "[empty_provenance] package_out: provenance.json must be a list; "
+            "write [] when nothing was reused, or the entries from "
+            "corpus_use.py")
+    trace = write_trace(song_dir, out)
+
     members = []
     tmp = out + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
@@ -116,6 +218,12 @@ def build(song_dir: str, out: str) -> list[str]:
                 continue
             arc = archive_name(prefix, name)
             z.write(path, arc)
+            members.append(arc)
+        z.write(trace, "15_" + TRACE)
+        members.append("15_" + TRACE)
+        for rel in work_files(song_dir, out):
+            arc = WORK_PREFIX + rel.replace(os.sep, "/")
+            z.write(os.path.join(song_dir, rel), arc)
             members.append(arc)
     os.replace(tmp, out)
     return members

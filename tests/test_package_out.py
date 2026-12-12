@@ -31,6 +31,7 @@ EXPECTED = [
     "12_record.json", "12_record.md",
     "13_read_back.json", "13_read_back.md",
     "14_provenance.json",
+    "15_trace.jsonl",
 ]
 
 
@@ -130,6 +131,34 @@ class PackageOutTests(unittest.TestCase):
                 self.assertEqual(z.namelist(), EXPECTED)
                 self.assertEqual(json.loads(z.read("14_provenance.json")),
                                  entry)
+
+    def test_empty_provenance_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            write_json(os.path.join(song, "provenance.json"), {})
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("[empty_provenance]", p.stderr)
+            self.assertFalse(os.path.exists(out))
+
+    def test_agent_files_ride_in_work_and_the_trace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            write(os.path.join(song, "compose.py"), "print('hi')\n")
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with zipfile.ZipFile(out) as z:
+                names = z.namelist()
+                self.assertIn("16_work/compose.py", names)
+                trace = [json.loads(line) for line in
+                         z.read("15_trace.jsonl").decode("utf-8").splitlines()]
+            self.assertEqual(trace[0]["schema"], "trace/1")
+            self.assertIn("lyrics_working.txt", trace[0]["inputs"] or {})
+            self.assertTrue(any(row.get("file") == "16_work/compose.py"
+                                and row.get("role") == "agent"
+                                for row in trace))
 
     def test_missing_brief_fails_by_name(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -35,6 +35,7 @@ FIXED_SLOTS = [
     "12_record.json", "12_record.md",
     "13_read_back.json", "13_read_back.md",
     "14_provenance.json",
+    "15_trace.jsonl",
 ]
 SYL_RE = re.compile(r"@([^:\s]+):(\d+)-(\d+)")
 

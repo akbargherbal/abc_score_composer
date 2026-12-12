@@ -234,9 +234,12 @@ Package once, after the last clean check:
 python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip
 ```
 
-The archive uses the fixed 00–14 slot order. `provenance.json` records reused
-material; it is a receipt, not a warning. Present the absolute path of
-`out.zip`. Do not rezip after a report.
+The archive uses the fixed slot order. `14_provenance.json` is the reuse
+ledger: a list from `corpus_use.py`, or `[]` when nothing was reused. A `{}`
+there is refused. `15_trace.jsonl` names every packaged file with its size and
+sha256, plus the skill version and the input hashes; `16_work/` carries every
+file you wrote that is not a slot, your own scripts included. Present the
+absolute path of `out.zip`. Do not rezip after a report.
 
 ## Corpus and reuse
 
