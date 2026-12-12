@@ -3,8 +3,8 @@
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: audit W3a follow-up; keep-bars no longer says the budget already fits.
-Next: W7 release commit and owner run.
+Last: W7 version, changelog, artifacts, and the E2E with and without `abc2midi`.
+Next: the owner's live run; then tag `v0.3.6`.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
@@ -28,7 +28,7 @@ The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 - [x] W4c an example that passes 5/5
 - [x] W5 one authoring page; the fast path
 - [x] W6 the ledger groups and the record minimum
-- [ ] W7 release build, E2E with and without `abc2midi`
+- [x] W7 release build, E2E with and without `abc2midi`
 - [ ] owner run on the long lyric
 - [ ] tag `v0.3.6` (owner's call)
 

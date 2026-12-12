@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.3.6
+
+**Rules that agree, and an example that passes.** The 0.3.5 run passed notation
+and still cost a lot of tokens. The agent hand-wrote a required file and built
+a rhythm generator to beat a 0.75 variation gate that sat above every real
+song, while the same gate punished the returning cell the skill asked for. This
+release makes the rule and the metric the same rule, and gives a too-long lyric
+a legal door.
+
+### The tools tell the truth
+
+- **The plan line lookup uses the dotted id.** `validate_and_inspect.py --plan`
+  finds `verse_1.L1` instead of reporting "no line end" for every line.
+- **One `16_work/` prefix.** A file at `16_work/compose.py` appears once in the
+  zip and the trace; two files that map to one name are refused by name.
+- **The read-back says what it measured.** `measure-readback` writes a bar where
+  the measurement has one, and the page prints `bar N`, `measured` or
+  `admission` instead of calling every answer an admission.
+- **A missing `abc2midi` is soft.** The card says `NOTATION not checked
+  (abc2midi missing)` and a clean score exits 0. A present binary that reports
+  a problem is still hard. The skill names no package manager.
+- **The scan says which tempo its seconds use.** `est_bars` never depended on
+  tempo; the card now says so and names the placeholder or the brief tempo
+  instead of looking authoritative.
+
+### The too-long lyric
+
+- **`form-plan --keep-bars "why"` is the legal door.** It skips the growth,
+  writes `form_plan.json` from the written bars, and stores the reason in
+  `form_plan.keep_bars`. Intake then takes `--allow-dense` with the same
+  reason. The ceiling check stays on the written shape.
+- **The 3-plus-1 line is taught.** Three sung bars and one answer bar per line;
+  the last skeleton bar has `syl: ""` and its fill row starts with `rest`. The
+  breath check counts that answer bar as the singer's space.
+- **`--allow-dense` is in the skill.** Both intake forms are shown with a
+  reason; the refusal message names both flags.
+- **`form-plan` stops warning about intro and interlude.** They have no words to
+  match.
+
+### Variation and the return
+
+- **`variation_bars` is 0.28.** That is the band already measured from the four
+  reference takes; 0.75 was above every real song. The gate stays hard.
+- **The craft card asks for a returning cell.** A cell is two sung bars; a
+  return is a later cell in another section with the same head rhythm and a
+  changed tail or changed pitch. A song of unique bars fails it.
+- **The shipped craft example passes 5/5.** `assets/example_craft_*` carries a
+  return, a 3+1 answer bar, a three-pitch instrument phrase and a prepared
+  climax; a test guards it. The old example teaches the fill grammar only.
+
+### One authoring page
+
+- **`references/inputs.md` lists every accepted plan and fill value.** Plan
+  enums, the fill envelope, rest bars, key and range, the two command names,
+  melisma and merged verses are in one place, and a test compares the page to
+  the code.
+- **A seven-step fast path is in `SKILL.md`.** Scan, budget, brief, form plan,
+  fill, inspect, package.
+
+### The ledger and the record
+
+- **One ledger row may cover a group.** `terms: ["...", "..."]` carries one
+  status and one fate when the words share it; a duplicate or empty group
+  fails.
+- **The record has a minimum, not a quota.** One entry at each anchor the shape
+  names, `serves` may be `-`, and more is optional.
+
 ## 0.3.5
 
 **The score now has to prove it kept the brief.** The 0.3.4 run passed every
