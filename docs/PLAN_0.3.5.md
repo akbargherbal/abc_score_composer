@@ -1,15 +1,16 @@
-# Implementation Plan — 0.3.5: the score must prove it did what the owner asked
+# Implementation Plan — 0.3.5: the score must prove it kept the brief
 
 **Date:** 2026-12-12
-**Status:** proposed; awaiting the owner's approval of §2. Nothing in §4 runs before
-that approval.
+**Status:** ready to build. The runtime asks the owner nothing; the interpreter
+reconciles the style with the words and records the trade. §4 starts at W0.
 **Base:** `release/0.3.4` at `1caba9b`, `VERSION` 0.3.4. The plan commit is the
 first commit on `release/0.3.5`.
 **Source:** `local_workspace/abc-score-writer_review.zip` — the 0.3.4 run, the
 owner's 6/10 rating, and the report's defects (A1–A8) and bugs (B1–B7).
-**One sentence:** the owner's style words become numbers in the brief, the five
-ear tests become a report that can block delivery, and the model plans the whole
-piece before it writes a note.
+**One sentence:** the interpreter makes the owner's style words negotiate with
+the fixed lyrics, the survivors become numbers in the brief, the five ear tests
+become a report that can block delivery, and the model plans the whole piece
+before it writes a note.
 
 ---
 
@@ -31,17 +32,19 @@ Nothing lied. The tools measured some of this, but the numbers were marked
 
 This release makes the promise checkable:
 
-1. **The interpreter turns style words into numbers.** "Melismatic" becomes
-   `melisma >= 1.4`; "call and response" becomes a second-voice phrase with
-   three or more pitches. A term the score cannot deliver is written down as a
-   waiver, with a reason. Silence is a bug.
+1. **The interpreter reconciles the style with the words.** The words are
+   fixed. Style is negotiable. Each style term ends as kept (with a number),
+   adapted (the nearest thing the words can carry), scheduled (given its own
+   section) or dropped (with a reason and what took its place). If a style term
+   fights the lyric or the mode, the interpreter decides which one goes and
+   records the trade. It does not ask.
 2. **The composer plans before it writes.** A short `plan.json` commits to the
    height of each section, the cadence of each line, the hook, the climax and
    the second voice's job. After compiling, the tool compares the plan to the
    score.
 3. **The five ear tests become a report that can fail.** Phrasing, tessitura,
    variation, counterpoint and climax each print PASS or FAIL with the measured
-   number. A fail blocks delivery unless the brief waives that test in
+   number. A fail blocks delivery unless the interpreter waives that test in
    writing.
 
 It also fixes three things that cost the reviewer time:
@@ -57,8 +60,9 @@ It also fixes three things that cost the reviewer time:
   through the reviewed run was four bars per line, which removed the room the
   style needed.
 
-There is no general beauty score in this plan. Only the owner's declared words
-and five named ear tests can block. Everything else stays a report.
+There is no general beauty score in this plan. The fixed words and the five
+named ear tests are the closed list. Style words become promises, not commands.
+Everything else stays a report.
 
 ---
 
@@ -138,58 +142,89 @@ is one build path and a content test, not another schema change.
 
 ---
 
-## 2. Decisions this plan makes
+## 2. How the interpreter decides
 
-These are the decisions to approve. Everything else follows from them.
+These are rules, not a menu for the owner. The interpreter applies them in every
+run and records the result. Nothing here is a question to the owner.
 
-1. **The style words become the gate.** The brief gains `style_terms` (one entry
-   per term), `targets` (the numbers) and `waivers` (term or test, with a
-   reason). `check-brief` fails a term that has no target, waiver or drop
-   reason. A term that is kept but never delivered can no longer hide.
-2. **The five ear tests are hard by default, and each is waivable.** This is the
-   review stage the 0.3.2 plan deferred. It reverses the 0.3.2 row for these
-   five tests only, not for bands, p50s or corpus averages. The defaults are in
-   `assets/craft_thresholds.json`; the brief can override a number or waive a
-   test with a reason.
-3. **A waiver is a first-class record.** A term or test that is not delivered
-   is written in the brief and repeated in `RUN.md` and the package. A silent
-   drop is a bug.
-4. **The plan comes before the notes.** `plan.json` carries the section mean
+1. **The words are fixed; the style is negotiable.** Lyrics, their order and
+   their meaning do not change. Key, maqam, meter, tempo, texture,
+   instrumentation and every style word may change. The interpreter owns that
+   trade.
+2. **The brief has one spine.** Before it negotiates anything, the interpreter
+   writes one sentence that cannot be sacrificed: what the song is about. Every
+   other style wish is currency. The spine is the receipt from the negotiation.
+3. **Name the conflict before resolving it.** A false contradiction (two wishes
+   that only seem opposed) is named as the third thing they combine into; both
+   survive. A resource conflict (two wishes wanting the same moment) is
+   scheduled: one takes the verse, the other the chorus; both survive unless
+   turns are impossible. A real contradiction (two wishes that cannot coexist)
+   is priced: the words, theme and mode win, the style term goes, and the brief
+   records what was lost, what replaced it and what it cost. A tension the song
+   is about is protected: it is named in the brief and stays unresolved.
+   Scheduling comes before deleting.
+4. **Every style term ends kept, adapted, scheduled or dropped.** Kept: a target
+   with a number. Adapted: the nearest deliverable version, with the original,
+   the change and the reason. Scheduled: the term survives in a named section,
+   with the reason. Dropped: a reason and what took its place. A term cannot
+   disappear without a row. The reason states the price, not just the wish.
+5. **Targets are the interpreter's promise.** The brief carries them; the
+   composer is measured against them; the owner is not asked to set them.
+6. **The five ear tests are hard by default, and the interpreter can waive one
+   with a reason.** This is the review stage the 0.3.2 plan deferred. It
+   reverses the 0.3.2 row for these five tests only, not for bands, p50s or
+   corpus averages. The defaults are in `assets/craft_thresholds.json`; the
+   waiver is a recorded decision, not a permission slip.
+7. **The tempo comes from the room table, before the brief.** The interpreter
+   runs the scan, then the table, then writes the tempo with its reason. The
+   composer still cannot change the tempo. The requested range is a preference:
+   if the words need a tempo outside it, the interpreter may leave the range and
+   record why, or keep the range and record a density waiver. The ceiling is not
+   inflated for a melismatic style; the table shows beats per syllable instead.
+   The scan and the table are reading tools: they count syllables and seconds
+   and write no notes. The "no music tools" rule is about notes, and it holds.
+8. **The form plan may not grow a score past the ceiling.** If the lyric budget
+   needs more bars than the ceiling allows, the plan stays as written and prints
+   the conflict. The interpreter chooses: a faster tempo, or a recorded density
+   waiver. Compression is never a silent squeeze.
+9. **The plan comes before the notes.** `plan.json` carries the section mean
    pitch, the texture, the cadence per line, the hook statements, the climax bar
    and the second voice's role. `validate_and_inspect.py --plan` compares it to
    the score. A plan that promises a lift the score does not deliver fails.
-5. **The tempo is chosen from the room table, before the brief.** The
-   interpreter runs the scan, then the table, then writes the tempo with its
-   reason. The composer still cannot change the tempo. The ceiling is not
-   inflated for a melismatic style; the table shows beats per syllable instead.
-6. **The form plan may not grow a score past the ceiling.** If the lyric budget
-   needs more bars than the ceiling allows, the plan stays as written and prints
-   the conflict. Compression is a recorded density waiver, not a silent squeeze.
-7. **The read-back is computed, not asserted.** The tool writes the five
-   numbers and the sentence. The model may add an explanation only where a test
-   fails. `paper.py check --craft craft.json` verifies the numbers against the
-   craft record.
-8. **All shipped artifacts come from one source.** The claude upload is built
-   from the repo plus a small reviewed overlay. A content test compares every
-   runtime file with the source it came from; a stub that only checks the folder
-   name is not enough.
-9. **One headline cannot mean two things.** The notation result prints
-   `NOTATION OK`; the craft result prints on the next line as
-   `CRAFT n pass / n fail / n waived`.
-10. **The second voice must have a line.** Every non-final section where the
+10. **The read-back is computed, not asserted.** The tool writes the five
+    numbers and the sentence. The model may add an explanation only where a test
+    fails. `paper.py check --craft craft.json` verifies the numbers against the
+    craft record.
+11. **All shipped artifacts come from one source.** The claude upload is built
+    from the repo plus a small reviewed overlay. A content test compares every
+    runtime file with the source it came from; a stub that only checks the
+    folder name is not enough.
+12. **One headline cannot mean two things.** The notation result prints
+    `NOTATION OK`; the craft result prints on the next line as
+    `CRAFT n pass / n fail / n waived`.
+13. **The second voice must have a line.** Every non-final section where the
     instrument has a written line carries at least one phrase of three or more
     distinct pitches. The carpet warning stays; "respondent, not a bed" goes.
-11. **Audio is not duplicated in 0.3.5.** W0 installs `abcmidi` where the
+14. **Audio is not duplicated in 0.3.5.** W0 installs `abcmidi` where the
     platform allows it. The claude upload keeps its "do not install" rule and
     says when the notation gate did not run. A stdlib renderer waits for 0.4.0.
-12. **The reviewed pack becomes a fixture.** The report's numbers must be
+15. **The reviewed pack becomes a fixture.** The report's numbers must be
     reproducible by a test, not by a throwaway script.
 
-**Decision changes to record.** §2.2 reverses the 0.3.2 row "No musicality or
-form-label gate"; the review stage has arrived. §2.5 amends "the interpreter
-sets the tempo" with the room table; the composer's rule does not change. §2.6
-amends "form-plan mirrors the correction into `shape.json`" with `--apply`.
-These rows are written in §9 and go into `docs/DECISIONS.md` at release.
+**Decision changes to record.** §2.6 reverses the 0.3.2 row "No musicality or
+form-label gate"; the review stage has arrived. §2.7 amends "the interpreter
+sets the tempo" with the room table and the negotiable range; the composer's
+rule does not change. §2.8 amends "form-plan mirrors the correction into
+`shape.json`" with `--apply`. §2.1–§2.4 adopt the negotiation method in
+`references/v0223_docs.zip` (`docs/the_interpreter_role.md`): spine first,
+name the false contradiction, schedule the resource conflict, price the real
+one. They amend one line of that document: a real contradiction is priced by
+the interpreter and recorded, not put to the owner, because this pipeline runs
+with no owner in the loop. They also amend "its tools: none, prose only": the
+interpreter may run the lyric scan and the room table, which count words and
+seconds and write no notes. The interpreter is the sole decider of style trades;
+the runtime asks the owner nothing. These rows are written in §9 and go into
+`docs/DECISIONS.md` at release.
 
 ---
 
@@ -314,7 +349,7 @@ claude overlay and content test.
 
 ---
 
-### W2 — the style words become numbers (P0)
+### W2 — the interpreter reconciles the style (P0)
 
 **Files:** `scripts/paper.py`, `scripts/intake_lyrics.py`,
 `references/paper.md`, `references/style_targets.md` (new),
@@ -324,41 +359,54 @@ claude overlay and content test.
 
 **Change:**
 
-- The brief gains three fields:
+- The brief gains a spine, a ledger and the numbers:
 
   ```json
+  "spine": "a warrior cannot cry for his horse, so the song cries for him",
   "style_terms": [
-    {"term": "melismatic", "target": "melisma"},
-    {"term": "belting", "target": "chorus_lift"},
-    {"term": "massive choir", "status": "waived"},
-    {"term": "symphonic metal", "status": "dropped",
-     "why": "the score is two voices in 12 tones"}
+    {"term": "melismatic", "status": "kept", "target": "melisma"},
+    {"term": "belting", "status": "kept", "target": "chorus_lift"},
+    {"term": "symphonic metal", "status": "scheduled", "where": "verse_2",
+     "target": "ins_under_vocal",
+     "why": "the band belongs to the battle; the wound stays bare"},
+    {"term": "massive choir", "status": "adapted",
+     "target": "call_response",
+     "why": "a choir needs more voices than two; the answer line carries the size"},
+    {"term": "operatic intro", "status": "dropped",
+     "why": "the poem opens on a wound, not a stage",
+     "replaced_by": "a bare oud bar"}
   ],
-  "targets": {"melisma": 1.4, "chorus_lift": 3},
+  "targets": {"melisma": 1.4, "chorus_lift": 3, "ins_under_vocal": 0.5},
   "waivers": [
-    {"kind": "term", "name": "massive choir",
-     "why": "a choir cannot be written for two voices"},
     {"kind": "test", "name": "chorus_lift", "why": "a qasida has no chorus"}
   ]
   ```
 
-  Rules: every `style_terms` entry has a `term`; it either names a `target`
-  key or has `status` `waived`/`dropped`; `dropped` needs `why`; a `waived`
-  term needs a matching `waivers` entry. A `waivers` entry names a known term
-  or one of the five test keys. `targets` keys are from the table; values are
-  numbers in range.
+  Rules: every `style_terms` entry has a `status` of `kept`, `adapted`,
+  `scheduled` or `dropped`. `kept` names a target. `adapted` names a target and
+  a `why`. `scheduled` names a section and a `why`, and may also name a target.
+  `dropped` carries a `why`
+  and a `replaced_by`. A target key is from the table and its value is in range.
+  `waivers` names one of the five test keys and a reason; a term is never
+  "waived", because a term has a row. A term cannot disappear.
 
-  `style_terms` is the machine ledger. `style_decisions` keeps its old meaning:
-  the owner-facing note about what was kept and at what price. A term needs a
-  row in `style_decisions` only when there is a real choice to explain; the
-  ledger is complete on its own.
+  `spine` is one sentence: the thing the negotiation cannot spend. Everything
+  else in the style is currency. `style_terms` is the machine ledger.
+  `style_decisions` keeps its old meaning: the owner-facing note about what was
+  kept and at what price. The ledger is complete on its own; a term needs a row
+  in `style_decisions` only when there is a real choice to explain.
 
 - `check-brief`:
-  - validates the three fields (types, known keys, ranges, joins);
-  - fails a `style_terms` entry with no target, waiver or drop reason;
-  - fails a `waivers` entry with an empty reason;
-  - `--require-style` makes `style_terms` mandatory for a live run. The song
-    agent step 4 passes it; an older brief still loads without the flag.
+  - validates the spine, the ledger, the target keys, values, directions and
+    reasons;
+  - fails a term with no status, or a `kept`/`adapted` term with no target;
+  - fails an `adapted` or `dropped` term with no `why`, a `dropped` term with no
+    `replaced_by`, and a `scheduled` term with no `where`;
+  - fails a `waivers` entry that is not one of the five test keys, or has no
+    reason;
+  - `--require-style` makes the spine and the ledger mandatory for a live run.
+    The song agent step 4 passes it; an older brief still loads without the
+    flag.
 - `intake_lyrics.py` copies `brief.targets` into `meta.targets` **and**
   `meta.intake_targets`, and `brief.waivers` into `meta.waivers` and
   `meta.intake_waivers`. The copy is not an edit. A composer edit is still
@@ -375,31 +423,54 @@ claude overlay and content test.
   | belting / soaring chorus | `chorus_lift` | 3 st | min | chorus mean minus verse mean |
   | call and response | `call_response` | 0.5 | min | share of vocal gaps the instrument answers |
   | tender / sparse | `ins_under_vocal` | 0.5 | max | share of sung bars where the instrument also plays |
-  | backing vocals / choir | — | — | — | no target can be met with two voices; a waiver is required |
-  | microtonal | — | — | — | the score is 12-tone; a waiver is required |
+  | backing vocals / choir | — | — | — | two voices cannot carry it; schedule, adapt or drop it and say why |
+  | microtonal | — | — | — | the score is 12-tone; adapt or drop it and say why |
 
   The code table is the source; a test compares the doc's keys, defaults and
   directions to it.
 
-- `agents/interpreter.md`: read `style.txt`, list the terms, write the ledger,
-  choose a target or a waiver for each, put the numbers in `targets`, and put
-  the price in `style_decisions`. "No term disappears."
-- `render_brief` renders the ledger under the style section, so the owner sees
-  what was promised and what was waived.
+- `agents/interpreter.md`: read `style.txt` and `lyrics.txt`. First write the
+  spine: the one sentence the negotiation cannot spend. Derive the theme and
+  the mode from the words, even when the style line disagrees. Then sort each
+  conflict:
+  - two wishes that only seem opposed: name the third thing they combine into
+    and keep both;
+  - two wishes that want the same moment: give them their own sections; delete
+    only when turns are impossible;
+  - two wishes that cannot coexist: the words, theme and mode win; record what
+    was lost, what replaced it and what it cost.
+  A tension the song is about is left unresolved on purpose, and the brief says
+  so. Then write the ledger. The words are fixed; the style is negotiable. Do
+  not ask the owner which one to sacrifice; the price goes in the brief, not in
+  a question.
+- The brief's own two tests go in the interpreter prompt, because a vague brief
+  hides behind good prose: swap the subject and see if the brief breaks; ask
+  "and therefore?" of every sentence and delete the ones with no consequence.
+  Keep it to one page. `render_brief` prints the spine first.
+- `render_brief` renders the ledger under the style section, so the reader sees
+  what stayed, what changed and what went.
 
 **Tests:**
 
-- The reviewed `style.txt` produces a ledger with every term resolved.
-- A brief that keeps "melismatic" but has no `melisma` target or waiver fails
+- The reviewed `style.txt` produces a spine sentence and a ledger with every
+  term kept, adapted, scheduled or dropped.
+- A brief that keeps "melismatic" with no `melisma` target or reason fails
   `check-brief`.
-- A brief with `melisma: 1.4` and a matching `style_terms` entry passes.
-- An unknown target key fails; a waiver with an empty reason fails; a `waived`
-  term with no matching waiver fails; a target with no direction fails.
-- Intake copies the targets and waivers; `targets_edited` and
+- A brief with `melisma: 1.4` and a `kept` entry passes.
+- An unknown target key fails; an `adapted` term with no reason fails; a
+  `scheduled` term with no section fails; a `dropped` term with no
+  `replaced_by` fails; a test waiver with an empty reason fails; a target with
+  no direction fails.
+- A live brief with no `spine` fails `--require-style`.
+- Intake copies the targets and test waivers; `targets_edited` and
   `waivers_edited` are empty on an unedited run; a composer edit is named.
+- The interpreter prompt contains "the words are fixed; the style is
+  negotiable", the three conflict kinds, "schedule before delete", and a
+  resolve-don't-ask rule.
 
-**Done when:** a silent style drop is impossible in a live brief, and the
-reviewed style line is either targeted or waived term by term.
+**Done when:** every style term in a live brief is kept, adapted, scheduled or
+dropped with a reason, the brief has a spine, and the interpreter's decision
+never waits for the owner.
 
 ---
 
@@ -470,7 +541,8 @@ reviewed style line is either targeted or waived term by term.
   `NOTATION CHECK OK`. The inspector headline follows.
 - `references/gates.md` gains a **Craft** section: a declared target or a
   default test that the score does not meet is a hard gate under `--strict`; a
-  brief waiver lifts it; an edited target or waiver is a hard gate.
+  interpreter waiver in the brief lifts it; an edited target or waiver is a hard
+  gate.
 - `references/metrics.md` defines each test, its measurement, its default and
   its gate status. `assets/craft_thresholds.json` holds the numbers.
 
@@ -483,7 +555,7 @@ reviewed style line is either targeted or waived term by term.
   and its declared targets.
 - The 16 owner-rated scores print `CRAFT not checked (no report)` and still pass
   `--strict`.
-- A brief waiver makes a fail pass with the reason printed.
+- An interpreter waiver makes a fail pass with the reason printed.
 - An edited target or waiver fails `--strict`.
 - The default card contains `NOTATION OK` and a `CRAFT` line; it never contains
   a bare `OK` headline.
@@ -492,7 +564,7 @@ reviewed style line is either targeted or waived term by term.
   line.
 - `10_craft.json` is written by `package_out.py` and listed in the trace.
 - `package_out.py --require-craft` refuses a failing row and writes the zip when
-  the brief waives it.
+  the interpreter waives it in the brief.
 
 **Done when:** the reviewed pack fails on the faults the owner heard, a
 corrected fixture passes, and the default card cannot be read as approval.
@@ -532,18 +604,19 @@ corrected fixture passes, and the default card cannot be read as approval.
 
   then the table, then chooses a tempo. The choice and its reason go into
   `assumptions`. The composer still cannot change it. The interpreter's shell
-  allowlist gains `intake_lyrics.py --scan`; every other shell action stays
-  denied.
+  allowlist gains exactly `intake_lyrics.py --scan` and `song_budget.py`; every
+  other shell action stays denied. Both count words and seconds; neither writes
+  a note.
 - `SKILL.md` §1: "Run the scan, then the room table, then write the brief. The
   tempo is the interpreter's; a faster tempo is chosen before the brief, never
   after." The composer's §5 line stays: "The tempo is the brief's, and it
   stays."
 - No ceiling multiplier. The table's `beats/syl` column is the honest answer to
   "is there room for melisma?"
-- If no tempo in the owner's range fits, the table prints the three choices:
-  fewer bars per line (a recorded density waiver), a shorter song (only if the
-  owner allows cutting lines), or a tempo outside the range (not allowed
-  without the owner). The interpreter records the choice.
+- If no tempo in the requested range fits, the table prints the cost of each
+  choice: keep the range and record a density waiver, or leave the range and
+  record why. The interpreter chooses. It does not ask the owner. The words
+  stay fixed either way.
 
 **Tests:**
 
@@ -556,8 +629,13 @@ corrected fixture passes, and the default card cannot be read as approval.
 - The interpreter's permissions allow exactly the scan and the budget, and no
   note tool.
 
+- A lyric that needs more room than the requested range allows prints both
+  choices: keep the range with a density waiver, or leave the range with a
+  reason. The interpreter picks one; no owner input is read.
+
 **Done when:** the tempo can be chosen with the room in view, the reviewed case
-has a fitting tempo inside 90–115, and the ceiling is unchanged.
+has a fitting tempo inside 90–115, and an outside-range choice is recorded with
+its reason.
 
 ---
 
@@ -741,9 +819,9 @@ contour and matrix views exist and are tested.
   (up to 3 passes) -> package
   ```
 
-  Do not package after a FAIL unless the brief waives it. The final message
-  and `RUN.md` include the craft summary, each fail or waiver, the style terms
-  and the dropped terms.
+  Do not package after a FAIL unless the interpreter waives it in the brief.
+  The final message and `RUN.md` include the craft summary, each fail or
+  waiver, and every style term with its status and its price.
 - `agents/song.md`: the song agent re-runs the inspector after the composer
   returns with `--craft-out 10_craft.json --plan 04_plan.json --strict`, and
   fails the delivery if the craft report has an unwaived fail. The gate is
@@ -942,8 +1020,9 @@ needs all of them.
 
 - [ ] Both shipped artifacts are built from the repo; the content test passes;
       `scaffold_fill.py` is present; no artifact guesses `/mnt/skills/user`.
-- [ ] A live brief lists every style term as a target, a waiver or a drop with
-      a reason; a silent "melismatic" fails `check-brief`.
+- [ ] A live brief has a spine and lists every style term as kept, adapted,
+      scheduled or dropped with a reason; a silent "melismatic" fails
+      `check-brief`.
 - [ ] The reviewed pack fails the craft report on the faults the owner heard;
       a corrected fixture passes; a brief waiver passes with the reason shown.
 - [ ] The default card prints `NOTATION OK` and
@@ -982,7 +1061,9 @@ this plan makes.
 
 | Date | Decision | Why | Status |
 |---|---|---|---|
-| 2026-12-12 | **The style words become `style_terms` + `targets` + `waivers`**; every term is a target, a waiver or a drop with a reason | The 0.3.4 brief kept "melismatic" and delivered 1.08 notes per syllable; no number, no check | proposed |
+| 2026-12-12 | **The style words become `spine` + `style_terms` + `targets` + `waivers`**; every term is kept, adapted, scheduled or dropped, and each row carries its price | The 0.3.4 brief kept "melismatic" and delivered 1.08 notes per syllable; no number, no check | proposed |
+| 2026-12-12 | **The interpreter reconciles style with fixed words** using the method in `the_interpreter_role.md`: spine first, name the false contradiction, schedule the resource conflict, price the real one | Eight strong style words went unscheduled and the composer averaged them into mush | proposed |
+| 2026-12-12 | **A real contradiction is priced by the interpreter, not put to the owner, and the run has no owner approval gate** | The owner runs the pipeline and does not want to be the person who chooses between style and words | accepted |
 | 2026-12-12 | **The five ear tests are hard by default, each waivable**; this is the review stage deferred by 0.3.2 | The owner heard phrasing and counterpoint fail while every notation gate passed | proposed |
 | 2026-12-12 | **A bare ABC with no report prints `CRAFT not checked` and does not gate** | The 16 owner-rated good scores have no section map; guessing one would invent a result | proposed |
 | 2026-12-12 | **No general taste score**; only declared targets and the five tests can block | The glossary says terms describe and the brief grades; a universal beauty number has no evidence | accepted |

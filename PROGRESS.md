@@ -3,20 +3,20 @@
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
 Last updated: 2026-12-12   Tests: 360 passed, 7 skipped, 40 failed
-Next: W0 after the owner approves plan §2: tag `pre-0.3.5`, try `abcmidi`,
-record the suite, continue at W1.
+Next: W0: tag `pre-0.3.5`, try `abcmidi`, record the suite, continue at W1.
 
 Suite: source 360 passed, 7 skipped, 40 failed. Every failure names
 `abc2midi: NOT FOUND`; the VM has no `abcmidi`. The last commit of each
 workstream must add no failure beyond that named set. The 0.3.4 page is
 `docs/archive/PROGRESS_0.3.4.md`.
 
-## 0.3.5 — the score must prove it did what the owner asked
+## 0.3.5 — the score must prove it kept the brief
 
 - [x] plan written, checked against the report and the code
+- [x] plan amended to the interpreter's negotiation method (v0.2.23 role)
 - [ ] W0 baseline: branch, `pre-0.3.5`, `abcmidi` if possible, suite
 - [ ] W1 one build, one truth (installer + claude artifact)
-- [ ] W2 style terms, targets and waivers in the brief
+- [ ] W2 spine, style ledger and targets in the brief
 - [ ] W3 craft report with the five ear tests; `NOTATION OK` headline
 - [ ] W4 room table: tempo chosen before the brief
 - [ ] W5 form-plan identity, ceiling refusal, `--apply`
@@ -34,8 +34,9 @@ brief kept "melismatic"; the score is 1.08 notes per syllable. The verses have
 no full-bar rest. The second voice answers in two-note pips. The tools measured
 some of this and printed it as info, under an `OK` headline.
 
-The plan turns the owner's style words into checkable numbers, makes the five
-ear tests a report that can block delivery, and puts a short plan before the
-first note. It also fixes the build that shipped a different `paper.py`, the
-`form-plan` that merged two choruses, and the ceiling that the density budget
-could silently break.
+The plan turns the interpreter's style decision into a ledger with numbers, so a
+term that cannot survive is recorded with its reason instead of vanishing. It
+makes the five ear tests a report that can block delivery, and puts a short plan
+before the first note. It also fixes the build that shipped a different
+`paper.py`, the `form-plan` that merged two choruses, and the ceiling that the
+density budget could silently break.
