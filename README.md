@@ -221,4 +221,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   handoff and the unattended rule.
 - `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
-- `docs/PLAN_0.3.5.md` — the design record for this release.
+- `docs/archive/PLAN_0.3.5.md` — the design record for this release.
