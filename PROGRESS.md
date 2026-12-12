@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
-Last updated: 2026-12-12   Tests: 452 passed, 4 skipped, 0 failed
-Last: the 0.3.5 fix report is verified and the 0.3.6 plan is written.
-Next: W0 baseline — branch, `pre-0.3.6`, `abcmidi`, suite twice.
+Last updated: 2026-12-12   Tests: 458 passed, 4 skipped, 0 failed
+Last: W1a the plan line lookup; a compiled plan finds every line end.
+Next: W1b one work prefix.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
@@ -14,8 +14,8 @@ The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 - [x] plan written and checked against the code
 - [x] the fix report verified: two claims corrected (3.3 partly wrong, 6.2
       is a doc gap, not a code gate); 6.3 is stronger than reported
-- [ ] W0 baseline: branch, `pre-0.3.6`, `abcmidi`, suite twice
-- [ ] W1a the plan line lookup
+- [x] W0 baseline: branch, `pre-0.3.6`, `abcmidi`, suite twice
+- [x] W1a the plan line lookup
 - [ ] W1b one work prefix
 - [ ] W1c the read-back label
 - [ ] W2a `abc2midi` absence is soft

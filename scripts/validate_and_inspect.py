@@ -416,7 +416,9 @@ def compare_plan(plan_path: str, abc_path: str,
         lid = str(row.get("id") or "")
         degree = str(row.get("end_degree") or "")
         sec, _, line = lid.rpartition(".")
-        target = by_line.get((sec, line)) or by_line.get(line)
+        target = (by_line.get(lid)
+                  or by_line.get((sec, line))
+                  or by_line.get(line))
         if not target or target.get("end_pitch") is None:
             add(f"line:{lid}", False, "no line end in the report")
             continue

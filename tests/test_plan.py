@@ -245,3 +245,61 @@ def test_the_plan_result_is_in_the_json():
         data = json.loads(p.stdout)
         assert data["plan"]["schema"] == "plan_check/1"
         assert data["plan"]["ok"] is True
+
+
+ASSETS = os.path.join(BASE, "assets")
+
+
+def compiled_example(tmp):
+    """Compile the shipped example and return its folder and report."""
+    abc = os.path.join(tmp, "song.abc")
+    report = os.path.join(tmp, "song.report.json")
+    p = run([os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", os.path.join(ASSETS, "example_blueprint_skeleton.json"),
+             "--fill", os.path.join(ASSETS, "example_fill.json"),
+             "--intake", os.path.join(ASSETS, "example_intake.json"),
+             "-o", abc, "--report", report])
+    assert p.returncode == 0, p.stdout + p.stderr
+    return tmp, load(report)
+
+
+def example_plan(report):
+    deg = degrees(report)
+    return {
+        "schema": "plan/1",
+        "form": "example",
+        "sections": [],
+        "lines": [{"id": row["line"], "cadence": "open",
+                   "end_degree": deg[row["line"]]}
+                  for row in report["line_map"]],
+        "hook": {"bars": [1, 2],
+                 "statements": [{"bar": 1, "change": "none"},
+                                {"bar": 5, "change": "tail"}]},
+        "climax": {"bar": 9, "prepared_by": "verse_1"},
+    }
+
+
+def test_a_dotted_plan_id_finds_its_line_end():
+    """The compiler writes verse_1.L1; the lookup must use that id."""
+    with tempfile.TemporaryDirectory() as tmp:
+        folder, report = compiled_example(tmp)
+        plan = example_plan(report)
+        assert plan["lines"][0]["id"] == "verse_1.L1"
+        p = inspect(folder, plan)
+        assert p.returncode == 0, p.stdout + p.stderr
+        assert "no line end in the report" not in p.stdout
+
+
+def test_a_wrong_end_degree_fails_one_dotted_line():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder, report = compiled_example(tmp)
+        plan = example_plan(report)
+        lid = plan["lines"][0]["id"]
+        plan["lines"][0]["end_degree"] = (
+            "1" if plan["lines"][0]["end_degree"] != "1" else "2")
+        p = inspect(folder, plan)
+        rows = [line for line in p.stdout.splitlines()
+                if line.startswith("PLAN line:")]
+        assert len(rows) == 1, p.stdout
+        assert lid in rows[0]
+
