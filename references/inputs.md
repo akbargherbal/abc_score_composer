@@ -69,6 +69,8 @@ Each row is one of:
 - A **3-plus-1 line** is three sung bars and one answer bar. The last skeleton
   bar of the line has `syl: ""`; its fill row starts with `rest`. The words fit
   the first three bars. Intake then needs `--allow-dense` with the reason.
+  Intake spreads a section's vocal bars by syllable share; it does not reserve
+  the answer bar. Set the empty `syl` bar by hand after intake until 0.4.0.
 
 ```json
 {"ch": "Gm", "syl": ""}
