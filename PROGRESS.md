@@ -3,8 +3,9 @@
 Branch: `release/0.3.3`
 Plan: `docs/archive/PLAN_0.3.3.md`
 Last updated: 2026-12-12   Tests: 340 passed, 7 skipped, 39 failed
-Next: the owner decides whether 0.3.4 tests a program-built rhythm plan. The
-0.3.3 run is evaluated below; the `v0.3.3` tag is still the owner's call.
+Next: the owner decides whether the rhythm plan, deferred to 0.4.0, is brought
+into 0.3.4. The 0.3.3 run is evaluated below; the `v0.3.3` tag is still the
+owner's call.
 
 Suite: source 340 passed, 7 skipped, 39 failed; extracted `dist/` 332 passed,
 11 skipped, 39 failed. Every failure names `abc2midi: NOT FOUND`. The VM has no
@@ -39,11 +40,16 @@ The 0.3.2 page is archived at `docs/archive/PROGRESS_0.3.2.md`.
 ## The 0.3.3 claude.ai run — evaluated
 
 Artifacts: `/content/claude_v0303` (`claude_v0303.zip` plus the exported
-conversation). The conversation is 2 messages and 72 blocks: 2,636 characters
-of prose, 111,751 of tool payload. The thinking blocks arrive as one-line
-summaries only; everything else is the score echoed back. It was read through a
-one-line-per-block index, not by paging the raw export. That index is not part
-of this repo.
+conversation). The export was read once, for this page; the rule changed
+underneath it. It is 2 messages and 72 blocks: 2,636 characters of prose,
+111,751 of tool payload, thinking reduced to one-line titles. The file that
+explains the failure, `compose.py`, never reached the package; only the log's
+raw payload held it, at block 39.
+
+**Decision:** the pack is the unit of evaluation. No chat export is read. A log
+says what the agent saw, not what the pipeline did, and it changes with every
+provider. The test for a pack: handed the zip with no log and no skill folder,
+can a reader name the cause? If not, the pack is incomplete.
 
 **Verdict: the plumbing held; the music did not.** The run passed every gate
 and delivered clean. The score is dull, and it is dull for a reason the
@@ -111,6 +117,11 @@ any pitch exists. The model writes degrees against that grid. Durations stop
 being a choice and become countable, reviewable and visible on a page before a
 melody exists.
 
+This is not a new idea. `PLAN_0.3.2.md` §7 defers exactly this —
+`rhythm_skeleton.py` and a pitch-only fill — to 0.4.0, calling it "the right
+long-term fix". Bringing it into 0.3.4 reverses that deferral, so the owner
+should do it knowingly rather than by drift.
+
 The craft numbers stay, but for the owner. Handing "variety 0.08, need 0.28"
 to a model that cannot hear invites sixteenth-note confetti until the number
 passes.
@@ -131,16 +142,18 @@ synthesis, not a published system" and only partly verified.
 
 ## Agenda
 
-1. The owner decides: does 0.3.4 test the rhythm plan, or does 0.3.3 ship as is
-   and 0.3.4 wait?
-2. Before any skill change: build the rhythm plan alone and run one song
-   through it, so the experiment is measurable against the table above.
-3. Run the exported-log read again on that run. Same method, same table.
+1. The owner decides: bring the rhythm plan (`PLAN_0.3.2.md` §7, deferred to
+   0.4.0) into 0.3.4, or keep it in 0.4.0?
+2. Before any skill change: make the pack diagnosable alone. A trace written by
+   the scripts, the whole song folder and its ad-hoc scripts, a real
+   `provenance.json`, and a plan-vs-song diff. No provider log anywhere in it.
+3. Build the rhythm plan alone and run one song through it, on the same brief
+   and lyrics as this run, so only one variable moved.
 4. Tag `v0.3.3` when the owner says so.
 
 Housekeeping once 0.3.4 opens: branch `release/0.3.4` from `main` at the
 `v0.3.3` tag, baseline tag `pre-0.3.4`, one checkpoint per agenda item, release
 tag `v0.3.4`. One commit per item, pushed. `PROGRESS.md` rides in the same
-commit. Resume: fetch, read the log and this page, run the suite, continue at
+commit. Resume: fetch, read the git log and this page, run the suite, continue at
 `Next`.
 

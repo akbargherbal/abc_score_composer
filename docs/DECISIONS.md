@@ -27,3 +27,4 @@ as a backfill.
 | 2026-12-12 | **`brief.json` carries an optional `duration` block**; `check-brief` validates `min_seconds` and `max_seconds` | The range has nowhere else to live; a range in prose is not checkable | accepted |
 | 2026-12-12 | **Rhythm variety is information, not a target**; the 0.28 floor stays a report | The good fixture has more uniform note lengths than the bad run; the cheap way to raise the number is random short notes | accepted |
 | 2026-12-12 | **`est_bars` is a budget, not a floor**; a wide line may take an extra bar | The scan estimates from syllables; it cannot hear a line that needs room | accepted |
+| 2026-12-12 | **The pack is the unit of evaluation; no chat export is read** | A log says what the agent saw, not what the pipeline did; 98% of the 0.3.3 log was files echoed back, and the file that explained the failure was never packaged | accepted |
