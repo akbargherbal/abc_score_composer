@@ -3,8 +3,8 @@
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 462 passed, 4 skipped, 0 failed
-Last: W2a a missing `abc2midi` is soft; the card says not checked.
-Next: W2b one install rule.
+Last: W2b one install rule; SKILL names no package manager.
+Next: C2 suite twice, then W3a `form-plan --keep-bars`.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
@@ -19,7 +19,7 @@ The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 - [x] W1b one work prefix
 - [x] W1c the read-back label
 - [x] W2a `abc2midi` absence is soft
-- [ ] W2b one install rule
+- [x] W2b one install rule
 - [ ] W3a `form-plan --keep-bars`
 - [ ] W3b the scan tells the truth; `--allow-dense` in the docs
 - [ ] W3c 3-plus-1 line; the false warnings

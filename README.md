@@ -185,9 +185,11 @@ To set the default agent by hand, add this to `opencode.json`:
 {"default_agent": "song"}
 ```
 
-Requires Python 3 and `abc2midi`. If it is missing: `apt-get update &&
+Requires Python 3. `abc2midi` is optional but recommended, because it adds a
+notation check to every run. If it is missing: `apt-get update &&
 apt-get install abcmidi`, `brew install abcMIDI`, or set
-`ABC2MIDI=/path/to/abc2midi`.
+`ABC2MIDI=/path/to/abc2midi`. The skill never installs packages; this is a
+local-host choice.
 
 ## Dist
 

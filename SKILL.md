@@ -319,9 +319,10 @@ with `scripts/corpus_use.py`; details: `references/corpus.md`.
 - The model writes pitch; the tools measure and cut bars.
 - The brief owns parameters; the shape owns form.
 - Never hand-write or edit `song.abc`.
-- Stdlib only, plus `abc2midi`.
-- If `abc2midi` is missing: `apt-get update && apt-get install abcmidi`,
-  `brew install abcMIDI`, or set `ABC2MIDI=/path/to/abc2midi`.
+- Stdlib only. `abc2midi` is optional: when present it gates notation; when
+  absent the card says `NOTATION not checked (abc2midi missing)`. Do not
+  install packages; a local host that wants the check follows the README in
+  the repository.
 
 **References:** `references/paper.md` (the four artifacts and the brief schema),
 `references/gates.md` (hard gates), `references/vocal_craft.md` (craft),

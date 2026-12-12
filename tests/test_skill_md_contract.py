@@ -36,6 +36,11 @@ class SkillMdContractTests(unittest.TestCase):
         for phrase in banned:
             self.assertNotIn(phrase, self.lower, phrase)
 
+    def test_no_install_commands_in_the_skill(self):
+        for word in ("apt-get", "brew install", "pip install"):
+            self.assertNotIn(word, self.lower, word)
+        self.assertIn("NOTATION not checked (abc2midi missing)", self.text)
+
     def test_names_the_five_tests_and_the_style_ledger(self):
         for word in ("phrasing", "tessitura", "variation", "counterpoint",
                      "climax", "style_terms", "references/style_targets.md"):
