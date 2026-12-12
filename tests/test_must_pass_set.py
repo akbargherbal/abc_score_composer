@@ -83,7 +83,8 @@ class MustPassSetTests(unittest.TestCase):
                 self.assertFalse(later, f"{label}: style line(s) on card {later}")
                 allowed = [ln for ln in lines[1:]
                            if ln.startswith(("VOCAL range ", "DURATION ",
-                                             "CRAFT not checked"))]
+                                             "CRAFT not checked",
+                                             "NOTATION not checked"))]
                 self.assertEqual(len(allowed), len(lines) - 1,
                                  f"{label}: unexpected card lines {lines[1:]}")
                 style_verbose = [ln for ln in verbose.splitlines()
