@@ -68,7 +68,9 @@ python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
 The card prints the letters, the natural length, the ceiling, the bar budget
 and one row per tempo: bars, seconds, fit, syllables per bar and beats per
 syllable. `beats/syllable` is the room a syllable has; it is the honest answer
-to whether the style can be melismatic. The first fitting tempo is marked. The
+to whether the style can be melismatic. Pass `--bars N` to answer a planned bar
+count instead of the scan's; the card then says which count it used. The first
+fitting tempo is marked. The
 ceiling is the hard maximum; a shorter song is normal. If the owner's range sits
 above the ceiling, the lyric needs more words or the song gets shorter.
 

@@ -140,6 +140,43 @@ class BudgetTests(unittest.TestCase):
             self.assertTrue(data["tempo_table"])
             self.assertTrue(all(row["fits"] for row in data["tempo_table"]))
 
+    def test_the_room_table_can_answer_a_planned_bar_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "budget.json")
+            p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
+                     "--tempo", "104", "--meter", "4/4",
+                     "--tempo-min", "104", "--tempo-max", "112",
+                     "--step", "2", "--bars", "80", "--out", out])
+            self.assertEqual(p.returncode, 0, p.stderr)
+            data = read(out)
+            self.assertEqual(data["table_bars"], 80)
+            self.assertEqual(data["bars_source"], "planned")
+            self.assertEqual(data["bars_needed"], 120)
+            self.assertTrue(all(row["bars"] == 80
+                                for row in data["tempo_table"]))
+            self.assertIn("0.94 beats per syllable at 80 bars", p.stdout)
+            self.assertIn("room table for 80 planned bars", p.stdout)
+            self.assertIn("the scan asks 120", p.stdout)
+
+    def test_without_bars_the_table_still_uses_the_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "budget.json")
+            p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
+                     "--tempo", "104", "--meter", "4/4",
+                     "--tempo-min", "104", "--tempo-max", "106", "--out", out])
+            self.assertEqual(p.returncode, 0, p.stderr)
+            data = read(out)
+            self.assertEqual(data["table_bars"], 120)
+            self.assertEqual(data["bars_source"], "scan")
+            self.assertNotIn("beats per syllable at", p.stdout)
+            self.assertNotIn("planned bars", p.stdout)
+
+    def test_a_bar_count_below_one_is_one_clear_error(self):
+        p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
+                 "--tempo", "104", "--meter", "4/4", "--bars", "0"])
+        self.assertEqual(p.returncode, 2)
+        self.assertEqual(p.stderr.strip(), "[bad_bars] 0 is not a bar count")
+
     def test_a_missing_scan_is_one_clear_error(self):
         p = run(["--lyrics", REVIEW_LYRICS, "--scan",
                  "/no/such/scan.json", "--tempo", "104", "--meter", "4/4"])

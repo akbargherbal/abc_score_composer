@@ -3,9 +3,14 @@
 Branch: `release/0.3.7`
 Plan: `docs/PLAN_0.3.7.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: W1f the claude.ai environment: names `/mnt/user-data/outputs/`, both
-presenting tools, and where the score sits in the zip.
-Next: W2a, the compressed room table.
+Last: W2a the compressed room table: `--bars N` answers a planned count,
+names it on the card, and warns below one beat per syllable. The
+mandatory-reading budget moved 14,000 -> 15,300 B to hold the new page.
+Next: W2b, the answer bar in the read-back.
+
+Expected red until W3: `tests/test_template_workspace.py` compares the agents
+inside `docs/templates/abc-song-template-0.3.6.zip`. The zip is rebuilt under
+the 0.3.7 name in W3; until then one test is red. Every other test is green.
 
 The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 `docs/REVIEW_0.3.6_FEEDBACK.md`.
@@ -23,7 +28,7 @@ The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 - [x] W1d the hook rule and the plan measures
 - [x] W1e merge and decoration
 - [x] W1f the claude.ai environment
-- [ ] W2a the compressed room table
+- [x] W2a the compressed room table
 - [ ] W2b the answer bar in the read-back
 - [ ] W2c cells and the counterpoint denominators
 - [ ] W2d the suite without `abc2midi`

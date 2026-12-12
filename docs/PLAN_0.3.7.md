@@ -95,8 +95,12 @@ printed room warning, and it warns; it does not fail a score.
 ## 3. Decisions
 
 **D1. 0.3.7 is a truth release, not a rules release.** Every change either
-makes a page match code that already exists, or adds a report line. No gate is
-loosened or tightened.
+makes a page match code that already exists, or adds a report line. No craft
+gate is loosened or tightened. The one number that moves is the
+mandatory-reading budget in `measure_footprint.py` (14,000 → 15,300 B): it is
+a cost ledger that every release extends, not a song gate, and the old budget
+had 90 B of room because 0.3.6 spent it. No craft test, target range or score
+shape is touched.
 
 **D2. The 3+1 line is documented as a hand step in 0.3.7.** The intake option
 is 0.4.0 work because it changes the skeleton. The page says: intake spreads

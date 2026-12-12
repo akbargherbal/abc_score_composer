@@ -111,7 +111,9 @@ what the owner asked for, `ceiling_seconds` is what the words can carry,
 `natural_seconds` is the lyric at the measured pace, and `bar_budget` is the
 bars at the brief's tempo and meter. `budget.json` may also carry the scan's
 `bars_needed` and the `tempo_table`: one row per tempo with bars, seconds, fit,
-syllables per bar and beats per syllable. The table chooses nothing; the
+syllables per bar and beats per syllable. `table_bars` is the count the rows
+use, and `bars_source` says whether it is the scan's need (`scan`) or a planned
+count passed with `--bars` (`planned`). The table chooses nothing; the
 interpreter writes the chosen tempo and its reason in `assumptions`. The
 composer builds to the bar budget and cannot change the tempo to make the
 arithmetic fit. A song under `min_seconds`
