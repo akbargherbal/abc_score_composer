@@ -150,7 +150,9 @@ The ratio is distinct patterns ÷ sung bars. A copied chorus counts once, so a
 verbatim repeat neither raises nor lowers it. With fixed group counts the
 ceiling is **not** about 0.2: varying how each bar is split raises the ratio,
 and a run of copied bar templates lowers it. This is a pitch-blind description
-for the reviewer; it never asks the composer to avoid reuse.
+of the gate: it asks for at least 0.28 distinct patterns and for one cell that
+returns with a changed tail or pitch. Reuse is wanted in that one return and
+bounded everywhere else.
 
 ## Hard gates and context
 

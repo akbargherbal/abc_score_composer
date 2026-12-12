@@ -3,8 +3,8 @@
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: audit W3c; the answer bar and the next vocal bar are both tested.
-Next: audit W4b.
+Last: audit complete; W3a, W3b, W3c and W4b checked and fixed.
+Next: W7 release build and E2E.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
