@@ -7,6 +7,14 @@ as a backfill.
 
 | Date | Decision | Why | Status |
 |---|---|---|---|
+| 2026-12-12 | **0.3.7 is a truth release**; no gate, target or score shape moves | The 0.3.6 feedback found pages that promise what the tools do not do, not gates that are wrong | accepted |
+| 2026-12-12 | **The 3+1 line is a hand step until 0.4.0**; intake spreads a section's bars by syllable share | The intake option changes skeleton output, so it waits; the page must say what to do today | accepted |
+| 2026-12-12 | **`lyrics_working.txt` is created by copying, not by a fallback**; the check keeps its hard requirement | The file is a required package slot; a fallback only moves the failure to packaging | accepted |
+| 2026-12-12 | **`song_budget.py --bars N` changes the room table only**; `bars_needed` and `bar_budget` stay measured | The agent needs the compressed room without changing the ceiling arithmetic | accepted |
+| 2026-12-12 | **The room warning below 1.0 beat per syllable is report-only** | The threshold is a judgement call, not a measured band, and it must not fail a score | accepted |
+| 2026-12-12 | **The read-back counts a full-bar vocal rest after a line as the line ending with a rest**; the phrasing gate is unchanged | The owner sentence contradicted the gate; the gate was right | accepted |
+| 2026-12-12 | **The plan hook check is rhythm-only; the variation gate accepts a changed tail or pitch** | They are two checks with two jobs; the pages used the same words for both | accepted |
+| 2026-12-12 | **The suite must pass without `abc2midi`**; the tests accept the soft line | A missing binary is soft in the skill, so it must be soft in the suite | accepted |
 | 2026-12-12 | **In one conversation the agent is also the interpreter**; it may choose the tempo before the brief and records the reason in `assumptions`, then the tempo is fixed | There is no separate interpreter in an unattended or claude.ai run, so "return the brief to the interpreter" was a dead end | accepted |
 | 2026-12-12 | **Variation is a hard gate at 0.28 with a return check**; it supersedes the 0.3.5 row that kept 0.28 as information only | The 0.75 gate was above every real song; 0.28 is the measured band, and the return check makes the rule and the gate the same | accepted |
 | 2026-12-12 | **`form-plan --keep-bars "why"` is the legal door for a too-long lyric**; the reason lives in `form_plan.keep_bars`, and intake needs `--allow-dense` with the same reason | A required file must not need a hand edit, and the ceiling check stays on the written shape | accepted |
