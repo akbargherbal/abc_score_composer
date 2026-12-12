@@ -1,45 +1,45 @@
-# abc-score-writer 0.3.5: progress
+# abc-score-writer 0.3.6: progress
 
-Branch: `release/0.3.5`
-Plan: `docs/archive/PLAN_0.3.5.md`
+Branch: `release/0.3.6`
+Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 452 passed, 4 skipped, 0 failed
-Last: W9 docs, version 0.3.5, the three artifacts, the reviewed-pack archive
-and the fixture test.
-Next: the owner's live session is the release test; the plan is archived.
+Last: the 0.3.5 fix report is verified and the 0.3.6 plan is written.
+Next: W0 baseline — branch, `pre-0.3.6`, `abcmidi`, suite twice.
 
-Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
-(`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the
-mandatory-reading limit by 2,000 B: `SKILL.md` grew 1,564 B in 0.3.4 and the
-limit was never raised, so a real failure was hidden behind the missing binary.
-The 0.3.4 page is `docs/archive/PROGRESS_0.3.4.md`.
+The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
+`docs/REVIEW_0.3.5_FIX_REPORT.md`.
 
-## 0.3.5 — the score must prove it kept the brief
+## 0.3.6 — rules that agree, and an example that passes
 
-- [x] plan written, checked against the report and the code
-- [x] plan amended to the interpreter's negotiation method (v0.2.23 role)
-- [x] W0 baseline: branch, `pre-0.3.5`, `abcmidi` if possible, suite
-- [x] W1 one build, one truth (installer + claude artifact)
-- [x] W2 spine, style ledger and targets in the brief
-- [x] W3 craft report with the five ear tests; `NOTATION OK` headline
-- [x] W4 room table: tempo chosen before the brief
-- [x] W5 form-plan identity, ceiling refusal, `--apply`
-- [x] W6 `plan.json` before the fill; plan-vs-score check
-- [ ] W7 computed read-back; contour and repeat views
-- [ ] W8 second-voice rule, helpers in numbered phases, revision loop
-- [ ] W9 docs, fixture, release build
-- [ ] owner run on the same lyric and style
-- [ ] tag `v0.3.5` (owner's call)
+- [x] plan written and checked against the code
+- [x] the fix report verified: two claims corrected (3.3 partly wrong, 6.2
+      is a doc gap, not a code gate); 6.3 is stronger than reported
+- [ ] W0 baseline: branch, `pre-0.3.6`, `abcmidi`, suite twice
+- [ ] W1a the plan line lookup
+- [ ] W1b one work prefix
+- [ ] W1c the read-back label
+- [ ] W2a `abc2midi` absence is soft
+- [ ] W2b one install rule
+- [ ] W3a `form-plan --keep-bars`
+- [ ] W3b the scan tells the truth; `--allow-dense` in the docs
+- [ ] W3c 3-plus-1 line; the false warnings
+- [ ] W4a variation 0.28 and the return check
+- [ ] W4b the docs match the gate
+- [ ] W4c an example that passes 5/5
+- [ ] W5 one authoring page; the fast path
+- [ ] W6 the ledger groups and the record minimum
+- [ ] W7 release build, E2E with and without `abc2midi`
+- [ ] owner run on the long lyric
+- [ ] tag `v0.3.6` (owner's call)
 
 ## Why this release exists
 
-The 0.3.4 run passed every notation check and the owner scored it 6/10. The
-brief kept "melismatic"; the score is 1.08 notes per syllable. The verses have
-no full-bar rest. The second voice answers in two-note pips. The tools measured
-some of this and printed it as info, under an `OK` headline.
+The 0.3.5 run passed notation and still cost a large number of tokens. The
+agent had to hand-write a required file, and it wrote a rhythm generator to pass
+a 0.75 variation gate that sits above every real song. The same gate punishes
+the returning cell the skill asks for. The release lowers the floor to the
+measured 0.28, adds a return check, and ships an example that passes both.
 
-The plan turns the interpreter's style decision into a ledger with numbers, so a
-term that cannot survive is recorded with its reason instead of vanishing. It
-makes the five ear tests a report that can block delivery, and puts a short plan
-before the first note. It also fixes the build that shipped a different
-`paper.py`, the `form-plan` that merged two choruses, and the ceiling that the
-density budget could silently break.
+The four small lies are fixed first: a plan check that could not match a line, a
+doubled folder name, an "optional" tool that failed the run, and a read-back
+that called every answer an admission.
