@@ -7,6 +7,7 @@ as a backfill.
 
 | Date | Decision | Why | Status |
 |---|---|---|---|
+| 2026-12-12 | **A missing `abc2midi` is soft**; a present binary that reports an error or warning is hard | A host without the tool must not fail a clean score: the card says `NOTATION not checked (abc2midi missing)` | accepted |
 | 2026-12-11 | **The run has a primary `song` agent**; it owns the folder and the handoff, and never composes | — | accepted |
 | 2026-12-11 | **Interpreter and composer are subagents** with `mode: subagent`, descriptions and permissions | — | accepted |
 | 2026-12-11 | **In an unattended run the interpreter chooses and records assumptions**; it never asks and never leaves a parameter to a silent default | — | accepted |

@@ -49,6 +49,8 @@ MAQAM_DEGREES = {
 
 
 def find_abc2midi(explicit: str | None = None) -> str | None:
+    if str(explicit or "").strip().lower() == "none":
+        return None
     candidates = [
         explicit,
         os.environ.get("ABC2MIDI"),
@@ -1258,9 +1260,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             errors.extend(f"[abc2midi] {item}" for item in midi.get("errors", []))
             warnings.extend(midi.get("warnings", []))
     else:
+        # Optional at runtime: the card says the notation was not checked, so
+        # a clean score still passes. A textbook run on a host without the
+        # binary must not fail for its absence.
         metrics["abc2midi"] = {"available": False}
-        errors.append(
-            "[abc2midi] abc2midi not found; set ABC2MIDI or pass --abc2midi")
 
     # abc2midi exits 0 even on errors, and a track-length warning is a real
     # voice-alignment problem. Treat both as hard failures.
@@ -1514,10 +1517,16 @@ def print_compact(m: dict, path: str) -> None:
     rng = range_line(m)
     dur = duration_line(m)
     if ok:
-        midi = ("abc2midi OK" if am.get("available") and not errors and not warnings
-                else f"abc2midi {len(errors)} errors, {len(warnings)} warnings")
+        if am.get("available"):
+            midi = ("abc2midi OK" if not errors and not warnings
+                    else f"abc2midi {len(errors)} errors, "
+                         f"{len(warnings)} warnings")
+        else:
+            midi = "abc2midi not checked"
         print(f"NOTATION OK {m['bars']} bars {m['meter']} {m['key']} "
               f"{m['tempo']} BPM | {midi}")
+        if not am.get("available"):
+            print("NOTATION not checked (abc2midi missing)")
         if rng:
             print(rng)
         if dur:
@@ -1761,7 +1770,9 @@ def main() -> int:
     ap.add_argument("--report", default=None)
     ap.add_argument("--validation", default=None)
     ap.add_argument("--profile", default=None)
-    ap.add_argument("--abc2midi", default=None)
+    ap.add_argument("--abc2midi", default=None,
+                    help="path to abc2midi; 'none' treats it as absent "
+                         "(for tests and diagnosis)")
     ap.add_argument("--craft-thresholds", default=None,
                     help="craft_thresholds.json (default: ../assets/craft_thresholds.json)")
     ap.add_argument("--target-profile", default=None,

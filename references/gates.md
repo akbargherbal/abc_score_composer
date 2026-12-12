@@ -17,7 +17,7 @@ score can accept a gate away.
 | `empty_section` / `empty_song` | the score has music | write the missing bars |
 | `voice` / `bar_count` | both voices cover the same bars | align the voices |
 | `native_format` | the file uses the compiler's two-voice layout | recompile; never hand-edit `song.abc` |
-| `abc2midi` | abc2midi reports no error or warning | fix the notation |
+| `abc2midi` | when the binary is present, abc2midi reports no error or warning; when absent the card says `NOTATION not checked (abc2midi missing)` | fix the notation |
 | `DURATION unrepresentable` | a duration cannot be written on the grid | change the duration |
 | `duration_over` | the finished file is longer than the brief's `duration.ceiling_seconds` | cut about the named bars, add words to the lyric, or record `duration.allow_long` |
 
