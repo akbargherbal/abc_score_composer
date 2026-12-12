@@ -200,6 +200,27 @@ class PackageOutTests(unittest.TestCase):
             self.assertIn("16_work/compose.py", p.stderr)
             self.assertFalse(os.path.exists(out))
 
+    def test_a_three_entry_record_packages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            write_json(os.path.join(song, "record.json"), {
+                "schema": "record/1",
+                "entries": [
+                    {"bar": 1, "what": "the voice enters alone",
+                     "serves": "-", "alternative": "start with the oud"},
+                    {"bar": 2, "what": "the peak lands",
+                     "serves": "-", "alternative": "keep it low"},
+                    {"bar": 1, "what": "the head returns with a new tail",
+                     "serves": "-", "alternative": "copy the chorus"},
+                ],
+            })
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with zipfile.ZipFile(out) as z:
+                names = z.namelist()
+                self.assertIn("12_record.json", names)
+
     def test_craft_json_rides_in_slot_10(self):
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp)

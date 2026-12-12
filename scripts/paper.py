@@ -292,7 +292,9 @@ def render_brief(brief):
             replaced = row.get("replaced_by")
             if replaced:
                 tail += f"; replaced by {replaced}"
-            out.append(f"- **{row.get('term', '?')}** - "
+            names = row.get("terms") or [row.get("term")]
+            label = ", ".join(str(n) for n in names if n) or "?"
+            out.append(f"- **{label}** - "
                        f"{row.get('status', '?')}{tail}")
     decisions = brief.get("style_decisions") or []
     if decisions:
@@ -542,51 +544,70 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
     for index, row in enumerate(terms, 1):
         if not isinstance(row, dict):
             raise BriefError(f"style_terms[{index}] must be an object")
-        term = row.get("term")
-        if not _is_text(term):
-            raise BriefError(f"style_terms[{index}]: term is required")
-        if term in seen_terms:
-            raise BriefError(f"style_terms[{index}]: duplicate term {term!r}")
-        seen_terms.add(term)
+        single = row.get("term")
+        group = row.get("terms")
+        if single is not None and group is not None:
+            raise BriefError(
+                f"style_terms[{index}]: use term or terms, not both")
+        if group is not None:
+            if (not isinstance(group, list) or not group
+                    or not all(_is_text(t) for t in group)):
+                raise BriefError(
+                    f"style_terms[{index}]: terms must be a non-empty list "
+                    "of strings")
+            names = [str(t) for t in group]
+        elif _is_text(single):
+            names = [str(single)]
+        else:
+            raise BriefError(
+                f"style_terms[{index}]: term or terms is required")
+        label = ", ".join(names)
+        for term in names:
+            if term in seen_terms:
+                raise BriefError(
+                    f"style_terms[{index}]: duplicate term {term!r}")
+            seen_terms.add(term)
         status = row.get("status")
         if status not in STATUSES:
             raise BriefError(
-                f"style_terms[{index}] ({term}): status must be one of: "
+                f"style_terms[{index}] ({label}): status must be one of: "
                 + ", ".join(STATUSES))
         target = row.get("target")
         if target is not None:
             if target not in TARGETS:
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): {target!r} is not a "
+                    f"style_terms[{index}] ({label}): {target!r} is not a "
                     "target key")
             if status == "kept" and target not in targets:
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): kept {target} has no "
+                    f"style_terms[{index}] ({label}): kept {target} has no "
                     f"number in targets.{target}")
         if status == "kept" and target is None:
             raise BriefError(
-                f"style_terms[{index}] ({term}): kept needs a target")
+                f"style_terms[{index}] ({label}): kept needs a target")
         if status == "adapted":
             if target is None:
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): adapted needs a target")
+                    f"style_terms[{index}] ({label}): adapted needs a target")
             if not _is_text(row.get("why")):
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): adapted needs a reason")
+                    f"style_terms[{index}] ({label}): adapted needs a reason")
         if status == "scheduled":
             if not _is_text(row.get("where")):
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): scheduled needs a section")
+                    f"style_terms[{index}] ({label}): scheduled needs a "
+                    "section")
             if not _is_text(row.get("why")):
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): scheduled needs a reason")
+                    f"style_terms[{index}] ({label}): scheduled needs a "
+                    "reason")
         if status == "dropped":
             if not _is_text(row.get("why")):
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): dropped needs a reason")
+                    f"style_terms[{index}] ({label}): dropped needs a reason")
             if not _is_text(row.get("replaced_by")):
                 raise BriefError(
-                    f"style_terms[{index}] ({term}): dropped needs "
+                    f"style_terms[{index}] ({label}): dropped needs "
                     "replaced_by")
 
     waivers = brief.get("waivers", [])

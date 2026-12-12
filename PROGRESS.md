@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
-Last updated: 2026-12-12   Tests: 475 passed, 4 skipped, 0 failed
-Last: W5 one authoring page, links, fast path, and the trailing rest bar.
-Next: W6 the ledger groups and the record minimum.
+Last updated: 2026-12-12   Tests: 481 passed, 4 skipped, 0 failed
+Last: W6 group ledger rows and the record minimum.
+Next: audit W3a, W3b, W3c and W4b, then W7 release.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
@@ -27,7 +27,7 @@ The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 - [x] W4b the docs match the gate
 - [x] W4c an example that passes 5/5
 - [x] W5 one authoring page; the fast path
-- [ ] W6 the ledger groups and the record minimum
+- [x] W6 the ledger groups and the record minimum
 - [ ] W7 release build, E2E with and without `abc2midi`
 - [ ] owner run on the long lyric
 - [ ] tag `v0.3.6` (owner's call)

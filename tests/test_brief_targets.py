@@ -63,6 +63,59 @@ def test_a_complete_ledger_passes():
         assert p.returncode == 0, p.stderr
 
 
+def test_a_group_row_covers_several_terms():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"] = [
+            {"terms": ["massive choir", "symphonic metal"],
+             "status": "adapted", "target": "melisma",
+             "why": "two voices cannot carry both; one answer line does"},
+            {"term": "operatic intro", "status": "dropped",
+             "why": "the poem opens on a wound",
+             "replaced_by": "a bare oud bar"},
+        ]
+        write(tmp, data)
+        p = check(tmp, "--require-style", "--require-duration")
+        assert p.returncode == 0, p.stderr
+        assert run(PAPER, ["render", tmp]).returncode == 0
+        page = open(os.path.join(tmp, "brief.md"), encoding="utf-8").read()
+        assert "massive choir, symphonic metal" in page
+
+
+def test_a_term_repeated_inside_a_group_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"].append({"terms": ["melismatic"], "status": "kept",
+                                    "target": "melisma"})
+        write(tmp, data)
+        p = check(tmp, "--require-style", "--require-duration")
+        assert p.returncode == 1
+        assert "duplicate term" in p.stderr
+
+
+def test_an_empty_group_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"].append({"terms": [], "status": "dropped",
+                                    "why": "no use", "replaced_by": "-"})
+        write(tmp, data)
+        p = check(tmp, "--require-style", "--require-duration")
+        assert p.returncode == 1
+        assert "non-empty list" in p.stderr
+
+
+def test_term_and_terms_together_fail():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"].append({"term": "tarab", "terms": ["tarab"],
+                                    "status": "adapted",
+                                    "target": "melisma", "why": "short"})
+        write(tmp, data)
+        p = check(tmp, "--require-style", "--require-duration")
+        assert p.returncode == 1
+        assert "not both" in p.stderr
+
+
 def test_a_kept_term_without_a_number_fails():
     with tempfile.TemporaryDirectory() as tmp:
         data = brief()

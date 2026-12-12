@@ -64,11 +64,9 @@ writes all four pages.
    {"id": "B2", "role": "example", "text": "...", "checkable": "..."}],
  "style_terms": [
    {"term": "melismatic", "status": "kept", "target": "melisma"},
-   {"term": "massive choir", "status": "adapted", "target": "call_response",
-    "why": "a choir needs more voices than two; the answer line carries the size"},
-   {"term": "symphonic metal", "status": "scheduled", "where": "verse_2",
-    "target": "ins_under_vocal",
-    "why": "the band belongs to the battle; the wound stays bare"},
+   {"terms": ["massive choir", "symphonic metal"], "status": "adapted",
+    "target": "call_response",
+    "why": "two voices cannot carry a choir; the answer line does"},
    {"term": "operatic intro", "status": "dropped",
     "why": "the poem opens on a wound, not a stage",
     "replaced_by": "a bare oud bar"}],
@@ -81,14 +79,25 @@ writes all four pages.
 
 `spine` is one sentence: the thing the negotiation cannot spend. Everything
 else in the style is currency. `style_terms` is the machine ledger; each row
-has a `status` of `kept`, `adapted`, `scheduled` or `dropped`. `kept` names a
-target and the number in `targets`; `adapted` names a target and a `why`;
-`scheduled` names a `where` section and a `why`, and may name a target;
-`dropped` carries a `why` and a `replaced_by`. A target key is from
-`references/style_targets.md`, its value is in range, and its direction is
-fixed in the code table. `waivers` names one of the five craft tests and a
-reason. `style_decisions` keeps its old meaning: the owner-facing note about a
-real choice. The ledger is complete without it.
+has a `status` of `kept`, `adapted`, `scheduled` or `dropped`. A row names one
+`term` or a `terms` list when several words share the same fate; the group is
+marked together, not one row each.
+
+- `kept` names a target and the number in `targets`. Example: `melismatic` is
+  kept as `melisma` 1.4.
+- `adapted` names a target and a `why`. Example: `massive choir` becomes a
+  two-voice answer line.
+- `scheduled` names a `where` section and a `why`, and may name a target. It is
+  a real commitment only when the named section makes the sound; a quality
+  word applied to the whole song is `kept` or `adapted`, not `scheduled`.
+  Example: `symphonic metal` is scheduled in `verse_2`.
+- `dropped` carries a `why` and a `replaced_by`. Example: `operatic intro` is
+  dropped for a bare oud bar.
+
+A target key is from `references/style_targets.md`, its value is in range, and
+its direction is fixed in the code table. `waivers` names one of the five craft
+tests and a reason. `style_decisions` keeps its old meaning: the owner-facing
+note about a real choice. The ledger is complete without it.
 
 The parameters block is a field, not a numbered line. Its keys are exactly
 `key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.

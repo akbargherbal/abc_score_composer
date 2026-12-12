@@ -125,6 +125,21 @@ class PaperTests(unittest.TestCase):
         self.assertNotIn("density", text)
         self.assertNotIn("intensity", text)
 
+    def test_a_three_entry_record_is_enough(self):
+        song = self.build()
+        for bar, what in ((1, "the voice enters alone"), (13, "the tail returns")):
+            p = run(["add", "record", "--bar", str(bar), "--what", what,
+                     "--serves", "-", "--alternative", "start with the oud",
+                     "--song-dir", song])
+            self.assertEqual(p.returncode, 0, p.stderr)
+        p = run(["render", song])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        page = open(os.path.join(song, "record.md"), encoding="utf-8").read()
+        self.assertIn("the voice enters alone", page)
+        self.assertIn("the tail returns", page)
+        p = run(["check", song])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
     def test_missing_brief_citation_fails(self):
         song = self.build()
         path = os.path.join(song, "record.json")

@@ -80,8 +80,9 @@ flow with no interpreter may choose a missing tempo and write it back.
 
 The brief carries a `spine`: the one sentence the style negotiation cannot
 spend. `style_terms` is the ledger: every style word is kept, adapted,
-scheduled or dropped, and each row carries its price. `targets` holds the
-numbers behind the kept and adapted terms; the table is
+scheduled or dropped, and each row carries its price. One row may cover a
+group with `terms: ["...", "..."]` when the words share one fate. `targets`
+holds the numbers behind the kept and adapted terms; the table is
 `references/style_targets.md`. `waivers` names a test the interpreter waived
 and why. A style word cannot disappear without a row. `check-brief
 --require-style` makes the spine and the ledger mandatory for a live run.
@@ -345,7 +346,9 @@ python3 <skill>/scripts/paper.py measure-readback <song-dir> --craft craft.json
 
 It writes the five answers from §5 with the measured numbers and one sentence
 each. Add `explain` only to a failed answer. `record.json` names the bars the
-owner can check, and what you kept and dropped. Render and check:
+owner can check, and what you kept and dropped. The minimum is one entry at
+each anchor the shape names (opening, peak, return); `serves` may be `-`, and
+more is optional. Render and check:
 
 ```bash
 python3 <skill>/scripts/paper.py render <song-dir>
