@@ -723,6 +723,15 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 # meta.breath_beats or an opted-in line-plan `rest:<b>` asks
                 # for one; if the bar has no room, say so and leave the bar
                 # exactly as written.
+                # A 3+1 line has a silent answer bar next; that counts as the
+                # breath space, so do not warn when the next bar is a full-bar
+                # vocal rest.
+                next_is_vocal_rest = False
+                if bi + 1 < len(sec_bars):
+                    next_voc = sec_bars[bi + 1].get("voc", "rest")
+                    if next_voc in (None, "", "rest"):
+                        next_is_vocal_rest = True
+
                 breath = 0.0
                 for lid in line_refs(rawbar.get("syl")):
                     if line_ends.get(lid) != bi:
@@ -743,16 +752,19 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                             breath = max(breath, want)
                         # hold / run: no forced breath.
                 if breath and any(ev["type"] == "note" for ev in voc_events):
-                    short = breath_shortfall(voc_events, breath)
-                    if short > 0:
-                        warnings.append({
-                            "code": "breath_space",
-                            "section": sec["id"], "bar": bi + 1,
-                            "msg": f"line ends with "
-                                   f"{float(trailing_rest(voc_events)):g} beats "
-                                   f"of rest, wanted {breath:g}; notes left "
-                                   f"unchanged",
-                        })
+                    if next_is_vocal_rest:
+                        pass  # the answer bar provides the breath
+                    else:
+                        short = breath_shortfall(voc_events, breath)
+                        if short > 0:
+                            warnings.append({
+                                "code": "breath_space",
+                                "section": sec["id"], "bar": bi + 1,
+                                "msg": f"line ends with "
+                                       f"{float(trailing_rest(voc_events)):g} beats "
+                                       f"of rest, wanted {breath:g}; notes left "
+                                       f"unchanged",
+                            })
 
                 if bar_chords:
                     bounds = {Fraction(0)}

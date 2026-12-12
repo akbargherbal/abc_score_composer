@@ -3,8 +3,8 @@
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
 Last updated: 2026-12-12   Tests: 466 passed, 4 skipped, 0 failed
-Last: W3b the scan tells the truth; `--allow-dense` in the docs; intro warning silenced.
-Next: W3c 3-plus-1 line; the false warnings.
+Last: W3c 3-plus-1 line; breath check skips when next bar is a full-bar rest.
+Next: W4a variation 0.28 and the return check.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.
@@ -22,7 +22,7 @@ The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 - [x] W2b one install rule
 - [x] W3a `form-plan --keep-bars`
 - [x] W3b the scan tells the truth; `--allow-dense` in the docs
-- [ ] W3c 3-plus-1 line; the false warnings
+- [x] W3c 3-plus-1 line; the false warnings
 - [ ] W4a variation 0.28 and the return check
 - [ ] W4b the docs match the gate
 - [ ] W4c an example that passes 5/5

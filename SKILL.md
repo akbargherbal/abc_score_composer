@@ -193,6 +193,25 @@ words — for example, 3 sung bars plus 1 answer bar per line — use
 The reason is stored in `intake.json` and must match the `--keep-bars` reason
 in `form_plan.json`.
 
+**The 3-plus-1 line.** When the written bars are fewer than the lyric budget,
+each line gets 3 sung bars and 1 answer bar. The last skeleton bar of each
+line has `syl: ""`; the fill row for that bar has `voc: "rest"`. The words
+fit the first three bars. Intake then needs `--allow-dense` with the reason.
+Example skeleton bar:
+
+```json
+{"ch": "Dm", "syl": ""}
+```
+
+Example fill row:
+
+```json
+{"voc": "rest", "ins": "motif:ans"}
+```
+
+The compiler's breath check does not warn when the next bar is a full-bar
+vocal rest, so the answer bar counts as the breath space.
+
 ## 5. Write
 
 Build the mechanical skeleton, then write the music:
