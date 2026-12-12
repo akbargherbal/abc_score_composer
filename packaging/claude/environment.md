@@ -9,8 +9,10 @@
 - `abc2midi` is optional. If it is missing, the notation still builds and the
   validation card says `NOTATION not checked (abc2midi missing)`. Do not
   install packages.
-- Deliver by copying the result to the folder the environment provides for
-  output files, then call `present_files`. Files left in `$HOME` are invisible
-  to the person.
+- Deliver by copying `out.zip` to `/mnt/user-data/outputs/`, then call
+  `present_files` — or `SendUserFile` if that is the tool your session has.
+  Files left in `$HOME` are invisible to the person.
+- `out.zip` is the delivery. The score is inside it as `09_song.abc`; do not
+  deliver a loose `song.abc` unless the person asks.
 - You do the brief, the score and the package in this one conversation, in the
   order below.
