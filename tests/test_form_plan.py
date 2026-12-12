@@ -316,6 +316,7 @@ class FormPlanCeilingTests(unittest.TestCase):
                  "--keep-bars", "keep them", "--apply"])
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
         self.assertIn("the written shape is 80 bars", p.stdout)
+        self.assertIn("cut about", p.stdout)
         self.assertIn("--allow-long", p.stdout)
         self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
 
@@ -327,6 +328,26 @@ class FormPlanCeilingTests(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertIn("needs a reason", p.stderr)
         self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
+
+    def test_an_instrumental_kind_does_not_warn_about_missing_words(self):
+        shape = reviewed_shape()
+        shape.append({"id": "interlude", "name": "Interlude",
+                      "kind": "interlude", "bars": 2, "vocal_bars": 2})
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_interlude_"),
+                              112, 265, shape)
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertNotIn("matches interlude", p.stdout)
+
+    def test_a_vocal_section_with_no_words_still_warns(self):
+        shape = reviewed_shape()
+        shape.append({"id": "verse_9", "name": "Verse 9", "kind": "verse",
+                      "bars": 2, "vocal_bars": 2})
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_nomatch_"),
+                              112, 265, shape)
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("matches verse_9", p.stdout)
 
     def test_same_named_sections_never_share_a_budget(self):
         shape = reviewed_shape(verse_bars=40)

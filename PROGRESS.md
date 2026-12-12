@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.6`
 Plan: `docs/PLAN_0.3.6.md`
-Last updated: 2026-12-12   Tests: 481 passed, 4 skipped, 0 failed
-Last: W6 group ledger rows and the record minimum.
-Next: audit W3a, W3b, W3c and W4b, then W7 release.
+Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
+Last: audit W3a; `--keep-bars` now names the bar overage it refuses.
+Next: audit W3b, W3c and W4b.
 
 The 0.3.5 page is `docs/archive/PROGRESS_0.3.5.md`. The verification is
 `docs/REVIEW_0.3.5_FIX_REPORT.md`.

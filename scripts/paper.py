@@ -1450,10 +1450,13 @@ def cmd_form_plan(args):
                   f"at {tempo} BPM; the ceiling is {ceiling} s.")
         if keep_reason and seconds is not None and ceiling:
             if seconds > float(ceiling):
+                per_bar = beats_per_bar(str(meter)) * 60.0 / float(tempo)
+                allowed = int(float(ceiling) // per_bar)
+                over = max(1, total_bars - allowed)
                 print(f"[form-plan] the written shape is {total_bars} bars = "
                       f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
-                print("[form-plan] cut the named bars, or record the long "
-                      "duration:")
+                print(f"[form-plan] cut about {over} bar(s), or record the "
+                      "long duration:")
                 print('            paper.py check-brief <song-dir> '
                       '--allow-long "why"')
                 return 2
