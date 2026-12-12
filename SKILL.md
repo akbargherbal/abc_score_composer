@@ -119,6 +119,8 @@ The form plan is mandatory. The lyric headers do not decide the form.
 ```bash
 python3 <skill>/scripts/paper.py form-plan <song-dir>          # dry run
 python3 <skill>/scripts/paper.py form-plan <song-dir> --apply  # write
+python3 <skill>/scripts/paper.py form-plan <song-dir> \
+  --keep-bars "why" --apply                                    # keep the written bars
 ```
 
 The dry run reads the shape, re-scans the words, and prints the proposed
@@ -129,11 +131,23 @@ section id.
 
 If the proposed growth would push the song past the brief's `ceiling_seconds`,
 the command writes neither file and exits 2 with both. Do not raise the
-tempo yourself: return the brief to the interpreter for a faster tempo, or keep
-the written bars and record the density waiver at intake. Once the dry run is
-right, `--apply` writes `form_plan.json` and mirrors the delta into `bars` and
-`shape.json`. It never writes density or intensity; `paper.py check` proves the
-plan still matches the shape.
+tempo yourself. Either return the brief to the interpreter for a faster
+tempo, or keep the written bars and say why:
+
+```bash
+python3 <skill>/scripts/paper.py form-plan <song-dir> \
+  --keep-bars "3 sung bars + 1 answer bar per line" --apply
+```
+
+`--keep-bars` skips the growth and writes `form_plan.json` from the shape as
+written; the reason is stored in `form_plan.keep_bars.reason`. Intake then
+needs `--allow-dense` with the same reason (§3). If the written shape is
+itself over the ceiling, the command still exits 2 and names the bars to cut;
+only `check-brief --allow-long "why"` accepts a longer song.
+
+Once the dry run is right, `--apply` writes `form_plan.json` and mirrors the
+delta into `bars` and `shape.json`. It never writes density or intensity;
+`paper.py check` proves the plan still matches the shape.
 
 Then commit the musical plan before a note:
 

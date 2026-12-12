@@ -244,10 +244,13 @@ section.
 
 Before writing, `--apply` computes `total_bars × beats × 60 / tempo`. If that
 is over the brief's `ceiling_seconds`, it writes neither file and exits 2 with
-the bars, seconds and ceiling. Return the brief for a faster tempo, or keep the
-written bars and record the density waiver at intake. The command never writes
-density or intensity. Fix the plan by hand if the shape cannot express
-something; `check` then proves the plan still matches the shape.
+the bars, seconds and ceiling. Return the brief for a faster tempo, or pass
+`--keep-bars "why"` to write the shape as written; the reason lands in
+`form_plan.keep_bars.reason` and intake then takes `--allow-dense "why"`. A
+written shape that is itself over the ceiling still exits 2; only
+`check-brief --allow-long "why"` accepts it. The command never writes density
+or intensity. Fix the plan by hand if the shape cannot express something;
+`check` then proves the plan still matches the shape.
 
 ## The plan
 

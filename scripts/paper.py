@@ -8,6 +8,7 @@ reads.  Stdlib only.  See references/paper.md.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -1340,6 +1341,13 @@ def cmd_form_plan(args):
     d = song_dir(args)
     p = paths(d)
     shape = load(p["shape"], EMPTY["shape"])
+    keep_reason = ""
+    if getattr(args, "keep_bars", None) is not None:
+        keep_reason = str(args.keep_bars).strip()
+        if not keep_reason:
+            print("[form-plan] --keep-bars needs a reason", file=sys.stderr)
+            return 2
+        print(f"[form-plan] keep-bars: {keep_reason}")
 
     def shape_to_plan(shape):
         sections = []
@@ -1379,7 +1387,17 @@ def cmd_form_plan(args):
         print("[form-plan] no lyrics.txt to scan; cannot guard lyric budget")
     changes, unmatched, zero = [], [], []
     if scan:
-        changes, unmatched, zero = _fit_vocal_bars(plan, scan)
+        if keep_reason:
+            # Keep the shape as written: no growth, no silent cut.
+            written, _unmatched, _zero = _fit_vocal_bars(copy.deepcopy(plan),
+                                                         scan)
+            if written:
+                print("[form-plan] keep-bars: the written bars are short of "
+                      f"the lyric budget in {len(written)} section(s); the "
+                      "density waiver names them")
+            changes, unmatched, zero = [], _unmatched, _zero
+        else:
+            changes, unmatched, zero = _fit_vocal_bars(plan, scan)
         total_bars = sum(int(s.get("bars") or 0)
                          for s in plan.get("sections") or [])
         brief = load(p["brief"], EMPTY["brief"])
@@ -1402,14 +1420,26 @@ def cmd_form_plan(args):
         if seconds is not None:
             print(f"[form-plan] {total_bars} bars = {int(round(seconds))} s "
                   f"at {tempo} BPM; the ceiling is {ceiling} s.")
+        if keep_reason and seconds is not None and ceiling:
+            if seconds > float(ceiling):
+                print(f"[form-plan] the written shape is {total_bars} bars = "
+                      f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
+                print("[form-plan] cut the named bars, or record the long "
+                      "duration:")
+                print('            paper.py check-brief <song-dir> '
+                      '--allow-long "why"')
+                return 2
         if (changes and seconds is not None
                 and seconds > float(ceiling)):
             print(f"[form-plan] the lyric budget needs {total_bars} bars = "
                   f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
-            print("[form-plan] no section was grown. Return the brief for a "
-                  "faster tempo, or")
-            print("            keep the written bars and record the density "
-                  "waiver at intake.")
+            print("[form-plan] no section was grown. Keep the written bars "
+                  "and accept the density, or record a longer duration:")
+            print('            paper.py form-plan <song-dir> --keep-bars '
+                  '"why" --apply')
+            print('            paper.py check-brief <song-dir> '
+                  '--allow-long "why"')
+            print('            intake_lyrics.py ... --allow-dense "why"')
             return 2
         if unmatched:
             print("[form-plan] WARNING: no scan section matches "
@@ -1440,6 +1470,8 @@ def cmd_form_plan(args):
                 s["vocal_bars"] = ch["to"]
                 s["bars"] = int(s.get("bars") or 0) + ch["added"]
         save(p["shape"], shape)
+    if keep_reason:
+        plan["keep_bars"] = {"reason": keep_reason}
     save(p["form_plan"], plan)
     print(f"[paper] form plan: {len(plan['sections'])} sections -> "
           f"{FILES['form_plan']}")
@@ -1560,6 +1592,9 @@ def build_parser():
     p.add_argument("song_dir")
     p.add_argument("--apply", action="store_true",
                    help="write form_plan.json and mirror into shape.json")
+    p.add_argument("--keep-bars", default=None, metavar="REASON",
+                   help="do not grow; write the shape as written and store "
+                        "this reason in form_plan.keep_bars")
     p.set_defaults(func=cmd_form_plan)
 
     p = sub.add_parser("scan-lyrics", help="run intake scan and store lyrics_scan.json")

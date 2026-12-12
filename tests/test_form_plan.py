@@ -229,7 +229,8 @@ class FormPlanCeilingTests(unittest.TestCase):
         self.assertIn("[form-plan] the lyric budget needs 120 bars = 277 s; "
                       "the ceiling is 265 s.", p.stdout)
         self.assertIn("no section was grown", p.stdout)
-        self.assertIn("density waiver", p.stdout)
+        self.assertIn("--keep-bars", p.stdout)
+        self.assertIn("--allow-dense", p.stdout)
         for name, data in before.items():
             self.assertEqual(open(os.path.join(tmp, name), "rb").read(), data)
         self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
@@ -278,6 +279,54 @@ class FormPlanCeilingTests(unittest.TestCase):
         self.assertEqual(shape["sections"][0]["vocal_bars"], 40)
         q = run([os.path.join(SCRIPTS, "paper.py"), "check", tmp])
         self.assertEqual(q.returncode, 0, q.stdout + q.stderr)
+
+    def test_keep_bars_writes_the_written_shape_with_a_reason(self):
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_"),
+                              104, 265, reviewed_shape())
+        before = open(os.path.join(tmp, "shape.json"), "rb").read()
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
+                 "--keep-bars", "3 sung bars + 1 answer bar per line",
+                 "--apply"])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("[form-plan] keep-bars: 3 sung bars + 1 answer bar "
+                      "per line", p.stdout)
+        self.assertIn("80 bars", p.stdout)
+        self.assertEqual(open(os.path.join(tmp, "shape.json"), "rb").read(),
+                         before)
+        plan = load(os.path.join(tmp, "form_plan.json"))
+        self.assertEqual(sum(s["bars"] for s in plan["sections"]), 80)
+        self.assertEqual(plan["keep_bars"]["reason"],
+                         "3 sung bars + 1 answer bar per line")
+        q = run([os.path.join(SCRIPTS, "paper.py"), "check", tmp])
+        self.assertEqual(q.returncode, 0, q.stdout + q.stderr)
+
+    def test_keep_bars_dry_run_writes_nothing(self):
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_dry_"),
+                              104, 265, reviewed_shape())
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
+                 "--keep-bars", "keep the short lines"])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("dry run: no files written", p.stdout)
+        self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
+
+    def test_keep_bars_still_refuses_a_written_shape_over_the_ceiling(self):
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_long_"),
+                              104, 150, reviewed_shape())
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
+                 "--keep-bars", "keep them", "--apply"])
+        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+        self.assertIn("the written shape is 80 bars", p.stdout)
+        self.assertIn("--allow-long", p.stdout)
+        self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
+
+    def test_keep_bars_needs_a_reason(self):
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_blank_"),
+                              112, 265, reviewed_shape())
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
+                 "--keep-bars", " ", "--apply"])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("needs a reason", p.stderr)
+        self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
 
     def test_same_named_sections_never_share_a_budget(self):
         shape = reviewed_shape(verse_bars=40)
