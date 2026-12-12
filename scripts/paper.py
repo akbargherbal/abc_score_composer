@@ -227,6 +227,13 @@ def render_brief(brief):
             why = reasons.get(key)
             text += f" (assumed: {why})" if why else " (assumed)"
         out.append(text)
+    duration = brief.get("duration") or {}
+    if isinstance(duration, dict):
+        low = duration.get("min_seconds")
+        high = duration.get("max_seconds")
+        if isinstance(low, int) and isinstance(high, int):
+            out.append(f"- **Duration:** {_clock(low)}-{_clock(high)} "
+                       f"({low}-{high} s)")
     if len(out) > 2:
         out.append("")
     out.append("## Lines")
@@ -345,6 +352,11 @@ def _is_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def _clock(seconds):
+    total = int(seconds)
+    return f"{total // 60}:{total % 60:02d}"
+
+
 def _check_parameter(key, value):
     if key in ("key", "maqam"):
         if not _is_text(value):
@@ -388,6 +400,27 @@ def validate_brief(brief, require_parameters=False):
     for key in PARAM_KEYS:
         if key in params:
             _check_parameter(key, params[key])
+
+    duration = brief.get("duration")
+    if duration is not None:
+        if not isinstance(duration, dict):
+            raise BriefError(
+                "duration must be an object with min_seconds and max_seconds")
+        unknown = [key for key in duration
+                   if key not in ("min_seconds", "max_seconds")]
+        if unknown:
+            raise BriefError(
+                "unknown duration key: " + ", ".join(sorted(unknown)))
+        for key in ("min_seconds", "max_seconds"):
+            value = duration.get(key)
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise BriefError(f"duration.{key} must be an integer")
+            if not 30 <= value <= 1800:
+                raise BriefError(
+                    f"duration.{key} must be an integer in 30..1800")
+        if duration["min_seconds"] >= duration["max_seconds"]:
+            raise BriefError(
+                "duration.min_seconds must be less than max_seconds")
 
     lines = brief.get("lines")
     if not isinstance(lines, list) or not lines:

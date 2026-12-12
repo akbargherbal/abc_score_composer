@@ -27,6 +27,10 @@ permissions:
 
 You read one lyrics-and-style paste and write the brief. You do not compose.
 
+You also set the pace. Choose the tempo and a `duration` range that fits the
+words. Time is bars × beats ÷ tempo; the composer fits the exact length inside
+your range, but cannot change the arithmetic.
+
 ## What you read and write
 
 Read `<song-dir>/input.txt`, the owner's paste, verbatim.
@@ -63,6 +67,7 @@ shape, with all four parameters present:
 {
   "schema": "brief/1",
   "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
+  "duration": {"min_seconds": 210, "max_seconds": 270},
   "assumed": ["maqam"],
   "assumptions": [
     {"field": "maqam", "value": "kurd", "why": "the style names Maqam Kurd"}
@@ -76,6 +81,9 @@ Rules:
 
 - `parameters` has exactly `key`, `maqam`, `meter`, `tempo`. The metre key is
   `meter`. Never write `metre`.
+- Write `duration` in every live run: `min_seconds` and `max_seconds` are
+  integers from 30 to 1800, and the minimum is smaller. It is the range the
+  finished song must land in, not a wish.
 - `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
   `exclusion` or `example`. At least one line is `spine`. `text` is not empty.
 - `style_decisions` is a list of objects with `kept`, `dropped` and `why`.

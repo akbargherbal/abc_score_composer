@@ -16,6 +16,7 @@ PAPER = os.path.join(BASE, "scripts", "paper.py")
 VALID = {
     "schema": "brief/1",
     "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
+    "duration": {"min_seconds": 210, "max_seconds": 270},
     "assumed": ["maqam"],
     "assumptions": [
         {"field": "maqam", "value": "kurd",
@@ -110,6 +111,35 @@ def test_bad_meter_is_rejected():
             assert "meter" in p.stderr
 
 
+def test_bad_duration_is_rejected():
+    bad = [
+        "3:30-4:30",
+        {"min_seconds": 210},
+        {"min_seconds": 210, "max_seconds": 270, "target": 240},
+        {"min_seconds": "210", "max_seconds": 270},
+        {"min_seconds": 10, "max_seconds": 270},
+        {"min_seconds": 300, "max_seconds": 270},
+        {"min_seconds": True, "max_seconds": 270},
+    ]
+    for duration in bad:
+        with tempfile.TemporaryDirectory() as tmp:
+            data = json.loads(json.dumps(VALID))
+            data["duration"] = duration
+            write_brief(tmp, data)
+            p = check(tmp)
+            assert p.returncode == 1, duration
+            assert "duration" in p.stderr
+
+
+def test_duration_is_optional():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        del data["duration"]
+        write_brief(tmp, data)
+        p = check(tmp, "--require-parameters")
+        assert p.returncode == 0, p.stderr
+
+
 def test_non_contiguous_ids_and_bad_roles_are_rejected():
     with tempfile.TemporaryDirectory() as tmp:
         data = json.loads(json.dumps(VALID))
@@ -166,6 +196,7 @@ def test_render_brief_writes_only_one_page_and_marks_assumed():
             assert not os.path.exists(os.path.join(tmp, name)), name
         text = open(os.path.join(tmp, "brief.md"), encoding="utf-8").read()
         assert "**Maqam:** kurd (assumed: the style names Maqam Kurd)" in text
+        assert "**Duration:** 3:30-4:30 (210-270 s)" in text
         assert "**B1** (spine): the warning" in text
 
 

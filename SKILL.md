@@ -36,10 +36,11 @@ An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
 ## 1. Brief
 
 Read `brief.json`. `parameters` supplies key, maqam, meter and tempo; the key
-is `meter`, never `metre`. `lines` names what the words must carry; an
-`assumed` value carries its reason in `assumptions`. Do not re-read the raw
-prompt or infer a build from free text. The song agent requires all four
-parameters before you start; in another flow, choose a missing tempo and write
+is `meter`, never `metre`. `duration` gives the time range the finished song
+must land in. `lines` names what the words must carry; an `assumed` value
+carries its reason in `assumptions`. Do not re-read the raw prompt or infer a
+build from free text. The song agent requires all four parameters before you
+start; a manual flow with no interpreter may choose a missing tempo and write
 it back.
 
 A brief line with an id (`B1`, `B2`, …) is the only citation the record may
@@ -53,8 +54,13 @@ Scan the words before you budget bars:
 python3 <skill>/scripts/paper.py scan-lyrics <song-dir>
 ```
 
-`lyrics_scan.json` gives each line's real `est_bars`. A section's `bars` /
-`vocal_bars` must cover the sum for its lines; trust the scan over a guess.
+`lyrics_scan.json` gives each line's `est_bars`: a budget, not a floor. A wide
+line may take an extra bar; a section's `bars` / `vocal_bars` must cover the
+sum. Trust the scan over a guess.
+
+Check the arithmetic before a note: total time = bars × beats ÷ tempo. The
+brief's `duration` is the range; if the sum cannot land inside it, change the
+bar count, not the tempo. The interpreter owns the tempo.
 
 `shape.json` is the page the owner hears:
 
@@ -113,11 +119,11 @@ python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
   --form-plan form_plan.json --brief brief.json --strict-density
 ```
 
-A line’s `est_bars` is its budget; the section’s `vocal_bars` must cover the
-sum. Intake names every compressed line and stops.
+A line's `est_bars` is its budget; the section's `vocal_bars` must cover the
+sum. Intake names every line that comes in under budget and stops.
 
-Change the skeleton’s tempo, meter, bars and `syl` freely; there are no
-default targets or `ch` keys.
+Change the skeleton's meter, bars and `syl` freely; there are no default
+targets or `ch` keys. The tempo is the brief's, and it stays.
 
 `fill.json` takes `voc` and `ins` rows in `degree:beats` grammar
 (`references/blueprint_schema.md`). One motif can carry an instrumental line.
@@ -138,11 +144,20 @@ Durations are quarter-note beats; use grid fractions `1/8`, `1/4`,
 and the bar is short. `1/3` and `1/11` are exact but off-grid; use a tie or the
 nearest grid value.
 
-Work in this order:
+Work in this order. Each question is a rule, not a review note:
 
-1. **Anchors.** Put the opening, the peak and the return where the shape says.
-2. **Fill.** Write the line, the breath and the answer between voices.
-3. **Subtract.** Remove notes that only decorate. Keep the bayt.
+1. **Peak.** Put the peak where the shape says. A peak the listener cannot
+   find is not a peak.
+2. **Height.** Give sections different medians, peaks or density. If nothing
+   is higher, nothing is a chorus.
+3. **Return.** State a cell, then change its tail. A repeated opening is
+   recognition; an identical repeat is a photocopy.
+4. **Second line.** Leave bars where the oud speaks alone. An instrument under
+   every syllable is a carpet, not a conversation.
+5. **Stop.** End each line with a rest or a hold. The ear hears a line end only
+   when the voice stops.
+
+Then subtract: remove notes that only decorate. Keep the bayt.
 
 Override `syl` when the words ask for it. A repeated chorus follows its
 source bar for bar unless the shape asks for a new tail; `--recompose` or
@@ -171,8 +186,9 @@ Never patch `song.abc`.
 
 ## 7. Read-back and record, then deliver
 
-Answer the five `read_back.json` questions: stop, height, return, second line,
-peak. A bar with no claim may be `null`; the text still says what happened.
+Answer the five questions from §5 in `read_back.json`: stop, height, return,
+second_line, peak. A bar with no claim may be `null`; the text still says what
+happened.
 `record.json` names the bars the owner can check, and what you kept and
 dropped. Render the pages, then run both checks:
 

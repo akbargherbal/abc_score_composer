@@ -50,6 +50,7 @@ writes all four pages.
 ```json
 {"schema": "brief/1",
  "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
+ "duration": {"min_seconds": 210, "max_seconds": 270},
  "assumed": ["maqam"],
  "assumptions": [
    {"field": "maqam", "value": "hijaz",
@@ -66,6 +67,11 @@ The parameters block is a field, not a numbered line. Its keys are exactly
 B1 is the spine. The tool numbers each added line B1, B2, ... and never
 renumbers.
 
+`duration` is the interpreter's time range for the finished song, in seconds.
+It is optional so an older brief still loads, but a live run writes it. The
+composer uses it to choose the bar count; it cannot change the tempo to make
+the arithmetic fit.
+
 In an unattended run every parameter is present. `assumed` names the values the
 interpreter chose; `assumptions` gives the field, the matching value and the
 reason. `check-brief --require-parameters` makes all four mandatory.
@@ -76,6 +82,9 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   `metre`;
 - `key` and `maqam` are non-empty strings; `meter` is `N/D`; `tempo` is an
   integer from 20 to 300;
+- `duration`, when present, is an object with exactly `min_seconds` and
+  `max_seconds`, both integers from 30 to 1800, and `min_seconds` is smaller
+  than `max_seconds`;
 - `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
   `exclusion` or `example`; text is non-empty; at least one line is a spine;
 - `style_decisions` is a list of objects with non-empty `kept`, `dropped` and
@@ -84,7 +93,8 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   field with the same value and a reason.
 
 `render-brief` marks an assumed parameter on its line:
-`- **Maqam:** kurd (assumed: the style names Kurdish)`.
+`- **Maqam:** kurd (assumed: the style names Kurdish)`. A duration renders as
+`- **Duration:** 3:30-4:30 (210-270 s)`.
 
 ## The shape
 
