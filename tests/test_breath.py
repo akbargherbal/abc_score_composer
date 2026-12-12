@@ -163,6 +163,39 @@ class BreathPolicyTests(unittest.TestCase):
         ends = [x["end_rest"] for x in result["report"]["line_map"]]
         self.assertEqual(ends, [2.0, 2.0])
 
+    def test_an_answer_bar_provides_the_breath(self):
+        """0.3.6 W3c: a 3+1 line does not warn; the answer bar is the rest."""
+        bp = {"meta": {"key": "Dm", "meter": "2/4", "tempo": 74,
+                       "breath_beats": 0.75},
+              "sections": [{"id": "v", "kind": "verse", "bars": [
+                  {"ch": "Dm", "syl": "@L1:1-2", "voc": "1:1 1:1",
+                   "ins": "rest"},
+                  {"ch": "Dm", "syl": "", "voc": "rest", "ins": "rest"}]}]}
+        intake = {"lines": [{"id": "L1", "role": "sadr",
+                             "syllables": ["a", "b"], "text": "a b"}]}
+        result = compile_blueprint(bp, intake)
+        self.assertTrue(result["ok"], result.get("errors"))
+        self.assertFalse(any(w.get("code") == "breath_space"
+                             for w in result["report"]["warnings"]))
+
+    def test_a_next_vocal_bar_still_warns(self):
+        bp = {"meta": {"key": "Dm", "meter": "2/4", "tempo": 74,
+                       "breath_beats": 0.75},
+              "sections": [{"id": "v", "kind": "verse", "bars": [
+                  {"ch": "Dm", "syl": "@L1:1-2", "voc": "1:1 1:1",
+                   "ins": "rest"},
+                  {"ch": "Dm", "syl": "@L2:1-2", "voc": "5:1 4:1",
+                   "ins": "rest"}]}]}
+        intake = {"lines": [
+            {"id": "L1", "role": "sadr", "syllables": ["a", "b"],
+             "text": "a b"},
+            {"id": "L2", "role": "ajuz", "syllables": ["c", "d"],
+             "text": "c d"}]}
+        result = compile_blueprint(bp, intake)
+        self.assertTrue(result["ok"], result.get("errors"))
+        self.assertTrue(any(w.get("code") == "breath_space"
+                            for w in result["report"]["warnings"]))
+
     def test_printer_names_the_active_breath_only_when_set(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
