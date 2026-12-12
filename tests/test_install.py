@@ -84,6 +84,16 @@ class InstallTests(unittest.TestCase):
             for name in ("song.md", "interpreter.md", "composer.md"):
                 self.assertTrue(os.path.isfile(os.path.join(agents, name)), name)
 
+    def test_scaffold_fill_is_a_runtime_file(self):
+        listed, _agents = listed_sets()
+        self.assertIn("scripts/scaffold_fill.py", listed)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = run_install("--project", tmp)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            path = os.path.join(tmp, ".opencode", "skills", SKILL_ID,
+                                "scripts", "scaffold_fill.py")
+            self.assertTrue(os.path.isfile(path))
+
     def test_claude_install_uses_the_claude_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = run_install("--project", tmp, "--claude")

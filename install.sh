@@ -54,6 +54,7 @@ ALLOWLIST=(
   scripts/package_out.py
   scripts/prosody_weight.py
   scripts/rhythm_menu.py
+  scripts/scaffold_fill.py
   scripts/song_budget.py
   scripts/song_state.py
   scripts/validate_and_inspect.py
