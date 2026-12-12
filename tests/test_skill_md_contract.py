@@ -30,11 +30,20 @@ class SkillMdContractTests(unittest.TestCase):
             "1–1.3", "1-1.3", "target edited",
             "duration window until", "lyric duration window passes",
             "tempo_defaults", "tempo_floors", "share_max",
-            "do not copy", "not original", "novelty", "plagiarism",
+            "do not copy", "not original", "plagiarism",
             "too close", "your own setting", "avoid copying",
         ]
         for phrase in banned:
             self.assertNotIn(phrase, self.lower, phrase)
+
+    def test_names_the_five_tests_and_the_style_ledger(self):
+        for word in ("phrasing", "tessitura", "variation", "counterpoint",
+                     "climax", "style_terms", "references/style_targets.md"):
+            self.assertIn(word, self.text, word)
+        # The numbers live in the style table and craft_thresholds.json; the
+        # skill names the tests and leaves the thresholds to the tools.
+        self.assertNotIn("variation_bars", self.text)
+        self.assertNotIn("climax_margin", self.text)
 
     def test_corpus_is_visible_and_reusable(self):
         self.assertIn("corpus", self.lower)

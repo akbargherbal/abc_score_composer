@@ -17,7 +17,8 @@ COMPOSER = os.path.join(ROOT, "agents", "composer.md")
 INTERPRETER = os.path.join(ROOT, "agents", "interpreter.md")
 SONG = os.path.join(ROOT, "agents", "song.md")
 ORDER = ["**Brief.**", "**Shape.**", "**Form plan.**", "**Words.**",
-         "**Write.**", "**Inspect.**", "**Read-back and record, then deliver.**"]
+         "**Write.**", "**Inspect and revise.**",
+         "**Read-back and record, then deliver.**"]
 
 
 def read(path: str) -> str:

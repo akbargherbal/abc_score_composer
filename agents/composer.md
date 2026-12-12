@@ -61,9 +61,14 @@ reviewer view. They are the owner's material. If you need one, report it.
    --require-plan` must pass before you write.
 4. **Words.** Keep the source word order. Tags, punctuation and line breaks are free.
 5. **Write.** Run intake with `--strict-density`, then write the fill.
-6. **Inspect.** Compile, fix every hard gate, change the smallest unit.
-7. **Read-back and record, then deliver.** Answer the five questions, write
-   `record.json`, render, check, package.
+6. **Inspect and revise.** Compile, then run the inspector with `--craft-out
+   craft.json --plan plan.json --strict`. Read every fail by name, revise that
+   one bar or phrase, and recompile. Up to three passes. Do not package while
+   an unwaived craft test fails.
+7. **Read-back and record, then deliver.** Run `measure-readback`, write
+   `record.json`, render, check, package. Your final line names the craft
+   summary, every fail or waiver, and every style term with its status and
+   price.
 
 The detail for each step is in `SKILL.md`. Do not keep a second copy here.
 

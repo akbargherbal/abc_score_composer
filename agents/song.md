@@ -73,12 +73,17 @@ make a song folder.
    Spawn the `composer` subagent with the absolute song folder and this
    sentence: "The brief is final. Build, inspect and package the song." End
    your turn and wait for the background result. Do not poll.
-6. When the composer returns, run
+6. When the composer returns, re-run the craft gate yourself:
+   `python3 <skill>/scripts/validate_and_inspect.py <song-dir>/song.abc
+   --report <song-dir>/song.report.json --plan <song-dir>/plan.json
+   --craft-out <song-dir>/craft.json --strict`. The gate is outside the
+   composer. Then run
    `python3 <skill>/scripts/song_state.py verify <song-dir>`. It checks
-   `out.zip`, `song.abc`, `record.json` and `read_back.json`, and that the zip
-   has `09_song.abc`. You may also run `unzip -l <song-dir>/out.zip`. If the
-   check fails, record the attempt with
-   `python3 <skill>/scripts/song_state.py attempt <song-dir> composer` and
+   `out.zip`, `song.abc`, `plan.json`, `craft.json`, `record.json` and
+   `read_back.json`, that the zip has `04_plan.json`, `09_song.abc` and
+   `10_craft.json`, and that no craft test failed unwaived. You may also run
+   `unzip -l <song-dir>/out.zip`. If either check fails, record the attempt
+   with `python3 <skill>/scripts/song_state.py attempt <song-dir> composer` and
    retry the composer once. If it fails again, run
    `python3 <skill>/scripts/song_state.py fail <song-dir> --stage composer --error "<one line>"`
    and stop.

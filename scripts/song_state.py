@@ -31,8 +31,11 @@ from datetime import datetime, timezone
 STATUS = "status.json"
 RUN_MD = "RUN.md"
 STAGES = ("interpreter", "composer")
-DELIVERY = ("song.abc", "record.json", "read_back.json")
+DELIVERY = ("song.abc", "record.json", "read_back.json", "plan.json",
+            "craft.json")
 SONG_SLOT = "09_song.abc"
+PLAN_SLOT = "04_plan.json"
+CRAFT_SLOT = "10_craft.json"
 
 
 def now() -> str:
@@ -170,6 +173,23 @@ def delivery_problems(d: str, out_zip: str | None) -> list[str]:
         return problems
     if SONG_SLOT not in names:
         problems.append(f"{os.path.basename(out)} has no {SONG_SLOT}")
+    for slot in (PLAN_SLOT, CRAFT_SLOT):
+        if slot not in names:
+            problems.append(f"{os.path.basename(out)} has no {slot}")
+    craft_path = os.path.join(d, "craft.json")
+    try:
+        with open(craft_path, encoding="utf-8") as f:
+            craft = json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        problems.append(f"bad craft.json: {exc}")
+        return problems
+    failed = [row.get("test") for row in craft.get("tests") or []
+              if row.get("status") == "fail"]
+    if failed:
+        problems.append("craft fail: " + ", ".join(str(x) for x in failed))
+    summary = craft.get("summary") or {}
+    if summary and int(summary.get("fail") or 0) > 0:
+        problems.append("craft summary has an unwaived fail")
     return problems
 
 

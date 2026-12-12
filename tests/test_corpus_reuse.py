@@ -29,7 +29,7 @@ CORPUS_TOOL = os.path.join(SCRIPTS, "corpus_use.py")
 SKELETON = os.path.join(ASSETS, "example_blueprint_skeleton.json")
 FILL = os.path.join(ASSETS, "example_fill.json")
 INTAKE_JSON = os.path.join(ASSETS, "example_intake.json")
-BANNED = ("novelty", "not original", "plagiarism", "too close", "avoid",
+BANNED = ("not original", "plagiarism", "too close", "avoid",
           "do not copy", "your own setting")
 sys.path.insert(0, os.path.join(BASE, "tests"))
 from support.plan_from_headers import write_plan_from_path  # noqa: E402

@@ -163,8 +163,11 @@ check names the word and shows both spellings so you can restore it.
 
 `intake_lyrics.py --scan lyrics_working.txt -o lyrics_scan.json` is a
 read-only word scan: line ids, syllables, roles, estimated bar ranges and
-seconds. Its line ids become the plan's line ids. It does not build a form. Re-run it after a layout change; `form-plan`
-reads this file.
+seconds. Its line ids become the plan's line ids. It does not build a form.
+Re-run it after a layout change; `form-plan` reads this file. `line_plan.py`,
+run by intake with `--line-plan plan`, adds a start, an inner breath and an
+ending per line; `prosody_weight.py` supplies the weights. It is a card, never
+a gate.
 
 ## 5. Write
 
@@ -173,7 +176,8 @@ Build the mechanical skeleton, then write the music:
 ```bash
 python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
   -o intake.json --skeleton blueprint_skeleton.json \
-  --form-plan form_plan.json --brief brief.json --strict-density
+  --form-plan form_plan.json --brief brief.json --line-plan plan \
+  --strict-density
 ```
 
 Intake names every line that comes in under its bar budget and stops.
@@ -234,6 +238,10 @@ Override `syl` when the words ask for it. A repeated chorus follows its
 source bar for bar unless the shape asks for a new tail; `--recompose` or
 `"recompose": true` gives it its own bars.
 
+If you reuse a phrase-bank shape, list and import it with
+`scripts/corpus_use.py`; put the receipt in `provenance.json`. Details are in
+`references/corpus.md`.
+
 ## 6. Inspect
 
 ```bash
@@ -241,8 +249,15 @@ python3 <skill>/scripts/compile_abc.py --skeleton blueprint_skeleton.json \
   --fill fill.json -o song.abc --intake intake.json \
   --report song.report.json --validation-out song.validation.abc --strict
 python3 <skill>/scripts/validate_and_inspect.py song.abc \
-  --report song.report.json --validation song.validation.abc
+  --report song.report.json --validation song.validation.abc \
+  --craft-out craft.json --plan plan.json --strict
 ```
+
+`craft.json` is the measured craft report — phrasing, tessitura, variation,
+counterpoint, climax — and the read-back source.
+`--plan plan.json` measures the score against its committed numbers.
+`novelty_check.py song.abc` is a source-match receipt, never a gate. Save each
+pass under `16_work/`.
 
 The default card and `--verbose` are technical: bar count, errors, sections,
 evidence. `--reviewer` adds corpus bands, p50s and the target comparison;
@@ -256,6 +271,10 @@ Change the smallest unit — one bar, one motif, one reference — then recompil
 Never patch `song.abc`.
 
 ## 7. Read-back and record, then deliver
+
+The loop is numbered: compile -> craft report and plan check -> revise the
+named unit -> recompile, up to three passes. Do not package after a craft
+`FAIL` unless the interpreter waived that test in the brief.
 
 Run the measured read-back:
 
@@ -276,7 +295,7 @@ python3 <skill>/scripts/check_lyrics.py <song-dir>
 `validate_and_inspect.py --contour` prints a low/mid/high sparkline and
 `--matrix` a same/different block. Both are reviewer views, never gates.
 
-Package once, after the last clean check:
+Package after the last clean check:
 
 ```bash
 python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip
