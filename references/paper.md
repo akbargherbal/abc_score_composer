@@ -219,7 +219,9 @@ python3 scripts/paper.py measure-readback <song-dir> --craft craft.json
 ```
 
 Each answer then carries a `measured` block and a generated `text`, plus one
-top-level `"measured": true`:
+top-level `"measured": true`. A line counts as ending with a rest when its last
+sung bar has a trailing rest or the bar after it has no vocal notes; the
+phrasing gate and the sentence then agree.
 
 ```json
 {"schema": "read_back/1", "measured": true, "answers": [

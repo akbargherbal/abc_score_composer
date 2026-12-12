@@ -869,8 +869,14 @@ def read_back_metrics(v_bars: list[dict], i_bars: list[dict],
                        if not bar_notes(bar)), None)
     line_map = (compiler_report or {}).get("line_map") or []
     line_ends = [row for row in line_map if row.get("end_rest") is not None]
-    line_rests = sum(1 for row in line_ends
-                     if float(row["end_rest"]) >= float(th["breath_rest_min"]))
+
+    def ends_with_rest(row):
+        if float(row["end_rest"]) >= float(th["breath_rest_min"]):
+            return True
+        nxt = int(row.get("end_bar") or 0)
+        return 0 < nxt < len(v_bars) and not bar_notes(v_bars[nxt])
+
+    line_rests = sum(1 for row in line_ends if ends_with_rest(row))
 
     # A return is a later cell in a different section with the same head
     # rhythm and a changed tail or a different pitch sequence.

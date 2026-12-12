@@ -18,6 +18,10 @@ from test_plan import fill_plan  # noqa: E402
 PAPER = os.path.join(SCRIPTS, "paper.py")
 REVIEW = os.path.join(BASE, "tests", "fixtures", "review_0_3_4")
 GOOD = os.path.join(BASE, "tests", "fixtures", "craft_good")
+ASSETS = os.path.join(BASE, "assets")
+sys.path.insert(0, SCRIPTS)
+from craft_checks import read_back_metrics  # noqa: E402
+from validate_and_inspect import parse_abc  # noqa: E402
 
 
 def run(args):
@@ -153,3 +157,45 @@ def test_the_good_pack_reads_back_as_a_pass():
         peak = [a for a in data["answers"] if a["question"] == "peak"][0]
         assert "bar 30" in peak["text"]
         assert "unique" in peak["text"]
+
+
+def test_the_shipped_craft_example_counts_an_answer_bar_as_a_line_end():
+    with tempfile.TemporaryDirectory() as tmp:
+        abc = os.path.join(tmp, "song.abc")
+        report_path = os.path.join(tmp, "song.report.json")
+        p = run([os.path.join(SCRIPTS, "compile_abc.py"),
+                 "--skeleton", os.path.join(
+                     ASSETS, "example_craft_blueprint_skeleton.json"),
+                 "--fill", os.path.join(ASSETS, "example_craft_fill.json"),
+                 "--intake", os.path.join(ASSETS, "example_craft_intake.json"),
+                 "-o", abc, "--report", report_path])
+        assert p.returncode == 0, p.stdout + p.stderr
+        parsed = parse_abc(abc)
+        report = load(report_path)
+        sections = [{"label": row.get("id") or row.get("kind"),
+                     "start_bar": row.get("start_bar"),
+                     "bars": row.get("bars")}
+                    for row in report["sections"]]
+        measured = read_back_metrics(parsed["voices"].get("Vocal") or [],
+                                     parsed["voices"].get("Ins") or [],
+                                     sections, report)
+        assert measured["stop"]["lines"] == 6
+        assert measured["stop"]["line_ends_with_rest"] == 6
+
+
+def test_a_sung_bar_after_a_line_is_not_a_rest():
+    def bar(midi):
+        return {"events": ([{"type": "note", "midi": midi, "dur": 1}]
+                           if midi is not None else [])}
+
+    v_bars = [bar(60), bar(62), bar(64), bar(None)]
+    report = {"line_map": [
+        {"line": "L1", "end_bar": 1, "end_rest": 0.5},
+        {"line": "L2", "end_bar": 2, "end_rest": 0.0},
+        {"line": "L3", "end_bar": 3, "end_rest": 0.0},
+    ]}
+    measured = read_back_metrics(v_bars, [], [{"label": "verse 1",
+                                               "start_bar": 1,
+                                               "bars": 4}], report)
+    assert measured["stop"]["lines"] == 3
+    assert measured["stop"]["line_ends_with_rest"] == 2

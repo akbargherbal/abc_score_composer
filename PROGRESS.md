@@ -3,10 +3,10 @@
 Branch: `release/0.3.7`
 Plan: `docs/PLAN_0.3.7.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: W2a the compressed room table: `--bars N` answers a planned count,
-names it on the card, and warns below one beat per syllable. The
-mandatory-reading budget moved 14,000 -> 15,300 B to hold the new page.
-Next: W2b, the answer bar in the read-back.
+Last: W2b the answer bar in the read-back: a line counts as ending with a
+rest when its last sung bar trails off or the next bar is a full vocal rest;
+the shipped craft example now reads 6 of 6 while the phrasing gate is unchanged.
+Next: W2c, cells and the counterpoint denominators.
 
 Expected red until W3: `tests/test_template_workspace.py` compares the agents
 inside `docs/templates/abc-song-template-0.3.6.zip`. The zip is rebuilt under
@@ -29,7 +29,7 @@ The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 - [x] W1e merge and decoration
 - [x] W1f the claude.ai environment
 - [x] W2a the compressed room table
-- [ ] W2b the answer bar in the read-back
+- [x] W2b the answer bar in the read-back
 - [ ] W2c cells and the counterpoint denominators
 - [ ] W2d the suite without `abc2midi`
 - [ ] W3 release build, E2E, changelog, artifacts
