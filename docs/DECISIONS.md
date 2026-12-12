@@ -7,6 +7,7 @@ as a backfill.
 
 | Date | Decision | Why | Status |
 |---|---|---|---|
+| 2026-12-12 | **Variation is a hard gate at 0.28 with a return check**; it supersedes the 0.3.5 row that kept 0.28 as information only | The 0.75 gate was above every real song; 0.28 is the measured band, and the return check makes the rule and the gate the same | accepted |
 | 2026-12-12 | **`form-plan --keep-bars "why"` is the legal door for a too-long lyric**; the reason lives in `form_plan.keep_bars`, and intake needs `--allow-dense` with the same reason | A required file must not need a hand edit, and the ceiling check stays on the written shape | accepted |
 | 2026-12-12 | **A missing `abc2midi` is soft**; a present binary that reports an error or warning is hard | A host without the tool must not fail a clean score: the card says `NOTATION not checked (abc2midi missing)` | accepted |
 | 2026-12-11 | **The run has a primary `song` agent**; it owns the folder and the handoff, and never composes | — | accepted |

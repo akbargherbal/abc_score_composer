@@ -298,6 +298,8 @@ python3 <skill>/scripts/validate_and_inspect.py song.abc \
 
 `craft.json` is the measured craft report — phrasing, tessitura, variation,
 counterpoint, climax — and the read-back source.
+Variation is a hard gate: distinct bar patterns >= 0.28, 3 cadence types, and
+at least one returning cell with a changed tail or pitch.
 `--plan plan.json` measures the score against its committed numbers.
 `novelty_check.py song.abc` is a source-match receipt, never a gate. Save each
 pass under `16_work/`.
