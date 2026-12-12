@@ -157,6 +157,11 @@ def test_the_good_pack_reads_back_as_a_pass():
         peak = [a for a in data["answers"] if a["question"] == "peak"][0]
         assert "bar 30" in peak["text"]
         assert "unique" in peak["text"]
+        ret = [a for a in data["answers"] if a["question"] == "return"][0]
+        assert "returning cell(s)" in ret["text"]
+        second = [a for a in data["answers"]
+                  if a["question"] == "second_line"][0]
+        assert "with an instrument line" in second["text"]
 
 
 def test_the_shipped_craft_example_counts_an_answer_bar_as_a_line_end():

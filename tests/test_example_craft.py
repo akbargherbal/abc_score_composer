@@ -38,7 +38,7 @@ def test_the_craft_example_passes_all_five_tests(tmp_path):
     assert p.returncode == 0, p.stdout + p.stderr
     assert "CRAFT 5 pass / 0 fail / 0 waived" in p.stdout
     assert "CRAFT variation     PASS" in p.stdout
-    assert "return(s)" in p.stdout
+    assert "returning cell(s)" in p.stdout
 
 
 def test_the_craft_example_has_the_3_plus_1_rest_bar(tmp_path):

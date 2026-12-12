@@ -108,6 +108,8 @@ def test_the_corrected_pack_passes_every_test_and_target():
         assert set(rows) >= {"phrasing", "tessitura", "variation",
                              "counterpoint", "climax", "melisma"}
         assert all(row["status"] == "PASS" for row in rows.values())
+        assert "1 returning cell(s)" in rows["variation"]["detail"]
+        assert "eligible section(s) checked" in rows["counterpoint"]["detail"]
         assert load(craft)["summary"] == {"pass": 7, "fail": 0, "waived": 0}
 
 
@@ -118,7 +120,7 @@ def test_the_good_pack_reports_one_return():
         assert p.returncode == 0, p.stdout + p.stderr
         rows = card_rows(p.stdout)
         assert rows["variation"]["status"] == "PASS"
-        assert "return(s)" in rows["variation"]["detail"]
+        assert "returning cell(s)" in rows["variation"]["detail"]
         data = load(craft)
         returns = data["read_back"]["return"]["returns"]
         assert returns, "the good fixture needs one returning cell"
@@ -139,7 +141,7 @@ def test_a_pack_without_a_return_fails_variation():
         assert p.returncode == 0, p.stdout + p.stderr
         rows = card_rows(p.stdout)
         assert rows["variation"]["status"] == "FAIL"
-        assert "0 return(s)" in rows["variation"]["detail"]
+        assert "0 returning cell(s)" in rows["variation"]["detail"]
         assert "0.98 distinct bars" in rows["variation"]["detail"]
 
 

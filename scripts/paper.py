@@ -983,14 +983,15 @@ def _readback_text(question, measured):
         changed = sum(1 for row in rows if row.get("tail_changed"))
         names = ", ".join(f"{row.get('section')} from {row.get('source')}"
                           for row in rows[:4])
-        return (f"{len(rows)} return(s), {changed} with a changed tail: "
-                f"{names}")
+        return (f"{len(rows)} returning cell(s), {changed} with a changed "
+                f"tail: {names}")
     if question == "second_line":
         bars = measured.get("instrument_bars") or 0
         with_ins = measured.get("sections_with_instrument") or []
         contour = measured.get("contour_sections") or []
         return (f"the instrument plays {bars} bars; {len(contour)} of "
-                f"{len(with_ins)} section(s) answer with a three-pitch phrase")
+                f"{len(with_ins)} section(s) with an instrument line answer "
+                "with a three-pitch phrase")
     peak = measured
     if peak.get("bar") is None:
         return "no vocal note to peak on"

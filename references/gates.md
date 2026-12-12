@@ -54,7 +54,7 @@ five ear tests on every run that has a `song.report.json`:
 | `phrasing` | every sung verse or chorus of 8+ bars stops for a full bar |
 | `tessitura` | the chorus lifts by 3 st, or the last section moves 2 st from the first |
 | `variation` | 0.28 distinct bar patterns, 3 cadence types, and a returning cell with a changed tail or pitch |
-| `counterpoint` | every non-final sung section with an instrument line has a 3-pitch phrase |
+| `counterpoint` | every non-final section of 8+ sung bars with an instrument line has a 3-pitch phrase |
 | `climax` | one unique peak, 2 st above the next bar or prepared by a thinning bar |
 
 The numbers live in `assets/craft_thresholds.json`; the definitions are in

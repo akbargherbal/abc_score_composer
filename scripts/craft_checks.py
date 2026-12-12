@@ -1028,9 +1028,9 @@ def glossary_tests(v_bars: list[dict], i_bars: list[dict],
         ok_return = True  # n/a, don't fail on it
         ret_detail = "n/a"
     else:
-        ret_detail = (f"{len(returns)} return(s)"
+        ret_detail = (f"{len(returns)} returning cell(s)"
                       + (f", {sum(1 for r in returns if r['tail_changed'])} "
-                         "with changed tail" if returns else ""))
+                         "with a changed tail" if returns else ""))
     ratio_txt = (f"{float(ratio):.2f}" if ratio is not None else "n/a")
     add("variation", bool(ok_ratio and ok_cadence and ok_return), ratio,
         float(th["variation_bars"]),
@@ -1062,7 +1062,8 @@ def glossary_tests(v_bars: list[dict], i_bars: list[dict],
         len(eligible_ins) - len(no_phrase), len(eligible_ins),
         ("no 3-pitch instrument phrase in " + ", ".join(no_phrase))
         if no_phrase else
-        (f"{len(eligible_ins)} section(s) carry a contour phrase"))
+        (f"{len(eligible_ins)} eligible section(s) checked; all carry a "
+         "3-pitch phrase"))
 
     # 5. Climax: the declared peak is the highest bar and it is prepared.
     peak = _climax(v_bars)

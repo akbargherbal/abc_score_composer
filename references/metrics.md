@@ -139,7 +139,7 @@ default card shows none of them.
 | `tessitura_outer` | Height move the first and last sections may carry instead. | last mean − first mean, semitones, either direction | value 2.0 | craft_thresholds.thresholds.tessitura_outer | Hard gate: either this or the chorus lift. |
 | `variation_bars` | Distinct bar patterns a score needs. | distinct (type, duration) patterns ÷ sung bars | value 0.28 | craft_thresholds.thresholds.variation_bars | Hard gate: this, cadence types, and a returning cell with a changed tail or pitch must all pass. |
 | `variation_cadences` | Distinct cadence types a score needs. | distinct (end degree, end rhythm) pairs | value 3 | craft_thresholds.thresholds.variation_cadences | Hard gate: both this and bar patterns must pass. |
-| `counterpoint_pitches` | Pitches that make an instrument phrase. | distinct pitches in one run | value 3 | craft_thresholds.thresholds.counterpoint_pitches | Hard gate: each non-final sung section with an instrument line. |
+| `counterpoint_pitches` | Pitches that make an instrument phrase. | distinct pitches in one run | value 3 | craft_thresholds.thresholds.counterpoint_pitches | Hard gate: each non-final section of 8+ sung bars with an instrument line. |
 | `climax_margin` | How far the peak must stand above the next bar. | semitones | value 2.0 | craft_thresholds.thresholds.climax_margin | Hard gate: the plan's climax bar must be the peak and prepared. |
 
 ## `rhythm_variety` is pitch-blind
