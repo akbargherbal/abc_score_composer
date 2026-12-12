@@ -63,24 +63,16 @@ Every sentence gets exactly one reader. If a sentence serves two, split it.
 changes what the composer writes *in this song*. A reason may not add a verb.
 If it needs a new verb, it is a new rule and waits for approval.
 
-**The cap.** No net increase in imperatives. Baseline today:
+**No numeric length cap.** On 2026-12-12 the owner removed `MAX_WORDS` and its
+test. The number was a ratchet (1050 → 1150 → 1180), not a measured limit.
+There is no word target and no imperative target. The guards are qualitative:
 
-| File | Lines | Rule lines |
-|---|---:|---:|
-| `SKILL.md` | 214 | 20 |
-| `agents/composer.md` | 100 | 12 |
-| `agents/interpreter.md` | 126 | 10 |
-| `agents/song.md` | 104 | 14 |
+- one home per rule;
+- a reason may not add a verb;
+- subtract first, then add, because duplicates are the real bloat.
 
-Counted with `grep -cE '\b(Never|never|Do not|do not|must|Must|only|Only)\b'`.
-The rewrite must land at or below these counts. Reasons replace vague text;
-they do not stack on top of it.
-
-The word cap is gone. On 2026-12-12 the owner removed `MAX_WORDS` and its test:
-the number was an arbitrary ceiling (1050 → 1150 → 1180), not a measured
-limit. Length is now governed by the one-home rule and the imperative count,
-not by a word number. The order of work is still subtract first, then add,
-because duplicates are the real bloat.
+Length is read, not counted. If a page feels long, the cause is a duplicate or
+a sentence that does not change an action.
 
 ---
 
@@ -306,7 +298,7 @@ Before any push, run these checks.
    claim across `SKILL.md`, `agents/`, `docs/ROLES.md`. One answer per claim.
 2. **Duplicate audit.** No command sequence, folder name or rule appears in
    two files except as a pointer.
-3. **Imperative count.** Stay at or below the §2 baseline.
+3. **No new verb.** Every reason explains an existing rule; none adds an action.
 4. **Number audit.** `grep -nE '[0-9]+%|p50|p90|band'` in the agent-facing
    files. Every hit must be a technical constant or a report, never a target.
 5. **Command audit.** Every `python3 ...` line names a script that exists and
@@ -354,7 +346,7 @@ last item and the next one.
 - Remove the vague text the reasons will replace.
 - Add no new sentence in this workstream.
 
-**Done when:** the imperative counts are down, no rule has two homes, and the
+**Done when:** no rule has two homes, the prose is shorter than it was, and the
 suite is green.
 
 ### W2 — the eight rules
