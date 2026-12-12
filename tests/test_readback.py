@@ -104,6 +104,40 @@ def test_an_explanation_is_allowed_on_a_fail_and_refused_on_a_pass():
         assert p.returncode == 0, p.stderr
 
 
+def test_a_measured_answer_is_labelled_bar_or_measured_not_admission():
+    with tempfile.TemporaryDirectory() as tmp:
+        craft = song_with_craft(tmp)
+        run([PAPER, "measure-readback", tmp, "--craft", craft])
+        data = load(os.path.join(tmp, "read_back.json"))
+        answers = {a["question"]: a for a in data["answers"]}
+        assert answers["peak"]["bar"] == 45
+        assert "bar" not in answers["stop"]
+        p = run([PAPER, "render", tmp])
+        assert p.returncode == 0, p.stderr
+        with open(os.path.join(tmp, "read_back.md"), encoding="utf-8") as f:
+            page = f.read()
+        assert "(admission)" not in page
+        peak = [line for line in page.splitlines() if "Peak" in line][0]
+        assert "(bar 45)" in peak
+        stop = [line for line in page.splitlines() if "Stop" in line][0]
+        assert "(measured)" in stop
+
+
+def test_a_hand_written_answer_with_no_bar_is_still_an_admission():
+    with tempfile.TemporaryDirectory() as tmp:
+        craft = song_with_craft(tmp)
+        run([PAPER, "measure-readback", tmp, "--craft", craft])
+        p = run([PAPER, "add", "readback", "--song-dir", tmp,
+                 "--question", "stop",
+                 "--text", "the voice stops after the last line"])
+        assert p.returncode == 0, p.stderr
+        run([PAPER, "render", tmp])
+        with open(os.path.join(tmp, "read_back.md"), encoding="utf-8") as f:
+            page = f.read()
+        stop = [line for line in page.splitlines() if "Stop" in line][0]
+        assert "(admission)" in stop
+
+
 def test_the_good_pack_reads_back_as_a_pass():
     with tempfile.TemporaryDirectory() as tmp:
         song_with_shape(tmp, 112, 265, reviewed_shape(40))

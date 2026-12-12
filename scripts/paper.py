@@ -364,7 +364,13 @@ def render_read_back(read_back):
         if a is None:
             out.append(f"- **{QUESTION_LABELS[q]}:** _not answered_")
             continue
-        where = "admission" if a.get("bar") is None else f"bar {a.get('bar')}"
+        bar = a.get("bar")
+        if isinstance(bar, int) and not isinstance(bar, bool):
+            where = f"bar {bar}"
+        elif a.get("measured"):
+            where = "measured"
+        else:
+            where = "admission"
         out.append(f"- **{QUESTION_LABELS[q]}** ({where}): {a.get('text', '')}")
     return "\n".join(out) + "\n"
 
@@ -972,6 +978,23 @@ def _readback_text(question, measured):
     return ""
 
 
+def _readback_bar(question: str, block: dict):
+    """The one bar a measured answer can cite, when it has one."""
+    if question == "stop":
+        bar = block.get("first_full_rest")
+    elif question == "peak":
+        bar = block.get("bar")
+    elif question == "return":
+        rows = block.get("returns") or []
+        bar = next((row.get("bar") for row in rows
+                    if isinstance(row.get("bar"), int)), None)
+    else:
+        bar = None
+    if isinstance(bar, int) and not isinstance(bar, bool):
+        return bar
+    return None
+
+
 def cmd_measure_readback(args):
     d = song_dir(args)
     p = paths(d)
@@ -1001,6 +1024,9 @@ def cmd_measure_readback(args):
             "measured": block,
             "text": _readback_text(question, block),
         }
+        bar = _readback_bar(question, block)
+        if bar is not None:
+            answer["bar"] = bar
         mapped = READBACK_TESTS[question]
         if status.get(mapped) == "fail":
             explain = (old_by_q.get(question) or {}).get("explain")
