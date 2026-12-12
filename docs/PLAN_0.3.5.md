@@ -101,7 +101,7 @@ is one build path and a content test, not another schema change.
 |---|---|---|---|
 | A1 | Style words never become checkable targets | **True.** The brief keeps "melismatic"; nothing holds a number. | W2 |
 | A2 | No blocking craft check; the glossary's tests are not implemented | **True.** Craft flags exist but are advisory; `meta.targets.craft` is never set. | W3 |
-| A3 | Tempo is fixed before the density conflict is visible | **True.** 104 BPM was chosen before the scan; the corrected lyric budget needs 120 bars = 277 s against 265 s. The proposed ceiling multiplier is **not** accepted (see §2.5). | W4 |
+| A3 | Tempo is fixed before the density conflict is visible | **True.** 104 BPM was chosen before the scan; the corrected lyric budget needs 120 bars = 277 s against 265 s. The proposed ceiling multiplier is **not** accepted (see §2.7). | W4 |
 | A4 | No plan-before-notes with committed numbers | **True.** The composer wrote lines left to right; 62 bar patterns in 96 bars. | W6 |
 | A5 | Read-back is asserted prose, not computed | **True.** The read-back said verse 2 "sits higher"; it is +1.4 st. | W7 |
 | A6 | Optional helpers never run | **True.** `line_plan.py`, `novelty_check.py` and `prosody_weight.py` are not in a numbered phase. | W8 |
@@ -111,7 +111,7 @@ is one build path and a content test, not another schema change.
 | B2 | Documented `duration` keys are rejected | **True for the reviewed upload; already fixed in the source.** | W1 |
 | B3 | `form-plan` merges same-named sections and rewrites `shape.json` | **True; reproduced on the pack.** `chorus` 8 → 20, `verse_1` 32 → 40, 138 bars total. | W5 |
 | B4 | `--strict-density` contradicts the ceiling | **True; reproduced.** The plan's own growth is 138 bars = 318 s. Even the corrected per-section growth is 120 bars = 277 s against 265 s at 104 BPM. | W4, W5 |
-| B5 | No way to hear or verify audio | **True; the VM has no `abc2midi`.** The request for a second MIDI writer is deferred (§2.11). | W7, W9 |
+| B5 | No way to hear or verify audio | **True; the VM has no `abc2midi`.** The request for a second MIDI writer is deferred (§2.14). | W7, W9 |
 | B6 | Documented `SKILL` path differs from the mount | **True for the claude upload; not for OpenCode.** The upload guesses `/mnt/skills/user`. | W1 |
 | B7 | The green headline reads as approval | **True.** The default card prints `OK` and no craft line. | W3 |
 
@@ -137,8 +137,8 @@ is one build path and a content test, not another schema change.
 - **No stdlib MIDI writer in 0.3.5.** A second renderer is a second truth, and
   `abc2midi` is the notation gate. 0.3.5 adds eyes (contour and a repeat
   matrix), not ears.
-- **No general beauty score.** The five tests and the owner's words are a
-  closed list. A new taste threshold needs a new decision row.
+- **No general beauty score.** The five ear tests and the declared style ledger
+  are a closed list. A new taste threshold needs a new decision row.
 
 ---
 
@@ -942,8 +942,9 @@ reviewed fixture named in W3.
 | C7 loop | W8 | — |
 | C8 release | W9 build; owner run | `v0.3.5` after the run |
 
-**10. No signature between steps.** The plan is approved once §2 is approved.
-Run W0 to W9 without asking between workstreams or commits. Stop only for:
+**10. No signature between steps.** §2 needs no owner signature; it is the
+interpreter's rule set. Run W0 to W9 without asking between workstreams or
+commits. Stop only for:
 
 1. a decision this plan leaves open that the code cannot settle;
 2. a conflict with a decision in §2;
