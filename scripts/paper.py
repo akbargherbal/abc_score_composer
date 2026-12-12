@@ -1398,6 +1398,13 @@ def cmd_form_plan(args):
             changes, unmatched, zero = [], _unmatched, _zero
         else:
             changes, unmatched, zero = _fit_vocal_bars(plan, scan)
+
+        # Filter unmatched: don't warn about instrumental kinds
+        kind_by_id = {s.get("id"): (s.get("kind") or "").lower()
+                      for s in shape.get("sections") or []}
+        instrumental_kinds = {"intro", "interlude", "outro", "prelude", "coda"}
+        unmatched = [uid for uid in unmatched
+                     if kind_by_id.get(uid) not in instrumental_kinds]
         total_bars = sum(int(s.get("bars") or 0)
                          for s in plan.get("sections") or [])
         brief = load(p["brief"], EMPTY["brief"])

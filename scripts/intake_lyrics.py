@@ -1116,6 +1116,11 @@ def scan_mode(args) -> int:
             "maqam": style.get("maqam"),
             "meter": meter,
             "tempo": tempo,
+            "tempo_placeholder": bool(style.get("tempo_placeholder")),
+            "seconds_note": (
+                "seconds are at the placeholder tempo "
+                f"{tempo}; the brief's tempo replaces it, and est_bars does "
+                "not depend on tempo"),
         },
         "totals": {
             "lines": len(lines_out),

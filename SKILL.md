@@ -178,10 +178,20 @@ check names the word and shows both spellings so you can restore it.
 `intake_lyrics.py --scan lyrics_working.txt -o lyrics_scan.json` is a
 read-only word scan: line ids, syllables, roles, estimated bar ranges and
 seconds. Its line ids become the plan's line ids. It does not build a form.
-Re-run it after a layout change; `form-plan` reads this file. `line_plan.py`,
-run by intake with `--line-plan plan`, adds a start, an inner breath and an
-ending per line; `prosody_weight.py` supplies the weights. It is a card, never
-a gate.
+`est_bars` and the syllable counts do not depend on tempo. The scan's
+`seconds` sit at a placeholder tempo (80) until the brief supplies one; the
+budget comes from the room table, not from the scan. Re-run it after a layout
+change; `form-plan` reads this file. `line_plan.py`, run by intake with
+`--line-plan plan`, adds a start, an inner breath and an ending per line;
+`prosody_weight.py` supplies the weights. It is a card, never a gate.
+
+A line that comes in under its bar budget triggers a density warning.
+The default intake prints the warning and continues. `--strict-density`
+turns every warning into an error. When you intentionally compress the
+words — for example, 3 sung bars plus 1 answer bar per line — use
+`--allow-dense "3 sung bars + 1 answer bar per line to fit the ceiling"`.
+The reason is stored in `intake.json` and must match the `--keep-bars` reason
+in `form_plan.json`.
 
 ## 5. Write
 
