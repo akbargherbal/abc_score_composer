@@ -60,7 +60,9 @@ reviewer view. They are the owner's material. If you need one, report it.
    the tempo here. Then run `paper.py plan` and fill `plan.json`; `check
    --require-plan` must pass before you write.
 4. **Words.** Keep the source word order. Tags, punctuation and line breaks are free.
-5. **Write.** Run intake with `--strict-density`, then write the fill.
+5. **Write.** Run intake with `--strict-density` for a natural length, or with
+   `--allow-dense "reason"` for a compressed form whose reason matches
+   `form_plan.keep_bars.reason`. Then write the fill.
 6. **Inspect and revise.** Compile, then run the inspector with `--craft-out
    craft.json --plan plan.json --strict`. Read every fail by name, revise that
    one bar or phrase, and recompile. Up to three passes. Do not package while

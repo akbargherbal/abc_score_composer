@@ -229,16 +229,32 @@ vocal rest, so the answer bar counts as the breath space.
 
 ## 5. Write
 
-Build the mechanical skeleton, then write the music:
+Build the mechanical skeleton, then write the music.
+
+Natural length:
 
 ```bash
+python3 <skill>/scripts/paper.py form-plan <song-dir> --apply
 python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
   -o intake.json --skeleton blueprint_skeleton.json \
   --form-plan form_plan.json --brief brief.json --line-plan plan \
   --strict-density
 ```
 
-Intake names every line that comes in under its bar budget and stops.
+Compressed to fit the ceiling:
+
+```bash
+python3 <skill>/scripts/paper.py form-plan <song-dir> \
+  --keep-bars "3 sung bars + 1 answer bar per line to fit the ceiling" --apply
+python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
+  -o intake.json --skeleton blueprint_skeleton.json \
+  --form-plan form_plan.json --brief brief.json --line-plan plan \
+  --allow-dense "3 sung bars + 1 answer bar per line to fit the ceiling"
+```
+
+The reason in `--allow-dense` must match `form_plan.keep_bars.reason`.
+`--strict-density` names every line that comes in under its bar budget and
+stops. `--allow-dense` records the reason and continues.
 
 Change the skeleton's meter, bars and `syl` freely; there are no default
 targets or `ch` keys. The tempo is the brief's, and it stays.
@@ -252,6 +268,9 @@ Write one degree string per line in `lines.json`, then cut it into bars:
 python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
   --lines lines.json --out fill.json --derive-syl --intake intake.json
 ```
+
+Write `ins` once. If only the vocal changes, re-run with `--merge old_fill.json`:
+it keeps `ins`, `ch`, `syl` and meta and replaces only `voc`.
 
 Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
 with `compile_abc.py ... --check-fill` before a full compile. Hand-write a bar
