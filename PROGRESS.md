@@ -19,7 +19,7 @@ recorded, not hidden.
 - [x] W2b the brief carries a validated `duration` range
 - [x] W3 roles and memory: interpreter pace, ROLES, DECISIONS, CONTEXT
 - [x] W4 release: `VERSION` 0.3.3, CHANGELOG, dist, extracted suite
-- [x] Post-plan: claude.ai upload in `dist/claude/`; converter skill in `.opencode/`
+- [x] Post-plan: claude.ai upload in `dist/abc-score-writer-0.3.3-claude.skill`; converter skill in `.opencode/`
 
 The two problems this release addresses:
 

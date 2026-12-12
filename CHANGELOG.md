@@ -35,7 +35,7 @@ for the duration range.
   one-home rule, not by a word count.
 - **`docs/DECISIONS.md` has a Why column.** New rows fill it; old rows are not
   backfilled.
-- **A separate claude.ai upload** is in `dist/claude/abc-score-writer-0.3.3.skill`:
+- **A separate claude.ai upload** is in `dist/abc-score-writer-0.3.3-claude.skill`:
   top folder `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
 ## 0.3.2

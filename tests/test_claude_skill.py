@@ -16,8 +16,8 @@ import zipfile
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
     VERSION = f.read().strip()
-SKILL = os.path.join(BASE, "dist", "claude",
-                     f"abc-score-writer-{VERSION}.skill")
+SKILL = os.path.join(BASE, "dist",
+                     f"abc-score-writer-{VERSION}-claude.skill")
 NAME = "abc-score-writer"
 ALLOWED = {"name", "description", "license", "allowed-tools", "metadata",
            "compatibility"}

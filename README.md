@@ -194,7 +194,7 @@ Three artifacts, three jobs:
   skill and the three agents. No tests, no docs, no project config.
 - `dist/abc-score-writer-0.3.3.zip` — the **source archive**: the full
   repository, including tests and docs.
-- `dist/claude/abc-score-writer-0.3.3.skill` — the **claude.ai upload**: the
+- `dist/abc-score-writer-0.3.3-claude.skill` — the **claude.ai upload**: the
   top folder is `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
 They are different files with different jobs. One runs in OpenCode; one is
