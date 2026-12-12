@@ -228,6 +228,35 @@ written bars and record the density waiver at intake. The command never writes
 density or intensity. Fix the plan by hand if the shape cannot express
 something; `check` then proves the plan still matches the shape.
 
+## The plan
+
+`plan.json` is the musical plan, committed before the fill.
+
+```json
+{"schema": "plan/1", "form": "mazhab",
+ "sections": [
+   {"id": "verse_1", "mean_pitch": 66, "texture": "medium",
+    "voices": ["voc", "oud"], "second_voice": "answer"}],
+ "lines": [{"id": "verse_1.L1", "cadence": "open", "end_degree": "5"}],
+ "hook": {"bars": [11, 12, 13, 14],
+          "statements": [{"bar": 11, "change": "none"},
+                         {"bar": 51, "change": "tail"}]},
+ "climax": {"bar": 45, "prepared_by": "verse_2"}}
+```
+
+`paper.py plan <song-dir>` writes the template from `shape.json` and
+`lyrics_scan.json`: every section and line is present, and each `mean_pitch`
+is empty for the composer to fill. `paper.py check --require-plan` checks the
+schema, that every shape section and scan line appears once, that every
+required field is filled, and that the hook and climax bars fall inside the
+song.
+
+`validate_and_inspect.py --plan plan.json` measures the score against it: a
+section mean within two semitones, a claimed order with the right sign, each
+line's end degree, the highest vocal bar for the climax, distinct hook
+statements with one changed tail, and the promised second voice. A mismatch
+prints the measured delta and exits 1 under `--strict`.
+
 ## What `check` resolves
 
 All rules are syntax:

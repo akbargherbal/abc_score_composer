@@ -20,7 +20,7 @@ EXPECTED = [
     "01_lyrics_working.txt",
     "02_brief.json", "02_brief.md",
     "03_shape.json", "03_shape.md",
-    "04_form_plan.json",
+    "04_form_plan.json", "04_plan.json",
     "05_lyrics_scan.json",
     "06_intake.json",
     "07_blueprint_skeleton.json",
@@ -71,6 +71,14 @@ def make_song(tmp: str) -> str:
         "sections": [{"id": "verse_1", "kind": "verse",
                       "source": "verse_1", "bars": 2}],
     })
+    write_json(os.path.join(song, "plan.json"), {
+        "schema": "plan/1", "form": "verse",
+        "sections": [{"id": "verse_1", "mean_pitch": 66,
+                      "texture": "medium", "voices": ["voc"],
+                      "second_voice": "silent"}],
+        "lines": [],
+        "hook": {"bars": [1], "statements": [{"bar": 1, "change": "none"}]},
+        "climax": {"bar": 1, "prepared_by": "verse_1"}})
     write_json(os.path.join(song, "lyrics_scan.json"), {
         "schema": "lyrics_scan/1", "lines": []})
     write_json(os.path.join(song, "intake.json"), {"sections": []})

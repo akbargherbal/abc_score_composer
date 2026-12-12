@@ -54,7 +54,9 @@ brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + 
    deliberately cut.
 4. **Form plan.** `paper.py form-plan` re-scans, turns the shape into
    `form_plan.json`, and grows any section whose `vocal_bars` cannot hold its
-   lines. The plan is mandatory; lyric headers never decide the form.
+   lines. The plan is mandatory; lyric headers never decide the form. Then
+   `paper.py plan` writes `plan.json`, which the composer fills with section
+   means, line ends, the hook and the climax before writing a note.
 5. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
    layout: tags, punctuation and line breaks are free, the word sequence is
    not.
@@ -81,6 +83,7 @@ lyrics_working.txt      the composer's layout
 brief.json              brief.md
 shape.json              shape.md
 form_plan.json
+plan.json
 lyrics_scan.json
 intake.json
 blueprint_skeleton.json

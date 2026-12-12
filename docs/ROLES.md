@@ -50,6 +50,7 @@ brief.md                   the same page for the owner to read   song renders
 shape.json                 the composer's page                   composer writes
 shape.md                   the same page for the owner to read   composer renders
 form_plan.json             the shape, translated for the tools   composer writes
+plan.json                  the musical plan before the fill      composer writes
 lyrics_scan.json           the word scan                         composer writes
 record.json                what changed and why                  composer writes
 record.md                  the same page for the owner to read   composer renders

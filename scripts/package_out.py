@@ -9,7 +9,7 @@ rather than renumbering the rest.
     01_lyrics_working.txt
     02_brief.json            02_brief.md
     03_shape.json            03_shape.md
-    04_form_plan.json
+    04_form_plan.json        04_plan.json
     05_lyrics_scan.json
     06_intake.json
     07_blueprint_skeleton.json
@@ -54,6 +54,7 @@ SLOTS = [
     ("03", "shape.json", "shape.json", True),
     ("03", "shape.md", "shape.md", True),
     ("04", "form_plan.json", "form_plan.json", True),
+    ("04", "plan.json", "plan.json", False),
     ("05", "lyrics_scan.json", "lyrics_scan.json", True),
     ("06", "intake.json", "intake.json", True),
     ("07", "blueprint_skeleton.json", "blueprint_skeleton.json", True),

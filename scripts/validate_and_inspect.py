@@ -21,12 +21,12 @@ import shutil
 import subprocess
 import sys
 from collections import Counter, defaultdict
-from statistics import median
+from statistics import mean, median
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
     bar_has_notes, bar_rest_beats, bar_total_beats, dump_json, load_json,
-    midi_to_name, native_format_errors, pace_fix, parse_abc,
+    degree_to_midi, midi_to_name, native_format_errors, pace_fix, parse_abc,
     scan_unrepresentable, targets_edited, waivers_edited,
 )
 from craft_checks import (  # noqa: E402
@@ -317,11 +317,197 @@ def line_shape(v_bars: list[dict], comp_report: dict | None,
     }
 
 
+def _bar_rhythm(bar: dict) -> tuple:
+    return tuple((ev.get("type"), round(float(ev.get("dur") or 0), 3))
+                 for ev in bar.get("events") or [])
+
+
+def _section_slice(v_bars: list[dict], report: dict | None, sid: str):
+    """The bars a report section id owns, or the bars carrying that label."""
+    for row in (report or {}).get("sections") or []:
+        if row.get("id") == sid:
+            start = int(row.get("start_bar") or 1) - 1
+            return v_bars[start:start + int(row.get("bars") or 0)]
+    return [bar for bar in v_bars if bar.get("section") == sid]
+
+
+def _mean_pitch(bars: list[dict]):
+    values = [ev["midi"] for bar in bars for ev in bar.get("events") or []
+              if ev.get("type") == "note"]
+    return round(mean(values), 1) if values else None
+
+
+def _has_contour(bars: list[dict], need: int = 3) -> bool:
+    run: list[int] = []
+    for bar in bars:
+        for ev in bar.get("events") or []:
+            if ev.get("type") == "note":
+                run.append(int(ev["midi"]))
+            else:
+                if len(set(run)) >= need:
+                    return True
+                run = []
+    return len(set(run)) >= need
+
+
+def compare_plan(plan_path: str, abc_path: str,
+                 comp_report: dict | None) -> dict:
+    """Compare the committed plan with the score, and name every delta."""
+    plan = load_json(plan_path)
+    parsed = parse_abc(abc_path)
+    v_bars = parsed["voices"].get("Vocal") or []
+    i_bars = parsed["voices"].get("Ins") or []
+    key_info = (parsed.get("header") or {}).get("key") or {}
+    rows: list[dict] = []
+
+    def add(test: str, ok: bool, detail: str, **extra) -> None:
+        row = {"test": test, "status": "pass" if ok else "fail",
+               "detail": detail}
+        row.update({k: v for k, v in extra.items() if v is not None})
+        rows.append(row)
+
+    # Section mean pitch, within two semitones; a claimed order keeps its sign.
+    measured: dict[str, float | None] = {}
+    for sec in plan.get("sections") or []:
+        sid = sec.get("id")
+        bars = _section_slice(v_bars, comp_report, sid)
+        actual = _mean_pitch(bars)
+        measured[sid] = actual
+        wanted = sec.get("mean_pitch")
+        if wanted is None:
+            continue
+        if actual is None:
+            add(f"mean_pitch:{sid}", False,
+                f"plan {wanted} but the section has no vocal notes",
+                plan=wanted)
+            continue
+        delta = float(actual) - float(wanted)
+        ok = abs(delta) <= 2.0
+        add(f"mean_pitch:{sid}", ok,
+            f"plan {wanted} vs measured {actual} ({delta:+.1f} st)",
+            plan=wanted, measured=actual, delta=round(delta, 1))
+
+    verses = [s.get("id") for s in plan.get("sections") or []
+              if s.get("mean_pitch") is not None]
+    for a, b in zip(verses, verses[1:]):
+        pa = float(next(s["mean_pitch"] for s in plan["sections"]
+                        if s.get("id") == a))
+        pb = float(next(s["mean_pitch"] for s in plan["sections"]
+                        if s.get("id") == b))
+        ma, mb = measured.get(a), measured.get(b)
+        if ma is None or mb is None or pb == pa:
+            continue
+        if (pb - pa) * (mb - ma) < 0:
+            add(f"order:{a}:{b}", False,
+                f"plan says {b} is {'higher' if pb > pa else 'lower'}, "
+                f"but measured {mb} vs {ma} is the other way")
+
+    # Each line ends on the degree the plan promised.
+    line_map = (comp_report or {}).get("line_map") or []
+    by_line = {}
+    for row in line_map:
+        lid = row.get("line")
+        sec = row.get("section")
+        if lid:
+            by_line[(sec, lid)] = row
+            by_line.setdefault(lid, row)
+    for row in plan.get("lines") or []:
+        lid = str(row.get("id") or "")
+        degree = str(row.get("end_degree") or "")
+        sec, _, line = lid.rpartition(".")
+        target = by_line.get((sec, line)) or by_line.get(line)
+        if not target or target.get("end_pitch") is None:
+            add(f"line:{lid}", False, "no line end in the report")
+            continue
+        try:
+            midi, _letter, _norm = degree_to_midi(degree, key_info)
+        except ValueError:
+            add(f"line:{lid}", False, f"plan degree {degree!r} is not a degree")
+            continue
+        tonic = int(key_info.get("tonic_midi") or 0)
+        wanted_pc = (midi - tonic) % 12
+        actual_pc = (int(target["end_pitch"]) - tonic) % 12
+        ok = wanted_pc == actual_pc
+        add(f"line:{lid}", ok,
+            f"plan degree {degree} = {midi}, measured end "
+            f"{target['end_pitch']}", measured=target["end_pitch"])
+
+    # The climax is the highest vocal bar, within one bar.
+    peaks = []
+    for index, bar in enumerate(v_bars):
+        notes = [ev["midi"] for ev in bar.get("events") or []
+                 if ev.get("type") == "note"]
+        if notes:
+            peaks.append((index + 1, max(notes)))
+    climax = plan.get("climax") or {}
+    wanted_bar = climax.get("bar")
+    if peaks and isinstance(wanted_bar, int):
+        top = max(p for _bar, p in peaks)
+        top_bars = [bar for bar, pitch in peaks if pitch == top]
+        ok = any(abs(wanted_bar - bar) <= 1 for bar in top_bars)
+        add("climax", ok,
+            f"plan bar {wanted_bar}; highest vocal bar "
+            f"{top_bars[0]} ({top} MIDI)", measured=top_bars[0])
+    else:
+        add("climax", False, "plan has no climax bar")
+
+    # Hook statements start at distinct bars, and at least one changes its tail.
+    hook = plan.get("hook") or {}
+    hook_bars = hook.get("bars") or []
+    statements = hook.get("statements") or []
+    if not hook_bars or len(statements) < 2:
+        add("hook", False, "a hook needs bars and at least two statements")
+    else:
+        starts = [row.get("bar") for row in statements]
+        distinct = len(starts) == len(set(starts))
+        tails = []
+        for start in starts:
+            if not isinstance(start, int):
+                tails.append(None)
+                continue
+            last = start + len(hook_bars) - 1
+            if start < 1 or last > len(v_bars):
+                tails.append(None)
+                continue
+            tails.append(tuple(_bar_rhythm(bar)
+                               for bar in v_bars[last - 2:last]))
+        changed = bool(tails) and any(tail != tails[0] for tail in tails[1:])
+        add("hook", distinct and changed,
+            f"{len(statements)} statements at bars {starts}; "
+            f"{'a' if changed else 'no'} changed tail", measured=changed)
+
+    # The second voice does what the plan says it does.
+    for sec in plan.get("sections") or []:
+        sid = sec.get("id")
+        mode = sec.get("second_voice")
+        bars = _section_slice(i_bars, comp_report, sid)
+        notes = [ev for bar in bars for ev in bar.get("events") or []
+                 if ev.get("type") == "note"]
+        if mode == "answer":
+            ok = _has_contour(bars)
+            add(f"second_voice:{sid}", ok,
+                "answer " + ("has a 3-pitch phrase" if ok
+                             else "has no 3-pitch phrase"))
+        elif mode == "silent":
+            ok = not notes
+            add(f"second_voice:{sid}", ok,
+                f"silent, {len(notes)} instrument note(s)")
+        elif mode == "pedal":
+            held = [ev for ev in notes if float(ev.get("dur") or 0) >= 4.0]
+            add(f"second_voice:{sid}", bool(held),
+                f"pedal, {len(held)} held note(s)")
+
+    ok = all(row["status"] == "pass" for row in rows)
+    return {"schema": "plan_check/1", "ok": ok, "rows": rows,
+            "failures": [row for row in rows if row["status"] == "fail"]}
+
+
 def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  profile_path: str | None, abc2midi_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
                  source_bank: str | None = None, sources: bool = False,
-                 target_profile_path: str | None = None) -> dict:
+                 target_profile_path: str | None = None,
+                 plan_path: str | None = None) -> dict:
     parsed = parse_abc(abc_path)
     hdr = parsed["header"]
     try:
@@ -1126,6 +1312,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "stop_bar_trimmed": native_stop_bar,
         "format_notes": native_notes,
     }
+    if plan_path:
+        metrics["plan"] = compare_plan(plan_path, abc_path, comp_report)
+        if strict and not metrics["plan"]["ok"]:
+            hard_fail = True
     metrics["ok"] = not hard_fail
     # Reviewer-only receipt: never changes ok/hard_fail and never raises.
     # It is absent from the composer's card and JSON unless --sources is used.
@@ -1291,6 +1481,17 @@ def craft_card_lines(m: dict) -> list[str]:
     return out
 
 
+def plan_card_lines(m: dict) -> list[str]:
+    """Plan comparison: one line per failure, or one OK line."""
+    plan = m.get("plan")
+    if not plan:
+        return []
+    rows = plan.get("failures") or []
+    if not rows:
+        return ["PLAN OK"]
+    return [f"PLAN {row.get('test')} {row.get('detail')}" for row in rows]
+
+
 def print_compact(m: dict, path: str) -> None:
     """Default card: hard gates, the lyric DURATION window and the range.
 
@@ -1320,6 +1521,8 @@ def print_compact(m: dict, path: str) -> None:
             print(item)
         for line in craft_card_lines(m):
             print(line)
+        for line in plan_card_lines(m):
+            print(line)
         return
     print(f"FILE {path}")
     if am.get("available") and (am.get("errors") or am.get("warnings")):
@@ -1340,6 +1543,8 @@ def print_compact(m: dict, path: str) -> None:
     for item in proven:
         print(item)
     for line in craft_card_lines(m):
+        print(line)
+    for line in plan_card_lines(m):
         print(line)
 
 
@@ -1500,6 +1705,8 @@ def main() -> int:
                          "../assets/corpus_fingerprints.bin)")
     ap.add_argument("--craft-out", default=None,
                     help="write the craft report to this JSON file")
+    ap.add_argument("--plan", default=None,
+                    help="plan.json; compare the score to its committed numbers")
     ap.add_argument("--sources", action="store_true",
                     help="reviewer view: add the neutral source match to the "
                          "card and JSON (never a gate)")
@@ -1522,7 +1729,8 @@ def main() -> int:
                          args.abc2midi, strict=args.strict,
                          craft_thresholds_path=args.craft_thresholds,
                          source_bank=args.source_bank, sources=args.sources,
-                         target_profile_path=args.target_profile)
+                         target_profile_path=args.target_profile,
+                         plan_path=args.plan)
     except Exception as exc:
         print(json.dumps({"ok": False, "errors": [f"[parse] parse: {exc}"]}))
         return 2

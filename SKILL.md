@@ -135,6 +135,20 @@ right, `--apply` writes `form_plan.json` and mirrors the delta into `bars` and
 `shape.json`. It never writes density or intensity; `paper.py check` proves the
 plan still matches the shape.
 
+Then commit the musical plan before a note:
+
+```bash
+python3 <skill>/scripts/paper.py plan <song-dir>
+```
+
+It writes `plan.json` with every shape section and every scanned line. Fill
+each section's `mean_pitch` in MIDI, its `texture`, `voices` and
+`second_voice`; fill each line's `cadence` and `end_degree`; add the hook bars
+and statements and the climax bar with its `prepared_by` section. `paper.py
+check --require-plan` validates it. The composer reads this plan before the
+fill, and `validate_and_inspect.py --plan plan.json` measures the score against
+it.
+
 ## 4. Words
 
 `lyrics.txt` is the source. `lyrics_working.txt` is your layout. The word
@@ -151,7 +165,7 @@ check names the word and shows both spellings so you can restore it.
 
 `intake_lyrics.py --scan lyrics_working.txt -o lyrics_scan.json` is a
 read-only word scan: line ids, syllables, roles, estimated bar ranges and
-seconds. It does not build a form. Re-run it after a layout change; `form-plan`
+seconds. Its line ids become the plan's line ids. It does not build a form. Re-run it after a layout change; `form-plan`
 reads this file.
 
 ## 5. Write

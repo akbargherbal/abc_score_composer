@@ -57,7 +57,8 @@ reviewer view. They are the owner's material. If you need one, report it.
 3. **Form plan.** Run `paper.py form-plan` and read the dry run; then run it
    with `--apply`. The lyric headers never decide the form. If it refuses a
    growth over the ceiling, send the brief back to the interpreter; never raise
-   the tempo here.
+   the tempo here. Then run `paper.py plan` and fill `plan.json`; `check
+   --require-plan` must pass before you write.
 4. **Words.** Keep the source word order. Tags, punctuation and line breaks are free.
 5. **Write.** Run intake with `--strict-density`, then write the fill.
 6. **Inspect.** Compile, fix every hard gate, change the smallest unit.

@@ -2,10 +2,11 @@
 
 Branch: `release/0.3.5`
 Plan: `docs/PLAN_0.3.5.md`
-Last updated: 2026-12-12   Tests: 433 passed, 4 skipped, 0 failed
-Last: W6a `paper.py plan` writes the template; `check --require-plan`
-validates every section, line, hook bar and the climax.
-Next: W6b: the score is compared to the plan, with the measured delta.
+Last updated: 2026-12-12   Tests: 439 passed, 4 skipped, 0 failed
+Last: W6 `plan.json` comes before the fill and the score is measured against
+its section means, line ends, climax, hook and second voice.
+Next: W7: the read-back is computed from the score, plus the contour and
+matrix views.
 
 Suite: source 383 passed, 4 skipped, 0 failed. `abcmidi` is installed
 (`abc2midi 4.88`) and the 40 `abc2midi` failures are gone. W0 also raised the
@@ -23,7 +24,7 @@ The 0.3.4 page is `docs/archive/PROGRESS_0.3.4.md`.
 - [x] W3 craft report with the five ear tests; `NOTATION OK` headline
 - [x] W4 room table: tempo chosen before the brief
 - [x] W5 form-plan identity, ceiling refusal, `--apply`
-- [ ] W6 `plan.json` before the fill; plan-vs-score check
+- [x] W6 `plan.json` before the fill; plan-vs-score check
 - [ ] W7 computed read-back; contour and repeat views
 - [ ] W8 second-voice rule, helpers in numbered phases, revision loop
 - [ ] W9 docs, fixture, release build

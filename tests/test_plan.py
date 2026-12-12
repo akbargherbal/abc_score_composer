@@ -132,3 +132,116 @@ def test_plan_does_not_overwrite_a_filled_file_without_force():
         assert "exists; edit it or use --force" in p.stderr
         assert load(os.path.join(tmp, "plan.json"))["sections"][0][
             "mean_pitch"] == 66
+
+
+REVIEW = os.path.join(BASE, "tests", "fixtures", "review_0_3_4")
+GOOD = os.path.join(BASE, "tests", "fixtures", "craft_good")
+
+
+def degrees(report):
+    from abc_common import degree_to_midi, parse_key
+    key = parse_key(report["meta"]["key"])
+    tonic = key["tonic_midi"]
+    table = {degree_to_midi(d, key)[0] % 12: d
+             for d in ("1", "b2", "2", "b3", "3", "4", "b5", "5",
+                       "b6", "6", "b7", "7")}
+    return {row["line"]: table[row["end_pitch"] % 12]
+            for row in report["line_map"]}
+
+
+def plan_for(directory, means, second="answer", hook=None, climax=None):
+    report = load(os.path.join(directory, "song.report.json"))
+    deg = degrees(report)
+    return {
+        "schema": "plan/1",
+        "form": "verse chorus bridge outro",
+        "sections": [
+            {"id": sec["id"], "mean_pitch": means[sec["id"]],
+             "texture": "medium", "voices": ["voc", "oud"],
+             "second_voice": second}
+            for sec in report["sections"]],
+        "lines": [
+            {"id": f"{row['section']}.{row['line']}",
+             "cadence": "open" if row["end_rest"] >= 1 else "closed",
+             "end_degree": deg[row["line"]]}
+            for row in report["line_map"]],
+        "hook": hook or {"bars": [13, 14, 15, 16],
+                         "statements": [{"bar": 13, "change": "none"},
+                                        {"bar": 19, "change": "tail"}]},
+        "climax": climax or {"bar": 30, "prepared_by": "bridge"},
+    }
+
+
+def inspect(directory, plan, *extra):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "plan.json")
+        write(path, plan)
+        return run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
+                    os.path.join(directory, "song.abc"),
+                    "--report", os.path.join(directory, "song.report.json"),
+                    "--plan", path, *extra])
+
+
+def test_a_plan_that_overstates_the_verse_lift_fails_with_the_delta():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(REVIEW, {"intro": None, "verse_1": 65, "verse_2": 70,
+                                 "chorus": 72, "chorus_2": 72, "bridge": 69,
+                                 "outro": 67})
+        p = inspect(REVIEW, plan, "--strict")
+        assert p.returncode == 1, p.stdout + p.stderr
+        assert "PLAN mean_pitch:verse_2" in p.stdout
+        assert "plan 70 vs measured 67.1 (-2.9 st)" in p.stdout
+
+
+def test_a_corrected_plan_passes_against_the_score():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(GOOD, {"verse_1": 67, "chorus": 72, "bridge": 69,
+                               "outro": 67})
+        p = inspect(GOOD, plan, "--strict")
+        assert p.returncode == 0, p.stdout + p.stderr
+        assert "PLAN OK" in p.stdout
+
+
+def test_a_missing_climax_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(GOOD, {"verse_1": 67, "chorus": 72, "bridge": 69,
+                               "outro": 67},
+                        climax={"bar": None, "prepared_by": "bridge"})
+        p = inspect(GOOD, plan, "--strict")
+        assert p.returncode == 1
+        assert "PLAN climax plan has no climax bar" in p.stdout
+
+
+def test_a_hook_with_two_identical_statements_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(REVIEW, {"intro": None, "verse_1": 65, "verse_2": 67,
+                                 "chorus": 72, "chorus_2": 72, "bridge": 69,
+                                 "outro": 67}, second="pedal",
+                        hook={"bars": [1, 2, 3, 4],
+                              "statements": [{"bar": 1, "change": "none"},
+                                             {"bar": 5, "change": "tail"}]})
+        p = inspect(REVIEW, plan, "--strict")
+        assert p.returncode == 1
+        assert "PLAN hook" in p.stdout
+        assert "no changed tail" in p.stdout
+
+
+def test_a_promised_answer_with_no_contour_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(REVIEW, {"intro": None, "verse_1": 65, "verse_2": 67,
+                                 "chorus": 72, "chorus_2": 72, "bridge": 69,
+                                 "outro": 67}, second="answer")
+        p = inspect(REVIEW, plan, "--strict")
+        assert p.returncode == 1
+        assert "PLAN second_voice:verse_1 answer has no 3-pitch phrase" in p.stdout
+
+
+def test_the_plan_result_is_in_the_json():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(GOOD, {"verse_1": 67, "chorus": 72, "bridge": 69,
+                               "outro": 67})
+        p = inspect(GOOD, plan, "--json")
+        assert p.returncode == 0
+        data = json.loads(p.stdout)
+        assert data["plan"]["schema"] == "plan_check/1"
+        assert data["plan"]["ok"] is True

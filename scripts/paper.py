@@ -817,7 +817,7 @@ def validate_plan(plan, shape, scan, total_bars):
     scan_lines = scan.get("lines") or []
     scan_ids = [r.get("id") for r in scan_lines if r.get("id")]
     plan_lines = plan.get("lines") or []
-    if not plan_lines:
+    if not plan_lines and scan_ids:
         errors.append("no lines")
     line_seen = []
     for i, row in enumerate(plan_lines, 1):
@@ -859,8 +859,6 @@ def validate_plan(plan, shape, scan, total_bars):
         if not bar_ok(bar):
             errors.append(f"hook statement {i}: bar {bar!r} is outside "
                           f"1..{total_bars}")
-        elif hook_bars and bar not in hook_bars:
-            errors.append(f"hook statement {i}: bar {bar} is not a hook bar")
         if bar in stated:
             errors.append(f"hook statement {i}: duplicate bar {bar}")
         stated.append(bar)
