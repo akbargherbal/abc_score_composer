@@ -3,8 +3,10 @@
 Branch: `release/0.3.7`
 Plan: `docs/PLAN_0.3.7.md`
 Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: tag `v0.3.7` after the owner's run. Branch head `587e7b1`.
-Next: write `docs/archive/E2E_0.3.7.md` from the owner's run output.
+Last: the E2E log from the owner's Baghdad run:
+`docs/archive/E2E_0.3.7.md`. `paper.py check` and the strict card both pass on
+the unpacked package, with and without `abc2midi`.
+Next: none. 0.3.7 is released; the tag is `v0.3.7`.
 
 The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 `docs/REVIEW_0.3.6_FEEDBACK.md`.
@@ -29,7 +31,7 @@ The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
 - [x] W3 release build, changelog, artifacts
 - [x] owner run
 - [x] tag `v0.3.7`
-- [ ] the E2E log from the owner's run
+- [x] the E2E log from the owner's run
 
 ## Why this release exists
 
