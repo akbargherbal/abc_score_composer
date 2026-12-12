@@ -13,6 +13,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from style_targets import STATUSES, TARGETS, TESTS  # noqa: E402
+
 FILES = {
     "brief": "brief.json",
     "shape": "shape.json",
@@ -217,6 +220,8 @@ def render_brief(brief):
         if isinstance(item, dict) and item.get("field"):
             reasons[str(item["field"])] = str(item.get("why") or "")
     out = ["# Brief", ""]
+    if _is_text(brief.get("spine")):
+        out += [f"**Spine:** {brief['spine']}", ""]
     for label, key in (("Key", "key"), ("Maqam", "maqam"),
                        ("Metre", "meter"), ("Tempo", "tempo")):
         value = params.get(key)
@@ -259,6 +264,30 @@ def render_brief(brief):
         if line.get("checkable"):
             text += f" - checkable: {line['checkable']}"
         out.append(text)
+    terms = brief.get("style_terms") or []
+    targets = brief.get("targets") or {}
+    if terms:
+        out += ["", "## Style ledger", ""]
+        for row in terms:
+            if not isinstance(row, dict):
+                continue
+            tail = ""
+            target = row.get("target")
+            if target:
+                tail += f" -> {target}"
+                if target in targets:
+                    tail += f" = {targets[target]}"
+            where = row.get("where")
+            if where:
+                tail += f" in {where}"
+            why = row.get("why")
+            if why:
+                tail += f": {why}"
+            replaced = row.get("replaced_by")
+            if replaced:
+                tail += f"; replaced by {replaced}"
+            out.append(f"- **{row.get('term', '?')}** - "
+                       f"{row.get('status', '?')}{tail}")
     decisions = brief.get("style_decisions") or []
     if decisions:
         out += ["", "## Style decisions", ""]
@@ -389,7 +418,8 @@ def _check_parameter(key, value):
             raise BriefError("parameter tempo must be an integer in 20..300")
 
 
-def validate_brief(brief, require_parameters=False, require_duration=False):
+def validate_brief(brief, require_parameters=False, require_duration=False,
+                   require_style=False):
     """Return None or raise BriefError with one line."""
     if not isinstance(brief, dict):
         raise BriefError("brief.json must be an object")
@@ -467,6 +497,105 @@ def validate_brief(brief, require_parameters=False, require_duration=False):
                 f"the lyric ceiling {ceiling} s: the words cannot carry that "
                 "long. Add words to the lyric, lower max_seconds, or record "
                 "why with check-brief --allow-long \"reason\"")
+
+    spine = brief.get("spine")
+    if spine is not None and not _is_text(spine):
+        raise BriefError("spine must be one non-empty sentence")
+    if require_style and not _is_text(spine):
+        raise BriefError("spine is missing; write the one sentence the "
+                         "negotiation cannot spend")
+
+    targets = brief.get("targets", {})
+    if not isinstance(targets, dict):
+        raise BriefError("targets must be an object of target keys and numbers")
+    for key, value in targets.items():
+        if key not in TARGETS:
+            raise BriefError(f"targets.{key} is not a target key; known keys: "
+                             + ", ".join(sorted(TARGETS)))
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise BriefError(f"targets.{key} must be a number")
+        row = TARGETS[key]
+        if not row["low"] <= float(value) <= row["high"]:
+            raise BriefError(
+                f"targets.{key} must be between {row['low']} and "
+                f"{row['high']}")
+
+    terms = brief.get("style_terms", [])
+    if not isinstance(terms, list):
+        raise BriefError("style_terms must be a list of term rows")
+    if require_style and not terms:
+        raise BriefError("style_terms is missing; every style word needs a "
+                         "kept, adapted, scheduled or dropped row")
+    seen_terms = set()
+    for index, row in enumerate(terms, 1):
+        if not isinstance(row, dict):
+            raise BriefError(f"style_terms[{index}] must be an object")
+        term = row.get("term")
+        if not _is_text(term):
+            raise BriefError(f"style_terms[{index}]: term is required")
+        if term in seen_terms:
+            raise BriefError(f"style_terms[{index}]: duplicate term {term!r}")
+        seen_terms.add(term)
+        status = row.get("status")
+        if status not in STATUSES:
+            raise BriefError(
+                f"style_terms[{index}] ({term}): status must be one of: "
+                + ", ".join(STATUSES))
+        target = row.get("target")
+        if target is not None:
+            if target not in TARGETS:
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): {target!r} is not a "
+                    "target key")
+            if status == "kept" and target not in targets:
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): kept {target} has no "
+                    f"number in targets.{target}")
+        if status == "kept" and target is None:
+            raise BriefError(
+                f"style_terms[{index}] ({term}): kept needs a target")
+        if status == "adapted":
+            if target is None:
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): adapted needs a target")
+            if not _is_text(row.get("why")):
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): adapted needs a reason")
+        if status == "scheduled":
+            if not _is_text(row.get("where")):
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): scheduled needs a section")
+            if not _is_text(row.get("why")):
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): scheduled needs a reason")
+        if status == "dropped":
+            if not _is_text(row.get("why")):
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): dropped needs a reason")
+            if not _is_text(row.get("replaced_by")):
+                raise BriefError(
+                    f"style_terms[{index}] ({term}): dropped needs "
+                    "replaced_by")
+
+    waivers = brief.get("waivers", [])
+    if not isinstance(waivers, list):
+        raise BriefError("waivers must be a list of test waivers")
+    seen_waivers = set()
+    for index, row in enumerate(waivers, 1):
+        if not isinstance(row, dict):
+            raise BriefError(f"waivers[{index}] must be an object")
+        kind = row.get("kind", "test")
+        if kind != "test":
+            raise BriefError(f"waivers[{index}]: kind must be test")
+        name = row.get("name")
+        if name not in TESTS:
+            raise BriefError(
+                f"waivers[{index}]: name must be one of: " + ", ".join(TESTS))
+        if name in seen_waivers:
+            raise BriefError(f"waivers[{index}]: duplicate waiver for {name}")
+        seen_waivers.add(name)
+        if not _is_text(row.get("why")):
+            raise BriefError(f"waivers[{index}] ({name}): a reason is required")
 
     lines = brief.get("lines")
     if not isinstance(lines, list) or not lines:
@@ -569,7 +698,8 @@ def cmd_check_brief(args):
         print(f"[brief] recorded allow-long: {reason}")
     try:
         validate_brief(brief, require_parameters=args.require_parameters,
-                       require_duration=args.require_duration)
+                       require_duration=args.require_duration,
+                       require_style=args.require_style)
     except BriefError as exc:
         print(f"[brief] {exc}", file=sys.stderr)
         return 1
@@ -1028,6 +1158,8 @@ def build_parser():
                    help="require the duration block")
     p.add_argument("--allow-long", default=None, metavar="REASON",
                    help="record why max_seconds may exceed the lyric ceiling")
+    p.add_argument("--require-style", action="store_true",
+                   help="require the spine and the style-term ledger")
     p.set_defaults(func=cmd_check_brief)
 
     p = sub.add_parser("set-param", help="set parameters in brief.json")

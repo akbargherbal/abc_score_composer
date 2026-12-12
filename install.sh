@@ -26,6 +26,7 @@ ALLOWLIST=(
   references/corpus.md
   references/paper.md
   references/gates.md
+  references/style_targets.md
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json
@@ -57,6 +58,7 @@ ALLOWLIST=(
   scripts/scaffold_fill.py
   scripts/song_budget.py
   scripts/song_state.py
+  scripts/style_targets.py
   scripts/validate_and_inspect.py
 )
 

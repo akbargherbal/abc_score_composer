@@ -58,6 +58,14 @@ not re-read the raw prompt or infer a build from free text. The song agent
 requires all four parameters and a duration block before you start; a manual
 flow with no interpreter may choose a missing tempo and write it back.
 
+The brief carries a `spine`: the one sentence the style negotiation cannot
+spend. `style_terms` is the ledger: every style word is kept, adapted,
+scheduled or dropped, and each row carries its price. `targets` holds the
+numbers behind the kept and adapted terms; the table is
+`references/style_targets.md`. `waivers` names a test the interpreter waived
+and why. A style word cannot disappear without a row. `check-brief
+--require-style` makes the spine and the ledger mandatory for a live run.
+
 `paper.py check-brief` rejects a `max_seconds` above `ceiling_seconds`. The one
 way past is `--allow-long "reason"`, which records the choice in the brief.
 

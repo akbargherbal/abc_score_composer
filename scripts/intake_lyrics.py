@@ -851,7 +851,9 @@ def build_plan_sections(out: dict, plan: dict,
 
 def build_skeleton(out: dict, form_plan: dict,
                    recompose: set[str] | None = None,
-                   cadence_reserve: int = 0) -> dict:
+                   cadence_reserve: int = 0,
+                   targets: dict | None = None,
+                   waivers: list | None = None) -> dict:
     """Fill the mechanical parts: sections, bars and syl ranges.
 
     The form plan is required; the lyric headers no longer decide the form.
@@ -866,8 +868,10 @@ def build_skeleton(out: dict, form_plan: dict,
         "meter": style.get("meter_default") or "4/4",
         "tempo": tempo_value if tempo_value is not None else PLACEHOLDER_TEMPO,
         "vocal_octave": 0,
-        "targets": {},
-        "intake_targets": {},
+        "targets": dict(targets or {}),
+        "intake_targets": dict(targets or {}),
+        "waivers": list(waivers or []),
+        "intake_waivers": list(waivers or []),
     }
     if tempo_value is None or style.get("tempo_placeholder"):
         meta["tempo_placeholder"] = True
@@ -1360,7 +1364,9 @@ def main() -> int:
     if not 0 <= args.cadence_reserve <= 2:
         ap.error("--cadence-reserve must be 0, 1 or 2")
     skeleton = build_skeleton(out, form_plan, recompose=recompose,
-                              cadence_reserve=args.cadence_reserve)
+                              cadence_reserve=args.cadence_reserve,
+                              targets=brief.get("targets") or {},
+                              waivers=brief.get("waivers") or [])
     actual_bars = _skeleton_bar_count(skeleton)
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars

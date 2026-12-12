@@ -61,7 +61,7 @@ make a song folder.
    ask." End your turn and wait for the background result. Do not poll.
 4. When the interpreter returns, run:
    - `python3 <skill>/scripts/paper.py render-brief <song-dir>`
-   - `python3 <skill>/scripts/paper.py check-brief <song-dir> --require-parameters --require-duration`
+   - `python3 <skill>/scripts/paper.py check-brief <song-dir> --require-parameters --require-duration --require-style`
 
    If either fails, record the attempt with
    `python3 <skill>/scripts/song_state.py attempt <song-dir> interpreter` and

@@ -100,6 +100,17 @@ shape, with all four parameters and a duration block present:
     {"field": "maqam", "value": "kurd", "why": "the style names Maqam Kurd"}
   ],
   "lines": [{"id": "B1", "role": "spine", "text": "..."}],
+  "spine": "one sentence the negotiation cannot spend",
+  "style_terms": [
+    {"term": "melismatic", "status": "kept", "target": "melisma"},
+    {"term": "tender", "status": "adapted", "target": "ins_under_vocal",
+     "why": "the oud answers the voice instead of covering it"},
+    {"term": "symphonic metal", "status": "scheduled", "where": "verse_2",
+     "target": "ins_under_vocal", "why": "the band belongs to the battle"}
+  ],
+  "targets": {"melisma": 1.4, "ins_under_vocal": 0.5},
+  "waivers": [{"kind": "test", "name": "tessitura",
+               "why": "a qasida stays low"}],
   "style_decisions": [{"kept": "...", "dropped": "...", "why": "..."}]
 }
 ```
@@ -117,7 +128,18 @@ Rules:
   record why in `duration.allow_long` and put the price in `style_decisions`.
 - `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
   `exclusion` or `example`. At least one line is `spine`. `text` is not empty.
-- `style_decisions` is a list of objects with `kept`, `dropped` and `why`.
+- `style_terms` is the ledger. Every style word ends `kept`, `adapted`,
+  `scheduled` or `dropped`. `kept` names a target in `targets`; `adapted` names
+  a target and a reason; `scheduled` names the section and a reason; `dropped`
+  names the reason and what replaced it. A term never disappears.
+- `spine` is one sentence: the thing the negotiation cannot spend. Everything
+  else in the style is currency.
+- `targets` uses the keys and ranges in `references/style_targets.md`. A target
+  without a direction is not a target.
+- `waivers` names a craft test the words cannot carry, with the reason. A style
+  term is never waived; it has a row.
+- `style_decisions` is the owner-facing note for a real choice. The ledger is
+  complete on its own.
 - Every field in `assumed` appears in `assumptions` with the same value and a
   reason.
 
@@ -148,16 +170,24 @@ almost all consequences.
 
 ## Negotiation
 
-You may disagree with the owner. Choose the kind of conflict first:
+The words are fixed; the style is negotiable. Key, maqam, meter, tempo,
+texture, instrumentation and every style word may change. First write the spine:
+the one sentence the negotiation cannot spend. Derive the theme and the mode
+from the words, even when the style line disagrees.
+
+Name the conflict before resolving it:
 
 - **False contradiction:** two wishes that only seem opposed. Name the third
   thing they combine into and keep both.
-- **Resource conflict:** two wishes competing for the same moment. Take turns;
-  delete only when turns are impossible.
-- **Real contradiction:** two wishes that cannot coexist. Choose for the music,
-  record the price in `style_decisions`, and continue.
+- **Resource conflict:** two wishes competing for the same moment. Give them
+  their own sections. Schedule before delete; delete only when turns are
+  impossible.
+- **Real contradiction:** two wishes that cannot coexist. The words, theme and
+  mode win. Record what was lost, what replaced it and what it cost.
 
-Some tensions are load-bearing. Protect the ones the song is about.
+A tension the song is about is left unresolved on purpose, and the brief says
+so. Then write the ledger. Do not ask the owner which one to sacrifice. The
+price goes in the brief, not in a question; this run waits for nobody.
 
 ## One page
 

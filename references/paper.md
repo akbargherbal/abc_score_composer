@@ -50,6 +50,7 @@ writes all four pages.
 
 ```json
 {"schema": "brief/1",
+ "spine": "a warrior cannot cry for his horse, so the song cries for him",
  "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
  "duration": {"min_seconds": 210, "max_seconds": 270,
               "ceiling_seconds": 300, "natural_seconds": 240,
@@ -61,9 +62,33 @@ writes all four pages.
  "lines": [
    {"id": "B1", "role": "spine", "text": "..."},
    {"id": "B2", "role": "example", "text": "...", "checkable": "..."}],
+ "style_terms": [
+   {"term": "melismatic", "status": "kept", "target": "melisma"},
+   {"term": "massive choir", "status": "adapted", "target": "call_response",
+    "why": "a choir needs more voices than two; the answer line carries the size"},
+   {"term": "symphonic metal", "status": "scheduled", "where": "verse_2",
+    "target": "ins_under_vocal",
+    "why": "the band belongs to the battle; the wound stays bare"},
+   {"term": "operatic intro", "status": "dropped",
+    "why": "the poem opens on a wound, not a stage",
+    "replaced_by": "a bare oud bar"}],
+ "targets": {"melisma": 1.4, "chorus_lift": 3, "ins_under_vocal": 0.5},
+ "waivers": [
+   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"}],
  "style_decisions": [
    {"kept": "...", "dropped": "...", "why": "..."}]}
 ```
+
+`spine` is one sentence: the thing the negotiation cannot spend. Everything
+else in the style is currency. `style_terms` is the machine ledger; each row
+has a `status` of `kept`, `adapted`, `scheduled` or `dropped`. `kept` names a
+target and the number in `targets`; `adapted` names a target and a `why`;
+`scheduled` names a `where` section and a `why`, and may name a target;
+`dropped` carries a `why` and a `replaced_by`. A target key is from
+`references/style_targets.md`, its value is in range, and its direction is
+fixed in the code table. `waivers` names one of the five craft tests and a
+reason. `style_decisions` keeps its old meaning: the owner-facing note about a
+real choice. The ledger is complete without it.
 
 The parameters block is a field, not a numbered line. Its keys are exactly
 `key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.
@@ -101,8 +126,16 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   it into the brief;
 - `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
   `exclusion` or `example`; text is non-empty; at least one line is a spine;
-- `style_decisions` is a list of objects with non-empty `kept`, `dropped` and
-  `why`;
+- `style_decisions`, when present, is a list of objects with non-empty
+  `kept`, `dropped` and `why`;
+- `spine` is one non-empty sentence. `check-brief --require-style` makes it and
+  a non-empty `style_terms` ledger mandatory for a live run;
+- `style_terms` rows follow the status rules above; a term cannot disappear,
+  and a `kept` target must have its number in `targets`;
+- `targets` keys come from `references/style_targets.md`, values are numbers in
+  range, and the direction is in `scripts/style_targets.py`;
+- `waivers` names a craft test (`phrasing`, `tessitura`, `variation`,
+  `counterpoint` or `climax`), has `kind: test` and a non-empty reason;
 - `assumed` is a list of parameter names; `assumptions` covers every assumed
   field with the same value and a reason.
 

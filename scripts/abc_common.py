@@ -294,6 +294,37 @@ def targets_edited(targets: dict | None,
     return out
 
 
+def _waiver_map(rows: list | None) -> dict:
+    out = {}
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        key = str(row.get("name") or "")
+        out[key] = str(row.get("why") or "")
+    return out
+
+
+def waivers_edited(waivers: list | None,
+                   intake_waivers: list | None = None) -> list[dict]:
+    """Test waivers that differ from the snapshot intake copied.
+
+    A composer may not add, drop or rewrite a waiver.  The interpreter writes
+    them in the brief; intake copies them unchanged.
+    """
+    current = _waiver_map(waivers)
+    snapshot = _waiver_map(intake_waivers)
+    out = []
+    for name, why in current.items():
+        if name not in snapshot:
+            out.append({"name": name, "default": None, "value": why})
+        elif snapshot[name] != why:
+            out.append({"name": name, "default": snapshot[name], "value": why})
+    for name, why in snapshot.items():
+        if name not in current:
+            out.append({"name": name, "default": why, "value": None})
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Representable durations (abcjs parity)
 # ---------------------------------------------------------------------------
