@@ -59,7 +59,9 @@ reviewer view. They are the owner's material. If you need one, report it.
    growth over the ceiling, send the brief back to the interpreter; never raise
    the tempo here. Then run `paper.py plan` and fill `plan.json`; `check
    --require-plan` must pass before you write.
-4. **Words.** Keep the source word order. Tags, punctuation and line breaks are free.
+4. **Words.** Copy `lyrics.txt` to `lyrics_working.txt` once, then lay out the
+   working file. Keep the source word order. Tags, punctuation and line breaks
+   are free.
 5. **Write.** Run intake with `--strict-density` for a natural length, or with
    `--allow-dense "reason"` for a compressed form whose reason matches
    `form_plan.keep_bars.reason`. Then write the fill.

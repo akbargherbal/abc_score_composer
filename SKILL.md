@@ -49,13 +49,15 @@ An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
 
 ## 1. Brief
 
-Run the scan, then the room table, then write the brief. In one unattended or
-claude.ai conversation you are also the interpreter: choose the tempo from the
-room table, inside the owner's range, before the brief, and record the reason
-in `assumptions`. After the brief is written the tempo is fixed.
+Run the scan, then the room table, then write the brief. If
+`lyrics_working.txt` is missing, copy `lyrics.txt` to it first; the scan reads
+the working layout. In one unattended or claude.ai conversation you are also
+the interpreter: choose the tempo from the room table, inside the owner's
+range, before the brief, and record the reason in `assumptions`. After the
+brief is written the tempo is fixed.
 
 ```bash
-python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics.txt \
+python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics_working.txt \
   -o <song-dir>/lyrics_scan.json
 python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
   --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 4/4 \
@@ -175,10 +177,11 @@ measures the score against it.
 
 ## 4. Words
 
-`lyrics.txt` is the source. `lyrics_working.txt` is your layout. The word
-sequence is fixed; tags, punctuation, line breaks and whitespace are free. Rename or
-add a section tag and split a line, but never reorder, move, copy, add or
-delete a word.
+`lyrics.txt` is the source. `lyrics_working.txt` is your layout. If the working
+file is missing, copy the source to it before the first scan; edit only the
+working file. The word sequence is fixed; tags, punctuation, line breaks and
+whitespace are free. Rename or add a section tag and split a line, but never
+reorder, move, copy, add or delete a word.
 
 ```bash
 python3 <skill>/scripts/check_lyrics.py <song-dir>

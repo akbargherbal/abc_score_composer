@@ -130,10 +130,13 @@ def main(argv=None):
         source_path = args.source or "lyrics.txt"
         working_path = args.working or "lyrics_working.txt"
 
-    for path in (source_path, working_path):
-        if not os.path.exists(path):
-            print(f"[lyrics_error] missing {path}", file=sys.stderr)
-            return 1
+    if not os.path.exists(source_path):
+        print(f"[lyrics_error] missing {source_path}", file=sys.stderr)
+        return 1
+    if not os.path.exists(working_path):
+        print(f"[lyrics_error] missing {working_path}; copy lyrics.txt to "
+              "lyrics_working.txt before the check", file=sys.stderr)
+        return 1
 
     with open(source_path, encoding="utf-8") as f:
         source_text = f.read()

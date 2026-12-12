@@ -59,7 +59,7 @@ brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + 
    means, line ends, the hook and the climax before writing a note.
 5. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
    layout: tags, punctuation and line breaks are free, the word sequence is
-   not.
+   not. Copy the source to the working file once before the check.
 6. **Write.** Intake builds the mechanical skeleton from the brief and the plan.
    The composer writes `fill.json`, works anchors first, then fills, then
    subtracts.

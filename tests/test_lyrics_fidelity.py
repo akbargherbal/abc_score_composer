@@ -45,6 +45,15 @@ class LyricsFidelityTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("[lyrics] ok", p.stdout)
 
+    def test_missing_working_file_names_the_copy(self):
+        d = tempfile.mkdtemp(prefix="lyrics_")
+        with open(os.path.join(d, "lyrics.txt"), "w", encoding="utf-8") as f:
+            f.write(SOURCE)
+        p = subprocess.run([sys.executable, CHECK, d], capture_output=True,
+                           text=True)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("copy lyrics.txt to lyrics_working.txt", p.stderr)
+
     def test_added_instrumental_tag_passes(self):
         working = (
             "[Verse 1 | voice]\n"
