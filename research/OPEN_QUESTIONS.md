@@ -10,21 +10,26 @@ then this page for the discussion.
 
 ---
 
-## 1. The short answer: is "two averaging machines" the right picture?
+## 1. The short answer: why does the score drag the LoRA down?
 
-**Report says:** the model writes the safest plausible melody; the LoRA renders
-toward its training average; two averages cannot produce a 9/10.
+**Report says:** the LoRA alone is a repeatable 7.5/10; the score is supposed to
+lift that by a point or two, but the AI-written score lands around 6–6.5/10.
+The lyrics feel out of sync, and the score forces wrong pronunciation. The score
+is not merely average; it is subtracting from the baseline.
 
-**Assumption:** the owner's 7.5/10 experience is a regression-to-the-mean
-problem, not a mixing, pronunciation, or arrangement problem.
+**Assumption:** the score is the variable that changes the render, and a
+better-shaped, better-aligned score will at least return the LoRA to its 7.5
+baseline and ideally push it higher.
 
-**Ask:** does the "two averages" picture match what you hear? When a track feels
-7.5, is it the melody, the performance, the mix, or the whole thing?
+**Ask:** when you compare a LoRA-only track to a LoRA+score track, is the drop
+mainly in pronunciation, timing, or the melody itself? Which one would you fix
+first?
 
-**Would change the conclusion:** if the owner says the LoRA output is already
-varied and the problem is only the ABC score, the second averaging machine is
-not the issue. If the owner says the score is fine and the LoRA is the bottleneck,
-the branch should move to the render side.
+**Would change the conclusion:** if the drop is mostly pronunciation, the
+problem is the syllable-to-note setting, not the melodic shape. If it is mostly
+timing, the problem is the rhythm/prosody handoff. If it is the melody, the
+report's four causes stand. If the LoRA-only output is not a stable 7.5 at all,
+the baseline needs re-measuring before the comparison means anything.
 
 ---
 

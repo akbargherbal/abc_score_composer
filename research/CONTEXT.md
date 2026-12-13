@@ -42,14 +42,21 @@ ABC score. That score is used as a **seed** for Yue2 with the LoRA
 `akbargherbal/arabmaqamrock-blend-yue2-lora`.
 
 The score is valid. It compiles. It passes the skill's craft gates. But the
-owner hears it as below average: the lyrics feel out of sync, there are no 9/10
-moments, and everything pulls toward 7.5/10. The LoRA output has the same
-problem: it is uniform, because it averages its training data.
+owner hears it as **worse than the LoRA alone**. The LoRA, with no score to
+guide it, gives a repeatable **7.5/10**; 8s and 9s happen, but by luck, not on
+demand. That is the baseline the score is supposed to beat: the point of the
+ABC seed is to take the 7.5 and push it up by one or two points. Instead, the
+AI-written score lands around **6–6.5/10**. The lyrics feel out of sync, and
+the score forces the model to pronounce words wrongly — something the LoRA
+alone usually handles. A SheetSage2 transcription of a LoRA track is a fair
+7.5/10 reference; the AI-written ABC is below it. So the problem is not "the
+score is merely average." The score is **subtracting** from the baseline.
 
-The report (`research/REPORT.md`) investigates why. Its short answer: the
-pipeline has **two averaging machines in a row** — the model writes the safest
-plausible melody, and the LoRA renders toward its training average. Validity is
-solved; **choosing** is missing.
+The report (`research/REPORT.md`) investigates why. Its first shorthand was
+"two averaging machines in a row." That captures why the melody is generic, but
+it misses the direction of the effect: the LoRA is the 7.5 baseline, and the
+bad score is a **drag** below it, not just another average. Validity is solved;
+**choosing** is missing, and the score must stop subtracting before it can add.
 
 ---
 
@@ -264,8 +271,9 @@ the arrangement better than the model. This is worth testing, not assuming.
 - **The score's range is wide but the motion is narrow.** It spans about 29
   semitones because the outro drops low, yet most moves are small steps. Range
   is not the problem.
-- **"Two averaging machines" is an analogy, not a measured claim.** It is useful
-  for explaining, not for proving.
+- **"Two averaging machines" is a shorthand, not the whole effect.** The LoRA is
+  a 7.5 baseline; the bad score drags it to 6–6.5. The image explains the
+  generic melody, but the direction is subtraction, not another average.
 - **The report's Options A and B overlap with E6.** The branch should decide
   whether to call the next step "E6" and reuse the project's existing language,
   rather than adding a parallel vocabulary.
