@@ -2,13 +2,15 @@
 
 Branch: `release/0.3.8`
 Plan: `docs/PLAN_0.3.8.md`
-Last updated: 2026-12-13   Tests: 519 passed, 4 skipped (with `abc2midi`);
-516 passed, 7 skipped (without)
-Last: W3 the README install section, the claude.ai note and the decision rows.
-Next: W4, the 0.3.8 version, changelog, artifacts and the automated E2E log.
+Last updated: 2026-12-13   Tests: 521 passed, 4 skipped (with `abc2midi`);
+518 passed, 7 skipped (without)
+Last: W4 the 0.3.8 version, the changelog, the four artifacts and the
+automated E2E log.
+Next: the owner's live run with a mid-to-low-end model; then tag `v0.3.8`.
 
 The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
-`docs/archive/E2E_0.3.7.md`.
+`docs/archive/E2E_0.3.7.md`. The 0.3.8 automated log is
+`docs/archive/E2E_0.3.8.md`; its owner-run section is pending.
 
 ## 0.3.8 — install scaffolds the project
 
@@ -23,7 +25,7 @@ The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
 - [x] W2a the scaffold matrix
 - [x] W2b the bundles carry no scaffold
 - [x] W3 docs
-- [ ] W4 release build, changelog, artifacts
+- [x] W4 release build, changelog, artifacts
 - [ ] owner run
 - [ ] tag `v0.3.8`
 - [ ] the E2E log from the owner's run

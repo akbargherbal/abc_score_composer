@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.3.8
+
+**Install scaffolds the project.** The installer assumed the project folder
+already existed and assumed someone had written `AGENTS.md` for it. On a fresh
+VM neither was true, and a mid-to-low-end model could start composing ABC by
+hand instead of loading the skill. This release creates the folder, writes a
+short managed `AGENTS.md`, and offers a debug version for a workspace whose job
+is to test the skill. No music rule, gate, target or score shape changes.
+
+### The installer makes the project
+
+- **`--project DIR` creates `DIR`** and its parents when missing. An existing
+  folder behaves as before. A file path is refused.
+- **`AGENTS.md` is a managed block.** The installer writes a short usage block:
+  this is a song workspace; use the skill; run its scripts; never hand-write
+  ABC. Existing text stays; a reinstall replaces only the marked block.
+- **`--scaffold dev` is the debug workspace.** It names the source checkout,
+  the test command and the installed copy, and says the installed copy is a
+  build output. `--scaffold none` writes nothing.
+- **`--command` is the optional trigger.** It writes
+  `.opencode/commands/song.md` with `agent: song`, so `/song ...` selects the
+  agent. It is off by default and never overwrites an existing command without
+  `--force`.
+- **The scope is guarded.** `--global` never writes `AGENTS.md` or a command;
+  `--project` on the source checkout is refused; `--claude` writes the skill
+  and an `AGENTS.md` with the `.claude` path.
+- **The bundles stay clean.** The `.skill` and claude.ai uploads are built with
+  no scaffold. The template workspace keeps the usage block.
+
+### Claude is two surfaces
+
+- **claude.ai** has no project root and does not read `AGENTS.md`. The upload
+  is still triggered by `SKILL.md`'s description and the `/` menu. The README
+  and `packaging/claude/README.md` say so.
+- **Claude Code** reads `AGENTS.md` when the project has no `CLAUDE.md`. The
+  installer writes it and does not write `CLAUDE.md`.
+
+### The small print
+
+- The README Dist section names `<version>` instead of 0.3.5.
+- The README Install section shows creation, the two scaffold modes, the
+  command and the Claude distinction.
+- The decision log gains the 0.3.8 rows.
+
 ## 0.3.7
 
 **The truth in the small print.** The 0.3.6 run passed every gate and still

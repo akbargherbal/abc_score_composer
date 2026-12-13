@@ -34,7 +34,7 @@ SKILL_ID = "abc-score-writer"
 AGENTS = ("song.md", "interpreter.md", "composer.md")
 
 EXCLUDE_DIRS = {".git", "dist", ".opencode", "__pycache__", ".pytest_cache",
-                "songs", ".venv", "node_modules"}
+                "songs", "sessions", ".venv", "node_modules"}
 EXCLUDE_TOP = {"abc-score-writer-workspace", "skills", "local_workspace"}
 
 

@@ -1,7 +1,7 @@
 # Implementation Plan — 0.3.8: install scaffolds the project
 
 **Date:** 2026-12-13
-**Status:** ready to build once §3 is approved.
+**Status:** built through W4; the owner's live run and the tag are pending.
 **Base:** `release/0.3.8`, branched from the `v0.3.7` tag (`VERSION` 0.3.7).
 **Source:** the owner's request of 2026-12-13, and the checked facts in §0.
 **One sentence:** make `install.sh` create a missing project and write a short,
