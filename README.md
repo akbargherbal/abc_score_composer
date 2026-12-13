@@ -185,8 +185,10 @@ without `--force`.
 
 `--global` installs the skill and agents only. It never writes `AGENTS.md`.
 `--claude` is the Claude Code layout: it writes `.claude/skills/` and an
-`AGENTS.md` with that path, and no OpenCode agents. The claude.ai website uses
-the `dist/…-claude.skill` upload, not this flag.
+`AGENTS.md` with that path, and no OpenCode agents. Claude Code before v2.1.277
+reads `CLAUDE.md` only; add a one-line `CLAUDE.md` containing `@AGENTS.md`
+there. The claude.ai website uses the `dist/…-claude.skill` upload, not this
+flag.
 
 `--force` replaces an existing skill install; `--smoke` runs the deployed
 end-to-end check and validates the agent files. The repository root is the
