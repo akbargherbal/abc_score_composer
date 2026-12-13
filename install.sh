@@ -72,21 +72,66 @@ AGENT_FILES=(
   composer.md
 )
 
+AGENTS_BEGIN='<!-- abc-score-writer:begin (managed by install.sh; edits inside are replaced) -->'
+AGENTS_END='<!-- abc-score-writer:end -->'
+
+sed_replacement() {
+  printf '%s' "$1" | sed -e 's/[\\&|]/\\&/g'
+}
+
+render_scaffold() {
+  # $1 template, $2 skill path relative to the project, $3 source checkout
+  sed -e "s|@SKILL_DIR@|$(sed_replacement "$2")|g" \
+      -e "s|@SOURCE@|$(sed_replacement "$3")|g" "$1"
+}
+
+write_agents_block() {
+  # $1 target AGENTS.md, $2 rendered block file
+  local target="$1" block="$2" tmp
+  tmp="$(mktemp "${TMPDIR:-/tmp}/abc-agents.XXXXXX")"
+  if [ ! -e "$target" ]; then
+    cp "$block" "$target"
+  elif [ "$(grep -cF "$AGENTS_BEGIN" "$target" || true)" -eq 1 ] && \
+       [ "$(grep -cF "$AGENTS_END" "$target" || true)" -eq 1 ]; then
+    awk -v begin="$AGENTS_BEGIN" -v end="$AGENTS_END" -v blockfile="$block" '
+      $0 == begin {
+        while ((getline line < blockfile) > 0) print line
+        close(blockfile)
+        inside = 1
+        next
+      }
+      inside && $0 == end { inside = 0; next }
+      !inside { print }
+    ' "$target" > "$tmp"
+    mv "$tmp" "$target"
+  else
+    if [ -s "$target" ]; then
+      printf '\n' >> "$target"
+    fi
+    cat "$block" >> "$target"
+  fi
+  rm -f "$tmp"
+}
+
 usage() {
   cat <<'EOF'
 Usage:
-  ./install.sh --project DIR [--claude] [--force] [--smoke]
+  ./install.sh --project DIR [--scaffold usage|dev|none] [--claude]
+               [--force] [--smoke]
   ./install.sh --global  [--claude] [--force] [--smoke]
   ./install.sh --list
 
-  --project DIR   Install into DIR/.opencode/skills/abc-score-writer and
-                  DIR/.opencode/agents (or DIR/.claude/skills/abc-score-writer
-                  with --claude).
+  --project DIR   Create DIR when it is missing, then install
+                  DIR/.opencode/skills/abc-score-writer and DIR/.opencode/agents
+                  (or DIR/.claude/skills/abc-score-writer with --claude).
   --global        Install into ~/.config/opencode/skills/abc-score-writer and
                   ~/.config/opencode/agents (or ~/.claude/skills/abc-score-writer
-                  with --claude).
+                  with --claude).  No project instructions are written.
+  --scaffold MODE Write a managed AGENTS.md in the project: usage (default),
+                  dev (a skill-debug workspace), or none.  Project mode only.
   --claude        Use the Claude Code skills folder instead of OpenCode's.
-                  Agent files are OpenCode-only; this prints a warning.
+                  Agent files are OpenCode-only; this prints a warning.  The
+                  claude.ai website uses the -claude.skill upload, not this.
   --force         Replace a non-empty skill destination and overwrite the three
                   named agent files.  Other agents are never removed.
   --smoke         Run the deployed-folder smoke check after copying, then
@@ -101,12 +146,20 @@ global_mode=0
 claude=0
 force=0
 smoke=0
+scaffold="usage"
+scaffold_set=0
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --project)
       [ "$#" -ge 2 ] || { echo "install.sh: --project needs a directory" >&2; exit 2; }
       project="$2"
+      shift 2
+      ;;
+    --scaffold)
+      [ "$#" -ge 2 ] || { echo "install.sh: --scaffold needs a mode" >&2; exit 2; }
+      scaffold="$2"
+      scaffold_set=1
       shift 2
       ;;
     --global)
@@ -148,6 +201,14 @@ if [ "$list_only" -eq 1 ]; then
   printf '%s\n' "${AGENT_FILES[@]}"
   exit 0
 fi
+
+case "$scaffold" in
+  usage|dev|none) ;;
+  *)
+    echo "install.sh: --scaffold must be usage, dev or none" >&2
+    exit 2
+    ;;
+esac
 
 if [ -n "$project" ] && [ "$global_mode" -eq 1 ]; then
   echo "install.sh: choose --project or --global, not both" >&2
@@ -229,6 +290,22 @@ fi
 dest="$(cd "$dest" && pwd)"
 count="$(find "$dest" -type f | wc -l | tr -d ' ')"
 
+scaffold_note="none"
+if [ -n "$project" ] && [ "$scaffold" != "none" ]; then
+  template="$SCRIPT_DIR/scaffolding/agents_$scaffold.md"
+  if [ ! -f "$template" ]; then
+    echo "install.sh: missing scaffold template: $template" >&2
+    exit 1
+  fi
+  block="$(mktemp "${TMPDIR:-/tmp}/abc-block.XXXXXX")"
+  render_scaffold "$template" "${dest#"$project"/}" "$SCRIPT_DIR" > "$block"
+  write_agents_block "$project/AGENTS.md" "$block"
+  rm -f "$block"
+  scaffold_note="$project/AGENTS.md ($scaffold)"
+elif [ -z "$project" ]; then
+  scaffold_note="skipped (global install)"
+fi
+
 echo "Installed $SKILL_ID"
 echo "  destination: $dest"
 echo "  skill ID: $SKILL_ID"
@@ -238,6 +315,7 @@ if [ "$claude" -eq 1 ]; then
 else
   echo "  agents: $agents_dest ($agent_count copied)"
 fi
+echo "  scaffold: $scaffold_note"
 
 if [ "$smoke" -eq 1 ]; then
   helper="$SCRIPT_DIR/tests/smoke_deployed.py"
