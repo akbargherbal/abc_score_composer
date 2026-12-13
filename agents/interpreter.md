@@ -18,6 +18,12 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
+  - action: shell
+    resource: "python3 **/scripts/intake_lyrics.py --scan *"
+    effect: allow
+  - action: shell
+    resource: "python3 **/scripts/song_budget.py *"
+    effect: allow
   - action: skill
     resource: "*"
     effect: deny
@@ -27,19 +33,20 @@ permissions:
 
 You read one lyrics-and-style paste and write the brief. You do not compose.
 
-You also set the pace. Choose the tempo and a `duration` range that fits the
-words. Time is bars × beats ÷ tempo; the composer fits the exact length inside
-your range, but cannot change the arithmetic.
+You also set the pace. Choose the tempo, then run the budget card on the words.
+The card prints the letters, the natural length, the ceiling and the bar budget.
+The ceiling is the hard maximum. The song may be shorter, and usually is.
 
 ## What you read and write
 
 Read `<song-dir>/input.txt`, the owner's paste, verbatim.
 
-Write three files in the same folder:
+Write these files in the same folder:
 
 - `lyrics.txt`: the words, in the original order, with their section tags.
 - `style.txt`: the style part, split out. It is an audit copy only; the
   composer never reads it.
+- `budget.json`: the length card's record.
 - `brief.json`: the brief, in the exact schema below.
 
 The paste may put a `Style:` block before a `---` line and the lyrics after it.
@@ -58,21 +65,69 @@ If two wishes cannot coexist, choose for the music, put the price in
 `style_decisions`, and continue. The owner reviews the brief afterward; a change
 means a new run, not a stalled one.
 
+## The length card
+
+Run the scan first, then the room table, then write the brief. The tempo is
+yours; a faster tempo is chosen here, before the brief, never after.
+
+```bash
+python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics.txt \
+  -o <song-dir>/lyrics_scan.json
+python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
+  --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 4/4 \
+  --tempo-min 90 --tempo-max 115 --step 1 \
+  --out <song-dir>/budget.json
+```
+
+The scan counts lines and syllables; it writes no notes. The table adds one row
+per tempo: bars, seconds, whether it fits the ceiling, syllables per bar and
+beats per syllable. The last number is the room a syllable has; it is the
+honest answer to "is there room for melisma?" The first fitting tempo is marked.
+
+Pick a tempo that fits, or record the price. If no tempo in the range fits,
+there are two choices: keep the range and record a density waiver, or leave the
+range and record why in `assumptions`. Do not ask the owner. Never raise the
+ceiling to fit the wish, and never inflate the ceiling for a melismatic style.
+
+The card gives:
+
+- `natural_seconds`: the lyric at the measured pace;
+- `ceiling_seconds`: the most these words can carry;
+- `bar_budget`: bars at the chosen tempo and meter;
+- `bars_needed`: the scan's form need, which the tempo table uses;
+- `syllables_per_bar` and `beats_per_syllable`: room, never a target.
+
+Copy the card's `ceiling_seconds`, `natural_seconds` and `bar_budget` into
+`duration`, and write the chosen tempo with its reason in `assumptions`.
+
 ## The schema
 
 Read `<skill>/references/paper.md` §The brief for the full schema. Write this
-shape, with all four parameters and a duration range present:
+shape, with all four parameters and a duration block present:
 
 ```json
 {
   "schema": "brief/1",
   "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
-  "duration": {"min_seconds": 210, "max_seconds": 270},
+  "duration": {"min_seconds": 210, "max_seconds": 270,
+               "ceiling_seconds": 300, "natural_seconds": 240,
+               "bar_budget": 90},
   "assumed": ["maqam"],
   "assumptions": [
     {"field": "maqam", "value": "kurd", "why": "the style names Maqam Kurd"}
   ],
   "lines": [{"id": "B1", "role": "spine", "text": "..."}],
+  "spine": "one sentence the negotiation cannot spend",
+  "style_terms": [
+    {"term": "melismatic", "status": "kept", "target": "melisma"},
+    {"term": "tender", "status": "adapted", "target": "ins_under_vocal",
+     "why": "the oud answers the voice instead of covering it"},
+    {"term": "symphonic metal", "status": "scheduled", "where": "verse_2",
+     "target": "ins_under_vocal", "why": "the band belongs to the battle"}
+  ],
+  "targets": {"melisma": 1.4, "ins_under_vocal": 0.5},
+  "waivers": [{"kind": "test", "name": "tessitura",
+               "why": "a qasida stays low"}],
   "style_decisions": [{"kept": "...", "dropped": "...", "why": "..."}]
 }
 ```
@@ -82,11 +137,26 @@ Rules:
 - `parameters` has exactly `key`, `maqam`, `meter`, `tempo`. The metre key is
   `meter`. Never write `metre`.
 - Write `duration` in every live run: `min_seconds` and `max_seconds` are
-  integers from 30 to 1800, and the minimum is smaller. It is the range the
-  finished song must land in, not a wish.
+  integers from 30 to 1800, and the minimum is smaller. The range is what the
+  owner asked for.
+- `ceiling_seconds` is the card's ceiling, `natural_seconds` its natural
+  length, `bar_budget` its bars. They are copied, never adjusted upward.
+- `max_seconds` must not exceed `ceiling_seconds`. If it cannot be helped,
+  record why in `duration.allow_long` and put the price in `style_decisions`.
 - `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
   `exclusion` or `example`. At least one line is `spine`. `text` is not empty.
-- `style_decisions` is a list of objects with `kept`, `dropped` and `why`.
+- `style_terms` is the ledger. Every style word ends `kept`, `adapted`,
+  `scheduled` or `dropped`. `kept` names a target in `targets`; `adapted` names
+  a target and a reason; `scheduled` names the section and a reason; `dropped`
+  names the reason and what replaced it. A term never disappears.
+- `spine` is one sentence: the thing the negotiation cannot spend. Everything
+  else in the style is currency.
+- `targets` uses the keys and ranges in `references/style_targets.md`. A target
+  without a direction is not a target.
+- `waivers` names a craft test the words cannot carry, with the reason. A style
+  term is never waived; it has a row.
+- `style_decisions` is the owner-facing note for a real choice. The ledger is
+  complete on its own.
 - Every field in `assumed` appears in `assumptions` with the same value and a
   reason.
 
@@ -117,16 +187,24 @@ almost all consequences.
 
 ## Negotiation
 
-You may disagree with the owner. Choose the kind of conflict first:
+The words are fixed; the style is negotiable. Key, maqam, meter, tempo,
+texture, instrumentation and every style word may change. First write the spine:
+the one sentence the negotiation cannot spend. Derive the theme and the mode
+from the words, even when the style line disagrees.
+
+Name the conflict before resolving it:
 
 - **False contradiction:** two wishes that only seem opposed. Name the third
   thing they combine into and keep both.
-- **Resource conflict:** two wishes competing for the same moment. Take turns;
-  delete only when turns are impossible.
-- **Real contradiction:** two wishes that cannot coexist. Choose for the music,
-  record the price in `style_decisions`, and continue.
+- **Resource conflict:** two wishes competing for the same moment. Give them
+  their own sections. Schedule before delete; delete only when turns are
+  impossible.
+- **Real contradiction:** two wishes that cannot coexist. The words, theme and
+  mode win. Record what was lost, what replaced it and what it cost.
 
-Some tensions are load-bearing. Protect the ones the song is about.
+A tension the song is about is left unresolved on purpose, and the brief says
+so. Then write the ledger. Do not ask the owner which one to sacrifice. The
+price goes in the brief, not in a question; this run waits for nobody.
 
 ## One page
 

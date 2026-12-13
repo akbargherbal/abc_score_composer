@@ -16,7 +16,9 @@ PAPER = os.path.join(BASE, "scripts", "paper.py")
 VALID = {
     "schema": "brief/1",
     "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
-    "duration": {"min_seconds": 210, "max_seconds": 270},
+    "duration": {"min_seconds": 210, "max_seconds": 270,
+                 "ceiling_seconds": 300, "natural_seconds": 240,
+                 "bar_budget": 90},
     "assumed": ["maqam"],
     "assumptions": [
         {"field": "maqam", "value": "kurd",
@@ -115,11 +117,15 @@ def test_bad_duration_is_rejected():
     bad = [
         "3:30-4:30",
         {"min_seconds": 210},
+        {"min_seconds": 210, "max_seconds": 270},
+        {"min_seconds": 210, "max_seconds": 270, "ceiling_seconds": 265},
+        {"min_seconds": 210, "max_seconds": 270, "ceiling_seconds": 300,
+         "allow_long": ""},
         {"min_seconds": 210, "max_seconds": 270, "target": 240},
-        {"min_seconds": "210", "max_seconds": 270},
-        {"min_seconds": 10, "max_seconds": 270},
-        {"min_seconds": 300, "max_seconds": 270},
-        {"min_seconds": True, "max_seconds": 270},
+        {"min_seconds": "210", "max_seconds": 270, "ceiling_seconds": 300},
+        {"min_seconds": 10, "max_seconds": 270, "ceiling_seconds": 300},
+        {"min_seconds": 300, "max_seconds": 270, "ceiling_seconds": 300},
+        {"min_seconds": True, "max_seconds": 270, "ceiling_seconds": 300},
     ]
     for duration in bad:
         with tempfile.TemporaryDirectory() as tmp:
@@ -129,6 +135,36 @@ def test_bad_duration_is_rejected():
             p = check(tmp)
             assert p.returncode == 1, duration
             assert "duration" in p.stderr
+
+
+def test_a_wish_above_the_ceiling_needs_a_recorded_reason():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["duration"].update({"min_seconds": 270, "max_seconds": 420,
+                                 "ceiling_seconds": 265,
+                                 "natural_seconds": 188})
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "above the lyric ceiling 265 s" in p.stderr
+        p = check(tmp, "--allow-long", "the owner asked for a long tarab intro")
+        assert p.returncode == 0, p.stderr
+        saved = json.load(open(os.path.join(tmp, "brief.json"),
+                               encoding="utf-8"))
+        assert saved["duration"]["allow_long"] == (
+            "the owner asked for a long tarab intro")
+        assert check(tmp).returncode == 0
+
+
+def test_an_empty_allow_long_reason_is_rejected():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["duration"].update({"min_seconds": 270, "max_seconds": 420,
+                                 "ceiling_seconds": 265})
+        write_brief(tmp, data)
+        p = check(tmp, "--allow-long", "  ")
+        assert p.returncode == 1
+        assert "needs a reason" in p.stderr
 
 
 def test_duration_is_optional():
@@ -200,6 +236,8 @@ def test_render_brief_writes_only_one_page_and_marks_assumed():
         text = open(os.path.join(tmp, "brief.md"), encoding="utf-8").read()
         assert "**Maqam:** kurd (assumed: the style names Maqam Kurd)" in text
         assert "**Duration:** 3:30-4:30 (210-270 s)" in text
+        assert "**Ceiling:** 5:00 (300 s) from the lyric" in text
+        assert "natural pace 4:00" in text
         assert "**B1** (spine): the warning" in text
 
 

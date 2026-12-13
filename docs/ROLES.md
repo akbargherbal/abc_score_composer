@@ -50,6 +50,7 @@ brief.md                   the same page for the owner to read   song renders
 shape.json                 the composer's page                   composer writes
 shape.md                   the same page for the owner to read   composer renders
 form_plan.json             the shape, translated for the tools   composer writes
+plan.json                  the musical plan before the fill      composer writes
 lyrics_scan.json           the word scan                         composer writes
 record.json                what changed and why                  composer writes
 record.md                  the same page for the owner to read   composer renders
@@ -58,8 +59,9 @@ read_back.md               the same page for the owner to read   composer render
 provenance.json            corpus material that was reused       composer writes
 ```
 
-The build files sit beside them: `intake.json`, `blueprint_skeleton.json`,
-`fill.json`, `song.abc`, `song.report.json`, `song.validation.abc`. The
+The build files sit beside them: `budget.json`, `intake.json`,
+`blueprint_skeleton.json`, `fill.json`, `song.abc`, `song.report.json`,
+`song.validation.abc`, `craft.json`. The
 packager reads the same names and writes `out.zip`.
 
 In the unattended flow the interpreter writes `lyrics.txt` by splitting the
@@ -75,8 +77,8 @@ brief and delivery commands. It never composes or interprets. Card:
 ## Interpreter (subagent)
 
 Reads the owner's paste and writes the brief. It names the key, maqam, meter,
-tempo and the duration range, turns the request into checkable lines, and
-records style decisions. It does not choose a form, a melody or a bar. Card:
+tempo and the duration range, runs the length card to derive the ceiling, turns
+the request into checkable lines, and records style decisions. It does not choose a form, a melody or a bar. Card:
 `agents/interpreter.md`.
 
 ## Composer (subagent)
@@ -120,7 +122,8 @@ the four pages, and what was assumed. The chat is not the return contract.
 - One song, one folder.
 - Fixed names; tools never guess a path.
 - JSON is for tools, Markdown is for the owner, and a pair shares a prefix.
-- The archive keeps the pipeline order (00–14).
+- The archive keeps the pipeline order: slots 00–14, `15_trace.jsonl`,
+  then `16_work/` for the agent files.
 - No generated output inside a source folder. Songs live in `songs/` in a
   workspace, never inside the skill repository.
 

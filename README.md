@@ -9,7 +9,7 @@ measure; they do not compose. A report is a question, not an order.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.3.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.7.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -54,10 +54,12 @@ brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + 
    deliberately cut.
 4. **Form plan.** `paper.py form-plan` re-scans, turns the shape into
    `form_plan.json`, and grows any section whose `vocal_bars` cannot hold its
-   lines. The plan is mandatory; lyric headers never decide the form.
+   lines. The plan is mandatory; lyric headers never decide the form. Then
+   `paper.py plan` writes `plan.json`, which the composer fills with section
+   means, line ends, the hook and the climax before writing a note.
 5. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
    layout: tags, punctuation and line breaks are free, the word sequence is
-   not.
+   not. Copy the source to the working file once before the check.
 6. **Write.** Intake builds the mechanical skeleton from the brief and the plan.
    The composer writes `fill.json`, works anchors first, then fills, then
    subtracts.
@@ -81,6 +83,7 @@ lyrics_working.txt      the composer's layout
 brief.json              brief.md
 shape.json              shape.md
 form_plan.json
+plan.json
 lyrics_scan.json
 intake.json
 blueprint_skeleton.json
@@ -116,10 +119,12 @@ python3 scripts/song_state.py verify song
 python3 scripts/song_state.py done song --out-zip song/out.zip
 
 # Words
+cp song/lyrics.txt song/lyrics_working.txt
 python3 scripts/check_lyrics.py song
 python3 scripts/intake_lyrics.py --scan song/lyrics_working.txt -o song/lyrics_scan.json
 
 # Build
+# add --allow-dense "reason" when the form plan used --keep-bars
 python3 scripts/intake_lyrics.py --in song/lyrics_working.txt \
   -o song/intake.json --skeleton song/blueprint_skeleton.json \
   --form-plan song/form_plan.json --brief song/brief.json
@@ -182,19 +187,21 @@ To set the default agent by hand, add this to `opencode.json`:
 {"default_agent": "song"}
 ```
 
-Requires Python 3 and `abc2midi`. If it is missing: `apt-get update &&
+Requires Python 3. `abc2midi` is optional but recommended, because it adds a
+notation check to every run. If it is missing: `apt-get update &&
 apt-get install abcmidi`, `brew install abcMIDI`, or set
-`ABC2MIDI=/path/to/abc2midi`.
+`ABC2MIDI=/path/to/abc2midi`. The skill never installs packages; this is a
+local-host choice.
 
 ## Dist
 
 Three artifacts, three jobs:
 
-- `dist/abc-score-writer-0.3.3.skill` — the **runtime bundle**: the installed
+- `dist/abc-score-writer-0.3.5.skill` — the **runtime bundle**: the installed
   skill and the three agents. No tests, no docs, no project config.
-- `dist/abc-score-writer-0.3.3.zip` — the **source archive**: the full
+- `dist/abc-score-writer-0.3.5.zip` — the **source archive**: the full
   repository, including tests and docs.
-- `dist/abc-score-writer-0.3.3-claude.skill` — the **claude.ai upload**: the
+- `dist/abc-score-writer-0.3.5-claude.skill` — the **claude.ai upload**: the
   top folder is `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
 They are different files with different jobs. One runs in OpenCode; one is
@@ -205,7 +212,7 @@ uploaded to claude.ai; one is the record.
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.3.zip
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.7.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -218,4 +225,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   handoff and the unattended rule.
 - `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
-- `docs/archive/PLAN_0.3.3.md` — the design record for this release.
+- `docs/archive/PLAN_0.3.5.md` — the design record for this release.

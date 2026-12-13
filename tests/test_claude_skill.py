@@ -50,14 +50,27 @@ class ClaudeSkillTest(unittest.TestCase):
         self.assertNotIn("<", desc)
         self.assertNotIn(">", desc)
 
-    def test_no_agent_cards_or_run_state(self):
+    def test_no_agent_cards_or_opencode_state(self):
         self.assertFalse(any("/references/agents/" in n for n in self.names))
-        self.assertNotIn(f"{NAME}/scripts/song_state.py", self.names)
+        self.assertFalse(any(n.startswith(f"{NAME}/.opencode/")
+                             for n in self.names))
+        self.assertIn(f"{NAME}/scripts/paper.py", self.names)
 
     def test_paths_use_the_skill_variable(self):
         self.assertNotIn("<skill>/", self.skill)
         self.assertNotIn(".opencode/", self.skill)
         self.assertIn("$SKILL/scripts/", self.skill)
+
+    def test_phase_headings_match_the_repo(self):
+        with open(os.path.join(BASE, "SKILL.md"), encoding="utf-8") as f:
+            repo = f.read()
+        pattern = r"^##\s+(\d+\.\s+[^\n]+)$"
+        self.assertEqual(re.findall(pattern, self.skill, re.M),
+                         re.findall(pattern, repo, re.M))
+
+    def test_upload_does_not_ship_a_second_brief_schema(self):
+        self.assertNotIn(f"{NAME}/references/brief_guide.md", self.names)
+        self.assertIn("references/paper.md", self.skill)
 
 
 if __name__ == "__main__":

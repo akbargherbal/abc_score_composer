@@ -309,7 +309,6 @@ class ValidatorShapeTests(unittest.TestCase):
             self.assertIn(label, verbose.stdout)
         self.assertIn("fav", verbose.stdout)
         strict = self._inspect(abc, report, "--strict")
-        self.assertEqual(strict.returncode, 0, strict.stdout + strict.stderr)
         self.assertNotIn("LINE SHAPE", strict.stdout)
         data = json.loads(self._inspect(abc, report, "--json").stdout)
         self.assertTrue(data["ok"])

@@ -30,6 +30,7 @@ paper.py add record --bar 96 --what "tail changed, head kept" \
 paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
 
 paper.py check-brief <song-dir> [--require-parameters] [--require-duration]
+                          [--allow-long REASON]
 paper.py render-brief <song-dir>
 paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
 paper.py scan-lyrics <song-dir>
@@ -49,8 +50,11 @@ writes all four pages.
 
 ```json
 {"schema": "brief/1",
+ "spine": "a warrior cannot cry for his horse, so the song cries for him",
  "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
- "duration": {"min_seconds": 210, "max_seconds": 270},
+ "duration": {"min_seconds": 210, "max_seconds": 270,
+              "ceiling_seconds": 300, "natural_seconds": 240,
+              "bar_budget": 90},
  "assumed": ["maqam"],
  "assumptions": [
    {"field": "maqam", "value": "hijaz",
@@ -58,24 +62,67 @@ writes all four pages.
  "lines": [
    {"id": "B1", "role": "spine", "text": "..."},
    {"id": "B2", "role": "example", "text": "...", "checkable": "..."}],
+ "style_terms": [
+   {"term": "melismatic", "status": "kept", "target": "melisma"},
+   {"terms": ["massive choir", "symphonic metal"], "status": "adapted",
+    "target": "call_response",
+    "why": "two voices cannot carry a choir; the answer line does"},
+   {"term": "operatic intro", "status": "dropped",
+    "why": "the poem opens on a wound, not a stage",
+    "replaced_by": "a bare oud bar"}],
+ "targets": {"melisma": 1.4, "chorus_lift": 3, "ins_under_vocal": 0.5},
+ "waivers": [
+   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"}],
  "style_decisions": [
    {"kept": "...", "dropped": "...", "why": "..."}]}
 ```
+
+`spine` is one sentence: the thing the negotiation cannot spend. Everything
+else in the style is currency. `style_terms` is the machine ledger; each row
+has a `status` of `kept`, `adapted`, `scheduled` or `dropped`. A row names one
+`term` or a `terms` list when several words share the same fate; the group is
+marked together, not one row each.
+
+- `kept` names a target and the number in `targets`. Example: `melismatic` is
+  kept as `melisma` 1.4.
+- `adapted` names a target and a `why`. Example: `massive choir` becomes a
+  two-voice answer line.
+- `scheduled` names a `where` section and a `why`, and may name a target. It is
+  a real commitment only when the named section makes the sound; a quality
+  word applied to the whole song is `kept` or `adapted`, not `scheduled`.
+  Example: `symphonic metal` is scheduled in `verse_2`.
+- `dropped` carries a `why` and a `replaced_by`. Example: `operatic intro` is
+  dropped for a bare oud bar.
+
+A target key is from `references/style_targets.md`, its value is in range, and
+its direction is fixed in the code table. `waivers` names one of the five craft
+tests and a reason. `style_decisions` keeps its old meaning: the owner-facing
+note about a real choice. The ledger is complete without it.
 
 The parameters block is a field, not a numbered line. Its keys are exactly
 `key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.
 B1 is the spine. The tool numbers each added line B1, B2, ... and never
 renumbers.
 
-`duration` is the interpreter's time range for the finished song, in seconds.
+`duration` is the interpreter's time block for the finished song, in seconds.
 It is optional so an older brief still loads, but a live run writes it. The
-composer uses it to choose the bar count; it cannot change the tempo to make
-the arithmetic fit.
+numbers come from `scripts/song_budget.py`: `min_seconds` and `max_seconds` are
+what the owner asked for, `ceiling_seconds` is what the words can carry,
+`natural_seconds` is the lyric at the measured pace, and `bar_budget` is the
+bars at the brief's tempo and meter. `budget.json` may also carry the scan's
+`bars_needed` and the `tempo_table`: one row per tempo with bars, seconds, fit,
+syllables per bar and beats per syllable. `table_bars` is the count the rows
+use, and `bars_source` says whether it is the scan's need (`scan`) or a planned
+count passed with `--bars` (`planned`). The table chooses nothing; the
+interpreter writes the chosen tempo and its reason in `assumptions`. The
+composer builds to the bar budget and cannot change the tempo to make the
+arithmetic fit. A song under `min_seconds`
+is fine; a song over `ceiling_seconds` is not.
 
 In an unattended run every parameter is present. `assumed` names the values the
 interpreter chose; `assumptions` gives the field, the matching value and the
 reason. `check-brief --require-parameters` makes all four mandatory.
-`--require-duration` makes the range mandatory for a live run.
+`--require-duration` makes the duration block mandatory for a live run.
 
 `check-brief` rules:
 
@@ -83,19 +130,34 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   `metre`;
 - `key` and `maqam` are non-empty strings; `meter` is `N/D`; `tempo` is an
   integer from 20 to 300;
-- `duration`, when present, is an object with exactly `min_seconds` and
-  `max_seconds`, both integers from 30 to 1800, and `min_seconds` is smaller
-  than `max_seconds`;
+- `duration`, when present, is an object with `min_seconds` and `max_seconds`,
+  both integers from 30 to 1800, and `min_seconds` is smaller than
+  `max_seconds`;
+- `ceiling_seconds` is required and is an integer from 30 to 1800;
+  `natural_seconds`, when present, is an integer from 1 to 1800; `bar_budget`,
+  when present, is a positive integer;
+- `max_seconds` must not exceed `ceiling_seconds`. `allow_long` is a non-empty
+  reason that lifts that one rule, and `check-brief --allow-long REASON` writes
+  it into the brief;
 - `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
   `exclusion` or `example`; text is non-empty; at least one line is a spine;
-- `style_decisions` is a list of objects with non-empty `kept`, `dropped` and
-  `why`;
+- `style_decisions`, when present, is a list of objects with non-empty
+  `kept`, `dropped` and `why`;
+- `spine` is one non-empty sentence. `check-brief --require-style` makes it and
+  a non-empty `style_terms` ledger mandatory for a live run;
+- `style_terms` rows follow the status rules above; a term cannot disappear,
+  and a `kept` target must have its number in `targets`;
+- `targets` keys come from `references/style_targets.md`, values are numbers in
+  range, and the direction is in `scripts/style_targets.py`;
+- `waivers` names a craft test (`phrasing`, `tessitura`, `variation`,
+  `counterpoint` or `climax`), has `kind: test` and a non-empty reason;
 - `assumed` is a list of parameter names; `assumptions` covers every assumed
   field with the same value and a reason.
 
 `render-brief` marks an assumed parameter on its line:
 `- **Maqam:** kurd (assumed: the style names Kurdish)`. A duration renders as
-`- **Duration:** 3:30-4:30 (210-270 s)`.
+`- **Duration:** 3:30-4:30 (210-270 s)`, with the ceiling and the natural pace
+on the line below. A recorded override renders as `- **Length override:** ...`.
 
 ## The shape
 
@@ -150,21 +212,89 @@ The five questions are fixed: `stop`, `height`, `return`, `second_line`,
 did not deliver. The text must still name what happened. `check` accepts an
 admission and rejects an empty answer.
 
+A live run writes the read-back from the score instead:
+
+```bash
+python3 scripts/paper.py measure-readback <song-dir> --craft craft.json
+```
+
+Each answer then carries a `measured` block and a generated `text`, plus one
+top-level `"measured": true`. A line counts as ending with a rest when its last
+sung bar has a trailing rest or the bar after it has no vocal notes; the
+phrasing gate and the sentence then agree.
+
+```json
+{"schema": "read_back/1", "measured": true, "answers": [
+  {"question": "height",
+   "measured": {"means": {"verse_1": 65, "verse_2": 67.1}, "chorus_lift": 6.0},
+   "text": "verse_2 +2.1 st against verse_1; chorus +6.0 st above the verse mean"}]}
+```
+
+`paper.py check --craft craft.json` recomputes the numbers from the craft file
+and fails when a `measured` block was edited. An `explain` is allowed only when
+that question's test failed; a pass with an excuse fails the check. The old
+`add readback` route remains for a song with no report.
+
 ## The form plan
 
 `paper.py scan-lyrics` measures the words and writes `lyrics_scan.json`. It
 reads `lyrics_working.txt` once that file exists, otherwise `lyrics.txt`.
 
-`paper.py form-plan` reads the shape's order, bars, kinds, voice split, metre
-changes and copy/tag fields, and writes `form_plan.json` in the existing
-`form_plan/1` schema. It re-scans the words first, so a missing or stale scan
-cannot under-budget the plan. If a section's `vocal_bars` are too few to hold
-its scanned lines, it grows them, adds the same delta to `bars`, writes the
+`paper.py form-plan` is a dry run by default. It reads the shape's order,
+bars, kinds, voice split, metre changes and copy/tag fields, re-scans the words
+first, and prints the proposed changes plus the total bars and seconds. Neither
+`form_plan.json` nor `shape.json` is written without `--apply`; the scan it
+refreshes is measured, not a choice. The scan is always fresh, so a missing or
+stale file cannot under-budget the plan.
+
+Matching starts from the member's `source`, then `id`. A display name or `kind`
+matches only when it points to one scan section, so two choruses named "Chorus"
+keep separate budgets. If a section's `vocal_bars` are too few to hold its
+scanned lines, `--apply` grows them, adds the same delta to `bars`, writes the
 correction into `shape.json`, and prints every change. It warns when a section
-owns words but budgets zero vocal bars, and when a vocal section matches no
-scan section. It never writes density or intensity. Fix the plan by hand if the
-shape cannot express something; `check` then proves the plan still matches the
-shape.
+owns words but budgets zero vocal bars, and when a vocal section matches no scan
+section.
+
+Before writing, `--apply` computes `total_bars × beats × 60 / tempo`. If that
+is over the brief's `ceiling_seconds`, it writes neither file and exits 2 with
+the bars, seconds and ceiling. Return the brief for a faster tempo, or pass
+`--keep-bars "why"` to write the shape as written; the reason lands in
+`form_plan.keep_bars.reason` and intake then takes `--allow-dense "why"`. A
+written shape that is itself over the ceiling still exits 2; only
+`check-brief --allow-long "why"` accepts it. The command never writes density
+or intensity. Fix the plan by hand if the shape cannot express something;
+`check` then proves the plan still matches the shape.
+
+## The plan
+
+`plan.json` is the musical plan, committed before the fill. Accepted values for
+every field are in `references/inputs.md`.
+
+```json
+{"schema": "plan/1", "form": "mazhab",
+ "sections": [
+   {"id": "verse_1", "mean_pitch": 66, "texture": "medium",
+    "voices": ["voc", "oud"], "second_voice": "answer"}],
+ "lines": [{"id": "verse_1.L1", "cadence": "open", "end_degree": "5"}],
+ "hook": {"bars": [11, 12, 13, 14],
+          "statements": [{"bar": 11, "change": "none"},
+                         {"bar": 51, "change": "tail"}]},
+ "climax": {"bar": 45, "prepared_by": "verse_2"}}
+```
+
+`paper.py plan <song-dir>` writes the template from `shape.json` and
+`lyrics_scan.json`: every section and line is present, and each `mean_pitch`
+is empty for the composer to fill. `paper.py check --require-plan` checks the
+schema, that every shape section and scan line appears once, that every
+required field is filled, and that the hook and climax bars fall inside the
+song.
+
+`validate_and_inspect.py --plan plan.json` measures the score against it: a
+section mean within two semitones (the mean is unweighted), a claimed order
+with the right sign, each line's end degree, the highest vocal bar for the
+climax, hook statements at distinct bars with a changed rhythm in the last two
+vocal bars of at least one statement, and the promised second voice. A mismatch
+prints the measured delta and exits 1 under `--strict`.
 
 ## What `check` resolves
 

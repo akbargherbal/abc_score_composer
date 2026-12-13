@@ -239,5 +239,33 @@ class AuthorFillTests(unittest.TestCase):
             self.assertTrue(str(row[3]).startswith("@v1.L1:"))
 
 
+    def test_a_trailing_answer_bar_with_empty_syl_is_left_alone(self):
+        """0.3.6 W5: a 3+1 line cuts into 3 bars and keeps the rest bar."""
+        skeleton = {"meta": {"meter": "2/4", "key": "Dm"}, "sections": [
+            {"id": "v1", "kind": "verse", "bars": [
+                {"syl": "@v1.L1:1-3"}, {"syl": "@v1.L1:4-6"},
+                {"syl": "@v1.L1:7-9"}, {"syl": ""}]}]}
+        skel_path = self.path("skeleton.json")
+        with open(skel_path, "w", encoding="utf-8") as f:
+            json.dump(skeleton, f)
+        intake_path = self.path("intake.json")
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump({"lines": [{"id": "v1.L1",
+                                  "syllables": ["a"] * 9}]}, f)
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v1.L1": "1:.5 b2:.5 1:1 | 5:.5 4:.5 3:1 | "
+                                "2:.5 1:.5 b2:1"}, f)
+        out = self.path("fill.json")
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", skel_path, "--lines", lines_path,
+                 "--out", out, "--derive-syl", "--intake", intake_path])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        rows = load(out)["fill"]["v1"]
+        self.assertEqual(len(rows), 4)
+        self.assertEqual([sung_groups(row[0]) for row in rows], [3, 3, 3, 0])
+        self.assertEqual(rows[3], ["rest", "rest"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

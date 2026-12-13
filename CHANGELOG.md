@@ -1,5 +1,232 @@
 # Changelog
 
+## 0.3.7
+
+**The truth in the small print.** The 0.3.6 run passed every gate and still
+made the agent work around the pages. Intake was described as building a 3+1
+line it never builds. One page said `--strict-density`; the compressed path
+needs `--allow-dense`. The loop listed a working lyric no step created. The
+hook check was rhythm-only in code while two pages said "tail or pitch". The
+budget card could not answer a planned bar count. The read-back ignored the
+answer bar the phrasing gate counted. This release makes the words match the
+tools, adds one budget option, and moves no craft gate or threshold.
+
+### The pages say what the tools do
+
+- **The 3+1 line is a hand step.** Intake splits a section's vocal bars across
+  its lines by syllable share. `SKILL.md` §4 and `references/inputs.md` now say
+  to move the syllables into the first three bars, empty the last bar's `syl`
+  and fill it with `rest`. An intake option that reserves the answer bar is
+  0.4.0 work. The 0.3.6 E2E log carries a dated correction.
+- **Both intake commands are shown.** §5, the composer and the README print a
+  natural pair and a compressed pair side by side; the `--allow-dense` reason
+  must match `form_plan.keep_bars.reason`.
+- **The working lyric is created.** The loop copies `lyrics.txt` to
+  `lyrics_working.txt` before the first scan and edits only the working file.
+  `check_lyrics.py` names the copy when the file is missing.
+- **The hook check is rhythm-only.** The plan compares the last two vocal bars
+  of each hook statement by rhythm. The variation gate is the check that
+  accepts a changed tail or a different pitch sequence.
+- **The measures are defined.** `mean_pitch` is an unweighted note mean within
+  two semitones; a return is counted per two-bar cell. The read-back says
+  "returning cell(s)".
+- **The counterpoint numbers name their section sets.** The card counts the
+  eligible non-final sections of 8+ sung bars with an instrument line; the
+  read-back counts every section with an instrument line. Both sentences name
+  the set; the gate is unchanged.
+- **The decoration sentence is gone.** `references/inputs.md` no longer invites
+  ornamenting line ends to reach a target.
+
+### The tools tell one more truth
+
+- **`song_budget.py --bars N`** answers the room table for a planned bar count
+  instead of the scan's need. `bars_needed` and `bar_budget` stay measured; the
+  card says "planned N bars". Below one beat per syllable the card adds one
+  warning, never a gate.
+- **The read-back counts an answer bar.** A line ends with a rest when its last
+  sung bar trails off or the next bar is a full-bar vocal rest. The phrasing
+  gate is untouched. The shipped craft example now reads 6 of 6.
+- **`author_fill.py --merge` is on the page.** Write `ins` once; re-cut the
+  vocal without losing the instrument line.
+- **The claude.ai environment names the folder.** `/mnt/user-data/outputs/`,
+  `present_files` or `SendUserFile`, and `out.zip` as the delivery with
+  `09_song.abc` inside.
+
+### The suite tells the truth without `abc2midi`
+
+A missing binary is soft in the skill, so it is soft in the tests. The
+must-pass set allows the soft `NOTATION not checked` line, and the fail-card
+word count has its own expected value on each host.
+
+The mandatory-reading budget moves from 14,000 to 15,300 B to hold the new
+pages. It is a reading-cost ledger, not a song gate.
+
+## 0.3.6
+
+**Rules that agree, and an example that passes.** The 0.3.5 run passed notation
+and still cost a lot of tokens. The agent hand-wrote a required file and built
+a rhythm generator to beat a 0.75 variation gate that sat above every real
+song, while the same gate punished the returning cell the skill asked for. This
+release makes the rule and the metric the same rule, and gives a too-long lyric
+a legal door.
+
+### The tools tell the truth
+
+- **The plan line lookup uses the dotted id.** `validate_and_inspect.py --plan`
+  finds `verse_1.L1` instead of reporting "no line end" for every line.
+- **One `16_work/` prefix.** A file at `16_work/compose.py` appears once in the
+  zip and the trace; two files that map to one name are refused by name.
+- **The read-back says what it measured.** `measure-readback` writes a bar where
+  the measurement has one, and the page prints `bar N`, `measured` or
+  `admission` instead of calling every answer an admission.
+- **A missing `abc2midi` is soft.** The card says `NOTATION not checked
+  (abc2midi missing)` and a clean score exits 0. A present binary that reports
+  a problem is still hard. The skill names no package manager.
+- **The scan says which tempo its seconds use.** `est_bars` never depended on
+  tempo; the card now says so and names the placeholder or the brief tempo
+  instead of looking authoritative.
+
+### The too-long lyric
+
+- **`form-plan --keep-bars "why"` is the legal door.** It skips the growth,
+  writes `form_plan.json` from the written bars, and stores the reason in
+  `form_plan.keep_bars`. Intake then takes `--allow-dense` with the same
+  reason. The ceiling check stays on the written shape.
+- **The 3-plus-1 line is taught.** Three sung bars and one answer bar per line;
+  the last skeleton bar has `syl: ""` and its fill row starts with `rest`. The
+  breath check counts that answer bar as the singer's space.
+- **`--allow-dense` is in the skill.** Both intake forms are shown with a
+  reason; the refusal message names both flags.
+- **`form-plan` stops warning about intro and interlude.** They have no words to
+  match.
+
+### Variation and the return
+
+- **`variation_bars` is 0.28.** That is the band already measured from the four
+  reference takes; 0.75 was above every real song. The gate stays hard.
+- **The craft card asks for a returning cell.** A cell is two sung bars; a
+  return is a later cell in another section with the same head rhythm and a
+  changed tail or changed pitch. A song of unique bars fails it.
+- **The shipped craft example passes 5/5.** `assets/example_craft_*` carries a
+  return, a 3+1 answer bar, a three-pitch instrument phrase and a prepared
+  climax; a test guards it. The old example teaches the fill grammar only.
+
+### One authoring page
+
+- **`references/inputs.md` lists every accepted plan and fill value.** Plan
+  enums, the fill envelope, rest bars, key and range, the two command names,
+  melisma and merged verses are in one place, and a test compares the page to
+  the code.
+- **A seven-step fast path is in `SKILL.md`.** Scan, budget, brief, form plan,
+  fill, inspect, package.
+
+### The ledger and the record
+
+- **One ledger row may cover a group.** `terms: ["...", "..."]` carries one
+  status and one fate when the words share it; a duplicate or empty group
+  fails.
+- **The record has a minimum, not a quota.** One entry at each anchor the shape
+  names, `serves` may be `-`, and more is optional.
+
+## 0.3.5
+
+**The score now has to prove it kept the brief.** The 0.3.4 run passed every
+notation gate and still sounded plain: 1.08 notes per syllable, 0.65 distinct
+bar patterns, a two-note oud answer, and a read-back that claimed a lift it did
+not measure. This release puts the style words and the ear tests into the run.
+
+### The brief and the length
+
+- **The brief carries a spine and a style ledger.** Every style word is kept,
+  adapted, scheduled or dropped, and each row carries its price. Declared
+  targets have numbers; the interpreter may waive a test only with a reason.
+- **The tempo is chosen from a room table before the brief.** The scan supplies
+  the form's bars, the table shows seconds and beats per syllable at each
+  tempo, and the first fitting tempo is marked. The composer cannot change it.
+
+### The form and the plan
+
+- **`form-plan` is a dry run.** It prints the proposed growth and the total
+  bars and seconds; `--apply` writes. A growth past the brief's ceiling is
+  refused with both numbers. Two choruses with the same name keep separate
+  budgets.
+- **`plan.json` comes before the fill.** It commits section means, line ends,
+  the hook and the climax. `validate_and_inspect.py --plan` measures the score
+  against them and prints the delta.
+
+### The ear tests
+
+- **The five tests are a hard craft report.** Phrasing, tessitura, variation,
+  counterpoint and climax, plus every declared target, appear on the card.
+  `--strict` fails a `FAIL` row unless the brief waived it. A bare ABC prints
+  `CRAFT not checked (no report)` and does not gate.
+- **The read-back is measured.** `paper.py measure-readback` writes the five
+  numbers and a generated sentence; `check --craft` rejects an edited number
+  and an excuse on a passing answer. `--contour` and `--matrix` are reviewer
+  views.
+- **The composer has a numbered revision loop.** Inspect, revise the named
+  unit, recompile, up to three passes. The `song` agent re-runs the craft gate
+  and `song_state.py verify` checks the plan, the craft summary and the zip.
+
+### Build and evidence
+
+- **One build, one truth.** `install.sh` and the three release artifacts share
+  one source; `build_claude_skill.py --check` proves the claude upload matches.
+- **The reviewed 0.3.4 pack is a fixture and an archive.** It reproduces the
+  baseline: 1.08 notes per syllable, 0.65 distinct bars, +1.4 st verse lift, no
+  full-bar verse rest, two-note answers, and the same fail set.
+- **The mandatory-reading limit rises by 2,700 B.** The new rules are in
+  `SKILL.md`; the numbers stay in the references.
+
+## 0.3.4
+
+**The length comes from the words, and the corpus is finally offered.** The
+0.3.3 run made a 6:19 song that passed every check and sounded boring. 342
+syllables over 379 s is one syllable every 1.1 s; the same words hold about
+3:08 at the measured pace and 4:25 at the outer envelope. No step compared the
+two, and one field said `over: 0` without measuring anything. The model also
+never saw a rhythm shape, so it used four for the whole song.
+
+### Length
+
+- **`scripts/song_budget.py` is the length card.** It derives letters → natural
+  seconds → ceiling → bars at the brief's tempo and meter, and estimates
+  syllables per bar. Nothing is stored between runs.
+- **The brief carries the ceiling.** `duration` gains `ceiling_seconds`,
+  `natural_seconds` and `bar_budget`. `check-brief` rejects a `max_seconds`
+  above the ceiling; `--allow-long "reason"` records the one exception.
+- **The end check is one inequality.** `compile_abc.py` fails `duration_over`
+  when the file is longer than the brief's ceiling, and names the bars to cut.
+  Under is silence; a shorter song is normal.
+- **Intake stops claiming zero.** It reports the skeleton's seconds against the
+  ceiling when a brief is present, and `null` when it cannot measure.
+- **The interpreter may count.** It gets exactly one shell command,
+  `song_budget.py`; it still writes no notes and no ABC.
+
+### Rhythm
+
+- **`assets/rhythm_vocab.json` is built from the phrase bank.** 39 phrases cut
+  cleanly into 84 bars at 4/4, giving 62 distinct bar rhythms, durations only.
+  Nine phrases whose notes cross a bar line are left out and counted.
+- **`scripts/rhythm_menu.py` offers, and chooses nothing.** For every sung bar
+  it lists the corpus shapes with the same syllable count, most common first,
+  and prints how many corpus bars use that count. A thin count falls back to
+  the nearest shape and never fails.
+- **The hand-made cell library and the assign-every-duration plan are gone.**
+  Choice of `1 1 2` over `1 2 1` is phrasing, and phrasing belongs to the
+  composer.
+
+### Eyes and record
+
+- **One long-note definition.** A long note is one second at the score tempo,
+  everywhere; `measure_targets.py` no longer counts one beat.
+- **The length card shows the ceiling beside the song**, with seconds per
+  syllable and syllables per sung bar. Reviewer only; no new gate.
+- **The pack explains itself.** `15_trace.jsonl` names every packaged file with
+  its size and sha256, plus the skill version and input hashes; `16_work/`
+  carries the agent's own scripts. `provenance.json` stays the reuse ledger and
+  an empty `{}` is refused.
+
 ## 0.3.3
 
 **Each rule now says why it exists.** The 0.3.2 run was 7:00 long and sounded

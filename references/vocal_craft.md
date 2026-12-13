@@ -83,17 +83,26 @@ What the ear gets:
 
 The matching intro, chorus and outro are in
 `assets/example_blueprint.json`; the compiled result is
-`assets/example_song.abc`.
+`assets/example_song.abc`. That file teaches the fill grammar; it is not the
+craft model.
+
+The craft model is `assets/example_craft_blueprint_skeleton.json` with
+`assets/example_craft_fill.json`: it passes all five ear tests, carries a
+returning cell with a changed tail, has one full-bar answer bar per sung
+section, and rises to a prepared climax. Use it when a bar needs an example of
+a score that passes the card.
 
 The `ins` line here demonstrates bar-filling grammar, not the reference
 texture; see **Instrument texture** below.
 
 ## Instrument texture (reference)
 
-The instrument is a respondent, not a bed. In a bar where the voice sings it
-may rest, or answer in the rest the voice leaves at the bar's end. It speaks in
-vocal gaps, at line ends, and in the vocal-silent bars between phrases. A pad
-is a choice, not the default; name it in the brief when you want one.
+The second voice carries at least one phrase of three or more distinct pitches
+in every non-final section where it has a written line — an answer, a
+counter-melody or an interlude line. It is not a continuous accompaniment under
+every syllable; a pad is a named choice. A held note over one bar is a pedal,
+marked in the plan. "Subtract notes that only decorate" applies to the phrase,
+not to every note.
 
 Two bars (2/4):
 

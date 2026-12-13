@@ -54,12 +54,25 @@ reviewer view. They are the owner's material. If you need one, report it.
 1. **Brief.** Read `brief.json`. If a parameter or the duration range is
    missing, stop and report it.
 2. **Shape.** Build `shape.json` before a note. Render `shape.md`.
-3. **Form plan.** Generate `form_plan.json`. The lyric headers never decide the form.
-4. **Words.** Keep the source word order. Tags, punctuation and line breaks are free.
-5. **Write.** Run intake with `--strict-density`, then write the fill.
-6. **Inspect.** Compile, fix every hard gate, change the smallest unit.
-7. **Read-back and record, then deliver.** Answer the five questions, write
-   `record.json`, render, check, package.
+3. **Form plan.** Run `paper.py form-plan` and read the dry run; then run it
+   with `--apply`. The lyric headers never decide the form. If it refuses a
+   growth over the ceiling, send the brief back to the interpreter; never raise
+   the tempo here. Then run `paper.py plan` and fill `plan.json`; `check
+   --require-plan` must pass before you write.
+4. **Words.** Copy `lyrics.txt` to `lyrics_working.txt` once, then lay out the
+   working file. Keep the source word order. Tags, punctuation and line breaks
+   are free.
+5. **Write.** Run intake with `--strict-density` for a natural length, or with
+   `--allow-dense "reason"` for a compressed form whose reason matches
+   `form_plan.keep_bars.reason`. Then write the fill.
+6. **Inspect and revise.** Compile, then run the inspector with `--craft-out
+   craft.json --plan plan.json --strict`. Read every fail by name, revise that
+   one bar or phrase, and recompile. Up to three passes. Do not package while
+   an unwaived craft test fails.
+7. **Read-back and record, then deliver.** Run `measure-readback`, write
+   `record.json`, render, check, package. Your final line names the craft
+   summary, every fail or waiver, and every style term with its status and
+   price.
 
 The detail for each step is in `SKILL.md`. Do not keep a second copy here.
 

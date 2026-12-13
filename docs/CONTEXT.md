@@ -15,8 +15,8 @@ form built from lyric headers.
 The 0.3.2 run was 7:00 and sounded regular.
 
 1. **Length is arithmetic.** Time = bars × beats ÷ tempo. The run made 147 bars
-   at 84 BPM. The interpreter sets the tempo and a duration range; the composer
-   spends it.
+   at 84 BPM. The interpreter sets the tempo, runs `song_budget.py`, and writes
+   the lyric's derived ceiling into the brief; the composer spends up to it.
 2. **Monotony is composition.** The run sang for 231 s without a rest, used few
    bar rhythms, and kept the oud under every vocal bar. The five writing
    questions fix the stop, height, return, second line and peak.
@@ -55,20 +55,23 @@ shape and is mandatory; it re-scans, grows a short section and mirrors the
 correction into the shape. The fill answers the five questions in `SKILL.md`
 §5, then subtracts.
 
-## Four paper artifacts
+## Paper artifacts and sources
 
 | Artifact | JSON | Page | Who writes it |
 |---|---|---|---|
 | Brief | `brief.json` | `brief.md` | interpreter |
 | Shape | `shape.json` | `shape.md` | composer |
+| Form plan | `form_plan.json` | — | composer |
+| Plan | `plan.json` | — | composer |
 | Record | `record.json` | `record.md` | composer |
 | Read-back | `read_back.json` | `read_back.md` | composer |
 
-`paper.py` owns the format: `init`, `add`, `scan-lyrics`, `form-plan`,
-`render`, `check`, `render-brief` and `check-brief`. `check-brief` validates
-the brief schema, its assumed fields and its duration range before the composer
-starts. `check` resolves citations only: every `serves` is a `-`, a `B#` or an
-`R#`; every bar exists; the plan matches the shape.
+`paper.py` owns the format: `init`, `add`, `scan-lyrics`, `form-plan`, `plan`,
+`measure-readback`, `render`, `check`, `render-brief` and `check-brief`.
+`check-brief` validates the brief schema, its assumed fields, its duration
+range and its ceiling before the composer starts. `check` resolves citations,
+the form plan and the committed plan; `check --craft` also compares the stated
+read-back with the measured craft report.
 
 ## The song folder
 
@@ -111,7 +114,7 @@ The composer does not read seeds, p50s or target bands while writing.
 ## Vocabulary
 
 - **Brief** — the interpreter's reading, with key, maqam, meter, tempo, the
-  duration range and the numbered lines.
+  owner's duration range, the derived ceiling and the numbered lines.
 - **Shape** — the page the owner hears: sections, bars, voice split, relations,
   anchors, cut.
 - **Bayt** — one poem unit: sadr (first hemistich) and ajuz (second).

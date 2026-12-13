@@ -278,9 +278,14 @@ class AssetTests(unittest.TestCase):
         # 0.2.21 keeps the card to the hard-gate line, the measured range and
         # the DURATION reference; the default targets and the range gate are
         # gone.  0.2.22 adds the native-format error on the forced failure
-        # (the mutation breaks the paired-group bar count).
-        self.assertEqual(data["card_ok_words"], 13)
-        self.assertEqual(data["card_fail_words"], 55)
+        # (the mutation breaks the paired-group bar count). 0.3.6 adds the
+        # variation return detail and the abc2midi missing line.  0.3.7 says
+        # "returning cell(s)" and "eligible section(s)".
+        self.assertEqual(data["card_ok_words"], 93)
+        if binary:
+            self.assertEqual(data["card_fail_words"], 137)
+        else:
+            self.assertEqual(data["card_fail_words"], 117)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

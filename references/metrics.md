@@ -42,7 +42,7 @@ compiler report records `native.stop_bars`, `native.file_bars` and
 `native.file_seconds`; `bars` and `predicted_seconds` stay the musical values.
 The file may therefore be one bar longer than the measured score.
 
-## Duration window
+## Duration window, ceiling and the gate
 
 From 0.2.15 a lyric with 400–800 Arabic letters is sized by the p95 fit, not
 the old 0.371 s/letter ceiling. `cap` is `111.1 + 0.3126 × N` rounded to ten
@@ -51,11 +51,22 @@ down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 220 s.
 328–399 and 801–829 use the same window with a thin-data notice; outside
 328–829 the legacy 0.371 s/letter cap is kept; the composer sets the tempo.
 
-The window is a **reference**, not a gate. Intake may suggest 4-bar
-instrumental blocks (intro and outro first, then interludes) to reach it; the
-composer decides the form. There is no non-vocal share cap and no automatic
-tempo walk. A tempo in the brief is used as given; otherwise the skeleton
-carries a neutral placeholder and the composer sets `meta.tempo`.
+`song_budget.py` prints that chain as one card: letters → natural seconds →
+`max` as the ceiling → bars at the brief's tempo and meter. The interpreter
+copies the numbers into `brief.json`. The window's `min` is a note, not a
+floor; a shorter song is normal.
+
+`max` is the one hard length number. `paper.py check-brief` rejects a
+`duration.max_seconds` above `ceiling_seconds`; `compile_abc.py` fails
+`duration_over` when the finished file is longer, and names the bars to cut.
+A non-empty `duration.allow_long` is the only way past either check, and it is
+part of the pack.
+
+The window itself stays a reference. Intake may suggest 4-bar instrumental
+blocks (intro and outro first, then interludes) to reach it; the composer
+decides the form. There is no non-vocal share cap and no automatic tempo walk.
+A tempo in the brief is used as given; otherwise the skeleton carries a neutral
+placeholder and the composer sets `meta.tempo`.
 
 | Metric | What it measures | Formula | Band | Source | Note |
 |---|---|---|---|---|---|
@@ -100,6 +111,12 @@ default card shows none of them.
 | `onsets_per_beat` | How busy the vocal line is. | vocal notes ÷ vocal beats | max 2.17 | target_profile.bands.onsets_per_beat_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `long_note_share` | Share of vocal notes held for at least one second. | notes ≥ 1 s ÷ vocal notes | max 0.10 | target_profile.bands.long_note_share_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `rhythm_variety` | How many different bar rhythms the song uses. | distinct `(type, duration)` bar patterns ÷ sung bars | min 0.28 | target_profile.bands.rhythm_variety_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `seconds_per_syllable` | How much time each sung syllable gets. | total seconds ÷ lyric syllables | — | derived | Above the natural 0.371 s/letter pace, the words are being held. |
+| `syllables_per_sung_bar` | How dense the vocal line is. | lyric syllables ÷ bars that carry a vocal note | — | derived | A report; the corpus vocabulary is optional material, never a target. |
+| `ceiling_seconds` | The length the lyric can carry. | p95 window `max` for the letter count | — | derived | `measure_targets.py` prints it beside the score and shows the difference. |
+| `bars_needed` | Bars the lyric's form needs. | sum of `lyrics_scan.json` line `est_bars` | — | derived | The tempo table holds these bars while it moves the tempo. |
+| `beats_per_syllable` | Room a syllable has at a tempo. | bars × beats per bar ÷ scan syllables | — | derived | The honest melisma room; higher means more space. |
+| `tempo_table` | Every tempo in the requested range with its cost. | bars, seconds, fit, syllables/bar, beats/syllable | — | derived | The first fitting tempo is marked; it never changes the words or the ceiling. |
 
 ## Structural thresholds
 
@@ -117,6 +134,13 @@ default card shows none of them.
 | `verse_register_range_min` | Fallback range for a verse with no target profile. | semitones | value 12 | craft_thresholds.thresholds.verse_register_range_min | Verbose/JSON only; no order. |
 | `rhythm_variety` | Same as the reference row, used by the variety check. | distinct bar rhythms ÷ sung bars | value 0.28 | craft_thresholds.thresholds.rhythm_variety_min | Verbose/JSON only; no order. |
 | `contour_overlap` | How alike two lines' melodic contours are; used by the variety check. | mean Jaccard overlap | value 0.80 | craft_thresholds.thresholds.contour_overlap_max | Verbose/JSON only; no order. Low confidence (n=1 sectioned file). |
+| `phrasing` | Full-bar vocal rests a sung section needs. | rests per sung section | value 1 | craft_thresholds.thresholds.phrasing | Hard gate: every verse/chorus of 8+ sung bars needs one. |
+| `tessitura_chorus` | Height move a chorus must carry. | chorus mean − verse mean, semitones | value 3.0 | craft_thresholds.thresholds.tessitura_chorus | Hard gate: one clear height move, chorus or outer sections. |
+| `tessitura_outer` | Height move the first and last sections may carry instead. | last mean − first mean, semitones, either direction | value 2.0 | craft_thresholds.thresholds.tessitura_outer | Hard gate: either this or the chorus lift. |
+| `variation_bars` | Distinct bar patterns a score needs. | distinct (type, duration) patterns ÷ sung bars | value 0.28 | craft_thresholds.thresholds.variation_bars | Hard gate: this, cadence types, and a returning cell with a changed tail or pitch must all pass. |
+| `variation_cadences` | Distinct cadence types a score needs. | distinct (end degree, end rhythm) pairs | value 3 | craft_thresholds.thresholds.variation_cadences | Hard gate: both this and bar patterns must pass. |
+| `counterpoint_pitches` | Pitches that make an instrument phrase. | distinct pitches in one run | value 3 | craft_thresholds.thresholds.counterpoint_pitches | Hard gate: each non-final section of 8+ sung bars with an instrument line. |
+| `climax_margin` | How far the peak must stand above the next bar. | semitones | value 2.0 | craft_thresholds.thresholds.climax_margin | Hard gate: the plan's climax bar must be the peak and prepared. |
 
 ## `rhythm_variety` is pitch-blind
 
@@ -126,16 +150,28 @@ The ratio is distinct patterns ÷ sung bars. A copied chorus counts once, so a
 verbatim repeat neither raises nor lowers it. With fixed group counts the
 ceiling is **not** about 0.2: varying how each bar is split raises the ratio,
 and a run of copied bar templates lowers it. This is a pitch-blind description
-for the reviewer; it never asks the composer to avoid reuse.
+of the gate: it asks for at least 0.28 distinct patterns and for one cell that
+returns with a changed tail or pitch. Reuse is wanted in that one return and
+bounded everywhere else. A return is counted per cell, and a cell is two sung
+bars.
+
+The plan's hook check is not this gate. It compares the last two vocal bars of
+each hook statement by rhythm only; a pitch-only change fails it. This gate
+accepts a changed tail or a different pitch sequence.
 
 ## Hard gates and context
 
 Only these block delivery: `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
 `bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
-`bad_section`, any abc2midi error/warning, and `DURATION unrepresentable`.
-The lyric `DURATION` window is a reference, not a gate (see Duration window).
-`TARGET edited` is provenance: restore the value intake wrote, or explain the
-edit to the owner.
+`bad_section`, any abc2midi error/warning, `duration_over`, `empty_provenance`,
+and `DURATION unrepresentable`. The lyric window itself is a reference; only
+its `max`, carried in the brief as `ceiling_seconds`, is a gate.
+
+When a `song.report.json` is present, the five craft tests and every declared
+style target are gates too: a `FAIL` row closes `--strict` unless the
+interpreter waived that test in the brief. `TARGET edited` and an edited waiver
+are hard gates now: restore what intake copied, or write the change into the
+brief before the run.
 
 Everything else in this file is context. A declared trait may be listed in
 `meta.flag_exceptions` with a reason; the JSON prints `ACCEPTED` instead of

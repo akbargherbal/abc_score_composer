@@ -20,27 +20,34 @@ SKILL_ID="abc-score-writer"
 ALLOWLIST=(
   SKILL.md
   references/blueprint_schema.md
+  references/inputs.md
   references/metrics.md
   references/vocal_craft.md
   references/maqam.md
   references/corpus.md
   references/paper.md
   references/gates.md
+  references/style_targets.md
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json
   assets/corpus_profile.json
   assets/corpus_fingerprints.bin
   assets/phrase_bank.json
+  assets/rhythm_vocab.json
   assets/example_prompt.txt
   assets/example_intake.json
   assets/example_blueprint_skeleton.json
   assets/example_fill.json
   assets/example_blueprint.json
   assets/example_song.abc
+  assets/example_craft_blueprint_skeleton.json
+  assets/example_craft_fill.json
+  assets/example_craft_intake.json
   scripts/abc_common.py
   scripts/check_lyrics.py
   scripts/author_fill.py
+  scripts/build_rhythm_vocab.py
   scripts/compile_abc.py
   scripts/corpus_use.py
   scripts/craft_checks.py
@@ -51,7 +58,11 @@ ALLOWLIST=(
   scripts/paper.py
   scripts/package_out.py
   scripts/prosody_weight.py
+  scripts/rhythm_menu.py
+  scripts/scaffold_fill.py
+  scripts/song_budget.py
   scripts/song_state.py
+  scripts/style_targets.py
   scripts/validate_and_inspect.py
 )
 

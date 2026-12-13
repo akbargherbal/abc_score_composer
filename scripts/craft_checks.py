@@ -29,6 +29,13 @@ DEFAULTS = {
     "rhythm_variety_min": 0.28,
     "contour_overlap_max": 0.80,
     "very_short_note_seconds": 0.15,
+    "phrasing": 1,
+    "tessitura_chorus": 3.0,
+    "tessitura_outer": 2.0,
+    "variation_bars": 0.75,
+    "variation_cadences": 3,
+    "counterpoint_pitches": 3,
+    "climax_margin": 2.0,
 }
 
 
@@ -586,6 +593,8 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
     chord_variety = {"distinct": len(set(chord_seq)),
                      "changes_per_bar": round(changes / len(v_bars), 3) if v_bars else None}
 
+    returns = _find_returning_cells(v_bars, sections, compiler_report)
+
     return {
         "status": "provisional",
         "metrics": {
@@ -596,6 +605,531 @@ def analyse_variety(v_bars: list[dict], i_bars: list[dict], sections: list[dict]
             "cadence_variety": cadence_variety,
             "ins_variety": ins_variety,
             "chord_variety": chord_variety,
+            "returns": returns,
         },
         "flags": flags,
+    }
+
+
+def _find_returning_cells(v_bars: list[dict], sections: list[dict],
+                          compiler_report: dict | None = None) -> list[dict]:
+    """
+    Find returning cells: a later cell (2 sung bars) in a different section
+    whose first bar has the same rhythm pattern (type, duration; pitch ignored)
+    and whose second bar either:
+    - keeps that rhythm except for its last event (changed tail), OR
+    - repeats it with a different pitch sequence (changed pitch).
+
+    The repeated first bar must have at least two events.
+    The two cells must start at least four bars apart.
+    Returns a list of dicts with section, source, bar, source_bar, tail_changed, pitch_changed.
+    """
+    # Build cells: each cell is two consecutive sung bars
+    cells = []
+    for sec in sections:
+        kind = _kind_of(sec["label"])
+        start = int(sec["start_bar"]) - 1
+        count = int(sec["bars"] or 0)
+        bars = v_bars[start:start + count]
+        for bi in range(len(bars) - 1):
+            b1, b2 = bars[bi], bars[bi + 1]
+            if not (_bar_has_notes(b1) and _bar_has_notes(b2)):
+                continue
+            # First bar must have at least 2 events
+            if len([e for e in b1["events"] if e["type"] == "note"]) < 2:
+                continue
+            cells.append({
+                "section": sec.get("id") or sec.get("label"),
+                "kind": kind,
+                "bar": start + bi + 1,  # 1-based
+                "bars": [b1, b2],
+            })
+    if len(cells) < 2:
+        return []
+
+    # Compare cells across sections
+    returns = []
+    for i, cell in enumerate(cells):
+        for j in range(i + 1, len(cells)):
+            other = cells[j]
+            if cell["section"] == other["section"]:
+                continue
+            if abs(cell["bar"] - other["bar"]) < 4:
+                continue
+            # Compare rhythm of first bar (type, duration)
+            pat1 = _pattern_tuple([cell["bars"][0]])
+            pat2 = _pattern_tuple([other["bars"][0]])
+            if pat1 != pat2:
+                continue
+            # Compare second bar: tail changed or pitch changed
+            pat1_tail = _pattern_tuple([cell["bars"][1]])
+            pat2_tail = _pattern_tuple([other["bars"][1]])
+            pitch1 = tuple(e["midi"] for e in cell["bars"][1]["events"] if e["type"] == "note")
+            pitch2 = tuple(e["midi"] for e in other["bars"][1]["events"] if e["type"] == "note")
+            tail_changed = pat1_tail != pat2_tail
+            pitch_changed = pitch1 != pitch2
+            if tail_changed or pitch_changed:
+                returns.append({
+                    "section": cell.get("section"),
+                    "source": other.get("section"),
+                    "bar": cell["bar"],
+                    "source_bar": other["bar"],
+                    "tail_changed": tail_changed,
+                    "pitch_changed": pitch_changed,
+                })
+    return returns
+
+
+# ---------------------------------------------------------------------------
+# 0.3.5 W3: the five ear tests and the declared style targets.
+#
+# These are the closed list that can block a delivery.  A test is hard by
+# default; the interpreter may waive one in the brief, with a reason.  A
+# declared target is hard too; it is not a taste band.
+# ---------------------------------------------------------------------------
+
+GLOSSARY_DEFAULTS = {
+    "phrasing": 1,
+    "tessitura_chorus": 3.0,
+    "tessitura_outer": 2.0,
+    "variation_bars": 0.28,
+    "variation_cadences": 3,
+    "counterpoint_pitches": 3,
+    "climax_margin": 2.0,
+}
+
+
+def _notes(bar: dict) -> list[dict]:
+    return [ev for ev in bar.get("events") or [] if ev["type"] == "note"]
+
+
+def _bar_has_notes(bar: dict) -> bool:
+    return bool(_notes(bar))
+
+
+def _median(values: list[float]) -> float | None:
+    return statistics.median(values) if values else None
+
+
+def _section_mean(v_bars: list[dict], sec: dict) -> float | None:
+    start = int(sec.get("start_bar") or 1) - 1
+    count = int(sec.get("bars") or 0)
+    vals = [ev["midi"] for b in v_bars[start:start + count] for ev in _notes(b)]
+    return _median(vals)
+
+
+def _sung_sections(v_bars: list[dict], sections: list[dict],
+                   minimum: int = 8) -> list[dict]:
+    out = []
+    for sec in sections:
+        start = int(sec.get("start_bar") or 1) - 1
+        count = int(sec.get("bars") or 0)
+        bars = v_bars[start:start + count]
+        sung = sum(1 for b in bars if _bar_has_notes(b))
+        if sung >= minimum:
+            out.append({**sec, "_sung": sung, "_bars": bars})
+    return out
+
+
+def _cadence_pairs(v_bars: list[dict], key_info: dict,
+                   compiler_report: dict | None = None) -> set:
+    tonic = int(key_info.get("tonic_pc") or 0)
+    pairs = set()
+    line_map = (compiler_report or {}).get("line_map")
+    if isinstance(line_map, list) and line_map:
+        for row in line_map:
+            pitch = row.get("end_pitch")
+            if pitch is None:
+                continue
+            pairs.add(((int(pitch) - tonic) % 12,
+                       round(float(row.get("end_rest") or 0), 3)))
+        if pairs:
+            return pairs
+    order: list[tuple] = []
+    for bar in v_bars:
+        ident = (bar.get("section"), bar.get("line"))
+        if not order or order[-1][0] != ident:
+            order.append((ident, []))
+        order[-1][1].append(bar)
+    for _ident, bars in order:
+        notes = [ev for b in bars for ev in _notes(b)]
+        if not notes:
+            continue
+        last = notes[-1]
+        degree = (int(last["midi"]) - tonic) % 12
+        # The end rhythm is the last sounding duration plus whether the voice
+        # rests after it.  Same held note plus same rest is one cadence.
+        trailing = sum(float(ev["dur"]) for b in bars[-1:]
+                       for ev in (b.get("events") or [])
+                       if ev["type"] == "rest")
+        rest = 1 if trailing >= 1.0 else 0
+        pairs.add((degree, round(float(last["dur"]), 3), rest))
+    return pairs
+
+
+def _instrument_run_has_phrase(i_bars: list[dict], sec: dict,
+                               need: int = 3) -> bool:
+    start = int(sec.get("start_bar") or 1) - 1
+    count = int(sec.get("bars") or 0)
+    run: list[int] = []
+    for bar in i_bars[start:start + count]:
+        for ev in bar.get("events") or []:
+            if ev["type"] == "note":
+                run.append(int(ev["midi"]))
+            else:
+                if len(set(run)) >= need:
+                    return True
+                run = []
+    return len(set(run)) >= need
+
+
+def _climax(v_bars: list[dict]) -> dict:
+    peaks = []
+    for index, bar in enumerate(v_bars):
+        notes = _notes(bar)
+        peaks.append(max((ev["midi"] for ev in notes), default=None))
+    values = [(i + 1, p) for i, p in enumerate(peaks) if p is not None]
+    if not values:
+        return {"bar": None, "peak": None, "margin": None,
+                "prepared": False}
+    top = max(p for _bar, p in values)
+    top_bars = [bar for bar, p in values if p == top]
+    others = [p for _bar, p in values if p != top]
+    margin = top - max(others) if others else top
+    bar = top_bars[0]
+    before = [p for b, p in values if bar - 2 <= b < bar]
+    prepared = bool(before) and (max(before) <= top - 2 or
+                                 statistics.mean(before) <= top - 2)
+    return {"bar": bar, "peak": top, "margin": margin,
+            "unique": len(top_bars) == 1, "prepared": prepared,
+            "peak_bars": top_bars}
+
+
+def _readback_sections(v_bars: list[dict], i_bars: list[dict],
+                       sections: list[dict], compiler_report: dict | None):
+    rows = (compiler_report or {}).get("sections")
+    if isinstance(rows, list) and rows:
+        out = []
+        for row in rows:
+            start = int(row.get("start_bar") or 1) - 1
+            count = int(row.get("bars") or 0)
+            out.append({"id": row.get("id") or row.get("kind"),
+                        "kind": row.get("kind") or row.get("id"),
+                        "bars": v_bars[start:start + count],
+                        "ins": i_bars[start:start + count]})
+        return out
+    return [{"id": sec.get("id") or sec.get("label"),
+             "kind": sec.get("kind") or sec.get("label"),
+             "bars": v_bars[int(sec.get("start_bar") or 1) - 1:
+                           int(sec.get("start_bar") or 1) - 1
+                           + int(sec.get("bars") or 0)],
+             "ins": i_bars[int(sec.get("start_bar") or 1) - 1:
+                          int(sec.get("start_bar") or 1) - 1
+                          + int(sec.get("bars") or 0)]}
+            for sec in sections or []]
+
+
+def read_back_metrics(v_bars: list[dict], i_bars: list[dict],
+                      sections: list[dict], compiler_report: dict | None = None,
+                      thresholds: dict | None = None) -> dict:
+    """The five measured answers, before any sentence is written."""
+    th = dict(DEFAULTS)
+    th.update({k: v for k, v in (thresholds or {}).items() if k in th})
+    secs = _readback_sections(v_bars, i_bars, sections, compiler_report)
+
+    def notes(bars):
+        return [ev for bar in bars for ev in bar.get("events") or []
+                if ev.get("type") == "note"]
+
+    def bar_notes(bar):
+        return [ev for ev in bar.get("events") or [] if ev.get("type") == "note"]
+
+    means = {}
+    for sec in secs:
+        vals = [ev["midi"] for ev in notes(sec["bars"])]
+        means[sec["id"]] = round(statistics.mean(vals), 1) if vals else None
+
+    verse = [means[s["id"]] for s in secs
+             if str(s["kind"]).lower().startswith("verse")
+             and means[s["id"]] is not None]
+    chorus = [means[s["id"]] for s in secs
+              if str(s["kind"]).lower().startswith("chorus")
+              and means[s["id"]] is not None]
+    vmean = statistics.mean(verse) if verse else None
+    cmean = statistics.mean(chorus) if chorus else None
+    lift = round(cmean - vmean, 1) if vmean is not None and cmean is not None else None
+    known = [(s["id"], means[s["id"]]) for s in secs if means[s["id"]] is not None]
+    outer = (round(known[-1][1] - known[0][1], 1)
+             if len(known) >= 2 else None)
+
+    first_vocal = next((i for i, bar in enumerate(v_bars)
+                        if bar_notes(bar)), 0)
+    first_rest = next((i + 1 for i, bar in enumerate(v_bars[first_vocal:],
+                                                      first_vocal)
+                       if not bar_notes(bar)), None)
+    line_map = (compiler_report or {}).get("line_map") or []
+    line_ends = [row for row in line_map if row.get("end_rest") is not None]
+
+    def ends_with_rest(row):
+        if float(row["end_rest"]) >= float(th["breath_rest_min"]):
+            return True
+        nxt = int(row.get("end_bar") or 0)
+        return 0 < nxt < len(v_bars) and not bar_notes(v_bars[nxt])
+
+    line_rests = sum(1 for row in line_ends if ends_with_rest(row))
+
+    # A return is a later cell in a different section with the same head
+    # rhythm and a changed tail or a different pitch sequence.
+    returns = _find_returning_cells(v_bars, sections, compiler_report)
+
+    def contour(bars):
+        run, best = set(), 0
+        for bar in bars:
+            for ev in bar.get("events") or []:
+                if ev.get("type") == "note":
+                    run.add(int(ev["midi"]))
+                else:
+                    best = max(best, len(run))
+                    run = set()
+        return max(best, len(run))
+
+    contour_sections = [s["id"] for s in secs
+                        if notes(s["bars"]) and contour(s["ins"]) >= 3]
+    ins_sections = [s["id"] for s in secs if notes(s["ins"])]
+    ins_bars = sum(1 for bar in i_bars if bar_notes(bar))
+
+    peaks = [(i + 1, max((ev["midi"] for ev in bar_notes(bar)), default=None))
+             for i, bar in enumerate(v_bars)]
+    peaks = [(bar, pitch) for bar, pitch in peaks if pitch is not None]
+    peak = {"bar": None, "pitch": None, "margin": None, "unique": False}
+    if peaks:
+        top = max(pitch for _bar, pitch in peaks)
+        top_bars = [bar for bar, pitch in peaks if pitch == top]
+        others = [pitch for _bar, pitch in peaks if pitch != top]
+        peak = {"bar": top_bars[0], "pitch": top, "unique": len(top_bars) == 1,
+                "margin": top - max(others) if others else top}
+
+    return {
+        "stop": {"first_full_rest": first_rest,
+                 "line_ends_with_rest": line_rests,
+                 "lines": len(line_ends)},
+        "height": {"means": means, "verse_mean": vmean, "chorus_mean": cmean,
+                   "chorus_lift": lift, "first_to_last": outer},
+        "return": {"returns": returns},
+        "second_line": {"instrument_bars": ins_bars,
+                        "sections_with_instrument": ins_sections,
+                        "contour_sections": contour_sections},
+        "peak": peak,
+    }
+
+
+def _rhythm_tuple(bars):
+    return tuple(tuple((ev.get("type"), round(float(ev.get("dur") or 0), 3),
+                        ev.get("midi"))
+                       for ev in bar.get("events") or [])
+                 for bar in bars)
+
+
+def _pattern_tuple(bars):
+    return tuple(tuple((ev.get("type"), round(float(ev.get("dur") or 0), 3))
+                       for ev in bar.get("events") or [])
+                 for bar in bars)
+
+
+def glossary_tests(v_bars: list[dict], i_bars: list[dict],
+                   sections: list[dict], key_info: dict,
+                   compiler_report: dict | None = None,
+                   targets: dict | None = None,
+                   waivers: list | None = None,
+                   thresholds: dict | None = None) -> list[dict]:
+    """Return the five ear tests plus one row per declared target."""
+    th = dict(GLOSSARY_DEFAULTS)
+    if thresholds:
+        for key in th:
+            if key in thresholds:
+                th[key] = thresholds[key]
+    waived = {}
+    for row in waivers or []:
+        if isinstance(row, dict) and row.get("name"):
+            waived[str(row["name"])] = str(row.get("why") or "")
+    rows: list[dict] = []
+
+    def add(test: str, passed: bool, value, target, detail: str,
+            bars: list[int] | None = None) -> None:
+        status = "waived" if test in waived else ("pass" if passed else "fail")
+        row = {"test": test, "status": status, "value": value,
+               "target": target, "detail": detail}
+        if bars:
+            row["bars"] = bars
+        if status == "waived":
+            row["why"] = waived[test]
+            row["detail"] = (f"{detail}; waived: {waived[test]}"
+                             if waived[test] else detail)
+        rows.append(row)
+
+    # 1. Phrasing: every sung verse/chorus of 8+ bars stops for a full bar.
+    eligible, misses, rests = [], [], []
+    for sec in _sung_sections(v_bars, sections):
+        kind = _kind_of(str(sec.get("label") or ""))
+        if kind not in VARIETY_KINDS:
+            continue
+        eligible.append(sec)
+        full = [int(sec["start_bar"]) + i for i, b in enumerate(sec["_bars"])
+                if not _bar_has_notes(b)]
+        if full:
+            rests.extend(full)
+        else:
+            misses.append(str(sec.get("id") or sec.get("label")))
+    add("phrasing", not misses, len(rests), int(th["phrasing"]),
+        ("no full-bar vocal rest in " + ", ".join(misses)) if misses
+        else (f"{len(rests)} full-bar rest(s) in "
+              f"{len(eligible)} sung section(s)"),
+        rests)
+
+    # 2. Tessitura: one clear height move.  The chorus lift or the outer-section
+    # move may carry it; a climb at the end alone does not.
+    verse = [s for s in sections if _kind_of(str(s.get("label") or "")) == "verse"]
+    chorus = [s for s in sections if _kind_of(str(s.get("label") or "")) == "chorus"]
+    vmean = _median([m for m in (_section_mean(v_bars, s) for s in verse)
+                     if m is not None])
+    cmean = _median([m for m in (_section_mean(v_bars, s) for s in chorus)
+                     if m is not None])
+    lift = (cmean - vmean) if vmean is not None and cmean is not None else None
+    means = [(_section_mean(v_bars, s), s) for s in sections]
+    means = [(m, s) for m, s in means if m is not None]
+    outer = (means[-1][0] - means[0][0]) if len(means) >= 2 else None
+    ok_lift = lift is not None and lift >= float(th["tessitura_chorus"])
+    ok_outer = outer is not None and abs(outer) >= float(th["tessitura_outer"])
+    detail = []
+    if lift is not None:
+        detail.append(f"chorus {lift:+.1f} st (target +{th['tessitura_chorus']:g})")
+    if outer is not None:
+        detail.append(f"first to last {outer:+.1f} st "
+                      f"(target {th['tessitura_outer']:g} either way)")
+    if not detail:
+        detail.append("no sung section to compare")
+    add("tessitura", bool(ok_lift or ok_outer),
+        round(lift, 1) if lift is not None else None,
+        float(th["tessitura_chorus"]), "; ".join(detail))
+
+    # 3. Variation: distinct bar patterns, distinct cadences, and a returning cell.
+    variety = analyse_variety(v_bars, i_bars, sections, key_info,
+                              compiler_report, thresholds)
+    whole = (variety.get("metrics") or {}).get("rhythm_variety_whole") or {}
+    ratio = whole.get("ratio")
+    returns = (variety.get("metrics") or {}).get("returns") or []
+    pairs = _cadence_pairs(v_bars, key_info, compiler_report)
+    ok_ratio = ratio is not None and ratio >= float(th["variation_bars"])
+    ok_cadence = len(pairs) >= int(th["variation_cadences"])
+    ok_return = len(returns) > 0
+    # If the song has fewer than two sung sections of 8+ bars, the return is n/a
+    sung_sections_8 = [s for s in _sung_sections(v_bars, sections, minimum=8)]
+    if len(sung_sections_8) < 2:
+        ok_return = True  # n/a, don't fail on it
+        ret_detail = "n/a"
+    else:
+        ret_detail = (f"{len(returns)} returning cell(s)"
+                      + (f", {sum(1 for r in returns if r['tail_changed'])} "
+                         "with a changed tail" if returns else ""))
+    ratio_txt = (f"{float(ratio):.2f}" if ratio is not None else "n/a")
+    add("variation", bool(ok_ratio and ok_cadence and ok_return), ratio,
+        float(th["variation_bars"]),
+        f"{ratio_txt} distinct bars (target {th['variation_bars']:g}); "
+        f"{len(pairs)} cadence types (target {int(th['variation_cadences'])}); "
+        f"{ret_detail}",
+        whole.get("shared_bars_all") or [])
+
+    # 4. Counterpoint: the second voice has a phrase of three distinct pitches
+    # in every non-final section where it has a written line.
+    eligible_ins, no_phrase = [], []
+    for index, sec in enumerate(sections):
+        kind = _kind_of(str(sec.get("label") or ""))
+        if index == len(sections) - 1:
+            continue
+        start = int(sec.get("start_bar") or 1) - 1
+        bars = i_bars[start:start + int(sec.get("bars") or 0)]
+        if not any(_bar_has_notes(b) for b in bars):
+            continue
+        sung = sum(1 for b in v_bars[start:start + int(sec.get("bars") or 0)]
+                   if _bar_has_notes(b))
+        if sung < 8:
+            continue
+        eligible_ins.append(sec)
+        if not _instrument_run_has_phrase(i_bars, sec,
+                                          int(th["counterpoint_pitches"])):
+            no_phrase.append(str(sec.get("id") or sec.get("label") or kind))
+    add("counterpoint", not no_phrase,
+        len(eligible_ins) - len(no_phrase), len(eligible_ins),
+        ("no 3-pitch instrument phrase in " + ", ".join(no_phrase))
+        if no_phrase else
+        (f"{len(eligible_ins)} eligible section(s) checked; all carry a "
+         "3-pitch phrase"))
+
+    # 5. Climax: the declared peak is the highest bar and it is prepared.
+    peak = _climax(v_bars)
+    ok_peak = (peak["bar"] is not None and peak["unique"]
+               and (peak["margin"] >= float(th["climax_margin"])
+                    or peak["prepared"]))
+    add("climax", bool(ok_peak), peak["bar"], float(th["climax_margin"]),
+        (f"bar {peak['bar']}, {peak['peak']} MIDI, "
+         f"+{peak['margin']:g} st over the next bar"
+         if peak["bar"] is not None else "no vocal note"),
+        [peak["bar"]] if peak["bar"] else [])
+
+    # Declared style targets: the interpreter's promise, measured.
+    declared = targets or {}
+    mel = ((compiler_report or {}).get("melisma_rate"))
+    under = None
+    sung = [b for b in v_bars if _bar_has_notes(b)]
+    if sung:
+        under = sum(1 for bv, bi in zip(v_bars, i_bars)
+                    if _bar_has_notes(bv) and _bar_has_notes(bi)) / len(sung)
+    silent = [b for b in v_bars if not _bar_has_notes(b)]
+    call = None
+    if silent:
+        call = sum(1 for bv, bi in zip(v_bars, i_bars)
+                   if not _bar_has_notes(bv) and _bar_has_notes(bi)) / len(silent)
+    measured = {
+        "melisma": mel,
+        "chorus_lift": lift,
+        "call_response": call,
+        "ins_under_vocal": under,
+    }
+    directions = {
+        "melisma": "min", "chorus_lift": "min",
+        "call_response": "min", "ins_under_vocal": "max",
+    }
+    for key, target in declared.items():
+        if key not in measured:
+            continue
+        value = measured[key]
+        if value is None:
+            passed = False
+        elif directions[key] == "min":
+            passed = float(value) >= float(target)
+        else:
+            passed = float(value) <= float(target)
+        if value is None:
+            detail = f"{key} not measurable"
+        elif key == "melisma":
+            detail = (f"{float(value):.2f} notes per syllable "
+                      f"(target {target:g})")
+        elif key == "chorus_lift":
+            detail = f"chorus {float(value):+.1f} st (target +{target:g})"
+        elif key == "call_response":
+            detail = (f"{float(value):.2f} of vocal gaps answered "
+                      f"(target {target:g})")
+        else:
+            detail = (f"{float(value):.2f} of sung bars covered "
+                      f"(target <= {target:g})")
+        add(key, passed, round(float(value), 3) if value is not None else None,
+            target, detail)
+    return rows
+
+
+def summarise(rows: list[dict]) -> dict:
+    return {
+        "pass": sum(1 for row in rows if row["status"] == "pass"),
+        "fail": sum(1 for row in rows if row["status"] == "fail"),
+        "waived": sum(1 for row in rows if row["status"] == "waived"),
     }

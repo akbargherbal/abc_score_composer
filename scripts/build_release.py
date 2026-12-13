@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Build the 0.3.x release artifacts from this checkout.
 
-Three artifacts, three jobs:
+Four artifacts, one build:
 
-    docs/templates/abc-song-template-0.3.3.zip
+    docs/templates/abc-song-template-<version>.zip
         A ready workspace: opencode.json, the three agents and the skill.
-    dist/abc-score-writer-0.3.3.skill
+    dist/abc-score-writer-<version>.skill
         The runtime bundle: the skill and the three agents.
-    dist/abc-score-writer-0.3.3.zip
+    dist/abc-score-writer-<version>-claude.skill
+        The claude.ai upload: the same runtime allowlist plus its overlay.
+    dist/abc-score-writer-<version>.zip
         The source archive: the full repository.
 
 The skill and agent files come from ``install.sh``, so the artifacts cannot
@@ -130,10 +132,16 @@ def build_source(v: str) -> str:
     return out
 
 
+def build_claude(v: str) -> str:
+    sys.path.insert(0, os.path.join(BASE, "scripts"))
+    from build_claude_skill import build as build_upload
+    return build_upload(v)
+
+
 def main() -> int:
     v = version()
     os.makedirs(os.path.join(BASE, "dist"), exist_ok=True)
-    for build in (build_template, build_skill, build_source):
+    for build in (build_template, build_skill, build_claude, build_source):
         path = build(v)
         size = os.path.getsize(path)
         with zipfile.ZipFile(path) as z:

@@ -17,7 +17,8 @@ COMPOSER = os.path.join(ROOT, "agents", "composer.md")
 INTERPRETER = os.path.join(ROOT, "agents", "interpreter.md")
 SONG = os.path.join(ROOT, "agents", "song.md")
 ORDER = ["**Brief.**", "**Shape.**", "**Form plan.**", "**Words.**",
-         "**Write.**", "**Inspect.**", "**Read-back and record, then deliver.**"]
+         "**Write.**", "**Inspect and revise.**",
+         "**Read-back and record, then deliver.**"]
 
 
 def read(path: str) -> str:
@@ -58,11 +59,11 @@ def test_interpreter_names_the_four_failures_and_two_tests():
     assert "And Therefore?" in text
 
 
-def test_interpreter_mentions_no_script():
+def test_interpreter_mentions_only_the_scan_and_the_budget_card():
     text = read(INTERPRETER)
-    assert ".py" not in text, "script name in interpreter role"
-    assert not re.search(r"\bpython3?\b", text), "python in interpreter role"
-    for name in ("paper.py", "intake", "compile_abc", "package_out"):
+    scripts = set(re.findall(r"[a-z_]+\.py", text))
+    assert scripts == {"intake_lyrics.py", "song_budget.py"}, scripts
+    for name in ("paper.py", "compile_abc", "package_out"):
         assert name not in text, name
 
 

@@ -8,10 +8,15 @@ reads.  Stdlib only.  See references/paper.md.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lyric_duration import beats_per_bar  # noqa: E402
+from style_targets import STATUSES, TARGETS, TESTS  # noqa: E402
 
 FILES = {
     "brief": "brief.json",
@@ -19,6 +24,7 @@ FILES = {
     "record": "record.json",
     "read_back": "read_back.json",
     "form_plan": "form_plan.json",
+    "plan": "plan.json",
     "report": "song.report.json",
     "lyrics_scan": "lyrics_scan.json",
 }
@@ -43,6 +49,9 @@ EMPTY = {
               "relations": [], "anchors": {}, "cut": []},
     "record": {"schema": "record/1", "entries": []},
     "read_back": {"schema": "read_back/1", "answers": []},
+    "plan": {"schema": "plan/1", "form": "", "sections": [], "lines": [],
+             "hook": {"bars": [], "statements": []},
+             "climax": {"bar": None, "prepared_by": ""}},
 }
 
 
@@ -217,6 +226,8 @@ def render_brief(brief):
         if isinstance(item, dict) and item.get("field"):
             reasons[str(item["field"])] = str(item.get("why") or "")
     out = ["# Brief", ""]
+    if _is_text(brief.get("spine")):
+        out += [f"**Spine:** {brief['spine']}", ""]
     for label, key in (("Key", "key"), ("Maqam", "maqam"),
                        ("Metre", "meter"), ("Tempo", "tempo")):
         value = params.get(key)
@@ -234,6 +245,17 @@ def render_brief(brief):
         if isinstance(low, int) and isinstance(high, int):
             out.append(f"- **Duration:** {_clock(low)}-{_clock(high)} "
                        f"({low}-{high} s)")
+        ceiling = duration.get("ceiling_seconds")
+        natural = duration.get("natural_seconds")
+        if isinstance(ceiling, int):
+            line = (f"- **Ceiling:** {_clock(ceiling)} ({ceiling} s) "
+                    "from the lyric")
+            if isinstance(natural, int):
+                line += f"; natural pace {_clock(natural)}"
+            out.append(line)
+        reason = duration.get("allow_long")
+        if isinstance(reason, str) and reason.strip():
+            out.append(f"- **Length override:** {reason.strip()}")
     if len(out) > 2:
         out.append("")
     out.append("## Lines")
@@ -248,6 +270,32 @@ def render_brief(brief):
         if line.get("checkable"):
             text += f" - checkable: {line['checkable']}"
         out.append(text)
+    terms = brief.get("style_terms") or []
+    targets = brief.get("targets") or {}
+    if terms:
+        out += ["", "## Style ledger", ""]
+        for row in terms:
+            if not isinstance(row, dict):
+                continue
+            tail = ""
+            target = row.get("target")
+            if target:
+                tail += f" -> {target}"
+                if target in targets:
+                    tail += f" = {targets[target]}"
+            where = row.get("where")
+            if where:
+                tail += f" in {where}"
+            why = row.get("why")
+            if why:
+                tail += f": {why}"
+            replaced = row.get("replaced_by")
+            if replaced:
+                tail += f"; replaced by {replaced}"
+            names = row.get("terms") or [row.get("term")]
+            label = ", ".join(str(n) for n in names if n) or "?"
+            out.append(f"- **{label}** - "
+                       f"{row.get('status', '?')}{tail}")
     decisions = brief.get("style_decisions") or []
     if decisions:
         out += ["", "## Style decisions", ""]
@@ -319,7 +367,13 @@ def render_read_back(read_back):
         if a is None:
             out.append(f"- **{QUESTION_LABELS[q]}:** _not answered_")
             continue
-        where = "admission" if a.get("bar") is None else f"bar {a.get('bar')}"
+        bar = a.get("bar")
+        if isinstance(bar, int) and not isinstance(bar, bool):
+            where = f"bar {bar}"
+        elif a.get("measured"):
+            where = "measured"
+        else:
+            where = "admission"
         out.append(f"- **{QUESTION_LABELS[q]}** ({where}): {a.get('text', '')}")
     return "\n".join(out) + "\n"
 
@@ -378,7 +432,8 @@ def _check_parameter(key, value):
             raise BriefError("parameter tempo must be an integer in 20..300")
 
 
-def validate_brief(brief, require_parameters=False, require_duration=False):
+def validate_brief(brief, require_parameters=False, require_duration=False,
+                   require_style=False):
     """Return None or raise BriefError with one line."""
     if not isinstance(brief, dict):
         raise BriefError("brief.json must be an object")
@@ -410,7 +465,9 @@ def validate_brief(brief, require_parameters=False, require_duration=False):
             raise BriefError(
                 "duration must be an object with min_seconds and max_seconds")
         unknown = [key for key in duration
-                   if key not in ("min_seconds", "max_seconds")]
+                   if key not in ("min_seconds", "max_seconds",
+                                  "ceiling_seconds", "natural_seconds",
+                                  "bar_budget", "allow_long")]
         if unknown:
             raise BriefError(
                 "unknown duration key: " + ", ".join(sorted(unknown)))
@@ -424,6 +481,154 @@ def validate_brief(brief, require_parameters=False, require_duration=False):
         if duration["min_seconds"] >= duration["max_seconds"]:
             raise BriefError(
                 "duration.min_seconds must be less than max_seconds")
+        ceiling = duration.get("ceiling_seconds")
+        if not isinstance(ceiling, int) or isinstance(ceiling, bool):
+            raise BriefError(
+                "duration.ceiling_seconds is missing; run "
+                "scripts/song_budget.py on the lyric and copy its ceiling")
+        if not 30 <= ceiling <= 1800:
+            raise BriefError(
+                "duration.ceiling_seconds must be an integer in 30..1800")
+        natural = duration.get("natural_seconds")
+        if natural is not None and (
+                not isinstance(natural, int) or isinstance(natural, bool)
+                or not 0 < natural <= 1800):
+            raise BriefError(
+                "duration.natural_seconds must be an integer in 1..1800")
+        bars = duration.get("bar_budget")
+        if bars is not None and (
+                not isinstance(bars, int) or isinstance(bars, bool)
+                or bars <= 0):
+            raise BriefError(
+                "duration.bar_budget must be a positive integer")
+        reason = duration.get("allow_long")
+        if reason is not None and not _is_text(reason):
+            raise BriefError(
+                "duration.allow_long must be a non-empty reason")
+        if duration["max_seconds"] > ceiling and reason is None:
+            raise BriefError(
+                f"duration.max_seconds {duration['max_seconds']} s is above "
+                f"the lyric ceiling {ceiling} s: the words cannot carry that "
+                "long. Add words to the lyric, lower max_seconds, or record "
+                "why with check-brief --allow-long \"reason\"")
+
+    spine = brief.get("spine")
+    if spine is not None and not _is_text(spine):
+        raise BriefError("spine must be one non-empty sentence")
+    if require_style and not _is_text(spine):
+        raise BriefError("spine is missing; write the one sentence the "
+                         "negotiation cannot spend")
+
+    targets = brief.get("targets", {})
+    if not isinstance(targets, dict):
+        raise BriefError("targets must be an object of target keys and numbers")
+    for key, value in targets.items():
+        if key not in TARGETS:
+            raise BriefError(f"targets.{key} is not a target key; known keys: "
+                             + ", ".join(sorted(TARGETS)))
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise BriefError(f"targets.{key} must be a number")
+        row = TARGETS[key]
+        if not row["low"] <= float(value) <= row["high"]:
+            raise BriefError(
+                f"targets.{key} must be between {row['low']} and "
+                f"{row['high']}")
+
+    terms = brief.get("style_terms", [])
+    if not isinstance(terms, list):
+        raise BriefError("style_terms must be a list of term rows")
+    if require_style and not terms:
+        raise BriefError("style_terms is missing; every style word needs a "
+                         "kept, adapted, scheduled or dropped row")
+    seen_terms = set()
+    for index, row in enumerate(terms, 1):
+        if not isinstance(row, dict):
+            raise BriefError(f"style_terms[{index}] must be an object")
+        single = row.get("term")
+        group = row.get("terms")
+        if single is not None and group is not None:
+            raise BriefError(
+                f"style_terms[{index}]: use term or terms, not both")
+        if group is not None:
+            if (not isinstance(group, list) or not group
+                    or not all(_is_text(t) for t in group)):
+                raise BriefError(
+                    f"style_terms[{index}]: terms must be a non-empty list "
+                    "of strings")
+            names = [str(t) for t in group]
+        elif _is_text(single):
+            names = [str(single)]
+        else:
+            raise BriefError(
+                f"style_terms[{index}]: term or terms is required")
+        label = ", ".join(names)
+        for term in names:
+            if term in seen_terms:
+                raise BriefError(
+                    f"style_terms[{index}]: duplicate term {term!r}")
+            seen_terms.add(term)
+        status = row.get("status")
+        if status not in STATUSES:
+            raise BriefError(
+                f"style_terms[{index}] ({label}): status must be one of: "
+                + ", ".join(STATUSES))
+        target = row.get("target")
+        if target is not None:
+            if target not in TARGETS:
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): {target!r} is not a "
+                    "target key")
+            if status == "kept" and target not in targets:
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): kept {target} has no "
+                    f"number in targets.{target}")
+        if status == "kept" and target is None:
+            raise BriefError(
+                f"style_terms[{index}] ({label}): kept needs a target")
+        if status == "adapted":
+            if target is None:
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): adapted needs a target")
+            if not _is_text(row.get("why")):
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): adapted needs a reason")
+        if status == "scheduled":
+            if not _is_text(row.get("where")):
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): scheduled needs a "
+                    "section")
+            if not _is_text(row.get("why")):
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): scheduled needs a "
+                    "reason")
+        if status == "dropped":
+            if not _is_text(row.get("why")):
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): dropped needs a reason")
+            if not _is_text(row.get("replaced_by")):
+                raise BriefError(
+                    f"style_terms[{index}] ({label}): dropped needs "
+                    "replaced_by")
+
+    waivers = brief.get("waivers", [])
+    if not isinstance(waivers, list):
+        raise BriefError("waivers must be a list of test waivers")
+    seen_waivers = set()
+    for index, row in enumerate(waivers, 1):
+        if not isinstance(row, dict):
+            raise BriefError(f"waivers[{index}] must be an object")
+        kind = row.get("kind", "test")
+        if kind != "test":
+            raise BriefError(f"waivers[{index}]: kind must be test")
+        name = row.get("name")
+        if name not in TESTS:
+            raise BriefError(
+                f"waivers[{index}]: name must be one of: " + ", ".join(TESTS))
+        if name in seen_waivers:
+            raise BriefError(f"waivers[{index}]: duplicate waiver for {name}")
+        seen_waivers.add(name)
+        if not _is_text(row.get("why")):
+            raise BriefError(f"waivers[{index}] ({name}): a reason is required")
 
     lines = brief.get("lines")
     if not isinstance(lines, list) or not lines:
@@ -516,9 +721,18 @@ def cmd_check_brief(args):
     except (OSError, json.JSONDecodeError) as exc:
         print(f"[brief] bad brief.json: {exc}", file=sys.stderr)
         return 1
+    reason = (args.allow_long or "").strip()
+    if args.allow_long is not None and not reason:
+        print("[brief] --allow-long needs a reason", file=sys.stderr)
+        return 1
+    if reason and isinstance(brief.get("duration"), dict):
+        brief["duration"]["allow_long"] = reason
+        save(paths(d)["brief"], brief)
+        print(f"[brief] recorded allow-long: {reason}")
     try:
         validate_brief(brief, require_parameters=args.require_parameters,
-                       require_duration=args.require_duration)
+                       require_duration=args.require_duration,
+                       require_style=args.require_style)
     except BriefError as exc:
         print(f"[brief] {exc}", file=sys.stderr)
         return 1
@@ -577,6 +791,279 @@ def fail(message):
     return 1
 
 
+DEGREE_RE = re.compile(r"^([#b]*)([1-7])([+\-]*)$")
+SECOND_VOICES = ("answer", "silent", "pedal")
+
+
+def validate_plan(plan, shape, scan, total_bars):
+    """Return every reason `plan.json` cannot guide the fill yet."""
+    errors = []
+    if plan.get("schema") != "plan/1":
+        errors.append('schema is not "plan/1"')
+    if not _is_text(plan.get("form")):
+        errors.append("form is empty")
+
+    shape_sections = shape.get("sections") or []
+    by_id = {s.get("id"): s for s in shape_sections}
+    plan_sections = plan.get("sections") or []
+    if not plan_sections:
+        errors.append("no sections")
+    seen = []
+    for i, sec in enumerate(plan_sections, 1):
+        sid = sec.get("id")
+        if not _is_text(sid):
+            errors.append(f"section {i}: id is empty")
+            continue
+        if sid in seen:
+            errors.append(f"section {i}: duplicate id {sid}")
+        seen.append(sid)
+        source = by_id.get(sid)
+        if source is None:
+            errors.append(f"section {i}: {sid} is not in shape.json")
+            continue
+        vocal = int(source.get("vocal_bars") or 0)
+        pitch = sec.get("mean_pitch")
+        if pitch is None:
+            if vocal > 0:
+                errors.append(f"section {sid}: mean_pitch is empty")
+        elif (not isinstance(pitch, int) or isinstance(pitch, bool)
+              or not 0 <= pitch <= 127):
+            errors.append(f"section {sid}: mean_pitch {pitch!r} is not MIDI")
+        if not _is_text(sec.get("texture")):
+            errors.append(f"section {sid}: texture is empty")
+        voices = sec.get("voices")
+        if (not isinstance(voices, list) or not voices
+                or not all(_is_text(v) for v in voices)):
+            errors.append(f"section {sid}: voices must be a non-empty list")
+        if sec.get("second_voice") not in SECOND_VOICES:
+            errors.append(f"section {sid}: second_voice is not "
+                          "answer, silent or pedal")
+    missing = [s.get("id") for s in shape_sections if s.get("id") not in seen]
+    if missing:
+        errors.append("shape section(s) missing: " + ", ".join(missing))
+
+    scan_lines = scan.get("lines") or []
+    scan_ids = [r.get("id") for r in scan_lines if r.get("id")]
+    plan_lines = plan.get("lines") or []
+    if not plan_lines and scan_ids:
+        errors.append("no lines")
+    line_seen = []
+    for i, row in enumerate(plan_lines, 1):
+        lid = row.get("id")
+        if not _is_text(lid):
+            errors.append(f"line {i}: id is empty")
+            continue
+        if lid in line_seen:
+            errors.append(f"line {i}: duplicate id {lid}")
+        line_seen.append(lid)
+        if lid not in scan_ids:
+            errors.append(f"line {i}: {lid} is not in lyrics_scan.json")
+        if not _is_text(row.get("cadence")):
+            errors.append(f"line {lid}: cadence is empty")
+        degree = row.get("end_degree")
+        if not _is_text(degree) or not DEGREE_RE.match(degree.strip()):
+            errors.append(f"line {lid}: end_degree {degree!r} is not a degree")
+    missing = [lid for lid in scan_ids if lid not in line_seen]
+    if missing:
+        errors.append("scan line(s) missing: " + ", ".join(missing))
+
+    def bar_ok(bar):
+        return (isinstance(bar, int) and not isinstance(bar, bool)
+                and 1 <= bar <= total_bars)
+
+    hook = plan.get("hook") or {}
+    hook_bars = hook.get("bars") or []
+    if not hook_bars:
+        errors.append("hook.bars is empty")
+    for bar in hook_bars:
+        if not bar_ok(bar):
+            errors.append(f"hook bar {bar!r} is outside 1..{total_bars}")
+    statements = hook.get("statements") or []
+    if not statements:
+        errors.append("hook.statements is empty")
+    stated = []
+    for i, row in enumerate(statements, 1):
+        bar = row.get("bar")
+        if not bar_ok(bar):
+            errors.append(f"hook statement {i}: bar {bar!r} is outside "
+                          f"1..{total_bars}")
+        if bar in stated:
+            errors.append(f"hook statement {i}: duplicate bar {bar}")
+        stated.append(bar)
+        if not _is_text(row.get("change")):
+            errors.append(f"hook statement {i}: change is empty")
+
+    climax = plan.get("climax") or {}
+    bar = climax.get("bar")
+    if not bar_ok(bar):
+        errors.append(f"climax bar {bar!r} is outside 1..{total_bars}")
+    prepared = climax.get("prepared_by")
+    if not _is_text(prepared):
+        errors.append("climax.prepared_by is empty")
+    elif prepared not in seen:
+        errors.append(f"climax.prepared_by {prepared} is not a plan section")
+    return errors
+
+
+def cmd_plan(args):
+    d = song_dir(args)
+    p = paths(d)
+    if os.path.exists(p["plan"]) and not args.force:
+        print(f"[paper] {FILES['plan']} exists; edit it or use --force",
+              file=sys.stderr)
+        return 1
+    shape = load(p["shape"], EMPTY["shape"])
+    scan = load(p["lyrics_scan"], {"schema": "lyrics_scan/1", "lines": []})
+    sections = []
+    for sec in shape.get("sections") or []:
+        vocal = int(sec.get("vocal_bars") or 0)
+        sections.append({
+            "id": sec.get("id"),
+            "mean_pitch": None,
+            "texture": "medium",
+            "voices": ["voc", "oud"],
+            "second_voice": "answer" if vocal > 0 else "silent",
+        })
+    lines = [{"id": row.get("id"), "cadence": "", "end_degree": ""}
+             for row in scan.get("lines") or [] if row.get("id")]
+    plan = {
+        "schema": "plan/1",
+        "form": " ".join(str(s.get("kind") or "verse")
+                         for s in shape.get("sections") or []),
+        "sections": sections,
+        "lines": lines,
+        "hook": {"bars": [], "statements": []},
+        "climax": {"bar": None, "prepared_by": ""},
+    }
+    save(p["plan"], plan)
+    print(f"[paper] plan: {len(sections)} sections, {len(lines)} lines -> "
+          f"{FILES['plan']}")
+    print("[paper] fill every mean_pitch, cadence, end_degree, hook and "
+          "climax before the fill")
+    return 0
+
+
+READBACK_TESTS = {
+    "stop": "phrasing",
+    "height": "tessitura",
+    "return": "variation",
+    "second_line": "counterpoint",
+    "peak": "climax",
+}
+
+
+def _readback_text(question, measured):
+    """One plain sentence from the numbers; never a claim of its own."""
+    if question == "stop":
+        first = measured.get("first_full_rest")
+        lines = measured.get("lines") or 0
+        rests = measured.get("line_ends_with_rest") or 0
+        head = (f"the voice first stops for a full bar at bar {first}"
+                if first else "the voice never stops for a full bar")
+        return f"{head}; {rests} of {lines} lines end with a rest"
+    if question == "height":
+        means = measured.get("means") or {}
+        pairs = [(k, v) for k, v in means.items()
+                 if str(k).lower().startswith("verse") and v is not None]
+        lift = measured.get("chorus_lift")
+        outer = measured.get("first_to_last")
+        bits = [f"{name} at {value}" for name, value in pairs]
+        if len(pairs) >= 2:
+            change = pairs[-1][1] - pairs[0][1]
+            bits.append(f"{pairs[-1][0]} {change:+.1f} st against {pairs[0][0]}")
+        if lift is not None:
+            bits.append(f"chorus {lift:+.1f} st above the verse mean")
+        if outer is not None:
+            bits.append(f"first to last {outer:+.1f} st")
+        return "; ".join(bits) if bits else "no sung section to compare"
+    if question == "return":
+        rows = measured.get("returns") or []
+        if not rows:
+            return "no section returns with the same head"
+        changed = sum(1 for row in rows if row.get("tail_changed"))
+        names = ", ".join(f"{row.get('section')} from {row.get('source')}"
+                          for row in rows[:4])
+        return (f"{len(rows)} returning cell(s), {changed} with a changed "
+                f"tail: {names}")
+    if question == "second_line":
+        bars = measured.get("instrument_bars") or 0
+        with_ins = measured.get("sections_with_instrument") or []
+        contour = measured.get("contour_sections") or []
+        return (f"the instrument plays {bars} bars; {len(contour)} of "
+                f"{len(with_ins)} section(s) with an instrument line answer "
+                "with a three-pitch phrase")
+    peak = measured
+    if peak.get("bar") is None:
+        return "no vocal note to peak on"
+    extra = " unique" if peak.get("unique") else ""
+    return (f"bar {peak['bar']} is the{extra} peak at {peak['pitch']} MIDI, "
+            f"+{peak['margin']} st over the next bar")
+    return ""
+
+
+def _readback_bar(question: str, block: dict):
+    """The one bar a measured answer can cite, when it has one."""
+    if question == "stop":
+        bar = block.get("first_full_rest")
+    elif question == "peak":
+        bar = block.get("bar")
+    elif question == "return":
+        rows = block.get("returns") or []
+        bar = next((row.get("bar") for row in rows
+                    if isinstance(row.get("bar"), int)), None)
+    else:
+        bar = None
+    if isinstance(bar, int) and not isinstance(bar, bool):
+        return bar
+    return None
+
+
+def cmd_measure_readback(args):
+    d = song_dir(args)
+    p = paths(d)
+    if not args.craft:
+        print("[paper] measure-readback needs --craft craft.json",
+              file=sys.stderr)
+        return 1
+    try:
+        craft = load(args.craft)
+    except (SystemExit, OSError, json.JSONDecodeError) as exc:
+        print(f"[paper] bad craft file {args.craft}: {exc}", file=sys.stderr)
+        return 1
+    measured = craft.get("read_back") or {}
+    if not measured:
+        print("[paper] craft.json has no read_back block", file=sys.stderr)
+        return 1
+    status = {row.get("test"): row.get("status")
+              for row in craft.get("tests") or []}
+    old = load(p["read_back"], EMPTY["read_back"])
+    old_by_q = {row.get("question"): row
+                for row in old.get("answers") or []}
+    answers = []
+    for question in QUESTIONS:
+        block = measured.get(question) or {}
+        answer = {
+            "question": question,
+            "measured": block,
+            "text": _readback_text(question, block),
+        }
+        bar = _readback_bar(question, block)
+        if bar is not None:
+            answer["bar"] = bar
+        mapped = READBACK_TESTS[question]
+        if status.get(mapped) == "fail":
+            explain = (old_by_q.get(question) or {}).get("explain")
+            if explain:
+                answer["explain"] = explain
+        answers.append(answer)
+    save(p["read_back"], {"schema": "read_back/1", "measured": True,
+                          "answers": answers})
+    for answer in answers:
+        print(f"READ-BACK {answer['question']} {answer['text']}")
+    print(f"[paper] measured read-back -> {FILES['read_back']}")
+    return 0
+
+
 def cmd_check(args):
     d = song_dir(args)
     p = paths(d)
@@ -585,7 +1072,7 @@ def cmd_check(args):
         shape = load(p["shape"])
         record = load(p["record"])
         read_back = load(p["read_back"])
-        plan = load(p["form_plan"])
+        form_plan = load(p["form_plan"])
     except SystemExit as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -603,7 +1090,7 @@ def cmd_check(args):
         return fail("no bars: shape and song.report.json are empty")
 
     # 4. form plan order and bar counts equal the shape's.
-    plan_sections = plan.get("sections") or []
+    plan_sections = form_plan.get("sections") or []
     shape_sections = shape.get("sections") or []
     if len(plan_sections) != len(shape_sections):
         return fail("form plan has "
@@ -675,6 +1162,44 @@ def cmd_check(args):
             return fail(f"read-back {a.get('question')}: bar {bar} is "
                         f"outside 1..{total_bars}")
 
+    if os.path.exists(p["plan"]) or getattr(args, "require_plan", False):
+        if not os.path.exists(p["plan"]):
+            return fail("plan.json is required but missing")
+        plan_data = load(p["plan"], EMPTY["plan"])
+        errors = validate_plan(plan_data, shape,
+                               load(p["lyrics_scan"],
+                                    {"schema": "lyrics_scan/1", "lines": []}),
+                               total_bars)
+        if errors:
+            for err in errors:
+                print(f"[check] plan: {err}", file=sys.stderr)
+            return 1
+        print("[check] plan ok")
+
+    if getattr(args, "craft", None):
+        try:
+            craft = load(args.craft)
+        except (SystemExit, OSError, json.JSONDecodeError) as exc:
+            return fail(f"bad craft file {args.craft}: {exc}")
+        expected = craft.get("read_back") or {}
+        actual = {row.get("question"): row.get("measured")
+                  for row in read_back.get("answers") or []}
+        if not read_back.get("measured") or not actual:
+            return fail("read_back.json is not measured; run "
+                        "measure-readback")
+        for question in QUESTIONS:
+            if actual.get(question) != expected.get(question):
+                return fail(f"read-back {question} does not match the "
+                            "measured craft")
+        status = {row.get("test"): row.get("status")
+                  for row in craft.get("tests") or []}
+        for answer in read_back.get("answers") or []:
+            question = answer.get("question")
+            if answer.get("explain") and status.get(
+                    READBACK_TESTS.get(question)) == "pass":
+                return fail(f"read-back {question}: explain is allowed only "
+                            "on a fail")
+
     print("[check] ok")
     return 0
 
@@ -734,49 +1259,64 @@ def _slug_key(text):
 
 
 def _scan_section_bars(scan):
-    """Map normalized scan section key -> summed est_bars.
+    """Index the scan by section id, display name and kind.
 
-    Indexes both the slugified header (`verse_1`) and its display name
-    (`Verse 1`), so a shape that names a section "Verse 1" matches too.
+    A display name can point at more than one id when two choruses share it.
+    That is not a match: budgeting one chorus from the other is the 0.3.4 bug.
     """
-    totals = {}
+    by_id = {}
+    by_name = {}
     for line in scan.get("lines", []):
-        keys = {_slug_key(line.get("section", "")),
-                _slug_key(line.get("section_name", ""))}
-        keys.discard("")
+        sid = _slug_key(line.get("section", ""))
+        name = _slug_key(line.get("section_name", ""))
+        if not sid:
+            continue
         bars = int(line.get("est_bars") or 0)
-        for key in keys:
-            totals[key] = totals.get(key, 0) + bars
-    return totals
+        row = by_id.setdefault(sid, {"bars": 0, "name": name})
+        row["bars"] += bars
+        if name:
+            by_name.setdefault(name, set()).add(sid)
+    by_kind = {}
+    for sid in by_id:
+        kind = sid.split("_", 1)[0]
+        by_kind.setdefault(kind, []).append(sid)
+    return {"by_id": by_id, "by_name": by_name, "by_kind": by_kind}
 
 
-def _match_scan_key(sec, scan_totals):
+def _match_scan_key(sec, scan_index):
     """Find the scan section this form-plan section draws its words from.
 
-    Tries source, id, then name (slug-normalized).  Falls back to the section
-    `kind` when the scan header names the kind (e.g. ``verse_1``) and only one
-    candidate exists.  Returns (key, bars) or (None, 0).
+    Ids come first and never merge.  A display name matches only when it
+    points to exactly one id.  A kind matches only when exactly one id exists.
     """
-    candidates = []
-    for field in ("source", "id", "name"):
-        value = sec.get(field)
-        if value:
-            candidates.append(_slug_key(value))
-    for key in candidates:
-        if key in scan_totals:
-            return key, scan_totals[key]
-    # Ignore punctuation/underscore differences: "verse1" vs "verse_1".
-    for cand in candidates:
-        for key, bars in scan_totals.items():
-            if key == cand or key.replace("_", "") == cand.replace("_", ""):
-                return key, bars
-    # Kind fallback for creative section names ("Opening" over "Verse 1").
-    kind = _slug_key(sec.get("kind"))
-    if kind:
-        hits = [(k, b) for k, b in scan_totals.items()
-                if kind in k.split("_")]
-        if len(hits) == 1:
-            return hits[0]
+    if not scan_index:
+        return None, 0
+    by_id = scan_index.get("by_id") or {}
+    by_name = scan_index.get("by_name") or {}
+    by_kind = scan_index.get("by_kind") or {}
+
+    def key_of(value):
+        return _slug_key(value)
+
+    for field in ("source", "id"):
+        key = key_of(sec.get(field))
+        if key in by_id:
+            return key, by_id[key]["bars"]
+    for field in ("source", "id"):
+        cand = key_of(sec.get(field))
+        for key in by_id:
+            if key.replace("_", "") == cand.replace("_", ""):
+                return key, by_id[key]["bars"]
+    for field in ("name", "source", "id"):
+        cand = key_of(sec.get(field))
+        ids = by_name.get(cand, set())
+        if len(ids) == 1:
+            key = next(iter(ids))
+            return key, by_id[key]["bars"]
+    kind = key_of(sec.get("kind"))
+    ids = by_kind.get(kind) or []
+    if len(ids) == 1:
+        return ids[0], by_id[ids[0]]["bars"]
     return None, 0
 
 
@@ -793,11 +1333,11 @@ def _fit_vocal_bars(form_plan, scan, threshold=0.1):
     zero = []
     if not scan:
         return changes, unmatched, zero
-    scan_totals = _scan_section_bars(scan)
-    if not scan_totals:
+    scan_index = _scan_section_bars(scan)
+    if not scan_index.get("by_id"):
         return changes, unmatched, zero
     for sec in form_plan.get("sections", []):
-        key, needed = _match_scan_key(sec, scan_totals)
+        key, needed = _match_scan_key(sec, scan_index)
         have = int(sec.get("vocal_bars") or 0)
         if key is None or needed <= 0:
             if have > 0:
@@ -823,6 +1363,13 @@ def cmd_form_plan(args):
     d = song_dir(args)
     p = paths(d)
     shape = load(p["shape"], EMPTY["shape"])
+    keep_reason = ""
+    if getattr(args, "keep_bars", None) is not None:
+        keep_reason = str(args.keep_bars).strip()
+        if not keep_reason:
+            print("[form-plan] --keep-bars needs a reason", file=sys.stderr)
+            return 2
+        print(f"[form-plan] keep-bars: {keep_reason}")
 
     def shape_to_plan(shape):
         sections = []
@@ -860,20 +1407,73 @@ def cmd_form_plan(args):
     else:
         scan = None
         print("[form-plan] no lyrics.txt to scan; cannot guard lyric budget")
+    changes, unmatched, zero = [], [], []
+    written = []
     if scan:
-        changes, unmatched, zero = _fit_vocal_bars(plan, scan)
+        if keep_reason:
+            # Keep the shape as written: no growth, no silent cut.
+            written, _unmatched, _zero = _fit_vocal_bars(copy.deepcopy(plan),
+                                                         scan)
+            if written:
+                print("[form-plan] keep-bars: the written bars are short of "
+                      f"the lyric budget in {len(written)} section(s); intake "
+                      "will list the lines and --allow-dense accepts them")
+            changes, unmatched, zero = [], _unmatched, _zero
+        else:
+            changes, unmatched, zero = _fit_vocal_bars(plan, scan)
+
+        # Filter unmatched: don't warn about instrumental kinds
+        kind_by_id = {s.get("id"): (s.get("kind") or "").lower()
+                      for s in shape.get("sections") or []}
+        instrumental_kinds = {"intro", "interlude", "outro", "prelude", "coda"}
+        unmatched = [uid for uid in unmatched
+                     if kind_by_id.get(uid) not in instrumental_kinds]
+        total_bars = sum(int(s.get("bars") or 0)
+                         for s in plan.get("sections") or [])
+        brief = load(p["brief"], EMPTY["brief"])
+        params = brief.get("parameters") or {}
+        duration = brief.get("duration") or {}
+        tempo = params.get("tempo")
+        meter = params.get("meter") or "4/4"
+        ceiling = duration.get("ceiling_seconds")
+        seconds = None
+        if tempo and ceiling:
+            try:
+                seconds = (total_bars * beats_per_bar(str(meter)) * 60.0
+                           / float(tempo))
+            except (TypeError, ValueError, ZeroDivisionError):
+                seconds = None
         if changes:
-            # Mirror the corrections into shape.json so `paper.py check`
-            # (which compares bars) stays consistent.
-            by_id = {s.get("id"): s for s in shape.get("sections") or []}
             for ch in changes:
-                s = by_id.get(ch["id"])
-                if s is not None:
-                    s["vocal_bars"] = ch["to"]
-                    s["bars"] = int(s.get("bars") or 0) + ch["added"]
                 print(f"[form-plan] {ch['id']}: vocal_bars {ch['from']} -> "
                       f"{ch['to']} (+{ch['added']} bars) to fit lyrics")
-            save(p["shape"], shape)
+        if seconds is not None:
+            print(f"[form-plan] {total_bars} bars = {int(round(seconds))} s "
+                  f"at {tempo} BPM; the ceiling is {ceiling} s.")
+        if keep_reason and seconds is not None and ceiling:
+            if seconds > float(ceiling):
+                per_bar = beats_per_bar(str(meter)) * 60.0 / float(tempo)
+                allowed = int(float(ceiling) // per_bar)
+                over = max(1, total_bars - allowed)
+                print(f"[form-plan] the written shape is {total_bars} bars = "
+                      f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
+                print(f"[form-plan] cut about {over} bar(s), or record the "
+                      "long duration:")
+                print('            paper.py check-brief <song-dir> '
+                      '--allow-long "why"')
+                return 2
+        if (changes and seconds is not None
+                and seconds > float(ceiling)):
+            print(f"[form-plan] the lyric budget needs {total_bars} bars = "
+                  f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
+            print("[form-plan] no section was grown. Keep the written bars "
+                  "and accept the density, or record a longer duration:")
+            print('            paper.py form-plan <song-dir> --keep-bars '
+                  '"why" --apply')
+            print('            paper.py check-brief <song-dir> '
+                  '--allow-long "why"')
+            print('            intake_lyrics.py ... --allow-dense "why"')
+            return 2
         if unmatched:
             print("[form-plan] WARNING: no scan section matches "
                   + ", ".join(str(x) for x in unmatched)
@@ -884,12 +1484,27 @@ def cmd_form_plan(args):
                   + ", ".join(str(x) for x in zero)
                   + " match lyric words but have vocal_bars=0; give them bars "
                   "or mark them copy_from")
-        if not changes and not unmatched and not zero:
+        if not changes and not unmatched and not zero and not written:
             print("[form-plan] lyric budget already fits every section")
     else:
         print("[form-plan] no words file to scan; add lyrics.txt to guard "
               "against lyric compression")
 
+    if not args.apply:
+        print("[form-plan] dry run: no files written; add --apply to write")
+        return 0
+    if changes:
+        # Mirror the corrections into shape.json so `paper.py check`
+        # (which compares bars) stays consistent.  Only --apply does this.
+        by_id = {s.get("id"): s for s in shape.get("sections") or []}
+        for ch in changes:
+            s = by_id.get(ch["id"])
+            if s is not None:
+                s["vocal_bars"] = ch["to"]
+                s["bars"] = int(s.get("bars") or 0) + ch["added"]
+        save(p["shape"], shape)
+    if keep_reason:
+        plan["keep_bars"] = {"reason": keep_reason}
     save(p["form_plan"], plan)
     print(f"[paper] form plan: {len(plan['sections'])} sections -> "
           f"{FILES['form_plan']}")
@@ -974,7 +1589,11 @@ def build_parser():
     p.add_argument("--require-parameters", action="store_true",
                    help="require key, maqam, meter and tempo")
     p.add_argument("--require-duration", action="store_true",
-                   help="require the duration range")
+                   help="require the duration block")
+    p.add_argument("--allow-long", default=None, metavar="REASON",
+                   help="record why max_seconds may exceed the lyric ceiling")
+    p.add_argument("--require-style", action="store_true",
+                   help="require the spine and the style-term ledger")
     p.set_defaults(func=cmd_check_brief)
 
     p = sub.add_parser("set-param", help="set parameters in brief.json")
@@ -984,10 +1603,31 @@ def build_parser():
 
     p = sub.add_parser("check", help="resolve the citations")
     p.add_argument("song_dir")
+    p.add_argument("--require-plan", action="store_true",
+                   help="require a filled plan.json")
+    p.add_argument("--craft", default=None,
+                   help="craft.json; recompute the measured read-back")
     p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("measure-readback",
+                       help="write read_back.json from craft.json")
+    p.add_argument("song_dir")
+    p.add_argument("--craft", default=None, help="craft.json")
+    p.set_defaults(func=cmd_measure_readback)
+
+    p = sub.add_parser("plan", help="write the plan.json template")
+    p.add_argument("song_dir")
+    p.add_argument("--force", action="store_true",
+                   help="replace an existing plan.json")
+    p.set_defaults(func=cmd_plan)
 
     p = sub.add_parser("form-plan", help="generate form_plan.json from shape")
     p.add_argument("song_dir")
+    p.add_argument("--apply", action="store_true",
+                   help="write form_plan.json and mirror into shape.json")
+    p.add_argument("--keep-bars", default=None, metavar="REASON",
+                   help="do not grow; write the shape as written and store "
+                        "this reason in form_plan.keep_bars")
     p.set_defaults(func=cmd_form_plan)
 
     p = sub.add_parser("scan-lyrics", help="run intake scan and store lyrics_scan.json")
