@@ -9,7 +9,7 @@ measure; they do not compose. A report is a question, not an order.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.7.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.8.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -165,21 +165,48 @@ percentiles by default; they are reviewer material. Record what was reused in
 ## Install
 
 ```bash
-./install.sh --project DIR     # the skill and the three agents
+./install.sh --project DIR     # create DIR if needed; skill, agents, AGENTS.md
 ./install.sh --global          # the current user's OpenCode folders
 ./install.sh --list            # the runtime files and agent files
 ```
 
-`--project DIR` writes `DIR/.opencode/skills/abc-score-writer` and
-`DIR/.opencode/agents/{song,interpreter,composer}.md`. `--global` writes under
-`~/.config/opencode/`. The installer copies the three named agent files one at
-a time and never removes the agents folder; other agents survive `--force`.
+`--project DIR` creates `DIR` when it does not exist. It writes
+`DIR/.opencode/skills/abc-score-writer`, the three agents in
+`DIR/.opencode/agents/`, and a short `DIR/AGENTS.md`. The `AGENTS.md` block says
+this is a song workspace: use the skill, run its scripts, and do not write ABC
+by hand. It sits between markers, so a reinstall updates only its own text.
+`--scaffold dev` writes a skill-debug version instead: source checkout, test
+command, “the installed copy is a build output”. `--scaffold none` writes no
+`AGENTS.md`.
 
-`--claude` installs the skill under `.claude/skills/` and prints a warning:
-agent files are OpenCode-only. `--force` replaces an existing skill
-install; `--smoke` runs the deployed end-to-end check and validates the agent
-files. The repository root is the skill folder. Tests, docs and development
-scripts are not copied.
+`--command` also writes `.opencode/commands/song.md`, so `/song ...` selects
+the `song` agent. It is off by default and never overwrites an existing command
+without `--force`.
+
+`--global` installs the skill and agents only. It never writes `AGENTS.md`.
+`--claude` is the Claude Code layout: it writes `.claude/skills/` and an
+`AGENTS.md` with that path, and no OpenCode agents. Claude Code before v2.1.277
+reads `CLAUDE.md` only; add a one-line `CLAUDE.md` containing `@AGENTS.md`
+there. The claude.ai website uses the `dist/…-claude.skill` upload, not this
+flag.
+
+`--force` replaces an existing skill install; `--smoke` runs the deployed
+end-to-end check and validates the agent files. The repository root is the
+skill folder. Tests, docs and development scripts are not copied.
+
+### Starting a song
+
+In an OpenCode project, select the `song` agent (or use `/song` when the
+project was installed with `--command`) and give it the lyrics and style:
+
+```text
+Write the ABC score for the lyrics+style in path/to/brief.txt
+```
+
+The run writes one folder under `songs/` and returns `songs/<run>/out.zip`.
+On claude.ai, upload `dist/abc-score-writer-<version>-claude.skill`, enable it,
+and pick it from the `/` menu. claude.ai has no project folder and does not
+read `AGENTS.md`.
 
 To set the default agent by hand, add this to `opencode.json`:
 
@@ -197,11 +224,11 @@ local-host choice.
 
 Three artifacts, three jobs:
 
-- `dist/abc-score-writer-0.3.5.skill` — the **runtime bundle**: the installed
+- `dist/abc-score-writer-<version>.skill` — the **runtime bundle**: the installed
   skill and the three agents. No tests, no docs, no project config.
-- `dist/abc-score-writer-0.3.5.zip` — the **source archive**: the full
+- `dist/abc-score-writer-<version>.zip` — the **source archive**: the full
   repository, including tests and docs.
-- `dist/abc-score-writer-0.3.5-claude.skill` — the **claude.ai upload**: the
+- `dist/abc-score-writer-<version>-claude.skill` — the **claude.ai upload**: the
   top folder is `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
 They are different files with different jobs. One runs in OpenCode; one is
@@ -212,7 +239,7 @@ uploaded to claude.ai; one is the record.
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.7.zip
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.8.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -225,4 +252,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   handoff and the unattended rule.
 - `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
-- `docs/archive/PLAN_0.3.5.md` — the design record for this release.
+- `docs/PLAN_0.3.8.md` — the design record for this release.

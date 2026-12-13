@@ -7,6 +7,16 @@ as a backfill.
 
 | Date | Decision | Why | Status |
 |---|---|---|---|
+| 2026-12-13 | **`install.sh --project DIR` creates `DIR` when it is missing**; there is no bare default to the current directory | A fresh VM should not need `mkdir`; project versus global stays explicit | accepted |
+| 2026-12-13 | **Project scaffolding is a managed `AGENTS.md` block**, never a whole-file write | A project may already have instructions; markers let a reinstall update only its own text | accepted |
+| 2026-12-13 | **`--scaffold` has two natures and an off switch** (`usage`, `dev`, `none`) | A song workspace and a skill-debug workspace need different instructions | accepted |
+| 2026-12-13 | **The scaffold is project-only**; `--global` never writes `AGENTS.md` or a command | A global file would tell every project it is a song workspace | accepted |
+| 2026-12-13 | **`--command` is opt-in and writes `.opencode/commands/song.md`** | A command pins the `song` agent for a weak model; it is off by default so it cannot shadow a user's global `/song` | accepted |
+| 2026-12-13 | **`AGENTS.md` points at `SKILL.md` and does not copy the loop** | Always-loaded text costs tokens and a second copy rots | accepted |
+| 2026-12-13 | **No `CLAUDE.md` is written**; Claude Code reads `AGENTS.md` when no `CLAUDE.md` exists | A `CLAUDE.md` suppresses `AGENTS.md` by default; one instruction file is enough | accepted |
+| 2026-12-13 | **claude.ai does not read `AGENTS.md`**; the upload stays unchanged | The upload is one skill folder, not a project; the trigger is the `SKILL.md` description and the `/` menu | accepted |
+| 2026-12-13 | **The `.skill` and claude bundles carry no scaffold**; the template workspace keeps the usage block | A scaffold inside the bundle would sit at the skill's own root and give the wrong instruction | accepted |
+| 2026-12-13 | **`--project` on the source checkout is refused** | The repo's `AGENTS.md` is for developing the skill; copying the skill over itself would pollute the checkout | accepted |
 | 2026-12-12 | **0.3.7 is a truth release**; no gate, target or score shape moves | The 0.3.6 feedback found pages that promise what the tools do not do, not gates that are wrong | accepted |
 | 2026-12-12 | **The 3+1 line is a hand step until 0.4.0**; intake spreads a section's bars by syllable share | The intake option changes skeleton output, so it waits; the page must say what to do today | accepted |
 | 2026-12-12 | **`lyrics_working.txt` is created by copying, not by a fallback**; the check keeps its hard requirement | The file is a required package slot; a fallback only moves the failure to packaging | accepted |

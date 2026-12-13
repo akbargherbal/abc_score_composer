@@ -1,0 +1,46 @@
+# abc-score-writer 0.3.7: progress
+
+Branch: `release/0.3.7`
+Plan: `docs/PLAN_0.3.7.md`
+Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
+Last: the E2E log from the owner's Baghdad run:
+`docs/archive/E2E_0.3.7.md`. `paper.py check` and the strict card both pass on
+the unpacked package, with and without `abc2midi`.
+Next: none. 0.3.7 is released; the tag is `v0.3.7`.
+
+The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
+`docs/REVIEW_0.3.6_FEEDBACK.md`.
+
+## 0.3.7 — the truth in the small print
+
+- [x] plan written and checked against the code
+- [x] the feedback report verified: 11 findings hold; F1 is worse, F3 needs a
+      copy not a fallback, F5's counterpoint puzzle solved, F7 reproduced; new
+      F12: the suite fails without `abc2midi`
+- [x] W0 baseline: `v0.3.6`, branch, `pre-0.3.7`, suite both ways
+- [x] W1a the 3+1 truth
+- [x] W1b both intake commands
+- [x] W1c the working lyric
+- [x] W1d the hook rule and the plan measures
+- [x] W1e merge and decoration
+- [x] W1f the claude.ai environment
+- [x] W2a the compressed room table
+- [x] W2b the answer bar in the read-back
+- [x] W2c cells and the counterpoint denominators
+- [x] W2d the suite without `abc2midi`
+- [x] W3 release build, changelog, artifacts
+- [x] owner run
+- [x] tag `v0.3.7`
+- [x] the E2E log from the owner's run
+
+## Why this release exists
+
+The 0.3.6 run passed every gate and still made the agent work around the
+instructions. The 3+1 line reads as tool output but is a hand step. Two pages
+give different intake commands. The loop lists a working lyric it never asks
+for. The hook rule in code is rhythm-only while the pages say "tail or pitch".
+The budget card cannot answer the compressed case. The read-back ignores the
+answer bar that the phrasing gate counts.
+
+0.3.7 makes the small print match the tools. It adds one budget option, fixes
+one count, and moves no gate.

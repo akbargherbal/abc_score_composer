@@ -51,6 +51,8 @@ def test_skill_is_the_runtime_bundle():
     assert not any("/tests/" in name for name in got)
     assert not any("/docs/" in name for name in got)
     assert "opencode.json" not in got
+    assert "AGENTS.md" not in got
+    assert not any(name.startswith(".opencode/commands/") for name in got)
     assert "README.md" not in got
     assert "CHANGELOG.md" not in got
     assert not any(name.startswith(prefix + ".git/") for name in names(SKILL))
@@ -59,10 +61,12 @@ def test_skill_is_the_runtime_bundle():
 def test_zip_is_the_source_archive():
     got = names(SOURCE)
     for name in ("README.md", "tests/test_paper.py", "docs/CONTEXT.md",
-                 "agents/song.md", "install.sh"):
+                 "agents/song.md", "install.sh",
+                 "scaffolding/agents_usage.md"):
         assert PREFIX + name in got, name
     assert not any(name.startswith(PREFIX + ".git/") for name in got)
     assert not any(name.startswith(PREFIX + ".opencode/") for name in got)
+    assert not any("/sessions/" in name for name in got)
     assert PREFIX + f"dist/abc-score-writer-{VERSION}.zip" not in got
 
 

@@ -45,3 +45,16 @@ def test_songs_folder_and_quickstart_exist():
     text = read("README.md").decode("utf-8").lower()
     assert "paste" in text
     assert "out.zip" in text
+
+
+def test_agents_md_is_the_usage_block():
+    text = read("AGENTS.md").decode("utf-8")
+    assert "abc-score-writer:begin" in text
+    assert "This is a song workspace" in text
+    assert ".opencode/skills/abc-score-writer/SKILL.md" in text
+
+
+def test_template_has_no_song_command():
+    with zipfile.ZipFile(ZIP) as z:
+        names = z.namelist()
+    assert ROOT + ".opencode/commands/song.md" not in names

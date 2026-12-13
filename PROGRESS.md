@@ -1,46 +1,43 @@
-# abc-score-writer 0.3.7: progress
+# abc-score-writer 0.3.8: progress
 
-Branch: `release/0.3.7`
-Plan: `docs/PLAN_0.3.7.md`
-Last updated: 2026-12-12   Tests: 488 passed, 4 skipped, 0 failed
-Last: the E2E log from the owner's Baghdad run:
-`docs/archive/E2E_0.3.7.md`. `paper.py check` and the strict card both pass on
-the unpacked package, with and without `abc2midi`.
-Next: none. 0.3.7 is released; the tag is `v0.3.7`.
+Branch: `release/0.3.8`
+Plan: `docs/PLAN_0.3.8.md`
+Last updated: 2026-12-13   Tests: 521 passed, 4 skipped (with `abc2midi`);
+518 passed, 7 skipped (without)
+Last: W4 the 0.3.8 version, the changelog, the four artifacts and the
+automated E2E log.
+Next: the owner's live run with a mid-to-low-end model; then tag `v0.3.8`.
 
-The 0.3.6 page is `docs/archive/PROGRESS_0.3.6.md`. The verification is
-`docs/REVIEW_0.3.6_FEEDBACK.md`.
+The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
+`docs/archive/E2E_0.3.7.md`. The 0.3.8 automated log is
+`docs/archive/E2E_0.3.8.md`; its owner-run section is pending.
 
-## 0.3.7 — the truth in the small print
+## 0.3.8 — install scaffolds the project
 
-- [x] plan written and checked against the code
-- [x] the feedback report verified: 11 findings hold; F1 is worse, F3 needs a
-      copy not a fallback, F5's counterpoint puzzle solved, F7 reproduced; new
-      F12: the suite fails without `abc2midi`
-- [x] W0 baseline: `v0.3.6`, branch, `pre-0.3.7`, suite both ways
-- [x] W1a the 3+1 truth
-- [x] W1b both intake commands
-- [x] W1c the working lyric
-- [x] W1d the hook rule and the plan measures
-- [x] W1e merge and decoration
-- [x] W1f the claude.ai environment
-- [x] W2a the compressed room table
-- [x] W2b the answer bar in the read-back
-- [x] W2c cells and the counterpoint denominators
-- [x] W2d the suite without `abc2midi`
-- [x] W3 release build, changelog, artifacts
-- [x] owner run
-- [x] tag `v0.3.7`
-- [x] the E2E log from the owner's run
+- [x] plan written and checked against the install and build code
+- [x] W0a the README Dist names use `<version>`
+- [x] W0b the 0.3.7 E2E log is on the branch; the suite is green
+- [x] W0 baseline: `v0.3.7`, branch, `pre-0.3.8`, suite both ways
+- [x] W1a create the project
+- [x] W1b the managed `AGENTS.md` block
+- [x] W1c the optional `/song` command
+- [x] W1d the scope guards
+- [x] W2a the scaffold matrix
+- [x] W2b the bundles carry no scaffold
+- [x] W3 docs
+- [x] W4 release build, changelog, artifacts
+- [ ] owner run
+- [ ] tag `v0.3.8`
+- [ ] the E2E log from the owner's run
 
 ## Why this release exists
 
-The 0.3.6 run passed every gate and still made the agent work around the
-instructions. The 3+1 line reads as tool output but is a hand step. Two pages
-give different intake commands. The loop lists a working lyric it never asks
-for. The hook rule in code is rhythm-only while the pages say "tail or pitch".
-The budget card cannot answer the compressed case. The read-back ignores the
-answer bar that the phrasing gate counts.
+The installer assumed the project folder already existed and assumed someone
+had written `AGENTS.md` for it. On a fresh VM neither is true. A mid-to-low-end
+model also needs to be told, in the project's own words, that this folder is a
+song workspace and the score comes from the skill, not from hand-written ABC.
 
-0.3.7 makes the small print match the tools. It adds one budget option, fixes
-one count, and moves no gate.
+0.3.8 creates the folder, writes a short managed `AGENTS.md`, and offers a
+`dev` version for a skill-debug workspace. The `.skill` and claude.ai uploads
+carry no scaffold. The claude.ai website has no project root and does not read
+`AGENTS.md`; its trigger stays the `SKILL.md` description and the `/` menu.
