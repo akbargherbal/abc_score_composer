@@ -155,10 +155,14 @@ if [ -n "$project" ] && [ "$global_mode" -eq 1 ]; then
 fi
 
 if [ -n "$project" ]; then
-  [ -d "$project" ] || {
-    echo "install.sh: project directory does not exist: $project" >&2
+  if [ -e "$project" ] && [ ! -d "$project" ]; then
+    echo "install.sh: [project] not a directory: $project" >&2
     exit 2
-  }
+  fi
+  if [ ! -d "$project" ]; then
+    mkdir -p "$project"
+    echo "Created $(cd "$project" && pwd)"
+  fi
   project="$(cd "$project" && pwd)"
   if [ "$claude" -eq 1 ]; then
     dest="$project/.claude/skills/$SKILL_ID"

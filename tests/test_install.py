@@ -84,6 +84,27 @@ class InstallTests(unittest.TestCase):
             for name in ("song.md", "interpreter.md", "composer.md"):
                 self.assertTrue(os.path.isfile(os.path.join(agents, name)), name)
 
+    def test_missing_project_is_created(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = os.path.join(tmp, "nested", "song")
+            p = run_install("--project", project)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertTrue(os.path.isdir(project))
+            dest = os.path.join(project, ".opencode", "skills", SKILL_ID)
+            self.assertTrue(os.path.isfile(os.path.join(dest, "SKILL.md")))
+            agents = os.path.join(project, ".opencode", "agents")
+            self.assertTrue(os.path.isfile(os.path.join(agents, "song.md")))
+            self.assertIn("Created", p.stdout)
+
+    def test_project_path_that_is_a_file_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "file")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("not a folder\n")
+            p = run_install("--project", path)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("[project] not a directory", p.stderr)
+
     def test_scaffold_fill_is_a_runtime_file(self):
         listed, _agents = listed_sets()
         self.assertIn("scripts/scaffold_fill.py", listed)
