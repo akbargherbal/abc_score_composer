@@ -72,7 +72,7 @@ def test_plan_writes_every_section_and_line():
         assert [line["id"] for line in plan["lines"]] == [
             row["id"] for row in scan["lines"]]
         assert all(line["cadence"] == "" for line in plan["lines"])
-        assert "fill every mean_pitch" in p.stdout
+        assert "mean_pitch is optional" in p.stdout
 
 
 def test_an_empty_template_fails_with_the_missing_fields():
@@ -81,10 +81,45 @@ def test_an_empty_template_fails_with_the_missing_fields():
         run([PAPER, "plan", tmp], check=True)
         p = run([PAPER, "check", tmp, "--require-plan"])
         assert p.returncode == 1
-        assert "mean_pitch is empty" in p.stderr
+        assert "texture is empty" not in p.stderr  # scaffold fills it
         assert "cadence is empty" in p.stderr
         assert "hook.bars is empty" in p.stderr
         assert "climax bar None" in p.stderr
+
+
+def test_a_plan_with_no_stated_mean_passes_the_schema_check():
+    with tempfile.TemporaryDirectory() as tmp:
+        song(tmp)
+        run([PAPER, "plan", tmp], check=True)
+        fill_plan(tmp)
+        path = os.path.join(tmp, "plan.json")
+        plan = load(path)
+        for sec in plan["sections"]:
+            sec["mean_pitch"] = None
+        write(path, plan)
+        p = run([PAPER, "check", tmp, "--require-plan"])
+        assert p.returncode == 0, p.stderr
+        assert "[check] plan ok" in p.stdout
+
+
+def test_the_schema_check_still_names_a_missing_texture_and_hook():
+    with tempfile.TemporaryDirectory() as tmp:
+        song(tmp)
+        run([PAPER, "plan", tmp], check=True)
+        fill_plan(tmp)
+        path = os.path.join(tmp, "plan.json")
+        plan = load(path)
+        plan["sections"][0]["texture"] = ""
+        plan["sections"][1]["second_voice"] = "hum"
+        plan["lines"][0]["cadence"] = ""
+        plan["lines"][1]["end_degree"] = "8"
+        write(path, plan)
+        p = run([PAPER, "check", tmp, "--require-plan"])
+        assert p.returncode == 1
+        assert "texture is empty" in p.stderr
+        assert "second_voice is not" in p.stderr
+        assert "cadence is empty" in p.stderr
+        assert "is not a degree" in p.stderr
 
 
 def test_a_filled_plan_passes_the_schema_check():
@@ -200,6 +235,37 @@ def test_a_corrected_plan_passes_against_the_score():
         p = inspect(GOOD, plan, "--strict")
         assert p.returncode == 0, p.stdout + p.stderr
         assert "PLAN OK" in p.stdout
+
+
+def test_a_plan_without_stated_means_gets_no_mean_pitch_rows():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(GOOD, {"verse_1": None, "chorus": None,
+                               "bridge": None, "outro": None})
+        p = inspect(GOOD, plan, "--strict")
+        assert p.returncode == 0, p.stdout + p.stderr
+        assert "mean_pitch" not in p.stdout
+        assert "PLAN OK" in p.stdout
+
+
+def test_a_stated_mean_still_gets_the_two_semitone_check():
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = plan_for(GOOD, {"verse_1": 60, "chorus": None,
+                               "bridge": None, "outro": None})
+        p = inspect(GOOD, plan, "--strict")
+        assert p.returncode == 1, p.stdout + p.stderr
+        assert "mean_pitch:verse_1" in p.stdout
+        assert "plan 60 vs measured" in p.stdout
+
+
+def test_a_stated_order_still_keeps_its_sign():
+    with tempfile.TemporaryDirectory() as tmp:
+        # Measured: verse_1 67, bridge 69.2.  The plan claims the other way,
+        # and both claims stay inside the two-semitone mean tolerance.
+        plan = plan_for(GOOD, {"verse_1": 69, "chorus": None,
+                               "bridge": 68, "outro": None})
+        p = inspect(GOOD, plan, "--strict")
+        assert p.returncode == 1, p.stdout + p.stderr
+        assert "order:verse_1:bridge" in p.stdout
 
 
 def test_a_missing_climax_fails():

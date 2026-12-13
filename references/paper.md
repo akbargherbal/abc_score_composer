@@ -291,17 +291,19 @@ every field are in `references/inputs.md`.
 
 `paper.py plan <song-dir>` writes the template from `shape.json` and
 `lyrics_scan.json`: every section and line is present, and each `mean_pitch`
-is empty for the composer to fill. `paper.py check --require-plan` checks the
-schema, that every shape section and scan line appears once, that every
-required field is filled, and that the hook and climax bars fall inside the
-song.
+is `null` for the composer to fill or leave. `paper.py check --require-plan`
+checks the schema, that every shape section and scan line appears once, that
+every required field is filled, and that the hook and climax bars fall inside
+the song.
 
 `validate_and_inspect.py --plan plan.json` measures the score against it: a
-section mean within two semitones (the mean is unweighted), a claimed order
-with the right sign, each line's end degree, the highest vocal bar for the
-climax, hook statements at distinct bars with a changed rhythm in the last two
-vocal bars of at least one statement, and the promised second voice. A mismatch
-prints the measured delta and exits 1 under `--strict`.
+stated section mean within two semitones (the arithmetic mean of the vocal-note
+MIDI values), a claimed order with the right sign, each line's end degree, the
+highest vocal bar for the climax, hook statements at distinct bars with a
+changed rhythm in the last two vocal bars of at least one statement, and the
+promised second voice. A section with a `null` mean is skipped, not failed. A
+mismatch prints the measured delta and exits 1 under `--strict`. The
+chorus-lift ear test compares section medians, not these means.
 
 ## What `check` resolves
 

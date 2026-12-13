@@ -174,10 +174,11 @@ python3 <skill>/scripts/paper.py plan <song-dir>
 ```
 
 It writes `plan.json` with every section and line. Fill each section's
-`mean_pitch`, `texture`, `voices` and `second_voice`; each line's `cadence` and
-`end_degree`; the hook and the climax with its `prepared_by`. `paper.py check
---require-plan` validates it; `validate_and_inspect.py --plan plan.json` then
-measures the score against it.
+`texture`, `voices` and `second_voice`; each line's `cadence` and `end_degree`;
+the hook and the climax with its `prepared_by`. A section's `mean_pitch` is
+optional: state it when you mean it, leave it `null` when you do not.
+`paper.py check --require-plan` validates it; `validate_and_inspect.py --plan
+plan.json` then measures the score against it.
 
 ## 4. Words
 

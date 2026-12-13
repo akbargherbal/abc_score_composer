@@ -2,10 +2,10 @@
 
 Branch: `release/0.3.9`
 Plan: `docs/PLAN_0.3.9.md`
-Last updated: 2026-12-13   Tests: 532 passed, 8 skipped (with `abc2midi`);
-529 passed, 11 skipped (without)
-Last: W2 `adapted` without a number: the reason names the substitute.
-Next: W3 the plan mean is optional.
+Last updated: 2026-12-13   Tests: 537 passed, 8 skipped (with `abc2midi`);
+534 passed, 11 skipped (without)
+Last: W3 the plan mean is optional; peak, hook, cadence, form and order stay.
+Next: W4 optional means optional, and the gates page comes first.
 
 The 0.3.8 page is `docs/archive/PROGRESS_0.3.8.md`.
 
@@ -20,7 +20,7 @@ then; they run at W6 against the real artifacts.
 - [x] W0 baseline: `pre-0.3.9`, branch, suite both ways
 - [x] W1 a declared target can be waived
 - [x] W2 `adapted` without a number
-- [ ] W3 the plan mean is optional
+- [x] W3 the plan mean is optional
 - [ ] W4 optional means optional, and the gates page comes first
 - [ ] W5 `--check-fill` counts rests
 - [ ] W6 release: version, changelog, artifacts, E2E

@@ -13,7 +13,7 @@ that is not listed here fails `paper.py check --require-plan`.
 | Field | Accepted | Notes |
 |---|---|---|
 | `sections[].id` | a section id from `shape.json` | every shape section must appear |
-| `sections[].mean_pitch` | integer MIDI 0–127 | required when the section has `vocal_bars > 0`; the score mean is unweighted, tolerance ±2 semitones |
+| `sections[].mean_pitch` | integer MIDI 0–127, or `null` | optional; when stated it is the arithmetic mean of the vocal-note MIDI values in the section, tolerance ±2 semitones |
 | `sections[].texture` | any non-empty text | free text, not an enum |
 | `sections[].voices` | non-empty list of strings | e.g. `["voc", "oud"]` |
 | `sections[].second_voice` | `answer`, `silent`, `pedal` | exactly one |
@@ -27,7 +27,9 @@ that is not listed here fails `paper.py check --require-plan`.
 | `climax.prepared_by` | a plan section id | the section that prepares the peak |
 
 `paper.py plan` writes `plan.json` with these fields empty. Fill them before a
-note; `paper.py check --require-plan` refuses an empty field.
+note; `paper.py check --require-plan` refuses an empty field, except
+`mean_pitch`, which may stay `null`. A section that states a mean promises it;
+a section that leaves it `null` makes no pitch promise.
 
 **The hook check.** `hook.statements` must start at distinct bars. The plan
 check compares the last two vocal bars of each statement by rhythm only — the
@@ -128,3 +130,9 @@ The plan is a commitment device. Writing `mean_pitch` after compiling would let
 the score define the promise, and the check would compare the score with
 itself. Write the plan first; `paper.py check --require-plan` refuses a plan
 that is missing a section or a line.
+
+The commitment is the peak, the hook, the cadences, the form and the order.
+`mean_pitch` is an optional extra: state it when you mean it, leave it `null`
+when you do not. A stated mean is checked within ±2 semitones, and the ordering
+check uses the means you stated. The chorus-lift ear test is separate and uses
+section medians.

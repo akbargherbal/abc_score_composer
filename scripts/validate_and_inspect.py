@@ -335,6 +335,11 @@ def _section_slice(v_bars: list[dict], report: dict | None, sid: str):
 
 
 def _mean_pitch(bars: list[dict]):
+    """Arithmetic mean of the vocal-note MIDI values in these bars.
+
+    The plan check uses this mean.  The chorus-lift check uses section medians
+    in `craft_checks.py`; they are two different statistics.
+    """
     values = [ev["midi"] for bar in bars for ev in bar.get("events") or []
               if ev.get("type") == "note"]
     return round(mean(values), 1) if values else None

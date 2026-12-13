@@ -850,14 +850,14 @@ def validate_plan(plan, shape, scan, total_bars):
         if source is None:
             errors.append(f"section {i}: {sid} is not in shape.json")
             continue
-        vocal = int(source.get("vocal_bars") or 0)
         pitch = sec.get("mean_pitch")
-        if pitch is None:
-            if vocal > 0:
-                errors.append(f"section {sid}: mean_pitch is empty")
-        elif (not isinstance(pitch, int) or isinstance(pitch, bool)
-              or not 0 <= pitch <= 127):
-            errors.append(f"section {sid}: mean_pitch {pitch!r} is not MIDI")
+        if pitch is not None:
+            # The mean is optional: a section may decline the promise.  When
+            # it is stated it must still be a real MIDI note.
+            if (not isinstance(pitch, int) or isinstance(pitch, bool)
+                    or not 0 <= pitch <= 127):
+                errors.append(
+                    f"section {sid}: mean_pitch {pitch!r} is not MIDI")
         if not _is_text(sec.get("texture")):
             errors.append(f"section {sid}: texture is empty")
         voices = sec.get("voices")
@@ -967,8 +967,8 @@ def cmd_plan(args):
     save(p["plan"], plan)
     print(f"[paper] plan: {len(sections)} sections, {len(lines)} lines -> "
           f"{FILES['plan']}")
-    print("[paper] fill every mean_pitch, cadence, end_degree, hook and "
-          "climax before the fill")
+    print("[paper] fill texture, voices, second_voice, cadence, end_degree, "
+          "hook and climax before the fill; mean_pitch is optional")
     return 0
 
 
