@@ -594,13 +594,9 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
         if status == "kept" and target is None:
             raise BriefError(
                 f"style_terms[{index}] ({label}): kept needs a target")
-        if status == "adapted":
-            if target is None:
-                raise BriefError(
-                    f"style_terms[{index}] ({label}): adapted needs a target")
-            if not _is_text(row.get("why")):
-                raise BriefError(
-                    f"style_terms[{index}] ({label}): adapted needs a reason")
+        if status == "adapted" and not _is_text(row.get("why")):
+            raise BriefError(
+                f"style_terms[{index}] ({label}): adapted needs a reason")
         if status == "scheduled":
             if not _is_text(row.get("where")):
                 raise BriefError(

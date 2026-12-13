@@ -126,6 +126,67 @@ def test_a_kept_term_without_a_number_fails():
         assert "targets.melisma" in p.stderr
 
 
+def test_adapted_without_a_target_is_valid_when_the_reason_names_the_substitute():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"][1] = {
+            "term": "massive choir", "status": "adapted",
+            "why": "the two-voice answer line carries the choir"}
+        write(tmp, data)
+        p = check(tmp, "--require-style", "--require-duration")
+        assert p.returncode == 0, p.stderr
+
+
+def test_adapted_without_a_target_still_needs_a_reason():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"][1] = {"term": "massive choir", "status": "adapted"}
+        write(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "massive choir" in p.stderr
+        assert "reason" in p.stderr
+
+
+def test_adapted_rows_with_and_without_a_target_render_together():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"].insert(1, {
+            "term": "microtonal", "status": "adapted",
+            "why": "the score is 12-tone; the ornament bends toward the quarter"})
+        write(tmp, data)
+        assert check(tmp, "--require-style", "--require-duration").returncode == 0
+        assert run(PAPER, ["render-brief", tmp]).returncode == 0
+        page = open(os.path.join(tmp, "brief.md"), encoding="utf-8").read()
+        assert "**microtonal** - adapted: the score is 12-tone" in page
+        assert "**massive choir** - adapted -> call_response" in page
+
+
+def test_intake_builds_a_skeleton_from_a_brief_with_a_target_free_adapted_row():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = brief()
+        data["style_terms"][1] = {
+            "term": "massive choir", "status": "adapted",
+            "why": "the two-voice answer line carries the choir"}
+        write(tmp, data)
+        lyrics = os.path.join(tmp, "lyrics.txt")
+        with open(lyrics, "w", encoding="utf-8") as f:
+            f.write("[Verse 1]\nقال يا حصاني\n")
+        plan = os.path.join(tmp, "form_plan.json")
+        with open(plan, "w", encoding="utf-8") as f:
+            json.dump({"schema": "form_plan/1", "sections": [
+                {"id": "verse_1", "name": "Verse 1", "kind": "verse",
+                 "source": "verse_1", "bars": 4, "vocal_bars": 4}]}, f)
+        intake = os.path.join(tmp, "intake.json")
+        skeleton = os.path.join(tmp, "skel.json")
+        p = run(INTAKE, ["--in", lyrics, "-o", intake,
+                         "--brief", os.path.join(tmp, "brief.json"),
+                         "--form-plan", plan, "--skeleton", skeleton])
+        assert p.returncode == 0, p.stderr
+        meta = json.load(open(skeleton, encoding="utf-8"))["meta"]
+        assert meta["targets"] == data["targets"]
+
+
 def test_a_kept_term_without_a_target_fails():
     with tempfile.TemporaryDirectory() as tmp:
         data = brief()
