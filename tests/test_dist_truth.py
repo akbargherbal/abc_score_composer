@@ -51,6 +51,8 @@ def test_skill_is_the_runtime_bundle():
     assert not any("/tests/" in name for name in got)
     assert not any("/docs/" in name for name in got)
     assert "opencode.json" not in got
+    assert "AGENTS.md" not in got
+    assert not any(name.startswith(".opencode/commands/") for name in got)
     assert "README.md" not in got
     assert "CHANGELOG.md" not in got
     assert not any(name.startswith(prefix + ".git/") for name in names(SKILL))

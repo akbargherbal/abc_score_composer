@@ -87,6 +87,11 @@ def test_scaffold_fill_is_in_both_bundles(bundles):
     assert rel in bundles["claude"]
 
 
+def test_the_claude_upload_has_no_project_scaffold(bundles):
+    assert "AGENTS.md" not in bundles["claude"]
+    assert not any(name.startswith("scaffolding/") for name in bundles["claude"])
+
+
 def test_no_guessed_mount_path_and_no_brief_guide(bundles):
     text = bundles["claude"]["SKILL.md"].decode("utf-8")
     assert "/mnt/skills/user" not in text

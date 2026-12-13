@@ -2,11 +2,10 @@
 
 Branch: `release/0.3.8`
 Plan: `docs/PLAN_0.3.8.md`
-Last updated: 2026-12-13   Tests: 514 passed, 4 skipped (with `abc2midi`);
-511 passed, 7 skipped (without)
-Last: W1c the optional `/song` command; W1d the scope guards (the source
-checkout is refused, not scaffolded).
-Next: W2a, the scaffold matrix and the path-with-a-space test.
+Last updated: 2026-12-13   Tests: 519 passed, 4 skipped (with `abc2midi`);
+516 passed, 7 skipped (without)
+Last: W2a the scaffold matrix; W2b the bundles carry no scaffold.
+Next: W3, the README, the claude.ai note and the decision rows.
 
 The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
 `docs/archive/E2E_0.3.7.md`.
@@ -21,8 +20,8 @@ The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
 - [x] W1b the managed `AGENTS.md` block
 - [x] W1c the optional `/song` command
 - [x] W1d the scope guards
-- [ ] W2a the scaffold matrix
-- [ ] W2b the bundles carry no scaffold
+- [x] W2a the scaffold matrix
+- [x] W2b the bundles carry no scaffold
 - [ ] W3 docs
 - [ ] W4 release build, changelog, artifacts
 - [ ] owner run

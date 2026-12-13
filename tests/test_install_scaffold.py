@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import tempfile
+import zipfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTALL = os.path.join(BASE, "install.sh")
@@ -217,3 +219,57 @@ def test_source_checkout_is_refused_and_its_agents_md_is_unchanged():
         os.path.join(BASE, ".opencode", "skills", SKILL_ID))
     assert not os.path.exists(
         os.path.join(BASE, ".opencode", "commands", "song.md"))
+
+
+def test_block_replacement_keeps_text_on_both_sides():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "AGENTS.md")
+        old = f"# Mine\n\n{BEGIN}\nold block\n{END}\n\n# Tail\n- keep\n"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(old)
+        p = run_install("--project", tmp)
+        assert p.returncode == 0, p.stderr
+        text = read(path)
+        assert text.startswith("# Mine\n\n")
+        assert text.endswith("# Tail\n- keep\n")
+        assert "old block" not in text
+        assert "This is a song workspace" in text
+        assert text.count(BEGIN) == 1
+
+
+def test_scaffold_mode_matrix():
+    cases = [
+        ((), True, "This is a song workspace", False),
+        (("--scaffold", "dev"), True, "This is a debug workspace", False),
+        (("--scaffold", "none"), False, None, False),
+        (("--command",), True, "This is a song workspace", True),
+    ]
+    for extra, has_agents, phrase, has_command in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = run_install("--project", tmp, *extra)
+            assert p.returncode == 0, (extra, p.stderr)
+            agents = os.path.join(tmp, "AGENTS.md")
+            assert os.path.exists(agents) is has_agents, extra
+            if phrase:
+                assert phrase in read(agents), extra
+            command = os.path.join(tmp, ".opencode", "commands", "song.md")
+            assert os.path.isfile(command) is has_command, extra
+
+
+def test_list_does_not_gain_a_scaffold_section():
+    p = run_install("--list")
+    assert p.returncode == 0, p.stderr
+    assert "[scaffold]" not in p.stdout
+    assert "[skill]" in p.stdout and "[agents]" in p.stdout
+
+
+def test_template_build_has_the_usage_block():
+    sys.path.insert(0, os.path.join(BASE, "scripts"))
+    from build_release import build_template
+    with tempfile.TemporaryDirectory() as tmp:
+        path = build_template("test", out_dir=tmp)
+        with zipfile.ZipFile(path) as z:
+            text = z.read("song-workspace/AGENTS.md").decode("utf-8")
+        assert BEGIN in text and END in text
+        assert "This is a song workspace" in text
+        assert ".opencode/skills/abc-score-writer/SKILL.md" in text

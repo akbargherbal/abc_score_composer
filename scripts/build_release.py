@@ -43,8 +43,8 @@ def version() -> str:
         return f.read().strip()
 
 
-def install(project: str) -> None:
-    cmd = [INSTALL, "--project", project]
+def install(project: str, scaffold: str = "usage") -> None:
+    cmd = [INSTALL, "--project", project, "--scaffold", scaffold]
     if not os.access(INSTALL, os.X_OK):
         cmd = ["bash", *cmd]
     p = subprocess.run(cmd, cwd=BASE, capture_output=True, text=True)
@@ -67,7 +67,7 @@ def zip_dir(root: str, arc_root: str, out: str) -> None:
     os.replace(tmp, out)
 
 
-def build_template(v: str) -> str:
+def build_template(v: str, out_dir: str | None = None) -> str:
     tmp = tempfile.mkdtemp(prefix="template_")
     try:
         workspace = os.path.join(tmp, "song-workspace")
@@ -89,7 +89,7 @@ def build_template(v: str) -> str:
                 "questions.\n\n"
                 "Return and open `songs/<run>/out.zip`. `status.json` and\n"
                 "`RUN.md` say what happened.\n")
-        out = os.path.join(BASE, "docs", "templates",
+        out = os.path.join(out_dir or os.path.join(BASE, "docs", "templates"),
                            f"abc-song-template-{v}.zip")
         zip_dir(workspace, "song-workspace", out)
         return out
@@ -102,7 +102,7 @@ def build_skill(v: str) -> str:
     try:
         root = os.path.join(tmp, f"abc-score-writer-{v}")
         os.makedirs(root)
-        install(root)
+        install(root, scaffold="none")
         out = os.path.join(BASE, "dist", f"abc-score-writer-{v}.skill")
         zip_dir(root, os.path.basename(root), out)
         return out

@@ -49,7 +49,7 @@ def sha256(path: str) -> str:
 
 
 def install_to(project: str) -> str:
-    cmd = [INSTALL, "--project", project]
+    cmd = [INSTALL, "--project", project, "--scaffold", "none"]
     if not os.access(INSTALL, os.X_OK):
         cmd = ["bash", *cmd]
     p = subprocess.run(cmd, cwd=BASE, capture_output=True, text=True)
