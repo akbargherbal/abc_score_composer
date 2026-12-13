@@ -112,7 +112,9 @@ Both are real and do different jobs:
 
 The melisma rate is total vocal notes ÷ total syllables. The rate counts every
 vocal note, so decoration raises it. Do not add decoration to reach a target
-the song does not support.
+the song does not support. If the target can only be reached by decoration or
+padding, waive it in the brief with a reason (`kind: target`); the number is
+still measured and printed, but it stops blocking delivery.
 
 ## 7. Merged verses
 

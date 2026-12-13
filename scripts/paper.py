@@ -304,6 +304,15 @@ def render_brief(brief):
                 continue
             out.append(f"- Kept {d.get('kept', '?')}; dropped "
                        f"{d.get('dropped', '?')} - {d.get('why', '')}")
+    waivers = brief.get("waivers") or []
+    if waivers:
+        out += ["", "## Waivers", ""]
+        for row in waivers:
+            if not isinstance(row, dict):
+                continue
+            kind = row.get("kind") or "test"
+            out.append(f"- **{kind}: {row.get('name', '?')}** - "
+                       f"{row.get('why', '')}")
     return "\n".join(out) + "\n"
 
 
@@ -612,23 +621,47 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
 
     waivers = brief.get("waivers", [])
     if not isinstance(waivers, list):
-        raise BriefError("waivers must be a list of test waivers")
+        raise BriefError("waivers must be a list of waivers")
+    kept_targets = {
+        row.get("target") for row in terms
+        if isinstance(row, dict) and row.get("status") == "kept"
+        and row.get("target")
+    }
     seen_waivers = set()
     for index, row in enumerate(waivers, 1):
         if not isinstance(row, dict):
             raise BriefError(f"waivers[{index}] must be an object")
         kind = row.get("kind", "test")
-        if kind != "test":
-            raise BriefError(f"waivers[{index}]: kind must be test")
-        name = row.get("name")
-        if name not in TESTS:
+        if kind not in ("test", "target"):
             raise BriefError(
-                f"waivers[{index}]: name must be one of: " + ", ".join(TESTS))
-        if name in seen_waivers:
-            raise BriefError(f"waivers[{index}]: duplicate waiver for {name}")
-        seen_waivers.add(name)
+                f"waivers[{index}]: kind must be test or target")
+        name = row.get("name")
+        if kind == "test":
+            if name not in TESTS:
+                raise BriefError(
+                    f"waivers[{index}]: test name must be one of: "
+                    + ", ".join(TESTS))
+        else:
+            if name not in TARGETS:
+                raise BriefError(
+                    f"waivers[{index}]: target name must be one of: "
+                    + ", ".join(sorted(TARGETS)))
+            if name not in targets:
+                raise BriefError(
+                    f"waivers[{index}] ({name}): target is not declared in "
+                    "targets")
+            if name in kept_targets:
+                raise BriefError(
+                    f"waivers[{index}] ({name}): a kept style term names this "
+                    "target; change that row to adapted with a reason before "
+                    "waiving it")
+        if (kind, name) in seen_waivers:
+            raise BriefError(
+                f"waivers[{index}]: duplicate {kind} waiver for {name}")
+        seen_waivers.add((kind, name))
         if not _is_text(row.get("why")):
-            raise BriefError(f"waivers[{index}] ({name}): a reason is required")
+            raise BriefError(
+                f"waivers[{index}] ({kind}: {name}): a reason is required")
 
     lines = brief.get("lines")
     if not isinstance(lines, list) or not lines:

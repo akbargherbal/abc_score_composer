@@ -62,9 +62,15 @@ The numbers live in `assets/craft_thresholds.json`; the definitions are in
 the same reason: the interpreter wrote the number, so the score proves it.
 
 - Under `--strict`, any `FAIL` row closes the gate.
-- An interpreter waiver in `brief.json` (`{"kind": "test", "name": ...,
-  "why": ...}`) lifts one test and prints the reason. A declared target is not
-  waivable.
+- A waiver in `brief.json` lifts one rule and prints the reason. There are two
+  kinds. `{"kind": "test", "name": <one of the five>, "why": ...}` lifts an ear
+  test. `{"kind": "target", "name": <a key in `targets`>, "why": ...}` lifts a
+  declared target. A waived target is still measured and printed:
+  `WAIVED <key>: <value> vs <target> — <reason>`.
+- Waive a target only when the music cannot reach it without decoration or
+  padding. A target waiver must name a declared target, and it cannot sit
+  beside a `kept` ledger row for the same target; change that row to `adapted`
+  with a reason first.
 - An edited target or waiver is a hard gate: `meta.targets` must equal
   `meta.intake_targets`, and the waivers must equal `meta.intake_waivers`.
 - A bare ABC with no `song.report.json` prints `CRAFT not checked (no report)`

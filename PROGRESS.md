@@ -2,17 +2,24 @@
 
 Branch: `release/0.3.9`
 Plan: `docs/PLAN_0.3.9.md`
-Last updated: 2026-12-13   Tests: 521 passed, 4 skipped (with `abc2midi`);
-518 passed, 7 skipped (without)
-Last: W0 the baseline, the branch, `pre-0.3.9` and the plan.
-Next: W1 a declared target can be waived.
+Last updated: 2026-12-13   Tests: 528 passed, 8 skipped (with `abc2midi`);
+525 passed, 11 skipped (without)
+Last: W1 a declared target can be waived, measured, printed and carried in
+`song.report.json`.
+Next: W2 `adapted` without a number.
 
 The 0.3.8 page is `docs/archive/PROGRESS_0.3.8.md`.
+
+**Version early.** `VERSION` and the `SKILL.md` frontmatter moved to 0.3.9 at
+W1, because the template guard compares the shipped template against the live
+agents. The 0.3.9 template is built and committed. The changelog, dist
+artifacts and the E2E log still wait for W6, so the dist guards skip until
+then; they run at W6 against the real artifacts.
 
 ## 0.3.9 — promises the score can keep
 
 - [x] W0 baseline: `pre-0.3.9`, branch, suite both ways
-- [ ] W1 a declared target can be waived
+- [x] W1 a declared target can be waived
 - [ ] W2 `adapted` without a number
 - [ ] W3 the plan mean is optional
 - [ ] W4 optional means optional, and the gates page comes first

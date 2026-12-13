@@ -490,13 +490,15 @@
     "intake_targets": {
       "max_phrase_seconds": 12
     },
+    "intake_waivers": [],
     "key": "Dm",
     "maqam": null,
     "meter": "2/4",
     "targets": {
       "max_phrase_seconds": 12
     },
-    "tempo": 74
+    "tempo": 74,
+    "waivers": []
   },
   "native": {
     "file_bars": 133,

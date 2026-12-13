@@ -147,13 +147,16 @@ Rules:
   `exclusion` or `example`. At least one line is `spine`. `text` is not empty.
 - `style_terms` is the ledger. Every style word ends `kept`, `adapted`,
   `scheduled` or `dropped`. `kept` names a target in `targets`; `adapted` names
-  a target and a reason; `scheduled` names the section and a reason; `dropped`
+  a reason and may name a target (without one, the reason says what is
+  delivered instead); `scheduled` names the section and a reason; `dropped`
   names the reason and what replaced it. A term never disappears.
 - `spine` is one sentence: the thing the negotiation cannot spend. Everything
   else in the style is currency.
 - `targets` uses the keys and ranges in `references/style_targets.md`. A target
   without a direction is not a target.
-- `waivers` names a craft test the words cannot carry, with the reason. A style
+- `waivers` names a craft test the words cannot carry, or a declared target the
+  song cannot reach without decoration, with the reason. A target waiver must
+  name a target in `targets` and cannot sit beside a `kept` row for it. A style
   term is never waived; it has a row.
 - `style_decisions` is the owner-facing note for a real choice. The ledger is
   complete on its own.

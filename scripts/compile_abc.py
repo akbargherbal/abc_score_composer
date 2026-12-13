@@ -1312,6 +1312,8 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             "key": key_out, "maqam": meta.get("maqam"), "meter": f"{meter[0]}/{meter[1]}",
             "tempo": tempo, "grid": f"1/{l_den}", "targets": meta.get("targets", {}),
             "intake_targets": meta.get("intake_targets", {}),
+            "waivers": meta.get("waivers", []),
+            "intake_waivers": meta.get("intake_waivers", []),
             "flag_exceptions": meta.get("flag_exceptions", []),
         },
     }

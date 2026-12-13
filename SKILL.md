@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.8"
+version: "0.3.9"
 description: >-
   Compose a complete two-voice Arabic song score from a brief and a shape.
   The model writes the music; deterministic Python tools handle notation,
@@ -86,10 +86,12 @@ The brief carries a `spine`: the one sentence the style negotiation cannot
 spend. `style_terms` is the ledger: every style word is kept, adapted,
 scheduled or dropped, and each row carries its price. One row may cover a
 group with `terms: ["...", "..."]` when the words share one fate. `targets`
-holds the numbers behind the kept and adapted terms; the table is
-`references/style_targets.md`. `waivers` names a test the interpreter waived
-and why. A style word cannot disappear without a row. `check-brief
---require-style` makes the spine and the ledger mandatory for a live run.
+holds the numbers behind the kept terms; an adapted term may name one, or may
+say in its reason what is delivered instead. The table is
+`references/style_targets.md`. `waivers` names a test or a declared target the
+interpreter waived and why. A style word cannot disappear without a row.
+`check-brief --require-style` makes the spine and the ledger mandatory for a
+live run.
 
 `paper.py check-brief` rejects a `max_seconds` above `ceiling_seconds`. The one
 way past is `--allow-long "reason"`, which records the choice in the brief.
@@ -364,7 +366,8 @@ Never patch `song.abc`.
 
 The loop is numbered: compile -> craft report and plan check -> revise the
 named unit -> recompile, up to three passes. Do not package after a craft
-`FAIL` unless the interpreter waived that test in the brief.
+`FAIL`, or after an unwaived target failure, unless the interpreter waived it
+in the brief with a reason.
 
 Run the measured read-back:
 

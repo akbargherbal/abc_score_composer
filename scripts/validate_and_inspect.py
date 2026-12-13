@@ -340,6 +340,16 @@ def _mean_pitch(bars: list[dict]):
     return round(mean(values), 1) if values else None
 
 
+# The report names its target numbers one way and its ok-flags another.  A
+# waiver is written in the brief with the target key, so this map keeps the
+# strict gate able to find the flag a waiver lifts.
+_TARGET_FLAG = {"max_phrase_seconds": "max_phrase_ok"}
+
+
+def _target_flag(key: str) -> str:
+    return _TARGET_FLAG.get(key, f"{key}_ok")
+
+
 def _has_contour(bars: list[dict], need: int = 3) -> bool:
     run: list[int] = []
     for bar in bars:
@@ -703,6 +713,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     intake_targets = {}
     waivers = []
     intake_waivers = []
+    target_waived = {}
     auto_breath = []
     breath_beats = None
     maqam = None
@@ -728,6 +739,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         waivers = (comp_report.get("meta") or {}).get("waivers") or []
         intake_waivers = ((comp_report.get("meta") or {}).get("intake_waivers")
                           or [])
+        target_waived = {
+            str(row.get("name")): str(row.get("why") or "")
+            for row in waivers
+            if isinstance(row, dict)
+            and str(row.get("kind") or "test") == "target"
+            and row.get("name")
+        }
         maqam = (comp_report.get("meta") or {}).get("maqam")
         accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
         auto_breath = comp_report.get("auto_breath") or []
@@ -1013,6 +1031,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "maqam_fit": maqam_fit,
         "maqam_expected": maqam_expected,
         "targets": targets,
+        "targets_waived": [],
         "sections": sections,
         "craft": craft,
         "pace": pace,
@@ -1160,8 +1179,20 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         old_v = "none" if item["default"] is None else item["default"]
         flags.append(f"TARGET edited: {item['key']} {old_v} -> {item['value']}")
 
-    def record_target(msg: str) -> None:
-        """An owner-declared target failure: a real, actionable delta."""
+    def record_target(key: str, msg: str, value: str | None = None,
+                      goal: str | None = None) -> None:
+        """An owner-declared target failure: a real, actionable delta.
+
+        A waived target is still measured and printed.  It is not a delta and
+        it does not close the strict gate.
+        """
+        if key in target_waived:
+            detail = f"{value} vs {goal}" if value is not None else msg
+            why = target_waived[key]
+            flags.append(f"WAIVED {key}: {detail} — {why}")
+            metrics["targets_waived"].append(
+                {"key": key, "detail": detail, "why": why})
+            return
         flags.append(msg)
         if not is_accepted(msg):
             metrics["target_deltas"].append(msg)
@@ -1171,45 +1202,78 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             ok = melisma["rate"] >= targets["melisma"]
             metrics["targets"]["melisma_ok"] = ok
             if not ok:
-                record_target(f"melisma {melisma['rate']:.2f} < target {targets['melisma']}")
+                record_target(
+                    "melisma",
+                    f"melisma {melisma['rate']:.2f} < target {targets['melisma']}",
+                    value=f"{melisma['rate']:.2f}",
+                    goal=f"{targets['melisma']:g}")
         if "chorus_lift" in targets and lift is not None:
             ok = lift >= targets["chorus_lift"]
             metrics["targets"]["chorus_lift_ok"] = ok
             if not ok:
-                record_target(f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}")
+                record_target(
+                    "chorus_lift",
+                    f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}",
+                    value=f"{lift:+.0f} st",
+                    goal=f"{targets['chorus_lift']:g} st")
         if "call_response" in targets and call_ratio is not None:
             ok = call_ratio >= targets["call_response"]
             metrics["targets"]["call_response_ok"] = ok
             if not ok:
-                record_target(f"call-response {call_ratio:.2f} < target {targets['call_response']}")
+                record_target(
+                    "call_response",
+                    f"call-response {call_ratio:.2f} < target {targets['call_response']}",
+                    value=f"{call_ratio:.2f}",
+                    goal=f"{targets['call_response']:g}")
         if "ins_under_vocal" in targets and under_ratio is not None:
             ok = under_ratio <= targets["ins_under_vocal"]
             metrics["targets"]["ins_under_vocal_ok"] = ok
             if not ok:
                 record_target(
+                    "ins_under_vocal",
                     f"ins-under-vocal share {under_ratio:.2f} > target "
                     f"{targets['ins_under_vocal']} (share of sung bars where "
-                    f"the instrument also plays; vocal-forward mix)")
+                    f"the instrument also plays; vocal-forward mix)",
+                    value=f"{under_ratio:.2f}",
+                    goal=f"<= {targets['ins_under_vocal']:g}")
         if "vocal_span" in targets:
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
             if not ok:
-                record_target(f"vocal span {span} > target {targets['vocal_span']}")
+                record_target(
+                    "vocal_span",
+                    f"vocal span {span} > target {targets['vocal_span']}",
+                    value=f"{span} st",
+                    goal=f"<= {targets['vocal_span']:g} st")
         if "max_phrase_seconds" in targets:
             ok = run["seconds"] <= targets["max_phrase_seconds"]
             metrics["targets"]["max_phrase_ok"] = ok
             if not ok:
-                record_target(f"longest vocal run {run['seconds']}s > target {targets['max_phrase_seconds']}s")
+                record_target(
+                    "max_phrase_seconds",
+                    f"longest vocal run {run['seconds']}s > target "
+                    f"{targets['max_phrase_seconds']}s",
+                    value=f"{run['seconds']}s",
+                    goal=f"<= {targets['max_phrase_seconds']:g}s")
         if "dominant_duration" in targets and dominant_dur is not None:
             ok = dominant_dur <= targets["dominant_duration"]
             metrics["targets"]["dominant_duration_ok"] = ok
             if not ok:
-                record_target(f"dominant duration share {dominant_dur:.2f} > target {targets['dominant_duration']}")
+                record_target(
+                    "dominant_duration",
+                    f"dominant duration share {dominant_dur:.2f} > target "
+                    f"{targets['dominant_duration']}",
+                    value=f"{dominant_dur:.2f}",
+                    goal=f"<= {targets['dominant_duration']:g}")
         if "maqam_fit" in targets and maqam_fit is not None:
             ok = maqam_fit >= targets["maqam_fit"]
             metrics["targets"]["maqam_fit_ok"] = ok
             if not ok:
-                record_target(f"maqam fit {maqam_fit:.2f} < target {targets['maqam_fit']}")
+                record_target(
+                    "maqam_fit",
+                    f"maqam fit {maqam_fit:.2f} < target {targets['maqam_fit']}",
+                    value=f"{maqam_fit:.2f}",
+                    goal=f"{targets['maqam_fit']:g}")
 
     if span > 24:
         diags.append(f"vocal span {span} st is wide; bring the extreme into the same singer's range")
@@ -1269,9 +1333,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     # voice-alignment problem. Treat both as hard failures.
     hard_fail = bool(errors) or bool(warnings)
     # Every declared target and every default ear test is hard under --strict.
-    # There is no style exemption any more: a promise is a promise.
+    # A declared target can be waived by the brief; a waived target is still
+    # measured and printed, but it does not close the gate.  There is no style
+    # exemption: an unwaived promise is a promise.
+    waived_flags = {_target_flag(row["key"])
+                    for row in metrics.get("targets_waived") or []}
     target_fail = any(
-        k.endswith("_ok") and v is False
+        k.endswith("_ok") and v is False and k not in waived_flags
         for k, v in metrics.get("targets", {}).items()
     )
     if strict and target_fail:
@@ -1458,6 +1526,7 @@ def write_craft(path: str, m: dict) -> None:
         "tests": craft.get("tests") or [],
         "summary": craft.get("summary") or {"pass": 0, "fail": 0, "waived": 0},
         "targets_edited": m.get("targets_edited") or [],
+        "targets_waived": m.get("targets_waived") or [],
         "waivers_edited": craft.get("waivers_edited") or [],
         "read_back": craft.get("read_back") or {},
         "readback_edited": craft.get("readback_edited") or [],
@@ -1487,6 +1556,14 @@ def craft_card_lines(m: dict) -> list[str]:
         out.append(f"CRAFT warrant edited: {item.get('name')} "
                    f"{item.get('default')} -> {item.get('value')}")
     return out
+
+
+def waived_target_lines(m: dict) -> list[str]:
+    """One visible line per waived target: measured value, promise, reason."""
+    return [
+        f"WAIVED {row.get('key')}: {row.get('detail')} — {row.get('why')}"
+        for row in m.get("targets_waived") or []
+    ]
 
 
 def plan_card_lines(m: dict) -> list[str]:
@@ -1535,6 +1612,8 @@ def print_compact(m: dict, path: str) -> None:
             print(item)
         for line in craft_card_lines(m):
             print(line)
+        for line in waived_target_lines(m):
+            print(line)
         for line in plan_card_lines(m):
             print(line)
         return
@@ -1557,6 +1636,8 @@ def print_compact(m: dict, path: str) -> None:
     for item in proven:
         print(item)
     for line in craft_card_lines(m):
+        print(line)
+    for line in waived_target_lines(m):
         print(line)
     for line in plan_card_lines(m):
         print(line)

@@ -85,8 +85,10 @@ marked together, not one row each.
 
 - `kept` names a target and the number in `targets`. Example: `melismatic` is
   kept as `melisma` 1.4.
-- `adapted` names a target and a `why`. Example: `massive choir` becomes a
-  two-voice answer line.
+- `adapted` carries a `why`; it may also name a target. Example: `massive
+  choir` becomes a two-voice answer line. Without a target, the reason must say
+  what is delivered instead, because the score cannot measure the original
+  word: `massive choir` becomes "the two-voice answer line carries the choir".
 - `scheduled` names a `where` section and a `why`, and may name a target. It is
   a real commitment only when the named section makes the sound; a quality
   word applied to the whole song is `kept` or `adapted`, not `scheduled`.
@@ -95,9 +97,12 @@ marked together, not one row each.
   dropped for a bare oud bar.
 
 A target key is from `references/style_targets.md`, its value is in range, and
-its direction is fixed in the code table. `waivers` names one of the five craft
-tests and a reason. `style_decisions` keeps its old meaning: the owner-facing
-note about a real choice. The ledger is complete without it.
+its direction is fixed in the code table. `waivers` lifts one craft test or one
+declared target. A test waiver has `kind: test` and one of the five test names.
+A target waiver has `kind: target`, a target key declared in `targets`, and a
+reason. A target waiver cannot name a target that a `kept` row already claims;
+change that row to `adapted` first. `style_decisions` keeps its old meaning: the
+owner-facing note about a real choice. The ledger is complete without it.
 
 The parameters block is a field, not a numbered line. Its keys are exactly
 `key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.
@@ -149,8 +154,10 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   and a `kept` target must have its number in `targets`;
 - `targets` keys come from `references/style_targets.md`, values are numbers in
   range, and the direction is in `scripts/style_targets.py`;
-- `waivers` names a craft test (`phrasing`, `tessitura`, `variation`,
-  `counterpoint` or `climax`), has `kind: test` and a non-empty reason;
+- `waivers` lifts one craft test (`phrasing`, `tessitura`, `variation`,
+  `counterpoint` or `climax`) with `kind: test`, or one declared target with
+  `kind: target`; both need a non-empty reason. A target waiver needs a target
+  key that is in `targets`;
 - `assumed` is a list of parameter names; `assumptions` covers every assumed
   field with the same value and a reason.
 
