@@ -169,9 +169,9 @@ its `max`, carried in the brief as `ceiling_seconds`, is a gate.
 
 When a `song.report.json` is present, the five craft tests and every declared
 style target are gates too: a `FAIL` row closes `--strict` unless the
-interpreter waived that test in the brief. `TARGET edited` and an edited waiver
-are hard gates now: restore what intake copied, or write the change into the
-brief before the run.
+interpreter waived that test or that target in the brief. `TARGET edited` and
+an edited waiver are hard gates now: restore what intake copied, or write the
+change into the brief before the run.
 
 Everything else in this file is context. A declared trait may be listed in
 `meta.flag_exceptions` with a reason; the JSON prints `ACCEPTED` instead of

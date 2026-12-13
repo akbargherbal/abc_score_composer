@@ -1,5 +1,65 @@
 # Changelog
 
+## 0.3.9
+
+**Promises the score can keep.** Three agents used 0.3.8 to write a song and
+then said the same thing: the rules pushed them to hit a number. A style word
+had to name a numeric target, so agents invented one and decorated notes to
+reach it. The plan had to promise every section's average pitch, so two agents
+wrote the plan after the music. This release lets a promise fail honestly: a
+declared target can be waived with a reason and stays visible, a style word can
+be adapted without a number, and the plan's mean pitch is optional. Notation,
+words, duration, paper structure and the five ear tests do not move.
+
+### A declared target can be waived
+
+- **`waivers` accepts `kind: "target"`.** The row names a key declared in
+  `targets` and gives a reason. `check-brief` rejects an undeclared key, an
+  empty reason, a duplicate `(kind, name)` pair, and a waiver for a target that
+  a `kept` ledger row already claims.
+- **A waived target is measured, printed and visible.** The card prints
+  `WAIVED <key>: <value> vs <target> — <reason>`, `craft.json` and
+  `song.report.json` keep the row, and `package_out.py` accepts it. Only the
+  strict gate ignores it; an unwaived failure still closes the gate.
+- **Waivers travel in `song.report.json`.** The compiler now writes `waivers`
+  and `intake_waivers` into `meta`, so the edited-waiver check runs in a real
+  pipeline. It was dormant: the inspector read keys the compiler never wrote.
+
+### A style word can adapt without a number
+
+- **`adapted` no longer needs a target.** The `why` must name what is delivered
+  instead, because the score cannot measure the original word. `kept` still
+  needs a number, and an `adapted` row may still name a target when one fits.
+
+### The plan states what an agent can know
+
+- **`mean_pitch` is optional.** A stated mean still gets the ±2 semitone check
+  and the ordering check. The commitment is the peak, the hook, the cadences,
+  the form and the order.
+- **The plan check uses the arithmetic mean; the chorus-lift check uses section
+  medians.** The docs name both and no longer say "unweighted".
+
+### Three changes that shorten the path
+
+- **Optional helpers say they are optional.** `SKILL.md` lists the files
+  `package_out.py` requires, the two optional package files, and the optional
+  helpers. Skipping `rhythm_menu.json`, `scaffold_fill.py`,
+  `novelty_check.py` or `corpus_use.py` needs no note.
+- **The gate summary comes before the write step.** Step 5 opens with the five
+  ear-test thresholds and a link to `references/gates.md`.
+- **`--check-fill` counts timed rests.** It skipped `r:<beats>` while the real
+  compiler counted them, so the dry run and `--check` disagreed on a bar like
+  `1:2 r:2`. A bare `r` is now named as a bad duration, as the compiler does.
+
+### Migration
+
+- **No action is needed for an existing brief or plan.** Every 0.3.8 brief,
+  plan and fill validates with the same meaning; the new fields are optional.
+- **One intentional behaviour change:** a waiver written in a 0.3.8 brief now
+  reaches the inspector and is enforced. Before, it was silently ignored.
+- `VERSION` and the `SKILL.md` frontmatter are `0.3.9`; the decision log gains
+  the 0.3.9 rows; the template workspace is rebuilt for this version.
+
 ## 0.3.8
 
 **Install scaffolds the project.** The installer assumed the project folder

@@ -522,7 +522,9 @@ single-report items listed in brief §6.
 
 ## 9. Decision rows
 
-Add these to `docs/DECISIONS.md` at release.
+Add these to `docs/DECISIONS.md` at release. They land as `accepted` in the
+release commit, because the code ships with them; the last row lands as
+`deferred: 0.4.0 candidate`.
 
 | Date | Decision | Why | Status |
 |---|---|---|---|

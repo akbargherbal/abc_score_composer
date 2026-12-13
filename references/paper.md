@@ -72,7 +72,9 @@ writes all four pages.
     "replaced_by": "a bare oud bar"}],
  "targets": {"melisma": 1.4, "chorus_lift": 3, "ins_under_vocal": 0.5},
  "waivers": [
-   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"}],
+   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"},
+   {"kind": "target", "name": "chorus_lift",
+    "why": "the poem asks for a low refrain"}],
  "style_decisions": [
    {"kept": "...", "dropped": "...", "why": "..."}]}
 ```

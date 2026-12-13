@@ -2,18 +2,20 @@
 
 Branch: `release/0.3.9`
 Plan: `docs/PLAN_0.3.9.md`
-Last updated: 2026-12-13   Tests: 547 passed, 8 skipped (with `abc2midi`);
-544 passed, 11 skipped (without)
-Last: W5 `--check-fill` counts timed rests and names a bare `r`.
-Next: W6 release: changelog, artifacts, E2E log, docs pass.
+Last updated: 2026-12-13   Tests: 551 passed, 4 skipped (with `abc2midi`);
+548 passed, 7 skipped (without)
+Last: W6 the 0.3.9 build, changelog, decision rows, E2E log and artifacts.
+Next: the owner run, then the `v0.3.9` tag.
 
 The 0.3.8 page is `docs/archive/PROGRESS_0.3.8.md`.
 
 **Version early.** `VERSION` and the `SKILL.md` frontmatter moved to 0.3.9 at
 W1, because the template guard compares the shipped template against the live
-agents. The 0.3.9 template is built and committed. The changelog, dist
-artifacts and the E2E log still wait for W6, so the dist guards skip until
-then; they run at W6 against the real artifacts.
+agents. The template is rebuilt at W6 with the final docs.
+
+**Ready for the owner.** The branch is green both ways, the artifacts are in
+`dist/`, and `docs/archive/E2E_0.3.9.md` records the runs. The final tag is the
+owner's call.
 
 ## 0.3.9 — promises the score can keep
 
@@ -23,7 +25,7 @@ then; they run at W6 against the real artifacts.
 - [x] W3 the plan mean is optional
 - [x] W4 optional means optional, and the gates page comes first
 - [x] W5 `--check-fill` counts rests
-- [ ] W6 release: version, changelog, artifacts, E2E
+- [x] W6 release: version, changelog, artifacts, E2E
 - [ ] owner run
 - [ ] tag `v0.3.9`
 
