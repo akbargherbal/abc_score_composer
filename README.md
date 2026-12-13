@@ -197,11 +197,11 @@ local-host choice.
 
 Three artifacts, three jobs:
 
-- `dist/abc-score-writer-0.3.5.skill` — the **runtime bundle**: the installed
+- `dist/abc-score-writer-<version>.skill` — the **runtime bundle**: the installed
   skill and the three agents. No tests, no docs, no project config.
-- `dist/abc-score-writer-0.3.5.zip` — the **source archive**: the full
+- `dist/abc-score-writer-<version>.zip` — the **source archive**: the full
   repository, including tests and docs.
-- `dist/abc-score-writer-0.3.5-claude.skill` — the **claude.ai upload**: the
+- `dist/abc-score-writer-<version>-claude.skill` — the **claude.ai upload**: the
   top folder is `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
 They are different files with different jobs. One runs in OpenCode; one is
