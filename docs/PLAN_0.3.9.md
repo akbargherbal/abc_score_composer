@@ -325,9 +325,10 @@ costs nothing, and the hard-gate page is visible before the write step.
 `scripts/compile_abc.py`, `tests/test_check_fill_rests.py` (new).
 
 - In `_validate_fill_against_skeleton`, a token starting `r:` adds its
-  duration to the bar sum, just as the compiler does. A bare `r` adds one
-  beat, matching the compiler's default-duration rule. Comments and `/`
-  tokens remain skipped.
+  duration to the bar sum, just as the compiler does. `rest`, `|` and `/`
+  comments stay skipped, because the compiler treats them as separators. A
+  bare `r` is flagged `bad_duration`, because the compiler rejects it too: the
+  dry run must not be quieter than the real one.
 - Do not touch the syllable-group parser: it is a separate path and already
   correct.
 - Tests:
@@ -345,7 +346,10 @@ and the shipped example is unchanged.
 `VERSION`, `SKILL.md`, `CHANGELOG.md`, `docs/DECISIONS.md`,
 `docs/archive/E2E_0.3.9.md`, `dist/`, `docs/templates/`, `PROGRESS.md`.
 
-- `VERSION` and the `SKILL.md` frontmatter to `0.3.9`.
+- `VERSION` and the `SKILL.md` frontmatter are already `0.3.9`: they moved at
+  W1 so the shipped template and the live agents stay in step, and the
+  template guard keeps running. W6 checks them, and builds the template again
+  from the final docs.
 - `CHANGELOG.md` entry in the 0.3.8 voice: why, what relaxed, what did not,
   the waiver fix, the migration note ("no action for existing briefs; new
   capabilities are optional").

@@ -1631,10 +1631,37 @@ def _validate_fill_against_skeleton(skeleton: dict, fill: dict) -> list[dict]:
                                     })
                         if i < len(s) and s[i] == ')':
                             i += 1
-                    elif s[i] == 'r' or s[i] == '/':
-                        # Rest or comment - skip token
+                    elif s[i] == '/':
+                        # Comment - skip to the end of the token
                         while i < len(s) and not s[i].isspace():
                             i += 1
+                    elif s[i] == 'r':
+                        # A rest carries duration: r:1 is one beat.  A bare r
+                        # has no duration and the compiler rejects it, so the
+                        # dry run says so too.
+                        start = i
+                        while i < len(s) and not s[i].isspace():
+                            i += 1
+                        token = s[start:i]
+                        if ":" not in token:
+                            errors.append({
+                                "code": "bad_duration",
+                                "section": sec_id,
+                                "bar": bar_num,
+                                "msg": f"bar {bar_num+1}: a rest needs a "
+                                       f"duration, e.g. r:1, not {token!r}",
+                            })
+                        else:
+                            try:
+                                total += as_fraction(token.split(":", 1)[1])
+                            except Exception:
+                                errors.append({
+                                    "code": "bad_duration",
+                                    "section": sec_id,
+                                    "bar": bar_num,
+                                    "msg": f"bar {bar_num+1}: cannot parse "
+                                           f"duration in token {token!r}",
+                                })
                     else:
                         # Note token
                         start = i
