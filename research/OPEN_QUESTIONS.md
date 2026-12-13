@@ -1,0 +1,201 @@
+# Open questions: going through the report bit by bit
+
+This is the agenda for the `research` branch. It is not a plan and not a
+commitment. Each block names what the report claims, the assumption underneath,
+the question to put to the owner, and what would change the conclusion. The
+owner can take them in any order.
+
+Use `research/CONTEXT.md` first, then `research/REPORT.md` for the argument,
+then this page for the discussion.
+
+---
+
+## 1. The short answer: is "two averaging machines" the right picture?
+
+**Report says:** the model writes the safest plausible melody; the LoRA renders
+toward its training average; two averages cannot produce a 9/10.
+
+**Assumption:** the owner's 7.5/10 experience is a regression-to-the-mean
+problem, not a mixing, pronunciation, or arrangement problem.
+
+**Ask:** does the "two averages" picture match what you hear? When a track feels
+7.5, is it the melody, the performance, the mix, or the whole thing?
+
+**Would change the conclusion:** if the owner says the LoRA output is already
+varied and the problem is only the ABC score, the second averaging machine is
+not the issue. If the owner says the score is fine and the LoRA is the bottleneck,
+the branch should move to the render side.
+
+---
+
+## 2. Cause 1: the safest melodic path
+
+**Report says:** the vocal line is about 97% steps, 3% leaps, 6% repeats, 16%
+rests. That is a scale walk.
+
+**Assumption:** the owner's ear reacts to the *shape* of the line — the lack of
+leaps, repeats and silence — more than to the notes themselves.
+
+**Ask:** which moments in `baghdad_score` feel dead to you? Is it the whole
+line, the chorus, or specific bars? Can you point to one bar that feels alive in
+a Suno/LoRA track, and one that feels dead here?
+
+**Would change the conclusion:** if the owner cannot hear the difference between
+a step and a leap, the report's vocabulary is wrong for the owner, even if the
+numbers are right. We would need a different way to describe the problem.
+
+---
+
+## 3. Cause 2: nothing chooses — is this E6?
+
+**Report says:** the loop generates and checks, but never chooses. Best-of-N
+would add the missing step.
+
+**Assumption:** the project's existing E6 concept is the right frame, and the
+report's Option A is a version of E6.
+
+**Ask:** E6 was declared out of scope for 0.3.0. Do you want to reopen it now,
+or is the report missing why it was deferred? What would "selection" mean for a
+seed, as opposed to a finished song?
+
+**Would change the conclusion:** if E6 was deferred because the brief/shape
+experiments (E1/E2) had not yet shown a difference, the branch should check
+whether those experiments have since produced evidence. Selection may be
+premature if the material is still the bottleneck.
+
+---
+
+## 4. Cause 3: the checks see the problem but do not use it
+
+**Report says:** the step/leap/repeat/rest bands are advisory; the variation
+gate is pitch-blind; a narrow melody passes 9/9.
+
+**Assumption:** the bands are a valid diagnosis of "dead," not just a Western
+pop preference.
+
+**Ask:** are the reference bands descriptive of the music you actually like, or
+are they an artefact of four SheetSage2 transcriptions? Which of the four
+numbers (steps, leaps, repeats, rests) would you trust your ear on?
+
+**Would change the conclusion:** if the owner's liked scores also sit near 97%
+steps, the band is wrong for this style and the report's main evidence weakens.
+The branch should re-measure the 177 liked scores and the four favourites before
+treating the gap as a failure.
+
+---
+
+## 5. Cause 4: the form and accompaniment copy and drone
+
+**Report says:** `chorus_2` copies `chorus`; the instrument is silent for 61/97
+bars and holds a D pedal in the chorus; 14–15 syllables are compressed into four
+bars.
+
+**Assumption:** the copy and the pedal were defaults, not deliberate choices for
+this poem.
+
+**Ask:** was the `copy_from` intentional? Did you want the second chorus to be a
+near-photocopy? Is the D pedal a style choice (a drone is common in some Arabic
+music) or a fallback? What did you want the oud to do?
+
+**Would change the conclusion:** if the owner wanted a drone and a literal
+return, the report is wrong to call them failures. The issue would move to
+whether the model can execute a *deliberate* drone and a *deliberate* return,
+rather than whether they exist.
+
+---
+
+## 6. The seed use-case: full arrangement or monophonic lead?
+
+**Report says:** Option C — write a monophonic lead sheet (8–16 bars, hook plus
+two variations) and let Yue2/LoRA do the arrangement.
+
+**Assumption:** the current two-voice arrangement is more than the seed needs,
+and the extra voices give the model more chances to be generic.
+
+**Ask:** what does Yue2 actually need from the score? Does it follow a lead
+better than a two-voice arrangement? Have you tried seeding with a simpler score?
+Would losing the counter-line feel like a loss, or a relief?
+
+**Would change the conclusion:** if Yue2 needs the two voices to produce the
+arrangement you want, Option C is a dead end. If it does not, Option C may be the
+highest-payoff change in the report.
+
+---
+
+## 7. Lyrics and prosody: what does "out of sync" mean?
+
+**Report says:** the melody gives every syllable roughly the same weight; the
+poem's long/short pattern is not audible; the `-mi` rhyme does not become a
+musical signal.
+
+**Assumption:** the owner's "out of sync" is about stress and phrase shape, not
+just syllable count.
+
+**Ask:** when you say the lyrics feel out of sync, is it that the words land on
+the wrong beats, that the wrong syllables are long, that the line endings do not
+match the rhyme, or that the singer seems to run out of breath?
+
+**Would change the conclusion:** if it is only syllable count, the existing scan
+and intake are the right tools. If it is stress and quantity, the model needs a
+prosody skeleton it cannot ignore, and the branch should look at `line_plan.py`
+and `prosody_weight.py`.
+
+---
+
+## 8. The LoRA A/B: how do we know a "better" score renders better?
+
+**Report says:** the score is a seed; a better-shaped score should give the LoRA
+more to work with.
+
+**Assumption:** the LoRA rewards musical shape in the ABC, not just correct
+syntax.
+
+**Ask:** can we run a controlled test — same lyrics, same style, two scores
+(current vs selected), render both, and listen blind? What would count as a win?
+
+**Would change the conclusion:** if the LoRA output is the same for both scores,
+the score is not the bottleneck. The branch should move to the LoRA, the render
+settings, or the style prompt.
+
+---
+
+## 9. The research gaps
+
+**Report says:** the bands are n=4; Arabic prosody is unstudied; the model may
+not produce leaps on request; the melisma target may be wrong.
+
+**Assumption:** these are honest uncertainties, not reasons to stop.
+
+**Ask:** which gap bothers you most? Do you want to close one with a small
+experiment, or design around all of them?
+
+**Would change the conclusion:** if the owner wants a single decisive experiment,
+the branch should pick the one with the highest information value — likely the
+LoRA A/B or the re-measurement of the 177 liked scores, not another prompt tweak.
+
+---
+
+## 10. The future: what would make this branch successful?
+
+**Report says:** the model does not need to become a better composer; the loop
+needs to become a chooser.
+
+**Assumption:** the next meaningful shift is environmental (selection), not a
+new model or a new gate.
+
+**Ask:** if this branch produces one change to the project, what should it be?
+A selection stage? A simpler seed format? A better prosody handoff? A decision
+to stop tuning the model and tune the situation?
+
+**Would change the conclusion:** if the owner wants the branch to remain pure
+research with no implementation, the success condition is a clearer map of the
+assumptions, not a feature.
+
+---
+
+## A note on order
+
+The report's order is not the only order. The owner may want to start with the
+thing they can hear (cause 1 or 4), the thing they can test (the LoRA A/B), or
+the thing that reopens a settled decision (E6). Follow the owner's order. The
+job is to keep the assumptions visible, not to march through the list.

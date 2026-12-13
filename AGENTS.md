@@ -1,5 +1,22 @@
 # AGENTS.md
 
+## Branch role: `research`
+
+This checkout is the `research` branch. Its job is not release work. It is to
+question assumptions, find blind spots, and envision the future of the project.
+Read `research/CONTEXT.md` before answering anything about the investigation,
+the report, or the owner's preliminary research.
+
+- Do not implement a feature, change a gate, or ship a release here unless the
+  owner explicitly asks.
+- Treat `research/REPORT.md` as a diagnosis to discuss, not a plan to execute.
+- Respect `docs/ai_tools_principles.md`: code owns counting and memory; the mind
+  owns rhetoric. Do not turn a statistic into a taste target.
+- The owner will go through the report bit by bit. The agenda is
+  `research/OPEN_QUESTIONS.md`.
+- The `llm-limits-investigator` skill is vendored at
+  `.opencode/skills/llm-limits-investigator/` for this branch.
+
 ## How to talk to the owner
 
 - Speak normal English. Short sentences. Everyday words.

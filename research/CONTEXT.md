@@ -1,0 +1,344 @@
+# Research branch context
+
+**Read this first.** This file is the durable memory for the `research` branch.
+It exists because sessions are stateless: a future agent will not remember the
+conversation that produced `REPORT.md`. If you are asked about the report, the
+owner's preliminary research, or the "why is the score mediocre?" question,
+start here, then open the file named in the relevant section.
+
+---
+
+## 1. Why this branch exists
+
+The owner develops `abc-score-writer` through release branches. On those
+branches the owner sets the direction and the agents implement it: plans,
+workstreams, commits, tests, releases.
+
+The `research` branch is deliberately different:
+
+- The job is to **question assumptions**, **find blind spots**, and **envision
+  the future** of the project.
+- The output is thinking, not release work. Do not implement a feature, change a
+  gate, or ship a release here unless the owner explicitly asks.
+- The owner will use this branch to go through `REPORT.md` bit by bit and decide
+  what, if anything, should change.
+- The owner is not a musician. Translate music terms into plain process or ear
+  terms. Ask one question at a time.
+- The `llm-limits-investigator` skill is vendored at
+  `.opencode/skills/llm-limits-investigator/` for this branch. Use it when a
+  new "why is the AI struggling?" question appears; do not re-derive the
+  existing report from scratch.
+
+The branch was created from `main` at **0.3.8** on **2026-12-13**. 0.3.8 is the
+same skill as 0.3.7 plus project-scaffolding features; the skill itself did not
+change.
+
+---
+
+## 2. The question we are working on
+
+The owner gives the skill Arabic lyrics plus a style prompt. The skill writes an
+ABC score. That score is used as a **seed** for Yue2 with the LoRA
+`akbargherbal/arabmaqamrock-blend-yue2-lora`.
+
+The score is valid. It compiles. It passes the skill's craft gates. But the
+owner hears it as below average: the lyrics feel out of sync, there are no 9/10
+moments, and everything pulls toward 7.5/10. The LoRA output has the same
+problem: it is uniform, because it averages its training data.
+
+The report (`research/REPORT.md`) investigates why. Its short answer: the
+pipeline has **two averaging machines in a row** — the model writes the safest
+plausible melody, and the LoRA renders toward its training average. Validity is
+solved; **choosing** is missing.
+
+---
+
+## 3. What the example score actually showed
+
+The example is `baghdad_score` from the 0.3.7 run. The durable numbers are in
+`research/case_study/MEASUREMENTS.md`. The short version:
+
+- **96 musical bars** (97 in the file with the native stop bar), D minor /
+  Nahawand, 4/4, 92 BPM, two voices.
+- **418 vocal notes**, 395 moves between notes.
+- About **97 of every 100 moves are a whole step or less**.
+- About **3 in 100 are leaps**.
+- About **6 in 100 repeat the same pitch**.
+- About **16 in 100 beats are rests**.
+- The instrumental line is silent for **61 of 97 bars**. In the chorus it plays
+  a literal D pedal (`D,16`, `D,2D,2D,2D,2D,8`).
+- `chorus_2` is set to `copy_from: "chorus"` with `tag_from_bar: 5`.
+- The vocal lines fit **14–15 syllables into four bars**, and the melisma target
+  is **1.2**; the measured value is **1.222**, so the setting is almost
+  syllabic.
+- All **9 craft tests pass**. Variation is **0.482** against a **0.28** target;
+  chorus lift is **+5 semitones**; the climax is at bar 47.
+
+The reference bands in `references/metrics.md` say steps should be at most about
+0.69, repeats at least about 0.25, and rests at least about 0.23. The score is
+far outside all three. That gap is the report's central piece of evidence.
+
+The earlier ALPHA report said 104 bars. That is wrong. It also spent most of its
+space on counting and tokenization, which the deterministic tools have largely
+solved. The report corrects both points.
+
+---
+
+## 4. The report's four causes
+
+1. **The model takes the safest melodic path.** Built in. It writes small
+   steps, avoids repeats and silence, and produces a scale walk. Evidence:
+   measured numbers above; Zhou et al. (ISMIR 2024); Kader et al. (2026);
+   typicality bias / mode collapse.
+2. **Nothing in the loop chooses.** Setup. The composer writes the whole fill in
+   one pass; the revision loop patches named failures; there is no shortlist,
+   comparison, or ear. This is the owner's own line: "A script generates. A
+   musician chooses."
+3. **The checks can see the problem but do not use it.** Setup. The reference
+   bands are advisory-only; the hard variation gate is pitch-blind; it counts
+   distinct bar rhythms, so a copied bar counts once and a narrow melody passes.
+4. **The form and accompaniment are set up to copy and drone.** Setup.
+   `copy_from` for the second chorus; 61/97 silent instrumental bars; a D pedal
+   in the chorus; 14-syllable lines compressed into four bars.
+
+The report ranks these and gives Options A, B and C. Read the report for the
+full argument.
+
+---
+
+## 5. The project's own philosophy — do not propose against it
+
+This is the most important section for a future session. The owner has already
+written a design charter. Read these before proposing anything:
+
+### `docs/ai_tools_principles.md` (the charter)
+
+The governing rule: **code owns counting and memory; the mind owns rhetoric.**
+Tools exist to cover the model's weak exact counting and recall, not to impose
+taste or invent an equation for beauty.
+
+- A tool **may** solve: counting, arithmetic, syntax, exact reference rules,
+  hallucination prevention for closed rule systems.
+- A tool **may not** solve: rhetoric, plot, melodic beauty, or the difference
+  between an acceptable 7/10 and a moving 8.5/10.
+- Do not turn reference works into a template. A favourite work is a **ceiling
+  for inspiration**, not a mandatory form.
+- Do not measure taste with a ruler. Any numeric threshold that judges beauty,
+  variety, rhythm or style is a **harmful tool** and should be removed or kept
+  away from the agent.
+- Statistics from liked works are for the **human reviewer** only. They are not
+  passed to the agent as a target.
+- Hard gates are only for **closed, complete, exception-free** references
+  (programming syntax, file format). If a human expert could break the rule and
+  produce something better, code must not block it.
+- The four tests before adding a tool: cost of the error, completeness of the
+  reference, whether an expert could break it, and separation of statistics from
+  the agent.
+
+The charter is in Arabic. If a future session needs the exact wording, read the
+file; do not paraphrase it from memory.
+
+### `docs/CONTEXT.md`
+
+The 0.3.x working summary. Note its **non-goals**: no candidate selection (E6),
+no critic, no manager, no separate fill context, and no new musical gate, band
+or threshold in 0.3.3. These were deferred, not rejected forever. Treat them as
+"not yet", and ask why before reopening.
+
+### `docs/archive/MIGRATION_NOTES.md`
+
+Two lines matter more than any other in the repo:
+
+> "The same numbers after the score are a mirror; before it, they are a ruler."
+
+And, on the selection machine:
+
+> "N candidates, a blind structural filter, the owner's ear picks (E6). The
+> filter may not judge taste."
+
+This is the project's answer to the report's Option A. The report says "use the
+bands to rank candidates." The charter says a number shown **before** the score
+becomes a ruler the composer chases. The resolution to explore is: the bands are
+a **diagnostic lens for the human** and a **blind structural filter** for
+selection, never a target passed to the composer. The filter may reject a
+candidate that is outside the human range; it may not rank by taste. The owner's
+ear picks.
+
+### `docs/archive/DELIBERATION_paradigm_shift.md`
+
+The long design record. The E1–E6 experiments are the project's research
+programme:
+
+- **E1 Brief:** an interpreter-written brief changes form and shape.
+- **E2 Shape:** a hand-written shape changes the section profile.
+- **E3 Read-back:** the composer revises against the shape card.
+- **E4 Corpus order:** removing target print and p50s changes the form.
+- **E5 Model:** a stronger model with the same situation improves the ear.
+- **E6 Selection:** N candidates plus a blind filter beat one sample.
+
+E6 is "the one real machine" and "the missing environment shift." It was
+deferred until after E1. The report independently arrives at E6. The research
+branch should connect the two, not invent a new machine.
+
+There is also a warning in the deliberation that applies directly to the
+report's "turn the bands into a gate" idea:
+
+> "Checklist or read-back? The five minimums are craft diagnostics, not hard
+> gates. The moment the minimums become the freeze condition, the piece is
+> checkbox music."
+
+So: do not turn the report's reference bands into hard gates. That would be the
+same disease the project already diagnosed.
+
+### `docs/archive/PLAN_0.3.0.md`
+
+E6 selection is explicitly **out of scope** for 0.3.0: "N candidates, blind
+structural filter, the owner's ear. It is the one real machine and it comes
+after E1." This is the prior decision the report reopens.
+
+---
+
+## 6. The central tension to discuss
+
+The report's strongest practical suggestion — "best-of-five with the ruler you
+already have" — contains a word the charter forbids: **ruler**.
+
+The tension:
+
+- The report measured the score against reference bands and found it far
+  outside them. That is a **diagnosis**, and it is legitimate.
+- If the same bands are shown to the composer **before** it writes, the composer
+  will optimise the numbers. The existing variation gate is the proof: the score
+  hits 0.482 against a 0.28 target while the melody is still a scale walk. The
+  model learned to satisfy the proxy, not the music.
+- Therefore the bands cannot be a target. They can be a **mirror after the
+  fact** for the human, or a **blind filter** that removes candidates outside
+  the human range. The filter must not judge taste, and the composer must not
+  see it.
+
+The research question for this branch: **What is the smallest blind filter that
+removes obviously dead candidates without becoming a ruler?** Does it need
+numbers at all, or can it use simple structural facts — "has a leap," "has a
+rest," "has a return with a change," "the instrument speaks alone at least
+once"? A filter that says "reject if 97% of moves are steps" is different from a
+filter that says "prefer 0.69 steps." The first is a sanity check; the second is
+a target.
+
+A second tension: the report's Option C says "write the seed, not the song" —
+a monophonic lead sheet. That might fit Yue2 better, but it gives up the
+two-voice arrangement the skill currently controls. Is that a loss or a
+liberation? The owner's goal is a seed, not a finished track. The LoRA may do
+the arrangement better than the model. This is worth testing, not assuming.
+
+---
+
+## 7. What is already working — do not throw it away
+
+- **Validity:** bar sums, syllable resolution, maqam spelling, MIDI validation.
+  This is the charter's first category, and it works.
+- **Structure:** brief, shape, form plan, plan, read-back, record. The pipeline
+  is sound.
+- **The five ear questions:** stop, height, return, second line, peak. They are
+  the right diagnostics, even when the score passes them.
+- **The corpus and rhythm menu:** real bar shapes are the right material. The
+  problem is that they are optional, not that they exist.
+- **The owner's own research:** `research/source_materials/` contains the
+  seven-pitfall framework and the lyric-to-melody notes. The report builds on
+  them; it does not replace them.
+
+---
+
+## 8. What the report may have wrong, or still open
+
+- **The reference bands are provisional.** They come from four SheetSage2
+  transcriptions (n=4). The direction is clear; the exact cutoffs are not.
+- **The LoRA may not reward a "better" score.** ABC conditioning in Yue2 is new.
+  A/B render the current score against a selected score before claiming victory.
+- **The model may not produce leaps and repeats on request.** It may need
+  examples from the 177 liked scores, or a different decoding setting.
+- **Arabic prosody is unstudied.** The tools compute it, but we do not know how
+  much the model uses the computed skeleton. The "lyrics out of sync" complaint
+  may be about stress and phrase shape, not syllable count.
+- **The melisma target of 1.2 may be wrong.** A qaṣīda may want more stretching,
+  or less. The current setting is almost syllabic.
+- **The score's range is wide but the motion is narrow.** It spans about 29
+  semitones because the outro drops low, yet most moves are small steps. Range
+  is not the problem.
+- **"Two averaging machines" is an analogy, not a measured claim.** It is useful
+  for explaining, not for proving.
+- **The report's Options A and B overlap with E6.** The branch should decide
+  whether to call the next step "E6" and reuse the project's existing language,
+  rather than adding a parallel vocabulary.
+
+---
+
+## 9. How to behave on this branch
+
+- **Plain English.** Short sentences. No jargon without a plain gloss. The owner
+  is not a musician.
+- **One question at a time.** Do not bundle.
+- **Locate the topic.** When the owner raises something, find it in
+  `REPORT.md` or `OPEN_QUESTIONS.md`, restate the assumption in one sentence,
+  then discuss.
+- **Separate evidence from opinion.** Say "the measured score shows..." versus
+  "I think..." and "the report argues..." versus "the project's charter says..."
+- **Do not implement release work.** If a discussion produces a concrete change,
+  write it as a proposal. The owner decides whether it becomes a plan.
+- **Respect the charter.** If a proposal turns a statistic into a target, or a
+  taste judgement into a gate, stop and name the conflict.
+- **Do not re-litigate settled decisions without saying so.** If you want to
+  reopen E6, say "this reopens the 0.3.0 out-of-scope decision" and explain why.
+- **Keep the branch self-contained.** The session workspace may disappear. The
+  durable material is in this branch.
+
+---
+
+## 10. Where things live
+
+| Path | What it is |
+|---|---|
+| `research/CONTEXT.md` | This file. The memory. |
+| `research/REPORT.md` | The full investigation report. |
+| `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
+| `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
+| `research/source_materials/` | The owner's preliminary research, copied for permanence. |
+| `.opencode/skills/llm-limits-investigator/` | The investigation skill, vendored for this branch. |
+| `docs/ai_tools_principles.md` | The design charter (Arabic). |
+| `docs/CONTEXT.md` | The 0.3.x working summary and non-goals. |
+| `docs/archive/MIGRATION_NOTES.md` | "Mirror vs ruler"; the E6 selection definition. |
+| `docs/archive/DELIBERATION_paradigm_shift.md` | The E1–E6 research programme. |
+| `docs/archive/PLAN_0.3.0.md` | E6 declared out of scope. |
+| `SKILL.md` | The live skill loop. |
+| `references/metrics.md` | The reference bands and definitions. |
+
+---
+
+## 11. Short glossary
+
+- **ABC notation** — a text music format: letters are pitches, numbers are
+  lengths.
+- **LoRA** — a small add-on that specialises a base model for one style.
+- **Maqam / Nahawand** — the Arabic modal system; Nahawand is close to natural
+  minor.
+- **Seed / conditioning** — the score given to Yue2 to steer generation.
+- **Craft gates** — the skill's checks: phrasing, height, variation,
+  counterpoint, climax.
+- **E6** — the project's name for the selection machine: N candidates, a blind
+  structural filter, the owner's ear picks.
+- **Mirror vs ruler** — the same numbers after the score are a mirror for the
+  reviewer; before the score they become a ruler the composer chases.
+- **Blind filter** — a structural screen that removes candidates without judging
+  taste and without showing its numbers to the composer.
+
+---
+
+## 12. Session provenance
+
+- The investigation was done in a separate session using the
+  `llm-limits-investigator` skill.
+- The report was written on 2026-12-13 and copied to `research/REPORT.md`.
+- The branch was created from `main` at 0.3.8 on 2026-12-13.
+- The owner will return to discuss the report bit by bit. The agenda is
+  `research/OPEN_QUESTIONS.md`.
+- Nothing in this branch changes the skill, the gates, or a release. It is a
+  research record.
