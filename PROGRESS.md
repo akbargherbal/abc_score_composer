@@ -2,11 +2,11 @@
 
 Branch: `release/0.3.8`
 Plan: `docs/PLAN_0.3.8.md`
-Last updated: 2026-12-13   Tests: 494 passed, 4 skipped (with `abc2midi`);
-491 passed, 7 skipped (without)
-Last: W0a the README Dist rot; W0b the 0.3.7 E2E log onto the branch; the
-0.3.8 plan and this page.
-Next: W1a, create the project when `--project DIR` is missing.
+Last updated: 2026-12-13   Tests: 514 passed, 4 skipped (with `abc2midi`);
+511 passed, 7 skipped (without)
+Last: W1c the optional `/song` command; W1d the scope guards (the source
+checkout is refused, not scaffolded).
+Next: W2a, the scaffold matrix and the path-with-a-space test.
 
 The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
 `docs/archive/E2E_0.3.7.md`.
@@ -17,10 +17,10 @@ The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
 - [x] W0a the README Dist names use `<version>`
 - [x] W0b the 0.3.7 E2E log is on the branch; the suite is green
 - [x] W0 baseline: `v0.3.7`, branch, `pre-0.3.8`, suite both ways
-- [ ] W1a create the project
-- [ ] W1b the managed `AGENTS.md` block
-- [ ] W1c the optional `/song` command
-- [ ] W1d the scope guards
+- [x] W1a create the project
+- [x] W1b the managed `AGENTS.md` block
+- [x] W1c the optional `/song` command
+- [x] W1d the scope guards
 - [ ] W2a the scaffold matrix
 - [ ] W2b the bundles carry no scaffold
 - [ ] W3 docs

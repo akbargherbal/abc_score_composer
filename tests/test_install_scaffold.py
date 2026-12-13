@@ -125,3 +125,95 @@ def test_bad_scaffold_mode_is_rejected():
         assert p.returncode != 0
         assert "usage, dev or none" in p.stderr
         assert not os.path.exists(os.path.join(tmp, "AGENTS.md"))
+
+
+def test_command_is_off_by_default():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = run_install("--project", tmp)
+        assert p.returncode == 0, p.stderr
+        assert not os.path.exists(
+            os.path.join(tmp, ".opencode", "commands", "song.md"))
+        assert "command: none" in p.stdout
+
+
+def test_command_is_written_when_asked():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = run_install("--project", tmp, "--command")
+        assert p.returncode == 0, p.stderr
+        path = os.path.join(tmp, ".opencode", "commands", "song.md")
+        text = read(path)
+        assert "agent: song" in text
+        assert "abc-score-writer" in text
+        assert "$ARGUMENTS" in text
+        assert "Do not write ABC by hand" in text
+
+
+def test_existing_command_is_kept_without_force():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, ".opencode", "commands", "song.md")
+        os.makedirs(os.path.dirname(path))
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("my command\n")
+        p = run_install("--project", tmp, "--command")
+        assert p.returncode == 0, p.stderr
+        assert read(path) == "my command\n"
+        assert "kept:" in p.stdout
+        p = run_install("--project", tmp, "--command", "--force")
+        assert p.returncode == 0, p.stderr
+        assert "agent: song" in read(path)
+
+
+def test_command_with_none_scaffold_is_legal():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = run_install("--project", tmp, "--scaffold", "none", "--command")
+        assert p.returncode == 0, p.stderr
+        assert not os.path.exists(os.path.join(tmp, "AGENTS.md"))
+        assert os.path.isfile(
+            os.path.join(tmp, ".opencode", "commands", "song.md"))
+
+
+def test_claude_and_command_are_rejected():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = run_install("--project", tmp, "--claude", "--command")
+        assert p.returncode != 0
+        assert "OpenCode-only" in p.stderr
+
+
+def test_global_and_command_are_rejected():
+    with tempfile.TemporaryDirectory() as home:
+        env = dict(os.environ, HOME=home)
+        p = run_install("--global", "--command", env=env)
+        assert p.returncode != 0
+        assert "needs --project" in p.stderr
+
+
+def test_global_and_explicit_scaffold_are_rejected():
+    for mode in ("usage", "dev"):
+        with tempfile.TemporaryDirectory() as home:
+            env = dict(os.environ, HOME=home)
+            p = run_install("--global", "--scaffold", mode, env=env)
+            assert p.returncode != 0, mode
+            assert "needs --project" in p.stderr
+
+
+def test_global_with_none_scaffold_is_allowed():
+    with tempfile.TemporaryDirectory() as home:
+        env = dict(os.environ, HOME=home)
+        p = run_install("--global", "--scaffold", "none", env=env)
+        assert p.returncode == 0, p.stderr
+        assert not os.path.exists(os.path.join(home, "AGENTS.md"))
+
+
+def test_source_checkout_is_refused_and_its_agents_md_is_unchanged():
+    path = os.path.join(BASE, "AGENTS.md")
+    before = read(path)
+    for extra in ((), ("--scaffold", "dev"), ("--scaffold", "none"),
+                  ("--command",)):
+        p = run_install("--project", BASE, *extra)
+        assert p.returncode != 0, extra
+        assert "source checkout" in p.stderr
+    assert read(path) == before
+    assert not os.path.exists(
+        os.path.join(BASE, ".opencode", "skills", SKILL_ID))
+    assert not os.path.exists(
+        os.path.join(BASE, ".opencode", "commands", "song.md"))

@@ -114,7 +114,7 @@ Success:
 | `install.sh` | no scaffold switch | `--scaffold usage / dev / none`, default `usage` |
 | `install.sh` | no command scaffold | `--command` writes `.opencode/commands/song.md` (off by default) |
 | `install.sh --global` | none | no scaffold, ever; an explicit scaffold/command flag exits 2 |
-| `install.sh --project <source root>` | installs into the source root like any other project | skips scaffold with a line (the repo's own `AGENTS.md` stays untouched); an explicit flag exits 2 |
+| `install.sh --project <source root>` | installs into the source root like any other project | refuses the install and says to pass a separate folder |
 | `install.sh --claude` | skill only | skill + `AGENTS.md` with the `.claude` path; no OpenCode agents or command |
 | `scaffolding/` | does not exist | `agents_usage.md`, `agents_dev.md`, `command_song.md` |
 | `scripts/build_release.py` | `install()` always scaffolds | bundle builds pass `--scaffold none`; the template keeps `usage` |
@@ -185,11 +185,11 @@ inside the skill bundle would sit at the skill's own root and tell the skill
 folder that it is a song project; that is the wrong instruction for a bundle
 that may be copied into any project.
 
-**D10. The source checkout is not a scaffold target.** If `--project` resolves
-to the folder that holds `install.sh`, the installer skips scaffolding and says
-so. The repository's own `AGENTS.md` is for developing the skill; appending a
-"this is a song workspace" block to it would fight the development rules. An
-explicit `--scaffold usage|dev` or `--command` against the source root exits 2.
+**D10. The source checkout is not a song project.** If `--project` resolves
+to the folder that holds `install.sh`, the installer refuses the install and
+says to pass a separate project folder. The repository's own `AGENTS.md` is
+for developing the skill; copying the skill over itself would also pollute the
+checkout.
 
 **D11. The command is OpenCode-only.** `--claude` writes `AGENTS.md` but no
 `.opencode/commands/song.md`. Combining `--claude` with an explicit `--command`
@@ -305,9 +305,9 @@ and a user who does not ask for it gets no new command.
   default `usage` can be skipped quietly.
 - `--global` with an explicit `--scaffold usage|dev` or `--command`: exit 2
   with a one-line reason.
-- `--project` equal to `SCRIPT_DIR`: skip scaffolding, print
-  `[scaffold] skipped: source checkout`. An explicit scaffold/command flag
-  exits 2.
+- `--project` equal to `SCRIPT_DIR`: refuse the install with a one-line reason
+  and tell the user to pass a separate project folder. The repository's own
+  `AGENTS.md` and `.opencode/` stay untouched.
 - `--claude` writes `AGENTS.md` (with the `.claude` skill path) and no
   OpenCode agents or command.
 - `--scaffold none` with `--command` is legal: the command is independent.
@@ -523,7 +523,8 @@ W3 is independent of W2b and can run after W1d.
 4. `--scaffold dev` names the source checkout and the test command and does not
    claim the project is only a song workspace.
 5. `--scaffold none` writes no `AGENTS.md`; `--global` writes none; an explicit
-   scaffold flag with `--global` exits 2.
+   scaffold flag with `--global` exits 2; `--project` on the source checkout
+   is refused.
 6. `--command` writes `.opencode/commands/song.md` with `agent: song`; it is
    absent by default and absent under `--claude`.
 7. The `.skill` and claude uploads contain no `AGENTS.md`; the template
@@ -553,7 +554,7 @@ Add these to `docs/DECISIONS.md` at release.
 | 2026-12-13 | **No `CLAUDE.md` is written**; Claude Code reads `AGENTS.md` when no `CLAUDE.md` exists | A `CLAUDE.md` suppresses `AGENTS.md` by default; one instruction file is enough | proposed |
 | 2026-12-13 | **claude.ai does not read `AGENTS.md`**; the upload stays unchanged | The upload is one skill folder, not a project; the trigger is the `SKILL.md` description and the `/` menu | proposed |
 | 2026-12-13 | **The `.skill` and claude bundles carry no scaffold**; the template workspace keeps the usage block | A scaffold inside the bundle would sit at the skill's own root and give the wrong instruction | proposed |
-| 2026-12-13 | **The source checkout is not a scaffold target** | The repository's `AGENTS.md` is for developing the skill, not for a song workspace | proposed |
+| 2026-12-13 | **`--project` on the source checkout is refused** | The repo's `AGENTS.md` is for developing the skill; copying the skill over itself would pollute the checkout | proposed |
 
 ---
 

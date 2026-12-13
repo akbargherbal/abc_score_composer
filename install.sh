@@ -116,8 +116,8 @@ write_agents_block() {
 usage() {
   cat <<'EOF'
 Usage:
-  ./install.sh --project DIR [--scaffold usage|dev|none] [--claude]
-               [--force] [--smoke]
+  ./install.sh --project DIR [--scaffold usage|dev|none] [--command]
+               [--claude] [--force] [--smoke]
   ./install.sh --global  [--claude] [--force] [--smoke]
   ./install.sh --list
 
@@ -129,6 +129,8 @@ Usage:
                   with --claude).  No project instructions are written.
   --scaffold MODE Write a managed AGENTS.md in the project: usage (default),
                   dev (a skill-debug workspace), or none.  Project mode only.
+  --command       Add .opencode/commands/song.md, so /song selects the song
+                  agent.  OpenCode project installs only; off by default.
   --claude        Use the Claude Code skills folder instead of OpenCode's.
                   Agent files are OpenCode-only; this prints a warning.  The
                   claude.ai website uses the -claude.skill upload, not this.
@@ -148,6 +150,7 @@ force=0
 smoke=0
 scaffold="usage"
 scaffold_set=0
+command_mode=0
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -161,6 +164,10 @@ while [ "$#" -gt 0 ]; do
       scaffold="$2"
       scaffold_set=1
       shift 2
+      ;;
+    --command)
+      command_mode=1
+      shift
       ;;
     --global)
       global_mode=1
@@ -210,6 +217,16 @@ case "$scaffold" in
     ;;
 esac
 
+if [ "$command_mode" -eq 1 ] && [ -z "$project" ]; then
+  echo "install.sh: --command needs --project (an OpenCode project install)" >&2
+  exit 2
+fi
+
+if [ "$command_mode" -eq 1 ] && [ "$claude" -eq 1 ]; then
+  echo "install.sh: --command is OpenCode-only; Claude Code already has /abc-score-writer" >&2
+  exit 2
+fi
+
 if [ -n "$project" ] && [ "$global_mode" -eq 1 ]; then
   echo "install.sh: choose --project or --global, not both" >&2
   exit 2
@@ -243,6 +260,19 @@ elif [ "$global_mode" -eq 1 ]; then
 else
   echo "install.sh: pass --project DIR or --global" >&2
   usage >&2
+  exit 2
+fi
+
+scaffold_skip=""
+if [ -z "$project" ]; then
+  if [ "$scaffold_set" -eq 1 ] && [ "$scaffold" != "none" ]; then
+    echo "install.sh: --scaffold needs --project; a global AGENTS.md would apply to every project" >&2
+    exit 2
+  fi
+  scaffold_skip="global install"
+elif [ "$project" = "$SCRIPT_DIR" ]; then
+  echo "install.sh: refusing to install into the source checkout: $project" >&2
+  echo "install.sh: pass a separate project folder" >&2
   exit 2
 fi
 
@@ -291,7 +321,7 @@ dest="$(cd "$dest" && pwd)"
 count="$(find "$dest" -type f | wc -l | tr -d ' ')"
 
 scaffold_note="none"
-if [ -n "$project" ] && [ "$scaffold" != "none" ]; then
+if [ -n "$project" ] && [ "$scaffold" != "none" ] && [ -z "$scaffold_skip" ]; then
   template="$SCRIPT_DIR/scaffolding/agents_$scaffold.md"
   if [ ! -f "$template" ]; then
     echo "install.sh: missing scaffold template: $template" >&2
@@ -302,8 +332,21 @@ if [ -n "$project" ] && [ "$scaffold" != "none" ]; then
   write_agents_block "$project/AGENTS.md" "$block"
   rm -f "$block"
   scaffold_note="$project/AGENTS.md ($scaffold)"
-elif [ -z "$project" ]; then
-  scaffold_note="skipped (global install)"
+elif [ -n "$scaffold_skip" ]; then
+  scaffold_note="skipped ($scaffold_skip)"
+fi
+
+command_note="none"
+if [ "$command_mode" -eq 1 ]; then
+  command_dest="$project/.opencode/commands/song.md"
+  mkdir -p "$(dirname "$command_dest")"
+  if [ -e "$command_dest" ] && [ "$force" -ne 1 ]; then
+    echo "  kept: $command_dest (pass --force to overwrite)"
+    command_note="$command_dest (kept)"
+  else
+    cp -p "$SCRIPT_DIR/scaffolding/command_song.md" "$command_dest"
+    command_note="$command_dest"
+  fi
 fi
 
 echo "Installed $SKILL_ID"
@@ -316,6 +359,7 @@ else
   echo "  agents: $agents_dest ($agent_count copied)"
 fi
 echo "  scaffold: $scaffold_note"
+echo "  command: $command_note"
 
 if [ "$smoke" -eq 1 ]; then
   helper="$SCRIPT_DIR/tests/smoke_deployed.py"
