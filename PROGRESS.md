@@ -1,43 +1,40 @@
-# abc-score-writer 0.3.8: progress
+# abc-score-writer 0.3.9: progress
 
-Branch: `release/0.3.8`
-Plan: `docs/PLAN_0.3.8.md`
+Branch: `release/0.3.9`
+Plan: `docs/PLAN_0.3.9.md`
 Last updated: 2026-12-13   Tests: 521 passed, 4 skipped (with `abc2midi`);
 518 passed, 7 skipped (without)
-Last: W4 the 0.3.8 version, the changelog, the four artifacts and the
-automated E2E log.
-Next: the owner's live run with a mid-to-low-end model; then tag `v0.3.8`.
+Last: W0 the baseline, the branch, `pre-0.3.9` and the plan.
+Next: W1 a declared target can be waived.
 
-The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
-`docs/archive/E2E_0.3.7.md`. The 0.3.8 automated log is
-`docs/archive/E2E_0.3.8.md`; its owner-run section is pending.
+The 0.3.8 page is `docs/archive/PROGRESS_0.3.8.md`.
 
-## 0.3.8 — install scaffolds the project
+## 0.3.9 — promises the score can keep
 
-- [x] plan written and checked against the install and build code
-- [x] W0a the README Dist names use `<version>`
-- [x] W0b the 0.3.7 E2E log is on the branch; the suite is green
-- [x] W0 baseline: `v0.3.7`, branch, `pre-0.3.8`, suite both ways
-- [x] W1a create the project
-- [x] W1b the managed `AGENTS.md` block
-- [x] W1c the optional `/song` command
-- [x] W1d the scope guards
-- [x] W2a the scaffold matrix
-- [x] W2b the bundles carry no scaffold
-- [x] W3 docs
-- [x] W4 release build, changelog, artifacts
+- [x] W0 baseline: `pre-0.3.9`, branch, suite both ways
+- [ ] W1 a declared target can be waived
+- [ ] W2 `adapted` without a number
+- [ ] W3 the plan mean is optional
+- [ ] W4 optional means optional, and the gates page comes first
+- [ ] W5 `--check-fill` counts rests
+- [ ] W6 release: version, changelog, artifacts, E2E
 - [ ] owner run
-- [ ] tag `v0.3.8`
-- [ ] the E2E log from the owner's run
+- [ ] tag `v0.3.9`
 
 ## Why this release exists
 
-The installer assumed the project folder already existed and assumed someone
-had written `AGENTS.md` for it. On a fresh VM neither is true. A mid-to-low-end
-model also needs to be told, in the project's own words, that this folder is a
-song workspace and the score comes from the skill, not from hand-written ABC.
+Three agents used 0.3.8 to write a song and then said the same thing: the rules
+pushed them to hit a number. A style word had to name a numeric target, so
+agents invented targets and added decoration. The plan had to promise every
+section's average pitch, so two agents wrote the plan after the music.
 
-0.3.8 creates the folder, writes a short managed `AGENTS.md`, and offers a
-`dev` version for a skill-debug workspace. The `.skill` and claude.ai uploads
-carry no scaffold. The claude.ai website has no project root and does not read
-`AGENTS.md`; its trigger stays the `SKILL.md` description and the `/` menu.
+0.3.9 lets a declared target be waived with a reason, still measured and still
+printed. It lets an `adapted` style word stand without a number when the reason
+says what is delivered. It makes the plan's section mean optional and keeps the
+peak, hook, cadence, form and order as the commitment. Notation, words,
+duration, paper structure and the five ear tests do not move.
+
+The plan also fixes a real defect found while checking the brief:
+`song.report.json` did not carry `waivers` or `intake_waivers`, so the tamper
+check for waivers never ran in a real pipeline. Both waiver lists are carried
+in 0.3.9.
