@@ -4,8 +4,8 @@ Branch: `release/0.3.8`
 Plan: `docs/PLAN_0.3.8.md`
 Last updated: 2026-12-13   Tests: 519 passed, 4 skipped (with `abc2midi`);
 516 passed, 7 skipped (without)
-Last: W2a the scaffold matrix; W2b the bundles carry no scaffold.
-Next: W3, the README, the claude.ai note and the decision rows.
+Last: W3 the README install section, the claude.ai note and the decision rows.
+Next: W4, the 0.3.8 version, changelog, artifacts and the automated E2E log.
 
 The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
 `docs/archive/E2E_0.3.7.md`.
@@ -22,7 +22,7 @@ The 0.3.7 page is `docs/archive/PROGRESS_0.3.7.md`. Its end-to-end log is
 - [x] W1d the scope guards
 - [x] W2a the scaffold matrix
 - [x] W2b the bundles carry no scaffold
-- [ ] W3 docs
+- [x] W3 docs
 - [ ] W4 release build, changelog, artifacts
 - [ ] owner run
 - [ ] tag `v0.3.8`
