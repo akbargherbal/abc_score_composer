@@ -32,14 +32,20 @@ The loop, in order. Every accepted value is in `references/inputs.md`.
 6. `validate_and_inspect.py --strict` — the card and `craft.json`.
 7. `package_out.py` — `out.zip`.
 
-Every song lives in one folder:
+Every song lives in one folder. `package_out.py` is the authority on what the
+package needs:
 
-```text
-lyrics.txt  lyrics_working.txt  budget.json  brief.json  shape.json
-form_plan.json  lyrics_scan.json  intake.json  blueprint_skeleton.json
-rhythm_menu.json  fill.json  song.abc  song.report.json
-song.validation.abc  record.json  read_back.json  provenance.json  trace.jsonl
-```
+- required: `lyrics.txt`, `lyrics_working.txt`, `brief.json`, `brief.md`,
+  `shape.json`, `shape.md`, `form_plan.json`, `lyrics_scan.json`, `intake.json`,
+  `blueprint_skeleton.json`, `fill.json`, `song.abc`, `song.report.json`,
+  `song.validation.abc`, `record.json`, `record.md`, `read_back.json`,
+  `read_back.md`, `provenance.json`.
+- optional in the package: `plan.json`, `craft.json`.
+- optional helpers, skipped without a note: `rhythm_menu.json`,
+  `scaffold_fill.py`, `novelty_check.py`, `corpus_use.py`.
+
+`provenance.json` is required; its value may be `[]` when nothing was reused.
+Any other file in the folder, such as `budget.json`, travels in `16_work/`.
 
 An unattended run also keeps `input.txt`, `style.txt`, `status.json` and
 `RUN.md` there. The composer reads only `brief.json` and `lyrics.txt`.
@@ -239,6 +245,20 @@ vocal rest, so the answer bar counts as the breath space.
 
 Build the mechanical skeleton, then write the music.
 
+Five ear tests will judge the score, and every one is a hard gate under
+`--strict`. Write toward them from the first bar; `references/gates.md` has the
+full list and the fix for each.
+
+- phrasing: every sung verse or chorus of 8+ bars stops for a full bar;
+- tessitura: the chorus lifts by 3 st, or the last section moves 2 st from the
+  first;
+- variation: 0.28 distinct bar patterns, 3 cadence types, one returning cell
+  with a changed tail or pitch;
+- counterpoint: every non-final sung section of 8+ bars has a 3-pitch
+  instrument phrase;
+- climax: one unique peak, 2 st above the next bar or prepared by a thinning
+  bar.
+
 Natural length:
 
 ```bash
@@ -281,17 +301,18 @@ Write `ins` once. If only the vocal changes, re-run with `--merge old_fill.json`
 it keeps `ins`, `ch`, `syl` and meta and replaces the `voc` of the lines you
 pass.
 
-Run `scaffold_fill.py blueprint_skeleton.json` for a blank per-bar grid. Check
-with `compile_abc.py ... --check-fill` before a full compile. Hand-write a bar
-only to override it.
+Optional: `scaffold_fill.py blueprint_skeleton.json` writes a blank per-bar
+grid. Check with `compile_abc.py ... --check-fill` before a full compile.
+Hand-write a bar only to override it.
 
 When a bar needs a model, open `assets/example_craft_fill.json`: it is a small
 score that passes all five ear tests, keeps a returning cell with a changed
 tail, and ends each sung section on a full-bar answer. The shipped
 `assets/example_fill.json` teaches the grammar only.
 
-Before you cut a line into bars, look at the shapes the corpus uses at this
-meter and syllable count:
+Before you cut a line into bars, you can look at the shapes the corpus uses at
+this meter and syllable count. This step is optional; nothing in the loop
+requires the file.
 
 ```bash
 python3 <skill>/scripts/rhythm_menu.py --skeleton blueprint_skeleton.json \
@@ -330,8 +351,8 @@ source bar for bar unless the shape asks for a new tail; `--recompose` or
 `"recompose": true` gives it its own bars.
 
 If you reuse a phrase-bank shape, list and import it with
-`scripts/corpus_use.py`; put the receipt in `provenance.json`. Details are in
-`references/corpus.md`.
+`scripts/corpus_use.py`. Optional when you reuse nothing; put the receipt in
+`provenance.json`. Details are in `references/corpus.md`.
 
 ## 6. Inspect
 
@@ -349,8 +370,8 @@ counterpoint, climax — and the read-back source.
 Variation is a hard gate: distinct bar patterns >= 0.28, 3 cadence types, and
 at least one returning cell with a changed tail or pitch.
 `--plan plan.json` measures the score against its committed numbers.
-`novelty_check.py song.abc` is a source-match receipt, never a gate. Save each
-pass under `16_work/`.
+`novelty_check.py song.abc` is an optional source-match receipt, never a gate.
+Save each pass under `16_work/`.
 
 The default card and `--verbose` are technical: bar count, errors, sections,
 evidence. `--reviewer` adds corpus bands, p50s and the target comparison;
