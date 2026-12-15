@@ -322,6 +322,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/CONTEXT.md` | This file. The memory. |
 | `research/REPORT.md` | The full investigation report. |
 | `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
+| `research/sessions/` | Dated session notes; the current one is `2026-12-15.md`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/source_materials/` | The owner's preliminary research, copied for permanence. |
 | `.opencode/skills/llm-limits-investigator/` | The investigation skill, vendored for this branch. |
@@ -365,5 +366,8 @@ the arrangement better than the model. This is worth testing, not assuming.
   is a source for assumptions, not a plan to execute.
 - The owner will return to discuss the report bit by bit. The agenda is
   `research/OPEN_QUESTIONS.md`.
+- The 2026-12-15 session discussed the plan, the shape, and the 177 corpus. Its
+  notes are in `research/sessions/2026-12-15.md`; treat them as observations to
+  test, not conclusions.
 - Nothing in this branch changes the skill, the gates, or a release. It is a
   research record.
