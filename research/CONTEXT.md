@@ -58,6 +58,20 @@ it misses the direction of the effect: the LoRA is the 7.5 baseline, and the
 bad score is a **drag** below it, not just another average. Validity is solved;
 **choosing** is missing, and the score must stop subtracting before it can add.
 
+### The size of the answer this branch is for
+
+The owner's target is **multiples**, not percentages: 5x, 100x, "500% and
+10000%". A plan shaped like "close the gap with an average human" is the wrong
+size for this branch. Before proposing a step, ask what would change the order
+of magnitude, not what would add ten percent.
+
+The owner deliberately kept the Claude session general. It never names ABC,
+Yue2, the LoRA, or this project. That was on purpose: naming the domain invites
+canned answers ("LLMs were not trained on ABC") that add nothing. So read that
+session as a mirror for assumptions, not as a discovery. The part a
+general-domain plan cannot see is the project's own assets: the corpus, the
+LoRA, the 177 liked scores, the transcriptions, and the owner's ear.
+
 ---
 
 ## 3. What the example score actually showed
@@ -346,6 +360,9 @@ the arrangement better than the model. This is worth testing, not assuming.
   `llm-limits-investigator` skill.
 - The report was written on 2026-12-13 and copied to `research/REPORT.md`.
 - The branch was created from `main` at 0.3.8 on 2026-12-13.
+- A general-domain Claude session (2026-12-14/15) is the seed for the current
+  discussion. It is kept in the ignored `local_workspace/`, not in the repo. It
+  is a source for assumptions, not a plan to execute.
 - The owner will return to discuss the report bit by bit. The agenda is
   `research/OPEN_QUESTIONS.md`.
 - Nothing in this branch changes the skill, the gates, or a release. It is a
