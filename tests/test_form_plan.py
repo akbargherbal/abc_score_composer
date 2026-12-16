@@ -66,8 +66,8 @@ class FormPlanTests(unittest.TestCase):
              "-o", intake, "--skeleton", skel, "--form-plan", FORM], check=True)
         skeleton = load(skel)
         lengths = {s["id"]: len(s["bars"]) for s in skeleton["sections"]}
-        self.assertEqual(lengths, {"intro": 17, "verse_1": 40, "chorus": 24,
-                                   "bridge": 9, "chorus_2": 42})
+        self.assertEqual(lengths, {"intro": 19, "verse_1": 50, "chorus": 30,
+                                   "bridge": 10, "chorus_2": 30})
         intro = skeleton["sections"][0]
         self.assertTrue(all("syl" not in b for b in intro["bars"][:4]))
         bridge = [s for s in skeleton["sections"] if s["id"] == "bridge"][0]
@@ -83,7 +83,7 @@ class FormPlanTests(unittest.TestCase):
                  "--intake", intake, "--strict"])
         self.assertEqual(p.returncode, 0, p.stdout)
         report = load(rep)
-        self.assertEqual(report["bars"], 132)
+        self.assertEqual(report["bars"], 139)
         self.assertEqual([s["kind"] for s in report["sections"]],
                          ["intro", "verse", "chorus", "bridge", "chorus"])
         text = open(abc, encoding="utf-8").read()
@@ -155,7 +155,7 @@ class FormPlanTests(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="abc_form_pickup_")
         plan = {"schema": "form_plan/1", "sections": [
             {"id": "intro", "kind": "intro", "source": "intro",
-             "instrumental_before": 1, "pickup": 1, "vocal_bars": 4,
+             "instrumental_before": 1, "pickup": 1, "vocal_bars": 10,
              "instrumental_after": 1}]}
         plan_path = os.path.join(tmp, "plan.json")
         with open(plan_path, "w", encoding="utf-8") as f:
@@ -166,10 +166,13 @@ class FormPlanTests(unittest.TestCase):
              "-o", intake, "--skeleton", skel, "--form-plan", plan_path],
             check=True)
         sec = load(skel)["sections"][0]
-        self.assertEqual(len(sec["bars"]), 7)
+        self.assertEqual(len(sec["bars"]), 13)
         self.assertTrue(all("syl" not in b for b in sec["bars"][:2]))
-        self.assertEqual(sum(1 for b in sec["bars"] if "syl" in b), 4)
+        self.assertEqual(sum(1 for b in sec["bars"] if "syl" in b), 10)
         self.assertTrue(all("syl" not in b for b in sec["bars"][-1:]))
+        data = load(intake)
+        self.assertEqual(sum(data["line_bars"].values()), 10)
+        self.assertTrue(all(v == 5 for v in data["line_bars"].values()))
 
 
 REVIEW = os.path.join(BASE, "tests", "fixtures", "review_0_3_4")
@@ -229,14 +232,37 @@ class FormPlanCeilingTests(unittest.TestCase):
         self.assertIn("[form-plan] the lyric budget needs 120 bars = 277 s; "
                       "the ceiling is 265 s.", p.stdout)
         self.assertIn("no section was grown", p.stdout)
-        self.assertIn("--keep-bars", p.stdout)
-        self.assertIn("--allow-dense", p.stdout)
+        self.assertIn("slowest fitting tempo at this ceiling is 109 BPM",
+                      p.stdout)
+        self.assertIn("widen the range", p.stdout)
+        self.assertNotIn("--keep-bars", p.stdout + p.stderr)
+        self.assertNotIn("--allow-dense", p.stdout + p.stderr)
         for name, data in before.items():
             self.assertEqual(open(os.path.join(tmp, name), "rb").read(), data)
         self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
         # The same chorus words are budgeted, and neither chorus grows.
         self.assertNotIn("chorus:", p.stdout)
         self.assertNotIn("chorus_2:", p.stdout)
+
+    def test_growth_over_the_ceiling_writes_when_allow_long_is_recorded(self):
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_ceiling_long_"),
+                              104, 265, reviewed_shape())
+        brief_path = os.path.join(tmp, "brief.json")
+        brief = load(brief_path)
+        brief["duration"]["allow_long"] = "owner accepts the longer version"
+        with open(brief_path, "w", encoding="utf-8") as f:
+            json.dump(brief, f)
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
+                 "--apply"])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("allowed by allow_long", p.stdout)
+        plan = load(os.path.join(tmp, "form_plan.json"))
+        self.assertEqual(sum(s["bars"] for s in plan["sections"]), 120)
+        shape = load(os.path.join(tmp, "shape.json"))
+        bars = {s["id"]: (s["bars"], s["vocal_bars"])
+                for s in shape["sections"]}
+        self.assertEqual(bars["verse_1"], (40, 40))
+        self.assertEqual(bars["verse_2"], (40, 40))
 
     def test_a_faster_tempo_applies_the_growth(self):
         tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_ceiling_ok_"),
@@ -280,44 +306,88 @@ class FormPlanCeilingTests(unittest.TestCase):
         q = run([os.path.join(SCRIPTS, "paper.py"), "check", tmp])
         self.assertEqual(q.returncode, 0, q.stdout + q.stderr)
 
-    def test_keep_bars_writes_the_written_shape_with_a_reason(self):
-        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_"),
-                              104, 265, reviewed_shape())
-        before = open(os.path.join(tmp, "shape.json"), "rb").read()
+    def test_a_96_bar_shape_grows_to_120_and_records_every_line(self):
+        shape = [
+            {"id": "verse_1", "name": "Verse 1", "kind": "verse",
+             "bars": 32, "vocal_bars": 32},
+            {"id": "chorus", "name": "Chorus", "kind": "chorus",
+             "bars": 8, "vocal_bars": 8},
+            {"id": "verse_2", "name": "Verse 2", "kind": "verse",
+             "bars": 32, "vocal_bars": 32},
+            {"id": "chorus_2", "name": "Chorus 2", "kind": "chorus",
+             "bars": 8, "vocal_bars": 8},
+            {"id": "bridge", "name": "Bridge", "kind": "bridge",
+             "bars": 8, "vocal_bars": 8},
+            {"id": "outro", "name": "Outro", "kind": "outro",
+             "bars": 8, "vocal_bars": 8},
+        ]
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_96_grow_"),
+                              112, 265, shape)
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
+                 "--apply"])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        plan = load(os.path.join(tmp, "form_plan.json"))
+        self.assertEqual(sum(s["bars"] for s in plan["sections"]), 120)
+        self.assertEqual(len(plan["line_bars"]), 24)
+        self.assertTrue(all(v == 5 for v in plan["line_bars"].values()))
+        self.assertNotIn("keep_bars", plan)
+        self.assertIn("verse_1: vocal_bars 32 -> 40 (+8 bars)", p.stdout)
+        self.assertIn("chorus: vocal_bars 8 -> 10 (+2 bars)", p.stdout)
+        shape_out = load(os.path.join(tmp, "shape.json"))
+        self.assertTrue(all(s["vocal_bars"] == 5 * len(
+            [1 for lid in plan["line_bars"]
+             if lid.startswith(s["id"] + ".")])
+            for s in shape_out["sections"]))
+
+    def test_keep_bars_on_a_short_shape_exits_two_and_writes_nothing(self):
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_short_"),
+                              112, 265, reviewed_shape())
+        before = {name: open(os.path.join(tmp, name), "rb").read()
+                  for name in ("shape.json", "brief.json")}
         p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
                  "--keep-bars", "3 sung bars + 1 answer bar per line",
                  "--apply"])
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("[form-plan] keep-bars: 3 sung bars + 1 answer bar "
-                      "per line", p.stdout)
-        self.assertIn("80 bars", p.stdout)
-        self.assertNotIn("already fits every section", p.stdout)
-        self.assertEqual(open(os.path.join(tmp, "shape.json"), "rb").read(),
-                         before)
-        plan = load(os.path.join(tmp, "form_plan.json"))
-        self.assertEqual(sum(s["bars"] for s in plan["sections"]), 80)
-        self.assertEqual(plan["keep_bars"]["reason"],
-                         "3 sung bars + 1 answer bar per line")
-        q = run([os.path.join(SCRIPTS, "paper.py"), "check", tmp])
-        self.assertEqual(q.returncode, 0, q.stdout + q.stderr)
+        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+        self.assertIn("--keep-bars cannot shorten a lyric line", p.stderr)
+        self.assertIn("short in 2 section(s)", p.stderr)
+        self.assertIn("verse_1", p.stderr)
+        self.assertIn("verse_2", p.stderr)
+        for name, data in before.items():
+            self.assertEqual(open(os.path.join(tmp, name), "rb").read(), data)
+        self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
 
-    def test_keep_bars_dry_run_writes_nothing(self):
+    def test_keep_bars_on_a_sufficient_shape_writes_no_block(self):
+        tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_full_"),
+                              112, 265,
+                              reviewed_shape(verse_bars=40, chorus_bars=10))
+        p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
+                 "--keep-bars", "sufficient shape", "--apply"])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        plan = load(os.path.join(tmp, "form_plan.json"))
+        self.assertNotIn("keep_bars", plan)
+        self.assertEqual(sum(s["bars"] for s in plan["sections"]), 120)
+        self.assertEqual(len(plan["line_bars"]), 24)
+        self.assertTrue(all(v == 5 for v in plan["line_bars"].values()))
+        self.assertNotIn("keep-bars", p.stdout)
+
+    def test_keep_bars_dry_run_on_a_short_shape_writes_nothing(self):
         tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_dry_"),
-                              104, 265, reviewed_shape())
+                              112, 265, reviewed_shape())
         p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
                  "--keep-bars", "keep the short lines"])
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("dry run: no files written", p.stdout)
+        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+        self.assertIn("--keep-bars cannot shorten a lyric line", p.stderr)
         self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
 
     def test_keep_bars_still_refuses_a_written_shape_over_the_ceiling(self):
         tmp = song_with_shape(tempfile.mkdtemp(prefix="abc_keep_long_"),
-                              104, 150, reviewed_shape())
+                              104, 265,
+                              reviewed_shape(verse_bars=50, chorus_bars=10))
         p = run([os.path.join(SCRIPTS, "paper.py"), "form-plan", tmp,
                  "--keep-bars", "keep them", "--apply"])
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
-        self.assertIn("the written shape is 80 bars", p.stdout)
-        self.assertIn("cut about", p.stdout)
+        self.assertIn("the written shape is 140 bars", p.stdout)
+        self.assertNotIn("cut about", p.stdout)
         self.assertIn("--allow-long", p.stdout)
         self.assertFalse(os.path.exists(os.path.join(tmp, "form_plan.json")))
 

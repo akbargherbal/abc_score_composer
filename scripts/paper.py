@@ -1379,22 +1379,55 @@ def _match_scan_key(sec, scan_index):
     return None, 0
 
 
-def _fit_vocal_bars(form_plan, scan, threshold=0.1):
-    """Grow each section's vocal_bars to fit the lyrics; report every change.
+def _scan_line_budgets(scan):
+    """Group scan line ids and their ``est_bars`` by section key."""
+    by_sec = {}
+    for line in scan.get("lines") or []:
+        key = _slug_key(line.get("section"))
+        lid = line.get("id")
+        if not key or not lid:
+            continue
+        by_sec.setdefault(key, []).append(
+            (str(lid), int(line.get("est_bars") or 0)))
+    return by_sec
 
-    A section cannot carry more words than its bars allow.  If the composer
-    under-budgeted, this grows vocal_bars (and total bars by the same delta)
-    so the lyrics are never silently compressed.  Returns (changes, unmatched),
-    where `unmatched` lists vocal sections with no scan section to match.
+
+def _distribute_line_bars(line_rows, vocal_bars):
+    """Allocate a section's vocal bars across its lines.
+
+    Each line starts at its scan ``est_bars``.  Any vocal bars above the sum
+    of the line needs are added round-robin in line order and recorded, so one
+    box owner carries the exact per-line count.
+    """
+    if not line_rows:
+        return {}
+    counts = [max(0, int(est)) for _lid, est in line_rows]
+    extra = max(0, int(vocal_bars) - sum(counts))
+    for n in range(extra):
+        counts[n % len(counts)] += 1
+    return {lid: counts[i] for i, (lid, _est) in enumerate(line_rows)}
+
+
+def _fit_vocal_bars(form_plan, scan):
+    """Grow each section's vocal_bars to fit the scan's per-line need.
+
+    Writes ``form_plan['line_bars']``: one entry per lyric line in a matched
+    section.  A section below the sum of its lines' scan budgets grows by the
+    exact deficit; a section above that sum distributes the extra bars and
+    records them.  Returns (changes, unmatched, zero).
     """
     changes = []
     unmatched = []
     zero = []
+    line_bars = {}
     if not scan:
+        form_plan["line_bars"] = line_bars
         return changes, unmatched, zero
     scan_index = _scan_section_bars(scan)
     if not scan_index.get("by_id"):
+        form_plan["line_bars"] = line_bars
         return changes, unmatched, zero
+    lines_by_section = _scan_line_budgets(scan)
     for sec in form_plan.get("sections", []):
         key, needed = _match_scan_key(sec, scan_index)
         have = int(sec.get("vocal_bars") or 0)
@@ -1408,27 +1441,43 @@ def _fit_vocal_bars(form_plan, scan, threshold=0.1):
             if not sec.get("copy_from"):
                 zero.append(sec.get("id"))
             continue
-        floor = int(needed * (1.0 - threshold))
-        if have < floor:
+        rows = lines_by_section.get(key) or []
+        if have < needed:
             delta = needed - have
             sec["vocal_bars"] = needed
             sec["bars"] = int(sec.get("bars") or 0) + delta
             changes.append({"id": sec.get("id"), "from": have,
                             "to": needed, "added": delta})
+            line_bars.update(_distribute_line_bars(rows, needed))
+        else:
+            line_bars.update(_distribute_line_bars(rows, have))
+    form_plan["line_bars"] = line_bars
     return changes, unmatched, zero
+
+
+def _slowest_fitting_tempo(total_bars, meter, ceiling):
+    """Smallest integer BPM whose total bars fit the ceiling."""
+    beats = beats_per_bar(str(meter))
+    try:
+        ceiling_f = float(ceiling)
+    except (TypeError, ValueError):
+        return None
+    if total_bars <= 0 or beats <= 0 or ceiling_f <= 0:
+        return None
+    import math
+    return int(math.ceil(total_bars * beats * 60.0 / ceiling_f - 1e-9))
 
 
 def cmd_form_plan(args):
     d = song_dir(args)
     p = paths(d)
     shape = load(p["shape"], EMPTY["shape"])
-    keep_reason = ""
-    if getattr(args, "keep_bars", None) is not None:
+    keep_flag = getattr(args, "keep_bars", None) is not None
+    if keep_flag:
         keep_reason = str(args.keep_bars).strip()
         if not keep_reason:
             print("[form-plan] --keep-bars needs a reason", file=sys.stderr)
             return 2
-        print(f"[form-plan] keep-bars: {keep_reason}")
 
     def shape_to_plan(shape):
         sections = []
@@ -1467,17 +1516,20 @@ def cmd_form_plan(args):
         scan = None
         print("[form-plan] no lyrics.txt to scan; cannot guard lyric budget")
     changes, unmatched, zero = [], [], []
-    written = []
     if scan:
-        if keep_reason:
-            # Keep the shape as written: no growth, no silent cut.
-            written, _unmatched, _zero = _fit_vocal_bars(copy.deepcopy(plan),
-                                                         scan)
-            if written:
-                print("[form-plan] keep-bars: the written bars are short of "
-                      f"the lyric budget in {len(written)} section(s); intake "
-                      "will list the lines and --allow-dense accepts them")
-            changes, unmatched, zero = [], _unmatched, _zero
+        if keep_flag:
+            trial = shape_to_plan(shape)
+            short_changes, unmatched, zero = _fit_vocal_bars(trial, scan)
+            if short_changes:
+                short = ", ".join(str(c["id"]) for c in short_changes)
+                print(f"[form-plan] --keep-bars cannot shorten a lyric line; "
+                      f"the written shape is short in "
+                      f"{len(short_changes)} section(s): {short}. Rerun "
+                      "form-plan without --keep-bars to grow the form.",
+                      file=sys.stderr)
+                return 2
+            plan["line_bars"] = trial.get("line_bars") or {}
+            changes = []
         else:
             changes, unmatched, zero = _fit_vocal_bars(plan, scan)
 
@@ -1495,6 +1547,7 @@ def cmd_form_plan(args):
         tempo = params.get("tempo")
         meter = params.get("meter") or "4/4"
         ceiling = duration.get("ceiling_seconds")
+        allow_long = str(duration.get("allow_long") or "").strip()
         seconds = None
         if tempo and ceiling:
             try:
@@ -1509,30 +1562,32 @@ def cmd_form_plan(args):
         if seconds is not None:
             print(f"[form-plan] {total_bars} bars = {int(round(seconds))} s "
                   f"at {tempo} BPM; the ceiling is {ceiling} s.")
-        if keep_reason and seconds is not None and ceiling:
-            if seconds > float(ceiling):
-                per_bar = beats_per_bar(str(meter)) * 60.0 / float(tempo)
-                allowed = int(float(ceiling) // per_bar)
-                over = max(1, total_bars - allowed)
-                print(f"[form-plan] the written shape is {total_bars} bars = "
-                      f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
-                print(f"[form-plan] cut about {over} bar(s), or record the "
-                      "long duration:")
-                print('            paper.py check-brief <song-dir> '
+        if (seconds is not None and ceiling
+                and seconds > float(ceiling)):
+            if allow_long:
+                print(f"[form-plan] over the {ceiling} s ceiling; allowed by "
+                      f"allow_long: {allow_long}")
+            else:
+                if changes:
+                    print(f"[form-plan] the lyric budget needs {total_bars} "
+                          f"bars = {int(round(seconds))} s; the ceiling is "
+                          f"{ceiling} s.")
+                    print("[form-plan] no section was grown; return to the "
+                          "brief for a fitting tempo or a longer duration.")
+                else:
+                    print(f"[form-plan] the written shape is {total_bars} "
+                          f"bars = {int(round(seconds))} s; the ceiling is "
+                          f"{ceiling} s.")
+                fitted = _slowest_fitting_tempo(total_bars, meter, ceiling)
+                if fitted is not None:
+                    print(f"[form-plan] the slowest fitting tempo at this "
+                          f"ceiling is {fitted} BPM; if it is outside the "
+                          "owner's range, widen the range and record why in "
+                          "the brief assumptions.")
+                print("[form-plan] or record a longer duration:")
+                print(f'            paper.py check-brief {d} '
                       '--allow-long "why"')
                 return 2
-        if (changes and seconds is not None
-                and seconds > float(ceiling)):
-            print(f"[form-plan] the lyric budget needs {total_bars} bars = "
-                  f"{int(round(seconds))} s; the ceiling is {ceiling} s.")
-            print("[form-plan] no section was grown. Keep the written bars "
-                  "and accept the density, or record a longer duration:")
-            print('            paper.py form-plan <song-dir> --keep-bars '
-                  '"why" --apply')
-            print('            paper.py check-brief <song-dir> '
-                  '--allow-long "why"')
-            print('            intake_lyrics.py ... --allow-dense "why"')
-            return 2
         if unmatched:
             print("[form-plan] WARNING: no scan section matches "
                   + ", ".join(str(x) for x in unmatched)
@@ -1543,7 +1598,7 @@ def cmd_form_plan(args):
                   + ", ".join(str(x) for x in zero)
                   + " match lyric words but have vocal_bars=0; give them bars "
                   "or mark them copy_from")
-        if not changes and not unmatched and not zero and not written:
+        if not changes and not unmatched and not zero:
             print("[form-plan] lyric budget already fits every section")
     else:
         print("[form-plan] no words file to scan; add lyrics.txt to guard "
@@ -1562,8 +1617,6 @@ def cmd_form_plan(args):
                 s["vocal_bars"] = ch["to"]
                 s["bars"] = int(s.get("bars") or 0) + ch["added"]
         save(p["shape"], shape)
-    if keep_reason:
-        plan["keep_bars"] = {"reason": keep_reason}
     save(p["form_plan"], plan)
     print(f"[paper] form plan: {len(plan['sections'])} sections -> "
           f"{FILES['form_plan']}")
@@ -1685,8 +1738,8 @@ def build_parser():
     p.add_argument("--apply", action="store_true",
                    help="write form_plan.json and mirror into shape.json")
     p.add_argument("--keep-bars", default=None, metavar="REASON",
-                   help="do not grow; write the shape as written and store "
-                        "this reason in form_plan.keep_bars")
+                   help="compatibility only: refuses a shape short of the "
+                        "lyric budget and writes no keep_bars block")
     p.set_defaults(func=cmd_form_plan)
 
     p = sub.add_parser("scan-lyrics", help="run intake scan and store lyrics_scan.json")

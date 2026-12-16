@@ -727,8 +727,11 @@ def build_plan_sections(out: dict, plan: dict,
     """
     recompose = recompose or set()
     line_by_id = {r["id"]: r for r in out.get("lines") or []}
-    density = out.setdefault("density", {"warnings": [], "errors": [],
-                                         "allowed": None})
+    density = out.setdefault("density", {"warnings": [], "errors": []})
+    density.setdefault("errors", [])
+    plan_line_bars = plan.get("line_bars") or {}
+    out_line_bars: dict[str, int] = {}
+    out["line_bars"] = out_line_bars
     source_sections = out.get("sections") or []
     by_name = {s["key"]: s for s in source_sections}
     built: dict[str, dict] = {}
@@ -755,32 +758,85 @@ def build_plan_sections(out: dict, plan: dict,
         else:
             vocal_bars = max(0, total_bars - before - after)
 
-        # Split the vocal bars across the lyric lines by syllable share.
+        # Each line owns its plan `line_bars` budget, or its scan `est_bars`
+        # for an older plan.  The exchange rate is bars, not syllable share.
+        # A plan entry below the scan floor is an error; it does not shrink
+        # the line.  Any surplus above the sum of budgets goes round-robin
+        # and is recorded in `line_bars` before the skeleton is built.
         allocations: list[tuple[dict, int]] = []
-        if recs and vocal_bars:
-            total_syl = sum(r["count"] for r in recs) or 1
-            remaining = vocal_bars
-            for i, rec in enumerate(recs):
-                if i == len(recs) - 1:
-                    n = remaining
+        if recs:
+            budgets: list[int] = []
+            plan_short: dict[str, dict] = {}
+            for rec in recs:
+                lid = rec["id"]
+                est = int(rec.get("est_bars") or 0)
+                if est < 1 and rec.get("count"):
+                    est = 1
+                raw = plan_line_bars.get(lid)
+                valid = isinstance(raw, int) and not isinstance(raw, bool)
+                if valid and raw > 0:
+                    budget = max(raw, est) if est else raw
+                    if est and raw < est:
+                        plan_short[lid] = {
+                            "line": lid,
+                            "section": sid,
+                            "syllables": int(rec.get("count") or 0),
+                            "bars": int(raw),
+                            "budget": int(est),
+                        }
                 else:
-                    n = max(1, round(vocal_bars * rec["count"] / total_syl))
-                    n = min(n, remaining - (len(recs) - i - 1))
-                allocations.append((rec, n))
-                remaining -= n
-
-        # A line carries a lyric-driven budget from `est_bars`.  The form plan
-        # may compress it, but not silently: record every line below budget.
-        for rec, nbars in allocations:
-            budget = int(rec.get("est_bars") or 0)
-            if budget and nbars < budget:
-                density["warnings"].append({
-                    "line": rec["id"],
-                    "section": sid,
-                    "syllables": int(rec.get("count") or 0),
-                    "bars": int(nbars),
-                    "budget": budget,
-                })
+                    budget = est
+                if budget < 1 and rec.get("count"):
+                    budget = 1
+                budgets.append(budget)
+            need = sum(budgets)
+            if vocal_bars <= 0:
+                counts = [0] * len(recs)
+            elif vocal_bars >= need:
+                counts = list(budgets)
+                if counts:
+                    extra = vocal_bars - need
+                    for n in range(extra):
+                        counts[n % len(counts)] += 1
+            else:
+                # A short section is a hard error; allocate a best-effort
+                # skeleton for inspection without hiding the shortfall.
+                counts = [0] * len(recs)
+                remaining = vocal_bars
+                for i in range(len(recs)):
+                    if remaining <= 0:
+                        break
+                    give = min(1, budgets[i])
+                    counts[i] = give
+                    remaining -= give
+                while remaining > 0:
+                    progressed = False
+                    for i in range(len(recs)):
+                        if remaining <= 0:
+                            break
+                        if counts[i] < budgets[i]:
+                            counts[i] += 1
+                            remaining -= 1
+                            progressed = True
+                    if not progressed:
+                        break
+            allocations = list(zip(recs, counts))
+            errors = dict(plan_short)
+            for (rec, nbars), budget in zip(allocations, budgets):
+                lid = rec["id"]
+                out_line_bars[lid] = int(nbars)
+                if nbars < budget:
+                    errors[lid] = {
+                        "line": lid,
+                        "section": sid,
+                        "syllables": int(rec.get("count") or 0),
+                        "bars": int(nbars),
+                        "budget": int(budget),
+                    }
+            for rec in recs:
+                row = errors.get(rec["id"])
+                if row is not None:
+                    density["errors"].append(row)
 
         bars: list[dict] = []
 
@@ -1169,11 +1225,8 @@ def main() -> int:
     ap.add_argument("--cadence-reserve", type=int, default=0, metavar="N",
                     help=argparse.SUPPRESS)
     ap.add_argument("--strict-density", action="store_true",
-                    help="exit 1 when a line gets fewer bars than its "
-                         "lyric-driven est_bars")
-    ap.add_argument("--allow-dense", default=None, metavar="REASON",
-                    help="accept a compressed form plan and record the reason "
-                         "(downgrades --strict-density)")
+                    help="compatibility no-op: a short line is always an "
+                         "error")
     ap.add_argument("--seeds", type=int, default=3,
                     help="reviewer only: print at most N optional phrase seeds "
                          "(default 3, 0=off, cap 3)")
@@ -1400,13 +1453,7 @@ def main() -> int:
             budget["allow_long"] = reason.strip()
     else:
         budget.update({"over": None, "over_bars": None})
-    density = out.setdefault("density", {"warnings": [], "errors": [],
-                                         "allowed": None})
-    if args.allow_dense:
-        density["allowed"] = args.allow_dense
-        density["errors"] = []
-    elif args.strict_density:
-        density["errors"] = list(density["warnings"])
+    density = out.setdefault("density", {"warnings": [], "errors": []})
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2, sort_keys=False)
@@ -1448,16 +1495,20 @@ def main() -> int:
         print(f"CEILING {budget['ceiling_seconds']} s; skeleton "
               f"{budget['skeleton_seconds']:.0f} s ({tail})")
     print(f"SKELETON {skeleton_path}  (fill voc/ins; syl is an optional override)")
-    for row in density.get("warnings") or []:
+    for row in (density.get("warnings") or []) + (density.get("errors") or []):
         print(f"[density] {row['line']}: {row['syllables']} syllables in "
               f"{row['bars']} bar(s); budget is {row['budget']} bars")
-    if density.get("allowed"):
-        print(f"[density] allowed: {density['allowed']}")
     if density.get("errors"):
-        print(f"[density] {len(density['errors'])} line(s) below budget; fix the "
-              f"form plan or pass --allow-dense \"reason\"", file=sys.stderr)
+        print(f"[density] {len(density['errors'])} line(s) below budget; fix "
+              "the form plan so every line gets its bars", file=sys.stderr)
+    line_bars_out = out.get("line_bars") or {}
+    display_records = [
+        dict(rec, est_bars=int(line_bars_out.get(rec["id"],
+                                                 rec.get("est_bars") or 0)))
+        for rec in line_records
+    ]
     if line_plan is not None:
-        for line in card_lines(line_plan, line_records, sections):
+        for line in card_lines(line_plan, display_records, sections):
             print(line)
     else:
         for sec in sections:
@@ -1472,8 +1523,9 @@ def main() -> int:
             for lid in sec["lines"]:
                 r = next(x for x in line_records if x["id"] == lid)
                 est = " estimated" if r["estimated"] else ""
+                bars = int(line_bars_out.get(r["id"], r.get("est_bars") or 0))
                 print(f"  {r['id']:18s} {r['role']:4s} bayt {r['bayt']} "
-                      f"{r['count']:3d} syl  ~{r['est_bars']} bars{est}  {r['text'][:60]}")
+                      f"{r['count']:3d} syl  {bars} bars{est}  {r['text'][:60]}")
     for item in outliers:
         print(f"INFO outlier {item['id']} {item['count']} syl vs median "
               f"{item['median']:g}")

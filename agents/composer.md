@@ -55,16 +55,21 @@ reviewer view. They are the owner's material. If you need one, report it.
    missing, stop and report it.
 2. **Shape.** Build `shape.json` before a note. Render `shape.md`.
 3. **Form plan.** Run `paper.py form-plan` and read the dry run; then run it
-   with `--apply`. The lyric headers never decide the form. If it refuses a
-   growth over the ceiling, send the brief back to the interpreter; never raise
-   the tempo here. Then run `paper.py plan` and fill `plan.json`; `check
-   --require-plan` must pass before you write.
+   with `--apply`. The lyric headers never decide the form. The plan writes
+   `line_bars`, one bar count per lyric line, and grows a short section by the
+   exact deficit. If it refuses a growth over the ceiling, send the brief back
+   to the interpreter; never raise the tempo or cut a line's bars here. Then
+   run `paper.py plan` and fill `plan.json`; `check --require-plan` must pass
+   before you write.
 4. **Words.** Copy `lyrics.txt` to `lyrics_working.txt` once, then lay out the
    working file. Keep the source word order. Tags, punctuation and line breaks
    are free.
-5. **Write.** Run intake with `--strict-density` for a natural length, or with
-   `--allow-dense "reason"` for a compressed form whose reason matches
-   `form_plan.keep_bars.reason`. Then write the fill.
+5. **Write.** Run intake; it allocates each line its `form_plan.line_bars`
+   budget (or scan `est_bars` for an old plan) and writes `line_bars` into
+   `intake.json` and the skeleton. A line short of its budget exits 1; fix the
+   form plan, not a waiver. Then write one degree string per line in
+   `lines.json` and let `author_fill.py` cut it by the skeleton's bars; never
+   hardcode a fixed bar count in a helper.
 6. **Inspect and revise.** Compile, then run the inspector with `--craft-out
    craft.json --plan plan.json --strict`. Read every fail by name, revise that
    one bar or phrase, and recompile. Up to three passes. Do not package while

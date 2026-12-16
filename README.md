@@ -124,7 +124,6 @@ python3 scripts/check_lyrics.py song
 python3 scripts/intake_lyrics.py --scan song/lyrics_working.txt -o song/lyrics_scan.json
 
 # Build
-# add --allow-dense "reason" when the form plan used --keep-bars
 python3 scripts/intake_lyrics.py --in song/lyrics_working.txt \
   -o song/intake.json --skeleton song/blueprint_skeleton.json \
   --form-plan song/form_plan.json --brief song/brief.json

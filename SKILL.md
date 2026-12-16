@@ -150,30 +150,29 @@ The form plan is mandatory. The lyric headers do not decide the form.
 ```bash
 python3 <skill>/scripts/paper.py form-plan <song-dir>          # dry run
 python3 <skill>/scripts/paper.py form-plan <song-dir> --apply  # write
-python3 <skill>/scripts/paper.py form-plan <song-dir> \
-  --keep-bars "why" --apply                                    # keep the written bars
 ```
 
 The dry run reads the shape, re-scans the words, and prints the proposed
 growth plus the total bars and seconds. It writes neither `form_plan.json` nor
 `shape.json`. Read those lines: they say where your budget was short. Two
 choruses with the same name get separate budgets; matching starts from the
-section id.
+section id or source.
+
+The scan's per-line `est_bars` is the line's floor. `form_plan.json` carries
+`line_bars`, the bar count for every lyric line. A section short of the sum of
+its lines' budgets grows by the exact deficit; a section with extra vocal bars
+distributes the surplus across its lines and records each count in `line_bars`.
+No line is given fewer bars than its scan budget.
 
 If the proposed growth would push the song past the brief's `ceiling_seconds`,
-the command writes neither file and exits 2 with both. The tempo is already
-fixed; do not raise it now. Keep the written bars and say why:
-
-```bash
-python3 <skill>/scripts/paper.py form-plan <song-dir> \
-  --keep-bars "3 sung bars + 1 answer bar per line" --apply
-```
-
-`--keep-bars` skips the growth and writes `form_plan.json` from the shape as
-written; the reason is stored in `form_plan.keep_bars.reason`. Intake then
-needs `--allow-dense` with the same reason (§3). If the written shape is
-itself over the ceiling, the command still exits 2 and names the bars to cut;
-only `check-brief --allow-long "why"` accepts a longer song.
+the command writes neither file and exits 2 naming the bars needed, the seconds
+at the brief tempo, the ceiling, and the slowest tempo that fits or the
+instruction to widen the range. The tempo is already fixed; do not raise it
+here. Return to the brief for a fitting tempo or a longer duration with a
+recorded reason (widen the range in `assumptions`, or `check-brief
+--allow-long "why"`). Never cut a line's bars to fit the ceiling. If the brief
+already carries a non-empty `duration.allow_long`, the growth is written and
+recorded as today.
 
 Once the dry run is right, `--apply` writes `form_plan.json` and mirrors the
 delta into `bars` and `shape.json`. It never writes density or intensity;
@@ -217,35 +216,16 @@ change; `form-plan` reads this file. `line_plan.py`, run by intake with
 `--line-plan plan`, adds a start, an inner breath and an ending per line;
 `prosody_weight.py` supplies the weights. It is a card, never a gate.
 
-A line that comes in under its bar budget triggers a density warning.
-The default intake prints the warning and continues. `--strict-density`
-turns every warning into an error. When you intentionally compress the
-words — for example, 3 sung bars plus 1 answer bar per line — use
-`--allow-dense "3 sung bars + 1 answer bar per line to fit the ceiling"`.
-The reason is stored in `intake.json` and must match the `--keep-bars` reason
-in `form_plan.json`.
-
-**The 3-plus-1 line.** When the written bars are fewer than the lyric budget,
-a line can be 3 sung bars plus 1 answer bar. Intake does not build this layout:
-it splits a section's vocal bars across its lines by syllable share. After
-intake, move the line's syllables into its first three bars, set the last
-skeleton bar's `syl` to `""`, and give that bar `voc: "rest"`. The words fit
-the first three bars. Intake then needs `--allow-dense` with the reason. An
-intake option that reserves the answer bar is planned for 0.4.0.
-Example skeleton bar:
-
-```json
-{"ch": "Dm", "syl": ""}
-```
-
-Example fill row:
-
-```json
-{"voc": "rest", "ins": "motif:ans"}
-```
-
-The compiler's breath check does not warn when the next bar is a full-bar
-vocal rest, so the answer bar counts as the breath space.
+Intake spreads a section's vocal bars over its lines by the plan's
+`line_bars` (or the scan's `est_bars` for an older plan). It records each
+line's count in `intake.json` under `line_bars` and builds the skeleton's
+`@line` ranges from that count; a 5-bar line keeps five bars. If a line is
+given fewer bars than its budget, or the form has fewer vocal bars than the
+sum of its line budgets, intake prints the line and budget, writes the
+skeleton for inspection, and exits 1. Fix the form plan and rerun. There is no
+density waiver; `--strict-density` is still accepted as a compatibility no-op.
+Reserving an answer bar on top of the scan budget is not built in this
+release.
 
 ## 5. Write
 
@@ -271,27 +251,15 @@ Natural length:
 python3 <skill>/scripts/paper.py form-plan <song-dir> --apply
 python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
   -o intake.json --skeleton blueprint_skeleton.json \
-  --form-plan form_plan.json --brief brief.json --line-plan plan \
-  --strict-density
+  --form-plan form_plan.json --brief brief.json --line-plan plan
 ```
 
-Compressed to fit the ceiling:
-
-```bash
-python3 <skill>/scripts/paper.py form-plan <song-dir> \
-  --keep-bars "3 sung bars + 1 answer bar per line to fit the ceiling" --apply
-python3 <skill>/scripts/intake_lyrics.py --in lyrics_working.txt \
-  -o intake.json --skeleton blueprint_skeleton.json \
-  --form-plan form_plan.json --brief brief.json --line-plan plan \
-  --allow-dense "3 sung bars + 1 answer bar per line to fit the ceiling"
-```
-
-The reason in `--allow-dense` must match `form_plan.keep_bars.reason`.
-`--strict-density` names every line that comes in under its bar budget and
-stops. `--allow-dense` records the reason and continues.
+Intake writes `line_bars` for every line and the skeleton carries the same
+number of `@line` bars; a short form exits 1 and there is no density waiver.
+The tempo is the brief's, and it stays.
 
 Change the skeleton's meter, bars and `syl` freely; there are no default
-targets or `ch` keys. The tempo is the brief's, and it stays.
+targets or `ch` keys.
 
 `fill.json` takes `voc` and `ins` rows in `degree:beats` grammar
 (`references/blueprint_schema.md`). One motif can carry an instrumental line.
@@ -303,9 +271,13 @@ python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
   --lines lines.json --out fill.json --derive-syl --intake intake.json
 ```
 
-Write `ins` once. If only the vocal changes, re-run with `--merge old_fill.json`:
-it keeps `ins`, `ch`, `syl` and meta and replaces the `voc` of the lines you
-pass.
+`author_fill.py` cuts each string using the skeleton's per-line bars. One
+degree string per line is the rule: a 5-bar line needs five bar cells, a
+string that stops before its last bar is an error naming the missing bar, and
+a hand-written generator must read the skeleton's bars rather than hardcode a
+fixed bar count. Write `ins` once. If only the vocal changes, re-run with
+`--merge old_fill.json`: it keeps `ins`, `ch`, `syl` and meta and replaces the
+`voc` of the lines you pass.
 
 Optional: `scaffold_fill.py blueprint_skeleton.json` writes a blank per-bar
 grid. Check with `compile_abc.py ... --check-fill` before a full compile.

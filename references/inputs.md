@@ -69,27 +69,25 @@ Each row is one of:
 
 `ch` and `syl` override the skeleton; omitted ones are kept.
 
-## 3. Rest bars
+## 3. Rest bars and the line box
 
-- A **full-bar rest** is the string `rest`. In the skeleton the bar's `syl` is
-  `""`; in the fill the row is `["rest", "..."]`.
+- A **full-bar rest** is the string `rest`. In the skeleton the bar has
+  `syl: ""` (for example `{"ch": "Gm", "syl": ""}`); in the fill the row is
+  `["rest", "..."]`.
 - An **in-bar rest** is `r:<beats>` inside a voice string, e.g. `r:1 5:1`.
-- A **3-plus-1 line** is three sung bars and one answer bar. The last skeleton
-  bar of the line has `syl: ""`; its fill row starts with `rest`. The words fit
-  the first three bars. Intake then needs `--allow-dense` with the reason.
-  Intake spreads a section's vocal bars by syllable share; it does not reserve
-  the answer bar. Set the empty `syl` bar by hand after intake until 0.4.0.
 
-```json
-{"ch": "Gm", "syl": ""}
-```
+A line's box is the number of skeleton bars that carry its `@line` syllable
+references. Intake builds those bars from `form_plan.line_bars` (or the scan's
+`est_bars` for an old plan) and records the same count in `intake.json` under
+`line_bars`; a 5-bar line stays five bars. There is no density waiver and no
+line is shortened for an answer bar. Reserving an answer bar on top of the scan
+budget waits for 0.4.0.
 
-```json
-["rest", "r:1 5:1"]
-```
-
-`author_fill.py --derive-syl` leaves a trailing empty-`syl` bar alone and cuts
-the line into the bars that carry it.
+Write one degree string per line in `lines.json` and let `author_fill.py` cut
+it by the skeleton's per-line bars. A helper script must read those bars from
+the skeleton; never hardcode a fixed bar count. `author_fill.py --derive-syl`
+cuts every bar the line owns and leaves a trailing empty-`syl` bar alone only
+when the line's own box ends before it.
 
 ## 4. Key, octave and range
 

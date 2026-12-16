@@ -69,3 +69,25 @@ def test_no_live_pointer_to_a_missing_file():
             if not target.exists():
                 problems.append(f"{path.relative_to(ROOT)}: {token}")
     assert not problems, "live pages point at missing files:\n" + "\n".join(problems)
+
+
+def test_no_ceiling_cut_recipe_in_authoring_pages():
+    pages = [ROOT / "README.md", ROOT / "SKILL.md",
+             *sorted((ROOT / "agents").glob("*.md")),
+             *sorted((ROOT / "references").glob("*.md"))]
+    banned = ("--allow-dense", "--keep-bars", "3-plus-1", "3 sung bars",
+              "table_bars", "bars_source")
+    problems = []
+    for path in pages:
+        text = path.read_text(encoding="utf-8").lower()
+        for phrase in banned:
+            if phrase in text:
+                problems.append(f"{path.relative_to(ROOT)}: {phrase!r}")
+    assert not problems, "old ceiling-cut wording in live pages:\n" + "\n".join(problems)
+
+
+def test_authoring_pages_name_the_single_line_box():
+    for name in ("SKILL.md", "references/paper.md", "references/inputs.md",
+                 "agents/composer.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "line_bars" in text, name

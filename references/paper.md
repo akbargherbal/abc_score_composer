@@ -261,21 +261,33 @@ stale file cannot under-budget the plan.
 
 Matching starts from the member's `source`, then `id`. A display name or `kind`
 matches only when it points to one scan section, so two choruses named "Chorus"
-keep separate budgets. If a section's `vocal_bars` are too few to hold its
-scanned lines, `--apply` grows them, adds the same delta to `bars`, writes the
-correction into `shape.json`, and prints every change. It warns when a section
-owns words but budgets zero vocal bars, and when a vocal section matches no scan
-section.
+keep separate budgets.
+
+Each scan line's `est_bars` is its floor. `form_plan.json` carries `line_bars`,
+a map from line id to bar count (`{"verse_1.L1": 5, ...}`). A section whose
+`vocal_bars` is below the sum of its lines' scan budgets grows by the exact
+deficit, adds the same delta to `bars`, and the correction is mirrored into
+`shape.json` on `--apply`. A section with more vocal bars than the sum of its
+lines' budgets distributes the extra bars across its lines in order and records
+every result in `line_bars`. No line is budgeted below its scan floor. It warns
+when a section owns words but budgets zero vocal bars, and when a vocal section
+matches no scan section.
 
 Before writing, `--apply` computes `total_bars × beats × 60 / tempo`. If that
-is over the brief's `ceiling_seconds`, it writes neither file and exits 2 with
-the bars, seconds and ceiling. Return the brief for a faster tempo, or pass
-`--keep-bars "why"` to write the shape as written; the reason lands in
-`form_plan.keep_bars.reason` and intake then takes `--allow-dense "why"`. A
-written shape that is itself over the ceiling still exits 2; only
-`check-brief --allow-long "why"` accepts it. The command never writes density
-or intensity. Fix the plan by hand if the shape cannot express something;
-`check` then proves the plan still matches the shape.
+is over the brief's `ceiling_seconds`, it writes neither file and exits 2,
+printing the bars needed, seconds at the brief tempo, the ceiling, and the
+slowest tempo that fits (or the instruction to widen the tempo range). The
+lyric-driven growth is allowed only when the brief carries a non-empty
+`duration.allow_long`, in which case both files are written and the override
+is recorded as today. A written shape that is already over the ceiling likewise
+exits 2 unless `duration.allow_long` is set. Only `check-brief --allow-long
+"why"` records a longer song. The command never writes density or intensity.
+
+An existing `form_plan.keep_bars` block is read as legacy data only; no new run
+writes a `keep_bars` block and it never overrides a line's budget. A short shape
+is refused with exit 2 and neither file is written. There is no density
+waiver: intake rejects a short line. Fix the plan by hand if the shape cannot
+express something; `check` then proves the plan still matches the shape.
 
 ## The plan
 
