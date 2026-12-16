@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.9"
+version: "0.3.10"
 description: >-
   Compose a complete two-voice Arabic song score from a brief and a shape.
   The model writes the music; deterministic Python tools handle notation,
@@ -76,14 +76,12 @@ and one row per tempo: bars, seconds, fit, syllables per bar and beats per
 syllable. `beats/syllable` is the room a syllable has; it is the honest answer
 to whether the style can be melismatic. The table always holds the scan's
 `bars_needed`; it has no planned-bar option. The slowest fitting tempo is
-marked and named as the recommended tempo. If the chosen tempo does not fit,
+marked and named as `recommended_tempo`. If the chosen tempo does not fit,
 the script exits 2 and names the slowest fitting tempo or says to widen the
-range. If no tempo in the range fits, widen the range and record the old
-range, new range, chosen tempo and reason in `assumptions`; never cut a line's
-bars to fit the ceiling. The
-ceiling is the hard maximum; a shorter song is normal. If the owner's range sits
-above the ceiling, the lyric needs more words or a wider tempo range recorded
-in the brief.
+range. If no tempo in the range fits, widen the range and record in
+`assumptions` the old range, new range, chosen tempo and reason. The ceiling
+is the hard maximum; a shorter song is normal. Never cut a line's bars to fit
+the ceiling.
 
 Read `brief.json`. `parameters` supplies key, maqam, meter and tempo; the key
 is `meter`, never `metre`. `duration` carries the owner's range and the card's
@@ -169,10 +167,10 @@ the command writes neither file and exits 2 naming the bars needed, the seconds
 at the brief tempo, the ceiling, and the slowest tempo that fits or the
 instruction to widen the range. The tempo is already fixed; do not raise it
 here. Return to the brief for a fitting tempo or a longer duration with a
-recorded reason (widen the range in `assumptions`, or `check-brief
---allow-long "why"`). Never cut a line's bars to fit the ceiling. If the brief
-already carries a non-empty `duration.allow_long`, the growth is written and
-recorded as today.
+recorded reason: widen the range in `assumptions`, or write
+`duration.allow_long` with `check-brief --allow-long "why"`. Never cut a
+line's bars to fit the ceiling. If the brief already carries a non-empty
+`duration.allow_long`, the growth is written and recorded as today.
 
 Once the dry run is right, `--apply` writes `form_plan.json` and mirrors the
 delta into `bars` and `shape.json`. It never writes density or intensity;
@@ -390,8 +388,11 @@ python3 <skill>/scripts/paper.py measure-readback <song-dir> --craft craft.json
 ```
 
 It writes the five answers from §5 with the measured numbers and one sentence
-each. Add `explain` only to a failed answer. `record.json` names the bars the
-owner can check, and what you kept and dropped. The minimum is one entry at
+each. The stop answer carries a per-line table with the fields `syllables`,
+`sung_beats`, `box_beats` and `leftover_beats`. It is a mirror for the
+reviewer, never a gate or a target, and a leftover is not called a breath. Add
+`explain` only to a failed answer. `record.json` names the bars the owner can
+check, and what you kept and dropped. The minimum is one entry at
 each anchor the shape names (opening, peak, return); `serves` may be `-`, and
 more is optional. Render and check:
 

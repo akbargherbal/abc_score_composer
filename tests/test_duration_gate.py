@@ -46,7 +46,7 @@ def run_gate(tmp, paths, duration):
 
 
 class DurationGateTests(unittest.TestCase):
-    def test_over_the_ceiling_fails_with_the_bars_to_cut(self):
+    def test_over_the_ceiling_fails_with_the_extra_bars(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = write_song(tmp)
             p = run_gate(tmp, paths, {"ceiling_seconds": 12})
@@ -55,7 +55,7 @@ class DurationGateTests(unittest.TestCase):
             self.assertIn("27 s", p.stdout)
             self.assertIn("ceiling is 12 s", p.stdout)
             self.assertIn("+15 s", p.stdout)
-            self.assertIn("Cut about 4 bars", p.stdout)
+            self.assertIn("Trim about 4 non-vocal bars", p.stdout)
 
     def test_a_recorded_reason_is_the_one_way_past(self):
         with tempfile.TemporaryDirectory() as tmp:

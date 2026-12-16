@@ -1499,9 +1499,10 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 "errors": [{
                     "code": "duration_over",
                     "msg": (f"the score is {actual:.0f} s and the brief's "
-                            f"ceiling is {ceiling} s (+{over:.0f} s). Cut "
-                            f"about {cut} bars, or record why in "
-                            "duration.allow_long"),
+                            f"ceiling is {ceiling} s (+{over:.0f} s). Trim "
+                            f"about {cut} non-vocal bars, return to the "
+                            "brief for a fitting tempo or wider range, or "
+                            "record why in duration.allow_long"),
                 }],
                 "warnings": warnings,
                 "sections": [],

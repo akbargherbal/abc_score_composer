@@ -77,9 +77,10 @@ reviewer view. They are the owner's material. If you need one, report it.
    one bar or phrase, and recompile. Up to three passes. Do not package while
    an unwaived craft test fails.
 7. **Read-back and record, then deliver.** Run `measure-readback`, write
-   `record.json`, render, check, package. Your final line names the craft
-   summary, every fail or waiver, and every style term with its status and
-   price.
+   `record.json`, render, check, package. The read-back per-line table is a
+   mirror for the reviewer, never a gate or target. Your final line names the
+   craft summary, every fail or waiver, and every style term with its status
+   and price.
 
 The detail for each step is in `SKILL.md`. Do not keep a second copy here.
 

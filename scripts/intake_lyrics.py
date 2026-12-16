@@ -1490,8 +1490,9 @@ def main() -> int:
     if budget.get("ceiling_seconds") is not None:
         tail = "fits"
         if budget.get("over"):
-            tail = (f"+{budget['over']:.0f} s; cut about "
-                    f"{budget['over_bars']} bars")
+            tail = (f"+{budget['over']:.0f} s; trim about "
+                    f"{budget['over_bars']} non-vocal bars or widen the "
+                    "tempo range")
         print(f"CEILING {budget['ceiling_seconds']} s; skeleton "
               f"{budget['skeleton_seconds']:.0f} s ({tail})")
     print(f"SKELETON {skeleton_path}  (fill voc/ins; syl is an optional override)")

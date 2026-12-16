@@ -124,10 +124,9 @@ syllable and whether it is the recommended row. The table always holds
 interpreter writes the chosen tempo and its reason in `assumptions`. If no
 tempo in the range fits, the interpreter widens the range and records the old
 range, new range, chosen tempo and reason in `assumptions`. A line's bars are
-never cut to make the arithmetic fit. The
-composer builds to the bar budget and cannot change the tempo to make the
-arithmetic fit. A song under `min_seconds`
-is fine; a song over `ceiling_seconds` is not.
+never cut to make the arithmetic fit. The composer builds to the bar budget
+and cannot change the tempo to make the arithmetic fit. A song under
+`min_seconds` is fine; a song over `ceiling_seconds` is not.
 
 In an unattended run every parameter is present. `assumed` names the values the
 interpreter chose; `assumptions` gives the field, the matching value and the
@@ -149,6 +148,10 @@ reason. `check-brief --require-parameters` makes all four mandatory.
 - `max_seconds` must not exceed `ceiling_seconds`. `allow_long` is a non-empty
   reason that lifts that one rule, and `check-brief --allow-long REASON` writes
   it into the brief;
+- when `budget.json` beside the brief carries `bars_needed`, `parameters.tempo`
+  must fit those bars at `duration.ceiling_seconds` and the meter; a
+  non-fitting tempo is rejected and points at the room table and a widened
+  range recorded in `assumptions`;
 - `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
   `exclusion` or `example`; text is non-empty; at least one line is a spine;
 - `style_decisions`, when present, is a list of objects with non-empty

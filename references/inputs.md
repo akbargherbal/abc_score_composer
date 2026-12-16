@@ -87,10 +87,11 @@ Write one degree string per line in `lines.json` and let `author_fill.py` cut
 it by the skeleton's per-line bars. A 5-bar line needs five cells, for example
 `"1:1 2:1 | 1:1 2:1 | 1:1 2:1 | 1:1 2:1 | 1:1 2:1"`. A helper script must read
 those bars from the skeleton; never hardcode a fixed bar count.
-`author_fill.py --derive-syl` cuts every bar the line owns and leaves a
-trailing empty-`syl` bar alone only when the line's own box ends before it.
+`author_fill.py --derive-syl` cuts every bar the line owns from its `@line`
+references and leaves an empty `syl` only on a bar where no syllable is sung.
 
 With `--intake intake.json`, `author_fill.py` consumes `line_plan`:
+
 - an inner breath at `after_syl` keeps a written rest at that syllable
   boundary, or inserts a rest of up to `max_beats` by shortening simple notes;
 - a `rest:<b>` ending reserves at least `b` trailing rest beats in the line's

@@ -1,11 +1,12 @@
 # abc-score-writer 0.3.10: progress
 
 Branch: `release/0.3.10`
-Plan: `docs/PLAN_0.3.10.md`
-Last updated: 2026-12-16   Tests: 570 passed, 7 skipped (without `abc2midi`;
-the baseline on this VM); 20 subtests passed
-Last: W4 the read-back shows the leftover.
-Next: W5 docs, release build, E2E, artifacts.
+Plan: `docs/archive/PLAN_0.3.10.md`
+Last updated: 2026-12-16   Tests: 575 passed, 7 skipped without `abc2midi`;
+578 passed, 4 skipped with `abc2midi` 4.88; extracted source zip 568 passed,
+14 skipped; 20 subtests passed in each run
+Last: W5 docs, release build, E2E, artifacts.
+Next: owner live run, then tag `v0.3.10`.
 
 The 0.3.9 page is `docs/archive/PROGRESS_0.3.9.md`.
 
@@ -16,7 +17,7 @@ The 0.3.9 page is `docs/archive/PROGRESS_0.3.9.md`.
 - [x] W2 the scan owns the form plan and intake
 - [x] W3 the line plan and fill use the same box
 - [x] W4 the read-back shows the leftover
-- [ ] W5 docs, release build, E2E, artifacts
+- [x] W5 docs, release build, E2E, artifacts
 - [ ] owner run
 - [ ] tag `v0.3.10`
 

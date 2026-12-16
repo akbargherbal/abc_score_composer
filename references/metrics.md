@@ -58,9 +58,11 @@ floor; a shorter song is normal.
 
 `max` is the one hard length number. `paper.py check-brief` rejects a
 `duration.max_seconds` above `ceiling_seconds`; `compile_abc.py` fails
-`duration_over` when the finished file is longer, and names the bars to cut.
-A non-empty `duration.allow_long` is the only way past either check, and it is
-part of the pack.
+`duration_over` when the finished file is longer, and names the extra beats
+and bars. Trim non-vocal bars or return to the brief for a fitting tempo or
+wider range; never cut a line below its scan floor. A non-empty
+`duration.allow_long` is the only way past either check, and it is part of the
+pack.
 
 The window itself stays a reference. Intake may suggest 4-bar instrumental
 blocks (intro and outro first, then interludes) to reach it; the composer

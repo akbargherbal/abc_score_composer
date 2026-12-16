@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.3.10
+
+**The words own the line.** The room table always uses the scan's bar need,
+so tempo pays the clock instead of the line count. A line's scan estimate is
+its floor: form plan, intake and skeleton carry the same per-line bars, the
+fill helper consumes the line plan, and read-back shows the leftover honestly.
+
+### The box is set once
+
+- **A line keeps its scanned bars.** `est_bars` is a floor; extra bars are
+  allowed, fewer are not. `form-plan` writes `line_bars` for every lyric line
+  and grows a short section by the exact deficit.
+- **Tempo pays the clock.** The room table holds `bars_needed`, names the
+  slowest fitting tempo as `recommended_tempo`, and exits 2 when the chosen
+  tempo does not fit or says to widen the range. `--bars`, `--keep-bars`
+  ceiling cuts and `--allow-dense` are gone; `--strict-density` remains as a
+  compatibility no-op.
+- **Intake uses the plan's bars.** `intake.json` records `line_bars`, the
+  skeleton carries that many `@line` bars, and a line below its budget exits 1.
+  `check-brief` rejects a tempo that does not fit when `budget.json` is
+  present and records widened ranges in `assumptions`.
+- **The fill helper consumes the line plan.** `author_fill.py --intake` places
+  planned inner breaths and `rest:<b>` endings, errors if a planned rest has no
+  room, and leaves `hold`/`run` alone. `compile_abc.py` reports which planned
+  rests are present or missing.
+- **Read-back shows the leftover.** Each line in `read_back.json` and
+  `read_back.md` carries `syllables`, `sung_beats`, `box_beats` and
+  `leftover_beats`. The table is a mirror, not a gate or target, and leftover
+  is never called a breath.
+- **Docs agree.** All pages tell the one order; the 3-plus-1 ceiling recipe
+  waits for 0.4.0.
+
 ## 0.3.9
 
 **Promises the score can keep.** Three agents used 0.3.8 to write a song and

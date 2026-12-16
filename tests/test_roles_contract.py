@@ -67,6 +67,19 @@ def test_interpreter_mentions_only_the_scan_and_the_budget_card():
         assert name not in text, name
 
 
+def test_interpreter_records_a_widened_range_as_an_assumption():
+    text = read(INTERPRETER).lower()
+    for phrase in ("widen", "old range", "new range", "assumptions"):
+        assert phrase in text, phrase
+
+
+def test_composer_uses_the_one_box_and_consumes_the_line_plan():
+    text = read(COMPOSER).lower()
+    for phrase in ("line_bars", "author_fill.py", "line_plan",
+                   "never raise the tempo or cut a line's bars", "mirror"):
+        assert phrase in text, phrase
+
+
 def test_song_body_is_the_run_not_the_music():
     text = read(SONG).lower()
     assert "interpreter" in text

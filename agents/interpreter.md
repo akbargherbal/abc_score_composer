@@ -88,8 +88,8 @@ the recommended tempo.
 
 Choose that recommended tempo, or a faster fitting one and record why in
 `assumptions`. If the chosen tempo does not fit, the script exits 2 and names
-the slowest fitting tempo. If no tempo in the range fits, rerun the room table
-with a wider range and record the old range, the new range, the chosen tempo
+the slowest fitting tempo. If no tempo in the range fits, widen the range,
+rerun the room table and record the old range, the new range, the chosen tempo
 and the reason in `assumptions`. Never cut a line's bars to fit the ceiling.
 Do not ask the owner. Never raise the ceiling to fit the wish, and never
 inflate the ceiling for a melismatic style.

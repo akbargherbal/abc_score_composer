@@ -19,7 +19,7 @@ score can accept a gate away.
 | `native_format` | the file uses the compiler's two-voice layout | recompile; never hand-edit `song.abc` |
 | `abc2midi` | when the binary is present, abc2midi reports no error or warning; when absent the card says `NOTATION not checked (abc2midi missing)` | fix the notation |
 | `DURATION unrepresentable` | a duration cannot be written on the grid | change the duration |
-| `duration_over` | the finished file is longer than the brief's `duration.ceiling_seconds` | cut about the named bars, add words to the lyric, or record `duration.allow_long` |
+| `duration_over` | the finished file is longer than the brief's `duration.ceiling_seconds` | trim non-vocal bars, return to the brief for a fitting tempo or wider range, or record `duration.allow_long`; never cut a line below its scan floor |
 
 `ch` is optional and never required. A chord-free score is clean.
 

@@ -76,7 +76,8 @@ def test_no_ceiling_cut_recipe_in_authoring_pages():
              *sorted((ROOT / "agents").glob("*.md")),
              *sorted((ROOT / "references").glob("*.md"))]
     banned = ("--allow-dense", "--keep-bars", "3-plus-1", "3 sung bars",
-              "table_bars", "bars_source")
+              "table_bars", "bars_source", "change the bar count",
+              "cut about the named bars")
     problems = []
     for path in pages:
         text = path.read_text(encoding="utf-8").lower()
@@ -91,3 +92,24 @@ def test_authoring_pages_name_the_single_line_box():
                  "agents/composer.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "line_bars" in text, name
+
+
+def test_authoring_pages_name_the_0310_contract():
+    pages = [ROOT / "README.md", ROOT / "SKILL.md",
+             *sorted((ROOT / "agents").glob("*.md")),
+             *sorted((ROOT / "references").glob("*.md"))]
+    text = "\n".join(path.read_text(encoding="utf-8") for path in pages)
+    for name in ("line_bars", "recommended_tempo", "leftover_beats"):
+        assert name in text, name
+    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    interpreter = (ROOT / "agents" / "interpreter.md").read_text(
+        encoding="utf-8")
+    for page in (skill, interpreter):
+        low = page.lower()
+        assert "widen" in low
+        assert "assumptions" in low
+        assert "old range" in low and "new range" in low
+    assert "author_fill.py" in skill and "line_plan" in skill
+    low = skill.lower()
+    assert "mirror" in low and "leftover" in low
+    assert "never a gate" in low or "not a gate" in low

@@ -19,22 +19,24 @@ The failure this prevents has a name in both traditions:
 | القوس الطبقي | register arc | the verse climbs before the chorus |
 | التجوال السلمي | aimless scalar noodling | notes move, nothing arrives |
 
-The line plan (optional information)
+The line plan
 
 Intake can print a `LINE PLAN` card with `--line-plan plan`. It groups each
 line's words, marks heavy syllables and suggests a start, an inner breath and an
-ending. It is information: use it when it helps, ignore it when the words ask
-for something else. The score is still the sum of your rows:
+ending. When intake is run with `--line-plan plan`, `author_fill.py --intake`
+consumes the plan: planned inner breaths become rests and a `rest:<b>` ending
+reserves trailing rest beats. Without `--line-plan`, intake writes no plan and
+the fill is not forced. The score is still the sum of your rows:
 
 | line | role | bars | close | motif | register |
 |---|---|---:|---|---|---|
 | `verse_1.L1` | sadr | 4 | an open degree or the maqam's colour note | open with the cell | low |
 | `verse_1.L2` | ajuz | 4 | `5`, or `1` at a section end | same cell, varied ending | higher |
 
-`intake_lyrics.py` infers `role`, `bayt` and a four-bar budget from the trailing
-`...` mark (or alternates when the mark is absent). That budget is the default,
-not a law. A form plan may give the intro, bridge or final chorus a different
-budget; a short line may take two bars. Let the form plan override section
+`intake_lyrics.py` infers `role`, `bayt` and an estimated bar budget from the
+trailing `...` mark (or alternates when the mark is absent). That estimate is
+the line's floor: extra bars are allowed, fewer are not. A form plan records
+the actual per-line counts in `line_bars`; let the form plan set section
 lengths.
 
 A short passage can be an interlude or a bridge; a section kind is not a

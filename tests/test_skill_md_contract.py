@@ -105,6 +105,17 @@ class SkillMdContractTests(unittest.TestCase):
         for phrase in ("3, 4, or 2", "255/64", "Do NOT write scripts"):
             self.assertNotIn(phrase, self.text, phrase)
 
+    def test_no_ceiling_cut_flags_or_recipes(self):
+        for phrase in ("--keep-bars", "--allow-dense", "--bars",
+                       "3 sung bars", "3-plus-1", "change the bar count"):
+            self.assertNotIn(phrase, self.text, phrase)
+
+    def test_names_the_0310_contract(self):
+        for phrase in ("line_bars", "recommended_tempo", "leftover_beats",
+                       "author_fill.py", "line_plan", "mirror",
+                       "old range", "new range", "widen"):
+            self.assertIn(phrase, self.text, phrase)
+
     def test_frontmatter_matches_VERSION(self):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
             version = f.read().strip()
