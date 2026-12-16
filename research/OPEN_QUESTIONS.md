@@ -8,6 +8,10 @@ owner can take them in any order.
 Use `research/CONTEXT.md` first, then `research/REPORT.md` for the argument,
 then this page for the discussion.
 
+**Next session:** the agenda is the case-study README at
+`research/case_study/baghdad_score_v0.3.7/README.md` (questions A, B and C on
+the committed v0.3.7 package). This page remains the report's own agenda.
+
 ---
 
 ## 1. The short answer: why does the score drag the LoRA down?

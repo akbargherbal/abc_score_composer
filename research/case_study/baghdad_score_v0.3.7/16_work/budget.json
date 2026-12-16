@@ -1,0 +1,141 @@
+{
+  "lyrics": "lyrics.txt",
+  "schema": "budget/1",
+  "letters": 507,
+  "tempo": 92,
+  "meter": "4/4",
+  "beats_per_bar": 4.0,
+  "window_status": "window",
+  "quantile": 0.95,
+  "seconds_per_letter": 0.371,
+  "natural_seconds": 188,
+  "ceiling_seconds": 265,
+  "bar_budget": 100,
+  "bars_per_phrase": 4,
+  "syllables": 342,
+  "heavy_syllables": 160,
+  "syllables_per_bar": 3.42,
+  "warnings": [],
+  "source": "lyric_duration: natural cap 0.371 s/letter; ceiling = p95 fit minus five seconds",
+  "bars_needed": 120,
+  "table_bars": 96,
+  "bars_source": "planned",
+  "scan_syllables": 342,
+  "tempo_table": [
+    {
+      "tempo": 85,
+      "bars": 96,
+      "seconds": 271,
+      "seconds_exact": 271.1,
+      "fits": false,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 86,
+      "bars": 96,
+      "seconds": 268,
+      "seconds_exact": 267.9,
+      "fits": false,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 87,
+      "bars": 96,
+      "seconds": 265,
+      "seconds_exact": 264.8,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": true
+    },
+    {
+      "tempo": 88,
+      "bars": 96,
+      "seconds": 262,
+      "seconds_exact": 261.8,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 89,
+      "bars": 96,
+      "seconds": 259,
+      "seconds_exact": 258.9,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 90,
+      "bars": 96,
+      "seconds": 256,
+      "seconds_exact": 256.0,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 91,
+      "bars": 96,
+      "seconds": 253,
+      "seconds_exact": 253.2,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 92,
+      "bars": 96,
+      "seconds": 250,
+      "seconds_exact": 250.4,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 93,
+      "bars": 96,
+      "seconds": 248,
+      "seconds_exact": 247.7,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 94,
+      "bars": 96,
+      "seconds": 245,
+      "seconds_exact": 245.1,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    },
+    {
+      "tempo": 95,
+      "bars": 96,
+      "seconds": 243,
+      "seconds_exact": 242.5,
+      "fits": true,
+      "syllables_per_bar": 3.56,
+      "beats_per_syllable": 1.12,
+      "first": false
+    }
+  ],
+  "first_fitting_tempo": 87,
+  "tempo_range": [
+    85.0,
+    95.0
+  ]
+}

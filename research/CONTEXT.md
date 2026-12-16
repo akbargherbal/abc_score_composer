@@ -324,6 +324,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
 | `research/sessions/` | Dated session notes; the current one is `2026-12-16.md`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
+| `research/case_study/baghdad_score_v0.3.7/` | The full v0.3.7 package (brief, shape, plan, intake, fill, score, craft, read-back, the agent's generators) and the next-session agenda in its `README.md`. |
 | `research/source_materials/` | The owner's preliminary research, copied for permanence. |
 | `.opencode/skills/llm-limits-investigator/` | The investigation skill, vendored for this branch. |
 | `docs/ai_tools_principles.md` | The design charter (Arabic). |
@@ -376,5 +377,13 @@ the arrangement better than the model. This is worth testing, not assuming.
   "compressed into four bars" wording; correct it when the report is reviewed.
   The session also fixed a method error: quote only a score file whose run is
   confirmed.
+- On 2026-12-16 the owner supplied the complete v0.3.7 `baghdad_score` package
+  from `/content/0307_baghdad_score.zip`; it is committed at
+  `research/case_study/baghdad_score_v0.3.7/` (deliberate exception to "do not
+  commit generated output"). It runs on 0.3.7; this branch sits on 0.3.8 and the
+  latest release is 0.3.9, whose gate relaxations did not change the
+  architecture. Its `README.md` holds the agenda for the next session: what the
+  workflow does that defeats the goal, which tools or constraints cause problems
+  instead of enabling, and which assumptions may hurt the mission.
 - Nothing in this branch changes the skill, the gates, or a release. It is a
   research record.

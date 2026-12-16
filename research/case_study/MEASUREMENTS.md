@@ -1,15 +1,17 @@
 # Case study: the `baghdad_score` measurements
 
-This sheet is the durable evidence behind `research/REPORT.md`. The raw score
-was a generated song folder and is not committed to the repo (the repo's rule is
-"do not commit generated output"). The numbers and the quoted bars below are the
-record. If the owner supplies `09_song.abc` again, the method at the bottom
-reproduces them.
+This sheet is the durable evidence behind `research/REPORT.md`. The complete
+v0.3.7 package is now committed on the owner's request as the case study:
+`research/case_study/baghdad_score_v0.3.7/` (including `09_song.abc` and every
+input). The repo rule is "do not commit generated output"; this package is a
+deliberate exception the owner asked for. The numbers and the quoted bars below
+are the record. The method at the bottom reproduces them.
 
 ## The file
 
 - Source: `v0.3.7_output/baghdad_score/09_song.abc` (session workspace,
-  2026-12-12).
+  2026-12-12). Now committed at
+  `research/case_study/baghdad_score_v0.3.7/09_song.abc`.
 - Header: `M:4/4`, `L:1/16`, `Q:1/4=92`, `K:Dm`, two voices (`Vocal`, `Ins`).
 - **96 musical bars**, plus one native stop bar in the file = **97 bars**.
 - Duration: 96 bars × 4 beats ÷ 92 BPM ≈ **250 seconds**.

@@ -1,0 +1,890 @@
+{
+  "schema": "lyrics_scan/1",
+  "parameters": {
+    "key": "Dm",
+    "maqam": "nahawand",
+    "meter": "4/4",
+    "tempo": 92,
+    "tempo_placeholder": false,
+    "seconds_note": "seconds use the brief's tempo 92; est_bars does not depend on tempo"
+  },
+  "totals": {
+    "lines": 24,
+    "bayts": 12,
+    "syllables": 342,
+    "letters": 507,
+    "estimated_lines": 0
+  },
+  "lines": [
+    {
+      "id": "intro.L1",
+      "section": "intro",
+      "section_name": "Intro",
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "syllable_count": 14,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "intro.L2",
+      "section": "intro",
+      "section_name": "Intro",
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 15,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L1",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "syllable_count": 14,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L2",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 15,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L3",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "وَدَّعْتُهُ وَبِوُدِّي لَوْ يُوَدِّعُنِي",
+      "role": "sadr",
+      "bayt": 2,
+      "syllables": [
+        "وَ",
+        "دَّعْ",
+        "تُ",
+        "هُ",
+        "وَ",
+        "بِ",
+        "وُ",
+        "دِّي",
+        "لَوْ",
+        "يُ",
+        "وَ",
+        "دِّ",
+        "عُ",
+        "نِي"
+      ],
+      "syllable_count": 14,
+      "letters": 18,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L4",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "صَفْوَ الْحَيَاةِ وَأَنِّي لَا أُوَدِّعُهُ",
+      "role": "ajuz",
+      "bayt": 2,
+      "syllables": [
+        "صَفْ",
+        "وَ",
+        "الْ",
+        "حَ",
+        "يَ",
+        "اةِ",
+        "وَ",
+        "أَ",
+        "نِّي",
+        "لَا",
+        "أُ",
+        "وَ",
+        "دِّ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 15,
+      "letters": 20,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L5",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "وَكَمْ تَشَفَّعَ بِي أَنْ لَا أُفَارِقَهُ",
+      "role": "sadr",
+      "bayt": 3,
+      "syllables": [
+        "وَ",
+        "كَمْ",
+        "تَ",
+        "شَ",
+        "فَّ",
+        "عَ",
+        "بِي",
+        "أَنْ",
+        "لَا",
+        "أُ",
+        "فَ",
+        "ارِ",
+        "قَ",
+        "هُ"
+      ],
+      "syllable_count": 14,
+      "letters": 19,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L6",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "وَلِلضَّرُورَاتِ حَالٌ لَا تُشَفِّعُهُ",
+      "role": "ajuz",
+      "bayt": 3,
+      "syllables": [
+        "وَ",
+        "لِ",
+        "لضَّ",
+        "رُ",
+        "ورَ",
+        "اتِ",
+        "حَ",
+        "الٌ",
+        "لَا",
+        "تُ",
+        "شَ",
+        "فِّ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 14,
+      "letters": 19,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L7",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "وَكَمْ تَشَبَّثَ بِي يَوْمَ الرَّحِيلِ ضُحًى",
+      "role": "sadr",
+      "bayt": 4,
+      "syllables": [
+        "وَ",
+        "كَمْ",
+        "تَ",
+        "شَ",
+        "بَّ",
+        "ثَ",
+        "بِي",
+        "يَوْ",
+        "مَ",
+        "الرَّ",
+        "حِ",
+        "يلِ",
+        "ضُ",
+        "حًى"
+      ],
+      "syllable_count": 14,
+      "letters": 21,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_1.L8",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "text": "وَأَدْمُعِي مُسْتَهِلَّاتٌ وَأَدْمُعُهُ",
+      "role": "ajuz",
+      "bayt": 4,
+      "syllables": [
+        "وَ",
+        "أَدْ",
+        "مُ",
+        "عِي",
+        "مُسْ",
+        "تَ",
+        "هِ",
+        "لَّ",
+        "اتٌ",
+        "وَ",
+        "أَدْ",
+        "مُ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 14,
+      "letters": 19,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "chorus.L1",
+      "section": "chorus",
+      "section_name": "Chorus",
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "syllable_count": 14,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "chorus.L2",
+      "section": "chorus",
+      "section_name": "Chorus",
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 15,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L1",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "لَا أَكْذِبُ اللَّهَ ثَوْبُ الصَّبْرِ مُنْخَرِقٌ عَنِّي",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": [
+        "لَا",
+        "أَكْ",
+        "ذِ",
+        "بُ",
+        "اللَّ",
+        "هَ",
+        "ثَوْ",
+        "بُ",
+        "الصَّبْ",
+        "رِ",
+        "مُنْ",
+        "خَ",
+        "رِ",
+        "قٌ",
+        "عَ",
+        "نِّي"
+      ],
+      "syllable_count": 16,
+      "letters": 26,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L2",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "بِفُرْقَتِهِ لَـٰكِنْ أُرَقِّعُهُ",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": [
+        "بِ",
+        "فُرْ",
+        "قَ",
+        "تِ",
+        "هِ",
+        "لَٰ",
+        "كِنْ",
+        "أُ",
+        "رَ",
+        "قِّ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 12,
+      "letters": 14,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L3",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "إِنِّي أُوَسِّعُ عُذْرِي فِي جِنَايَتِهِ",
+      "role": "sadr",
+      "bayt": 2,
+      "syllables": [
+        "إِ",
+        "نِّي",
+        "أُ",
+        "وَ",
+        "سِّ",
+        "عُ",
+        "عُذْ",
+        "رِي",
+        "فِي",
+        "جِ",
+        "نَ",
+        "ايَ",
+        "تِ",
+        "هِ"
+      ],
+      "syllable_count": 14,
+      "letters": 19,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L4",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "بِالْبَيْنِ عَنْهُ وَجُرْمِي لَا يُوَسِّعُهُ",
+      "role": "ajuz",
+      "bayt": 2,
+      "syllables": [
+        "بِالْ",
+        "بَيْ",
+        "نِ",
+        "عَنْ",
+        "هُ",
+        "وَ",
+        "جُرْ",
+        "مِي",
+        "لَا",
+        "يُ",
+        "وَ",
+        "سِّ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 14,
+      "letters": 21,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L5",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "أُعْطِيتُ مُلْكًا فَلَمْ أُحْسِنْ سِيَاسَتَهُ",
+      "role": "sadr",
+      "bayt": 3,
+      "syllables": [
+        "أُعْ",
+        "طِ",
+        "يتُ",
+        "مُلْ",
+        "كًا",
+        "فَ",
+        "لَمْ",
+        "أُحْ",
+        "سِنْ",
+        "سِ",
+        "يَ",
+        "اسَ",
+        "تَ",
+        "هُ"
+      ],
+      "syllable_count": 14,
+      "letters": 22,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L6",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "وَكُلُّ مَنْ لَا يَسُوسُ الْمُلْكَ يُخْلَعُهُ",
+      "role": "ajuz",
+      "bayt": 3,
+      "syllables": [
+        "وَ",
+        "كُ",
+        "لُّ",
+        "مَنْ",
+        "لَا",
+        "يَ",
+        "سُ",
+        "وسُ",
+        "الْ",
+        "مُلْ",
+        "كَ",
+        "يُخْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 15,
+      "letters": 21,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L7",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "وَمَنْ غَدَا لَابِسًا ثَوْبَ النَّعِيمِ",
+      "role": "sadr",
+      "bayt": 4,
+      "syllables": [
+        "وَ",
+        "مَنْ",
+        "غَ",
+        "دَا",
+        "لَ",
+        "ابِ",
+        "سًا",
+        "ثَوْ",
+        "بَ",
+        "النَّ",
+        "عِ",
+        "يمِ"
+      ],
+      "syllable_count": 12,
+      "letters": 20,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "verse_2.L8",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "text": "بِلَا شُكْرٍ عَلَيْهِ فَإِنَّ اللَّهَ يَنْزِعُهُ",
+      "role": "ajuz",
+      "bayt": 4,
+      "syllables": [
+        "بِ",
+        "لَا",
+        "شُكْ",
+        "رٍ",
+        "عَ",
+        "لَيْ",
+        "هِ",
+        "فَ",
+        "إِ",
+        "نَّ",
+        "اللَّ",
+        "هَ",
+        "يَنْ",
+        "زِ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 16,
+      "letters": 22,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "chorus_2.L1",
+      "section": "chorus_2",
+      "section_name": "Chorus",
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "syllable_count": 14,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "chorus_2.L2",
+      "section": "chorus_2",
+      "section_name": "Chorus",
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 15,
+      "letters": 23,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "outro.L1",
+      "section": "outro",
+      "section_name": "Outro",
+      "text": "وَمَنْ غَدَا لَابِسًا ثَوْبَ النَّعِيمِ",
+      "role": "sadr",
+      "bayt": 1,
+      "syllables": [
+        "وَ",
+        "مَنْ",
+        "غَ",
+        "دَا",
+        "لَ",
+        "ابِ",
+        "سًا",
+        "ثَوْ",
+        "بَ",
+        "النَّ",
+        "عِ",
+        "يمِ"
+      ],
+      "syllable_count": 12,
+      "letters": 20,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    },
+    {
+      "id": "outro.L2",
+      "section": "outro",
+      "section_name": "Outro",
+      "text": "بِلَا شُكْرٍ عَلَيْهِ فَإِنَّ اللَّهَ يَنْزِعُهُ",
+      "role": "ajuz",
+      "bayt": 1,
+      "syllables": [
+        "بِ",
+        "لَا",
+        "شُكْ",
+        "رٍ",
+        "عَ",
+        "لَيْ",
+        "هِ",
+        "فَ",
+        "إِ",
+        "نَّ",
+        "اللَّ",
+        "هَ",
+        "يَنْ",
+        "زِ",
+        "عُ",
+        "هُ"
+      ],
+      "syllable_count": 16,
+      "letters": 22,
+      "estimated": false,
+      "est_bars": 5,
+      "bar_range": [
+        4,
+        6
+      ],
+      "seconds": [
+        10.4,
+        15.7
+      ]
+    }
+  ]
+}
