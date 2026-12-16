@@ -322,7 +322,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/CONTEXT.md` | This file. The memory. |
 | `research/REPORT.md` | The full investigation report. |
 | `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
-| `research/sessions/` | Dated session notes; the current one is `2026-12-16.md`. |
+| `research/sessions/` | Dated session notes; the latest is `2026-12-16-3.md`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/case_study/baghdad_score_v0.3.7/` | The full v0.3.7 package (brief, shape, plan, intake, fill, score, craft, read-back, the agent's generators) and the next-session agenda in its `README.md`. |
 | `research/source_materials/` | The owner's preliminary research, copied for permanence. |
@@ -385,5 +385,14 @@ the arrangement better than the model. This is worth testing, not assuming.
   architecture. Its `README.md` holds the agenda for the next session: what the
   workflow does that defeats the goal, which tools or constraints cause problems
   instead of enabling, and which assumptions may hurt the mission.
+- The 2026-12-16 session 3 took agenda item 1, the line's size. Notes are in
+  `research/sessions/2026-12-16-3.md`. The owner's principle: melody serves the
+  words. The scan gives every line five bars; the form was cut to four to fit
+  the ceiling, because `SKILL.md` freezes the tempo once the brief is written.
+  Session outcome (not yet a repo decision): words untouched, five bars per
+  line, ceiling quantile 0.975 (4:35), tempo 105 (4:34) chosen after the bars.
+  The 177 duration check: median 4:20, p95 5:12, max 6:10. The chorus and the
+  answer bar are still untouched. The `arabic-transliterate` repo was assessed:
+  not a syllabifier; not added.
 - Nothing in this branch changes the skill, the gates, or a release. It is a
   research record.
