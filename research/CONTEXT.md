@@ -323,7 +323,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/REPORT.md` | The full investigation report. |
 | `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
 | `research/sessions/` | Dated session notes; the latest is `2026-12-16-4.md`. |
-| `research/BUG_REPORT_line_box.md` | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. |
+| `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/case_study/baghdad_score_v0.3.7/` | The full v0.3.7 package (brief, shape, plan, intake, fill, score, craft, read-back, the agent's generators) and the next-session agenda in its `README.md`. |
 | `research/source_materials/` | The owner's preliminary research, copied for permanence. |
@@ -396,7 +396,8 @@ the arrangement better than the model. This is worth testing, not assuming.
   answer bar are still untouched. The `arabic-transliterate` repo was assessed:
   not a syllabifier; not added.
 - The 2026-12-16 session 4 reviewed sessions 1–3 and wrote the cascade as a
-  bug report for the v0.3.10 fix: `research/BUG_REPORT_line_box.md`. Notes are
+  bug report for the v0.3.10 fix on `main`:
+  `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md`. Notes are
   in `research/sessions/2026-12-16-4.md`. The root cause is order: the tempo is
   fixed before the words' bar need is checked, then the skill freezes the tempo
   and the line box pays. The fix direction: words set the bars, tempo is chosen

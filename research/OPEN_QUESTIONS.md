@@ -12,7 +12,8 @@ then this page for the discussion.
 `research/case_study/baghdad_score_v0.3.7/README.md` (questions A, B and C on
 the committed v0.3.7 package). Session 3 (2026-12-16) took item 1, the line's
 size; see `research/sessions/2026-12-16-3.md`. Session 4 wrapped the finding
-into `research/BUG_REPORT_line_box.md` for the v0.3.10 fix. Items 2–17 remain.
+into `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` on `main` for the v0.3.10
+fix. Items 2–17 remain.
 This page remains the report's own agenda.
 
 ---
