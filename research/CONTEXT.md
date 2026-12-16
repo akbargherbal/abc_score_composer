@@ -322,7 +322,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/CONTEXT.md` | This file. The memory. |
 | `research/REPORT.md` | The full investigation report. |
 | `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
-| `research/sessions/` | Dated session notes; the current one is `2026-12-15.md`. |
+| `research/sessions/` | Dated session notes; the current one is `2026-12-16.md`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/source_materials/` | The owner's preliminary research, copied for permanence. |
 | `.opencode/skills/llm-limits-investigator/` | The investigation skill, vendored for this branch. |
@@ -369,5 +369,12 @@ the arrangement better than the model. This is worth testing, not assuming.
 - The 2026-12-15 session discussed the plan, the shape, and the 177 corpus. Its
   notes are in `research/sessions/2026-12-15.md`; treat them as observations to
   test, not conclusions.
+- The 2026-12-16 session recorded the owner's own concerns (the grid, breath,
+  taste versus validity), and the finding that no line of `09_song.abc` is ever
+  full: all 24 leave a rest of one beat or one bar. Notes are in
+  `research/sessions/2026-12-16.md`. That finding contradicts the report's
+  "compressed into four bars" wording; correct it when the report is reviewed.
+  The session also fixed a method error: quote only a score file whose run is
+  confirmed.
 - Nothing in this branch changes the skill, the gates, or a release. It is a
   research record.
