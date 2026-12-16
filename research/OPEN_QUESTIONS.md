@@ -11,8 +11,9 @@ then this page for the discussion.
 **Next session:** the agenda is the case-study README at
 `research/case_study/baghdad_score_v0.3.7/README.md` (questions A, B and C on
 the committed v0.3.7 package). Session 3 (2026-12-16) took item 1, the line's
-size; see `research/sessions/2026-12-16-3.md`. Items 2–17 remain. This page
-remains the report's own agenda.
+size; see `research/sessions/2026-12-16-3.md`. Session 4 wrapped the finding
+into `research/BUG_REPORT_line_box.md` for the v0.3.10 fix. Items 2–17 remain.
+This page remains the report's own agenda.
 
 ---
 
