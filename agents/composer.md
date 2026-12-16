@@ -68,8 +68,10 @@ reviewer view. They are the owner's material. If you need one, report it.
    budget (or scan `est_bars` for an old plan) and writes `line_bars` into
    `intake.json` and the skeleton. A line short of its budget exits 1; fix the
    form plan, not a waiver. Then write one degree string per line in
-   `lines.json` and let `author_fill.py` cut it by the skeleton's bars; never
-   hardcode a fixed bar count in a helper.
+   `lines.json` and let `author_fill.py` cut it by the skeleton's bars. Pass
+   `--intake intake.json`: the helper consumes the `line_plan` inner breaths
+   and `rest:<b>` endings, errors if a planned rest has no room, and leaves
+   `hold`/`run` endings alone. Never hardcode a fixed bar count in a helper.
 6. **Inspect and revise.** Compile, then run the inspector with `--craft-out
    craft.json --plan plan.json --strict`. Read every fail by name, revise that
    one bar or phrase, and recompile. Up to three passes. Do not package while

@@ -2,10 +2,10 @@
 
 Branch: `release/0.3.10`
 Plan: `docs/PLAN_0.3.10.md`
-Last updated: 2026-12-16   Tests: 560 passed, 7 skipped (without `abc2midi`;
+Last updated: 2026-12-16   Tests: 567 passed, 7 skipped (without `abc2midi`;
 the baseline on this VM); 20 subtests passed
-Last: W2 the scan owns the form plan and intake.
-Next: W3 the line plan and fill use the same box.
+Last: W3 the line plan and fill use the same box.
+Next: W4 the read-back shows the leftover.
 
 The 0.3.9 page is `docs/archive/PROGRESS_0.3.9.md`.
 
@@ -14,7 +14,7 @@ The 0.3.9 page is `docs/archive/PROGRESS_0.3.9.md`.
 - [x] W0 baseline: `pre-0.3.10`, branch, bug report, suite
 - [x] W1 the room table owns the clock
 - [x] W2 the scan owns the form plan and intake
-- [ ] W3 the line plan and fill use the same box
+- [x] W3 the line plan and fill use the same box
 - [ ] W4 the read-back shows the leftover
 - [ ] W5 docs, release build, E2E, artifacts
 - [ ] owner run

@@ -666,7 +666,6 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     breath_override = meta.get("breath_beats")
     line_map = build_line_map(intake)
     line_plan = ((intake or {}).get("line_plan") or {}).get("lines") or {}
-    line_plan_applied = bool(line_plan)
     used_lines: dict[str, int] = {}
 
     sections = resolve_sections(bp)
@@ -1306,6 +1305,108 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         global_bar += len(sec["bars"])
     line_report.sort(key=lambda r: r["start_bar"])
 
+    plan_report = None
+    plan_all_present = bool(line_plan)
+    if line_plan:
+        bars_for_line: dict[str, list[dict]] = {}
+        for sec in compiled_sections:
+            for bar in sec["bars"]:
+                for lid in bar.get("line_ids") or []:
+                    bars_for_line.setdefault(lid, []).append(bar)
+        plan_lines = {}
+        n_lines = n_breaths = n_breaths_present = n_breaths_missing = 0
+        n_endings_missing = 0
+        for lid, plan in line_plan.items():
+            n_lines += 1
+            bars = bars_for_line.get(lid) or []
+            line_present = bool(bars)
+            seq: list[tuple[str, int, Fraction]] = []
+            syllables_seen = 0
+            for bar in bars:
+                for ev in bar.get("voc") or []:
+                    if ev["type"] == "note":
+                        if ev.get("group_first"):
+                            syllables_seen += 1
+                        seq.append(("note", syllables_seen, ev["dur"]))
+                    elif ev["type"] == "rest":
+                        seq.append(("rest", syllables_seen, ev["dur"]))
+            breaths_out = []
+            line_ok = line_present
+            for item in plan.get("inner_breaths") or []:
+                after = int(item.get("after_syl") or 0)
+                max_beats = float(item.get("max_beats", 0) or 0)
+                present = Fraction(0)
+                last_note_syl = 0
+                for kind, sylno, dur in seq:
+                    if kind == "note":
+                        last_note_syl = sylno
+                    elif last_note_syl == after:
+                        present += dur
+                ok = line_present and present > 0
+                status = "present" if ok else "missing"
+                breaths_out.append({
+                    "after_syl": after,
+                    "max_beats": max_beats,
+                    "present_beats": round(float(present), 4),
+                    "status": status,
+                })
+                n_breaths += 1
+                if ok:
+                    n_breaths_present += 1
+                else:
+                    n_breaths_missing += 1
+                    line_ok = False
+            ending = str(plan.get("ending") or "run")
+            required_beats = None
+            present_end = Fraction(0)
+            if ending.startswith("rest:"):
+                try:
+                    required_beats = float(ending.split(":", 1)[1])
+                except ValueError:
+                    required_beats = 0.5
+                if bars:
+                    for ev in reversed(bars[-1].get("voc") or []):
+                        if ev["type"] == "note":
+                            break
+                        if ev["type"] == "rest":
+                            present_end += ev["dur"]
+                ok = (line_present
+                      and float(present_end) + 1e-9 >= required_beats)
+                status = "present" if ok else "missing"
+                if not ok:
+                    n_endings_missing += 1
+                    line_ok = False
+            elif ending in ("hold", "run"):
+                status = "not_forced"
+                ok = line_present
+            else:
+                status = "not_forced"
+                ok = line_present
+            if not line_ok:
+                plan_all_present = False
+            plan_lines[lid] = {
+                "present_in_score": line_present,
+                "inner_breaths": breaths_out,
+                "ending": {
+                    "planned": ending,
+                    "required_beats": required_beats,
+                    "present_beats": round(float(present_end), 4),
+                    "status": status,
+                },
+                "applied": line_ok,
+            }
+        plan_report = {
+            "lines": plan_lines,
+            "summary": {
+                "lines": n_lines,
+                "inner_breaths": n_breaths,
+                "breaths_present": n_breaths_present,
+                "breaths_missing": n_breaths_missing,
+                "endings_missing": n_endings_missing,
+                "applied": plan_all_present,
+            },
+        }
+
     report = {
         "ok": True,
         "meta": {
@@ -1361,8 +1462,10 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         "errors": [],
         "warnings": warnings,
     }
+    if plan_report is not None:
+        more["line_plan"] = plan_report
     report.update(more)
-    if line_plan_applied:
+    if plan_report is not None and plan_all_present:
         report["line_plan_applied"] = True
     # Provenance is a receipt, not a gate: copy it through unchanged.
     provenance = meta.get("provenance")

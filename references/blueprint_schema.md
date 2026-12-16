@@ -110,9 +110,14 @@ grid value.
 ```
 
 It finds the line’s bars through the skeleton’s `@line` `syl` references, cuts
-the string at the bar lines, and writes one row per bar. `--derive-syl` rewrites
-each bar’s `syl` range from the groups actually written. A note that crosses a
-bar line is an error; use a tie.
+the string at the bar lines, and writes one row per bar; a 5-bar line needs
+five bar cells. `--derive-syl` rewrites each bar’s `syl` range from the groups
+actually written. With `--intake intake.json` it consumes `line_plan`: an
+inner breath becomes a rest at the planned syllable boundary (or keeps a
+written rest there), a `rest:<b>` ending reserves at least `b` trailing rest
+beats in the line’s last bar, and `hold`/`run` add no forced rest. A planned
+rest with no room is an error naming the line and bar, never dropped. A note
+that crosses a bar line is an error; use a tie.
 
 `scaffold_fill.py` prints a legal per-bar template: each bar is `rest`, and its
 `syl` range gives the syllable count. `same_as` sections are left out because
@@ -188,17 +193,20 @@ targets. A repeated section named exactly the same gets `same_as` with a new
   helps `paper.py form-plan` match a scan section when the id is creative.
 - `paper.py form-plan` is a dry run by default: it prints the proposed growth
   and the total bars and seconds, and writes neither output file. `--apply`
-  grows `vocal_bars` (and `bars` by the same delta) when the scan says the
-  words need more room, and mirrors the change into `shape.json`.
+  writes `line_bars` for every lyric line, grows a short section by the exact
+  deficit, and mirrors the change into `shape.json`. A section with extra
+  vocal bars records the explicit per-line split in `line_bars`.
 - Matching starts from `source`, then `id`. A display name or `kind` must name
   exactly one scan section, so two choruses with the same name stay separate.
 - If the growth would be over the brief's `ceiling_seconds`, neither output
-  file is written, the command exits 2, and the message gives the bars, seconds
-  and ceiling.
+  file is written, the command exits 2, and the message gives the bars, seconds,
+  ceiling and the slowest fitting tempo or instruction to widen the range.
+  A non-empty `duration.allow_long` allows the written growth.
 - `instrumental_before`, `instrumental_after`, `pickup` carry no `syl`/vocal
   notes. `pickup` is a leading instrumental bar, not a vocal anacrusis.
   `vocal_bars` is used when `bars` is omitted; otherwise the vocal span is
-  `bars - before - after`. Syllables are spread by share, not four per line.
+  `bars - before - after`. Intake allocates each line by its `line_bars`
+  budget, not by syllable share and not four per line.
 - `copy_from` copies earlier bars with `from`/`take`; at `tag_from_bar` the
   copied bars wrap the source and are rewritten explicitly.
 - `meter_changes` is a list of `{bar, meter}`; `metric_break` does the same for

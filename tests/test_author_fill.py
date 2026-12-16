@@ -267,5 +267,162 @@ class AuthorFillTests(unittest.TestCase):
         self.assertEqual(rows[3], ["rest", "rest"])
 
 
+    def _five_bar_inputs(self, plan=None, syllables=10):
+        skeleton = {
+            "meta": {"key": "Dm", "meter": "2/4", "tempo": 90},
+            "sections": [{"id": "v", "kind": "verse", "bars": [
+                {"ch": "Dm", "syl": f"@v.L1:{i * 2 + 1}-{i * 2 + 2}"}
+                for i in range(5)
+            ]}],
+        }
+        intake = {"lines": [{
+            "id": "v.L1", "role": "sadr", "bayt": 1,
+            "syllables": ["a"] * syllables, "text": "a b",
+        }]}
+        if plan is not None:
+            intake["line_plan"] = {"lines": {"v.L1": plan}}
+        paths = {}
+        for name, data in (("skeleton", skeleton), ("intake", intake)):
+            paths[name] = self.path(name + ".json")
+            with open(paths[name], "w", encoding="utf-8") as f:
+                json.dump(data, f)
+        return paths
+
+    def test_five_bar_line_needs_all_five_cells_and_names_the_fifth(self):
+        inputs = self._five_bar_inputs()
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": "1:2 2:2 1:2 2:2"}, f)
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--lines", lines_path,
+                 "--out", self.path("fill.json")])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("line stops before v bar 5", p.stderr)
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": "1:1 2:1 | 1:1 2:1 | 1:1 2:1 | "
+                               "1:1 2:1 | 1:1 2:1"}, f)
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--lines", lines_path,
+                 "--out", self.path("fill.json")])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fill = load(self.path("fill.json"))
+        self.assertEqual(len(fill["fill"]["v"]), 5)
+        self.assertEqual(fill["fill"]["v"][0][0], "1:1 2:1")
+        self.assertEqual(fill["fill"]["v"][4][0], "1:1 2:1")
+
+    def test_line_plan_inserts_inner_breath_and_ending_rest(self):
+        inputs = self._five_bar_inputs(plan={
+            "ending": "rest:0.5",
+            "inner_breaths": [{"after_syl": 3, "max_beats": 0.5}],
+        })
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": "1:1 2:1 1:1 2:1 1:1 2:1 1:1 2:1 "
+                               "1:1 2:1"}, f)
+        out = self.path("fill.json")
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--lines", lines_path,
+                 "--out", out, "--intake", inputs["intake"],
+                 "--derive-syl"])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        fill = load(out)
+        rows = fill["fill"]["v"]
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(rows[1][0], "1:1/2 r:1/2 2:1")
+        self.assertEqual(rows[4][0], "1:1 2:1/2 r:1/2")
+        self.assertEqual(rows[1][3], "@v.L1:3-4")
+        # The compiled score records the planned rests as present.
+        report_path = self.path("report.json")
+        p = run([os.path.join(SCRIPTS, "compile_abc.py"),
+                 "--skeleton", inputs["skeleton"], "--fill", out,
+                 "--intake", inputs["intake"], "-o", self.path("song.abc"),
+                 "--report", report_path])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        report = load(report_path)
+        self.assertTrue(report.get("line_plan_applied"))
+        line = report["line_plan"]["lines"]["v.L1"]
+        self.assertTrue(line["applied"])
+        self.assertEqual(line["inner_breaths"][0]["status"], "present")
+        self.assertEqual(line["ending"]["status"], "present")
+        self.assertEqual(line["inner_breaths"][0]["present_beats"], 0.5)
+
+    def test_written_rest_at_the_planned_boundary_is_kept(self):
+        inputs = self._five_bar_inputs(plan={
+            "ending": "rest:0.5",
+            "inner_breaths": [{"after_syl": 3, "max_beats": 1.0}],
+        })
+        lines_path = self.path("lines.json")
+        cells = ["1:1 2:1", "1:1/2 r:1/2 2:1", "1:1 2:1",
+                 "1:1 2:1", "1:1 2:1/2 r:1/2"]
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": " | ".join(cells)}, f)
+        out = self.path("fill.json")
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--lines", lines_path,
+                 "--out", out, "--intake", inputs["intake"]])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        rows = load(out)["fill"]["v"]
+        self.assertEqual([row[0] for row in rows], cells)
+
+    def test_planned_breath_with_no_room_fails_naming_line_and_bar(self):
+        inputs = self._five_bar_inputs(
+            plan={"ending": "run",
+                  "inner_breaths": [{"after_syl": 1, "max_beats": 1.0}]},
+            syllables=2)
+        # One 2/4 bar with eight 1/4-beat notes leaves no note trimmable.
+        skeleton = load(inputs["skeleton"])
+        skeleton["sections"][0]["bars"] = [
+            {"ch": "Dm", "syl": "@v.L1:1-2"}]
+        with open(inputs["skeleton"], "w", encoding="utf-8") as f:
+            json.dump(skeleton, f)
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": " ".join(["1:.25"] * 8)}, f)
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--lines", lines_path,
+                 "--out", self.path("fill.json"),
+                 "--intake", inputs["intake"]])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("v.L1", p.stderr)
+        self.assertIn("planned breath after syllable 1", p.stderr)
+        self.assertIn("v bar 1", p.stderr)
+        self.assertFalse(os.path.exists(self.path("fill.json")))
+
+    def test_planned_ending_rest_with_no_room_fails_clearly(self):
+        inputs = self._five_bar_inputs(
+            plan={"ending": "rest:1.0", "inner_breaths": []})
+        skeleton = load(inputs["skeleton"])
+        skeleton["sections"][0]["bars"] = [
+            {"ch": "Dm", "syl": "@v.L1:1-2"}]
+        with open(inputs["skeleton"], "w", encoding="utf-8") as f:
+            json.dump(skeleton, f)
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": " ".join(["1:.25"] * 8)}, f)
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--lines", lines_path,
+                 "--out", self.path("fill.json"),
+                 "--intake", inputs["intake"]])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("v.L1", p.stderr)
+        self.assertIn("planned ending rest:1.0", p.stderr)
+        self.assertIn("v bar 1", p.stderr)
+        self.assertFalse(os.path.exists(self.path("fill.json")))
+
+    def test_no_line_plan_adds_no_forced_rest(self):
+        inputs = self._five_bar_inputs()
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": "1:1 2:1 1:1 2:1 1:1 2:1 1:1 2:1 "
+                               "1:1 2:1"}, f)
+        out = self.path("fill.json")
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--lines", lines_path,
+                 "--out", out, "--intake", inputs["intake"]])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        rows = load(out)["fill"]["v"]
+        self.assertTrue(all("r:" not in row[0] for row in rows))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

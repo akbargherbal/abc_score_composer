@@ -20,9 +20,14 @@ Usage::
 the ``voc`` cells for the supplied lines.  ``--derive-syl`` counts the sung
 groups the agent actually wrote in each bar and rewrites the bar's ``syl``
 range from them; the line's total must equal the intake syllable count, so the
-compiler's ``syl_mismatch`` gate still has the last word.  ``--breath`` is a
-legacy opt-in that reserves a trailing breath; the compiler inserts the breath
-for a planned line end, so do not pass it by default.
+compiler's ``syl_mismatch`` gate still has the last word.  When ``--intake``
+carries a ``line_plan``, the helper consumes it: an inner breath becomes a
+rest at the planned syllable boundary (keeping a written rest there, otherwise
+inserting up to ``max_beats``), and a ``rest:<b>`` ending reserves at least
+``b`` trailing rest beats in the line's last bar.  A planned rest with no room
+is an error naming the line and bar; it is never dropped.  ``hold`` and
+``run`` endings add no forced rest.  ``--breath`` stays legacy and is not the
+normal path.
 A note that crosses a bar line is an error naming the bar; a bar that carries
 two lyric lines is out of scope for v1 and points to hand-written rows.
 """
@@ -281,6 +286,114 @@ def derive_line_syl(line_id: str, cells: list[str], expected: int) -> list[str]:
     return ranges
 
 
+def _is_rest(unit: str) -> bool:
+    return unit == "rest" or unit.startswith("r:")
+
+
+def _shorten_note(unit: str, take: Fraction) -> str:
+    tie = unit.endswith("~")
+    body = unit[:-1] if tie else unit
+    if ":" in body:
+        head, _ = body.rsplit(":", 1)
+    else:
+        head = body
+    return f"{head}:{fmt_beats(dur_of(unit) - take)}{'~' if tie else ''}"
+
+
+def _trim_notes(units: list[str], order: list[int], need: Fraction) -> Fraction:
+    """Shorten simple notes at ``order`` to free at most ``need`` beats.
+
+    Each shortened note keeps at least 1/4 beat.  Groups are one syllable and
+    cannot be shortened.  Returns the beats actually freed.
+    """
+    taken = Fraction(0)
+    for i in order:
+        if need <= 0:
+            break
+        if i < 0 or i >= len(units):
+            continue
+        unit = units[i]
+        if _is_rest(unit) or unit.startswith("("):
+            continue
+        dur = dur_of(unit)
+        room = dur - Fraction(1, 4)
+        if room <= 0:
+            continue
+        take = min(need, room)
+        units[i] = _shorten_note(unit, take)
+        taken += take
+        need -= take
+    return taken
+
+
+def _syllable_positions(units_by_bar: list[list[str]]) -> list[tuple[int, int]]:
+    positions: list[tuple[int, int]] = []
+    for bi, units in enumerate(units_by_bar):
+        for ui, unit in enumerate(units):
+            if not _is_rest(unit):
+                positions.append((bi, ui))
+    return positions
+
+
+def apply_line_plan(line_id: str, cells: list[str],
+                    bars: list[tuple[str, int, int]],
+                    plan: dict) -> list[str]:
+    """Consume one line's plan without changing the line's own bar box."""
+    units_by_bar = [split_units(cell) for cell in cells]
+    breaths = sorted(plan.get("inner_breaths") or [],
+                     key=lambda item: int(item.get("after_syl") or 0),
+                     reverse=True)
+    for breath in breaths:
+        after = int(breath.get("after_syl") or 0)
+        positions = _syllable_positions(units_by_bar)
+        if after < 1 or after > len(positions):
+            raise FillError(
+                f"line plan asks for a breath after syllable {after}; the "
+                f"line has {len(positions)} syllables")
+        bi, ui = positions[after - 1]
+        units = units_by_bar[bi]
+        # A written rest at the planned boundary is kept as written.
+        if ui + 1 < len(units) and _is_rest(units[ui + 1]):
+            continue
+        if ui + 1 == len(units) and bi + 1 < len(units_by_bar):
+            nxt = units_by_bar[bi + 1]
+            if nxt and _is_rest(nxt[0]):
+                continue
+        want = Fraction(str(breath.get("max_beats", 1.0))).limit_denominator(64)
+        order = [ui] + [i for i in range(len(units) - 1, -1, -1) if i != ui]
+        taken = _trim_notes(units, order, want)
+        if taken <= 0:
+            raise FillError(
+                f"{bars[bi][0]} bar {bars[bi][1] + 1} has no room for the "
+                f"planned breath after syllable {after}")
+        units.insert(ui + 1, "r:" + fmt_beats(taken))
+
+    ending = str(plan.get("ending") or "run")
+    if ending.startswith("rest:"):
+        try:
+            required = Fraction(ending.split(":", 1)[1]).limit_denominator(64)
+        except ValueError:
+            required = Fraction(1, 2)
+        if units_by_bar:
+            last = units_by_bar[-1]
+            cap = Fraction(bars[-1][2])
+            trailing = Fraction(0)
+            for unit in reversed(last):
+                if not _is_rest(unit):
+                    break
+                trailing += cap if unit == "rest" else dur_of(unit)
+            if trailing < required:
+                need = required - trailing
+                order = list(range(len(last) - 1, -1, -1))
+                taken = _trim_notes(last, order, need)
+                if taken < need:
+                    raise FillError(
+                        f"{bars[-1][0]} bar {bars[-1][1] + 1} has no room for "
+                        f"the planned ending {ending}")
+                last.append("r:" + fmt_beats(need))
+    return [" ".join(units) if units else "rest" for units in units_by_bar]
+
+
 def load_merge(path: str | None) -> dict:
     if not path:
         return {"meta": {}, "motifs": {}, "fill": {}}
@@ -317,6 +430,7 @@ def main() -> int:
     intake = load_json(args.intake) if args.intake else None
     intake_lines = ({line["id"]: line for line in (intake or {}).get("lines", [])}
                     if intake else {})
+    plan_lines = (((intake or {}).get("line_plan") or {}).get("lines") or {})
     if not isinstance(lines, dict):
         print("[bad_fill] lines JSON must be an object "
               "{line id: degree string}", file=sys.stderr)
@@ -338,6 +452,9 @@ def main() -> int:
         bars = owners[line_id]
         try:
             cells = cut_line(str(text), bars, 2 if args.breath else 0)
+            plan = plan_lines.get(line_id)
+            if plan:
+                cells = apply_line_plan(line_id, cells, bars, plan)
         except FillError as exc:
             print(f"[bad_fill] {line_id}: {exc}", file=sys.stderr)
             return 2

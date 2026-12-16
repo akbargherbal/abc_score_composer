@@ -147,20 +147,52 @@ class CompilerPlanTests(unittest.TestCase):
         with open(report, encoding="utf-8") as f:
             return json.load(f)
 
-    def test_rest_ending_is_a_note_not_a_shortening(self):
+    def test_rest_ending_missing_from_the_fill_is_not_claimed_applied(self):
         report = self.compile_with_ending("rest:1.0")
-        self.assertTrue(report["line_plan_applied"])
+        self.assertFalse(report.get("line_plan_applied"))
         self.assertEqual(report["auto_breath"], [])
         self.assertTrue(any(w.get("code") == "breath_space"
                             for w in report.get("warnings", [])))
+        line = report["line_plan"]["lines"]["verse_1.L1"]
+        self.assertEqual(line["ending"]["status"], "missing")
+        self.assertFalse(line["applied"])
+        self.assertEqual(report["line_plan"]["summary"]["endings_missing"], 1)
 
     def test_run_and_hold_do_not_force_a_breath(self):
         for ending in ("run", "hold"):
             report = self.compile_with_ending(ending)
             self.assertTrue(report["line_plan_applied"])
+            line = report["line_plan"]["lines"]["verse_1.L1"]
+            self.assertEqual(line["ending"]["status"], "not_forced")
             hits = [item for item in report["auto_breath"]
                     if item["section"] == "verse_1" and item["bar"] == 4]
             self.assertEqual(hits, [], ending)
+
+    def test_ignored_inner_breath_is_reported_missing(self):
+        tmp = tempfile.mkdtemp(prefix="abc_plan_ignored_")
+        with open(INTAKE, encoding="utf-8") as f:
+            intake = json.load(f)
+        intake["line_plan"] = {"lines": {"verse_1.L1": {
+            "ending": "rest:1.0",
+            "inner_breaths": [{"after_syl": 4, "max_beats": 1.0}],
+        }}}
+        intake_path = os.path.join(tmp, "intake.json")
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump(intake, f)
+        report_path = os.path.join(tmp, "report.json")
+        p = subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", SKELETON, "--fill", FILL, "--intake", intake_path,
+             "-o", os.path.join(tmp, "song.abc"), "--report", report_path],
+            capture_output=True, text=True, cwd=BASE)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        with open(report_path, encoding="utf-8") as f:
+            report = json.load(f)
+        self.assertFalse(report.get("line_plan_applied"))
+        line = report["line_plan"]["lines"]["verse_1.L1"]
+        self.assertEqual(line["inner_breaths"][0]["status"], "missing")
+        self.assertEqual(line["ending"]["status"], "missing")
+        self.assertFalse(line["applied"])
 
     def test_no_plan_keeps_the_legacy_report(self):
         tmp = tempfile.mkdtemp(prefix="abc_plan_legacy_")
@@ -174,6 +206,7 @@ class CompilerPlanTests(unittest.TestCase):
         with open(report_path, encoding="utf-8") as f:
             report = json.load(f)
         self.assertNotIn("line_plan_applied", report)
+        self.assertNotIn("line_plan", report)
         self.assertEqual(report["auto_breath"], [])
 
 

@@ -275,7 +275,21 @@ python3 <skill>/scripts/author_fill.py --skeleton blueprint_skeleton.json \
 degree string per line is the rule: a 5-bar line needs five bar cells, a
 string that stops before its last bar is an error naming the missing bar, and
 a hand-written generator must read the skeleton's bars rather than hardcode a
-fixed bar count. Write `ins` once. If only the vocal changes, re-run with
+fixed bar count. This is a 5-bar line, one cell per owned bar:
+
+```json
+{"verse_1.L1": "1:1 2:1 | 1:1 2:1 | 1:1 2:1 | 1:1 2:1 | 1:1 2:1"}
+```
+
+When `--intake` carries a `line_plan`, `author_fill.py` consumes it. A planned
+inner breath becomes a rest at the planned syllable boundary (a written rest
+there is kept as written; otherwise insert up to `max_beats`). A `rest:<b>`
+ending reserves at least `b` trailing rest beats in the line's last bar;
+`hold` and `run` endings add no forced rest. A planned rest the bar has no
+room for is an error naming the line and bar; it is never dropped. `--breath`
+stays as a legacy flag and is not the normal path.
+
+Write `ins` once. If only the vocal changes, re-run with
 `--merge old_fill.json`: it keeps `ins`, `ch`, `syl` and meta and replaces the
 `voc` of the lines you pass.
 
