@@ -765,6 +765,36 @@ def cmd_check_brief(args):
     except BriefError as exc:
         print(f"[brief] {exc}", file=sys.stderr)
         return 1
+    budget_path = os.path.join(d, "budget.json")
+    if os.path.exists(budget_path):
+        try:
+            budget = load(budget_path)
+        except (SystemExit, OSError, json.JSONDecodeError) as exc:
+            print(f"[brief] bad budget.json: {exc}", file=sys.stderr)
+            return 1
+        params = brief.get("parameters") or {}
+        duration = brief.get("duration") or {}
+        bars = budget.get("bars_needed")
+        ceiling = (duration.get("ceiling_seconds")
+                   if isinstance(duration, dict) else None)
+        tempo = params.get("tempo")
+        meter = params.get("meter") or "4/4"
+        if (isinstance(bars, int) and not isinstance(bars, bool)
+                and bars > 0
+                and isinstance(ceiling, int) and not isinstance(ceiling, bool)
+                and isinstance(tempo, int) and not isinstance(tempo, bool)
+                and tempo > 0):
+            beats = beats_per_bar(str(meter))
+            if beats > 0:
+                seconds = bars * beats * 60.0 / tempo
+                if seconds > ceiling + 1e-9:
+                    print(
+                        f"[brief] tempo {tempo} BPM does not fit {bars} bars "
+                        f"in {ceiling} s ({int(round(seconds))} s); rerun "
+                        "scripts/song_budget.py and pick a fitting tempo or "
+                        "widen the range with a recorded assumption",
+                        file=sys.stderr)
+                    return 1
     print(f"[brief] ok: {d}")
     return 0
 

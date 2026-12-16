@@ -79,15 +79,20 @@ python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
   --out <song-dir>/budget.json
 ```
 
-The scan counts lines and syllables; it writes no notes. The table adds one row
-per tempo: bars, seconds, whether it fits the ceiling, syllables per bar and
-beats per syllable. The last number is the room a syllable has; it is the
-honest answer to "is there room for melisma?" The first fitting tempo is marked.
+The scan counts lines and syllables; it writes no notes. The table always
+holds the scan's `bars_needed` and adds one row per tempo: bars, seconds,
+whether it fits the ceiling, syllables per bar and beats per syllable. The last
+number is the room a syllable has; it is the honest answer to "is there room
+for melisma?" The slowest fitting tempo in the range is marked and named as
+the recommended tempo.
 
-Pick a tempo that fits, or record the price. If no tempo in the range fits,
-there are two choices: keep the range and record a density waiver, or leave the
-range and record why in `assumptions`. Do not ask the owner. Never raise the
-ceiling to fit the wish, and never inflate the ceiling for a melismatic style.
+Choose that recommended tempo, or a faster fitting one and record why in
+`assumptions`. If the chosen tempo does not fit, the script exits 2 and names
+the slowest fitting tempo. If no tempo in the range fits, rerun the room table
+with a wider range and record the old range, the new range, the chosen tempo
+and the reason in `assumptions`. Never cut a line's bars to fit the ceiling.
+Do not ask the owner. Never raise the ceiling to fit the wish, and never
+inflate the ceiling for a melismatic style.
 
 The card gives:
 

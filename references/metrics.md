@@ -116,7 +116,9 @@ default card shows none of them.
 | `ceiling_seconds` | The length the lyric can carry. | p95 window `max` for the letter count | — | derived | `measure_targets.py` prints it beside the score and shows the difference. |
 | `bars_needed` | Bars the lyric's form needs. | sum of `lyrics_scan.json` line `est_bars` | — | derived | The tempo table holds these bars while it moves the tempo. |
 | `beats_per_syllable` | Room a syllable has at a tempo. | bars × beats per bar ÷ scan syllables | — | derived | The honest melisma room; higher means more space. |
-| `tempo_table` | Every tempo in the requested range with its cost. | bars, seconds, fit, syllables/bar, beats/syllable | — | derived | The first fitting tempo is marked; it never changes the words or the ceiling. |
+| `recommended_tempo` | The slowest tempo in the range that fits the ceiling at `bars_needed`. | first fitting `tempo_table` row | — | derived | The clock is paid by tempo, never by cutting bars; null means widen the range with a recorded reason. |
+| `chosen_tempo_fits` | Whether the brief's tempo fits the ceiling at `bars_needed`. | `bars_needed × beats/bar × 60 ÷ tempo ≤ ceiling` | — | derived | False exits 2; the brief must change tempo or record a widened range. |
+| `tempo_table` | Every tempo in the requested range at `bars_needed` with its cost. | bars, seconds, fit, syllables/bar, beats/syllable, recommended | — | derived | The slowest fitting tempo is marked recommended; it never changes the words or the ceiling. |
 
 ## Structural thresholds
 

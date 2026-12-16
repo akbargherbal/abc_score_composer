@@ -74,11 +74,16 @@ python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
 The card prints the letters, the natural length, the ceiling, the bar budget
 and one row per tempo: bars, seconds, fit, syllables per bar and beats per
 syllable. `beats/syllable` is the room a syllable has; it is the honest answer
-to whether the style can be melismatic. Pass `--bars N` to answer a planned bar
-count instead of the scan's; the card then says which count it used. The first
-fitting tempo is marked. The
+to whether the style can be melismatic. The table always holds the scan's
+`bars_needed`; it has no planned-bar option. The slowest fitting tempo is
+marked and named as the recommended tempo. If the chosen tempo does not fit,
+the script exits 2 and names the slowest fitting tempo or says to widen the
+range. If no tempo in the range fits, widen the range and record the old
+range, new range, chosen tempo and reason in `assumptions`; never cut a line's
+bars to fit the ceiling. The
 ceiling is the hard maximum; a shorter song is normal. If the owner's range sits
-above the ceiling, the lyric needs more words or the song gets shorter.
+above the ceiling, the lyric needs more words or a wider tempo range recorded
+in the brief.
 
 Read `brief.json`. `parameters` supplies key, maqam, meter and tempo; the key
 is `meter`, never `metre`. `duration` carries the owner's range and the card's
@@ -113,15 +118,16 @@ Scan the words before you budget bars:
 python3 <skill>/scripts/paper.py scan-lyrics <song-dir>
 ```
 
-`lyrics_scan.json` gives each line's `est_bars`: a budget, not a floor. A wide
-line may take an extra bar; a section's `bars` / `vocal_bars` must cover the
-sum. Trust the scan over a guess.
+`lyrics_scan.json` gives each line's `est_bars`: the line's bar floor. A line
+may take an extra bar; it may not take fewer. A section's `bars` / `vocal_bars`
+must cover the sum. Trust the scan over a guess.
 
 Check the arithmetic before a note: total time = bars × beats ÷ tempo. Start
 from the brief's `bar_budget`. `duration.max_seconds` and the derived
 `ceiling_seconds` are the wall; `min_seconds` is the owner's wish, and a shorter
-song is fine. If the sum cannot fit the ceiling, change the bar count, not the
-tempo; the brief's tempo is fixed once written.
+song is fine. If the sum cannot fit the ceiling, move the tempo inside the
+owner's range or widen the range with a recorded reason; never cut a line's
+bars to fit the ceiling. The brief's tempo is fixed once written.
 
 `shape.json` is the page the owner hears:
 
