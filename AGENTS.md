@@ -12,6 +12,11 @@ the report, or the owner's preliminary research.
 - Treat `research/REPORT.md` as a diagnosis to discuss, not a plan to execute.
 - Respect `docs/ai_tools_principles.md`: code owns counting and memory; the mind
   owns rhetoric. Do not turn a statistic into a taste target.
+- Stats from the 177 dataset are a **sanity check after** the agent writes the
+  ABC score, never an input to it; the agent games metrics. Use the dataset for
+  big-picture questions — sung poem or modern verse/chorus song, line or section,
+  breath or no breath — because the dataset is often how the owner answers a
+  question he cannot name.
 - The owner will go through the report bit by bit. The agenda is
   `research/OPEN_QUESTIONS.md`.
 - The `llm-limits-investigator` skill is vendored at
