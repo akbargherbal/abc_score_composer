@@ -201,6 +201,25 @@ def test_an_edited_target_or_waiver_fails_strict():
         assert "warrant edited" in p.stdout
 
 
+def test_changing_leftover_beats_alone_does_not_change_the_craft_gate():
+    with tempfile.TemporaryDirectory() as tmp:
+        abc, report, craft = copy_good(tmp)
+        baseline = inspect(abc, report, craft, "--strict")
+        assert baseline.returncode == 0, baseline.stdout + baseline.stderr
+        before = load(craft)
+        data = load(report)
+        for row in data.get("line_map") or []:
+            row["leftover_beats"] = 99.0
+        write(report, data)
+        changed_craft = os.path.join(tmp, "craft2.json")
+        p = inspect(abc, report, changed_craft, "--strict")
+        assert p.returncode == 0, p.stdout + p.stderr
+        after = load(changed_craft)
+        assert after["summary"] == before["summary"]
+        assert [(row["test"], row["status"]) for row in after["tests"]] == (
+            [(row["test"], row["status"]) for row in before["tests"]])
+
+
 def test_craft_json_is_written_beside_the_report():
     with tempfile.TemporaryDirectory() as tmp:
         craft = os.path.join(tmp, "10_craft.json")

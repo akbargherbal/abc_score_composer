@@ -829,6 +829,48 @@ def _readback_sections(v_bars: list[dict], i_bars: list[dict],
             for sec in sections or []]
 
 
+def _line_accounting(line_map: list[dict], v_bars: list[dict]) -> list[dict]:
+    """Per-line syllables, sung beats, box beats and leftover beats.
+
+    The compiler report carries the four fields.  Older reports fall back to
+    the line's bar span and event durations; these numbers are a mirror only.
+    """
+    rows = []
+    for row in line_map:
+        if all(key in row for key in
+               ("syllables", "sung_beats", "box_beats", "leftover_beats")):
+            syllables = int(row["syllables"])
+            sung = float(row["sung_beats"])
+            box = float(row["box_beats"])
+            leftover = float(row["leftover_beats"])
+        else:
+            start = row.get("start_bar")
+            count = int(row.get("bars") or 0)
+            bars = []
+            if isinstance(start, int) and start > 0 and count > 0:
+                bars = v_bars[start - 1:start - 1 + count]
+            elif isinstance(start, int) and isinstance(row.get("end_bar"), int):
+                if 0 < start <= row["end_bar"]:
+                    bars = v_bars[start - 1:row["end_bar"]]
+            box = sum(float(bar.get("beats") or 0) for bar in bars)
+            sung = sum(float(ev.get("dur") or 0) for bar in bars
+                       for ev in bar.get("events") or []
+                       if ev.get("type") == "note")
+            syllables = row.get("syllables",
+                                row.get("lyric_count",
+                                        row.get("notes", 0)))
+            leftover = box - sung
+        rows.append({
+            "line": row.get("line"),
+            "section": row.get("section"),
+            "syllables": int(syllables),
+            "sung_beats": round(sung, 4),
+            "box_beats": round(box, 4),
+            "leftover_beats": round(leftover, 4),
+        })
+    return rows
+
+
 def read_back_metrics(v_bars: list[dict], i_bars: list[dict],
                       sections: list[dict], compiler_report: dict | None = None,
                       thresholds: dict | None = None) -> dict:
@@ -868,15 +910,7 @@ def read_back_metrics(v_bars: list[dict], i_bars: list[dict],
                                                       first_vocal)
                        if not bar_notes(bar)), None)
     line_map = (compiler_report or {}).get("line_map") or []
-    line_ends = [row for row in line_map if row.get("end_rest") is not None]
-
-    def ends_with_rest(row):
-        if float(row["end_rest"]) >= float(th["breath_rest_min"]):
-            return True
-        nxt = int(row.get("end_bar") or 0)
-        return 0 < nxt < len(v_bars) and not bar_notes(v_bars[nxt])
-
-    line_rests = sum(1 for row in line_ends if ends_with_rest(row))
+    accounting = _line_accounting(line_map, v_bars)
 
     # A return is a later cell in a different section with the same head
     # rhythm and a changed tail or a different pitch sequence.
@@ -911,8 +945,8 @@ def read_back_metrics(v_bars: list[dict], i_bars: list[dict],
 
     return {
         "stop": {"first_full_rest": first_rest,
-                 "line_ends_with_rest": line_rests,
-                 "lines": len(line_ends)},
+                 "line_accounting": accounting,
+                 "lines": len(accounting)},
         "height": {"means": means, "verse_mean": vmean, "chorus_mean": cmean,
                    "chorus_lift": lift, "first_to_last": outer},
         "return": {"returns": returns},

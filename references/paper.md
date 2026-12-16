@@ -231,9 +231,15 @@ python3 scripts/paper.py measure-readback <song-dir> --craft craft.json
 ```
 
 Each answer then carries a `measured` block and a generated `text`, plus one
-top-level `"measured": true`. A line counts as ending with a rest when its last
-sung bar has a trailing rest or the bar after it has no vocal notes; the
-phrasing gate and the sentence then agree.
+top-level `"measured": true`. The `stop` answer's `measured` block carries
+`line_accounting`, one row per line with `syllables`, `sung_beats` (the line's
+vocal note durations), `box_beats` (the beats of the line's own bars) and
+`leftover_beats` (`box_beats - sung_beats`, including rests inside the line
+and after it). `read_back.md` prints these as a per-line table under the
+answers. The four fields are a mirror for the reviewer, never a gate or a
+target. The stop sentence reports the first full-bar rest and points to the
+table; it does not call a leftover a breath, and the phrasing craft gate is
+unchanged. An old unmeasured read-back still renders without the table.
 
 ```json
 {"schema": "read_back/1", "measured": true, "answers": [

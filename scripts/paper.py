@@ -368,6 +368,15 @@ def render_record(record):
     return "\n".join(out) + "\n"
 
 
+def _beats_text(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    text = f"{number:.4f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
 def render_read_back(read_back):
     out = ["# Read-back", ""]
     answers = {a.get("question"): a for a in read_back.get("answers") or []}
@@ -384,6 +393,19 @@ def render_read_back(read_back):
         else:
             where = "admission"
         out.append(f"- **{QUESTION_LABELS[q]}** ({where}): {a.get('text', '')}")
+    stop = answers.get("stop") or {}
+    accounting = ((stop.get("measured") or {}).get("line_accounting")
+                  or [])
+    if accounting:
+        out += ["", "## Per-line accounting", "",
+                "| Line | Syllables | Sung beats | Box beats | Leftover beats |",
+                "|---|---:|---:|---:|---:|"]
+        for row in accounting:
+            out.append(
+                f"| {row.get('line', '')} | {row.get('syllables', 0)} "
+                f"| {_beats_text(row.get('sung_beats', 0))} "
+                f"| {_beats_text(row.get('box_beats', 0))} "
+                f"| {_beats_text(row.get('leftover_beats', 0))} |")
     return "\n".join(out) + "\n"
 
 
@@ -1015,11 +1037,13 @@ def _readback_text(question, measured):
     """One plain sentence from the numbers; never a claim of its own."""
     if question == "stop":
         first = measured.get("first_full_rest")
-        lines = measured.get("lines") or 0
-        rests = measured.get("line_ends_with_rest") or 0
         head = (f"the voice first stops for a full bar at bar {first}"
                 if first else "the voice never stops for a full bar")
-        return f"{head}; {rests} of {lines} lines end with a rest"
+        rows = measured.get("line_accounting") or []
+        if rows:
+            return (f"{head}; see the per-line table for syllables, sung "
+                    f"beats, box beats and leftover beats")
+        return f"{head}; no per-line accounting in the measured craft"
     if question == "height":
         means = measured.get("means") or {}
         pairs = [(k, v) for k, v in means.items()

@@ -90,6 +90,20 @@ rest 11–20%; at line level, ends in rest or hold 41%, repeat 0.38, leap 0.09.
 It never enters `ok`, `--strict` or the fix-me list. The default intake does
 not build or print it.
 
+## Per-line read-back accounting
+
+These four fields are a mirror for the reviewer, not a gate and not a target.
+`compile_abc.py` writes them on each `line_map` row from the line's own bars;
+`read_back.json` carries the list under `stop.measured.line_accounting` and
+`read_back.md` prints the table.
+
+| Metric | What it measures | Formula | Band | Source | Note |
+|---|---|---|---|---|---|
+| `syllables` | Sung syllable groups in the line's bars. | count of group-first vocal notes | — | derived | Per line; mirror only. |
+| `sung_beats` | Beats the vocal line actually sings. | sum of vocal note durations in the line's bars | — | derived | Per line; rests are excluded. |
+| `box_beats` | Beats the line's box provides. | sum of beats of the line's own bars | — | derived | Per line; from the skeleton's line bars. |
+| `leftover_beats` | Beats left after the sung notes, including rests inside and after the line. | `box_beats - sung_beats` | — | derived | Per line; a mirror, never called a breath and never a gate. |
+
 ## Reference bands
 
 These numbers are measurements on the cited sample, not goals. The inspector

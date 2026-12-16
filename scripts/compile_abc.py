@@ -1285,6 +1285,12 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             first = bars[0]["voc"]
             last = bars[-1]["voc"]
             rec = line_map.get(lid, {})
+            syllables = sum(1 for bar in bars for ev in bar["voc"]
+                            if ev["type"] == "note"
+                            and ev.get("group_first"))
+            sung_beats = sum((ev["dur"] for ev in notes), Fraction(0))
+            box_beats = sum((bar["beats"] for bar in bars), Fraction(0))
+            leftover_beats = box_beats - sung_beats
             line_report.append({
                 "line": lid,
                 "section": sec["id"],
@@ -1294,6 +1300,10 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 "start_bar": global_bar + hits[0][0] + 1,
                 "end_bar": global_bar + hits[-1][0] + 1,
                 "bars": len({bi for bi, _ in hits}),
+                "syllables": syllables,
+                "sung_beats": round(float(sung_beats), 4),
+                "box_beats": round(float(box_beats), 4),
+                "leftover_beats": round(float(leftover_beats), 4),
                 "lyric_count": len(rec.get("syllables") or []),
                 "notes": len(notes),
                 "melisma": round(len(notes) / len(rec["syllables"]), 2) if rec.get("syllables") else None,

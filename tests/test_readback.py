@@ -69,6 +69,39 @@ def test_the_readback_is_written_from_the_measured_craft():
         assert answers["peak"]["measured"]["bar"] == 45
         assert "bar 45" in answers["peak"]["text"]
         assert "READ-BACK stop" in p.stdout
+        accounting = answers["stop"]["measured"]["line_accounting"]
+        assert accounting
+        for row in accounting:
+            assert {"line", "syllables", "sung_beats", "box_beats",
+                    "leftover_beats"} <= set(row)
+            assert abs((row["box_beats"] - row["sung_beats"])
+                       - row["leftover_beats"]) < 1e-3
+
+
+def test_read_back_md_has_the_per_line_table_and_no_breath_claim():
+    with tempfile.TemporaryDirectory() as tmp:
+        craft = song_with_craft(tmp)
+        p = run([PAPER, "measure-readback", tmp, "--craft", craft])
+        assert p.returncode == 0, p.stderr
+        assert "breath" not in p.stdout.lower()
+        assert "end with a rest" not in p.stdout
+        p = run([PAPER, "render", tmp])
+        assert p.returncode == 0, p.stderr
+        with open(os.path.join(tmp, "read_back.md"), encoding="utf-8") as f:
+            page = f.read()
+        assert "## Per-line accounting" in page
+        assert "| Line | Syllables | Sung beats | Box beats | Leftover beats |" in page
+        stop = [line for line in page.splitlines() if "**Stop**" in line][0]
+        assert "per-line table" in stop
+        assert "breath" not in stop.lower()
+        assert "end with a rest" not in stop
+        data = load(os.path.join(tmp, "read_back.json"))
+        stop_answer = [a for a in data["answers"]
+                       if a["question"] == "stop"][0]
+        assert stop_answer["measured"]["line_accounting"]
+        for row in stop_answer["measured"]["line_accounting"]:
+            assert {"syllables", "sung_beats", "box_beats",
+                    "leftover_beats"} <= set(row)
 
 
 def test_a_hand_edited_number_fails_the_check():
@@ -164,7 +197,7 @@ def test_the_good_pack_reads_back_as_a_pass():
         assert "with an instrument line" in second["text"]
 
 
-def test_the_shipped_craft_example_counts_an_answer_bar_as_a_line_end():
+def test_the_shipped_craft_example_reports_per_line_accounting():
     with tempfile.TemporaryDirectory() as tmp:
         abc = os.path.join(tmp, "song.abc")
         report_path = os.path.join(tmp, "song.report.json")
@@ -184,23 +217,43 @@ def test_the_shipped_craft_example_counts_an_answer_bar_as_a_line_end():
         measured = read_back_metrics(parsed["voices"].get("Vocal") or [],
                                      parsed["voices"].get("Ins") or [],
                                      sections, report)
+        accounting = measured["stop"]["line_accounting"]
         assert measured["stop"]["lines"] == 6
-        assert measured["stop"]["line_ends_with_rest"] == 6
+        assert len(accounting) == 6
+        by_line = {row["line"]: row for row in accounting}
+        for row in report["line_map"]:
+            got = by_line[row["line"]]
+            assert got["syllables"] == row["syllables"]
+            assert got["sung_beats"] == row["sung_beats"]
+            assert got["box_beats"] == row["box_beats"]
+            assert got["leftover_beats"] == row["leftover_beats"]
+            assert abs((got["box_beats"] - got["sung_beats"])
+                       - got["leftover_beats"]) < 1e-3
+        assert by_line["verse_1.L1"]["leftover_beats"] == 0.75
 
 
-def test_a_sung_bar_after_a_line_is_not_a_rest():
+def test_old_line_map_rows_get_a_fallback_accounting():
     def bar(midi):
         return {"events": ([{"type": "note", "midi": midi, "dur": 1}]
-                           if midi is not None else [])}
+                           if midi is not None else []),
+                "beats": 4}
 
     v_bars = [bar(60), bar(62), bar(64), bar(None)]
     report = {"line_map": [
-        {"line": "L1", "end_bar": 1, "end_rest": 0.5},
-        {"line": "L2", "end_bar": 2, "end_rest": 0.0},
-        {"line": "L3", "end_bar": 3, "end_rest": 0.0},
+        {"line": "L1", "section": "verse_1", "start_bar": 1, "bars": 1,
+         "lyric_count": 1, "end_bar": 1, "end_rest": 0.0},
+        {"line": "L2", "section": "verse_1", "start_bar": 2, "bars": 1,
+         "lyric_count": 1, "end_bar": 2, "end_rest": 0.0},
+        {"line": "L3", "section": "verse_1", "start_bar": 4, "bars": 1,
+         "lyric_count": 0, "end_bar": 4, "end_rest": 0.0},
     ]}
     measured = read_back_metrics(v_bars, [], [{"label": "verse 1",
                                                "start_bar": 1,
                                                "bars": 4}], report)
+    accounting = measured["stop"]["line_accounting"]
     assert measured["stop"]["lines"] == 3
-    assert measured["stop"]["line_ends_with_rest"] == 2
+    assert len(accounting) == 3
+    assert accounting[0]["syllables"] == 1
+    assert accounting[0]["sung_beats"] == 1.0
+    assert accounting[0]["box_beats"] == 4.0
+    assert accounting[0]["leftover_beats"] == 3.0
