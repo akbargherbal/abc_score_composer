@@ -1,0 +1,389 @@
+{
+  "schema": "read_back/1",
+  "measured": true,
+  "answers": [
+    {
+      "question": "stop",
+      "measured": {
+        "first_full_rest": 8,
+        "line_ends_with_rest": 24,
+        "lines": 24
+      },
+      "text": "the voice first stops for a full bar at bar 8; 24 of 24 lines end with a rest",
+      "bar": 8
+    },
+    {
+      "question": "height",
+      "measured": {
+        "means": {
+          "intro": 65.2,
+          "verse_1": 67.0,
+          "chorus": 73.2,
+          "verse_2": 68.0,
+          "chorus_2": 72.1,
+          "outro": 55.6
+        },
+        "verse_mean": 67.5,
+        "chorus_mean": 72.65,
+        "chorus_lift": 5.2,
+        "first_to_last": -9.6
+      },
+      "text": "verse_1 at 67.0; verse_2 at 68.0; verse_2 +1.0 st against verse_1; chorus +5.2 st above the verse mean; first to last -9.6 st"
+    },
+    {
+      "question": "return",
+      "measured": {
+        "returns": [
+          {
+            "section": "intro",
+            "source": "verse_2",
+            "bar": 1,
+            "source_bar": 73,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_2",
+            "bar": 2,
+            "source_bar": 50,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "outro",
+            "bar": 2,
+            "source_bar": 93,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 3,
+            "source_bar": 11,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_2",
+            "bar": 3,
+            "source_bar": 51,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "outro",
+            "bar": 3,
+            "source_bar": 94,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 4,
+            "source_bar": 36,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "chorus",
+            "bar": 4,
+            "source_bar": 44,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "chorus_2",
+            "bar": 4,
+            "source_bar": 84,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_2",
+            "bar": 5,
+            "source_bar": 62,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 6,
+            "source_bar": 14,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_2",
+            "bar": 6,
+            "source_bar": 69,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 9,
+            "source_bar": 73,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 10,
+            "source_bar": 50,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 10,
+            "source_bar": 93,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 11,
+            "source_bar": 51,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 11,
+            "source_bar": 94,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 12,
+            "source_bar": 60,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 13,
+            "source_bar": 62,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 14,
+            "source_bar": 69,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 17,
+            "source_bar": 75,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 18,
+            "source_bar": 58,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 19,
+            "source_bar": 59,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 20,
+            "source_bar": 68,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 26,
+            "source_bar": 66,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 27,
+            "source_bar": 67,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 28,
+            "source_bar": 76,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 34,
+            "source_bar": 77,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "verse_2",
+            "bar": 35,
+            "source_bar": 78,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "chorus",
+            "bar": 36,
+            "source_bar": 44,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "chorus_2",
+            "bar": 36,
+            "source_bar": 84,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "chorus",
+            "source": "verse_2",
+            "bar": 42,
+            "source_bar": 79,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "chorus",
+            "source": "outro",
+            "bar": 43,
+            "source_bar": 89,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "chorus",
+            "source": "chorus_2",
+            "bar": 46,
+            "source_bar": 86,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_2",
+            "source": "outro",
+            "bar": 49,
+            "source_bar": 90,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_2",
+            "source": "outro",
+            "bar": 50,
+            "source_bar": 93,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_2",
+            "source": "outro",
+            "bar": 51,
+            "source_bar": 94,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_2",
+            "source": "outro",
+            "bar": 53,
+            "source_bar": 95,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "chorus_2",
+            "source": "outro",
+            "bar": 83,
+            "source_bar": 89,
+            "tail_changed": true,
+            "pitch_changed": true
+          }
+        ]
+      },
+      "text": "39 returning cell(s), 31 with a changed tail: intro from verse_2, intro from verse_2, intro from outro, intro from verse_1",
+      "bar": 1
+    },
+    {
+      "question": "second_line",
+      "measured": {
+        "instrument_bars": 36,
+        "sections_with_instrument": [
+          "intro",
+          "verse_1",
+          "chorus",
+          "verse_2",
+          "chorus_2",
+          "outro"
+        ],
+        "contour_sections": [
+          "intro",
+          "verse_1",
+          "chorus",
+          "verse_2",
+          "chorus_2",
+          "outro"
+        ]
+      },
+      "text": "the instrument plays 36 bars; 6 of 6 section(s) with an instrument line answer with a three-pitch phrase"
+    },
+    {
+      "question": "peak",
+      "measured": {
+        "bar": 47,
+        "pitch": 79,
+        "unique": true,
+        "margin": 2
+      },
+      "text": "bar 47 is the unique peak at 79 MIDI, +2 st over the next bar",
+      "bar": 47
+    }
+  ]
+}
