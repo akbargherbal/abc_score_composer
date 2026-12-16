@@ -1,0 +1,527 @@
+{
+  "schema": "craft/1",
+  "checked": true,
+  "tests": [
+    {
+      "test": "phrasing",
+      "status": "pass",
+      "value": 7,
+      "target": 1,
+      "detail": "7 full-bar rest(s) in 2 sung section(s)",
+      "bars": [
+        16,
+        24,
+        32,
+        40,
+        56,
+        64,
+        72
+      ]
+    },
+    {
+      "test": "tessitura",
+      "status": "pass",
+      "value": 5.0,
+      "target": 3.0,
+      "detail": "chorus +5.0 st (target +3); first to last -9.0 st (target 2 either way)"
+    },
+    {
+      "test": "variation",
+      "status": "pass",
+      "value": 0.482,
+      "target": 0.28,
+      "detail": "0.48 distinct bars (target 0.28); 10 cadence types (target 3); 39 returning cell(s), 31 with a changed tail",
+      "bars": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        22,
+        26,
+        27,
+        28,
+        30,
+        31,
+        34,
+        35,
+        36,
+        39,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        49,
+        50,
+        51,
+        53,
+        55,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        73,
+        75,
+        76,
+        77,
+        78,
+        79,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        89,
+        90,
+        91,
+        93,
+        94,
+        95
+      ]
+    },
+    {
+      "test": "counterpoint",
+      "status": "pass",
+      "value": 2,
+      "target": 2,
+      "detail": "2 eligible section(s) checked; all carry a 3-pitch phrase"
+    },
+    {
+      "test": "climax",
+      "status": "pass",
+      "value": 47,
+      "target": 2.0,
+      "detail": "bar 47, 79 MIDI, +2 st over the next bar",
+      "bars": [
+        47
+      ]
+    },
+    {
+      "test": "call_response",
+      "status": "pass",
+      "value": 1.0,
+      "target": 0.5,
+      "detail": "1.00 of vocal gaps answered (target 0.5)"
+    },
+    {
+      "test": "chorus_lift",
+      "status": "pass",
+      "value": 5.0,
+      "target": 3,
+      "detail": "chorus +5.0 st (target +3)"
+    },
+    {
+      "test": "ins_under_vocal",
+      "status": "pass",
+      "value": 0.294,
+      "target": 0.5,
+      "detail": "0.29 of sung bars covered (target <= 0.5)"
+    },
+    {
+      "test": "melisma",
+      "status": "pass",
+      "value": 1.222,
+      "target": 1.2,
+      "detail": "1.22 notes per syllable (target 1.2)"
+    }
+  ],
+  "summary": {
+    "pass": 9,
+    "fail": 0,
+    "waived": 0
+  },
+  "targets_edited": [],
+  "waivers_edited": [],
+  "read_back": {
+    "stop": {
+      "first_full_rest": 8,
+      "line_ends_with_rest": 24,
+      "lines": 24
+    },
+    "height": {
+      "means": {
+        "intro": 65.2,
+        "verse_1": 67.0,
+        "chorus": 73.2,
+        "verse_2": 68.0,
+        "chorus_2": 72.1,
+        "outro": 55.6
+      },
+      "verse_mean": 67.5,
+      "chorus_mean": 72.65,
+      "chorus_lift": 5.2,
+      "first_to_last": -9.6
+    },
+    "return": {
+      "returns": [
+        {
+          "section": "intro",
+          "source": "verse_2",
+          "bar": 1,
+          "source_bar": 73,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "verse_2",
+          "bar": 2,
+          "source_bar": 50,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "outro",
+          "bar": 2,
+          "source_bar": 93,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "verse_1",
+          "bar": 3,
+          "source_bar": 11,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "verse_2",
+          "bar": 3,
+          "source_bar": 51,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "outro",
+          "bar": 3,
+          "source_bar": 94,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "verse_1",
+          "bar": 4,
+          "source_bar": 36,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "chorus",
+          "bar": 4,
+          "source_bar": 44,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "chorus_2",
+          "bar": 4,
+          "source_bar": 84,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "verse_2",
+          "bar": 5,
+          "source_bar": 62,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "verse_1",
+          "bar": 6,
+          "source_bar": 14,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "intro",
+          "source": "verse_2",
+          "bar": 6,
+          "source_bar": 69,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 9,
+          "source_bar": 73,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 10,
+          "source_bar": 50,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "outro",
+          "bar": 10,
+          "source_bar": 93,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 11,
+          "source_bar": 51,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "outro",
+          "bar": 11,
+          "source_bar": 94,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 12,
+          "source_bar": 60,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 13,
+          "source_bar": 62,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 14,
+          "source_bar": 69,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 17,
+          "source_bar": 75,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 18,
+          "source_bar": 58,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 19,
+          "source_bar": 59,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 20,
+          "source_bar": 68,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 26,
+          "source_bar": 66,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 27,
+          "source_bar": 67,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 28,
+          "source_bar": 76,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 34,
+          "source_bar": 77,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "verse_2",
+          "bar": 35,
+          "source_bar": 78,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "chorus",
+          "bar": 36,
+          "source_bar": 44,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_1",
+          "source": "chorus_2",
+          "bar": 36,
+          "source_bar": 84,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "chorus",
+          "source": "verse_2",
+          "bar": 42,
+          "source_bar": 79,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "chorus",
+          "source": "outro",
+          "bar": 43,
+          "source_bar": 89,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "chorus",
+          "source": "chorus_2",
+          "bar": 46,
+          "source_bar": 86,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_2",
+          "source": "outro",
+          "bar": 49,
+          "source_bar": 90,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_2",
+          "source": "outro",
+          "bar": 50,
+          "source_bar": 93,
+          "tail_changed": false,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_2",
+          "source": "outro",
+          "bar": 51,
+          "source_bar": 94,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "verse_2",
+          "source": "outro",
+          "bar": 53,
+          "source_bar": 95,
+          "tail_changed": true,
+          "pitch_changed": true
+        },
+        {
+          "section": "chorus_2",
+          "source": "outro",
+          "bar": 83,
+          "source_bar": 89,
+          "tail_changed": true,
+          "pitch_changed": true
+        }
+      ]
+    },
+    "second_line": {
+      "instrument_bars": 36,
+      "sections_with_instrument": [
+        "intro",
+        "verse_1",
+        "chorus",
+        "verse_2",
+        "chorus_2",
+        "outro"
+      ],
+      "contour_sections": [
+        "intro",
+        "verse_1",
+        "chorus",
+        "verse_2",
+        "chorus_2",
+        "outro"
+      ]
+    },
+    "peak": {
+      "bar": 47,
+      "pitch": 79,
+      "unique": true,
+      "margin": 2
+    }
+  },
+  "readback_edited": [],
+  "abc2midi": {
+    "available": false
+  }
+}

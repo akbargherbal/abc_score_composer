@@ -1,0 +1,29 @@
+{
+ "schema": "record/1",
+ "entries": [
+  {
+   "bar": 1,
+   "what": "opening cell: the bayt rises 1 2 b3 and rests on b3, voice alone",
+   "serves": "R1",
+   "alternative": "open on the high chorus tune"
+  },
+  {
+   "bar": 47,
+   "what": "peak G5 on 'ar' of al-azrar, the bar before 'matla'uhu' (the rising place); the voice then stops and the oud answers",
+   "serves": "R1",
+   "alternative": "peak on the first syllable of the chorus"
+  },
+  {
+   "bar": 85,
+   "what": "chorus returns with the same head; the tail is lower and rhythmically changed and closes on the tonic",
+   "serves": "R2",
+   "alternative": "copy the chorus unchanged"
+  },
+  {
+   "bar": 89,
+   "what": "outro drops to D3-C4 for the deep male close, ending on the low tonic",
+   "serves": "R3",
+   "alternative": "repeat the chorus high"
+  }
+ ]
+}
