@@ -104,6 +104,31 @@ def suggest_and_apply(song, *extra):
     return p
 
 
+def write_ins_fixture(song):
+    """A small model-written ins/1 object used by the no-LLM pipeline tests."""
+    sk = load(os.path.join(song, "blueprint_skeleton.json"))
+    sections = {}
+    for sec in sk["sections"]:
+        sid = sec["id"]
+        bars = sec.get("bars") or []
+        rules = [{"cell": "motif", "on": "instrumental", "density": 4},
+                 {"cell": "answer", "on": "line_ends", "density": 1}]
+        if sec.get("kind") == "interlude":
+            rules = [{"cell": "motif", "on": "all", "density": 4}]
+        if sec.get("kind") == "outro" and bars:
+            rules[-1] = dict(rules[-1], rest_bars=[len(bars)])
+        sections[sid] = rules
+    dump(os.path.join(song, "ins.json"), {
+        "schema": "ins/1",
+        "motif": [
+            "1:.5 b2:.5 b3:.5 4:.5 5:.5 b6:.5 b7:.5 1+:.5",
+            "1+:.5 b7:.5 b6:.5 5:.5 4:.5 b3:.5 b2:.5 1-:.5",
+        ],
+        "answer": ["b3:1 4:.5 5:.5 b3:1 1:1"],
+        "sections": sections,
+    })
+
+
 class ArrangeSuggestTests(unittest.TestCase):
     def test_auto_epic_plan_matches_the_reference_shape(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -246,6 +271,7 @@ class ArrangementPipelineTests(unittest.TestCase):
                      "--intake", os.path.join(song, "intake.json"),
                      "--out", os.path.join(song, "fill.json")])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            write_ins_fixture(song)
             p = run([WRITE_INS, "--song-dir", song])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             fill = load(os.path.join(song, "fill.json"))
@@ -293,7 +319,7 @@ class ArrangementPipelineTests(unittest.TestCase):
                          "02_budget.json", "04_form_plan.json",
                          "08_melody.json", "08_fill.json", "09_song.abc",
                          "12_report.json", "14_provenance.json",
-                         "16_work/arrangement.json"):
+                         "16_work/arrangement.json", "16_work/ins.json"):
                 self.assertIn(slot, names)
 
 
@@ -312,6 +338,7 @@ class AuditTests(unittest.TestCase):
                  "--melody", os.path.join(song, "melody.json"),
                  "--intake", os.path.join(song, "intake.json"),
                  "--out", os.path.join(song, "fill.json")])
+            write_ins_fixture(song)
             run([WRITE_INS, "--song-dir", song])
             p = run([COMPILE, "--skeleton",
                      os.path.join(song, "blueprint_skeleton.json"),
