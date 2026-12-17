@@ -323,6 +323,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/CONTEXT.md` | This file. The memory. |
 | `research/REPORT.md` | The full investigation report. |
 | `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
+| `research/SWOT_v0.3.12.md` | SWOT of the current v0.3.12 score-writing workflow. |
 | `research/sessions/` | Dated session notes; the latest is `2026-12-16-4.md`. |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
@@ -409,7 +410,8 @@ the arrangement better than the model. This is worth testing, not assuming.
   are mostly written by deterministic scripts, so the outputs share the same
   shape even though the models wrote different vocal pitches. The charter
   conflict and a proposed boundary are in `research/OPEN_QUESTIONS.md` item 11
-  and `research/sessions/2026-12-17.md`.
+  and `research/sessions/2026-12-17.md`; the SWOT of the workflow is in
+  `research/SWOT_v0.3.12.md`.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.12).
