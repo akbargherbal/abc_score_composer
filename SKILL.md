@@ -204,15 +204,16 @@ python3 <skill>/scripts/check_lyrics.py <song-dir>
 Tashkeel is text, not layout. A re-typed mark does not block delivery; the
 check names the word and shows both spellings so you can restore it.
 
-`intake_lyrics.py --scan lyrics_working.txt -o lyrics_scan.json` is a
-read-only word scan: line ids, syllables, roles, estimated bar ranges and
-seconds. Its line ids become the plan's line ids. It does not build a form.
-`est_bars` and the syllable counts do not depend on tempo. The scan's
-`seconds` sit at a placeholder tempo (80) until the brief supplies one; the
-budget comes from the room table, not from the scan. Re-run it after a layout
-change; `form-plan` reads this file. `line_plan.py`, run by intake with
-`--line-plan plan`, adds a start, an inner breath and an ending per line;
-`prosody_weight.py` supplies the weights. It is a card, never a gate.
+`intake_lyrics.py --scan lyrics_working.txt -o lyrics_scan.json` outputs
+line ids, syllables, roles, estimated bars, seconds and a `prosody` card
+(weights, metre/foot cuts, free fallback, rhythm A/B/C). Its line ids are the
+plan's line ids. It builds no form. `est_bars` and counts ignore tempo;
+`seconds` use tempo 80 until the brief sets one. Re-run after layout changes;
+`form-plan` reads it. `line_plan.py`, run with `--line-plan
+plan`, adds a start, breath, ending and rhythm settings per line; foot cuts
+guide the breath. Use it for foot cuts and heavy syllables, choose
+settings by section, and never add notes to raise a melisma number. It is a
+card, never a gate.
 
 Intake spreads a section's vocal bars over its lines by the plan's
 `line_bars` (or the scan's `est_bars` for an older plan). It records each

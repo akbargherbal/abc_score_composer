@@ -250,6 +250,30 @@ class LinesPitchInputTests(unittest.TestCase):
             for row in rows:
                 self.assertEqual(beats_sum(row[0]), 2)
 
+    def test_rhythm_b_uses_b_durations_and_omitted_rhythm_uses_default(self):
+        skeleton, intake_path = self.small_inputs()
+        intake = load(intake_path)
+        intake["line_plan"] = {"lines": {"v.L1": {
+            "weights": "HLLLHHHL"}}}
+        dump(intake_path, intake)
+        fills = {}
+        for name, entry in (
+                ("B", {"rhythm": "B", "pitches": ["1"] * 8}),
+                ("default", {"pitches": ["1"] * 8}),
+                ("A", {"rhythm": "A", "pitches": ["1"] * 8})):
+            melody = self.write(f"melody-{name}.json", {
+                "schema": "melody/1", "lines": {"v.L1": entry}})
+            out = self.path(f"fill-{name}.json")
+            p = run(AUTHOR, "--skeleton", skeleton, "--melody", melody,
+                    "--intake", intake_path, "--out", out)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            rows = load(out)["fill"]["v"]
+            for row in rows:
+                self.assertEqual(beats_sum(row[0]), 2)
+            fills[name] = [row[0] for row in rows]
+        self.assertEqual(fills["default"], fills["A"])
+        self.assertNotEqual(fills["B"], fills["default"])
+
     def test_legacy_lines_still_accepts_the_old_degree_string(self):
         skeleton, intake = self.small_inputs()
         legacy = self.write("lines.json", {

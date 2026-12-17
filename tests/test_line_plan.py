@@ -94,6 +94,47 @@ class LinePlanTests(unittest.TestCase):
         self.assertTrue(set(plan["weights"]) <= {"H", "L"})
         self.assertEqual(plan["words"], sorted(plan["words"]))
 
+    def test_inner_breath_prefers_a_foot_cut_on_a_word_boundary(self):
+        rec = record(PICKUP_LINE)
+        from prosody_weight import weights as syllable_weights
+        _tokens, heavy = syllable_weights(PICKUP_LINE)
+        weights_text = ("".join("H" if value else "L" for value in heavy)
+                        [:len(rec["syllables"])])
+        rec_with = dict(rec)
+        rec_with["prosody"] = {
+            "weights": weights_text,
+            "feet": [],
+            "meter": None, "scans": False,
+            "irregular": [], "fallback": "free",
+        }
+        plain = plan_for([rec_with])["lines"]["v.L1"]
+        self.assertEqual(plain["inner_breaths"][0]["after_syl"], 5)
+        rec_with = dict(rec)
+        rec_with["prosody"] = {
+            "weights": weights_text,
+            "feet": [{"end": 2, "cut": "none", "kind": "canonical"}],
+            "meter": "al-Kāmil", "scans": True,
+            "irregular": [], "fallback": None,
+        }
+        cut = plan_for([rec_with])["lines"]["v.L1"]
+        self.assertEqual(cut["foot_cuts"], [2])
+        self.assertEqual(cut["inner_breaths"][0]["after_syl"], 2)
+
+    def test_final_cut_changes_the_ending_choice(self):
+        rec = record(LIGHT_END)
+        plain = plan_for([rec])["lines"]["v.L1"]
+        self.assertEqual(plain["ending"], "run")
+        rec_with = dict(rec)
+        rec_with["prosody"] = {
+            "weights": plain["weights"],
+            "feet": [{"end": len(rec["syllables"]), "pattern": "LLHH",
+                      "cut": "qat'", "kind": "final_cut"}],
+            "meter": "al-Kāmil", "scans": True,
+            "irregular": [], "fallback": None,
+        }
+        cut = plan_for([rec_with])["lines"]["v.L1"]
+        self.assertEqual(cut["ending"], "hold")
+
     def test_plan_is_deterministic_and_lyrics_change_it(self):
         one = plan_for([record(PICKUP_LINE)])
         two = plan_for([record(PICKUP_LINE)])
@@ -390,7 +431,18 @@ class IntakePlanTests(unittest.TestCase):
         self.assertIn("start ", stdout)
         self.assertIn("| breath ", stdout)
         self.assertIn("| end ", stdout)
+        self.assertIn("metre ", stdout)
+        self.assertIn("scans=", stdout)
+        self.assertIn("rhythm ", stdout)
         self.assertNotIn("line_plan", skeleton)
+        first = data["lines"][0]
+        self.assertIn("prosody", first)
+        self.assertIn("weights", first["prosody"])
+        self.assertIn("rhythm", first["prosody"])
+        plan_line = plan["lines"][first["id"]]
+        self.assertIn("prosody", plan_line)
+        self.assertIn("foot_cuts", plan_line)
+        self.assertEqual(set(plan_line["rhythm"]), {"A", "B", "C"})
 
     def test_line_table_has_every_line_in_order(self):
         stdout, data, _skeleton = self._intake("--line-plan", "plan")

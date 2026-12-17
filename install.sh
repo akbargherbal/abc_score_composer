@@ -35,6 +35,7 @@ ALLOWLIST=(
   assets/corpus_fingerprints.bin
   assets/phrase_bank.json
   assets/rhythm_vocab.json
+  assets/prosody_meters.json
   assets/example_prompt.txt
   assets/example_intake.json
   assets/example_blueprint_skeleton.json
@@ -58,6 +59,7 @@ ALLOWLIST=(
   scripts/novelty_check.py
   scripts/paper.py
   scripts/package_out.py
+  scripts/prosody.py
   scripts/prosody_weight.py
   scripts/rhythm_menu.py
   scripts/scaffold_fill.py

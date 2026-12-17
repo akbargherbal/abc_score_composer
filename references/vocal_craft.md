@@ -19,14 +19,23 @@ The failure this prevents has a name in both traditions:
 | القوس الطبقي | register arc | the verse climbs before the chorus |
 | التجوال السلمي | aimless scalar noodling | notes move, nothing arrives |
 
-The line plan
+The line plan and prosody card
 
 Intake can print a `LINE PLAN` card with `--line-plan plan`. It groups each
 line's words, marks heavy syllables and suggests a start, an inner breath and an
 ending. When intake is run with `--line-plan plan`, `author_fill.py --intake`
 consumes the plan: planned inner breaths become rests and a `rest:<b>` ending
 reserves trailing rest beats. Without `--line-plan`, intake writes no plan and
-the fill is not forced. The score is still the sum of your rows:
+the fill is not forced. The scan and line plan also print a `PROSODY` card:
+the weight string (`H` heavy, `L` light), the guessed classical metre or
+`free`, the foot cuts, any irregular syllable position, and rhythm settings
+`A` balanced, `B` reciting and `C` lifted with their heavy/light beat values.
+It is a report, never a gate. Use the card to see foot cuts and heavy
+syllables, and place a breath at a cut. Choose a setting per section from the
+scan's `section_variation` (for example A for a verse, C for a chorus) and
+pass it as `rhythm` in `melody.json`; `author_fill.py` fills the line's bars
+exactly and keeps a heavy syllable at least as long as a light one. Never add
+notes to raise a melisma number. The score is still the sum of your rows:
 
 | line | role | bars | close | motif | register |
 |---|---|---:|---|---|---|

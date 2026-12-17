@@ -92,6 +92,21 @@ rest 11–20%; at line level, ends in rest or hold 41%, repeat 0.38, leap 0.09.
 It never enters `ok`, `--strict` or the fix-me list. The default intake does
 not build or print it.
 
+## Prosody card (report only)
+
+`intake_lyrics.py --scan` writes a `prosody` block per line and a top-level
+`prosody` summary. A line carries `tokens`, `weights` (H/L), `meter` or null,
+`scans`, `feet` with 1-based syllable boundaries and any licence `cut`,
+`foot_cuts`, `irregular` positions, `fallback: "free"` or null, `flagged`, and
+rhythm settings `A`/`B`/`C`. Each setting lists `heavy` and `light` beat
+values, per-bar `durations` that fill the bar exactly, and matching corpus
+shape counts when available. The summary holds `meter_guess`, `meters` counts,
+`scanned`, `free`, `flagged_lines`, `irregular_lines`, `free_lines` and
+`section_variation` (`varied` and each section's suggested setting). The line
+plan carries the same fields and prints them on the `LINE PLAN` card. Unknown
+metres, irregular lines and free fallback are flags for the composer and
+owner, never gates.
+
 ## Per-line read-back accounting
 
 These four fields are a mirror for the reviewer, not a gate and not a target.

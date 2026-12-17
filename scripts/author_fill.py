@@ -50,19 +50,10 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compile_abc import bar_beats, parse_meter  # noqa: E402
+from prosody import RHYTHM_SETTINGS, allocate_units  # noqa: E402
 
 LINE_RE = re.compile(r"@([^:\s]+):")
 RANGE_RE = re.compile(r"@([^:\s]+):(\d+)-(\d+)")
-
-# Rhythm settings for melody/1.  Each gives a light and heavy weight; the
-# remaining quarter-beat units are shared by weight.  Heavy is never lighter
-# than light.  The first/last boost keeps A, B and C distinct even on an
-# all-light line.
-RHYTHM_SETTINGS = {
-    "A": {"light": 2, "heavy": 3, "first": 0, "last": 0},
-    "B": {"light": 2, "heavy": 4, "first": 1, "last": 0},
-    "C": {"light": 2, "heavy": 3, "first": 0, "last": 1},
-}
 
 
 class FillError(Exception):
@@ -418,6 +409,11 @@ def line_weights(line_id: str, intake_line: dict, intake: dict,
     weights = str(plan.get("weights") or "")
     if len(weights) == expected:
         return [ch == "H" for ch in weights]
+    prosody = intake_line.get("prosody") if isinstance(
+        intake_line.get("prosody"), dict) else {}
+    weights = str(prosody.get("weights") or "")
+    if len(weights) == expected:
+        return [ch == "H" for ch in weights]
     text = str(intake_line.get("text") or "")
     if text:
         try:
@@ -433,33 +429,17 @@ def line_weights(line_id: str, intake_line: dict, intake: dict,
 def allocate_bar_units(entries: list[dict], cap_units: int,
                        setting: str, where: str) -> list[int]:
     """Return quarter-beat units for each syllable, summing to ``cap_units``."""
-    spec = RHYTHM_SETTINGS[setting]
     needs = [len(e["pitches"]) for e in entries]
     if sum(needs) > cap_units:
         raise FillError(
             f"{where}: {sum(needs)} quarter-beats needed for "
             f"{len(entries)} syllable group(s) and melisma, only "
             f"{cap_units} available")
-    weights = []
-    for pos, entry in enumerate(entries):
-        w = spec["heavy"] if entry["heavy"] else spec["light"]
-        if pos == 0:
-            w += spec["first"]
-        if pos == len(entries) - 1:
-            w += spec["last"]
-        weights.append(w)
-    extra = cap_units - sum(needs)
-    total_w = sum(weights)
-    if extra <= 0 or total_w <= 0:
-        return needs
-    quotas = [Fraction(extra * w, total_w) for w in weights]
-    adds = [int(q) for q in quotas]
-    rem = extra - sum(adds)
-    order = sorted(range(len(entries)),
-                   key=lambda i: (-(quotas[i] - adds[i]), i))
-    for i in order[:rem]:
-        adds[i] += 1
-    return [needs[i] + adds[i] for i in range(len(entries))]
+    heavies = [bool(e["heavy"]) for e in entries]
+    try:
+        return allocate_units(needs, heavies, cap_units, setting)
+    except ValueError as exc:
+        raise FillError(f"{where}: {exc}") from exc
 
 
 def _degree_token(degrees: list[str], units: int) -> str:

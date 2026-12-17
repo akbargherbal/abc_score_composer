@@ -1174,11 +1174,14 @@ def scan_mode(args) -> int:
     assign_roles(sections, line_records, tempo, wide_grid)
 
     bar_s = beats_per_bar(meter) * 60.0 / max(1, tempo)
+    from prosody import (analyze_record, card_lines as prosody_card_lines,
+                         load_vocab, summarize_lines)
+    vocab = load_vocab()
     lines_out = []
     for rec in line_records:
         est = int(rec.get("est_bars") or 0)
         lo, hi = max(2, est - 1), est + 1
-        lines_out.append({
+        row = {
             "id": rec["id"],
             "section": rec["section"],
             "section_name": rec["section_name"],
@@ -1192,7 +1195,10 @@ def scan_mode(args) -> int:
             "est_bars": est,
             "bar_range": [lo, hi],
             "seconds": [round(lo * bar_s, 1), round(hi * bar_s, 1)],
-        })
+        }
+        row["prosody"] = analyze_record(rec, bars=est, meter=meter,
+                                        vocab=vocab)
+        lines_out.append(row)
     placeholder = bool(style.get("tempo_placeholder"))
     data = {
         "schema": "lyrics_scan/1",
@@ -1217,6 +1223,7 @@ def scan_mode(args) -> int:
             "letters": letters_total,
             "estimated_lines": sum(1 for r in line_records if r["estimated"]),
         },
+        "prosody": summarize_lines(lines_out),
         "lines": lines_out,
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
@@ -1224,6 +1231,8 @@ def scan_mode(args) -> int:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
     print(f"[scan] {len(lines_out)} lines -> {args.out}")
+    for card_row in prosody_card_lines(lines_out):
+        print(card_row)
     return 0
 
 
@@ -1583,11 +1592,20 @@ def main() -> int:
             }
 
     line_plan = None
-    if args.line_plan == "plan":
+    prosody_summary = None
+    plan_enabled = args.line_plan == "plan" or args.default_form
+    if plan_enabled:
+        from prosody import (analyze_record, load_vocab, summarize_lines)
         from line_plan import (build_plan, card_lines,
                                load_profile as load_line_plan)
+        vocab = load_vocab()
+        for rec in line_records:
+            rec["prosody"] = analyze_record(
+                rec, bars=int(rec.get("est_bars") or 1),
+                meter=meter_text, vocab=vocab)
         line_plan = build_plan(line_records, meter_text,
                                load_line_plan(args.line_plan_profile))
+        prosody_summary = summarize_lines(line_records)
     out = {
         "style": style,
         "sections": sections,
@@ -1595,6 +1613,8 @@ def main() -> int:
     }
     if line_plan is not None:
         out["line_plan"] = line_plan
+    if prosody_summary is not None:
+        out["prosody"] = prosody_summary
     out.update({
         "totals": totals,
         "duration": budget,

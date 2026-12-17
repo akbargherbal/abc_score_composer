@@ -19,6 +19,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from intake_lyrics import WORD_RE, _section_total_bars, syllabify_word  # noqa: E402
+from prosody import (  # noqa: E402
+    analyze_text, load_vocab, match_line, rhythm_settings,
+)
 from prosody_weight import weights  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -80,7 +83,8 @@ def _pickup(rules: dict, meter: str, first_word_syllables: int,
 
 
 def _inner_breath(rules: dict, meter: str, tokens: list[str],
-                  heavy: list[bool], words: list[int]) -> list[dict]:
+                  heavy: list[bool], words: list[int],
+                  foot_cuts: list[int] | None = None) -> list[dict]:
     if len(tokens) < int(rules["inner_breath_min_syllables"]):
         return []
     boundaries = []
@@ -94,7 +98,19 @@ def _inner_breath(rules: dict, meter: str, tokens: list[str],
     if not boundaries:
         return []
     middle = len(tokens) / 2.0
-    after = min(boundaries, key=lambda pos: (abs(pos - middle), pos))
+    cuts = [int(value) for value in (foot_cuts or [])
+            if 0 < int(value) < len(tokens)]
+    if cuts:
+        on_cut = [pos for pos in boundaries if pos in cuts]
+        if on_cut:
+            after = min(on_cut, key=lambda pos: (abs(pos - middle), pos))
+        else:
+            after = min(
+                boundaries,
+                key=lambda pos: (min(abs(pos - cut) for cut in cuts),
+                                 abs(pos - middle), pos))
+    else:
+        after = min(boundaries, key=lambda pos: (abs(pos - middle), pos))
     return [{
         "after_syl": int(after),
         "max_beats": _meter_beats(rules["inner_breath_max_beats"], meter),
@@ -102,22 +118,42 @@ def _inner_breath(rules: dict, meter: str, tokens: list[str],
 
 
 def _ending(rules: dict, meter: str, heavy: list[bool], role: str,
-            bayt: int) -> str:
+            bayt: int, prosody: dict | None = None) -> str:
+    every = max(1, int(rules["ending_rest_every_n_bayts"]))
+    feet = (prosody or {}).get("feet") or []
+    final_cut = False
+    if feet:
+        last = feet[-1] or {}
+        cut = str(last.get("cut") or "none")
+        final_cut = (last.get("kind") == "final_cut"
+                     or cut not in ("none", "canonical", ""))
     if heavy and heavy[-1] and rules.get("hold_when_final_heavy", True):
         return "hold"
-    every = max(1, int(rules["ending_rest_every_n_bayts"]))
+    if final_cut and rules.get("hold_when_final_heavy", True):
+        if role == "ajuz" and bayt % every == 0:
+            return "rest:" + _beat(
+                _meter_beats(rules["ending_rest_beats"], meter))
+        return "hold"
     if role == "ajuz" and bayt % every == 0:
         return "rest:" + _beat(_meter_beats(rules["ending_rest_beats"], meter))
     return "run"
 
 
 def build_line_plan(text: str, tokens: list[str], heavy: list[bool],
-                    role: str, bayt: int, meter: str,
-                    rules: dict) -> dict:
+                    role: str, bayt: int, meter: str, rules: dict,
+                    prosody: dict | None = None,
+                    rhythm: dict | None = None) -> dict:
     """Plan one line.  ``tokens``/``heavy`` come from the skill's syllabifier."""
     if len(heavy) != len(tokens):
         _tokens, heavy = weights(text)
         heavy = (list(heavy) + [False] * len(tokens))[:len(tokens)]
+    if prosody is None:
+        prosody = match_line(tokens, heavy)
+    feet = prosody.get("feet") or []
+    foot_cuts = [int(foot["end"]) for foot in feet if "end" in foot]
+    if rhythm is None:
+        rhythm = rhythm_settings(heavy, tokens=tokens, bars=1, meter=meter,
+                                 foot_cuts=foot_cuts)
     words = _word_indices(text, len(tokens))
     first_word_syllables = words.count(0) if words else 0
     first_heavy = bool(heavy and heavy[0])
@@ -127,8 +163,19 @@ def build_line_plan(text: str, tokens: list[str], heavy: list[bool],
         "words": words,
         "start": _pickup(rules, meter, first_word_syllables, first_heavy,
                          second_heavy),
-        "inner_breaths": _inner_breath(rules, meter, tokens, heavy, words),
-        "ending": _ending(rules, meter, heavy, role, bayt),
+        "inner_breaths": _inner_breath(rules, meter, tokens, heavy, words,
+                                       foot_cuts),
+        "ending": _ending(rules, meter, heavy, role, bayt, prosody),
+        "foot_cuts": foot_cuts,
+        "prosody": {
+            "meter": prosody.get("meter"),
+            "scans": bool(prosody.get("scans")),
+            "feet": feet,
+            "foot_cuts": foot_cuts,
+            "irregular": list(prosody.get("irregular") or []),
+            "fallback": prosody.get("fallback"),
+        },
+        "rhythm": rhythm,
     }
 
 
@@ -137,19 +184,44 @@ def build_plan(line_records: list[dict], meter: str,
     """Build the whole ``line_plan`` block for intake.json."""
     loaded = profile or load_profile()
     rules = loaded["rules"]
+    vocab = load_vocab()
     lines: dict[str, dict] = {}
     for rec in line_records:
         text = rec.get("text") or ""
-        _tokens, heavy = weights(text)
+        tokens = list(rec.get("syllables") or [])
+        block = rec.get("prosody")
+        if not isinstance(block, dict) or not block.get("weights"):
+            block = analyze_text(
+                text, syllables=tokens,
+                bars=int(rec.get("est_bars") or 1), meter=meter,
+                vocab=vocab)
+        weights_text = str(block.get("weights") or "")
+        if len(weights_text) == len(tokens):
+            heavy = [ch == "H" for ch in weights_text]
+        else:
+            _tokens, heavy = weights(text)
+            heavy = (list(heavy) + [False] * len(tokens))[:len(tokens)]
         lines[rec["id"]] = build_line_plan(
-            text, list(rec.get("syllables") or []), heavy,
+            text, tokens, heavy,
             rec.get("role") or "sadr", int(rec.get("bayt") or 1),
-            meter, rules)
+            meter, rules, prosody=block, rhythm=block.get("rhythm"))
     starts = sum(1 for item in lines.values()
                  if item["start"].startswith("pickup"))
     inner = sum(1 for item in lines.values() if item["inner_breaths"])
     ends = [item["ending"] for item in lines.values()]
     total = max(1, len(lines))
+    meters: dict[str, int] = {}
+    for item in lines.values():
+        name = (item.get("prosody") or {}).get("meter")
+        if name:
+            meters[name] = meters.get(name, 0) + 1
+    meter_guess = (sorted(meters.items(),
+                          key=lambda pair: (-pair[1], pair[0]))[0][0]
+                   if meters else None)
+    scanned = sum(1 for item in lines.values()
+                  if (item.get("prosody") or {}).get("scans"))
+    irregular_lines = [lid for lid, item in lines.items()
+                       if (item.get("prosody") or {}).get("irregular")]
     return {
         "schema": "line_plan/1",
         "meter": meter,
@@ -166,6 +238,10 @@ def build_plan(line_records: list[dict], meter: str,
             "ending_run": ends.count("run"),
             "ending_rest_share": round(
                 sum(1 for end in ends if end.startswith("rest")) / total, 3),
+            "scanned": scanned,
+            "free": len(lines) - scanned,
+            "meter_guess": meter_guess,
+            "irregular_lines": irregular_lines,
         },
     }
 
@@ -246,10 +322,22 @@ def card_lines(line_plan: dict, line_records: list[dict],
                 f"{b['after_syl']} ({_beat(b['max_beats'])})" for b in breaths)
                 if breaths else "none")
             est = " estimated" if rec.get("estimated") else ""
+            pros = item.get("prosody") or {}
+            metre = pros.get("meter") or "free"
+            scans = "true" if pros.get("scans") else "false"
+            cuts = ",".join(str(value)
+                            for value in item.get("foot_cuts") or []) or "-"
+            rhythm = ",".join(sorted((item.get("rhythm") or {}).keys())) or "-"
+            irregular = pros.get("irregular") or []
+            irr_txt = (" irregular " + ",".join(str(value)
+                                                for value in irregular)
+                       if irregular else "")
             out.append(
                 f"  {number:3d}  {lid:18s} {str(rec.get('role') or ''):5s} "
                 f"bayt {int(rec.get('bayt') or 1):<2d} "
                 f"{int(rec.get('count') or 0):3d} syl  "
                 f"~{int(rec.get('est_bars') or 0)} bars{est}  {tokens}  "
-                f"start {start} | breath {breath} | end {item.get('ending')}")
+                f"start {start} | breath {breath} | end {item.get('ending')} | "
+                f"metre {metre} scans={scans} cuts {cuts} rhythm {rhythm}"
+                f"{irr_txt}")
     return out
