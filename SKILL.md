@@ -35,7 +35,7 @@ The loop, in order. Every accepted value is in `references/inputs.md`.
 Every song lives in one folder. `package_out.py` is the authority on what the
 package needs:
 
-- required: `lyrics.txt`, `lyrics_working.txt`, `brief.json`, `brief.md`,
+- required: `lyrics.txt`, `source.json`, `lyrics_working.txt`, `brief.json`, `brief.md`,
   `shape.json`, `shape.md`, `form_plan.json`, `lyrics_scan.json`, `intake.json`,
   `blueprint_skeleton.json`, `fill.json`, `song.abc`, `song.report.json`,
   `song.validation.abc`, `record.json`, `record.md`, `read_back.json`,

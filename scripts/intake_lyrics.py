@@ -32,7 +32,8 @@ from lyric_duration import (  # noqa: E402
     BARS_PER_PHRASE, MIN_INTRO_BARS, MIN_OUTRO_BARS, PLACEHOLDER_TEMPO,
     SHORT_LINE_BARS, SHORT_LINE_SYLLABLES, WIDE_LINE_BARS,
     WIDE_LINE_SYLLABLES, arabic_letters, bars_for_seconds, beats_per_bar,
-    duration_budget, window, window_status,
+    duration_budget, trade_line_bars_for, validate_shorter_trade, window,
+    window_status,
 )
 
 # Arabic short vowels and related marks.
@@ -717,7 +718,8 @@ def bar_syllable_ranges(line_id: str, count: int, bars: int,
 
 def build_plan_sections(out: dict, plan: dict,
                         recompose: set[str] | None = None,
-                        reserve: int = 0) -> list[dict]:
+                        reserve: int = 0,
+                        trade_bars: dict[str, int] | None = None) -> list[dict]:
     """Build Blueprint sections from a form_plan/1 document.
 
     The plan names the section order, bar budget, instrumental bars and any
@@ -774,18 +776,42 @@ def build_plan_sections(out: dict, plan: dict,
                     est = 1
                 raw = plan_line_bars.get(lid)
                 valid = isinstance(raw, int) and not isinstance(raw, bool)
+                accepted = (trade_bars is not None
+                            and lid in trade_bars
+                            and valid and raw == trade_bars[lid])
                 if valid and raw > 0:
-                    budget = max(raw, est) if est else raw
-                    if est and raw < est:
-                        plan_short[lid] = {
+                    if accepted:
+                        budget = raw
+                    else:
+                        budget = max(raw, est) if est else raw
+                        if est and raw < est:
+                            plan_short[lid] = {
+                                "line": lid,
+                                "section": sid,
+                                "syllables": int(rec.get("count") or 0),
+                                "bars": int(raw),
+                                "budget": int(est),
+                            }
+                    if (trade_bars is not None and lid in trade_bars
+                            and not accepted):
+                        row = {
                             "line": lid,
                             "section": sid,
                             "syllables": int(rec.get("count") or 0),
                             "bars": int(raw),
-                            "budget": int(est),
+                            "budget": int(trade_bars[lid]),
                         }
+                        plan_short[lid] = row
                 else:
                     budget = est
+                    if trade_bars is not None and lid in trade_bars:
+                        plan_short[lid] = {
+                            "line": lid,
+                            "section": sid,
+                            "syllables": int(rec.get("count") or 0),
+                            "bars": int(budget),
+                            "budget": int(trade_bars[lid]),
+                        }
                 if budget < 1 and rec.get("count"):
                     budget = 1
                 budgets.append(budget)
@@ -909,7 +935,8 @@ def build_skeleton(out: dict, form_plan: dict,
                    recompose: set[str] | None = None,
                    cadence_reserve: int = 0,
                    targets: dict | None = None,
-                   waivers: list | None = None) -> dict:
+                   waivers: list | None = None,
+                   trade_bars: dict[str, int] | None = None) -> dict:
     """Fill the mechanical parts: sections, bars and syl ranges.
 
     The form plan is required; the lyric headers no longer decide the form.
@@ -934,7 +961,8 @@ def build_skeleton(out: dict, form_plan: dict,
     if meta["maqam"] is None:
         meta.pop("maqam")
 
-    sections = build_plan_sections(out, form_plan, recompose, cadence_reserve)
+    sections = build_plan_sections(out, form_plan, recompose, cadence_reserve,
+                                   trade_bars=trade_bars)
     return {"meta": meta, "motifs": {}, "sections": sections}
 
 
@@ -1168,6 +1196,7 @@ def scan_mode(args) -> int:
     placeholder = bool(style.get("tempo_placeholder"))
     data = {
         "schema": "lyrics_scan/1",
+        "bars_needed": sum(int(row["est_bars"]) for row in lines_out),
         "parameters": {
             "key": style.get("suggested_key"),
             "maqam": style.get("maqam"),
@@ -1198,6 +1227,86 @@ def scan_mode(args) -> int:
     return 0
 
 
+def _scan_like(line_records: list[dict]) -> dict:
+    """The scan fields a trade check needs, built from the parsed lines."""
+    return {
+        "lines": [
+            {"id": rec["id"], "est_bars": int(rec.get("est_bars") or 0),
+             "syllables": int(rec.get("count") or 0)}
+            for rec in line_records
+        ],
+        "totals": {"syllables": sum(int(r.get("count") or 0)
+                                    for r in line_records)},
+    }
+
+
+def _check_trade(trade: dict, line_records: list[dict], meter: str):
+    """Validate a shorter_line trade and return (line_bars, cost, bars)."""
+    if not isinstance(trade, dict):
+        raise ValueError("duration.trade must be an object")
+    if not isinstance(trade.get("reason"), str) or not trade["reason"].strip():
+        raise ValueError("duration.trade.reason is required")
+    if trade.get("accepted_by") not in ("owner", "assumption"):
+        raise ValueError(
+            "duration.trade.accepted_by must be owner or assumption")
+    checked = validate_shorter_trade(trade, _scan_like(line_records), meter)
+    return checked["line_bars"], checked["beats_per_syllable"], checked["bars"]
+
+
+def default_form_plan(sections: list[dict], line_records: list[dict],
+                      brief: dict) -> tuple[dict, dict | None]:
+    """Build form_plan/1 from lyric tags, scan floors and an accepted trade."""
+    params = brief.get("parameters") or {}
+    meter = str(params.get("meter") or "4/4")
+    duration = brief.get("duration") if isinstance(
+        brief.get("duration"), dict) else {}
+    trade = duration.get("trade")
+    trade_bars = None
+    trade_info = None
+    if isinstance(trade, dict) and trade.get("kind") == "shorter_line":
+        bars, cost, total = _check_trade(trade, line_records, meter)
+        trade_bars = bars
+        trade_info = {"bars": total, "beats_per_syllable": cost,
+                      "line_bars": bars}
+    out_sections = []
+    line_bars: dict[str, int] = {}
+    for sec in sections:
+        recs = [r for r in line_records if r["section"] == sec["key"]]
+        before = max(0, int(sec.get("instrumental_before") or 0))
+        after = max(0, int(sec.get("instrumental_after") or 0))
+        entry = {
+            "id": sec["key"],
+            "name": sec["name"],
+            "kind": sec["kind"],
+            "source": sec["key"],
+        }
+        if recs:
+            counts = {}
+            for rec in recs:
+                lid = rec["id"]
+                floor = int(rec.get("est_bars") or 0) or 1
+                counts[lid] = int(trade_bars.get(lid, floor)
+                                  if trade_bars else floor)
+            vocal = sum(counts.values())
+            entry["bars"] = before + vocal + after
+            entry["vocal_bars"] = vocal
+            if before:
+                entry["instrumental_before"] = before
+            if after:
+                entry["instrumental_after"] = after
+            line_bars.update(counts)
+        else:
+            entry["bars"] = int(sec.get("est_bars") or before + after)
+            if before:
+                entry["instrumental_before"] = before
+            if after:
+                entry["instrumental_after"] = after
+        out_sections.append(entry)
+    plan = {"schema": "form_plan/1", "sections": out_sections,
+            "line_bars": line_bars}
+    return plan, trade_info
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--in", dest="inp", default=None,
@@ -1219,6 +1328,10 @@ def main() -> int:
                     help="form_plan/1 JSON: section order, bar budgets, "
                          "instrumental bars and copy/tag structure "
                          "(required for a build)")
+    ap.add_argument("--default-form", action="store_true",
+                    help="build form_plan.json from lyric section tags and "
+                         "the scan's est_bars (or an accepted shorter_line "
+                         "trade); no shape.json needed")
     ap.add_argument("--recompose", action="append", default=[], metavar="SECTION_ID",
                     help="emit a normal (bars + syl) section instead of same_as "
                          "for this section id; repeat or comma-separate ids")
@@ -1252,7 +1365,7 @@ def main() -> int:
 
     if not args.inp:
         ap.error("--in is required for a build")
-    if not args.form_plan:
+    if not args.form_plan and not args.default_form:
         print("[no_form_plan] intake needs a form plan; the lyric headers do "
               "not decide the form", file=sys.stderr)
         return 1
@@ -1263,6 +1376,80 @@ def main() -> int:
         with open(args.inp, encoding="utf-8") as f:
             text = f.read()
     text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    if args.default_form and not args.form_plan:
+        pre_brief = {}
+        if args.brief:
+            if not os.path.exists(args.brief):
+                print(f"[bad_brief] missing {args.brief}", file=sys.stderr)
+                return 2
+            try:
+                pre_brief = load_json(args.brief)
+            except Exception as exc:
+                print(f"[bad_brief] bad brief {args.brief}: {exc}",
+                      file=sys.stderr)
+                return 2
+        pre_style = style_from_params(pre_brief.get("parameters") or {})
+        pre_tempo = int(pre_style.get("tempo_default") or PLACEHOLDER_TEMPO)
+        pre_sections, pre_lines = read_lyrics(text, pre_tempo)
+        pre_letters = sum(int(r.get("letters") or 0) for r in pre_lines)
+        assign_roles(pre_sections, pre_lines, pre_tempo,
+                     bool(window_status(pre_letters) != "legacy"))
+        try:
+            plan_obj, trade_info = default_form_plan(
+                pre_sections, pre_lines, pre_brief)
+        except ValueError as exc:
+            print(f"[default-form] {exc}", file=sys.stderr)
+            return 2
+        _pre_trade = (((pre_brief.get("duration") or {}).get("trade"))
+                      if isinstance(pre_brief.get("duration"), dict) else None)
+        if isinstance(_pre_trade, dict) and _pre_trade.get("kind") != "shorter_line":
+            if not isinstance(_pre_trade.get("reason"), str) \
+                    or not _pre_trade["reason"].strip():
+                print("[default-form] duration.trade.reason is required",
+                      file=sys.stderr)
+                return 2
+            if _pre_trade.get("accepted_by") not in ("owner", "assumption"):
+                print("[default-form] duration.trade.accepted_by must be owner "
+                      "or assumption", file=sys.stderr)
+                return 2
+        pre_duration = (pre_brief.get("duration")
+                        if isinstance(pre_brief.get("duration"), dict) else {})
+        ceiling = pre_duration.get("ceiling_seconds")
+        pre_params = pre_brief.get("parameters") or {}
+        tempo_value = pre_params.get("tempo")
+        if (isinstance(ceiling, int) and not isinstance(ceiling, bool)
+                and isinstance(tempo_value, int)
+                and not isinstance(tempo_value, bool) and tempo_value > 0):
+            total_bars = sum(int(sec.get("bars") or 0)
+                             for sec in plan_obj["sections"])
+            seconds = (total_bars * beats_per_bar(
+                str(pre_params.get("meter") or "4/4")) * 60.0 / tempo_value)
+            trade = pre_duration.get("trade")
+            longer_ok = bool(str(pre_duration.get("allow_long") or "").strip())
+            if isinstance(trade, dict) and trade.get("kind") == "longer_ceiling":
+                longer_ok = True
+            if seconds > ceiling + 1e-9 and not longer_ok:
+                print(
+                    f"[default-form] {total_bars} bars at {tempo_value} BPM "
+                    f"= {int(round(seconds))} s, over the {ceiling} s ceiling. "
+                    "Record one trade in duration.trade before writing a "
+                    "fill: widen_tempo, longer_ceiling, or shorter_line with "
+                    "line_bars and cost.", file=sys.stderr)
+                return 2
+        plan_dir = os.path.dirname(os.path.abspath(args.out))
+        os.makedirs(plan_dir, exist_ok=True)
+        plan_path = os.path.join(plan_dir, "form_plan.json")
+        with open(plan_path, "w", encoding="utf-8") as f:
+            json.dump(plan_obj, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        args.form_plan = plan_path
+        print(f"[default-form] wrote {plan_path} "
+              f"({len(plan_obj['sections'])} sections)")
+        if trade_info is not None:
+            print(f"[default-form] shorter_line trade accepted: "
+                  f"{len(trade_info['line_bars'])} lines, cost "
+                  f"{trade_info['beats_per_syllable']:g} beats per syllable")
 
     try:
         form_plan = load_json(args.form_plan)
@@ -1424,10 +1611,23 @@ def main() -> int:
         os.path.dirname(os.path.abspath(args.out)), "blueprint_skeleton.json")
     if not 0 <= args.cadence_reserve <= 2:
         ap.error("--cadence-reserve must be 0, 1 or 2")
+    brief_duration = (brief.get("duration")
+                      if isinstance(brief.get("duration"), dict) else {})
+    trade = brief_duration.get("trade")
+    trade_bars = None
+    trade_cost = None
+    if isinstance(trade, dict) and trade.get("kind") == "shorter_line":
+        try:
+            trade_bars, trade_cost, _trade_total = _check_trade(
+                trade, line_records, meter_text)
+        except ValueError as exc:
+            print(f"[trade] {exc}", file=sys.stderr)
+            return 2
     skeleton = build_skeleton(out, form_plan, recompose=recompose,
                               cadence_reserve=args.cadence_reserve,
                               targets=brief.get("targets") or {},
-                              waivers=brief.get("waivers") or [])
+                              waivers=brief.get("waivers") or [],
+                              trade_bars=trade_bars)
     actual_bars = _skeleton_bar_count(skeleton)
     totals["est_bars"] = actual_bars
     budget["skeleton_bars"] = actual_bars
@@ -1496,6 +1696,9 @@ def main() -> int:
         print(f"CEILING {budget['ceiling_seconds']} s; skeleton "
               f"{budget['skeleton_seconds']:.0f} s ({tail})")
     print(f"SKELETON {skeleton_path}  (fill voc/ins; syl is an optional override)")
+    if trade_bars is not None and trade_cost is not None:
+        print(f"TRADE shorter_line: {len(trade_bars)} lines, cost "
+              f"{trade_cost:g} beats per syllable")
     for row in (density.get("warnings") or []) + (density.get("errors") or []):
         print(f"[density] {row['line']}: {row['syllables']} syllables in "
               f"{row['bars']} bar(s); budget is {row['budget']} bars")

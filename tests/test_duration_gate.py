@@ -66,6 +66,28 @@ class DurationGateTests(unittest.TestCase):
             })
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
 
+    def test_a_longer_ceiling_trade_is_the_new_way_past(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_song(tmp)
+            p = run_gate(tmp, paths, {
+                "ceiling_seconds": 12,
+                "trade": {
+                    "kind": "longer_ceiling",
+                    "reason": "the owner asked for a long tail",
+                    "old": "12 s ceiling",
+                    "new": "27 s",
+                    "accepted_by": "owner",
+                },
+            })
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_duration_over_names_the_trade_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_song(tmp)
+            p = run_gate(tmp, paths, {"ceiling_seconds": 12})
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("duration.trade", p.stdout)
+
     def test_under_the_ceiling_is_silent(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = write_song(tmp)

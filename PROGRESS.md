@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.11`
 Plan: `docs/PLAN_0.3.11.md`
-Last updated: 2026-12-17   Tests: W1 subset green; full suite 572 passed, 7 skipped, 20 subtests passed before W2
-Last: W2 save source lyrics verbatim and check the working copy against source.json.
-Next: W3 resolve length before writing; always write the room table.
+Last updated: 2026-12-17   Tests: full suite green, 586 passed, 7 skipped, 20 subtests passed
+Last: W3 resolve length before writing; always write the room table.
+Next: W4 composer writes pitches; tool owns bars and counting.
 
 The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
 
@@ -13,7 +13,7 @@ The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
 - [x] W0 baseline: branch, review evidence, `pre-0.3.11`, plan/progress
 - [x] W1 gate policy: mechanical blocks, craft reports
 - [x] W2 save source lyrics and check against them
-- [ ] W3 resolve length before writing; always write the room table
+- [x] W3 resolve length before writing; always write the room table
 - [ ] W4 composer writes pitches; tool owns bars and counting
 - [ ] W5 prosody, metre and rhythm settings feed the writer
 - [ ] W6 short default path, compact report, opt-in full review

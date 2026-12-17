@@ -15,7 +15,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lyric_duration import beats_per_bar  # noqa: E402
+from lyric_duration import (  # noqa: E402
+    TRADE_ACCEPTED_BY, TRADE_KINDS, beats_per_bar, scan_bars_needed,
+    trade_total_bars, validate_shorter_trade,
+)
 from style_targets import STATUSES, TARGETS, TESTS  # noqa: E402
 
 FILES = {
@@ -256,6 +259,17 @@ def render_brief(brief):
         reason = duration.get("allow_long")
         if isinstance(reason, str) and reason.strip():
             out.append(f"- **Length override:** {reason.strip()}")
+        trade = duration.get("trade")
+        if isinstance(trade, dict):
+            cost = ""
+            if isinstance(trade.get("cost"), dict):
+                value = trade["cost"].get("beats_per_syllable")
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    cost = f"; cost {value:g} beats per syllable"
+            out.append(
+                f"- **Length trade:** {trade.get('kind')} "
+                f"({trade.get('accepted_by', 'owner')}): "
+                f"{trade.get('reason')}{cost}")
     if len(out) > 2:
         out.append("")
     out.append("## Lines")
@@ -463,6 +477,50 @@ def _check_parameter(key, value):
             raise BriefError("parameter tempo must be an integer in 20..300")
 
 
+def _validate_trade(duration):
+    """Validate duration.trade structure; return the trade or None."""
+    trade = duration.get("trade")
+    if trade is None:
+        return None
+    if not isinstance(trade, dict):
+        raise BriefError("duration.trade must be an object")
+    kind = trade.get("kind")
+    if kind not in TRADE_KINDS:
+        raise BriefError(
+            "duration.trade.kind must be one of: " + ", ".join(TRADE_KINDS))
+    if not _is_text(trade.get("reason")):
+        raise BriefError("duration.trade.reason is required")
+    for key in ("old", "new"):
+        if key in trade and not _is_text(trade.get(key)):
+            raise BriefError(f"duration.trade.{key} must be non-empty text")
+    if trade.get("accepted_by") not in TRADE_ACCEPTED_BY:
+        raise BriefError(
+            "duration.trade.accepted_by must be owner or assumption")
+    if kind == "shorter_line":
+        line_bars = trade.get("line_bars")
+        if not isinstance(line_bars, dict) or not line_bars:
+            raise BriefError(
+                "a shorter_line trade needs duration.trade.line_bars")
+        for lid, bars in line_bars.items():
+            if (not isinstance(lid, str) or not lid.strip()
+                    or not isinstance(bars, int) or isinstance(bars, bool)
+                    or bars <= 0):
+                raise BriefError(
+                    "duration.trade.line_bars must map a line id to a "
+                    "positive integer")
+        cost = trade.get("cost")
+        if not isinstance(cost, dict) or "beats_per_syllable" not in cost:
+            raise BriefError(
+                "a shorter_line trade needs cost.beats_per_syllable")
+        value = cost.get("beats_per_syllable")
+        if (not isinstance(value, (int, float)) or isinstance(value, bool)
+                or value <= 0):
+            raise BriefError(
+                "duration.trade.cost.beats_per_syllable must be a positive "
+                "number")
+    return trade
+
+
 def validate_brief(brief, require_parameters=False, require_duration=False,
                    require_style=False):
     """Return None or raise BriefError with one line."""
@@ -498,18 +556,23 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
         unknown = [key for key in duration
                    if key not in ("min_seconds", "max_seconds",
                                   "ceiling_seconds", "natural_seconds",
-                                  "bar_budget", "allow_long")]
+                                  "bar_budget", "allow_long", "trade")]
         if unknown:
             raise BriefError(
                 "unknown duration key: " + ", ".join(sorted(unknown)))
+        # Owner length bounds are optional.  When the owner gave no length,
+        # both fields are omitted; never invent them.
         for key in ("min_seconds", "max_seconds"):
+            if key not in duration:
+                continue
             value = duration.get(key)
             if not isinstance(value, int) or isinstance(value, bool):
                 raise BriefError(f"duration.{key} must be an integer")
             if not 30 <= value <= 1800:
                 raise BriefError(
                     f"duration.{key} must be an integer in 30..1800")
-        if duration["min_seconds"] >= duration["max_seconds"]:
+        if ("min_seconds" in duration and "max_seconds" in duration
+                and duration["min_seconds"] >= duration["max_seconds"]):
             raise BriefError(
                 "duration.min_seconds must be less than max_seconds")
         ceiling = duration.get("ceiling_seconds")
@@ -536,7 +599,12 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
         if reason is not None and not _is_text(reason):
             raise BriefError(
                 "duration.allow_long must be a non-empty reason")
-        if duration["max_seconds"] > ceiling and reason is None:
+        trade = _validate_trade(duration)
+        longer_reason = (trade.get("reason") if trade
+                         and trade.get("kind") == "longer_ceiling" else None)
+        if ("max_seconds" in duration
+                and duration["max_seconds"] > ceiling
+                and reason is None and longer_reason is None):
             raise BriefError(
                 f"duration.max_seconds {duration['max_seconds']} s is above "
                 f"the lyric ceiling {ceiling} s: the words cannot carry that "
@@ -776,10 +844,29 @@ def cmd_check_brief(args):
     if args.allow_long is not None and not reason:
         print("[brief] --allow-long needs a reason", file=sys.stderr)
         return 1
-    if reason and isinstance(brief.get("duration"), dict):
-        brief["duration"]["allow_long"] = reason
+    if reason:
+        duration = brief.get("duration")
+        if not isinstance(duration, dict):
+            print("[brief] --allow-long needs a duration block in brief.json",
+                  file=sys.stderr)
+            return 1
+        ceiling = duration.get("ceiling_seconds")
+        old = (f"ceiling {ceiling} s" if isinstance(ceiling, int)
+               else "old ceiling")
+        high = duration.get("max_seconds")
+        new = (f"{high} s max" if isinstance(high, int)
+               else "longer ceiling accepted")
+        accepted = getattr(args, "accepted_by", None) or "owner"
+        duration["allow_long"] = reason
+        duration["trade"] = {
+            "kind": "longer_ceiling",
+            "reason": reason,
+            "old": old,
+            "new": new,
+            "accepted_by": accepted,
+        }
         save(paths(d)["brief"], brief)
-        print(f"[brief] recorded allow-long: {reason}")
+        print(f"[brief] recorded longer_ceiling trade: {reason}")
     try:
         validate_brief(brief, require_parameters=args.require_parameters,
                        require_duration=args.require_duration,
@@ -787,39 +874,88 @@ def cmd_check_brief(args):
     except BriefError as exc:
         print(f"[brief] {exc}", file=sys.stderr)
         return 1
-    budget_path = os.path.join(d, "budget.json")
-    if os.path.exists(budget_path):
-        try:
-            budget = load(budget_path)
-        except (SystemExit, OSError, json.JSONDecodeError) as exc:
-            print(f"[brief] bad budget.json: {exc}", file=sys.stderr)
-            return 1
-        params = brief.get("parameters") or {}
-        duration = brief.get("duration") or {}
-        bars = budget.get("bars_needed")
-        ceiling = (duration.get("ceiling_seconds")
-                   if isinstance(duration, dict) else None)
-        tempo = params.get("tempo")
-        meter = params.get("meter") or "4/4"
-        if (isinstance(bars, int) and not isinstance(bars, bool)
-                and bars > 0
-                and isinstance(ceiling, int) and not isinstance(ceiling, bool)
-                and isinstance(tempo, int) and not isinstance(tempo, bool)
-                and tempo > 0):
-            beats = beats_per_bar(str(meter))
-            if beats > 0:
-                seconds = bars * beats * 60.0 / tempo
-                if seconds > ceiling + 1e-9:
-                    print(
-                        f"[brief] tempo {tempo} BPM does not fit {bars} bars "
-                        f"in {ceiling} s ({int(round(seconds))} s); rerun "
-                        "scripts/song_budget.py and pick a fitting tempo or "
-                        "widen the range with a recorded assumption",
-                        file=sys.stderr)
-                    return 1
-    print(f"[brief] ok: {d}")
-    return 0
 
+    params = brief.get("parameters") or {}
+    duration = brief.get("duration") if isinstance(
+        brief.get("duration"), dict) else {}
+    trade = duration.get("trade")
+    allow_long = str(duration.get("allow_long") or "").strip()
+    if allow_long:
+        if (not isinstance(trade, dict)
+                or trade.get("kind") != "longer_ceiling"
+                or str(trade.get("reason") or "").strip() != allow_long):
+            print("[brief] duration.allow_long needs a matching longer_ceiling "
+                  "duration.trade; run check-brief --allow-long \"why\"",
+                  file=sys.stderr)
+            return 1
+    scan = _load_scan(d)
+    if scan is not None and not isinstance(scan, dict):
+        print("[brief] bad lyrics_scan.json: must be an object", file=sys.stderr)
+        return 1
+    bars = None
+    trade_cost = None
+    if scan is not None:
+        bars = scan_bars_needed(scan)
+        if isinstance(trade, dict) and trade.get("kind") == "shorter_line":
+            meter = params.get("meter") or "4/4"
+            try:
+                checked = validate_shorter_trade(trade, scan, str(meter))
+            except ValueError as exc:
+                print(f"[brief] {exc}", file=sys.stderr)
+                return 1
+            bars = checked["bars"]
+            trade_cost = checked["beats_per_syllable"]
+    else:
+        # Compatibility for old song folders with a written budget card but
+        # no scan.  The scan path above never needs budget.json.
+        budget_path = os.path.join(d, "budget.json")
+        if os.path.exists(budget_path):
+            try:
+                budget = load(budget_path)
+            except (SystemExit, OSError, json.JSONDecodeError) as exc:
+                print(f"[brief] bad budget.json: {exc}", file=sys.stderr)
+                return 1
+            raw_bars = budget.get("bars_needed")
+            if isinstance(raw_bars, int) and not isinstance(raw_bars, bool):
+                bars = raw_bars
+    ceiling = duration.get("ceiling_seconds")
+    tempo = params.get("tempo")
+    meter = params.get("meter") or "4/4"
+    if (bars is not None and isinstance(bars, int) and bars > 0
+            and isinstance(ceiling, int) and not isinstance(ceiling, bool)
+            and isinstance(tempo, int) and not isinstance(tempo, bool)
+            and tempo > 0):
+        beats = beats_per_bar(str(meter))
+        if beats > 0:
+            seconds = bars * beats * 60.0 / tempo
+            longer_ok = (allow_long or
+                         (isinstance(trade, dict)
+                          and trade.get("kind") == "longer_ceiling"))
+            if seconds > ceiling + 1e-9 and not longer_ok:
+                detail = ""
+                if isinstance(trade, dict) and trade.get("kind") == "shorter_line":
+                    detail = (f"; the shorter_line trade leaves {bars} bars "
+                              f"at {int(round(seconds))} s")
+                print(
+                    f"[brief] tempo {tempo} BPM does not fit {bars} bars "
+                    f"in {ceiling} s ({int(round(seconds))} s){detail}; "
+                    "rerun scripts/song_budget.py and pick one trade from "
+                    "the TRADE card: widen tempo, longer ceiling, or an "
+                    "explicit shorter_line trade with line_bars and cost",
+                    file=sys.stderr)
+                return 1
+    print(f"[brief] ok: {d}")
+    if isinstance(trade, dict):
+        cost = ""
+        if isinstance(trade.get("cost"), dict):
+            value = trade["cost"].get("beats_per_syllable")
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                cost = f"; cost {value:g} beats per syllable"
+        elif trade_cost is not None:
+            cost = f"; cost {trade_cost:g} beats per syllable"
+        print(f"[brief] trade: {trade.get('kind')} "
+              f"({trade.get('accepted_by', 'owner')}){cost}")
+    return 0
 
 def cmd_render_brief(args):
     d = song_dir(args)
@@ -1479,6 +1615,41 @@ def _fit_vocal_bars(form_plan, scan):
     return changes, unmatched, zero
 
 
+def _apply_shorter_trade(form_plan, scan, trade_line_bars):
+    """Write the accepted shorter bars into the form plan exactly."""
+    changes = []
+    line_bars = {}
+    scan_index = _scan_section_bars(scan)
+    lines_by_section = _scan_line_budgets(scan)
+    for sec in form_plan.get("sections", []):
+        key, needed = _match_scan_key(sec, scan_index)
+        if key is None:
+            continue
+        rows = lines_by_section.get(key) or []
+        if not rows:
+            continue
+        counts = {lid: int(trade_line_bars.get(lid, est))
+                  for lid, est in rows}
+        target = sum(counts.values())
+        before = max(0, int(sec.get("instrumental_before") or 0))
+        after = max(0, int(sec.get("instrumental_after") or 0))
+        old_bars = int(sec.get("bars") or 0)
+        old_vocal = sec.get("vocal_bars")
+        if old_vocal is None:
+            old_vocal = max(0, old_bars - before - after)
+        old_vocal = int(old_vocal)
+        if old_vocal != target:
+            sec["vocal_bars"] = target
+            sec["bars"] = old_bars + (target - old_vocal)
+            changes.append({
+                "id": sec.get("id"), "from": old_vocal, "to": target,
+                "added": target - old_vocal, "trade": True,
+            })
+        line_bars.update(counts)
+    form_plan["line_bars"] = line_bars
+    return changes, line_bars
+
+
 def _slowest_fitting_tempo(total_bars, meter, ceiling):
     """Smallest integer BPM whose total bars fit the ceiling."""
     beats = beats_per_bar(str(meter))
@@ -1529,6 +1700,19 @@ def cmd_form_plan(args):
         return {"schema": "form_plan/1", "sections": sections}
 
     plan = shape_to_plan(shape)
+    brief = load(p["brief"], EMPTY["brief"])
+    params = brief.get("parameters") or {}
+    duration = brief.get("duration") if isinstance(
+        brief.get("duration"), dict) else {}
+    trade = duration.get("trade")
+    shorter_trade = (trade if isinstance(trade, dict)
+                     and trade.get("kind") == "shorter_line" else None)
+    if isinstance(trade, dict):
+        try:
+            _validate_trade(duration)
+        except BriefError as exc:
+            print(f"[form-plan] {exc}", file=sys.stderr)
+            return 2
 
     # Fit the lyric budget before writing anything: a form plan that cannot
     # hold its words is the root of the density spiral.
@@ -1540,8 +1724,26 @@ def cmd_form_plan(args):
         scan = None
         print("[form-plan] no lyrics.txt to scan; cannot guard lyric budget")
     changes, unmatched, zero = [], [], []
+    trade_cost = None
     if scan:
-        if keep_flag:
+        if shorter_trade is not None:
+            meter = params.get("meter") or "4/4"
+            try:
+                checked = validate_shorter_trade(
+                    shorter_trade, scan, str(meter))
+            except ValueError as exc:
+                print(f"[form-plan] {exc}", file=sys.stderr)
+                return 2
+            changes, line_bars = _apply_shorter_trade(
+                plan, scan, checked["line_bars"])
+            trade_cost = checked["beats_per_syllable"]
+            for ch in changes:
+                print(f"[form-plan] {ch['id']}: vocal_bars {ch['from']} -> "
+                      f"{ch['to']} ({ch['added']:+d} bars) by shorter_line "
+                      "trade")
+            print(f"[form-plan] shorter_line trade: {len(checked['line_bars'])}"
+                  f" line(s), cost {trade_cost:g} beats per syllable")
+        elif keep_flag:
             trial = shape_to_plan(shape)
             short_changes, unmatched, zero = _fit_vocal_bars(trial, scan)
             if short_changes:
@@ -1565,13 +1767,14 @@ def cmd_form_plan(args):
                      if kind_by_id.get(uid) not in instrumental_kinds]
         total_bars = sum(int(s.get("bars") or 0)
                          for s in plan.get("sections") or [])
-        brief = load(p["brief"], EMPTY["brief"])
-        params = brief.get("parameters") or {}
-        duration = brief.get("duration") or {}
         tempo = params.get("tempo")
         meter = params.get("meter") or "4/4"
         ceiling = duration.get("ceiling_seconds")
+        longer_ceiling = (trade.get("reason") if isinstance(trade, dict)
+                          and trade.get("kind") == "longer_ceiling" else "")
         allow_long = str(duration.get("allow_long") or "").strip()
+        if not allow_long and isinstance(longer_ceiling, str):
+            allow_long = longer_ceiling.strip()
         seconds = None
         if tempo and ceiling:
             try:
@@ -1727,7 +1930,10 @@ def build_parser():
     p.add_argument("--require-duration", action="store_true",
                    help="require the duration block")
     p.add_argument("--allow-long", default=None, metavar="REASON",
-                   help="record why max_seconds may exceed the lyric ceiling")
+                   help="record a longer_ceiling trade and its reason")
+    p.add_argument("--accepted-by", choices=("owner", "assumption"),
+                   default="owner",
+                   help="who accepted the --allow-long trade")
     p.add_argument("--require-style", action="store_true",
                    help="require the spine and the style-term ledger")
     p.set_defaults(func=cmd_check_brief)

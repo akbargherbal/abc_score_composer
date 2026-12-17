@@ -201,7 +201,8 @@ targets. A repeated section named exactly the same gets `same_as` with a new
 - If the growth would be over the brief's `ceiling_seconds`, neither output
   file is written, the command exits 2, and the message gives the bars, seconds,
   ceiling and the slowest fitting tempo or instruction to widen the range.
-  A non-empty `duration.allow_long` allows the written growth.
+  A recorded `longer_ceiling` trade (or legacy `allow_long`) allows it; a
+  matching `shorter_line` trade sets `line_bars` and bars.
 - `instrumental_before`, `instrumental_after`, `pickup` carry no `syl`/vocal
   notes. `pickup` is a leading instrumental bar, not a vocal anacrusis.
   `vocal_bars` is used when `bars` is omitted; otherwise the vocal span is

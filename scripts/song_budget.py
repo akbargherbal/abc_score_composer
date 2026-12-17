@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -78,7 +79,7 @@ def tempo_table(scan: dict, ceiling_seconds: float, meter: str,
                 step: float = 1) -> list[dict]:
     """One row per tempo: bars_needed, seconds, fit, and room per syllable.
 
-    ``beats/syllable`` is the honest answer to "is there room for melisma?".
+    ``beats per syllable`` is the honest answer to "is there room for melisma?".
     The slowest fitting tempo is marked ``recommended``: it is the cheapest
     clock that keeps the words inside their ceiling without cutting bars.
     """
@@ -226,6 +227,63 @@ def print_card(budget: dict, out: str | None) -> None:
         print(f"[budget] wrote {out}")
 
 
+def trade_card(budget: dict, scan: dict) -> str:
+    """One card with the three ways out of a length conflict and their prices."""
+    bars = int(budget["bars_needed"])
+    ceiling = float(budget["ceiling_seconds"])
+    tempo = float(budget["tempo"])
+    meter = budget["meter"]
+    beats = beats_per_bar(meter)
+    syllables = int(budget.get("scan_syllables") or 0)
+    lines = len(scan.get("lines") or [])
+    chosen_s = float(budget.get("chosen_tempo_seconds") or 0)
+    old_cost = (bars * beats / syllables) if syllables else None
+    fit_tempo = int(math.ceil(bars * beats * 60.0 / ceiling - 1e-9))
+    lo, hi = budget.get("tempo_range") or (90, 115)
+    out = [
+        (f"TRADE: {tempo_text(tempo)} BPM needs {bars} bars = "
+         f"{int(round(chosen_s))} s; ceiling is {budget['ceiling_seconds']} s "
+         f"(+{max(0, int(round(chosen_s - ceiling)))} s)."),
+    ]
+    if float(lo) <= fit_tempo <= float(hi):
+        out.append(
+            f"  1. widen tempo: the slowest fitting tempo is {fit_tempo} BPM "
+            f"(inside {tempo_text(lo)}-{tempo_text(hi)}).")
+    else:
+        edge = "down" if fit_tempo < float(lo) else "up"
+        new_lo = min(float(lo), float(fit_tempo)) if edge == "down" else float(lo)
+        new_hi = max(float(hi), float(fit_tempo)) if edge == "up" else float(hi)
+        out.append(
+            f"  1. widen tempo: widen the range {tempo_text(lo)}-{tempo_text(hi)}"
+            f" {edge} to {tempo_text(new_lo)}-{tempo_text(new_hi)} so the "
+            f"slowest fitting tempo {fit_tempo} BPM is allowed.")
+    need_s = int(round(chosen_s))
+    out.append(
+        f"  2. longer ceiling: keep all {bars} bars at {tempo_text(tempo)} BPM "
+        f"and raise the ceiling {budget['ceiling_seconds']} s "
+        f"({clock(ceiling)}) to {need_s} s ({clock(need_s)}).")
+    fit_bars = max(1, int(math.floor(ceiling * tempo / (60.0 * beats)
+                                     + 1e-9)))
+    cut = max(0, bars - fit_bars)
+    per_line = (cut / lines) if lines else None
+    new_per_line = (fit_bars / lines) if lines else None
+    per_text = (f", about {per_line:.2f} bar/line over {lines} lines"
+                if per_line is not None else "")
+    line_text = (f"; {new_per_line:.2f} bars/line"
+                 if new_per_line is not None else "")
+    if syllables:
+        new_cost = fit_bars * beats / syllables
+        cost_text = f"{new_cost:.2f} beats per syllable"
+        if old_cost is not None:
+            cost_text += f" (was {old_cost:.2f})"
+    else:
+        cost_text = "beats per syllable not measured"
+    out.append(
+        f"  3. shorter lines: cut {bars} -> {fit_bars} bars "
+        f"(-{cut}{per_text}{line_text}); cost {cost_text}.")
+    return "\n".join(out)
+
+
 def write_budget(budget: dict, path: str, lyrics: str) -> None:
     record = {"lyrics": lyrics, **budget}
     folder = os.path.dirname(os.path.abspath(path))
@@ -254,8 +312,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--quantile", type=float, default=DEFAULT_CAP_QUANTILE,
                     choices=[0.9, 0.95, 0.975],
                     help="p95 envelope by default")
-    ap.add_argument("-o", "--out", default=None,
-                    help="write a budget/1 JSON here (default: print only)")
+    ap.add_argument("-o", "--out", default="budget.json",
+                    help="write a budget/1 JSON here (default: budget.json)")
     args = ap.parse_args(argv)
 
     if not os.path.isfile(args.lyrics):
@@ -294,27 +352,29 @@ def main(argv: list[str] | None = None) -> int:
               f"{args.lyrics}", file=sys.stderr)
         return 2
 
-    if scan is not None and not budget.get("chosen_tempo_fits"):
-        print_card(budget, None)
-        rec = budget.get("recommended_tempo")
-        lo, hi = budget["tempo_range"]
-        head = (f"[budget] {tempo_text(args.tempo)} BPM does not fit "
-                f"{budget['bars_needed']} bars: "
-                f"{budget['chosen_tempo_seconds']} s exceeds the "
-                f"{budget['ceiling_seconds']} s ceiling.")
-        if rec is not None:
-            print(f"{head} The slowest fitting tempo in range is {rec} BPM. "
-                  "Choose a fitting tempo or widen the range with a recorded "
-                  "reason.", file=sys.stderr)
-        else:
-            print(f"{head} No tempo in {tempo_text(lo)}-{tempo_text(hi)} fits. "
-                  "Widen the tempo range with a recorded reason; do not cut "
-                  "bars.", file=sys.stderr)
-        return 2
-
+    # The room table is always written before any exit, including a no-fit
+    # exit.  A failed check must still leave its evidence on disk.
     if args.out:
         write_budget(budget, args.out, args.lyrics)
     print_card(budget, args.out)
+
+    if scan is not None and not budget.get("chosen_tempo_fits"):
+        print(trade_card(budget, scan))
+        rec = budget.get("recommended_tempo")
+        if rec is not None:
+            print(f"[budget] {tempo_text(args.tempo)} BPM does not fit "
+                  f"{budget['bars_needed']} bars: "
+                  f"{budget['chosen_tempo_seconds']} s exceeds the "
+                  f"{budget['ceiling_seconds']} s ceiling. "
+                  f"The slowest fitting tempo in range is {rec} BPM.",
+                  file=sys.stderr)
+        else:
+            print(f"[budget] {tempo_text(args.tempo)} BPM does not fit "
+                  f"{budget['bars_needed']} bars: "
+                  f"{budget['chosen_tempo_seconds']} s exceeds the "
+                  f"{budget['ceiling_seconds']} s ceiling. "
+                  "Choose one of the three TRADE choices.", file=sys.stderr)
+        return 2
     return 0
 
 

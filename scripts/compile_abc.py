@@ -1491,6 +1491,10 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         actual = float(duration.get("file_seconds")
                        or duration.get("predicted_seconds") or 0)
         reason = str((duration or {}).get("allow_long") or "").strip()
+        trade = (duration or {}).get("trade")
+        if not reason and isinstance(trade, dict) \
+                and trade.get("kind") == "longer_ceiling":
+            reason = str(trade.get("reason") or "").strip()
         if actual > ceiling and not reason:
             over = round(actual - ceiling, 1)
             cut = bars_for_seconds(over, tempo, f"{meter[0]}/{meter[1]}")
@@ -1502,7 +1506,8 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                             f"ceiling is {ceiling} s (+{over:.0f} s). Trim "
                             f"about {cut} non-vocal bars, return to the "
                             "brief for a fitting tempo or wider range, or "
-                            "record why in duration.allow_long"),
+                            "record the chosen trade in duration.trade "
+                            "(longer_ceiling with a reason and allow_long)"),
                 }],
                 "warnings": warnings,
                 "sections": [],
