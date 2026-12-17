@@ -1,0 +1,20 @@
+{"at": "2026-12-17T13:49:23Z", "inputs": {"brief.json": "f06124b319334b8b175e9a05f45230f42d65d5e2e2e96714bf52393b00a177ef", "input.txt": "81f43294d5854f3000b2a0e0feb120f70e98fec54d4c017049004ade753b9d95", "lyrics.txt": "4e2c7c069f711477f3f705afea31999d64224f9117ea626e65f6ce0848c7935e", "lyrics_working.txt": "4f8cbe6e14cbf6348ef9d64e644527b24241fc6a1022a9fb383165e1db2922fa"}, "mode": "delivery", "schema": "trace/1", "tool": "package_out.py", "version": "0.3.12"}
+{"bytes": 2377, "file": "00_lyrics.txt", "role": "slot", "sha256": "4e2c7c069f711477f3f705afea31999d64224f9117ea626e65f6ce0848c7935e"}
+{"bytes": 176, "file": "00_source.json", "role": "slot", "sha256": "a9cd950994ada5f27581a238e66d18b05e9555d53487a01eed92bc31e9140e6b"}
+{"bytes": 2646, "file": "01_lyrics_working.txt", "role": "slot", "sha256": "4f8cbe6e14cbf6348ef9d64e644527b24241fc6a1022a9fb383165e1db2922fa"}
+{"bytes": 5287, "file": "02_brief.json", "role": "slot", "sha256": "f06124b319334b8b175e9a05f45230f42d65d5e2e2e96714bf52393b00a177ef"}
+{"bytes": 5283, "file": "02_budget.json", "role": "slot", "sha256": "08eec812435367a6bf5f09955bbb8751083bba8bd34c02b215b6377b2b7ad02d"}
+{"bytes": 1596, "file": "04_form_plan.json", "role": "slot", "sha256": "d717e12825596acb4cce4d235680355c3bb451542f73a65addf71a0c5ccfd255"}
+{"bytes": 289740, "file": "05_lyrics_scan.json", "role": "slot", "sha256": "0902b83635f811697e41ce3d5858f7fab1ea3c47757879dae8ea394dda7e6480"}
+{"bytes": 23096, "file": "06_intake.json", "role": "slot", "sha256": "8003dc9aa665e139ce89f441e034d7ffcd1d094fbbde113474c20004549e31c7"}
+{"bytes": 3410, "file": "07_blueprint_skeleton.json", "role": "slot", "sha256": "5ac5a294038aba8e805fbf6c8339f4f74340dc13c7378d9f786a15053143a468"}
+{"bytes": 7998, "file": "08_melody.json", "role": "slot", "sha256": "9cfee4afb9f7dfd1dd904fa3eaddba6873e266660985a71ed8446fbff5e0257e"}
+{"bytes": 14589, "file": "08_fill.json", "role": "slot", "sha256": "2d1c88c060813cba151df87f638879c94f44912ef3ba96026e12eef05782e51b"}
+{"bytes": 3576, "file": "09_song.abc", "role": "slot", "sha256": "1e2f2e37ab08f29a6969210ee78073a06c193711ba351447d00778f84e29b412"}
+{"bytes": 55056, "file": "10_song.report.json", "role": "slot", "sha256": "8f1d171854cf576e211f0be1e4b29aec22a630b4e47f55c51582543862f1604b"}
+{"bytes": 5683, "file": "11_song.validation.abc", "role": "slot", "sha256": "c2daa99a4dbb14e97725e67cb2ed9e2b432be6a3ca975760a8fbb8f98b10a0c3"}
+{"bytes": 59100, "file": "12_report.json", "role": "slot", "sha256": "44463e0530afcc761a85e290f7e7e514a53dfade6f1c2c1e70e7445b7461d012"}
+{"bytes": 3, "file": "14_provenance.json", "role": "slot", "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"}
+{"bytes": 1990, "file": "16_work/arrangement.json", "role": "agent", "sha256": "35892dca217818110b82d4d0b32396b6aaf3890b97986f76f59534fffcab1d85"}
+{"bytes": 2806, "file": "16_work/input.txt", "role": "agent", "sha256": "81f43294d5854f3000b2a0e0feb120f70e98fec54d4c017049004ade753b9d95"}
+{"bytes": 425, "file": "16_work/style.txt", "role": "agent", "sha256": "e0a7e900201b17c79092639cdccbe025ed5cd251240257879994d3faf873fd34"}

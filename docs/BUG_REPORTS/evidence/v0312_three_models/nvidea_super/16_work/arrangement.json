@@ -1,0 +1,33 @@
+{
+  "schema": "arrangement/1",
+  "preset": "custom",
+  "meter": "4/4",
+  "tempo": 109,
+  "tempo_min": 90,
+  "tempo_max": 110,
+  "step": 1,
+  "max_seconds": 300,
+  "sections": [
+    {"kind": "intro", "name": "Intro", "id": "intro", "lines": [1, 2],
+     "line_bars": 5, "lead_bars": 4,
+     "cue": "single clean oud | close-mic'd, plate reverb, short decay"},
+    {"kind": "verse", "name": "Verse 1", "id": "verse_1", "lines": [3, 10],
+     "line_bars": 5,
+     "cue": "tender emotional vocals | muted nylon guitar and subtle strings"},
+    {"kind": "chorus", "name": "Chorus 1", "id": "chorus_1", "lines": [11, 12],
+     "line_bars": 5,
+     "cue": "passionate soaring vocals | full orchestral build and strings swell — Nahawand"},
+    {"kind": "interlude", "name": "Interlude 1", "id": "interlude_1", "bars": 8,
+     "cue": "electric oud run | guitar answers"},
+    {"kind": "verse", "name": "Verse 2", "id": "verse_2", "lines": [13, 20],
+     "line_bars": 5,
+     "cue": "tender emotional vocals | muted nylon guitar and subtle strings"},
+    {"kind": "chorus", "name": "Chorus 2", "id": "chorus_2", "lines": [21, 22],
+     "line_bars": 5,
+     "cue": "passionate soaring vocals | full orchestral build and strings swell — Nahawand"},
+    {"kind": "outro", "name": "Outro", "id": "outro", "lines": [23, 24],
+     "line_bars": 5,
+     "cue": "deep male vocals | clean electric guitar"}
+  ],
+  "note": "Custom form follows the owner's lyric tags (Intro, Verse 1, Chorus, Verse 2, Chorus, Outro). 5 bars per sung line (scan floor, no shorter_line cut), 4-bar oud lead-in and one 8-bar interlude; tempo 109 BPM, the budget's slowest fitting tempo. Total 132 bars = ~290 s under the 300 s ceiling."
+}

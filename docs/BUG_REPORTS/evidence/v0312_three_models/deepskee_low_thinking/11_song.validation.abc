@@ -1,0 +1,131 @@
+X:1
+T:
+M:4/4
+L:1/16
+Q:1/4=104
+V: Vocal clef=treble name="Vocal Melody" snm="Vocal"
+V: Ins clef=treble name="Ins Melody" snm="Inst."
+K:Dm
+% intro
+V: Vocal
+Z4|
+w:_
+Z4|
+w:_
+A,6A,3B,3A,4|G,3G,2F,2F,3G,3F,3|G,4G,4F,2G,2G,2F,2|E4-EF3E2F6|
+w:أَسْ تَوْ * دِ عُ اللَّ * هَ فِي * بَغْ دَ ادَ * لِي * قَ مَ * رًا
+G,4G,3F,2G,3E4|F4E2F2D3F4-F|G4G3F2E3F2E2|E4-EC4-CE3D3|
+w:بِالْ كَرْ * خِ مِنْ فَ لَ * كِ الْ أَزْ رَ * ارِ مَطْ * لَ عُ هُ *
+V: Ins
+D6E2D2C2D4|D4E2F2G4F2G2|G2A2G2F2E4F2E2|DEFGABcddcBAGFED|
+EFGFFGAGGABAA2B2|CDEFGABcdefgabc'd'|A2B2A2G2F4G2F2|A4G2F2A8|
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+% verse
+V: Vocal
+D6F3E3F4|G4G3A2G2A4-A|B3A2G4G2FE4|G4F3E2G4F3|
+w:أَسْ تَوْ * دِ عُ اللَّ هَ * فِي بَغْ * دَ ادَ * لِي قَ مَ * رًا *
+G4A3G2A3A4|A3A2G2G3F3G3|F4E4G3F3E2|E4-EC4-CE3D3|
+w:بِالْ كَرْ * خِ مِنْ فَ لَ * كِ الْ * أَزْ رَ ارِ مَطْ * لَ عُ هُ *
+C6E3D3D4|F4A3A2G2A4-A|A3G2G4G2FF4|G4F3E2F4G3|
+w:وَ دَّعْ * تُ هُ وَ بِ * وُ دِّي * لَوْ يُ * وَ دِّ عُ * نِي *
+G4A2G2B3A2B3|A4B2A2A3A3G2|G4F3E2F3D4|E4-EC3D3E3D2|
+w:صَفْ وَ * الْ * حَ يَ اةِ * وَ أَ * نِّي لَا * أُ وَ دِّ عُ * هُ *
+D4-DF4E3F4|G4G2A2A3B3A2|G4G3F2F3E4|G4-GF3E3G3F2|
+w:وَ كَمْ * تَ شَ فَّ * عَ بِي * أَنْ لَا * أُ فَ ارِ قَ * هُ *
+G4-GB4A3B4|A4B3c2B3A4|G3F2F4E3G4|F3E3C4-CE3D2|
+w:وَ لِ * لضَّ رُ ورَ * اتِ حَ الٌ * لَا تُ شَ فِّ * عُ هُ *
+D4-DF4E3F4|G4A2G2A3B3A2|G4-GA2G2F3G4|F3E2E4G4F3|
+w:وَ كَمْ * تَ شَ بَّ * ثَ بِي * يَوْ مَ * الرَّ حِ يلِ * ضُ حًى *
+G4-GB4A3A4|B4c3B2B3A2G2|G4F3G2F3E4|C3D3C4-CE3D2|
+w:وَ أَدْ * مُ عِي مُسْ * تَ هِ * لَّ اتٌ * وَ أَدْ مُ * عُ هُ *
+V: Ins
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+Z3|C2D2C2B,2A,4B,2A,2|
+% chorus
+V: Vocal
+B4-Bd3c3d4-d|d4e4e4f4|e4f3e2d7|e2d2e3d3e6|
+w:أَسْ تَوْ * دِ عُ اللَّ هَ * فِي بَغْ * دَ ادَ * لِي * قَ
+c4-cB6A4-A|B4-Bd3c3d4-d|d6e4e3f3|e3f3e3d7|
+w:مَ رًا * بِالْ كَرْ * خِ مِنْ فَ لَ * كِ الْ * أَزْ
+e3d2e2d2c7|B4A4e4d4|
+w:رَ * ارِ * مَطْ لَ عُ هُ *
+V: Ins
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z2|
+E2F2E2D2C4D2C2|Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|
+Z2|E2F2E2D2C4D2C2|
+% interlude
+V: Vocal
+Z4|
+w:_
+Z4|
+w:_
+V: Ins
+D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|DEFGABcddcBAGFED|EFGABcdeedcBAGFE|
+EFGFFGAGGABAA2B2|FGAGGABAABcBB2c2|FGABcdefgabc'd'e'f'g'|E2D2C2D2D8|
+% verse
+V: Vocal
+D6F3E3E2F2|G4-GA2B4A3B2|B4A3A2c3A2A2|G2F2G4G4B2A2|
+w:لَا أَكْ * ذِ بُ اللَّ هَ ثَوْ * بُ الصَّبْ * رِ مُنْ * خَ رِ * قٌ عَ نِّي *
+A4-Ac4B4B3|c4B4A4B2A2|G8F2ED4-D|E7C4E3D2|
+w:بِ فُرْ * قَ تِ * هِ لَٰ * كِنْ أُ * رَ قِّ عُ هُ *
+E6G3F3F4|G4B2A2A3c3B2|B4A4A2G2G4|A4-AG3F3F4-F|
+w:إِ نِّي * أُ وَ سِّ * عُ عُذْ * رِي فِي جِ * نَ ايَ تِ * هِ
+A6B3A3B4|c3B2A3B2A2G4|c3A2A4G3E4|G4-GG3E3E3D2|
+w:بِالْ بَيْ * نِ عَنْ * هُ وَ * جُرْ مِي * لَا يُ وَ سِّ عُ * هُ *
+E6G3F3F4|G4B3A2A3c2B2|B4A4A2G2G4|A4-AA4-AG3F3|
+w:أُعْ طِ * يتُ مُلْ كًا * فَ لَمْ * أُحْ سِنْ سِ * يَ اسَ تَ هُ *
+A4B3A3B2A4|d4c3c2A3B2A2|G3F3F4A2F4|D7C4E3D2|
+w:وَ كُ * لُّ مَنْ لَا * يَ سُ * وسُ الْ * مُلْ كَ يُخْ لَ عُ هُ *
+E4-EG4F3F4|G6B3A3B4|c3B3A4-AA3G2|G4-GA6G3F2|
+w:وَ مَنْ * غَ دَا لَ * ابِ سًا * ثَوْ بَ * النَّ عِ يمِ *
+A3c3B2B4c2B2|A3B3A3G3G2F2|F4-FA4B2A2G3|A4-AG4E3E2D2|
+w:بِ لَا * شُكْ رٍ * عَ لَيْ * هِ فَ * إِ نَّ اللَّ * هَ يَنْ زِ عُ هُ *
+V: Ins
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z|C2D2C2B,2A,4B,2A,2|
+% chorus
+V: Vocal
+c4-ce3d3e4-e|e4f4f4g4|f4g3f2e7|f2e2e6g3f3|
+w:أَسْ تَوْ * دِ عُ اللَّ هَ * فِي بَغْ * دَ ادَ * لِي قَ *
+d4-dg6f4-f|c4-ce3d3d4-d|e6e3f2f4-f|f3g3f3e7|
+w:مَ رًا * بِالْ كَرْ * خِ مِنْ فَ * لَ كِ الْ * أَزْ
+e4-ef2e2d7|c4B4e4d4|
+w:رَ ارِ * مَطْ لَ عُ هُ *
+V: Ins
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,D,2D,D,|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|
+E2F2E2D2C4D2C2|Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,D,2D,D,|
+D,2D,D,D,2D,D,D,2D,D,E,2D,D,|FGABcdefgabc'd'e'f'g'|
+% interlude
+V: Vocal
+Z4|
+w:_
+Z4|
+w:_
+V: Ins
+D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|E,2E,E,E,2E,E,E,2E,E,F,2E,E,|
+DEFGABcdefgabc'd'e'|GABcdefggfedcBAG|ABcdefgabc'd'e'f'g'a'b'|d8-d2e2d2c2|
+% outro
+V: Vocal
+C4-CE4D3D4|E3F3G3F3F2E2|G6F3E3E4|F4-FG6G3F2|
+w:وَ مَنْ * غَ دَا * لَ * ابِ * سًا ثَوْ * بَ النَّ عِ يمِ *
+F3A3G2A2G2A2G2|G3A3G3A3G2F2|F4-FE4G3F2E2|D4-DE4C3E2D2|
+w:بِ لَا * شُكْ * رٍ * عَ لَيْ * هِ فَ * إِ نَّ اللَّ هَ * يَنْ زِ عُ هُ *
+Z4|
+w:_
+V: Ins
+Z3|E2F2E2D2C4D2C2|
+Z3|E2F2E2D2C4D2C2|
+D6E2D2C2D4|D4E2F2G4F2G2|G2A2G2F2E4F2E2|Z|

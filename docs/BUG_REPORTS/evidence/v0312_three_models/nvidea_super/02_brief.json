@@ -1,0 +1,83 @@
+{
+ "schema": "brief/1",
+ "parameters": {
+  "key": "Dm",
+  "maqam": "Nahawand",
+  "meter": "4/4",
+  "tempo": 109
+ },
+ "duration": {
+  "max_seconds": 300,
+  "ceiling_seconds": 300,
+  "bar_budget": 132
+ },
+ "targets": {
+  "melisma": 1.4,
+  "chorus_lift": 3.0,
+  "call_response": 0.5
+ },
+ "style_terms": [
+  {
+   "term": "melismatic",
+   "status": "kept",
+   "target": "melisma"
+  },
+  {
+   "term": "belting",
+   "status": "kept",
+   "target": "chorus_lift"
+  },
+  {
+   "term": "call and response",
+   "status": "kept",
+   "target": "call_response"
+  },
+  {
+   "term": "microtonal ornaments",
+   "status": "adapted",
+   "why": "12-tone score; Nahawand's b3 and b6 plus two-note tarab turns stand in for quarter-tone ornaments"
+  },
+  {
+   "term": "tarab",
+   "status": "adapted",
+   "why": "two-note melisma turns and delayed resolutions on long vowels"
+  },
+  {
+   "terms": [
+    "massive choir",
+    "backing vocals",
+    "rich layered vocal harmonies"
+   ],
+   "status": "adapted",
+   "why": "the two-voice oud/guitar answer line carries the choir; this is a two-voice score"
+  },
+  {
+   "term": "Maqam Nahawand",
+   "status": "scheduled",
+   "where": "Chorus",
+   "why": "Nahawand natural minor on D, the mournful yearning mode"
+  },
+  {
+   "term": "electric oud",
+   "status": "scheduled",
+   "where": "Interlude",
+   "why": "electric oud taqsim lead-in and interlude runs in the second voice"
+  },
+  {
+   "term": "symphonic metal",
+   "status": "adapted",
+   "why": "symphonic weight via full chorus blocks, interludes and the belted chorus lift"
+  }
+ ],
+ "notes": "Owner: BPM 90-110, max track duration 5 min (300 s). Maqam Nahawand, Aeolian/natural minor, mood yearning deep sorrow lamenting.",
+ "assumed": [
+  "tempo"
+ ],
+ "assumptions": [
+  {
+   "field": "tempo",
+   "value": 109,
+   "why": "slowest tempo in the owner's 90-110 BPM range at which the arranged form fits under 300 s"
+  }
+ ]
+}
