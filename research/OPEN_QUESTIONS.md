@@ -217,7 +217,9 @@ same accompaniment patterns, the same form family and almost the same length
 (292.5 / 295.4 / 292.8 s). The vocal notes differ, but even there the models
 rewrote all 24 lines from the deterministic draft and still share most line
 rhythm labels and cadences. Details: `research/sessions/2026-12-17.md`.
-The SWOT of the current workflow is in `research/SWOT_v0.3.12.md`.
+The SWOT of the current workflow is in
+`docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` (with the three run packages under
+`docs/BUG_REPORTS/evidence/v0312_three_models/`).
 
 **Assumption:** the sameness is not a model coincidence. It comes from the
 0.3.12 default loop letting scripts fill the creative cells: `arrange.py`
