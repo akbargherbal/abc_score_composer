@@ -56,10 +56,12 @@ live in `assets/craft_thresholds.json`; the definitions are in
 
 ## Packaging
 
-`package_out.py` runs the mechanical gates: source words, compile status, line
-map / syllable coverage, duration ceiling and provenance. A missing fixed-name
-file, a broken word, a broken mechanical check or `{}` provenance writes no zip
-and prints one line.
+`package_out.py` runs the mechanical gates: source words, the compact
+`report.json` status, line map / syllable coverage, duration ceiling and
+provenance. Delivery requires the short slot list and one `report.json`; it
+needs no owner pages or formal plan. A missing fixed-name file, a broken word,
+a failed mechanical report or `{}` provenance writes no zip and prints one
+line. The slot lists live in `references/package.md`.
 
 `--allow-craft` and `--require-craft` are accepted as no-ops for old callers
 and print one deprecation line. They do not change the result.

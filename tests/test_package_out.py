@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.3.0 W5: out.zip uses the folder's fixed names, in pipeline order."""
+"""0.3.11 W6: packaging has a short delivery mode and full review."""
 
 from __future__ import annotations
 
@@ -16,22 +16,47 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(BASE, "scripts", "package_out.py")
 
 LYRICS = "يا ليل يا عين\nقلبي تعب وحدي هنا\n"
-EXPECTED = [
+DEFAULT_EXPECTED = [
     "00_lyrics.txt",
     "00_source.json",
     "01_lyrics_working.txt",
-    "02_brief.json", "02_brief.md",
-    "03_shape.json", "03_shape.md",
-    "04_form_plan.json", "04_plan.json",
+    "02_brief.json",
+    "02_budget.json",
+    "04_form_plan.json",
+    "05_lyrics_scan.json",
+    "06_intake.json",
+    "07_blueprint_skeleton.json",
+    "08_melody.json",
+    "08_fill.json",
+    "09_song.abc",
+    "10_song.report.json",
+    "11_song.validation.abc",
+    "12_report.json",
+    "14_provenance.json",
+    "15_trace.jsonl",
+]
+FULL_EXPECTED = [
+    "00_lyrics.txt",
+    "00_source.json",
+    "01_lyrics_working.txt",
+    "02_brief.json",
+    "02_brief.md",
+    "03_shape.json",
+    "03_shape.md",
+    "04_form_plan.json",
+    "04_plan.json",
     "05_lyrics_scan.json",
     "06_intake.json",
     "07_blueprint_skeleton.json",
     "08_fill.json",
     "09_song.abc",
     "10_song.report.json",
+    "10_craft.json",
     "11_song.validation.abc",
-    "12_record.json", "12_record.md",
-    "13_read_back.json", "13_read_back.md",
+    "12_record.json",
+    "12_record.md",
+    "13_read_back.json",
+    "13_read_back.md",
     "14_provenance.json",
     "15_trace.jsonl",
 ]
@@ -48,9 +73,7 @@ def write_json(path, data):
         f.write("\n")
 
 
-def make_song(tmp: str) -> str:
-    song = os.path.join(tmp, "song")
-    os.makedirs(song)
+def write_source(song):
     write(os.path.join(song, "lyrics.txt"), LYRICS)
     raw = LYRICS.encode("utf-8")
     write_json(os.path.join(song, "source.json"), {
@@ -58,8 +81,53 @@ def make_song(tmp: str) -> str:
         "sha256": hashlib.sha256(raw).hexdigest(),
         "bytes": len(raw), "source": "test"})
     write(os.path.join(song, "lyrics_working.txt"), LYRICS)
+
+
+def make_delivery_song(tmp: str) -> str:
+    song = os.path.join(tmp, "song")
+    os.makedirs(song)
+    write_source(song)
     write_json(os.path.join(song, "brief.json"), {
-        "schema": "brief/1",
+        "schema": "brief/1", "mode": "delivery",
+        "parameters": {"key": "Dm", "maqam": "kurd", "meter": "2/4",
+                       "tempo": 74},
+        "lines": [{"id": "B1", "role": "spine", "text": "يا ليل"}],
+        "style_decisions": [],
+    })
+    write_json(os.path.join(song, "budget.json"), {
+        "schema": "budget/1", "bars_needed": 2,
+        "recommended_tempo": 74})
+    write_json(os.path.join(song, "form_plan.json"), {
+        "schema": "form_plan/1",
+        "sections": [{"id": "verse_1", "kind": "verse",
+                      "source": "verse_1", "bars": 2}],
+    })
+    write_json(os.path.join(song, "lyrics_scan.json"), {
+        "schema": "lyrics_scan/1", "lines": [],
+        "prosody": {"schema": "prosody_scan/1", "meter_guess": None,
+                    "scanned": 0, "free": 0}})
+    write_json(os.path.join(song, "intake.json"), {"sections": []})
+    write_json(os.path.join(song, "blueprint_skeleton.json"),
+               {"meta": {}, "sections": []})
+    write_json(os.path.join(song, "melody.json"), {
+        "schema": "melody/1", "lines": {}})
+    write_json(os.path.join(song, "fill.json"), {"fill": {}})
+    write(os.path.join(song, "song.abc"), "X:1\nK:Dm\n")
+    write_json(os.path.join(song, "song.report.json"), {"bars": 2})
+    write(os.path.join(song, "song.validation.abc"), "X:1\n")
+    write_json(os.path.join(song, "report.json"), {
+        "schema": "report/1", "ok": True, "errors": []})
+    write_json(os.path.join(song, "provenance.json"), [])
+    return song
+
+
+def make_song(tmp: str) -> str:
+    """The full-review fixture, including all paper slots."""
+    song = os.path.join(tmp, "song")
+    os.makedirs(song)
+    write_source(song)
+    write_json(os.path.join(song, "brief.json"), {
+        "schema": "brief/1", "mode": "full_review",
         "parameters": {"key": "Dm", "maqam": "kurd", "meter": "2/4",
                        "tempo": 74},
         "lines": [{"id": "B1", "role": "spine", "text": "يا ليل"}],
@@ -95,6 +163,10 @@ def make_song(tmp: str) -> str:
     write(os.path.join(song, "song.abc"), "X:1\nK:Dm\n")
     write_json(os.path.join(song, "song.report.json"), {"bars": 2})
     write(os.path.join(song, "song.validation.abc"), "X:1\n")
+    write_json(os.path.join(song, "craft.json"), {
+        "schema": "craft/1", "checked": True,
+        "tests": [{"test": "phrasing", "status": "pass"}],
+        "summary": {"pass": 1, "below": 0, "waived": 0}})
     write_json(os.path.join(song, "record.json"), {
         "schema": "record/1",
         "entries": [{"bar": 1, "what": "the voice enters",
@@ -121,20 +193,50 @@ def run(song, out, *extra):
                            "-o", out, *extra], capture_output=True, text=True)
 
 
-class PackageOutTests(unittest.TestCase):
-    def test_ordered_names(self):
+class DeliveryPackageTests(unittest.TestCase):
+    def test_default_packages_only_short_slots(self):
         with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
+            song = make_delivery_song(tmp)
+            # Paper files left in the folder do not enter a delivery zip.
+            write(os.path.join(song, "brief.md"), "# old brief\n")
+            write_json(os.path.join(song, "record.json"), {"entries": []})
             out = os.path.join(tmp, "out.zip")
             p = run(song, out)
             self.assertEqual(p.returncode, 0, p.stderr)
             with zipfile.ZipFile(out) as z:
-                self.assertEqual(z.namelist(), EXPECTED)
+                self.assertEqual(z.namelist(), DEFAULT_EXPECTED)
+                report = json.loads(z.read("12_report.json"))
+            self.assertTrue(report["ok"])
             self.assertIn(": ", p.stdout)
+
+    def test_delivery_requires_budget_melody_and_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_delivery_song(tmp)
+            for name in ("budget.json", "melody.json", "report.json"):
+                os.remove(os.path.join(song, name))
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("[missing_file]", p.stderr)
+            for name in ("budget.json", "melody.json", "report.json"):
+                self.assertIn(name, p.stderr)
+            self.assertFalse(os.path.exists(out))
+
+    def test_a_failed_compact_report_writes_no_zip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_delivery_song(tmp)
+            write_json(os.path.join(song, "report.json"), {
+                "schema": "report/1", "ok": False,
+                "errors": ["[bar_sum] bar 1"]})
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("[report]", p.stderr)
+            self.assertFalse(os.path.exists(out))
 
     def test_corpus_receipt_is_the_last_slot(self):
         with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
+            song = make_delivery_song(tmp)
             entry = [{"line": "verse_1.L1", "kind": "phrase",
                       "phrase_id": "P001", "source_id": "suno-0031.abc",
                       "source_bars": [63, 64], "adaptation": "new ending"}]
@@ -143,13 +245,13 @@ class PackageOutTests(unittest.TestCase):
             p = run(song, out)
             self.assertEqual(p.returncode, 0, p.stderr)
             with zipfile.ZipFile(out) as z:
-                self.assertEqual(z.namelist(), EXPECTED)
+                self.assertEqual(z.namelist(), DEFAULT_EXPECTED)
                 self.assertEqual(json.loads(z.read("14_provenance.json")),
                                  entry)
 
     def test_empty_provenance_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
+            song = make_delivery_song(tmp)
             write_json(os.path.join(song, "provenance.json"), {})
             out = os.path.join(tmp, "out.zip")
             p = run(song, out)
@@ -159,7 +261,7 @@ class PackageOutTests(unittest.TestCase):
 
     def test_agent_files_ride_in_work_and_the_trace(self):
         with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
+            song = make_delivery_song(tmp)
             write(os.path.join(song, "compose.py"), "print('hi')\n")
             out = os.path.join(tmp, "out.zip")
             p = run(song, out)
@@ -170,15 +272,15 @@ class PackageOutTests(unittest.TestCase):
                 trace = [json.loads(line) for line in
                          z.read("15_trace.jsonl").decode("utf-8").splitlines()]
             self.assertEqual(trace[0]["schema"], "trace/1")
+            self.assertEqual(trace[0]["mode"], "delivery")
             self.assertIn("lyrics_working.txt", trace[0]["inputs"] or {})
             self.assertTrue(any(row.get("file") == "16_work/compose.py"
                                 and row.get("role") == "agent"
                                 for row in trace))
 
     def test_a_file_in_16_work_keeps_one_prefix(self):
-        """0.3.6 W1b: the archive and the trace both say 16_work once."""
         with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
+            song = make_delivery_song(tmp)
             os.makedirs(os.path.join(song, "16_work"))
             write(os.path.join(song, "16_work", "compose.py"), "print(1)\n")
             out = os.path.join(tmp, "out.zip")
@@ -196,7 +298,7 @@ class PackageOutTests(unittest.TestCase):
 
     def test_two_files_that_map_to_one_arc_name_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
+            song = make_delivery_song(tmp)
             write(os.path.join(song, "compose.py"), "print(1)\n")
             os.makedirs(os.path.join(song, "16_work"))
             write(os.path.join(song, "16_work", "compose.py"), "print(2)\n")
@@ -205,6 +307,78 @@ class PackageOutTests(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("[collision]", p.stderr)
             self.assertIn("16_work/compose.py", p.stderr)
+            self.assertFalse(os.path.exists(out))
+
+    def test_optional_craft_json_rides_in_slot_10_and_below_does_not_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_delivery_song(tmp)
+            write_json(os.path.join(song, "craft.json"), {
+                "schema": "craft/1", "checked": True,
+                "tests": [{"test": "phrasing", "status": "below",
+                           "detail": "no full-bar rest"}],
+                "summary": {"pass": 0, "below": 1, "waived": 0},
+            })
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out, "--require-craft",
+                    "--allow-craft", "owner accepted the stop")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("deprecated", p.stderr)
+            with zipfile.ZipFile(out) as z:
+                names = z.namelist()
+            self.assertIn("10_craft.json", names)
+            self.assertLess(names.index("10_craft.json"),
+                            names.index("11_song.validation.abc"))
+            self.assertLess(names.index("09_song.abc"),
+                            names.index("10_craft.json"))
+
+    def test_missing_brief_fails_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_delivery_song(tmp)
+            os.remove(os.path.join(song, "brief.json"))
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("brief.json", p.stderr)
+            self.assertIn("[missing_file]", p.stderr)
+            self.assertFalse(os.path.exists(out))
+
+
+class FullReviewPackageTests(unittest.TestCase):
+    def test_full_review_packages_the_paper_slots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with zipfile.ZipFile(out) as z:
+                self.assertEqual(z.namelist(), FULL_EXPECTED)
+                trace = [json.loads(line) for line in
+                         z.read("15_trace.jsonl").decode("utf-8").splitlines()]
+            self.assertEqual(trace[0]["mode"], "full_review")
+
+    def test_full_review_flag_overrides_delivery_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            brief_path = os.path.join(song, "brief.json")
+            with open(brief_path, encoding="utf-8") as f:
+                brief = json.load(f)
+            brief["mode"] = "delivery"
+            write_json(brief_path, brief)
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out, "--full-review")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with zipfile.ZipFile(out) as z:
+                self.assertEqual(z.namelist(), FULL_EXPECTED)
+
+    def test_full_review_requires_paper_slots_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            os.remove(os.path.join(song, "record.md"))
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("[missing_file]", p.stderr)
+            self.assertIn("record.md", p.stderr)
             self.assertFalse(os.path.exists(out))
 
     def test_a_three_entry_record_packages(self):
@@ -227,56 +401,6 @@ class PackageOutTests(unittest.TestCase):
             with zipfile.ZipFile(out) as z:
                 names = z.namelist()
                 self.assertIn("12_record.json", names)
-
-    def test_craft_json_rides_in_slot_10(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
-            write_json(os.path.join(song, "craft.json"), {
-                "schema": "craft/1", "checked": True,
-                "tests": [{"test": "phrasing", "status": "pass"}],
-                "summary": {"pass": 1, "below": 0, "waived": 0},
-            })
-            out = os.path.join(tmp, "out.zip")
-            p = run(song, out, "--require-craft")
-            self.assertEqual(p.returncode, 0, p.stderr)
-            with zipfile.ZipFile(out) as z:
-                names = z.namelist()
-                self.assertIn("10_craft.json", names)
-                self.assertLess(names.index("10_song.report.json"),
-                                names.index("10_craft.json"))
-                self.assertLess(names.index("10_craft.json"),
-                                names.index("11_song.validation.abc"))
-                trace = [json.loads(line) for line in
-                         z.read("15_trace.jsonl").decode("utf-8").splitlines()]
-            self.assertTrue(any(row.get("file") == "10_craft.json"
-                                for row in trace))
-
-    def test_old_craft_flags_are_noops_with_a_deprecation_line(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
-            write_json(os.path.join(song, "craft.json"), {
-                "schema": "craft/1", "checked": True,
-                "tests": [{"test": "phrasing", "status": "below",
-                           "detail": "no full-bar rest"}],
-                "summary": {"pass": 0, "below": 1, "waived": 0},
-            })
-            out = os.path.join(tmp, "out.zip")
-            p = run(song, out, "--require-craft",
-                    "--allow-craft", "owner accepted the stop")
-            self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertIn("deprecated", p.stderr)
-            self.assertTrue(os.path.exists(out))
-
-    def test_missing_brief_fails_by_name(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
-            os.remove(os.path.join(song, "brief.json"))
-            out = os.path.join(tmp, "out.zip")
-            p = run(song, out)
-            self.assertEqual(p.returncode, 1)
-            self.assertIn("brief.json", p.stderr)
-            self.assertIn("[missing_file]", p.stderr)
-            self.assertFalse(os.path.exists(out))
 
 
 if __name__ == "__main__":

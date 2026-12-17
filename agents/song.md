@@ -60,10 +60,14 @@ make a song folder.
    sentence: "The owner is away. Read `input.txt` and write the brief. Do not
    ask." End your turn and wait for the background result. Do not poll.
 4. When the interpreter returns, run:
-   - `python3 <skill>/scripts/paper.py render-brief <song-dir>`
-   - `python3 <skill>/scripts/paper.py check-brief <song-dir> --require-parameters --require-duration --require-style`
 
-   If either fails, record the attempt with
+   ```bash
+   python3 <skill>/scripts/paper.py check-brief <song-dir> \
+     --require-parameters --require-duration --require-style
+   ```
+
+   In full review only (`brief.json` `mode: full_review`), also run
+   `paper.py render-brief <song-dir>`. If either fails, record the attempt with
    `python3 <skill>/scripts/song_state.py attempt <song-dir> interpreter` and
    retry the interpreter once with the same folder and the one-line error in the
    prompt. If it fails again, run
@@ -73,16 +77,22 @@ make a song folder.
    Spawn the `composer` subagent with the absolute song folder and this
    sentence: "The brief is final. Build, inspect and package the song." End
    your turn and wait for the background result. Do not poll.
-6. When the composer returns, re-run the craft gate yourself:
-   `python3 <skill>/scripts/validate_and_inspect.py <song-dir>/song.abc
-   --report <song-dir>/song.report.json --plan <song-dir>/plan.json
-   --craft-out <song-dir>/craft.json --strict`. The gate is outside the
-   composer. Then run
-   `python3 <skill>/scripts/song_state.py verify <song-dir>`. It checks
-   `out.zip`, `song.abc`, `plan.json`, `craft.json`, `record.json` and
-   `read_back.json`, that the zip has `04_plan.json`, `09_song.abc` and
-   `10_craft.json`, and that no craft test failed unwaived. You may also run
-   `unzip -l <song-dir>/out.zip`. If either check fails, record the attempt
+6. When the composer returns, check the delivery outside the composer:
+
+   ```bash
+   python3 <skill>/scripts/validate_and_inspect.py <song-dir>/song.abc \
+     --report <song-dir>/song.report.json \
+     --validation <song-dir>/song.validation.abc \
+     --compact-out <song-dir>/report.json --strict
+   python3 <skill>/scripts/song_state.py verify <song-dir>
+   ```
+
+   `song_state.py verify` is mode-aware: in delivery it checks `out.zip`,
+   `song.abc` and `report.json` and the zip's `09_song.abc` and
+   `12_report.json`; in full review it checks the paper files and the zip's
+   `04_plan.json` and `10_craft.json`. In full review also run
+   `paper.py check <song-dir>` and check the absolute `out.zip` path. You may
+   also run `unzip -l <song-dir>/out.zip`. If a check fails, record the attempt
    with `python3 <skill>/scripts/song_state.py attempt <song-dir> composer` and
    retry the composer once. If it fails again, run
    `python3 <skill>/scripts/song_state.py fail <song-dir> --stage composer --error "<one line>"`

@@ -124,9 +124,9 @@ shape, with all four parameters and a duration block present:
 ```json
 {
   "schema": "brief/1",
+  "mode": "delivery",
   "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
-  "duration": {"min_seconds": 210, "max_seconds": 270,
-               "ceiling_seconds": 300, "natural_seconds": 240,
+  "duration": {"ceiling_seconds": 300, "natural_seconds": 240,
                "bar_budget": 90},
   "assumed": ["maqam"],
   "assumptions": [
@@ -152,9 +152,11 @@ Rules:
 
 - `parameters` has exactly `key`, `maqam`, `meter`, `tempo`. The metre key is
   `meter`. Never write `metre`.
-- Write `duration` in every live run: `min_seconds` and `max_seconds` are
-  integers from 30 to 1800, and the minimum is smaller. The range is what the
-  owner asked for.
+- `mode` is `delivery` by default. Write `full_review` only when the owner asks
+  for the paper review; the default loop never needs paper pages.
+- `duration` is written in every live run. `min_seconds` and `max_seconds` are
+  optional; write them only when the owner gave a length, as integers from 30
+  to 1800 with the minimum smaller. Never invent bounds.
 - `ceiling_seconds` is the card's ceiling, `natural_seconds` its natural
   length, `bar_budget` its bars. They are copied, never adjusted upward.
 - `max_seconds` must not exceed `ceiling_seconds`. If it cannot be helped,
@@ -179,8 +181,8 @@ Rules:
 - Every field in `assumed` appears in `assumptions` with the same value and a
   reason.
 
-Do not render the page. The song agent runs `render-brief` and
-`check-brief --require-parameters --require-duration` after you return.
+Do not render pages in delivery mode. The song agent checks the brief after you
+return; full review renders pages only when `mode` is `full_review`.
 
 ## The four ways this role goes wrong
 

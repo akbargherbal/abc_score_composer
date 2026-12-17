@@ -31,11 +31,13 @@ from datetime import datetime, timezone
 STATUS = "status.json"
 RUN_MD = "RUN.md"
 STAGES = ("interpreter", "composer")
-DELIVERY = ("song.abc", "record.json", "read_back.json", "plan.json",
-            "craft.json")
+DELIVERY = ("song.abc", "report.json")
+FULL_REVIEW = ("song.abc", "record.json", "read_back.json", "plan.json",
+               "craft.json")
 SONG_SLOT = "09_song.abc"
 PLAN_SLOT = "04_plan.json"
 CRAFT_SLOT = "10_craft.json"
+REPORT_SLOT = "12_report.json"
 
 
 def now() -> str:
@@ -155,9 +157,23 @@ def cmd_fail(args) -> int:
     return 1
 
 
+def run_mode(d: str) -> str:
+    path = os.path.join(d, "brief.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            brief = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return "delivery"
+    if isinstance(brief, dict) and brief.get("mode") == "full_review":
+        return "full_review"
+    return "delivery"
+
+
 def delivery_problems(d: str, out_zip: str | None) -> list[str]:
     problems = []
-    for name in DELIVERY:
+    mode = run_mode(d)
+    required = FULL_REVIEW if mode == "full_review" else DELIVERY
+    for name in required:
         path = os.path.join(d, name)
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
             problems.append(f"missing {name}")
@@ -173,7 +189,9 @@ def delivery_problems(d: str, out_zip: str | None) -> list[str]:
         return problems
     if SONG_SLOT not in names:
         problems.append(f"{os.path.basename(out)} has no {SONG_SLOT}")
-    for slot in (PLAN_SLOT, CRAFT_SLOT):
+    slots = ((PLAN_SLOT, CRAFT_SLOT) if mode == "full_review"
+             else (REPORT_SLOT,))
+    for slot in slots:
         if slot not in names:
             problems.append(f"{os.path.basename(out)} has no {slot}")
     # Craft results are reports, not a delivery gate.

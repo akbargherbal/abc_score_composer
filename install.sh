@@ -25,6 +25,7 @@ ALLOWLIST=(
   references/vocal_craft.md
   references/maqam.md
   references/corpus.md
+  references/package.md
   references/paper.md
   references/gates.md
   references/style_targets.md

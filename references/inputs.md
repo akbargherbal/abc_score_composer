@@ -156,15 +156,15 @@ The phrasing test runs per compiled section. If two verses are merged into one
 section, one full-bar rest between them satisfies the test; you do not need one
 rest for each verse.
 
-## 8. Why the plan comes first
+## 8. The plan is optional full review
 
-The plan is a commitment device. Writing `mean_pitch` after compiling would let
-the score define the promise, and the check would compare the score with
-itself. Write the plan first; `paper.py check --require-plan` refuses a plan
-that is missing a section or a line.
+`plan.json` belongs to full review, not the default delivery loop. When full
+review uses it, write the plan before `melody.json`; `paper.py check
+--require-plan` checks that every section and line appears. Agreement between
+the plan and the measured score is a consistency check of the full-review
+package, not a claim that the plan predicted the notes.
 
-The commitment is the peak, the hook, the cadences, the form and the order.
-`mean_pitch` is an optional extra: state it when you mean it, leave it `null`
-when you do not. A stated mean is checked within ±2 semitones, and the ordering
-check uses the means you stated. The chorus-lift ear test is separate and uses
-section medians.
+The fields cover the peak, hook, cadences, form and order. `mean_pitch` is
+optional: state it when you mean it, leave it `null` when you do not. A stated
+mean is checked within ±2 semitones, and the ordering check uses the means you
+stated. The chorus-lift ear test is separate and uses section medians.

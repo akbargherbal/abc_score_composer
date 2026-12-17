@@ -16,6 +16,7 @@ non-zero.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -27,15 +28,12 @@ import zipfile
 from fractions import Fraction
 
 FIXED_SLOTS = [
-    "00_lyrics.txt", "01_lyrics_working.txt",
-    "02_brief.json", "02_brief.md", "03_shape.json", "03_shape.md",
+    "00_lyrics.txt", "00_source.json", "01_lyrics_working.txt",
+    "02_brief.json", "02_budget.json",
     "04_form_plan.json", "05_lyrics_scan.json", "06_intake.json",
-    "07_blueprint_skeleton.json", "08_fill.json", "09_song.abc",
-    "10_song.report.json", "11_song.validation.abc",
-    "12_record.json", "12_record.md",
-    "13_read_back.json", "13_read_back.md",
-    "14_provenance.json",
-    "15_trace.jsonl",
+    "07_blueprint_skeleton.json", "08_melody.json", "08_fill.json",
+    "09_song.abc", "10_song.report.json", "11_song.validation.abc",
+    "12_report.json", "14_provenance.json", "15_trace.jsonl",
 ]
 SYL_RE = re.compile(r"@([^:\s]+):(\d+)-(\d+)")
 
@@ -141,9 +139,22 @@ def main() -> int:
         for name in ("lyrics.txt", "lyrics_working.txt"):
             with open(os.path.join(song, name), "w", encoding="utf-8") as f:
                 f.write(lyrics)
+        raw = lyrics.encode("utf-8")
+        with open(os.path.join(song, "source.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "lyrics_source/1",
+                       "sha256": hashlib.sha256(raw).hexdigest(),
+                       "bytes": len(raw), "source": "smoke"}, f)
         with open(os.path.join(song, "lyrics_scan.json"), "w",
                   encoding="utf-8") as f:
             json.dump({"schema": "lyrics_scan/1", "lines": []}, f)
+        with open(os.path.join(song, "budget.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "budget/1", "bars_needed": 0}, f)
+        with open(os.path.join(song, "melody.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "melody/1", "lines": {}}, f)
+        compact = os.path.join(song, "report.json")
 
         run([os.path.join(scripts, "intake_lyrics.py"),
              "--in", prompt,
@@ -161,7 +172,8 @@ def main() -> int:
              "--validation-out", validation, "--strict"], dest)
 
         inspected = run([os.path.join(scripts, "validate_and_inspect.py"), abc,
-                         "--report", report, "--validation", validation], dest)
+                         "--report", report, "--validation", validation,
+                         "--compact-out", compact], dest)
         first = (inspected.stdout.splitlines() or [""])[0]
         if not first.startswith("NOTATION OK"):
             fail("inspector did not print an OK card: " + first)

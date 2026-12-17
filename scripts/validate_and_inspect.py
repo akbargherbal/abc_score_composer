@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -1568,6 +1569,204 @@ def plan_card_lines(m: dict) -> list[str]:
     return [f"PLAN {row.get('test')} {row.get('detail')}" for row in rows]
 
 
+def _safe_json(path: str | None, default=None):
+    if not path or not os.path.isfile(path):
+        return default
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def _sha256_file(path: str) -> str | None:
+    try:
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+    except OSError:
+        return None
+
+
+def _compact_skill_version() -> str:
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                        "SKILL.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                hit = re.match(r'\s*version:\s*"?([^"\s]+)', line)
+                if hit:
+                    return hit.group(1)
+    except OSError:
+        pass
+    return "unknown"
+
+
+def build_compact_report(m: dict, abc_path: str,
+                         report_path: str | None = None) -> dict:
+    """The one-page delivery report: mechanical facts, totals and reports."""
+    song_dir = os.path.dirname(os.path.abspath(abc_path))
+    comp = _safe_json(report_path, {}) or {}
+    scan = _safe_json(os.path.join(song_dir, "lyrics_scan.json"), {}) or {}
+    intake = _safe_json(os.path.join(song_dir, "intake.json"), {}) or {}
+    source = _safe_json(os.path.join(song_dir, "source.json"), {}) or {}
+    brief = _safe_json(os.path.join(song_dir, "brief.json"), {}) or {}
+
+    source_sha = None
+    if isinstance(source, dict):
+        source_sha = source.get("sha256")
+    if not source_sha:
+        source_sha = _sha256_file(os.path.join(song_dir, "lyrics.txt"))
+
+    metrics = m.get("metrics") if isinstance(m.get("metrics"), dict) else m
+    craft = m.get("craft") or {}
+    all_rows = craft.get("tests") or []
+    tests = ("phrasing", "tessitura", "variation", "counterpoint", "climax")
+    craft_rows = []
+    target_rows = []
+    for row in all_rows:
+        name = str(row.get("test") or "")
+        item = {
+            "test": name,
+            "status": str(row.get("status") or "below"),
+            "value": row.get("value"),
+            "target": row.get("target"),
+            "detail": row.get("detail", ""),
+        }
+        if row.get("bars"):
+            item["bars"] = row.get("bars")
+        if row.get("why"):
+            item["why"] = row.get("why")
+        if name in tests:
+            craft_rows.append(item)
+        else:
+            status = item["status"]
+            if status == "pass":
+                status = "met"
+            target_rows.append({
+                "name": name, "key": name, "target_key": name,
+                "status": status, "value": item["value"],
+                "target": item.get("target"),
+                "detail": item.get("detail", ""),
+            })
+
+    line_map = comp.get("line_map")
+    alignment = (comp.get("alignment")
+                 or metrics.get("alignment") or {})
+    word_table = comp.get("word_table") if isinstance(
+        comp.get("word_table"), list) else []
+    score_lines = (len(line_map) if isinstance(line_map, list)
+                   else alignment.get("lines_total"))
+    if score_lines is None:
+        score_lines = len({row.get("line") for row in word_table
+                           if row.get("line")})
+    score_syllables = (comp.get("syllables") if comp.get("syllables")
+                       is not None else alignment.get("syllables_used"))
+    if score_syllables is None:
+        score_syllables = len(word_table)
+    scan_lines = scan.get("lines") if isinstance(scan.get("lines"), list) else []
+    scan_totals = scan.get("totals") if isinstance(scan.get("totals"), dict) else {}
+    scan_lines_total = scan_totals.get("lines", len(scan_lines))
+    scan_syllables_total = scan_totals.get("syllables")
+    if scan_syllables_total is None and scan_lines:
+        scan_syllables_total = sum(
+            len(row.get("syllables") or []) for row in scan_lines)
+
+    prosody = scan.get("prosody") or intake.get("prosody") or {}
+    comp_meta = comp.get("meta") if isinstance(comp.get("meta"), dict) else {}
+    waivers = []
+    for key in ("waivers", "intake_waivers"):
+        value = comp_meta.get(key)
+        if isinstance(value, list):
+            waivers.extend(value)
+    for row in craft.get("waivers_edited") or []:
+        if row not in waivers:
+            waivers.append(row)
+    notes = []
+    for key in ("warnings", "diagnostics", "duration_flags", "pace_flags"):
+        value = m.get(key)
+        if isinstance(value, list):
+            notes.extend(str(item) for item in value)
+    for item in comp.get("warnings") or []:
+        text = str(item)
+        if text not in notes:
+            notes.append(text)
+
+    try:
+        import package_out
+        mode = package_out.mode_of(song_dir)
+        package_slots = package_out.required_archive_names(mode)
+    except Exception:
+        package_slots = []
+
+    mode = brief.get("mode")
+    if mode not in ("delivery", "full_review"):
+        mode = "delivery"
+    return {
+        "schema": "report/1",
+        "mode": mode,
+        "skill_version": _compact_skill_version(),
+        "source": {
+            "file": "source.json" if source else "lyrics.txt",
+            "sha256": source_sha,
+            "bytes": source.get("bytes") if isinstance(source, dict) else None,
+        },
+        "source_sha256": source_sha,
+        "ok": bool(m.get("ok")),
+        "errors": list(m.get("errors") or []),
+        "warnings": list(m.get("warnings") or []),
+        "duration": metrics.get("duration") or m.get("duration") or {},
+        "tempo": metrics.get("tempo"),
+        "meter": metrics.get("meter"),
+        "bars": metrics.get("bars"),
+        "bar_count": metrics.get("bars"),
+        "lines": {
+            "score": score_lines,
+            "scan": scan_lines_total,
+            "matched": score_lines == scan_lines_total,
+        },
+        "syllables": {
+            "score": score_syllables,
+            "scan": scan_syllables_total,
+            "matched": score_syllables == scan_syllables_total,
+        },
+        "line_totals": {
+            "lines": score_lines,
+            "scan_lines": scan_lines_total,
+            "syllables": score_syllables,
+            "scan_syllables": scan_syllables_total,
+        },
+        "word_table": word_table,
+        "word_table_summary": {
+            "rows": len(word_table),
+            "lines": len({row.get("line") for row in word_table
+                          if row.get("line")}),
+            "melisma_rows": sum(1 for row in word_table
+                                if int(row.get("notes") or 1) > 1),
+            "texts": [row.get("text") for row in word_table[:8]],
+        },
+        "craft": craft_rows,
+        "craft_summary": summarise(craft_rows) if craft_rows else {
+            "pass": 0, "below": 0, "waived": 0},
+        "targets": target_rows,
+        "prosody": prosody,
+        "waivers": waivers,
+        "notes": notes,
+        "package_slots": package_slots,
+    }
+
+
+def write_compact_report(path: str, data: dict) -> None:
+    folder = os.path.dirname(os.path.abspath(path))
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
 def print_compact(m: dict, path: str) -> None:
     """Default card: hard gates, the lyric DURATION window and the range.
 
@@ -1856,6 +2055,9 @@ def main() -> int:
                          "../assets/corpus_fingerprints.bin)")
     ap.add_argument("--craft-out", default=None,
                     help="write the craft report to this JSON file")
+    ap.add_argument("--compact-out", default=None,
+                    help="write the compact delivery report to this JSON file "
+                         "(default: report.json beside a song folder's report)")
     ap.add_argument("--plan", default=None,
                     help="plan.json; compare the score to its committed numbers")
     ap.add_argument("--sources", action="store_true",
@@ -1892,6 +2094,15 @@ def main() -> int:
 
     if args.craft_out:
         write_craft(args.craft_out, r)
+    compact_path = args.compact_out
+    if compact_path is None and args.report:
+        folder = os.path.dirname(os.path.abspath(args.report))
+        if (os.path.isfile(os.path.join(folder, "brief.json"))
+                and os.path.isfile(os.path.join(folder, "intake.json"))):
+            compact_path = os.path.join(folder, "report.json")
+    if compact_path:
+        write_compact_report(
+            compact_path, build_compact_report(r, args.abc, args.report))
     if args.json:
         print(dump_json(r, None, pretty=args.pretty))
     elif args.verbose or args.reviewer:

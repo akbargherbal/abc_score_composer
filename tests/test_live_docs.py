@@ -87,29 +87,37 @@ def test_no_ceiling_cut_recipe_in_authoring_pages():
     assert not problems, "old ceiling-cut wording in live pages:\n" + "\n".join(problems)
 
 
-def test_authoring_pages_name_the_single_line_box():
-    for name in ("SKILL.md", "references/paper.md", "references/inputs.md",
+def test_authoring_pages_name_the_line_box():
+    for name in ("references/paper.md", "references/inputs.md",
                  "agents/composer.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "line_bars" in text, name
 
 
-def test_authoring_pages_name_the_0310_contract():
+def test_authoring_pages_name_the_delivery_contract():
     pages = [ROOT / "README.md", ROOT / "SKILL.md",
              *sorted((ROOT / "agents").glob("*.md")),
              *sorted((ROOT / "references").glob("*.md"))]
     text = "\n".join(path.read_text(encoding="utf-8") for path in pages)
-    for name in ("line_bars", "recommended_tempo", "leftover_beats"):
+    for name in ("save_lyrics.py", "melody.json", "--default-form",
+                 "report.json", "full_review", "recommended_tempo"):
         assert name in text, name
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    interpreter = (ROOT / "agents" / "interpreter.md").read_text(
-        encoding="utf-8")
-    for page in (skill, interpreter):
-        low = page.lower()
-        assert "widen" in low
-        assert "assumptions" in low
-        assert "old range" in low and "new range" in low
-    assert "author_fill.py" in skill and "line_plan" in skill
+    package = (ROOT / "references" / "package.md").read_text(encoding="utf-8")
+    for phrase in ("save_lyrics.py", "melody.json", "--default-form",
+                   "author_fill.py", "package_out.py"):
+        assert phrase in skill, phrase
+    for phrase in ("Default delivery slots", "Full review slots",
+                   "report.json"):
+        assert phrase in package, phrase
     low = skill.lower()
-    assert "mirror" in low and "leftover" in low
     assert "never a gate" in low or "not a gate" in low
+    assert "proof of forethought" not in text.lower()
+
+
+def test_gate_policy_lives_on_one_page():
+    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    assert skill.count("references/gates.md") == 1
+    gates = (ROOT / "references" / "gates.md").read_text(encoding="utf-8")
+    assert "Mechanical facts block delivery" in gates
+    assert "Reports, not gates" in gates

@@ -22,7 +22,7 @@ form. Chord symbols are optional and unused.
 | `vocal_range` | `[low, high]` MIDI. Intake writes `[51, 91]`, the liked-reference range with a two-semitone margin; external default `[48, 84]`. |
 | `instrument_range` | `[low, high]` MIDI, default `[36, 96]`. |
 | `title` | Optional `notes.md` label; `T:` stays empty in the ABC. |
-| `targets` | Owner-declared only; intake writes none. An edited/added target prints `TARGET edited`. `craft: true` makes craft flags hard under `--strict`. |
+| `targets` | Owner-declared only; intake writes none. An edited/added target prints `TARGET edited`. Targets and craft rows are reports, never gates; see `references/gates.md`. |
 | `flag_exceptions` | A declared trait the owner accepts: `[{"flag":"<verbose flag>","reason":"why"}]`. Prints `ACCEPTED` in the JSON/verbose card; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
 | `breath_beats` | Explicit trailing breath, honoured as written; no room gives a non-blocking `breath_space` note and leaves notes unchanged. |

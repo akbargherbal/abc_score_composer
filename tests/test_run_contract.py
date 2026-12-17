@@ -43,17 +43,23 @@ def make_delivery(tmp, brief=None):
         json.dump({"schema": "craft/1",
                    "tests": [{"test": "phrasing", "status": "pass"}],
                    "summary": {"pass": 1, "below": 0, "waived": 0}}, f)
-    for name in ("song.abc", "record.json", "read_back.json"):
-        with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
-            f.write("{}" if name.endswith(".json") else "X:1\n")
-    for name in ("brief.md", "shape.md", "record.md", "read_back.md"):
-        with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
-            f.write("# page\n")
+    with open(os.path.join(tmp, "report.json"), "w", encoding="utf-8") as f:
+        json.dump({"schema": "report/1", "ok": True, "errors": []}, f)
+    with open(os.path.join(tmp, "song.abc"), "w", encoding="utf-8") as f:
+        f.write("X:1\n")
     out = os.path.join(tmp, "out.zip")
+    slots = ["09_song.abc", "12_report.json"]
+    if (brief.get("mode") or "delivery") == "full_review":
+        for name in ("record.json", "read_back.json"):
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                f.write("{}")
+        for name in ("brief.md", "shape.md", "record.md", "read_back.md"):
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                f.write("# page\n")
+        slots += ["04_plan.json", "10_craft.json"]
     with zipfile.ZipFile(out, "w") as z:
-        z.writestr("09_song.abc", "X:1\n")
-        z.writestr("04_plan.json", "{}")
-        z.writestr("10_craft.json", "{}")
+        for name in slots:
+            z.writestr(name, "X:1\n" if name.endswith(".abc") else "{}")
     return out
 
 
@@ -89,7 +95,7 @@ def test_stub_run_moves_running_to_done():
         assert "**Maqam:** kurd" in run_md
         assert "**Meter:** 4/4" in run_md
         assert "**Tempo:** 80" in run_md
-        assert "brief.md, shape.md, record.md, read_back.md" in run_md
+        assert "**Pages:** -" in run_md
         assert "maqam: the style names Maqam Kurd" in run_md
 
 
@@ -141,6 +147,35 @@ def test_done_refuses_an_incomplete_delivery():
         assert p.returncode == 1
         assert "cannot finish" in p.stderr
         assert load(tmp)["state"] == "running"
+
+
+def test_verify_full_review_requires_paper_artifacts():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        with open(os.path.join(tmp, "brief.json"), "w", encoding="utf-8") as f:
+            json.dump({"schema": "brief/1", "mode": "full_review",
+                       "parameters": {"key": "Dm", "maqam": "kurd",
+                                      "meter": "4/4", "tempo": 80},
+                       "lines": [{"id": "B1", "role": "spine",
+                                  "text": "the warning"}],
+                       "style_decisions": []}, f)
+        with open(os.path.join(tmp, "song.abc"), "w", encoding="utf-8") as f:
+            f.write("X:1\n")
+        with open(os.path.join(tmp, "report.json"), "w", encoding="utf-8") as f:
+            json.dump({"schema": "report/1", "ok": True, "errors": []}, f)
+        out = os.path.join(tmp, "out.zip")
+        with zipfile.ZipFile(out, "w") as z:
+            z.writestr("09_song.abc", "X:1\n")
+            z.writestr("04_plan.json", "{}")
+            z.writestr("10_craft.json", "{}")
+        p = run("verify", tmp)
+        assert p.returncode == 1
+        assert "missing record.json" in p.stderr
+        for name in ("record.json", "read_back.json", "plan.json",
+                     "craft.json"):
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                f.write("{}")
+        assert run("verify", tmp).returncode == 0
 
 
 def test_show_reports_the_stage():

@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.11`
 Plan: `docs/PLAN_0.3.11.md`
-Last updated: 2026-12-17   Tests: full suite green, 612 passed, 7 skipped, 20 subtests passed
-Last: W5 prosody, metre and rhythm settings feed the writer.
-Next: W6 short default path, compact report and opt-in full review.
+Last updated: 2026-12-17   Tests: full suite green, 621 passed, 7 skipped, 20 subtests passed
+Last: W6 short default path, compact report and opt-in full review (SKILL.md 7,522 B; mandatory reading 31,579 B).
+Next: W7 regression pack, documentation truth read and suite.
 
 The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
 

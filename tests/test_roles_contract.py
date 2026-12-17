@@ -16,9 +16,9 @@ ROOT_DIR = "song-workspace/"
 COMPOSER = os.path.join(ROOT, "agents", "composer.md")
 INTERPRETER = os.path.join(ROOT, "agents", "interpreter.md")
 SONG = os.path.join(ROOT, "agents", "song.md")
-ORDER = ["**Brief.**", "**Shape.**", "**Form plan.**", "**Words.**",
-         "**Write.**", "**Inspect and revise.**",
-         "**Read-back and record, then deliver.**"]
+ORDER = ["**Brief.**", "**Scan and budget.**", "**Build the skeleton.**",
+         "**Write the melody.**", "**Fill and compile.**",
+         "**Inspect and revise.**", "**Package.**"]
 
 
 def read(path: str) -> str:
@@ -35,7 +35,7 @@ def test_template_zip_exists():
     assert ROOT_DIR + ".opencode/agents/interpreter.md" in names, names
 
 
-def test_composer_keeps_the_seven_step_order():
+def test_composer_keeps_the_default_loop_order():
     text = read(COMPOSER)
     positions = []
     for word in ORDER:
@@ -45,10 +45,14 @@ def test_composer_keeps_the_seven_step_order():
     assert positions == sorted(positions), positions
 
 
-def test_composer_has_no_old_loop():
+def test_composer_has_no_old_loop_or_shape_first_default():
     text = read(COMPOSER).lower()
     assert "intake -> fill -> compile" not in text
     assert "intake->fill->compile" not in text
+    assert "build `shape.json` before a note" not in text
+    assert "full review" in text
+    assert "melody.json" in text
+    assert "--default-form" in text
 
 
 def test_interpreter_names_the_four_failures_and_two_tests():
@@ -59,12 +63,14 @@ def test_interpreter_names_the_four_failures_and_two_tests():
     assert "And Therefore?" in text
 
 
-def test_interpreter_mentions_only_the_scan_and_the_budget_card():
+def test_interpreter_names_delivery_and_full_review_modes():
     text = read(INTERPRETER)
     scripts = set(re.findall(r"[a-z_]+\.py", text))
     assert scripts == {"save_lyrics.py", "intake_lyrics.py", "song_budget.py"}, scripts
     for name in ("paper.py", "compile_abc", "package_out"):
         assert name not in text, name
+    assert "full_review" in text
+    assert "min_seconds" in text and "optional" in text
 
 
 def test_interpreter_records_a_widened_range_as_an_assumption():

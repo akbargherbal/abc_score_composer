@@ -1,34 +1,49 @@
 #!/usr/bin/env python3
-"""Zip one song folder into ``out.zip``, in the order the loop produced it.
+"""Zip one song folder into ``out.zip`` in delivery or full-review mode.
 
-The folder uses fixed names.  The archive prefixes each name with a two-digit
-slot so the zip lists in pipeline order; a skipped optional file leaves a gap
-rather than renumbering the rest.
+Delivery (the default) uses the short path: source words, brief, budget, scan,
+auto form, intake, skeleton, melody, fill, score, validation, compact
+``report.json``, provenance, trace and work files.  Full review adds the paper
+slots and runs ``paper.py check``.
 
-    00_lyrics.txt
+Folder names are fixed.  The archive prefixes each name with a two-digit slot
+so the zip lists in pipeline order; a skipped optional file leaves a gap rather
+than renumbering the rest.
+
+Delivery slots::
+
+    00_lyrics.txt            00_source.json
     01_lyrics_working.txt
-    02_brief.json            02_brief.md
-    03_shape.json            03_shape.md
-    04_form_plan.json        04_plan.json
+    02_brief.json            02_budget.json
+    04_form_plan.json
     05_lyrics_scan.json
     06_intake.json
     07_blueprint_skeleton.json
-    08_fill.json
+    08_melody.json           08_fill.json
     09_song.abc
-    10_song.report.json       10_craft.json
+    10_song.report.json      10_craft.json          (optional)
     11_song.validation.abc
-    12_record.json           12_record.md
-    13_read_back.json        13_read_back.md
+    12_report.json
     14_provenance.json
     15_trace.jsonl
-    16_work/...              every agent-written file that is not a slot
+    16_work/...              every other agent-written file
 
-Before writing, it runs the two hard gates: ``check_lyrics.py`` (the words are
-fixed) and ``paper.py check`` (citations resolve).  A broken gate prints one
-line and writes no zip.
+Full review also requires the owner pages and paper artifacts::
+
+    02_brief.md
+    03_shape.json            03_shape.md
+    04_plan.json
+    10_song.report.json      10_craft.json
+    12_record.json           12_record.md
+    13_read_back.json        13_read_back.md
+
+Before writing, delivery runs the source-word and mechanical report gates;
+full review also runs ``paper.py check``.  A broken gate prints one line and
+writes no zip.  ``brief.json`` ``mode: "full_review"`` or ``--full-review``
+selects full review.
 
 Usage:
-    python3 package_out.py --song-dir song -o out.zip
+    python3 package_out.py --song-dir song -o out.zip [--full-review]
 """
 
 from __future__ import annotations
@@ -45,13 +60,15 @@ from datetime import datetime, timezone
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 
-# (slot, folder name, archive name, required)
+# (slot, folder name, archive name, legacy_required).  The fourth column is
+# kept for old callers; required files are selected per mode below.
 SLOTS = [
     ("00", "lyrics.txt", "lyrics.txt", True),
     ("00", "source.json", "source.json", True),
     ("01", "lyrics_working.txt", "lyrics_working.txt", True),
     ("02", "brief.json", "brief.json", True),
     ("02", "brief.md", "brief.md", True),
+    ("02", "budget.json", "budget.json", False),
     ("03", "shape.json", "shape.json", True),
     ("03", "shape.md", "shape.md", True),
     ("04", "form_plan.json", "form_plan.json", True),
@@ -59,11 +76,14 @@ SLOTS = [
     ("05", "lyrics_scan.json", "lyrics_scan.json", True),
     ("06", "intake.json", "intake.json", True),
     ("07", "blueprint_skeleton.json", "blueprint_skeleton.json", True),
+    ("08", "melody.json", "melody.json", False),
+    ("08", "lines.json", "lines.json", False),
     ("08", "fill.json", "fill.json", True),
     ("09", "song.abc", "song.abc", True),
-    ("10", "song.report.json", "song.report.json", True),
+    ("10", "song.report.json", "song.report.json", False),
     ("10", "craft.json", "craft.json", False),
     ("11", "song.validation.abc", "song.validation.abc", True),
+    ("12", "report.json", "report.json", False),
     ("12", "record.json", "record.json", True),
     ("12", "record.md", "record.md", True),
     ("13", "read_back.json", "read_back.json", True),
@@ -71,6 +91,24 @@ SLOTS = [
     ("14", "provenance.json", "provenance.json", True),
 ]
 
+SHARED_REQUIRED = {
+    "lyrics.txt", "source.json", "lyrics_working.txt", "brief.json",
+    "form_plan.json", "lyrics_scan.json", "intake.json",
+    "blueprint_skeleton.json", "fill.json", "song.abc",
+    "song.validation.abc", "provenance.json",
+}
+DELIVERY_REQUIRED = SHARED_REQUIRED | {
+    "budget.json", "melody.json", "report.json",
+}
+FULL_REVIEW_REQUIRED = SHARED_REQUIRED | {
+    "brief.md", "shape.json", "shape.md", "plan.json",
+    "song.report.json", "craft.json", "record.json", "record.md",
+    "read_back.json", "read_back.md",
+}
+PAPER_ONLY = {
+    "brief.md", "shape.json", "shape.md", "plan.json",
+    "record.json", "record.md", "read_back.json", "read_back.md",
+}
 
 TRACE = "trace.jsonl"
 WORK_PREFIX = "16_work/"
@@ -78,6 +116,46 @@ WORK_PREFIX = "16_work/"
 
 def archive_name(prefix: str, name: str) -> str:
     return f"{prefix}_{name}"
+
+
+def mode_of(song_dir: str, full_review: bool = False) -> str:
+    """Return ``delivery`` or ``full_review``; the CLI flag overrides."""
+    if full_review:
+        return "full_review"
+    path = os.path.join(song_dir, "brief.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            brief = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return "delivery"
+    if isinstance(brief, dict) and brief.get("mode") == "full_review":
+        return "full_review"
+    return "delivery"
+
+
+def slots_for(mode: str) -> list[tuple]:
+    """The slot rows that travel in this mode."""
+    if mode == "full_review":
+        return list(SLOTS)
+    return [row for row in SLOTS if row[1] not in PAPER_ONLY]
+
+
+def slot_names(mode: str = "delivery") -> set[str]:
+    return {name for _prefix, name, _arc, _required in slots_for(mode)}
+
+
+def required_for(mode: str) -> set[str]:
+    return FULL_REVIEW_REQUIRED if mode == "full_review" else DELIVERY_REQUIRED
+
+
+def required_archive_names(mode: str = "delivery") -> list[str]:
+    """The archive names a complete package must carry, for reports."""
+    required = required_for(mode)
+    names = [archive_name(prefix, name)
+             for prefix, name, _arc, _required in slots_for(mode)
+             if name in required]
+    names.extend(["15_trace.jsonl", "16_work/"])
+    return names
 
 
 def sha256(path: str) -> str:
@@ -102,9 +180,9 @@ def skill_version() -> str:
     return "unknown"
 
 
-def work_files(song_dir: str, out: str) -> list[str]:
+def work_files(song_dir: str, out: str, mode: str = "delivery") -> list[str]:
     """Agent-written files in the song folder, relative and sorted."""
-    slots = {name for _prefix, name, _arc, _required in SLOTS}
+    slots = slot_names(mode)
     skip_dirs = {".git", "__pycache__", ".pytest_cache"}
     out_abs = os.path.abspath(out)
     found = []
@@ -114,6 +192,8 @@ def work_files(song_dir: str, out: str) -> list[str]:
             path = os.path.join(root, name)
             rel = os.path.relpath(path, song_dir)
             if rel in slots or rel == TRACE or name.endswith(".tmp"):
+                continue
+            if mode != "full_review" and rel in PAPER_ONLY:
                 continue
             if os.path.abspath(path) == out_abs:
                 continue
@@ -138,7 +218,7 @@ def provenance_is_ledger(path: str) -> bool:
         return False
 
 
-def write_trace(song_dir: str, out: str) -> str:
+def write_trace(song_dir: str, out: str, mode: str = "delivery") -> str:
     """Write trace.jsonl: the run record the zip carries."""
     path = os.path.join(song_dir, TRACE)
     inputs = {}
@@ -149,19 +229,20 @@ def write_trace(song_dir: str, out: str) -> str:
     lines = [{
         "schema": "trace/1",
         "tool": "package_out.py",
+        "mode": mode,
         "version": skill_version(),
         "at": datetime.now(timezone.utc).replace(microsecond=0)
               .isoformat().replace("+00:00", "Z"),
         "inputs": inputs,
     }]
-    for prefix, name, _arc, _required in SLOTS:
+    for prefix, name, _arc, _required in slots_for(mode):
         candidate = os.path.join(song_dir, name)
         if os.path.isfile(candidate):
             arc = archive_name(prefix, name)
             lines.append({"file": arc, "role": "slot",
                           "bytes": os.path.getsize(candidate),
                           "sha256": sha256(candidate)})
-    for rel in work_files(song_dir, out):
+    for rel in work_files(song_dir, out, mode):
         candidate = os.path.join(song_dir, rel)
         arc = work_arc(rel)
         if any(row.get("file") == arc for row in lines):
@@ -175,13 +256,15 @@ def write_trace(song_dir: str, out: str) -> str:
     return path
 
 
-def missing_files(song_dir: str) -> list[str]:
+def missing_files(song_dir: str, mode: str = "delivery") -> list[str]:
+    required = required_for(mode)
     missing = []
-    for _prefix, name, _arc, required in SLOTS:
+    for _prefix, name, _arc, _required in slots_for(mode):
+        if name not in required:
+            continue
         path = os.path.join(song_dir, name)
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
-            if required:
-                missing.append(name)
+            missing.append(name)
     return missing
 
 
@@ -195,15 +278,36 @@ def gate(cmd: list[str]) -> str | None:
     return lines[-1] if lines else f"{os.path.basename(cmd[0])} failed"
 
 
+def report_reason(song_dir: str) -> str | None:
+    """Refuse a compact report that says the mechanical check failed."""
+    path = os.path.join(song_dir, "report.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            report = json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        return f"[report] package_out: bad report.json: {exc}"
+    if not isinstance(report, dict):
+        return "[report] package_out: report.json is not an object"
+    if report.get("ok") is False:
+        errors = report.get("errors") or []
+        detail = "; ".join(str(item) for item in errors[:2]) or "not ok"
+        return f"[report] package_out: report.json says {detail}"
+    if report.get("errors"):
+        detail = "; ".join(str(item) for item in report["errors"][:2])
+        return f"[report] package_out: report.json has errors: {detail}"
+    return None
+
+
 def craft_reason(song_dir: str, allow: str | None) -> str | None:
     """Craft rows are reports in 0.3.11; they never block a package."""
     return None
 
 
 def build(song_dir: str, out: str, allow_craft: str | None = None,
-          require_craft: bool = False) -> list[str]:
+          require_craft: bool = False, full_review: bool = False) -> list[str]:
     """Write ``out`` and return the archive member names in order."""
-    missing = missing_files(song_dir)
+    mode = mode_of(song_dir, full_review=full_review)
+    missing = missing_files(song_dir, mode)
     if missing:
         raise SystemExit("[missing_file] package_out: cannot build out.zip; "
                          "missing " + ", ".join(missing))
@@ -212,10 +316,15 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
                    song_dir])
     if reason:
         raise SystemExit(reason)
-    reason = gate([sys.executable, os.path.join(SCRIPTS, "paper.py"), "check",
-                   song_dir])
-    if reason:
-        raise SystemExit(reason)
+    if mode == "full_review":
+        reason = gate([sys.executable, os.path.join(SCRIPTS, "paper.py"),
+                       "check", song_dir])
+        if reason:
+            raise SystemExit(reason)
+    else:
+        reason = report_reason(song_dir)
+        if reason:
+            raise SystemExit(reason)
     # --allow-craft and --require-craft are retained as accepted no-ops for
     # old callers.  Craft results are measured and reported, never gates.
 
@@ -225,15 +334,15 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             "[empty_provenance] package_out: provenance.json must be a list; "
             "write [] when nothing was reused, or the entries from "
             "corpus_use.py")
-    trace = write_trace(song_dir, out)
+    trace = write_trace(song_dir, out, mode)
 
     members = []
     tmp = out + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for prefix, name, _arc, required in SLOTS:
+        for prefix, name, _arc, _required in slots_for(mode):
             path = os.path.join(song_dir, name)
             if not os.path.isfile(path) or os.path.getsize(path) == 0:
-                if required:
+                if name in required_for(mode):
                     raise SystemExit(
                         "[missing_file] package_out: cannot build out.zip; "
                         f"missing {name}")
@@ -243,7 +352,7 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             members.append(arc)
         z.write(trace, "15_" + TRACE)
         members.append("15_" + TRACE)
-        for rel in work_files(song_dir, out):
+        for rel in work_files(song_dir, out, mode):
             arc = work_arc(rel)
             if arc in members:
                 raise SystemExit(
@@ -260,6 +369,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="song folder with the fixed file names")
     ap.add_argument("-o", "--out", default="out.zip",
                     help="archive to write (default: out.zip)")
+    ap.add_argument("--full-review", action="store_true",
+                    help="require the paper slots and run paper.py check")
     ap.add_argument("--require-craft", action="store_true",
                     help="deprecated no-op; craft rows never block packaging")
     ap.add_argument("--allow-craft", default=None, metavar="REASON",
@@ -274,7 +385,8 @@ def main(argv: list[str] | None = None) -> int:
             print("[deprecated] --allow-craft/--require-craft are no-ops; "
                   "craft tests are reports, not gates", file=sys.stderr)
         members = build(args.song_dir, args.out, allow_craft=args.allow_craft,
-                        require_craft=args.require_craft)
+                        require_craft=args.require_craft,
+                        full_review=args.full_review)
     except SystemExit as exc:
         print(str(exc), file=sys.stderr)
         return 1

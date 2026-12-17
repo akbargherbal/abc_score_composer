@@ -1,8 +1,15 @@
 # Paper
 
-Four artifacts carry the composer's thinking. Each has a JSON source that the
-tools read and a Markdown page that the owner reads. `scripts/paper.py` owns the
-format; agents never hand-format a page.
+Four artifacts carry the composer's thinking in **full review**. Each has a
+JSON source that the tools read and a Markdown page that the owner reads.
+`scripts/paper.py` owns the format; agents never hand-format a page.
+
+The default delivery loop writes none of these pages. It uses `brief.json`,
+`form_plan.json`, `intake.json`, `melody.json`, `fill.json` and the compact
+`report.json`; see `references/package.md`. Set `"mode": "full_review"` in
+`brief.json` or pass `--full-review` to `package_out.py` to require the paper
+slots and run `paper.py check`. The plan is a record of intent in that review;
+plan agreement is a consistency check, not a claim that the plan predicted the notes.
 
 | Artifact | Source | Page | Written by |
 |---|---|---|---|

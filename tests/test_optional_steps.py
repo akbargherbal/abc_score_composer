@@ -1,78 +1,58 @@
 #!/usr/bin/env python3
-"""0.3.9 W4: an optional helper says it is optional, and the gates page comes
-before the write step."""
+"""Optional helpers stay optional, and the gates page stays the gate home."""
 
 from __future__ import annotations
 
 import os
-import re
 import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "scripts"))
 
-from package_out import SLOTS  # noqa: E402
+from package_out import DELIVERY_REQUIRED, FULL_REVIEW_REQUIRED, SLOTS  # noqa: E402
 
 with open(os.path.join(BASE, "SKILL.md"), encoding="utf-8") as f:
     SKILL = f.read()
+with open(os.path.join(BASE, "references", "package.md"),
+          encoding="utf-8") as f:
+    PACKAGE = f.read()
 
 
-def folder_block() -> str:
-    start = SKILL.index("Every song lives in one folder")
-    end = SKILL.index("`paper.py` owns the four owner pages")
-    return SKILL[start:end]
+def test_optional_helpers_are_not_required_slots():
+    names = {name for _prefix, name, _arc, _required in SLOTS}
+    for name in ("song.report.json", "craft.json", "lines.json"):
+        assert name in names
+        assert name not in DELIVERY_REQUIRED
+        assert f"`{name}`" in PACKAGE or name in PACKAGE
+    assert "helper files" in PACKAGE
 
 
-def required_block() -> str:
-    block = folder_block()
-    start = block.index("required:")
-    end = block.index("optional in the package:")
-    return block[start:end]
+def test_paper_slots_are_full_review_only():
+    for name in ("brief.md", "shape.json", "shape.md", "plan.json",
+                 "record.json", "record.md", "read_back.json",
+                 "read_back.md"):
+        assert name not in DELIVERY_REQUIRED
+    assert {"brief.md", "shape.json", "plan.json", "record.json",
+            "read_back.json", "craft.json",
+            "song.report.json"} <= FULL_REVIEW_REQUIRED
+    assert "owner pages" in PACKAGE.lower()
 
 
-def test_every_required_package_slot_is_in_the_required_list():
-    block = required_block()
-    missing = [name for _p, name, _a, required in SLOTS
-               if required and f"`{name}`" not in block]
-    assert not missing, missing
+def test_default_package_lives_in_package_reference():
+    for name in ("lyrics.txt", "source.json", "budget.json", "melody.json",
+                 "report.json", "provenance.json"):
+        assert name in PACKAGE
+        assert name in DELIVERY_REQUIRED
 
 
-def test_rhythm_menu_is_not_a_required_file():
-    block = folder_block()
-    assert "`rhythm_menu.json`" in block
-    assert "`rhythm_menu.json`" not in required_block()
-    assert "optional helpers" in block
-
-
-def test_the_four_optional_helpers_say_so():
-    for name in ("scaffold_fill.py", "rhythm_menu.py", "novelty_check.py",
-                 "corpus_use.py"):
-        idx = SKILL.index(name)
-        assert idx > 0
-    assert "Optional: `scaffold_fill.py" in SKILL
-    assert "This step is optional; nothing in the loop" in SKILL
-    assert "optional source-match receipt, never a gate" in SKILL
-    assert "Optional when you reuse nothing" in SKILL
-
-
-def test_the_gate_summary_sits_inside_step_five():
-    start = SKILL.index("## 5. Write")
-    end = SKILL.index("## 6. Inspect")
-    step = SKILL[start:end]
-    assert "references/gates.md" in step
-    for word in ("phrasing:", "tessitura:", "variation:", "counterpoint:",
-                 "climax:"):
-        assert word in step, word
-
-
-def test_the_gate_summary_matches_the_gate_page():
+def test_skill_points_to_one_gate_page():
+    assert SKILL.count("references/gates.md") == 1
     with open(os.path.join(BASE, "references", "gates.md"),
               encoding="utf-8") as f:
         gates = f.read()
     assert "Mechanical facts block delivery" in gates
     assert "Reports, not gates" in gates
     assert "Craft rows use `pass` / `below`" in gates
-    # The old craft hard-gate words must not survive anywhere.
     low = gates.lower()
     assert "a craft result is a gate" not in low
     assert "any `fail` row closes the gate" not in low

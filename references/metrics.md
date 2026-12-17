@@ -92,6 +92,16 @@ rest 11–20%; at line level, ends in rest or hold 41%, repeat 0.38, leap 0.09.
 It never enters `ok`, `--strict` or the fix-me list. The default intake does
 not build or print it.
 
+## Compact report (delivery)
+
+`validate_and_inspect.py` writes `report.json` (or `--compact-out PATH`) with
+the skill version, source sha256, mechanical `ok`/`errors`, duration and tempo,
+bar count, line and syllable totals beside the scan, the real `word_table`,
+the five craft rows as `pass`/`below`, declared style targets as `met`/`below`,
+the scan's `prosody` summary, waivers/notes and the package slots. The full
+`song.report.json` and `craft.json` remain for verbose and full review. A
+`below` row is a report and never a gate.
+
 ## Prosody card (report only)
 
 `intake_lyrics.py --scan` writes a `prosody` block per line and a top-level
