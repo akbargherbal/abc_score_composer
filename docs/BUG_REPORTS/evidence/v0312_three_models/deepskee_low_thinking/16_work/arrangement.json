@@ -1,0 +1,77 @@
+{
+  "schema": "arrangement/1",
+  "preset": "epic_arc",
+  "meter": "4/4",
+  "tempo": 104,
+  "tempo_min": 90,
+  "tempo_max": 110,
+  "step": 1,
+  "max_seconds": 299,
+  "sections": [
+    {
+      "kind": "intro",
+      "name": "Intro",
+      "id": "intro",
+      "lines": [1, 2],
+      "line_bars": 4,
+      "lead_bars": 8,
+      "cue": "single clean guitar | close-mic'd, plate reverb, short decay"
+    },
+    {
+      "kind": "verse",
+      "name": "Verse 1",
+      "id": "verse_1",
+      "lines": [3, 10],
+      "line_bars": 4,
+      "cue": "tender emotional vocals | muted nylon guitar and subtle strings"
+    },
+    {
+      "kind": "chorus",
+      "name": "Chorus 1",
+      "id": "chorus_1",
+      "lines": [11, 12],
+      "line_bars": 5,
+      "cue": "passionate soaring vocals | full orchestral build and strings swell — Nahawand"
+    },
+    {
+      "kind": "interlude",
+      "name": "Interlude 1",
+      "id": "interlude_1",
+      "bars": 8,
+      "cue": "electric oud run | rhythm guitar answers"
+    },
+    {
+      "kind": "verse",
+      "name": "Verse 2",
+      "id": "verse_2",
+      "lines": [13, 20],
+      "line_bars": 4,
+      "cue": "tender emotional vocals | muted nylon guitar and subtle strings"
+    },
+    {
+      "kind": "chorus",
+      "name": "Chorus 2",
+      "id": "chorus_2",
+      "lines": [21, 22],
+      "line_bars": 5,
+      "cue": "passionate soaring vocals | full orchestral build and strings swell — Nahawand"
+    },
+    {
+      "kind": "interlude",
+      "name": "Interlude 2",
+      "id": "interlude_2",
+      "bars": 8,
+      "cue": "electric oud run | rhythm guitar answers"
+    },
+    {
+      "kind": "outro",
+      "name": "Outro",
+      "id": "outro",
+      "lines": [23, 24],
+      "line_bars": 4,
+      "tail_bars": 4,
+      "cue": "deep male vocals | clean electric guitar"
+    }
+  ],
+  "note": "Sections follow the poem's own stanzas. line_bars 4 verse/intro/outro, 5 chorus; lead taqsim 8 bars; two 8-bar interludes; 4-bar instrumental tail."
+}

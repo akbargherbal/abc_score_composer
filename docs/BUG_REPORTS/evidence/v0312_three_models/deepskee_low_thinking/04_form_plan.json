@@ -1,0 +1,95 @@
+{
+ "schema": "form_plan/1",
+ "sections": [
+  {
+   "id": "intro",
+   "name": "Intro",
+   "kind": "intro",
+   "source": "intro",
+   "bars": 16,
+   "vocal_bars": 8,
+   "instrumental_before": 8
+  },
+  {
+   "id": "verse_1",
+   "name": "Verse 1",
+   "kind": "verse",
+   "source": "verse_1",
+   "bars": 32,
+   "vocal_bars": 32
+  },
+  {
+   "id": "chorus_1",
+   "name": "Chorus 1",
+   "kind": "chorus",
+   "source": "chorus_1",
+   "bars": 10,
+   "vocal_bars": 10
+  },
+  {
+   "id": "interlude_1",
+   "name": "Interlude 1",
+   "kind": "interlude",
+   "source": "interlude_1",
+   "bars": 8
+  },
+  {
+   "id": "verse_2",
+   "name": "Verse 2",
+   "kind": "verse",
+   "source": "verse_2",
+   "bars": 32,
+   "vocal_bars": 32
+  },
+  {
+   "id": "chorus_2",
+   "name": "Chorus 2",
+   "kind": "chorus",
+   "source": "chorus_2",
+   "bars": 10,
+   "vocal_bars": 10
+  },
+  {
+   "id": "interlude_2",
+   "name": "Interlude 2",
+   "kind": "interlude",
+   "source": "interlude_2",
+   "bars": 8
+  },
+  {
+   "id": "outro",
+   "name": "Outro",
+   "kind": "outro",
+   "source": "outro",
+   "bars": 12,
+   "vocal_bars": 8,
+   "instrumental_after": 4
+  }
+ ],
+ "line_bars": {
+  "intro.L1": 4,
+  "intro.L2": 4,
+  "verse_1.L1": 4,
+  "verse_1.L2": 4,
+  "verse_1.L3": 4,
+  "verse_1.L4": 4,
+  "verse_1.L5": 4,
+  "verse_1.L6": 4,
+  "verse_1.L7": 4,
+  "verse_1.L8": 4,
+  "chorus_1.L1": 5,
+  "chorus_1.L2": 5,
+  "verse_2.L1": 4,
+  "verse_2.L2": 4,
+  "verse_2.L3": 4,
+  "verse_2.L4": 4,
+  "verse_2.L5": 4,
+  "verse_2.L6": 4,
+  "verse_2.L7": 4,
+  "verse_2.L8": 4,
+  "chorus_2.L1": 5,
+  "chorus_2.L2": 5,
+  "outro.L1": 4,
+  "outro.L2": 4
+ }
+}

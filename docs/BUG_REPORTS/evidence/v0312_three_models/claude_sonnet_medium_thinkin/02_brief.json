@@ -1,0 +1,175 @@
+{
+ "schema": "brief/1",
+ "spine": "A farewell to a moon over Baghdad turns into a confession that the poet lost his own kingdom, so the song laments with dignity and never bargains.",
+ "parameters": {
+  "key": "Dm",
+  "maqam": "nahawand",
+  "meter": "4/4",
+  "tempo": 96
+ },
+ "duration": {
+  "max_seconds": 299,
+  "ceiling_seconds": 299,
+  "natural_seconds": 188,
+  "trade": {
+   "kind": "shorter_line",
+   "accepted_by": "assumption",
+   "reason": "the owner's hard limit of 299 s and the arrangement (instrumental lead-in, interludes, chorus) leave 100 sung bars instead of the scan floor of 120",
+   "old": "120 bars",
+   "new": "100 sung bars",
+   "line_bars": {
+    "intro.L1": 4,
+    "intro.L2": 4,
+    "verse_1.L1": 4,
+    "verse_1.L2": 4,
+    "verse_1.L3": 4,
+    "verse_1.L4": 4,
+    "verse_1.L5": 4,
+    "verse_1.L6": 4,
+    "verse_1.L7": 4,
+    "verse_1.L8": 4,
+    "chorus_1.L1": 5,
+    "chorus_1.L2": 5,
+    "verse_2.L1": 4,
+    "verse_2.L2": 4,
+    "verse_2.L3": 4,
+    "verse_2.L4": 4,
+    "verse_2.L5": 4,
+    "verse_2.L6": 4,
+    "verse_2.L7": 4,
+    "verse_2.L8": 4,
+    "chorus_2.L1": 5,
+    "chorus_2.L2": 5,
+    "outro.L1": 4,
+    "outro.L2": 4
+   },
+   "cost": {
+    "beats_per_syllable": 1.17
+   }
+  },
+  "bar_budget": 116
+ },
+ "assumed": [
+  "key",
+  "tempo"
+ ],
+ "assumptions": [
+  {
+   "field": "key",
+   "value": "Dm",
+   "why": "Nahawand on D is natural minor 1 2 b3 4 5 b6 b7, a low register that suits the Khaliji male voice"
+  },
+  {
+   "field": "tempo",
+   "value": 96,
+   "why": "slowest tempo in the owner's 90-110 BPM range at which the arranged form fits under 299 s"
+  }
+ ],
+ "lines": [
+  {
+   "id": "B1",
+   "role": "spine",
+   "text": "The farewell opens on the moon of Baghdad and ends on the poet blaming himself for losing a kingdom he could not govern."
+  },
+  {
+   "id": "B2",
+   "role": "exclusion",
+   "text": "No anger and no bargaining: grief is spoken with restraint, the belt is saved for the chorus."
+  },
+  {
+   "id": "B3",
+   "role": "example",
+   "text": "The opening bayt returns as the chorus, one register higher each time, with the choir answering the soloist.",
+   "checkable": "chorus mean pitch is at least 3 semitones above verse mean"
+  }
+ ],
+ "style_terms": [
+  {
+   "term": "melismatic",
+   "status": "kept",
+   "target": "melisma"
+  },
+  {
+   "terms": [
+    "belting",
+    "powerful operatic performance",
+    "epic"
+   ],
+   "status": "kept",
+   "target": "chorus_lift"
+  },
+  {
+   "terms": [
+    "call and response"
+   ],
+   "status": "kept",
+   "target": "call_response"
+  },
+  {
+   "terms": [
+    "microtonal ornaments"
+   ],
+   "status": "adapted",
+   "why": "the score is 12-tone; two-note turns around degrees 2 and b3 on long vowels stand in for the quarter-tone colour"
+  },
+  {
+   "terms": [
+    "tarab",
+    "emotive expressive delivery",
+    "mood: yearning, deep sorrow, lamenting"
+   ],
+   "status": "adapted",
+   "why": "delivered by held notes on heavy syllables, delayed resolution to the tonic and a low verse register that opens upward in the chorus"
+  },
+  {
+   "terms": [
+    "classical arabic",
+    "Khaliji"
+   ],
+   "status": "adapted",
+   "why": "the fully voweled classical text is set verbatim, one pitch per syllable; the Khaliji colour is the b3 and 4 turns of Nahawand in a baritone-friendly register"
+  },
+  {
+   "terms": [
+    "clear enunciation",
+    "crisp consonants",
+    "vocal-forward mix",
+    "audiophile"
+   ],
+   "status": "adapted",
+   "why": "these are diction and mix words the score cannot hold; it delivers them by keeping the oud and guitar under the voice and leaving a rest before each line"
+  },
+  {
+   "terms": [
+    "backing vocals",
+    "rich layered vocal harmonies",
+    "massive choir"
+   ],
+   "status": "adapted",
+   "why": "two voices cannot carry a choir; the second voice answers and doubles the soloist in the choruses and carries the choir"
+  },
+  {
+   "terms": [
+    "symphonic metal",
+    "rhythm guitar",
+    "electric oud"
+   ],
+   "status": "scheduled",
+   "where": "verse_2",
+   "why": "write_ins adds galloping oud and guitar bars from verse_2 onward, building the wall of sound for the final chorus"
+  },
+  {
+   "terms": [
+    "Maqam Nahawand",
+    "Natural Minor Scale (Aeolian)"
+   ],
+   "status": "adapted",
+   "why": "carried by parameters maqam nahawand in Dm, whose degrees 1 2 b3 4 5 b6 b7 are the Aeolian scale; every vocal and oud note is one of them"
+  }
+ ],
+ "targets": {
+  "melisma": 1.25,
+  "chorus_lift": 3,
+  "call_response": 0.4
+ }
+}

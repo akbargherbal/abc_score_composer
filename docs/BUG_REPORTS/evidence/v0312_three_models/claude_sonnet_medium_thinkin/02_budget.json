@@ -1,0 +1,241 @@
+{
+  "lyrics": "/root/song/baghdad/lyrics.txt",
+  "schema": "budget/1",
+  "letters": 507,
+  "tempo": 96,
+  "meter": "4/4",
+  "beats_per_bar": 4.0,
+  "window_status": "window",
+  "quantile": 0.95,
+  "seconds_per_letter": 0.371,
+  "natural_seconds": 188,
+  "ceiling_seconds": 265,
+  "bar_budget": 104,
+  "bars_per_phrase": 4,
+  "syllables": 342,
+  "heavy_syllables": 160,
+  "syllables_per_bar": 3.29,
+  "warnings": [],
+  "source": "lyric_duration: natural cap 0.371 s/letter; ceiling = p95 fit minus five seconds",
+  "bars_needed": 120,
+  "scan_syllables": 342,
+  "tempo_table": [
+    {
+      "tempo": 90,
+      "bars": 120,
+      "seconds": 320,
+      "seconds_exact": 320.0,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 91,
+      "bars": 120,
+      "seconds": 316,
+      "seconds_exact": 316.5,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 92,
+      "bars": 120,
+      "seconds": 313,
+      "seconds_exact": 313.0,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 93,
+      "bars": 120,
+      "seconds": 310,
+      "seconds_exact": 309.7,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 94,
+      "bars": 120,
+      "seconds": 306,
+      "seconds_exact": 306.4,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 95,
+      "bars": 120,
+      "seconds": 303,
+      "seconds_exact": 303.2,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 96,
+      "bars": 120,
+      "seconds": 300,
+      "seconds_exact": 300.0,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 97,
+      "bars": 120,
+      "seconds": 297,
+      "seconds_exact": 296.9,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 98,
+      "bars": 120,
+      "seconds": 294,
+      "seconds_exact": 293.9,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 99,
+      "bars": 120,
+      "seconds": 291,
+      "seconds_exact": 290.9,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 100,
+      "bars": 120,
+      "seconds": 288,
+      "seconds_exact": 288.0,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 101,
+      "bars": 120,
+      "seconds": 285,
+      "seconds_exact": 285.1,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 102,
+      "bars": 120,
+      "seconds": 282,
+      "seconds_exact": 282.4,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 103,
+      "bars": 120,
+      "seconds": 280,
+      "seconds_exact": 279.6,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 104,
+      "bars": 120,
+      "seconds": 277,
+      "seconds_exact": 276.9,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 105,
+      "bars": 120,
+      "seconds": 274,
+      "seconds_exact": 274.3,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 106,
+      "bars": 120,
+      "seconds": 272,
+      "seconds_exact": 271.7,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 107,
+      "bars": 120,
+      "seconds": 269,
+      "seconds_exact": 269.2,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 108,
+      "bars": 120,
+      "seconds": 267,
+      "seconds_exact": 266.7,
+      "fits": false,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    },
+    {
+      "tempo": 109,
+      "bars": 120,
+      "seconds": 264,
+      "seconds_exact": 264.2,
+      "fits": true,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": true
+    },
+    {
+      "tempo": 110,
+      "bars": 120,
+      "seconds": 262,
+      "seconds_exact": 261.8,
+      "fits": true,
+      "syllables_per_bar": 2.85,
+      "beats_per_syllable": 1.4,
+      "recommended": false
+    }
+  ],
+  "recommended_tempo": 109,
+  "tempo_range": [
+    90.0,
+    110.0
+  ],
+  "chosen_tempo_seconds": 300,
+  "chosen_tempo_fits": false
+}

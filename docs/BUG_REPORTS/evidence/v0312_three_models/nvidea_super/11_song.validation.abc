@@ -1,0 +1,143 @@
+X:1
+T:
+M:4/4
+L:1/16
+Q:1/4=109
+V: Vocal clef=treble name="Vocal Melody" snm="Vocal"
+V: Ins clef=treble name="Ins Melody" snm="Inst."
+K:Dm
+% intro
+V: Vocal
+Z4|
+w:_
+A,6A,6G4|F6G4-GA,4-A,|F3E3F4-FE4-E|D4-DC6D3C2|
+w:أَسْ تَوْ دِ عُ اللَّ هَ فِي * بَغْ دَ ادَ لِي قَ *
+A,7G8-G|F6G6A,4|G6F4-FE4-E|D4E6F6|
+w:مَ رًا بِالْ كَرْ خِ مِنْ فَ لَ كِ الْ أَزْ
+G6A,4B6|A,6G4-GD4-D|
+w:رَ ارِ مَطْ لَ عُ هُ
+V: Ins
+D6E2D2C2D4|D4E2F2G4F2G2|G2A2G2F2E4F2E2|A4G2F2A8|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+% verse
+V: Vocal
+D6D6E4|F6E4-ED4-D|A,6G4-GG4-G|F4-FE6D4-D|
+w:أَسْ تَوْ دِ عُ اللَّ هَ فِي بَغْ دَ ادَ لِي قَ
+c7A,8-A,|F6G6A,4|B6A,4-A,G4-G|F4E6D6|
+w:مَ رًا بِالْ كَرْ خِ مِنْ فَ لَ كِ الْ أَزْ
+E6F4G6|A,6B4-BD4-D|D6E6F4|G6A,4-A,G4-G|
+w:رَ ارِ مَطْ لَ عُ هُ وَ دَّعْ تُ هُ وَ بِ
+F6E4-ED4-D|D4-DA,6c4-c|G7A,8-A,|F6E4D6|
+w:وُ دِّي لَوْ يُ وَ دِّ عُ نِي صَفْ وَ الْ
+A,4-A,G6F4-F|G4A,6B6|A,6G4F6|E6D4-DD4-D|
+w:حَ يَ اةِ وَ أَ نِّي لَا أُ وَ دِّ عُ هُ
+D4-DD6F4-F|G6A,4-A,G4-G|F6E4-ED4-D|A,4-A,c6G4-G|
+w:وَ كَمْ تَ شَ فَّ عَ بِي أَنْ لَا أُ فَ ارِ
+F8A,8|F4-FG6A,4-A,|B6A,6G4|F6E4-ED4-D|
+w:قَ هُ وَ لِ لضَّ رُ ورَ اتِ حَ الٌ لَا
+E4-EF6G4-G|A,8D8|D4-DE6F4-F|E6D4-DA,4-A,|
+w:تُ شَ فِّ عُ هُ وَ كَمْ تَ شَ بَّ ثَ
+G6F6E4|D4-Dc6A,4-A,|G7A,8-A,|F4-FG6A,4-A,|
+w:بِي يَوْ مَ الرَّ حِ يلِ ضُ حًى وَ أَدْ مُ
+B6A,6G4|F6G4-GA,4-A,|B4-BA,6G4-G|E8D8|
+w:عِي مُسْ تَ هِ لَّ اتٌ وَ أَدْ مُ عُ هُ
+V: Ins
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+Z4|
+C2D2C2B,2A,4B,2A,2|
+% chorus
+V: Vocal
+D6D6E4|F6G4-GA4-A|B6A4-AG4-G|F4-FE6D4-D|
+w:أَسْ تَوْ دِ عُ اللَّ هَ فِي بَغْ دَ ادَ لِي قَ
+c7A,8-A,|F6G6A4|B6A4-AG4-G|F4E6D6|
+w:مَ رًا بِالْ كَرْ خِ مِنْ فَ لَ كِ الْ أَزْ
+E6F4G6|A3B3B4-BD4-D|
+w:رَ ارِ مَطْ لَ * عُ هُ
+V: Ins
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z2|
+E2F2E2D2C4D2C2|Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|
+Z2|E2F2E2D2C4D2C2|
+% interlude
+V: Vocal
+Z4|
+w:_
+Z4|
+w:_
+V: Ins
+D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|DEFGABcddcBAGFED|EFGABcdeedcBAGFE|
+EFGFFGAGGABAA2B2|FGAGGABAABcBB2c2|FGABcdefgabc'd'e'f'g'|E2D2C2D2D8|
+% verse
+V: Vocal
+A,6A,6G4|F6G4-GA,4-A,|G4-GF3E4-ED3|A,6c4-cG4-G|
+w:لَا أَكْ ذِ بُ اللَّ هَ ثَوْ بُ الصَّبْ رِ مُنْ خَ رِ
+F6E4-ED4-D|F7G8-G|A,6B4-BA,4-A,|G4-GF6E4-E|
+w:قٌ عَ نِّي بِ فُرْ قَ تِ هِ لَٰ كِنْ أُ
+D8-DB7|A,8D8|D6E6F4|G6A,4-A,B4-B|
+w:رَ قِّ عُ هُ إِ نِّي أُ وَ سِّ عُ
+A,6G4-GF4-F|E4-ED6A,4-A,|c8G8|F6G6A,4|
+w:عُذْ رِي فِي جِ نَ ايَ تِ هِ بِالْ بَيْ نِ
+B6A4-AG4-G|F6E4-ED4-D|E4-EF6G4-G|A8D8|
+w:عَنْ هُ وَ جُرْ مِي لَا يُ وَ سِّ عُ هُ
+D6D6F4|G6A,6G4|F6G4-GA,4-A,|B4-BA,6G4-G|
+w:أُعْ طِ يتُ مُلْ كًا فَ لَمْ أُحْ سِنْ سِ يَ اسَ
+F8A,8|F4-FE6D4-D|A,6G6F4|G6A,4B6|
+w:تَ هُ وَ كُ لُّ مَنْ لَا يَ سُ وسُ الْ
+A,6G4F6|E6D4-DD4-D|A,7G8-G|F4E6D6|
+w:مُلْ كَ يُخْ لَ عُ هُ وَ مَنْ غَ دَا لَ
+A,4c6G6|F8E8|D8-DA,7|F4G6A,6|
+w:ابِ سًا ثَوْ بَ النَّ عِ يمِ بِ لَا شُكْ
+B6A4G6|F4E4D4-DE3|F4-FG4-GA6|B6A4-AD4-D|
+w:رٍ عَ لَيْ هِ فَ إِ نَّ اللَّ هَ يَنْ زِ عُ هُ
+V: Ins
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z2|
+C2D2C2B,2A,4B,2A,2|Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|
+Z2|C2D2C2B,2A,4B,2A,2|Z|
+D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z2|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z2|
+C2D2C2B,2A,4B,2A,2|Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|
+Z2|C2D2C2B,2A,4B,2A,2|Z|
+D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z2|C2D2C2B,2A,4B,2A,2|
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|Z2|
+C2D2C2B,2A,4B,2A,2|Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|
+Z2|C2D2C2B,2A,4B,2A,2|
+% chorus
+V: Vocal
+D6d6E4|F6G4-GA4-A|B6A4-AG4-G|F4-Fd4c3d4|
+w:أَسْ تَوْ دِ عُ اللَّ هَ فِي بَغْ دَ ادَ لِي * قَ
+c7A,8-A,|F6G6A4|B6a4-aG4-G|F4E6D6|
+w:مَ رًا بِالْ كَرْ خِ مِنْ فَ لَ كِ الْ أَزْ
+E6F4G6|a6B4-BD4-D|
+w:رَ ارِ مَطْ لَ عُ هُ
+V: Ins
+Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,D,2D,D,|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|
+E2F2E2D2C4D2C2|Z|D,2D,D,D,2D,D,D,2D,D,E,2D,D,|D,2D,D,D,2D,D,D,2D,D,D,2D,D,|
+D,2D,D,D,2D,D,D,2D,D,E,2D,D,|FGABcdefgabc'd'e'f'g'|
+% outro
+V: Vocal
+A,7B,8-B,|A,4G6F6|G4A,6C6|G8F8|
+w:وَ مَنْ غَ دَا لَ ابِ سًا ثَوْ بَ النَّ
+E8-EA,7|B,4A,6G6|F6E4D6|C4D4B,4-B,A,3|
+w:عِ يمِ بِ لَا شُكْ رٍ عَ لَيْ هِ فَ إِ نَّ
+G4-GF4-FE6|D3C3A,4-A,D4-D|
+w:اللَّ هَ يَنْ زِ * عُ هُ
+V: Ins
+Z4|
+E2F2E2D2C4D2C2|
+Z4|
+E2F2E2D2C4D2C2|

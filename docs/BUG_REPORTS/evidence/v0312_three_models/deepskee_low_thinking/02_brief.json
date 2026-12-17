@@ -1,0 +1,202 @@
+{
+ "schema": "brief/1",
+ "parameters": {
+  "key": "Dm",
+  "maqam": "nahawand",
+  "meter": "4/4",
+  "tempo": 104
+ },
+ "duration": {
+  "max_seconds": 299,
+  "ceiling_seconds": 299,
+  "natural_seconds": 188,
+  "bar_budget": 128,
+  "trade": {
+   "kind": "shorter_line",
+   "accepted_by": "assumption",
+   "reason": "the owner's hard limit of 299 s and the arrangement (instrumental lead-in, interludes, chorus) leave 100 sung bars instead of the scan floor of 120",
+   "old": "120 bars",
+   "new": "100 sung bars",
+   "line_bars": {
+    "intro.L1": 4,
+    "intro.L2": 4,
+    "verse_1.L1": 4,
+    "verse_1.L2": 4,
+    "verse_1.L3": 4,
+    "verse_1.L4": 4,
+    "verse_1.L5": 4,
+    "verse_1.L6": 4,
+    "verse_1.L7": 4,
+    "verse_1.L8": 4,
+    "chorus_1.L1": 5,
+    "chorus_1.L2": 5,
+    "verse_2.L1": 4,
+    "verse_2.L2": 4,
+    "verse_2.L3": 4,
+    "verse_2.L4": 4,
+    "verse_2.L5": 4,
+    "verse_2.L6": 4,
+    "verse_2.L7": 4,
+    "verse_2.L8": 4,
+    "chorus_2.L1": 5,
+    "chorus_2.L2": 5,
+    "outro.L1": 4,
+    "outro.L2": 4
+   },
+   "cost": {
+    "beats_per_syllable": 1.17
+   }
+  }
+ },
+ "targets": {
+  "melisma": 1.4,
+  "chorus_lift": 3.0,
+  "call_response": 0.5,
+  "ins_under_vocal": 0.7
+ },
+ "style_terms": [
+  {
+   "term": "classical arabic",
+   "status": "kept",
+   "target": "melisma"
+  },
+  {
+   "term": "melismatic",
+   "status": "kept",
+   "target": "melisma"
+  },
+  {
+   "term": "microtonal ornaments",
+   "status": "adapted",
+   "target": "melisma",
+   "why": "the 12-tone grid cannot carry quarter tones; two- and three-note turns on long vowels stand in for the ornaments"
+  },
+  {
+   "term": "belting",
+   "status": "kept",
+   "target": "chorus_lift"
+  },
+  {
+   "term": "tarab",
+   "status": "kept",
+   "target": "melisma"
+  },
+  {
+   "term": "Khaliji",
+   "status": "adapted",
+   "why": "the Khaliji lilt is carried by the lifted chorus rhythm and oud answers, not by a separate groove"
+  },
+  {
+   "term": "emotive expressive delivery",
+   "status": "scheduled",
+   "where": "verse_1, verse_2",
+   "why": "tender verse setting with reciting rhythm and low register"
+  },
+  {
+   "term": "symphonic metal",
+   "status": "adapted",
+   "why": "two voices only: distorted-guitar gallop and electric-oud answers in the choruses and interludes stand in for the orchestra and band"
+  },
+  {
+   "term": "powerful operatic performance",
+   "status": "kept",
+   "target": "chorus_lift"
+  },
+  {
+   "term": "rhythm guitar",
+   "status": "scheduled",
+   "where": "interlude_1, interlude_2, chorus_1, chorus_2",
+   "why": "driving 16th-note second voice in the interludes and gallop bars"
+  },
+  {
+   "term": "electric oud",
+   "status": "scheduled",
+   "where": "intro, interlude_1, interlude_2",
+   "why": "taqsim lead-in and interlude runs in the second voice"
+  },
+  {
+   "term": "epic",
+   "status": "scheduled",
+   "where": "chorus_1, chorus_2, interlude_2",
+   "why": "two full choruses and two 8-bar interludes with full second voice"
+  },
+  {
+   "term": "clear enunciation",
+   "status": "scheduled",
+   "where": "verse_1, verse_2",
+   "why": "reciting rhythm with one syllable per note in the verses"
+  },
+  {
+   "term": "vocal-forward mix",
+   "status": "kept",
+   "target": "ins_under_vocal"
+  },
+  {
+   "term": "crisp consonants",
+   "status": "scheduled",
+   "where": "verse_1, verse_2",
+   "why": "short note values on light syllables in the verse lines"
+  },
+  {
+   "term": "audiophile",
+   "status": "adapted",
+   "why": "clean two-voice notation with exact bar sums and a full-bar rest before the outro"
+  },
+  {
+   "term": "call and response",
+   "status": "kept",
+   "target": "call_response"
+  },
+  {
+   "term": "backing vocals",
+   "status": "adapted",
+   "why": "the second voice answers each line at the cadence; no separate vocal track is available"
+  },
+  {
+   "term": "rich layered vocal harmonies",
+   "status": "adapted",
+   "why": "answer figures in the second voice double the cadence where a choir would enter"
+  },
+  {
+   "term": "massive choir",
+   "status": "adapted",
+   "why": "the two-voice answer line carries the choir in the choruses"
+  },
+  {
+   "term": "Maqam Nahawand",
+   "status": "scheduled",
+   "where": "intro, verse_1, verse_2, chorus_1, chorus_2, outro",
+   "why": "all pitches are drawn from the Nahawand degrees"
+  },
+  {
+   "term": "Natural Minor Scale (Aeolian)",
+   "status": "scheduled",
+   "where": "intro, verse_1, verse_2, chorus_1, chorus_2, outro",
+   "why": "Nahawand on D is the natural minor scale"
+  },
+  {
+   "term": "yearning, deep sorrow, lamenting",
+   "status": "scheduled",
+   "where": "verse_1, verse_2, outro",
+   "why": "low verse register, descending cadences and open sadr endings"
+  }
+ ],
+ "assumed": [
+  "tempo"
+ ],
+ "assumptions": [
+  {
+   "field": "tempo",
+   "value": 104,
+   "why": "slowest tempo in the owner's 90-110 BPM range at which the arranged form fits under 299 s"
+  }
+ ],
+ "spine": "Keep the elegiac classical Arabic lament: Nahawand on D, a low tender verse, a lifted belted chorus, and an electric oud that answers every cadence.",
+ "lines": [
+  {
+   "id": "B1",
+   "role": "spine",
+   "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا / بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ"
+  }
+ ]
+}
