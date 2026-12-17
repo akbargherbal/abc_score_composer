@@ -1,29 +1,26 @@
-# abc-score-writer 0.3.11: progress
+# abc-score-writer 0.3.12: progress
 
-Branch: `release/0.3.11`
-Plan: `docs/PLAN_0.3.11.md`
-Last updated: 2026-12-17   Tests: full suite green, 624 passed, 7 skipped, 20 subtests passed
-Last: W8 0.3.11 artifacts built (VERSION 0.3.11, CHANGELOG, dist skill/zip/claude zip, template).
-Next: owner runs one real session from dist/abc-score-writer-0.3.11.skill; record docs/archive/E2E_0.3.11.md, archive the plan and tag v0.3.11.
+Branch: `release/0.3.12`
+Plan: `docs/PLAN_0.3.12.md`
+Last updated: 2026-12-17   Tests: baseline 624 passed, 7 skipped, 20 subtests passed (without `abc2midi`)
+Last: W0 baseline branch and `pre-0.3.12` tag pushed; plan and progress written.
+Next: W1 recover and finish the arrangement tools.
 
-The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
+The 0.3.11 page is `docs/archive/PROGRESS_0.3.11.md`.
 
-## 0.3.11 — the short path and the honest report
+## 0.3.12 — the arrangement step
 
-- [x] W0 baseline: branch, review evidence, `pre-0.3.11`, plan/progress
-- [x] W1 gate policy: mechanical blocks, craft reports
-- [x] W2 save source lyrics and check against them
-- [x] W3 resolve length before writing; always write the room table
-- [x] W4 composer writes pitches; tool owns bars and counting
-- [x] W5 prosody, metre and rhythm settings feed the writer
-- [ ] W6 short default path, compact report, opt-in full review
-- [x] W7 regression pack and documentation truth read
-- [ ] W8 release 0.3.11 (artifacts built; owner run and tag pending)
+- [x] W0 baseline: branch, `pre-0.3.12`, plan/progress
+- [ ] W1 recover and finish the arrangement tools
+- [ ] W2 wire the default loop, docs and agents
+- [ ] W3 release 0.3.12: version, build, evidence, tag
 
 ## Why this release exists
 
-The v0.3.10 tools work. The wrapper around them costs too much. The model read
-about 99,000 characters of rules before writing a note, shipped 26 files for a
-small score, treated craft tests as hard gates, and retyped the owner's words.
-This release keeps the mechanical tools and shrinks the default path. See
-`docs/BUG_REPORTS/REVIEW_0.3.10_WORKFLOW.md` and `docs/PLAN_0.3.11.md`.
+v0.3.11 scores were technically correct but flat: no chorus, no interludes,
+an instrument voice left as rests, and the style words did not shape the form.
+Claude's v0.3.11 critique started a prototype (`arrange.py`,
+`sketch_melody.py`, `write_ins.py`, `audit_score.py`) and stopped before
+finishing the skill sheet, references, tests and package integration. This
+release recovers and finishes that design inside `abc-score-writer`. See
+`docs/PLAN_0.3.12.md`.
