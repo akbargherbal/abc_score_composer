@@ -100,12 +100,15 @@ def test_authoring_pages_name_the_delivery_contract():
              *sorted((ROOT / "references").glob("*.md"))]
     text = "\n".join(path.read_text(encoding="utf-8") for path in pages)
     for name in ("save_lyrics.py", "melody.json", "--default-form",
-                 "report.json", "full_review", "recommended_tempo"):
+                 "report.json", "full_review", "recommended_tempo",
+                 "arrange.py", "sketch_melody.py", "write_ins.py",
+                 "audit_score.py"):
         assert name in text, name
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     package = (ROOT / "references" / "package.md").read_text(encoding="utf-8")
     for phrase in ("save_lyrics.py", "melody.json", "--default-form",
-                   "author_fill.py", "package_out.py"):
+                   "arrange.py", "sketch_melody.py", "author_fill.py",
+                   "write_ins.py", "audit_score.py", "package_out.py"):
         assert phrase in skill, phrase
     for phrase in ("Default delivery slots", "Full review slots",
                    "report.json"):

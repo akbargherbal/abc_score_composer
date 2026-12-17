@@ -29,6 +29,7 @@ ALLOWLIST=(
   references/paper.md
   references/gates.md
   references/style_targets.md
+  references/arrangement.md
   assets/benchmark_profile.json
   assets/craft_thresholds.json
   assets/target_profile.json

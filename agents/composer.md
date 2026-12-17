@@ -44,7 +44,8 @@ the brief. The brief is final. Do not read the raw owner message.
 
 Read only the song folder and the installed skill. `brief.json` gives key,
 maqam, meter, tempo and the duration range; its `lines` say what the words must
-carry. Read `SKILL.md` for the default loop. Never read `input.txt`, `style.txt`,
+carry. Read `SKILL.md` for the default loop and `references/arrangement.md`
+when arranging, sketching or auditing. Never read `input.txt`, `style.txt`,
 `SEED` lines, p50s, target bands or the reviewer view.
 
 ## The default loop
@@ -56,23 +57,35 @@ carry. Read `SKILL.md` for the default loop. Never read `input.txt`, `style.txt`
    back to the interpreter for a recorded trade; never raise the tempo or
    cut a line's bars here. Never raise the tempo or cut a line's bars in the
    composer.
-3. **Build the skeleton.** Run `intake_lyrics.py --default-form`. It writes
-   `form_plan.json`, `intake.json` and `blueprint_skeleton.json`; it grows or
-   records each line's bars through `line_bars` and exits 1 on a short line.
-   Do not hand-edit bar counts or hardcode a fixed bar count in a helper. The
-   skeleton is the single line box and the `@line:a-b` mirror of the scan.
+3. **Arrange and build the skeleton.** Run `arrange.py suggest --song-dir
+   <song-dir> --tempo-min ... --tempo-max ... --max-seconds ...`, read the
+   draft `arrangement.json` (edit section bars/cues if the song needs it), then
+   `arrange.py apply --song-dir <song-dir> --engine <skill>`. It re-tags only
+   `lyrics_working.txt`, writes `form_plan.json` with `line_bars`,
+   `budget.json`, `intake.json` and `blueprint_skeleton.json`, records the
+   tempo and any shorter-line trade, and keeps the words checked. After it runs, update `brief.json`
+   `style_terms` (`where`/`why`) and `targets` so scheduled/adapted rows name
+   the arranged sections. Use `intake_lyrics.py --default-form` only when the
+   lyric tags must be the form. The skeleton is the single line box and the
+   `@line:a-b` mirror of the scan. Do not hand-edit bar counts or hardcode a
+   fixed bar count in a helper. Details: `references/arrangement.md`.
 4. **Write the melody.** `lyrics.txt` is saved; edit only `lyrics_working.txt`
-   if layout changes. Write `melody.json`: one pitch per scanned syllable per
+   if layout changes. Draft with `sketch_melody.py --song-dir <song-dir>`, then
+   overwrite any line in `melody.json`: one pitch per scanned syllable per
    line, a nested list for a melisma, and optional `rhythm` A/B/C from the
    prosody card. The pitch list is yours; counts, bar cuts and note lengths
    belong to the tools.
-5. **Fill and compile.** Run `author_fill.py --skeleton ... --melody ...
-   --intake ... --out fill.json`. It consumes `line_plan` inner breaths and
-   `rest:<b>` endings, fills every bar exactly and writes `@line:a-b`. Then run
-   `compile_abc.py ... --strict`.
-6. **Inspect and revise.** Run `validate_and_inspect.py song.abc --report
-   song.report.json --validation song.validation.abc --strict`. It writes the
-   compact `report.json`. Fix every mechanical error in
+5. **Fill, write the second voice and compile.** Run `author_fill.py
+   --skeleton ... --melody ... --intake ... --out fill.json`. It consumes
+   `line_plan` inner breaths and `rest:<b>` endings, fills every bar exactly
+   and writes `@line:a-b`. Then run `write_ins.py --song-dir <song-dir>` so the
+   oud/guitar answers each line, plays the interludes and ends on a rest bar
+   (4/4 patterns). Then run `compile_abc.py ... --strict`.
+6. **Inspect, audit and revise.** Run `validate_and_inspect.py song.abc
+   --report song.report.json --validation song.validation.abc --strict` to
+   write the compact `report.json`. Run `audit_score.py song.abc --max-seconds
+   ... --maqam ... --brief brief.json`: fix any HARD row (duration, maqam,
+   tonic); FEEL rows are advice. Fix every mechanical error in
    `references/gates.md`; craft and style rows are reports, never repair
    orders. Do not add notes to raise a melisma number. Recompile the smallest
    named bar or phrase, up to three passes.

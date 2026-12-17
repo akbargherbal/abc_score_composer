@@ -47,8 +47,10 @@ class SkillMdContractTests(unittest.TestCase):
     def test_names_the_default_loop_in_order(self):
         steps = (
             "save_lyrics.py", "intake_lyrics.py --scan", "song_budget.py",
-            "--default-form", "melody.json", "author_fill.py",
-            "compile_abc.py", "validate_and_inspect.py", "package_out.py",
+            "arrange.py suggest", "arrange.py apply", "--default-form",
+            "sketch_melody.py", "melody.json", "author_fill.py",
+            "write_ins.py", "compile_abc.py", "validate_and_inspect.py",
+            "audit_score.py", "package_out.py",
         )
         positions = [self.text.find(step) for step in steps]
         for step, at in zip(steps, positions):

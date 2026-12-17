@@ -18,11 +18,13 @@ Required:
 - `report.json`, `provenance.json`
 - `15_trace.jsonl` and any `16_work/` files
 
-Optional in delivery: `song.report.json`, `craft.json`, `lines.json` and
-helper files. Delivery does not write or require `brief.md`, `shape.json`,
-`shape.md`, `plan.json`, `record.json`, `record.md`, `read_back.json` or
-`read_back.md`; paper files that happen to sit in the folder are left out of a
-delivery zip.
+Optional in delivery: `song.report.json`, `craft.json`, `lines.json`,
+`arrangement.json` (the arranged draft travels as `16_work/arrangement.json`)
+and other helper files. Delivery does not write or require `brief.md`,
+`shape.json`, `shape.md`, `plan.json`, `record.json`, `record.md`,
+`read_back.json` or `read_back.md`; paper files that happen to sit in the
+folder are left out of a delivery zip. `audit_score.py` writes no file; its
+HARD/FEEL table is a report and is not a package slot.
 
 Archive order:
 

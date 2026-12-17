@@ -79,8 +79,8 @@ Each row is one of:
 A line's box is the number of skeleton bars that carry its `@line` syllable
 references. Intake builds those bars from `form_plan.line_bars` (or the scan's
 `est_bars` for an old plan, or the accepted `shorter_line` trade's `line_bars`
-when `--default-form` builds the plan) and records the same count in
-`intake.json` under `line_bars`; a 5-bar line stays five bars. A line is
+when `--default-form` or `arrange.py apply` builds the plan) and records the
+same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A line is
 shortened below its scan floor only by a recorded `duration.trade.kind ==
 "shorter_line"` with its exact `line_bars` and `cost.beats_per_syllable`; an
 unmatched short line is an error. There is no density waiver, and no line is

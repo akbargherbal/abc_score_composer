@@ -16,9 +16,10 @@ ROOT_DIR = "song-workspace/"
 COMPOSER = os.path.join(ROOT, "agents", "composer.md")
 INTERPRETER = os.path.join(ROOT, "agents", "interpreter.md")
 SONG = os.path.join(ROOT, "agents", "song.md")
-ORDER = ["**Brief.**", "**Scan and budget.**", "**Build the skeleton.**",
-         "**Write the melody.**", "**Fill and compile.**",
-         "**Inspect and revise.**", "**Package.**"]
+ORDER = ["**Brief.**", "**Scan and budget.**",
+         "**Arrange and build the skeleton.**", "**Write the melody.**",
+         "**Fill, write the second voice and compile.**",
+         "**Inspect, audit and revise.**", "**Package.**"]
 
 
 def read(path: str) -> str:
@@ -66,7 +67,8 @@ def test_interpreter_names_the_four_failures_and_two_tests():
 def test_interpreter_names_delivery_and_full_review_modes():
     text = read(INTERPRETER)
     scripts = set(re.findall(r"[a-z_]+\.py", text))
-    assert scripts == {"save_lyrics.py", "intake_lyrics.py", "song_budget.py"}, scripts
+    assert scripts == {"save_lyrics.py", "intake_lyrics.py", "song_budget.py",
+                       "arrange.py"}, scripts
     for name in ("paper.py", "compile_abc", "package_out"):
         assert name not in text, name
     assert "full_review" in text

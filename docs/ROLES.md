@@ -51,13 +51,14 @@ lyrics.txt                 the owner's words, verbatim           save_lyrics.py
 source.json                source sha256 and byte count          save_lyrics.py
 lyrics_working.txt         the layout copy                       save_lyrics.py
 brief.json                 the compact interpreter page          interpreter writes
-budget.json                the room table                        interpreter writes
+budget.json                the room table                        interpreter / arrange
+arrangement.json           the editable arrangement draft        arrange suggest
 lyrics_scan.json           words, syllables and prosody          scan
-form_plan.json             line bar counts                       default-form
-intake.json                lines, prosody and line plan          default-form
-blueprint_skeleton.json    bars and @line references             default-form
-melody.json                pitch list and rhythm setting         composer writes
-fill.json                  exact bar cells                       author_fill.py
+form_plan.json             line bar counts                       arrange apply / default-form
+intake.json                lines, prosody and line plan          arrange apply / default-form
+blueprint_skeleton.json    bars and @line references             arrange apply / default-form
+melody.json                pitch list and rhythm setting         sketch_melody / composer
+fill.json                  exact bar cells                       author_fill / write_ins
 song.abc                   the compiled score                    compiler writes
 song.validation.abc        validation copy with w: words         compiler writes
 report.json                the one compact delivery report       inspector writes
@@ -86,11 +87,20 @@ does not choose a form, a melody or a bar. Card: `agents/interpreter.md`.
 
 ## Composer (subagent)
 
-Reads the brief and writes the music: the default skeleton through
-`intake_lyrics.py --default-form`, `melody.json`, `fill.json`, the score,
-`report.json` and `out.zip`. In full review it also writes the shape, plan,
-record and read-back. It never reads `input.txt` or `style.txt`. Card:
+Reads the brief and writes the music: the form through `arrange.py`,
+`melody.json` (started by `sketch_melody.py`), `fill.json` (with `write_ins.py`
+writing the second voice), the score, `report.json`, the `audit_score.py`
+report and `out.zip`. In full review it also writes the shape, plan, record
+and read-back. It never reads `input.txt` or `style.txt`. Card:
 `agents/composer.md`.
+
+## The default form step
+
+`arrange.py suggest` drafts `arrangement.json` from the brief and the limit;
+`arrange.py apply` re-tags `lyrics_working.txt`, writes the form plan, budget,
+intake and skeleton. `intake_lyrics.py --default-form`, `melody.json`,
+`fill.json`, the score, `report.json` and `out.zip` follow. See
+`references/arrangement.md`.
 
 ## Handoff
 

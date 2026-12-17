@@ -3,13 +3,18 @@
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.11 is
+## What 0.3.12 is
 
-The model writes the pitch list; the tools measure it. The default delivery
-loop goes from the saved lyrics to `out.zip` using one compact `report.json`.
-The full-review paper artifacts (`brief.md`, `shape.json`, `plan.json`,
-`record.json`, `read_back.json` and their pages) are opt-in. There are no
-default targets, no default chords and no form built from lyric headers.
+The model writes the pitch list; the tools measure it and own the arrangement
+arithmetic. The default delivery loop goes from the saved lyrics to `out.zip`
+using one compact `report.json`: `arrange.py` plans the form (chorus lift,
+interludes, tempo and the shorter-line trade) before the skeleton,
+`sketch_melody.py` drafts the pitch list, `write_ins.py` writes the second
+voice, and `audit_score.py` reports HARD/FEEL rows against
+`assets/benchmark_profile.json`. The full-review paper artifacts (`brief.md`,
+`shape.json`, `plan.json`, `record.json`, `read_back.json` and their pages)
+are opt-in. There are no default targets, no default chords and no implicit
+form from lyric tags: the arrangement names the form.
 
 ## The two failures this skill is fixing
 
@@ -49,17 +54,19 @@ parent passes paths, not file contents. The composer never reads `input.txt` or
 ## The default loop
 
 ```text
-save lyrics -> scan + budget -> default skeleton -> melody.json -> fill + compile -> compact report -> package
+save lyrics -> scan + budget -> arrange -> sketch/edit melody.json -> fill + write_ins + compile -> report + audit -> package
 ```
 
 `save_lyrics.py` saves the source and working copy. The scan reports syllables,
 prosody weights, metre/foot cuts or free fallback and rhythm settings.
-`intake_lyrics.py --default-form` builds `form_plan.json`, `intake.json` and
-`blueprint_skeleton.json`. The model writes `melody.json` (one pitch per
-scanned syllable). `author_fill.py` fills every bar exactly; the compiler and
-inspector write `song.abc`, its validation copy and the compact `report.json`;
-`package_out.py` delivers the default slots. Mechanical facts gate; craft rows
-and style targets report.
+`arrange.py suggest`/`apply` builds `form_plan.json`, `budget.json`,
+`intake.json` and `blueprint_skeleton.json` (with `--default-form` as the
+literal-tag fallback). `sketch_melody.py` drafts `melody.json`; the model may
+overwrite its lines. `author_fill.py` fills every bar; `write_ins.py` writes
+the second voice; the compiler and inspector write `song.abc`, its validation
+copy and the compact `report.json`; `audit_score.py` prints the HARD/FEEL
+report; `package_out.py` delivers the default slots. Mechanical facts gate;
+craft rows, FEEL rows and style targets report.
 
 `brief.json` `mode: full_review` or `package_out.py --full-review` adds
 `shape.json`, `plan.json`, `record.json`, `read_back.json` and the owner pages,
@@ -91,9 +98,9 @@ One song, one folder, fixed names. Default delivery carries `lyrics.txt`,
 `lyrics_scan.json`, `form_plan.json`, `intake.json`,
 `blueprint_skeleton.json`, `melody.json`, `fill.json`, `song.abc`,
 `song.validation.abc`, `report.json`, `provenance.json`, `15_trace.jsonl` and
-`16_work/`. Full review adds the paper slots. The run also writes `input.txt`,
-`style.txt`, `status.json` and `RUN.md`. Full lists: `references/package.md`,
-`docs/ROLES.md` and `README.md`.
+`16_work/` (including the editable `arrangement.json`). Full review adds the
+paper slots. The run also writes `input.txt`, `style.txt`, `status.json` and
+`RUN.md`. Full lists: `references/package.md`, `docs/ROLES.md` and `README.md`.
 
 ## Roles
 

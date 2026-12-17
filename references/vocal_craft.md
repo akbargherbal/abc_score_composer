@@ -21,9 +21,9 @@ The failure this prevents has a name in both traditions:
 
 The line plan and prosody card
 
-Intake prints a `LINE PLAN` card with `--default-form` or `--line-plan plan`.
-It groups each line's words, marks heavy syllables and suggests a start, an
-inner breath and an ending. `author_fill.py --intake` consumes the plan:
+Intake prints a `LINE PLAN` card with `--line-plan plan` (including the
+arranged build). It groups each line's words, marks heavy syllables and
+suggests a start, an inner breath and an ending. `author_fill.py --intake` consumes the plan:
 planned inner breaths become rests and a `rest:<b>` ending reserves trailing
 rest beats. The scan and line plan also print a `PROSODY` card:
 the weight string (`H` heavy, `L` light), the guessed classical metre or
@@ -109,7 +109,10 @@ texture; see **Instrument texture** below.
 
 The second voice carries at least one phrase of three or more distinct pitches
 in every non-final section where it has a written line — an answer, a
-counter-melody or an interlude line. It is not a continuous accompaniment under
+counter-melody or an interlude line. `write_ins.py` is the default helper that
+writes this part: taqsim lead-in, one answer at the end of each line, a gallop
+that thickens by section, full interludes and a final rest bar (4/4 patterns;
+see `references/arrangement.md`). It is not a continuous accompaniment under
 every syllable; a pad is a named choice. A held note over one bar is a pedal,
 marked in the plan. "Subtract notes that only decorate" applies to the phrase,
 not to every note.

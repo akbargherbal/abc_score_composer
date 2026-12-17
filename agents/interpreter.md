@@ -156,9 +156,13 @@ Rules:
   for the paper review; the default loop never needs paper pages.
 - `duration` is written in every live run. `min_seconds` and `max_seconds` are
   optional; write them only when the owner gave a length, as integers from 30
-  to 1800 with the minimum smaller. Never invent bounds.
+  to 1800 with the minimum smaller. If the owner said "under 5 minutes", write
+  `max_seconds: 299` (the hard limit), not the lyric-derived ceiling. Never
+  invent bounds the owner did not give.
 - `ceiling_seconds` is the card's ceiling, `natural_seconds` its natural
-  length, `bar_budget` its bars. They are copied, never adjusted upward.
+  length, `bar_budget` its bars. They are copied, never adjusted upward here;
+  `arrange.py apply` may use the owner's hard limit with a recorded
+  `shorter_line` trade (see `references/arrangement.md`).
 - `max_seconds` must not exceed `ceiling_seconds`. If it cannot be helped,
   record why in `duration.allow_long` and put the price in `style_decisions`.
 - `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
@@ -167,7 +171,11 @@ Rules:
   `scheduled` or `dropped`. `kept` names a target in `targets`; `adapted` names
   a reason and may name a target (without one, the reason says what is
   delivered instead); `scheduled` names the section and a reason; `dropped`
-  names the reason and what replaced it. A term never disappears.
+  names the reason and what replaced it. A term never disappears. Keep words
+  like belting, call and response, massive choir, epic, symphonic metal and
+  electric oud in the ledger as `kept` targets or `scheduled` rows: the
+  composer's `arrange.py auto` reads this ledger to choose `epic_arc` over a
+  plain verse form.
 - `spine` is one sentence: the thing the negotiation cannot spend. Everything
   else in the style is currency.
 - `targets` uses the keys and ranges in `references/style_targets.md`. A target

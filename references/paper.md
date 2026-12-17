@@ -338,13 +338,15 @@ rejects a short line unless that trade matches. Fix the plan by hand if the
 shape cannot express something; `check` then proves the plan still matches the
 shape.
 
-`intake_lyrics.py --default-form` is the default path's form builder. It reads
-the lyric section tags and the scan's `est_bars` (or the accepted
-`shorter_line` trade's `line_bars`), writes `form_plan.json` beside `-o`, and
-needs no `shape.json`. It refuses a short line without the matching trade and
-stops with exit 2 before writing a skeleton when the resulting bars exceed the
-brief's ceiling without a recorded longer trade; the `shorter_line` cost is
-printed when the trade is used.
+`arrange.py apply` is the default path's form builder: it writes
+`form_plan.json` for the arranged sections and then calls intake with that
+plan (see `references/arrangement.md`). `intake_lyrics.py --default-form` is
+the literal-tag fallback. It reads the lyric section tags and the scan's
+`est_bars` (or the accepted `shorter_line` trade's `line_bars`), writes
+`form_plan.json` beside `-o`, and needs no `shape.json`. It refuses a short
+line without the matching trade and stops with exit 2 before writing a
+skeleton when the resulting bars exceed the brief's ceiling without a recorded
+longer trade; the `shorter_line` cost is printed when the trade is used.
 
 ## The plan
 

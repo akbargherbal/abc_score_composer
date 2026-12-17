@@ -34,6 +34,9 @@ def test_no_reference_is_mandatory_before_the_first_note():
     assert "read `references/" not in loop.lower()
     assert "melody.json" in loop
     assert "author_fill.py" in loop
+    assert "arrange.py" in loop
+    assert "write_ins.py" in loop
+    assert "audit_score.py" in loop
 
 
 def test_default_loop_has_one_sheet_and_links_after_use():
