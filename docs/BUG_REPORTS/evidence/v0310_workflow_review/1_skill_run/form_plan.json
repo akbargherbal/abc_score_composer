@@ -1,0 +1,82 @@
+{
+  "schema": "form_plan/1",
+  "sections": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "kind": "intro",
+      "source": "intro",
+      "bars": 13,
+      "instrumental_before": 2,
+      "instrumental_after": 1,
+      "vocal_bars": 10
+    },
+    {
+      "id": "verse_1",
+      "name": "Verse 1",
+      "kind": "verse",
+      "source": "verse_1",
+      "bars": 42,
+      "instrumental_after": 2,
+      "vocal_bars": 40
+    },
+    {
+      "id": "verse_2",
+      "name": "Verse 2",
+      "kind": "verse",
+      "source": "verse_2",
+      "bars": 42,
+      "instrumental_after": 2,
+      "vocal_bars": 40
+    },
+    {
+      "id": "verse_3",
+      "name": "Verse 3",
+      "kind": "verse",
+      "source": "verse_3",
+      "bars": 43,
+      "instrumental_before": 2,
+      "instrumental_after": 1,
+      "vocal_bars": 40
+    },
+    {
+      "id": "outro",
+      "name": "Outro",
+      "kind": "outro",
+      "source": "outro",
+      "bars": 12,
+      "instrumental_after": 2,
+      "vocal_bars": 10
+    }
+  ],
+  "line_bars": {
+    "intro.L1": 5,
+    "intro.L2": 5,
+    "verse_1.L1": 5,
+    "verse_1.L2": 5,
+    "verse_1.L3": 5,
+    "verse_1.L4": 5,
+    "verse_1.L5": 5,
+    "verse_1.L6": 5,
+    "verse_1.L7": 5,
+    "verse_1.L8": 5,
+    "verse_2.L1": 5,
+    "verse_2.L2": 5,
+    "verse_2.L3": 5,
+    "verse_2.L4": 5,
+    "verse_2.L5": 5,
+    "verse_2.L6": 5,
+    "verse_2.L7": 5,
+    "verse_2.L8": 5,
+    "verse_3.L1": 6,
+    "verse_3.L2": 6,
+    "verse_3.L3": 5,
+    "verse_3.L4": 5,
+    "verse_3.L5": 5,
+    "verse_3.L6": 5,
+    "verse_3.L7": 4,
+    "verse_3.L8": 4,
+    "outro.L1": 5,
+    "outro.L2": 5
+  }
+}
