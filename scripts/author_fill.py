@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Turn lyric-line degree strings into a Fill JSON skeleton.
+"""Turn lyric pitches or degree strings into a Fill JSON skeleton.
 
-Input is a small JSON object mapping an intake line id to one `voc` string::
+Default input is ``melody.json`` (``schema: melody/1``): one pitch per scanned
+syllable, a nested list for a melisma on one syllable, and an optional
+``rhythm`` setting (``A``/``B``/``C``)::
 
-    {"verse_1.L1": "1:.5 b2:.5 1:1", "verse_1.L2": "b3:1 2:1"}
+    {"schema": "melody/1", "lines": {
+        "verse_1.L1": {"rhythm": "A",
+                       "pitches": ["1", "2", "b3", ["4", "3"], "2"]}}}
 
-The script finds the skeleton bars that own each line through its ``@line``
-``syl`` references, cuts the string at the bar lines, and writes one
-``[voc, ins]`` row per bar in section order.  It is a mechanical helper, not a
-composer: it does not choose pitches.
+The helper reads the skeleton's per-line bars and ``@line:a-b`` ranges, checks
+the pitch count against ``intake.json``, supplies exact durations that fill
+every bar, applies the intake ``line_plan`` breaths/endings, and writes the
+``@line`` ranges into every row.  It never chooses pitches.
 
 Usage::
 
-    python3 scripts/author_fill.py --skeleton blueprint_skeleton.json \\
-        --lines lines.json --out fill.json [--merge old_fill.json] \\
-        [--derive-syl --intake intake.json]
+    python3 scripts/author_fill.py --skeleton blueprint_skeleton.json \
+        --melody melody.json --intake intake.json --out fill.json \
+        [--merge old_fill.json]
 
+Legacy override: ``--legacy-lines lines.json`` (alias ``--lines``) takes one
+``degree:beats`` string per line (``{"verse_1.L1": "1:.5 b2:.5 1:1"}``).
 ``--merge`` keeps the existing ``ins``/``ch``/``syl`` and meta, replacing only
 the ``voc`` cells for the supplied lines.  ``--derive-syl`` counts the sung
 groups the agent actually wrote in each bar and rewrites the bar's ``syl``
@@ -27,9 +33,9 @@ inserting up to ``max_beats``), and a ``rest:<b>`` ending reserves at least
 ``b`` trailing rest beats in the line's last bar.  A planned rest with no room
 is an error naming the line and bar; it is never dropped.  ``hold`` and
 ``run`` endings add no forced rest.  ``--breath`` stays legacy and is not the
-normal path.
-A note that crosses a bar line is an error naming the bar; a bar that carries
-two lyric lines is out of scope for v1 and points to hand-written rows.
+normal path.  A note that crosses a bar line is an error naming the bar; a bar
+that carries two lyric lines is out of scope for v1 and points to hand-written
+rows.
 """
 
 from __future__ import annotations
@@ -46,6 +52,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compile_abc import bar_beats, parse_meter  # noqa: E402
 
 LINE_RE = re.compile(r"@([^:\s]+):")
+RANGE_RE = re.compile(r"@([^:\s]+):(\d+)-(\d+)")
+
+# Rhythm settings for melody/1.  Each gives a light and heavy weight; the
+# remaining quarter-beat units are shared by weight.  Heavy is never lighter
+# than light.  The first/last boost keeps A, B and C distinct even on an
+# all-light line.
+RHYTHM_SETTINGS = {
+    "A": {"light": 2, "heavy": 3, "first": 0, "last": 0},
+    "B": {"light": 2, "heavy": 4, "first": 1, "last": 0},
+    "C": {"light": 2, "heavy": 3, "first": 0, "last": 1},
+}
 
 
 class FillError(Exception):
@@ -286,6 +303,226 @@ def derive_line_syl(line_id: str, cells: list[str], expected: int) -> list[str]:
     return ranges
 
 
+def line_boxes(skeleton: dict) -> dict[str, list[dict]]:
+    """Map line id to its skeleton bars with exact syllable ranges.
+
+    Each box is ``{"section", "bar", "beats", "indices", "syl_ref"}``.
+    ``bar`` is zero-based for row addressing.  Unlike ``line_bars`` this keeps
+    the fractional beat count and the ``@line:a-b`` range needed by melody
+    mode.
+    """
+    out: dict[str, list[dict]] = {}
+    for sec in skeleton.get("sections") or []:
+        if sec.get("same_as"):
+            continue
+        sec_meter = parse_meter(sec.get("meter") or skeleton["meta"].get("meter", "4/4"))
+        for bi, bar in enumerate(sec.get("bars") or []):
+            syl = bar.get("syl")
+            if not syl:
+                continue
+            text = " ".join(str(x) for x in syl) if isinstance(syl, list) else str(syl)
+            tokens = text.split()
+            refs = LINE_RE.findall(text)
+            if not refs or any(not token.startswith("@") for token in tokens):
+                raise FillError(
+                    f"{sec['id']} bar {bi + 1} has literal syl; accepted: "
+                    f"@line references from intake, not literal syllables")
+            ids = list(dict.fromkeys(refs))
+            if len(ids) > 1:
+                raise FillError(
+                    f"{sec['id']} bar {bi + 1} carries lines {', '.join(ids)}; "
+                    f"hand-write this row")
+            lid = ids[0]
+            ranges = [(int(a), int(b)) for name, a, b in RANGE_RE.findall(text)
+                      if name == lid]
+            if not ranges:
+                raise FillError(
+                    f"{sec['id']} bar {bi + 1} names {lid} without a range; "
+                    f"accepted: @{lid}:a-b")
+            indices: list[int] = []
+            for a, b in ranges:
+                if a < 1 or b < a:
+                    raise FillError(
+                        f"{sec['id']} bar {bi + 1} has bad range @{lid}:{a}-{b}")
+                indices.extend(range(a, b + 1))
+            meter = parse_meter(bar["meter"]) if bar.get("meter") else sec_meter
+            out.setdefault(lid, []).append({
+                "section": sec["id"],
+                "bar": bi,
+                "beats": Fraction(bar_beats(meter)),
+                "indices": indices,
+                "syl_ref": text.strip(),
+            })
+    return out
+
+
+def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict, list[str]]:
+    """Validate melody/1 and return ``(lines, ordered_ids)`` or raise FillError."""
+    if not isinstance(data, dict) or data.get("schema") != "melody/1":
+        raise FillError("melody JSON must have schema 'melody/1'")
+    lines = data.get("lines")
+    if not isinstance(lines, dict) or not lines:
+        raise FillError("melody JSON needs a non-empty 'lines' object")
+    unknown = sorted(set(lines) - set(owners))
+    if unknown:
+        raise FillError(f"unknown line id(s): {', '.join(unknown)}")
+    missing = sorted(set(owners) - set(lines))
+    if missing:
+        raise FillError(f"no melody line for {', '.join(missing)}")
+    normalized = {}
+    for lid in owners:
+        entry = lines[lid]
+        if not isinstance(entry, dict):
+            raise FillError(f"{lid}: melody line must be an object with pitches")
+        extra = sorted(set(entry) - {"rhythm", "pitches"})
+        if extra:
+            raise FillError(
+                f"{lid}: unknown key(s): {', '.join(extra)}; accepted: "
+                "rhythm, pitches")
+        rhythm = str(entry.get("rhythm") or "A").strip().upper()
+        if rhythm not in RHYTHM_SETTINGS:
+            raise FillError(
+                f"{lid}: unknown rhythm {rhythm!r}; accepted: A, B, C")
+        raw_pitches = entry.get("pitches")
+        if not isinstance(raw_pitches, list) or not raw_pitches:
+            raise FillError(f"{lid}: pitches must be a non-empty list")
+        pitches = []
+        for item in raw_pitches:
+            if isinstance(item, list):
+                if not item or any(not isinstance(x, str) or not x.strip()
+                                   for x in item):
+                    raise FillError(
+                        f"{lid}: a melisma needs a non-empty list of degrees")
+                pitches.append([x.strip() for x in item])
+            elif isinstance(item, str) and item.strip():
+                pitches.append([item.strip()])
+            else:
+                raise FillError(
+                    f"{lid}: each pitch is a degree string or a list of degrees")
+        intake_line = intake_lines.get(lid)
+        if intake_line is None:
+            raise FillError(f"{lid}: not in --intake")
+        expected = len(intake_line.get("syllables") or [])
+        got = len(pitches)
+        if got != expected:
+            raise FillError(
+                f"{lid}: expected {expected} pitches for {expected} syllables, "
+                f"got {got}")
+        normalized[lid] = {"rhythm": rhythm, "pitches": pitches}
+    return normalized, list(owners)
+
+
+def line_weights(line_id: str, intake_line: dict, intake: dict,
+                 expected: int) -> list[bool]:
+    plan = ((intake.get("line_plan") or {}).get("lines") or {}).get(line_id) or {}
+    weights = str(plan.get("weights") or "")
+    if len(weights) == expected:
+        return [ch == "H" for ch in weights]
+    text = str(intake_line.get("text") or "")
+    if text:
+        try:
+            from prosody_weight import weights as syllable_weights
+            tokens, heavy = syllable_weights(text)
+            if len(tokens) == expected:
+                return list(heavy)
+        except Exception:
+            pass
+    return [False] * expected
+
+
+def allocate_bar_units(entries: list[dict], cap_units: int,
+                       setting: str, where: str) -> list[int]:
+    """Return quarter-beat units for each syllable, summing to ``cap_units``."""
+    spec = RHYTHM_SETTINGS[setting]
+    needs = [len(e["pitches"]) for e in entries]
+    if sum(needs) > cap_units:
+        raise FillError(
+            f"{where}: {sum(needs)} quarter-beats needed for "
+            f"{len(entries)} syllable group(s) and melisma, only "
+            f"{cap_units} available")
+    weights = []
+    for pos, entry in enumerate(entries):
+        w = spec["heavy"] if entry["heavy"] else spec["light"]
+        if pos == 0:
+            w += spec["first"]
+        if pos == len(entries) - 1:
+            w += spec["last"]
+        weights.append(w)
+    extra = cap_units - sum(needs)
+    total_w = sum(weights)
+    if extra <= 0 or total_w <= 0:
+        return needs
+    quotas = [Fraction(extra * w, total_w) for w in weights]
+    adds = [int(q) for q in quotas]
+    rem = extra - sum(adds)
+    order = sorted(range(len(entries)),
+                   key=lambda i: (-(quotas[i] - adds[i]), i))
+    for i in order[:rem]:
+        adds[i] += 1
+    return [needs[i] + adds[i] for i in range(len(entries))]
+
+
+def _degree_token(degrees: list[str], units: int) -> str:
+    """Render one syllable's pitches with durations summing to ``units``."""
+    n = len(degrees)
+    if n == 1:
+        return f"{degrees[0]}:{fmt_beats(Fraction(units, 4))}"
+    base, rem = divmod(units, n)
+    parts = []
+    for j, degree in enumerate(degrees):
+        u = base + (1 if j < rem else 0)
+        parts.append(f"{degree}:{fmt_beats(Fraction(u, 4))}")
+    return "(" + " ".join(parts) + ")"
+
+
+def melody_cells(line_id: str, entry: dict, intake: dict,
+                 intake_line: dict, boxes: list[dict]) -> list[str]:
+    """Turn one melody line into exact bar cells using the skeleton boxes."""
+    pitches = entry["pitches"]
+    rhythm = entry["rhythm"]
+    expected = len(pitches)
+    box_of: dict[int, int] = {}
+    for box_pos, box in enumerate(boxes):
+        for idx in box["indices"]:
+            if idx < 1 or idx > expected:
+                raise FillError(
+                    f"{line_id}: skeleton index {idx} is outside 1-{expected}")
+            if idx in box_of:
+                raise FillError(
+                    f"{line_id}: skeleton repeats syllable {idx}")
+            box_of[idx] = box_pos
+    missing = [i for i in range(1, expected + 1) if i not in box_of]
+    if missing:
+        raise FillError(
+            f"{line_id}: skeleton boxes cover {len(box_of)} of {expected} "
+            f"syllables; missing {missing[:6]}")
+    heavy = line_weights(line_id, intake_line, intake, expected)
+    cells = []
+    for box in boxes:
+        cap = box["beats"] * 4
+        if cap.denominator != 1:
+            raise FillError(
+                f"{line_id}: {box['section']} bar {box['bar'] + 1} has "
+                f"non-quarter beat capacity {box['beats']}")
+        entries = []
+        for idx in sorted(box["indices"]):
+            entries.append({
+                "index": idx,
+                "heavy": heavy[idx - 1],
+                "pitches": pitches[idx - 1],
+            })
+        if not entries:
+            raise FillError(
+                f"{line_id}: {box['section']} bar {box['bar'] + 1} has no "
+                f"syllable indices")
+        where = f"{line_id}: {box['section']} bar {box['bar'] + 1}"
+        units = allocate_bar_units(entries, int(cap), rhythm, where)
+        tokens = [_degree_token(e["pitches"], u)
+                  for e, u in zip(entries, units)]
+        cells.append(" ".join(tokens))
+    return cells
+
+
 def _is_rest(unit: str) -> bool:
     return unit == "rest" or unit.startswith("r:")
 
@@ -405,11 +642,34 @@ def load_merge(path: str | None) -> dict:
     return out
 
 
+def put_row(fill: dict, sec_id: str, bi: int, voc: str,
+            syl_ref: str | None = None) -> None:
+    """Set one bar's voc (and optional syl range) without losing ins/ch."""
+    rows = fill["fill"].setdefault(sec_id, [])
+    while len(rows) <= bi:
+        rows.append(["rest", "rest"])
+    row = rows[bi]
+    if isinstance(row, dict):
+        row["voc"] = voc
+    elif isinstance(row, list):
+        if row:
+            row[0] = voc
+        else:
+            row.extend([voc, "rest"])
+    else:
+        rows[bi] = [voc, "rest"]
+    if syl_ref is not None:
+        set_row_syl(rows[bi], syl_ref)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--skeleton", required=True)
-    ap.add_argument("--lines", required=True,
-                    help="JSON {line id: degree string} (voc only)")
+    ap.add_argument("--melody", default=None,
+                    help="melody/1 JSON (default pitch input)")
+    ap.add_argument("--legacy-lines", "--lines", dest="legacy_lines",
+                    default=None,
+                    help="legacy JSON {line id: degree string} (voc only)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--merge", default=None,
                     help="keep ins/ch/syl and meta from this Fill")
@@ -420,36 +680,92 @@ def main() -> int:
                     help="rewrite each supplied bar's syl range from the sung "
                          "groups actually written (needs --intake)")
     ap.add_argument("--intake", default=None,
-                    help="intake.json, required with --derive-syl")
+                    help="intake.json, required with --melody or --derive-syl")
     args = ap.parse_args()
+    if args.melody and args.legacy_lines:
+        print("[bad_fill] pass either --melody or --legacy-lines, not both",
+              file=sys.stderr)
+        return 2
+    if not args.melody and not args.legacy_lines:
+        print("[bad_fill] pass --melody melody.json (or legacy "
+              "--legacy-lines lines.json)", file=sys.stderr)
+        return 2
+    if args.melody and not args.intake:
+        print("[bad_fill] --melody needs --intake", file=sys.stderr)
+        return 2
     if args.derive_syl and not args.intake:
         ap.error("--derive-syl needs --intake")
 
     skeleton = load_json(args.skeleton)
-    lines = load_json(args.lines)
     intake = load_json(args.intake) if args.intake else None
     intake_lines = ({line["id"]: line for line in (intake or {}).get("lines", [])}
                     if intake else {})
     plan_lines = (((intake or {}).get("line_plan") or {}).get("lines") or {})
+
+    if args.melody:
+        data = load_json(args.melody)
+        try:
+            owners = line_boxes(skeleton)
+            normalized, order = normalize_melody(data, owners, intake_lines)
+            prepared = []
+            for line_id in order:
+                boxes = owners[line_id]
+                intake_line = intake_lines[line_id]
+                try:
+                    cells = melody_cells(line_id, normalized[line_id], intake,
+                                         intake_line, boxes)
+                    plan = plan_lines.get(line_id)
+                    if plan:
+                        bars = [(b["section"], b["bar"], b["beats"])
+                                for b in boxes]
+                        cells = apply_line_plan(line_id, cells, bars, plan)
+                except FillError as exc:
+                    print(f"[bad_fill] {exc}", file=sys.stderr)
+                    return 2
+                prepared.append((line_id, boxes, cells))
+        except FillError as exc:
+            print(f"[bad_fill] {exc}", file=sys.stderr)
+            return 2
+        fill = load_merge(args.merge)
+        for line_id, boxes, cells in prepared:
+            for box, voc in zip(boxes, cells):
+                put_row(fill, box["section"], box["bar"], voc,
+                        box["syl_ref"])
+        # Every skeleton bar needs a row so the compiler sees a complete Fill.
+        for sec in skeleton.get("sections") or []:
+            if sec.get("same_as"):
+                continue
+            rows = fill["fill"].get(sec["id"])
+            if rows is None:
+                rows = fill["fill"][sec["id"]] = []
+            while len(rows) < len(sec.get("bars") or []):
+                rows.append(["rest", "rest"])
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(fill, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+        return 0
+
+    lines = load_json(args.legacy_lines)
     if not isinstance(lines, dict):
         print("[bad_fill] lines JSON must be an object "
               "{line id: degree string}", file=sys.stderr)
         return 2
-    owners = line_bars(skeleton)
-    unknown = sorted(set(lines) - set(owners))
+    owners_legacy = line_bars(skeleton)
+    unknown = sorted(set(lines) - set(owners_legacy))
     if unknown:
         print(f"[bad_fill] unknown line id(s): {', '.join(unknown)}",
               file=sys.stderr)
         return 2
     fill = load_merge(args.merge)
-    missing = sorted(set(owners) - set(lines))
+    missing = sorted(set(owners_legacy) - set(lines))
     if missing and not args.merge:
         print(f"[bad_fill] no voc line for {', '.join(missing)}; pass "
               f"--merge or add the line", file=sys.stderr)
         return 2
 
     for line_id, text in lines.items():
-        bars = owners[line_id]
+        bars = owners_legacy[line_id]
         try:
             cells = cut_line(str(text), bars, 2 if args.breath else 0)
             plan = plan_lines.get(line_id)
@@ -471,21 +787,8 @@ def main() -> int:
                 print(f"[bad_fill] {line_id}: {exc}", file=sys.stderr)
                 return 2
         for index, ((sec_id, bi, _beats), voc) in enumerate(zip(bars, cells)):
-            rows = fill["fill"].setdefault(sec_id, [])
-            while len(rows) <= bi:
-                rows.append(["rest", "rest"])
-            row = rows[bi]
-            if isinstance(row, dict):
-                row["voc"] = voc
-            elif isinstance(row, list):
-                if row:
-                    row[0] = voc
-                else:
-                    row.extend([voc, "rest"])
-            else:
-                rows[bi] = [voc, "rest"]
-            if syl_ranges is not None:
-                set_row_syl(rows[bi], syl_ranges[index])
+            put_row(fill, sec_id, bi, voc,
+                    syl_ranges[index] if syl_ranges is not None else None)
 
     # Every skeleton bar needs a row so the compiler sees a complete Fill.
     for sec in skeleton.get("sections") or []:

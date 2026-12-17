@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.11`
 Plan: `docs/PLAN_0.3.11.md`
-Last updated: 2026-12-17   Tests: full suite green, 586 passed, 7 skipped, 20 subtests passed
-Last: W3 resolve length before writing; always write the room table.
-Next: W4 composer writes pitches; tool owns bars and counting.
+Last updated: 2026-12-17   Tests: full suite green, 599 passed, 7 skipped, 20 subtests passed
+Last: W4 composer writes pitches; tool owns bars and counting.
+Next: W5 prosody, metre and rhythm settings feed the writer.
 
 The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
 
@@ -14,7 +14,7 @@ The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
 - [x] W1 gate policy: mechanical blocks, craft reports
 - [x] W2 save source lyrics and check against them
 - [x] W3 resolve length before writing; always write the room table
-- [ ] W4 composer writes pitches; tool owns bars and counting
+- [x] W4 composer writes pitches; tool owns bars and counting
 - [ ] W5 prosody, metre and rhythm settings feed the writer
 - [ ] W6 short default path, compact report, opt-in full review
 - [ ] W7 regression pack and documentation truth read

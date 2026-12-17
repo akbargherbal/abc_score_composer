@@ -73,6 +73,18 @@ class FormPlanTests(unittest.TestCase):
         bridge = [s for s in skeleton["sections"] if s["id"] == "bridge"][0]
         self.assertEqual(bridge["bars"][4]["meter"], "1/4")
 
+        # The form plan omits the scan's outro, so keep only the lines the
+        # skeleton actually carries.
+        carried = set()
+        for sec in skeleton["sections"]:
+            for bar in sec["bars"]:
+                for ref in str(bar.get("syl") or "").split():
+                    if ref.startswith("@"):
+                        carried.add(ref[1:].split(":", 1)[0])
+        data = load(intake)
+        data["lines"] = [ln for ln in data["lines"] if ln["id"] in carried]
+        with open(intake, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
         fill = os.path.join(tmp, "fill.json")
         with open(fill, "w", encoding="utf-8") as f:
             json.dump(meter_bars_fill(skeleton), f)
@@ -120,8 +132,7 @@ class FormPlanTests(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(bp, f)
         p = run([os.path.join(SCRIPTS, "compile_abc.py"), path,
-                 "-o", os.path.join(os.path.dirname(path), "x.abc"),
-                 "--intake", os.path.join(BASE, "assets", "example_intake.json")])
+                 "-o", os.path.join(os.path.dirname(path), "x.abc")])
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertNotIn("bad_verse_bars", p.stdout)
 
@@ -135,13 +146,19 @@ class FormPlanTests(unittest.TestCase):
                  "--in", prompt,
                  "-o", intake, "--skeleton", skeleton, "--form-plan", plan])
         self.assertEqual(p.returncode, 0, p.stderr)
-        refs = ["@verse_1.L1:1-1", "@verse_1.L1:2-2", "@verse_1.L2:1-1",
-                "@verse_1.L2:2-2", "@verse_2.L1:1-1", "@verse_2.L1:2-2"]
+        rows = [
+            ("@verse_1.L1:1-4", "1:.5 1:.5 1:.5 1:.5"),
+            ("@verse_1.L2:1-4", "1:.5 1:.5 1:.5 1:.5"),
+            ("@verse_2.L1:1-3", "1:.5 1:.5 1:1"),
+            ("@verse_2.L1:4-5", "1:1 1:1"),
+            ("@verse_2.L2:1-3", "1:.5 1:.5 1:1"),
+            ("@verse_2.L2:4-5", "1:1 1:1"),
+        ]
         bp = {"meta": {"key": "Dm", "meter": "2/4", "tempo": 74},
               "sections": [{"id": "break", "kind": "interlude",
                             "bars": [{"ch": "Dm", "syl": ref,
-                                      "voc": "1:2", "ins": "rest"}
-                                     for ref in refs]}]}
+                                      "voc": voc, "ins": "rest"}
+                                     for ref, voc in rows]}]}
         bp_path = os.path.join(tmp, "bp.json")
         with open(bp_path, "w", encoding="utf-8") as f:
             json.dump(bp, f)

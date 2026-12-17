@@ -409,6 +409,26 @@ class AuthorFillTests(unittest.TestCase):
         self.assertIn("v bar 1", p.stderr)
         self.assertFalse(os.path.exists(self.path("fill.json")))
 
+    def test_legacy_lines_alias_still_reads_old_degree_string(self):
+        inputs = self._five_bar_inputs()
+        lines_path = self.path("lines.json")
+        with open(lines_path, "w", encoding="utf-8") as f:
+            json.dump({"v.L1": " | ".join(["1:1 2:1"] * 5)}, f)
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", inputs["skeleton"], "--legacy-lines",
+                 lines_path, "--out", self.path("fill.json")])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rows = load(self.path("fill.json"))["fill"]["v"]
+        self.assertEqual(len(rows), 5)
+        self.assertTrue(all(row[0] == "1:1 2:1" for row in rows))
+
+    def test_melody_needs_intake(self):
+        p = run([os.path.join(SCRIPTS, "author_fill.py"),
+                 "--skeleton", SKELETON, "--melody", self.path("m.json"),
+                 "--out", self.path("fill.json")])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("--melody needs --intake", p.stderr)
+
     def test_no_line_plan_adds_no_forced_rest(self):
         inputs = self._five_bar_inputs()
         lines_path = self.path("lines.json")

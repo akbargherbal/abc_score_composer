@@ -87,12 +87,30 @@ unmatched short line is an error. There is no density waiver, and no line is
 shortened silently or for an answer bar. Reserving an answer bar on top of the
 scan budget waits for 0.4.0.
 
-Write one degree string per line in `lines.json` and let `author_fill.py` cut
-it by the skeleton's per-line bars. A 5-bar line needs five cells, for example
-`"1:1 2:1 | 1:1 2:1 | 1:1 2:1 | 1:1 2:1 | 1:1 2:1"`. A helper script must read
-those bars from the skeleton; never hardcode a fixed bar count.
-`author_fill.py --derive-syl` cuts every bar the line owns from its `@line`
-references and leaves an empty `syl` only on a bar where no syllable is sung.
+Write `melody.json` (`schema: melody/1`) with one pitch per scanned syllable
+per line; a nested list is one syllable with a melisma, and `rhythm` is
+optional (`A` balanced, `B` reciting, `C` lifted):
+
+```json
+{"schema":"melody/1","lines":{
+  "verse_1.L1":{"rhythm":"A",
+    "pitches":["1","2","b3",["4","3"],"5","4","3","2"]}}}
+```
+
+Run `author_fill.py --skeleton blueprint_skeleton.json --melody melody.json
+--intake intake.json --out fill.json`. It checks the pitch count against the
+intake syllables before writing, fills the skeleton's per-line bars with exact
+`degree:beats` cells, writes `@line:a-b` ranges for every bar, and applies the
+line plan. A helper script must read those bars from the skeleton; never
+hardcode a fixed bar count. `--legacy-lines lines.json` (alias `--lines`) takes
+old `{"line": "1:1 2:1 | ..."}` strings for explicit overrides; a 5-bar line
+needs five cells. `--derive-syl` still rewrites each bar's range from written
+groups and leaves an empty `syl` only on a bar where no syllable is sung.
+
+With `--intake`, default compile requires every intake line referenced and the
+total used syllables to equal the scan total. Literal syllables fail with the
+bar and line unless `--allow-literal-syl` is passed for legacy override; that
+report says `line_map: false`.
 
 With `--intake intake.json`, `author_fill.py` consumes `line_plan`:
 

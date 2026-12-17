@@ -40,11 +40,13 @@
     {
       "bars": 4,
       "bayt": 1,
+      "box_beats": 8.0,
       "end_bar": 8,
       "end_pitch": 65,
       "end_rest": 0.75,
       "kind": "verse",
       "lead_rest": 0.0,
+      "leftover_beats": 0.75,
       "line": "verse_1.L1",
       "lyric_count": 16,
       "median": 62,
@@ -52,16 +54,20 @@
       "notes": 21,
       "role": "sadr",
       "section": "verse_1",
-      "start_bar": 5
+      "start_bar": 5,
+      "sung_beats": 7.25,
+      "syllables": 16
     },
     {
       "bars": 4,
       "bayt": 1,
+      "box_beats": 8.0,
       "end_bar": 12,
       "end_pitch": 69,
       "end_rest": 1.0,
       "kind": "verse",
       "lead_rest": 0.0,
+      "leftover_beats": 1.0,
       "line": "verse_1.L2",
       "lyric_count": 12,
       "median": 75,
@@ -69,16 +75,20 @@
       "notes": 18,
       "role": "ajuz",
       "section": "verse_1",
-      "start_bar": 9
+      "start_bar": 9,
+      "sung_beats": 7.0,
+      "syllables": 12
     },
     {
       "bars": 4,
       "bayt": 1,
+      "box_beats": 8.0,
       "end_bar": 18,
       "end_pitch": 67,
       "end_rest": 0.75,
       "kind": "chorus",
       "lead_rest": 0.0,
+      "leftover_beats": 0.75,
       "line": "chorus.L1",
       "lyric_count": 16,
       "median": 69,
@@ -86,16 +96,20 @@
       "notes": 20,
       "role": "sadr",
       "section": "chorus",
-      "start_bar": 15
+      "start_bar": 15,
+      "sung_beats": 7.25,
+      "syllables": 16
     },
     {
       "bars": 4,
       "bayt": 1,
+      "box_beats": 8.0,
       "end_bar": 22,
       "end_pitch": 69,
       "end_rest": 1.0,
       "kind": "chorus",
       "lead_rest": 0.0,
+      "leftover_beats": 1.0,
       "line": "chorus.L2",
       "lyric_count": 13,
       "median": 71,
@@ -103,16 +117,20 @@
       "notes": 18,
       "role": "ajuz",
       "section": "chorus",
-      "start_bar": 19
+      "start_bar": 19,
+      "sung_beats": 7.0,
+      "syllables": 13
     },
     {
       "bars": 4,
       "bayt": 1,
+      "box_beats": 8.0,
       "end_bar": 26,
       "end_pitch": 69,
       "end_rest": 0.75,
       "kind": "outro",
       "lead_rest": 0.0,
+      "leftover_beats": 0.75,
       "line": "outro.L1",
       "lyric_count": 14,
       "median": 65,
@@ -120,16 +138,20 @@
       "notes": 19,
       "role": "sadr",
       "section": "outro",
-      "start_bar": 23
+      "start_bar": 23,
+      "sung_beats": 7.25,
+      "syllables": 14
     },
     {
       "bars": 4,
       "bayt": 1,
+      "box_beats": 8.0,
       "end_bar": 30,
       "end_pitch": 62,
       "end_rest": 1.0,
       "kind": "outro",
       "lead_rest": 0.0,
+      "leftover_beats": 1.0,
       "line": "outro.L2",
       "lyric_count": 14,
       "median": 63,
@@ -137,7 +159,9 @@
       "notes": 19,
       "role": "ajuz",
       "section": "outro",
-      "start_bar": 27
+      "start_bar": 27,
+      "sung_beats": 7.0,
+      "syllables": 14
     }
   ],
   "melisma_rate": 1.3529411764705883,
@@ -145,11 +169,13 @@
     "flag_exceptions": [],
     "grid": "1/32",
     "intake_targets": {},
+    "intake_waivers": [],
     "key": "Dm",
     "maqam": "kurd",
     "meter": "2/4",
     "targets": {},
-    "tempo": 76
+    "tempo": 76,
+    "waivers": []
   },
   "native": {
     "file_bars": 31,
@@ -206,5 +232,602 @@
     60,
     75
   ],
-  "warnings": []
+  "warnings": [],
+  "word_table": [
+    {
+      "bar": 5,
+      "line": "verse_1.L1",
+      "notes": 2,
+      "syllable": 1,
+      "text": "اعْ"
+    },
+    {
+      "bar": 5,
+      "line": "verse_1.L1",
+      "notes": 2,
+      "syllable": 2,
+      "text": "تَضْ"
+    },
+    {
+      "bar": 5,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 3,
+      "text": "تُ"
+    },
+    {
+      "bar": 5,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 4,
+      "text": "مِنْ"
+    },
+    {
+      "bar": 6,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 5,
+      "text": "وَجْ"
+    },
+    {
+      "bar": 6,
+      "line": "verse_1.L1",
+      "notes": 2,
+      "syllable": 6,
+      "text": "هِ"
+    },
+    {
+      "bar": 6,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 7,
+      "text": "خِ"
+    },
+    {
+      "bar": 6,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 8,
+      "text": "لِّي"
+    },
+    {
+      "bar": 7,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 9,
+      "text": "بَعْ"
+    },
+    {
+      "bar": 7,
+      "line": "verse_1.L1",
+      "notes": 2,
+      "syllable": 10,
+      "text": "دَ"
+    },
+    {
+      "bar": 7,
+      "line": "verse_1.L1",
+      "notes": 2,
+      "syllable": 11,
+      "text": "فُرْ"
+    },
+    {
+      "bar": 7,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 12,
+      "text": "قَ"
+    },
+    {
+      "bar": 8,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 13,
+      "text": "تِ"
+    },
+    {
+      "bar": 8,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 14,
+      "text": "هِ"
+    },
+    {
+      "bar": 8,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 15,
+      "text": "كَأْ"
+    },
+    {
+      "bar": 8,
+      "line": "verse_1.L1",
+      "notes": 1,
+      "syllable": 16,
+      "text": "سًا"
+    },
+    {
+      "bar": 9,
+      "line": "verse_1.L2",
+      "notes": 2,
+      "syllable": 1,
+      "text": "يُ"
+    },
+    {
+      "bar": 9,
+      "line": "verse_1.L2",
+      "notes": 2,
+      "syllable": 2,
+      "text": "جَ"
+    },
+    {
+      "bar": 9,
+      "line": "verse_1.L2",
+      "notes": 1,
+      "syllable": 3,
+      "text": "رَّ"
+    },
+    {
+      "bar": 10,
+      "line": "verse_1.L2",
+      "notes": 2,
+      "syllable": 4,
+      "text": "عُ"
+    },
+    {
+      "bar": 10,
+      "line": "verse_1.L2",
+      "notes": 2,
+      "syllable": 5,
+      "text": "مِنْ"
+    },
+    {
+      "bar": 10,
+      "line": "verse_1.L2",
+      "notes": 1,
+      "syllable": 6,
+      "text": "هَا"
+    },
+    {
+      "bar": 11,
+      "line": "verse_1.L2",
+      "notes": 2,
+      "syllable": 7,
+      "text": "مَا"
+    },
+    {
+      "bar": 11,
+      "line": "verse_1.L2",
+      "notes": 2,
+      "syllable": 8,
+      "text": "أُ"
+    },
+    {
+      "bar": 11,
+      "line": "verse_1.L2",
+      "notes": 1,
+      "syllable": 9,
+      "text": "جَ"
+    },
+    {
+      "bar": 12,
+      "line": "verse_1.L2",
+      "notes": 1,
+      "syllable": 10,
+      "text": "رَّ"
+    },
+    {
+      "bar": 12,
+      "line": "verse_1.L2",
+      "notes": 1,
+      "syllable": 11,
+      "text": "عُ"
+    },
+    {
+      "bar": 12,
+      "line": "verse_1.L2",
+      "notes": 1,
+      "syllable": 12,
+      "text": "هُ"
+    },
+    {
+      "bar": 15,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 1,
+      "text": "مَا"
+    },
+    {
+      "bar": 15,
+      "line": "chorus.L1",
+      "notes": 2,
+      "syllable": 2,
+      "text": "كُنْ"
+    },
+    {
+      "bar": 15,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 3,
+      "text": "تُ"
+    },
+    {
+      "bar": 15,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 4,
+      "text": "أَحْ"
+    },
+    {
+      "bar": 16,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 5,
+      "text": "سَ"
+    },
+    {
+      "bar": 16,
+      "line": "chorus.L1",
+      "notes": 2,
+      "syllable": 6,
+      "text": "بُ"
+    },
+    {
+      "bar": 16,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 7,
+      "text": "أَ"
+    },
+    {
+      "bar": 16,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 8,
+      "text": "نَّ"
+    },
+    {
+      "bar": 17,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 9,
+      "text": "الدَّهْ"
+    },
+    {
+      "bar": 17,
+      "line": "chorus.L1",
+      "notes": 2,
+      "syllable": 10,
+      "text": "رَ"
+    },
+    {
+      "bar": 17,
+      "line": "chorus.L1",
+      "notes": 2,
+      "syllable": 11,
+      "text": "يَفْ"
+    },
+    {
+      "bar": 17,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 12,
+      "text": "جَ"
+    },
+    {
+      "bar": 18,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 13,
+      "text": "عُ"
+    },
+    {
+      "bar": 18,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 14,
+      "text": "نِي"
+    },
+    {
+      "bar": 18,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 15,
+      "text": "بِ"
+    },
+    {
+      "bar": 18,
+      "line": "chorus.L1",
+      "notes": 1,
+      "syllable": 16,
+      "text": "هِ"
+    },
+    {
+      "bar": 19,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 1,
+      "text": "وَ"
+    },
+    {
+      "bar": 19,
+      "line": "chorus.L2",
+      "notes": 2,
+      "syllable": 2,
+      "text": "لَا"
+    },
+    {
+      "bar": 19,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 3,
+      "text": "أَ"
+    },
+    {
+      "bar": 19,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 4,
+      "text": "نَّ"
+    },
+    {
+      "bar": 20,
+      "line": "chorus.L2",
+      "notes": 2,
+      "syllable": 5,
+      "text": "بِي"
+    },
+    {
+      "bar": 20,
+      "line": "chorus.L2",
+      "notes": 2,
+      "syllable": 6,
+      "text": "الْ"
+    },
+    {
+      "bar": 20,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 7,
+      "text": "أَ"
+    },
+    {
+      "bar": 21,
+      "line": "chorus.L2",
+      "notes": 2,
+      "syllable": 8,
+      "text": "يَّ"
+    },
+    {
+      "bar": 21,
+      "line": "chorus.L2",
+      "notes": 2,
+      "syllable": 9,
+      "text": "امَ"
+    },
+    {
+      "bar": 21,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 10,
+      "text": "تَفْ"
+    },
+    {
+      "bar": 22,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 11,
+      "text": "جَ"
+    },
+    {
+      "bar": 22,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 12,
+      "text": "عُ"
+    },
+    {
+      "bar": 22,
+      "line": "chorus.L2",
+      "notes": 1,
+      "syllable": 13,
+      "text": "هُ"
+    },
+    {
+      "bar": 23,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 1,
+      "text": "قَدْ"
+    },
+    {
+      "bar": 23,
+      "line": "outro.L1",
+      "notes": 2,
+      "syllable": 2,
+      "text": "كُنْ"
+    },
+    {
+      "bar": 23,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 3,
+      "text": "تُ"
+    },
+    {
+      "bar": 23,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 4,
+      "text": "مِنْ"
+    },
+    {
+      "bar": 24,
+      "line": "outro.L1",
+      "notes": 2,
+      "syllable": 5,
+      "text": "رَيْ"
+    },
+    {
+      "bar": 24,
+      "line": "outro.L1",
+      "notes": 2,
+      "syllable": 6,
+      "text": "بِ"
+    },
+    {
+      "bar": 24,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 7,
+      "text": "دَهْ"
+    },
+    {
+      "bar": 25,
+      "line": "outro.L1",
+      "notes": 2,
+      "syllable": 8,
+      "text": "رِي"
+    },
+    {
+      "bar": 25,
+      "line": "outro.L1",
+      "notes": 2,
+      "syllable": 9,
+      "text": "جَ"
+    },
+    {
+      "bar": 25,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 10,
+      "text": "ازِ"
+    },
+    {
+      "bar": 26,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 11,
+      "text": "عًا"
+    },
+    {
+      "bar": 26,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 12,
+      "text": "فَ"
+    },
+    {
+      "bar": 26,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 13,
+      "text": "رِ"
+    },
+    {
+      "bar": 26,
+      "line": "outro.L1",
+      "notes": 1,
+      "syllable": 14,
+      "text": "قًا"
+    },
+    {
+      "bar": 27,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 1,
+      "text": "فَ"
+    },
+    {
+      "bar": 27,
+      "line": "outro.L2",
+      "notes": 2,
+      "syllable": 2,
+      "text": "لَمْ"
+    },
+    {
+      "bar": 27,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 3,
+      "text": "أُ"
+    },
+    {
+      "bar": 27,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 4,
+      "text": "وَ"
+    },
+    {
+      "bar": 28,
+      "line": "outro.L2",
+      "notes": 2,
+      "syllable": 5,
+      "text": "قَّ"
+    },
+    {
+      "bar": 28,
+      "line": "outro.L2",
+      "notes": 2,
+      "syllable": 6,
+      "text": "ٱلَّ"
+    },
+    {
+      "bar": 28,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 7,
+      "text": "ذِي"
+    },
+    {
+      "bar": 29,
+      "line": "outro.L2",
+      "notes": 2,
+      "syllable": 8,
+      "text": "قَدْ"
+    },
+    {
+      "bar": 29,
+      "line": "outro.L2",
+      "notes": 2,
+      "syllable": 9,
+      "text": "كُنْ"
+    },
+    {
+      "bar": 29,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 10,
+      "text": "تُ"
+    },
+    {
+      "bar": 30,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 11,
+      "text": "أَجْ"
+    },
+    {
+      "bar": 30,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 12,
+      "text": "زَ"
+    },
+    {
+      "bar": 30,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 13,
+      "text": "عُ"
+    },
+    {
+      "bar": 30,
+      "line": "outro.L2",
+      "notes": 1,
+      "syllable": 14,
+      "text": "هُ"
+    }
+  ]
 }

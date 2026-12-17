@@ -504,6 +504,59 @@ def line_refs(syl) -> list[str]:
     return seen
 
 
+def syl_tokens(syl) -> list[str]:
+    if syl is None:
+        return []
+    if isinstance(syl, list):
+        tokens = []
+        for item in syl:
+            tokens.extend(str(item).split())
+        return tokens
+    return str(syl).split()
+
+
+def literal_line_hint(tokens: list[str], line_map: dict, raw_syl) -> str | None:
+    refs = line_refs(raw_syl)
+    if refs:
+        return refs[0]
+    n = len(tokens)
+    if n and line_map:
+        for lid, line in line_map.items():
+            syls = line.get("syllables") or []
+            for start in range(0, max(0, len(syls) - n + 1)):
+                if syls[start:start + n] == tokens:
+                    return lid
+    return None
+
+
+def syllable_meta(syl, line_map: dict) -> list[dict]:
+    """Resolve each syllable slot to (line, index, text) for the word table."""
+    out = []
+    for tok in syl_tokens(syl):
+        if not tok.startswith("@"):
+            out.append({"line": None, "index": None, "text": tok})
+            continue
+        m = re.match(r"^@([^:]+)(?::(\d+)-(\d+))?$", tok)
+        if not m:
+            out.append({"line": None, "index": None, "text": tok})
+            continue
+        line_id, a_s, b_s = m.group(1), m.group(2), m.group(3)
+        line = line_map.get(line_id)
+        if not line:
+            out.append({"line": line_id, "index": None, "text": tok})
+            continue
+        syls = line.get("syllables") or []
+        if a_s and b_s:
+            a, b = int(a_s), int(b_s)
+            for idx in range(a, b + 1):
+                out.append({"line": line_id, "index": idx,
+                            "text": syls[idx - 1]})
+        else:
+            for idx, text in enumerate(syls, 1):
+                out.append({"line": line_id, "index": idx, "text": text})
+    return out
+
+
 def resolve_syllables(syl, line_map: dict, used: dict | None = None) -> list[str] | None:
     if syl is None:
         return None
@@ -650,7 +703,8 @@ def merge_fill(skeleton: dict, fill: dict) -> dict:
 # Compilation
 # ---------------------------------------------------------------------------
 
-def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False) -> dict:
+def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False,
+                      allow_literal_syl: bool = False) -> dict:
     meta = bp.get("meta") or {}
     if "key" not in meta:
         raise CompileError("bad_meta", "meta.key is required")
@@ -677,6 +731,9 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     compiled_sections = []
     all_events = []
     auto_breath: list[dict] = []
+    word_rows: list[dict] = []
+    compiled_bar = 0
+    literal_used = 0
 
     for sec in sections:
         sec_bars = sec["bars"]
@@ -816,7 +873,22 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                         )
 
                 groups = sum(1 for e in voc_events if e["type"] == "note" and e.get("group_first"))
-                syls = resolve_syllables(rawbar.get("syl"), line_map, used_lines)
+                raw_syl = rawbar.get("syl")
+                raw_tokens = syl_tokens(raw_syl)
+                literals = [t for t in raw_tokens if not t.startswith("@")]
+                if line_map and literals and not allow_literal_syl:
+                    hint = literal_line_hint(raw_tokens, line_map, raw_syl)
+                    line_name = hint if hint else "unlabeled"
+                    raise CompileError(
+                        "literal_syl",
+                        f"literal syllable(s) {', '.join(literals[:6])!r} on "
+                        f"line {line_name}; use @line:a-b from intake or pass "
+                        f"--allow-literal-syl",
+                        sec["id"], bi,
+                    )
+                if literals:
+                    literal_used += len(literals)
+                syls = resolve_syllables(raw_syl, line_map, used_lines)
                 if syls is None:
                     if groups:
                         warnings.append({
@@ -848,6 +920,24 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                     for ev in voc_events:
                         if ev["type"] == "note":
                             ev["syl"] = group_syl.get(ev["group"])
+                    counts_by_group: dict = {}
+                    group_order = []
+                    for ev in voc_events:
+                        if ev["type"] != "note":
+                            continue
+                        gid = ev.get("group")
+                        if ev.get("group_first"):
+                            group_order.append(gid)
+                        counts_by_group[gid] = counts_by_group.get(gid, 0) + 1
+                    for i, item in enumerate(syllable_meta(raw_syl, line_map)):
+                        gid = group_order[i] if i < len(group_order) else None
+                        word_rows.append({
+                            "bar": compiled_bar + 1,
+                            "line": item["line"],
+                            "syllable": item["index"],
+                            "text": item["text"],
+                            "notes": counts_by_group.get(gid, 0),
+                        })
 
                 out_bars.append({
                     "ch": ch,
@@ -862,6 +952,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 })
                 all_events.extend(voc_events)
                 all_events.extend(ins_events)
+                compiled_bar += 1
             except CompileError as exc:
                 exc.section = exc.section or sec["id"]
                 exc.bar = bi if exc.bar is None else exc.bar
@@ -1138,8 +1229,9 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                                     continue
                                 if "syl" in ev:
                                     if ev.get("group_first"):
-                                        w_counter += 1
-                                        w_tokens.append(f"s{w_counter}")
+                                        token = str(ev.get("syl") or "x").strip()
+                                        token = token.replace(" ", "_") or "x"
+                                        w_tokens.append(token)
                                     else:
                                         w_tokens.append("*")
                                 else:
@@ -1232,6 +1324,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     used_total = sum(used_lines.values())
     missing_lines = []
     partial_lines = []
+    over_lines = []
     if line_map:
         for lid, line in line_map.items():
             got = used_lines.get(lid, 0)
@@ -1239,6 +1332,42 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 missing_lines.append(lid)
             elif got < len(line["syllables"]):
                 partial_lines.append({"id": lid, "used": got, "total": len(line["syllables"])})
+            elif got > len(line["syllables"]):
+                over_lines.append({"id": lid, "used": got, "total": len(line["syllables"])})
+    scan_total = (sum(len(line.get("syllables") or [])
+                      for line in line_map.values()) if line_map else 0)
+    if line_map and not allow_literal_syl:
+        coverage_errors = []
+        if missing_lines:
+            coverage_errors.append({
+                "code": "lyrics_unused",
+                "msg": f"{len(missing_lines)} intake lines are not referenced: "
+                       f"{', '.join(missing_lines[:8])}",
+            })
+        if partial_lines:
+            coverage_errors.append({
+                "code": "lyrics_partial",
+                "msg": f"{len(partial_lines)} intake lines are only partly used",
+            })
+        if over_lines:
+            coverage_errors.append({
+                "code": "lyrics_extra",
+                "msg": f"{len(over_lines)} intake lines are used more than once: "
+                       f"{', '.join(x['id'] for x in over_lines[:8])}",
+            })
+        if used_total != scan_total:
+            coverage_errors.append({
+                "code": "lyrics_total",
+                "msg": f"syllables used {used_total} != scan total {scan_total}",
+            })
+        if coverage_errors:
+            return {
+                "ok": False,
+                "errors": coverage_errors,
+                "warnings": warnings,
+                "sections": [],
+                "meta": meta,
+            }
     alignment_bars = sum(1 for s in compiled_sections for b in s["bars"] if b["syls"] is not None and b["groups"])
     total_vocal_bars = sum(1 for s in compiled_sections for b in s["bars"] if b["groups"])
 
@@ -1463,11 +1592,12 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             "vocal_bars": total_vocal_bars,
             "bars_with_syl": alignment_bars,
             "lines_total": len(line_map),
-            "syllables_used": used_total,
+            "syllables_used": used_total + literal_used,
             "missing_lines": missing_lines,
             "partial_lines": partial_lines,
         },
-        "line_map": line_report,
+        "line_map": False if allow_literal_syl else line_report,
+        "word_table": word_rows,
         "auto_breath": auto_breath,
         "errors": [],
         "warnings": warnings,
@@ -1926,6 +2056,9 @@ def main() -> int:
                     help="fill.json with only voc/ins rows")
     ap.add_argument("--strict", action="store_true",
                     help="require syl on every vocal bar")
+    ap.add_argument("--allow-literal-syl", action="store_true",
+                    help="legacy override: allow literal syllables even with "
+                         "--intake (report line_map: false)")
     ap.add_argument("--check", action="store_true",
                     help="dry run: report all fill problems and style flags "
                          "without writing ABC or running abc2midi")
@@ -1967,7 +2100,8 @@ def main() -> int:
         else:
             bp = load_json(args.blueprint)
         intake = load_json(args.intake) if args.intake else None
-        result = compile_blueprint(bp, intake=intake, strict=args.strict)
+        result = compile_blueprint(bp, intake=intake, strict=args.strict,
+                                   allow_literal_syl=args.allow_literal_syl)
     except CompileError as exc:
         err = {"ok": False, "errors": [tagged_error(
             {"code": exc.code, "section": exc.section,

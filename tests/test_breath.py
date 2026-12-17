@@ -136,8 +136,8 @@ class BreathPolicyTests(unittest.TestCase):
         self.assertEqual(ends, [0.0, 0.0])
 
     def test_written_rest_is_honoured(self):
-        bp = tiny_blueprint(breath=0.75, voc="1:1 r:1",
-                           syl1="@L1:1-1", syl2="@L2:1-1")
+        bp = tiny_blueprint(breath=0.75, voc="1:.5 1:.5 r:1",
+                           syl1="@L1:1-2", syl2="@L2:1-2")
         result = self.compile(bp)
         self.assertTrue(result["ok"], result.get("errors"))
         self.assertEqual(result["report"]["meta"]["breath_beats"], 0.75)
@@ -147,8 +147,8 @@ class BreathPolicyTests(unittest.TestCase):
         self.assertEqual(ends, [1.0, 1.0])
 
     def test_short_override_is_not_clamped(self):
-        bp = tiny_blueprint(breath=0.25, meter="4/4", voc="1:2 r:2",
-                           syl1="@L1:1-1", syl2="@L2:1-1")
+        bp = tiny_blueprint(breath=0.25, meter="4/4", voc="1:1 1:1 r:2",
+                           syl1="@L1:1-2", syl2="@L2:1-2")
         result = self.compile(bp)
         self.assertTrue(result["ok"], result.get("errors"))
         self.assertEqual(result["report"]["meta"]["breath_beats"], 0.25)
@@ -156,8 +156,8 @@ class BreathPolicyTests(unittest.TestCase):
                              for w in result["report"]["warnings"]))
 
     def test_four_four_written_rest_holds_both_roles(self):
-        bp = tiny_blueprint(breath=1.0, meter="4/4", voc="1:2 r:2",
-                           syl1="@L1:1-1", syl2="@L2:1-1")
+        bp = tiny_blueprint(breath=1.0, meter="4/4", voc="1:1 1:1 r:2",
+                           syl1="@L1:1-2", syl2="@L2:1-2")
         result = self.compile(bp)
         self.assertTrue(result["ok"], result.get("errors"))
         ends = [x["end_rest"] for x in result["report"]["line_map"]]
