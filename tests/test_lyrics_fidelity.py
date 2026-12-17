@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -27,6 +29,11 @@ def run(source, working):
         f.write(source)
     with open(wp, "w", encoding="utf-8") as f:
         f.write(working)
+    raw = source.encode("utf-8")
+    with open(os.path.join(d, "source.json"), "w", encoding="utf-8") as f:
+        json.dump({"schema": "lyrics_source/1",
+                   "sha256": hashlib.sha256(raw).hexdigest(),
+                   "bytes": len(raw), "source": "test"}, f)
     p = subprocess.run([sys.executable, CHECK, d], capture_output=True,
                        text=True)
     return p, wp
@@ -49,6 +56,11 @@ class LyricsFidelityTests(unittest.TestCase):
         d = tempfile.mkdtemp(prefix="lyrics_")
         with open(os.path.join(d, "lyrics.txt"), "w", encoding="utf-8") as f:
             f.write(SOURCE)
+        raw = SOURCE.encode("utf-8")
+        with open(os.path.join(d, "source.json"), "w", encoding="utf-8") as f:
+            json.dump({"schema": "lyrics_source/1",
+                       "sha256": hashlib.sha256(raw).hexdigest(),
+                       "bytes": len(raw), "source": "test"}, f)
         p = subprocess.run([sys.executable, CHECK, d], capture_output=True,
                            text=True)
         self.assertEqual(p.returncode, 1)

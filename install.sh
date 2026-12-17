@@ -46,6 +46,7 @@ ALLOWLIST=(
   assets/example_craft_intake.json
   scripts/abc_common.py
   scripts/check_lyrics.py
+  scripts/save_lyrics.py
   scripts/author_fill.py
   scripts/build_rhythm_vocab.py
   scripts/compile_abc.py

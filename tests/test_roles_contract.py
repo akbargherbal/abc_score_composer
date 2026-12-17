@@ -62,7 +62,7 @@ def test_interpreter_names_the_four_failures_and_two_tests():
 def test_interpreter_mentions_only_the_scan_and_the_budget_card():
     text = read(INTERPRETER)
     scripts = set(re.findall(r"[a-z_]+\.py", text))
-    assert scripts == {"intake_lyrics.py", "song_budget.py"}, scripts
+    assert scripts == {"save_lyrics.py", "intake_lyrics.py", "song_budget.py"}, scripts
     for name in ("paper.py", "compile_abc", "package_out"):
         assert name not in text, name
 

@@ -19,6 +19,9 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
+    resource: "python3 **/scripts/save_lyrics.py *"
+    effect: allow
+  - action: shell
     resource: "python3 **/scripts/intake_lyrics.py --scan *"
     effect: allow
   - action: shell
@@ -39,20 +42,28 @@ The ceiling is the hard maximum. The song may be shorter, and usually is.
 
 ## What you read and write
 
-Read `<song-dir>/input.txt`, the owner's paste, verbatim.
+Read `<song-dir>/input.txt`, the owner's paste, verbatim. Run
+`save_lyrics.py` before anything else; it saves the lyric bytes, tags and
+performance cues into `lyrics.txt`, writes `source.json` with the sha256, and
+makes the working copy. Never type, retype or edit `lyrics.txt`; the composer
+edits only `lyrics_working.txt`.
+
+```bash
+python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt
+```
+
+The paste puts a style block before a `---` line and the lyrics after it. If
+the separator is missing or unclear, `save_lyrics.py` stops and names
+`--lyrics-file` or `--text`; use one of those with the exact owner words. Do
+not guess and never paraphrase.
 
 Write these files in the same folder:
 
-- `lyrics.txt`: the words, in the original order, with their section tags.
-- `style.txt`: the style part, split out. It is an audit copy only; the
-  composer never reads it.
+- `lyrics.txt` and `source.json`: written only by `save_lyrics.py`.
+- `style.txt`: the style part, split out from the paste. It is an audit copy
+  only; the composer never reads it.
 - `budget.json`: the length card's record.
 - `brief.json`: the brief, in the exact schema below.
-
-The paste may put a `Style:` block before a `---` line and the lyrics after it.
-Treat the text before the separator as style and the text after it as lyrics. If
-there is no separator, separate the style words from the lyric lines yourself
-and keep every lyric word exact.
 
 ## The unattended rule
 
