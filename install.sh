@@ -29,6 +29,7 @@ ALLOWLIST=(
   references/paper.md
   references/gates.md
   references/style_targets.md
+  assets/benchmark_profile.json
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json
@@ -47,8 +48,12 @@ ALLOWLIST=(
   assets/example_craft_fill.json
   assets/example_craft_intake.json
   scripts/abc_common.py
+  scripts/arrange.py
+  scripts/audit_score.py
   scripts/check_lyrics.py
   scripts/save_lyrics.py
+  scripts/sketch_melody.py
+  scripts/write_ins.py
   scripts/author_fill.py
   scripts/build_rhythm_vocab.py
   scripts/compile_abc.py
