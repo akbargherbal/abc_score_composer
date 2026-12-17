@@ -172,10 +172,11 @@ Rules:
   else in the style is currency.
 - `targets` uses the keys and ranges in `references/style_targets.md`. A target
   without a direction is not a target.
-- `waivers` names a craft test the words cannot carry, or a declared target the
-  song cannot reach without decoration, with the reason. A target waiver must
-  name a target in `targets` and cannot sit beside a `kept` row for it. A style
-  term is never waived; it has a row.
+- `waivers` is an optional note for full review, naming a craft test or target
+  the words cannot carry and the reason. Craft rows and targets are reports;
+  no waiver is needed to package. A target waiver must name a target in
+  `targets` and cannot sit beside a `kept` row for it. A style term is never
+  waived; it has a row.
 - `style_decisions` is the owner-facing note for a real choice. The ledger is
   complete on its own.
 - Every field in `assumed` appears in `assumptions` with the same value and a

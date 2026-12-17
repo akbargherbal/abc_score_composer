@@ -2,12 +2,12 @@
 name: abc-score-writer
 version: "0.3.10"
 description: >-
-  Compose a complete two-voice Arabic song score from a brief and a shape.
-  The model writes the music; deterministic Python tools handle notation,
-  bar sums, syllable alignment, maqam spelling and abc2midi validation. Use
-  when the owner asks for a score, melody, song or .abc file through the
-  brief, shape and paper loop. Do NOT use for editing an existing
-  SheetSage2 transcription or for audio rendering.
+  Compose a complete two-voice Arabic song score from a lyrics-and-style
+  brief. The model writes the pitch list; deterministic Python tools handle
+  notation, bar sums, syllable alignment, maqam spelling and abc2midi
+  validation. Use when the owner asks for a score, melody, song or .abc file.
+  Full review adds the paper artifacts on request. Do NOT use for editing an
+  existing SheetSage2 transcription or for audio rendering.
 ---
 
 # ABC Score Writer
@@ -60,12 +60,11 @@ Every song lives in one folder. Run the steps in order.
    ```bash
    python3 <skill>/scripts/intake_lyrics.py --in <song-dir>/lyrics_working.txt \
      -o <song-dir>/intake.json --skeleton <song-dir>/blueprint_skeleton.json \
-     --form-plan <song-dir>/form_plan.json --default-form \
-     --brief <song-dir>/brief.json
+     --default-form --brief <song-dir>/brief.json
    ```
 
    `--default-form` writes `form_plan.json` beside `-o`, then `intake.json` and
-   `blueprint_skeleton.json`. A line needs its scan bars; a short line exits 1
+   `blueprint_skeleton.json`; do not also pass `--form-plan`. A line needs its scan bars; a short line exits 1
    unless a matching `shorter_line` trade records the exact bars and cost. The
    skeleton owns the bars and the `@line:a-b` references.
 

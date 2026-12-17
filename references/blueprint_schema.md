@@ -1,10 +1,12 @@
 # Blueprint schema and error codes
 
-The Blueprint is the only file the model composes. The compiler turns it into
-SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
-**scale degrees**. Only `meta.key` and `sections` are required. Intake builds
-the skeleton from a mandatory form plan; the lyric headers never decide the
-form. Chord symbols are optional and unused.
+The Blueprint skeleton and fill are the compiler input. In the default loop
+intake builds the skeleton and `author_fill.py` builds the fill from
+`melody.json`; the model writes only the pitch list. The compiler turns the
+Blueprint into SheetSage2-style ABC. Durations are **quarter-note beats**,
+pitches are **scale degrees**. Only `meta.key` and `sections` are required.
+Intake builds the skeleton from a form plan; the lyric headers never decide
+the form. Chord symbols are optional and unused.
 
 ## Top level
 

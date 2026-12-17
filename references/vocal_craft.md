@@ -21,12 +21,11 @@ The failure this prevents has a name in both traditions:
 
 The line plan and prosody card
 
-Intake can print a `LINE PLAN` card with `--line-plan plan`. It groups each
-line's words, marks heavy syllables and suggests a start, an inner breath and an
-ending. When intake is run with `--line-plan plan`, `author_fill.py --intake`
-consumes the plan: planned inner breaths become rests and a `rest:<b>` ending
-reserves trailing rest beats. Without `--line-plan`, intake writes no plan and
-the fill is not forced. The scan and line plan also print a `PROSODY` card:
+Intake prints a `LINE PLAN` card with `--default-form` or `--line-plan plan`.
+It groups each line's words, marks heavy syllables and suggests a start, an
+inner breath and an ending. `author_fill.py --intake` consumes the plan:
+planned inner breaths become rests and a `rest:<b>` ending reserves trailing
+rest beats. The scan and line plan also print a `PROSODY` card:
 the weight string (`H` heavy, `L` light), the guessed classical metre or
 `free`, the foot cuts, any irregular syllable position, and rhythm settings
 `A` balanced, `B` reciting and `C` lifted with their heavy/light beat values.
@@ -51,11 +50,11 @@ lengths.
 A short passage can be an interlude or a bridge; a section kind is not a
 quality judgement.
 
-## The rules are in the skill
+## Gates and measures
 
-The five questions in `SKILL.md` §5 are the rules for setting a bayt. This page
-is the example, not a second rule list. The motif grammar is in
-`references/blueprint_schema.md`.
+The gate policy is in `references/gates.md`; the craft measures are in
+`references/metrics.md`. This page is text-setting guidance, not a second rule
+list. The motif grammar is in `references/blueprint_schema.md`.
 
 ## Worked bayt: eight bars (notation demo)
 
@@ -150,8 +149,8 @@ The technical card (default) is the hard-gate result plus the lyric `DURATION`
 result and the measured vocal range. Every other style measurement is in the
 JSON and under `--verbose`, and `references/metrics.md` is the single source for
 its definition. `--reviewer` adds corpus bands, p50s and the target comparison
-for the owner. A measurement is a question, not a repair order. Fix a hard gate,
-`TARGET edited` or `DURATION`; leave the rest for the review.
+for the owner. A measurement is a question, not a repair order. Fix a hard gate;
+treat `TARGET edited`, `DURATION` and the rest as reports for the review.
 
 ## Sanctioned overrides
 

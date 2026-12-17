@@ -106,12 +106,14 @@ marked together, not one row each.
   dropped for a bare oud bar.
 
 A target key is from `references/style_targets.md`, its value is in range, and
-its direction is fixed in the code table. `waivers` lifts one craft test or one
-declared target. A test waiver has `kind: test` and one of the five test names.
-A target waiver has `kind: target`, a target key declared in `targets`, and a
-reason. A target waiver cannot name a target that a `kept` row already claims;
-change that row to `adapted` first. `style_decisions` keeps its old meaning: the
-owner-facing note about a real choice. The ledger is complete without it.
+its direction is fixed in the code table. `waivers` is an optional full-review
+note naming one craft test or one declared target; it is never needed to
+package because craft rows and targets are reports. A test waiver has
+`kind: test` and one of the five test names. A target waiver has `kind:
+target`, a target key declared in `targets`, and a reason. A target waiver
+cannot name a target that a `kept` row already claims; change that row to
+`adapted` first. `style_decisions` keeps its old meaning: the owner-facing note
+about a real choice. The ledger is complete without it.
 
 The parameters block is a field, not a numbered line. Its keys are exactly
 `key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.
@@ -188,10 +190,10 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   and a `kept` target must have its number in `targets`;
 - `targets` keys come from `references/style_targets.md`, values are numbers in
   range, and the direction is in `scripts/style_targets.py`;
-- `waivers` lifts one craft test (`phrasing`, `tessitura`, `variation`,
-  `counterpoint` or `climax`) with `kind: test`, or one declared target with
-  `kind: target`; both need a non-empty reason. A target waiver needs a target
-  key that is in `targets`;
+- `waivers` optionally names one craft test (`phrasing`, `tessitura`,
+  `variation`, `counterpoint` or `climax`) with `kind: test`, or one declared
+  target with `kind: target`; both need a non-empty reason. A target waiver
+  needs a target key that is in `targets`. No waiver is needed to package;
 - `assumed` is a list of parameter names; `assumptions` covers every assumed
   field with the same value and a reason.
 
@@ -268,7 +270,7 @@ vocal note durations), `box_beats` (the beats of the line's own bars) and
 and after it). `read_back.md` prints these as a per-line table under the
 answers. The four fields are a mirror for the reviewer, never a gate or a
 target. The stop sentence reports the first full-bar rest and points to the
-table; it does not call a leftover a breath, and the phrasing craft gate is
+table; it does not call a leftover a breath, and the phrasing craft report is
 unchanged. An old unmeasured read-back still renders without the table.
 
 ```json
@@ -346,8 +348,9 @@ printed when the trade is used.
 
 ## The plan
 
-`plan.json` is the musical plan, committed before the fill. Accepted values for
-every field are in `references/inputs.md`.
+`plan.json` is the optional full-review plan, written before the fill when
+full review uses it. Accepted values for every field are in
+`references/inputs.md`.
 
 ```json
 {"schema": "plan/1", "form": "mazhab",

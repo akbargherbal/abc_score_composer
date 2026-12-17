@@ -1,9 +1,9 @@
-# Inputs: what `plan.json` and `fill.json` accept
+# Inputs: what `melody.json`, `fill.json` and `plan.json` accept
 
-This is the page to open when you are about to type a plan or a fill. The
-structural examples stay in `references/paper.md` and
+This is the page to open when you are about to type a melody, a fill or a
+full-review plan. The structural examples stay in `references/paper.md` and
 `references/blueprint_schema.md`; this page lists the accepted values in one
-place.
+place. The default loop writes `melody.json`; `plan.json` is full review only.
 
 ## 1. Plan enums
 
@@ -34,7 +34,7 @@ a section that leaves it `null` makes no pitch promise.
 **The hook check.** `hook.statements` must start at distinct bars. The plan
 check compares the last two vocal bars of each statement by rhythm only — the
 note/rest types and their durations. A pitch-only change does not pass. The
-craft variation gate is a different check: it accepts a returning cell with a
+craft variation report is a different check: it accepts a returning cell with a
 changed tail or a different pitch sequence.
 
 ## 2. The fill envelope
