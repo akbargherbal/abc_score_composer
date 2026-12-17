@@ -42,7 +42,7 @@ def make_delivery(tmp, brief=None):
     with open(os.path.join(tmp, "craft.json"), "w", encoding="utf-8") as f:
         json.dump({"schema": "craft/1",
                    "tests": [{"test": "phrasing", "status": "pass"}],
-                   "summary": {"pass": 1, "fail": 0, "waived": 0}}, f)
+                   "summary": {"pass": 1, "below": 0, "waived": 0}}, f)
     for name in ("song.abc", "record.json", "read_back.json"):
         with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
             f.write("{}" if name.endswith(".json") else "X:1\n")
@@ -109,20 +109,19 @@ def test_failure_is_one_line_and_stops():
         assert "brief.json: metre is not a parameter" in run_md
 
 
-def test_verify_refuses_an_unwaived_craft_fail():
+def test_verify_does_not_gate_on_a_craft_below_row():
     with tempfile.TemporaryDirectory() as tmp:
         assert run("start", tmp).returncode == 0
         make_delivery(tmp)
         path = os.path.join(tmp, "craft.json")
         with open(path, encoding="utf-8") as f:
             craft = json.load(f)
-        craft["tests"][0]["status"] = "fail"
-        craft["summary"] = {"pass": 0, "fail": 1, "waived": 0}
+        craft["tests"][0]["status"] = "below"
+        craft["summary"] = {"pass": 0, "below": 1, "waived": 0}
         with open(path, "w", encoding="utf-8") as f:
             json.dump(craft, f)
         p = run("verify", tmp)
-        assert p.returncode == 1
-        assert "craft fail: phrasing" in p.stderr
+        assert p.returncode == 0, p.stderr
 
 
 def test_verify_names_the_missing_artifact():

@@ -2,16 +2,16 @@
 
 Branch: `release/0.3.11`
 Plan: `docs/PLAN_0.3.11.md`
-Last updated: 2026-12-17   Tests: not yet run on 0.3.11
-Last: W0 baseline, review evidence, plan and progress page.
-Next: W1 gate policy: mechanical blocks, craft reports.
+Last updated: 2026-12-17   Tests: W1 subset green; full suite 572 passed, 7 skipped, 20 subtests passed before W2
+Last: W1 gate policy: mechanical checks block, craft tests and targets report.
+Next: W2 save source lyrics and check against them.
 
 The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
 
 ## 0.3.11 — the short path and the honest report
 
 - [x] W0 baseline: branch, review evidence, `pre-0.3.11`, plan/progress
-- [ ] W1 gate policy: mechanical blocks, craft reports
+- [x] W1 gate policy: mechanical blocks, craft reports
 - [ ] W2 save source lyrics and check against them
 - [ ] W3 resolve length before writing; always write the room table
 - [ ] W4 composer writes pitches; tool owns bars and counting

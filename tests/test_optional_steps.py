@@ -69,11 +69,10 @@ def test_the_gate_summary_matches_the_gate_page():
     with open(os.path.join(BASE, "references", "gates.md"),
               encoding="utf-8") as f:
         gates = f.read()
-    for needle in ("every sung verse or chorus of 8+ bars stops for a full bar",
-                   "the chorus lifts by 3 st",
-                   "0.28 distinct bar patterns, 3 cadence types",
-                   "every non-final section of 8+ sung bars",
-                   "2 st above the next bar or prepared"):
-        assert needle in gates, needle
-    assert "0.28 distinct bar patterns, 3 cadence types" in SKILL
-    assert re.search(r"2 st above the next bar or prepared", SKILL)
+    assert "Mechanical facts block delivery" in gates
+    assert "Reports, not gates" in gates
+    assert "Craft rows use `pass` / `below`" in gates
+    # The old craft hard-gate words must not survive anywhere.
+    low = gates.lower()
+    assert "a craft result is a gate" not in low
+    assert "any `fail` row closes the gate" not in low

@@ -23,5 +23,6 @@ the `why` must say what is delivered instead: `massive choir` becomes "the
 two-voice answer line carries the choir". A word with no number is never
 waived; it has a row that says what the score does instead.
 
-The number is the interpreter's promise. It is not a question for the owner and
-it is not the composer's choice.
+The number is the interpreter's declared target. It is measured as `met` or
+`below` in the report. A `below` row is advice with a number, never a gate and
+never a reason to refuse delivery; see `references/gates.md`.

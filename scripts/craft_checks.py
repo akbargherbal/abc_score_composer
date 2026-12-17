@@ -990,7 +990,7 @@ def glossary_tests(v_bars: list[dict], i_bars: list[dict],
 
     def add(test: str, passed: bool, value, target, detail: str,
             bars: list[int] | None = None) -> None:
-        status = "waived" if test in waived else ("pass" if passed else "fail")
+        status = "waived" if test in waived else ("pass" if passed else "below")
         row = {"test": test, "status": status, "value": value,
                "target": target, "detail": detail}
         if bars:
@@ -1164,6 +1164,6 @@ def glossary_tests(v_bars: list[dict], i_bars: list[dict],
 def summarise(rows: list[dict]) -> dict:
     return {
         "pass": sum(1 for row in rows if row["status"] == "pass"),
-        "fail": sum(1 for row in rows if row["status"] == "fail"),
+        "below": sum(1 for row in rows if row["status"] == "below"),
         "waived": sum(1 for row in rows if row["status"] == "waived"),
     }

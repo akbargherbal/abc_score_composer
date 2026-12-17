@@ -1336,24 +1336,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
 
     # abc2midi exits 0 even on errors, and a track-length warning is a real
     # voice-alignment problem. Treat both as hard failures.
+    # Mechanical validity is the only gate.  Craft tests, style targets and
+    # edited-waiver notices are measurements and reports; they never change
+    # ok/hard_fail, even under --strict.
     hard_fail = bool(errors) or bool(warnings)
-    # Every declared target and every default ear test is hard under --strict.
-    # A declared target can be waived by the brief; a waived target is still
-    # measured and printed, but it does not close the gate.  There is no style
-    # exemption: an unwaived promise is a promise.
-    waived_flags = {_target_flag(row["key"])
-                    for row in metrics.get("targets_waived") or []}
-    target_fail = any(
-        k.endswith("_ok") and v is False and k not in waived_flags
-        for k, v in metrics.get("targets", {}).items()
-    )
-    if strict and target_fail:
-        hard_fail = True
-    if strict and report_present:
-        if any(row["status"] == "fail" for row in glossary):
-            hard_fail = True
-        if metrics.get("targets_edited") or craft.get("waivers_edited"):
-            hard_fail = True
 
     metrics["variety"] = variety["metrics"]
     metrics["variety_flags"] = variety["flags"]
@@ -1507,7 +1493,7 @@ def duration_line(m: dict) -> str | None:
     flags = m.get("duration_flags") or []
     if flags:
         return ("DURATION note: " + "; ".join(flags[:2])
-                + " (reference, not a gate)")
+                + " (reference window; the ceiling is checked by compile_abc.py)")
     duration = m.get("duration") or {}
     if duration.get("actual_seconds") is None:
         return None
@@ -1555,7 +1541,7 @@ def craft_card_lines(m: dict) -> list[str]:
     summary = craft.get("summary") or {}
     out.append("CRAFT "
                f"{summary.get('pass', 0)} pass / "
-               f"{summary.get('fail', 0)} fail / "
+               f"{summary.get('below', 0)} below / "
                f"{summary.get('waived', 0)} waived")
     for item in craft.get("waivers_edited") or []:
         out.append(f"CRAFT warrant edited: {item.get('name')} "

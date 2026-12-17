@@ -48,6 +48,7 @@ SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 # (slot, folder name, archive name, required)
 SLOTS = [
     ("00", "lyrics.txt", "lyrics.txt", True),
+    ("00", "source.json", "source.json", True),
     ("01", "lyrics_working.txt", "lyrics_working.txt", True),
     ("02", "brief.json", "brief.json", True),
     ("02", "brief.md", "brief.md", True),
@@ -195,26 +196,7 @@ def gate(cmd: list[str]) -> str | None:
 
 
 def craft_reason(song_dir: str, allow: str | None) -> str | None:
-    """Block on a fail that no waiver names; record an explicit exception."""
-    path = os.path.join(song_dir, "craft.json")
-    if not os.path.isfile(path):
-        return None
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, json.JSONDecodeError):
-        return "[craft] craft.json is not readable JSON"
-    if allow:
-        data["allow_craft"] = allow
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-            f.write("\n")
-        return None
-    for row in data.get("tests") or []:
-        if row.get("status") == "fail":
-            return (f"[craft] {row.get('test')} FAIL: {row.get('detail')}; "
-                    "fix it, waive it in the brief, or pass "
-                    "--allow-craft \"reason\"")
+    """Craft rows are reports in 0.3.11; they never block a package."""
     return None
 
 
@@ -234,12 +216,8 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
                    song_dir])
     if reason:
         raise SystemExit(reason)
-    if require_craft and not os.path.isfile(os.path.join(song_dir, "craft.json")):
-        raise SystemExit("[craft] package_out: craft.json is missing; the "
-                         "composer passes --require-craft")
-    reason = craft_reason(song_dir, allow_craft)
-    if reason:
-        raise SystemExit(reason)
+    # --allow-craft and --require-craft are retained as accepted no-ops for
+    # old callers.  Craft results are measured and reported, never gates.
 
     provenance = os.path.join(song_dir, "provenance.json")
     if not provenance_is_ledger(provenance):
@@ -283,20 +261,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-o", "--out", default="out.zip",
                     help="archive to write (default: out.zip)")
     ap.add_argument("--require-craft", action="store_true",
-                    help="refuse to package when craft.json is missing")
+                    help="deprecated no-op; craft rows never block packaging")
     ap.add_argument("--allow-craft", default=None, metavar="REASON",
-                    help="record why a failing craft row is delivered")
+                    help="deprecated no-op; craft rows never block packaging")
     args = ap.parse_args(argv)
     if not os.path.isdir(args.song_dir):
         print(f"[missing_file] package_out: no such song folder: "
               f"{args.song_dir}", file=sys.stderr)
         return 1
     try:
-        reason = (args.allow_craft or "").strip()
-        if args.allow_craft is not None and not reason:
-            print("[craft] --allow-craft needs a reason", file=sys.stderr)
-            return 1
-        members = build(args.song_dir, args.out, allow_craft=reason or None,
+        if args.allow_craft is not None or args.require_craft:
+            print("[deprecated] --allow-craft/--require-craft are no-ops; "
+                  "craft tests are reports, not gates", file=sys.stderr)
+        members = build(args.song_dir, args.out, allow_craft=args.allow_craft,
                         require_craft=args.require_craft)
     except SystemExit as exc:
         print(str(exc), file=sys.stderr)

@@ -40,9 +40,9 @@ def test_the_baseline_numbers_are_reproducible():
     assert round(data["variation"]["value"], 2) == 0.65
     assert data["tessitura"]["status"] == "pass"
     assert data["climax"]["status"] == "pass"
-    assert data["phrasing"]["status"] == "fail"
-    assert data["variation"]["status"] == "fail"
-    assert data["counterpoint"]["status"] == "fail"
+    assert data["phrasing"]["status"] == "below"
+    assert data["variation"]["status"] == "below"
+    assert data["counterpoint"]["status"] == "below"
 
 
 def test_the_readback_reports_the_measured_lift():
@@ -60,11 +60,11 @@ def test_the_five_tests_are_two_pass_and_four_fail():
     data = rows(craft_report())
     five = ("phrasing", "tessitura", "variation", "counterpoint", "climax")
     passed = [name for name in five if data[name]["status"] == "pass"]
-    failed = [name for name in five if data[name]["status"] == "fail"]
+    failed = [name for name in five if data[name]["status"] == "below"]
     assert passed == ["tessitura", "climax"]
     assert failed == ["phrasing", "variation", "counterpoint"]
     summary = craft_report()["summary"]
-    assert summary == {"pass": 3, "fail": 4, "waived": 0}
+    assert summary == {"pass": 3, "below": 4, "waived": 0}
 
 
 def test_the_archive_matches_the_fixture():

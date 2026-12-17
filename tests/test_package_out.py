@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -17,6 +18,7 @@ SCRIPT = os.path.join(BASE, "scripts", "package_out.py")
 LYRICS = "يا ليل يا عين\nقلبي تعب وحدي هنا\n"
 EXPECTED = [
     "00_lyrics.txt",
+    "00_source.json",
     "01_lyrics_working.txt",
     "02_brief.json", "02_brief.md",
     "03_shape.json", "03_shape.md",
@@ -50,6 +52,11 @@ def make_song(tmp: str) -> str:
     song = os.path.join(tmp, "song")
     os.makedirs(song)
     write(os.path.join(song, "lyrics.txt"), LYRICS)
+    raw = LYRICS.encode("utf-8")
+    write_json(os.path.join(song, "source.json"), {
+        "schema": "lyrics_source/1",
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "bytes": len(raw), "source": "test"})
     write(os.path.join(song, "lyrics_working.txt"), LYRICS)
     write_json(os.path.join(song, "brief.json"), {
         "schema": "brief/1",
@@ -227,7 +234,7 @@ class PackageOutTests(unittest.TestCase):
             write_json(os.path.join(song, "craft.json"), {
                 "schema": "craft/1", "checked": True,
                 "tests": [{"test": "phrasing", "status": "pass"}],
-                "summary": {"pass": 1, "fail": 0, "waived": 0},
+                "summary": {"pass": 1, "below": 0, "waived": 0},
             })
             out = os.path.join(tmp, "out.zip")
             p = run(song, out, "--require-craft")
@@ -244,56 +251,21 @@ class PackageOutTests(unittest.TestCase):
             self.assertTrue(any(row.get("file") == "10_craft.json"
                                 for row in trace))
 
-    def test_require_craft_refuses_a_missing_file(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
-            out = os.path.join(tmp, "out.zip")
-            p = run(song, out, "--require-craft")
-            self.assertEqual(p.returncode, 1)
-            self.assertIn("[craft]", p.stderr)
-            self.assertFalse(os.path.exists(out))
-
-    def test_a_failing_craft_row_is_refused_by_name(self):
+    def test_old_craft_flags_are_noops_with_a_deprecation_line(self):
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp)
             write_json(os.path.join(song, "craft.json"), {
                 "schema": "craft/1", "checked": True,
-                "tests": [{"test": "phrasing", "status": "fail",
+                "tests": [{"test": "phrasing", "status": "below",
                            "detail": "no full-bar rest"}],
-                "summary": {"pass": 0, "fail": 1, "waived": 0},
-            })
-            out = os.path.join(tmp, "out.zip")
-            p = run(song, out, "--require-craft")
-            self.assertEqual(p.returncode, 1)
-            self.assertIn("phrasing FAIL", p.stderr)
-            self.assertFalse(os.path.exists(out))
-
-    def test_allow_craft_records_the_exception(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
-            write_json(os.path.join(song, "craft.json"), {
-                "schema": "craft/1", "checked": True,
-                "tests": [{"test": "phrasing", "status": "fail",
-                           "detail": "no full-bar rest"}],
-                "summary": {"pass": 0, "fail": 1, "waived": 0},
+                "summary": {"pass": 0, "below": 1, "waived": 0},
             })
             out = os.path.join(tmp, "out.zip")
             p = run(song, out, "--require-craft",
                     "--allow-craft", "owner accepted the stop")
             self.assertEqual(p.returncode, 0, p.stderr)
-            with open(os.path.join(song, "craft.json"),
-                      encoding="utf-8") as f:
-                self.assertEqual(json.load(f)["allow_craft"],
-                                 "owner accepted the stop")
-
-    def test_allow_craft_needs_a_reason(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            song = make_song(tmp)
-            out = os.path.join(tmp, "out.zip")
-            p = run(song, out, "--allow-craft", " ")
-            self.assertEqual(p.returncode, 1)
-            self.assertIn("needs a reason", p.stderr)
-            self.assertFalse(os.path.exists(out))
+            self.assertIn("deprecated", p.stderr)
+            self.assertTrue(os.path.exists(out))
 
     def test_missing_brief_fails_by_name(self):
         with tempfile.TemporaryDirectory() as tmp:
