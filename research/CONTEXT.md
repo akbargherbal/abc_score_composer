@@ -31,7 +31,8 @@ The `research` branch is deliberately different:
 
 The branch was created from `main` at **0.3.8** on **2026-12-13**. 0.3.8 is the
 same skill as 0.3.7 plus project-scaffolding features; the skill itself did not
-change.
+change. On **2026-12-17** the branch merged `main` at **0.3.12**; the skill and
+code are now 0.3.12, while the research files are unchanged.
 
 ---
 
@@ -381,11 +382,12 @@ the arrangement better than the model. This is worth testing, not assuming.
 - On 2026-12-16 the owner supplied the complete v0.3.7 `baghdad_score` package
   from `/content/0307_baghdad_score.zip`; it is committed at
   `research/case_study/baghdad_score_v0.3.7/` (deliberate exception to "do not
-  commit generated output"). It runs on 0.3.7; this branch sits on 0.3.8 and the
-  latest release is 0.3.9, whose gate relaxations did not change the
-  architecture. Its `README.md` holds the agenda for the next session: what the
-  workflow does that defeats the goal, which tools or constraints cause problems
-  instead of enabling, and which assumptions may hurt the mission.
+  commit generated output"). It runs on 0.3.7. The branch merged `main` at
+  0.3.12 on 2026-12-17; 0.3.12 adds the arrangement step (form plan, melody
+  sketch, compose-tool writing, arrangement audit). Its `README.md` holds the
+  agenda for the next session: what the workflow does that defeats the goal,
+  which tools or constraints cause problems instead of enabling, and which
+  assumptions may hurt the mission.
 - The 2026-12-16 session 3 took agenda item 1, the line's size. Notes are in
   `research/sessions/2026-12-16-3.md`. The owner's principle: melody serves the
   words. The scan gives every line five bars; the form was cut to four to fit
@@ -402,5 +404,6 @@ the arrangement better than the model. This is worth testing, not assuming.
   fixed before the words' bar need is checked, then the skill freezes the tempo
   and the line box pays. The fix direction: words set the bars, tempo is chosen
   last, one owner for line size, and the breath/ending plan is used or removed.
-- Nothing in this branch changes the skill, the gates, or a release. It is a
-  research record.
+- The branch's own commits do not change the skill, the gates, or a release.
+  It is a research record. The skill in the tree comes from merges of `main`
+  (currently 0.3.12).
