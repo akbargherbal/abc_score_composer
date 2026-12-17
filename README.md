@@ -9,7 +9,7 @@ measure; they do not compose. A report is a question, not an order.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.8.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.12.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -25,10 +25,10 @@ this release does not render audio.
 ```text
 owner pastes lyrics + style
   -> song writes input.txt and status.json
-  -> interpreter writes lyrics.txt, style.txt and brief.json
-  -> song runs render-brief and check-brief --require-parameters --require-duration
-  -> composer writes the shape, score, record, read-back and out.zip
-  -> song verifies, writes status.json done and RUN.md
+  -> interpreter saves source lyrics, scans, runs the budget card and writes brief.json
+  -> song runs check-brief --require-parameters --require-duration --require-style
+  -> composer builds the short score and out.zip
+  -> song validates, verifies, writes status.json done and RUN.md
   -> owner opens out.zip
 ```
 
@@ -39,104 +39,126 @@ parent passes paths, not file contents. The composer never reads `input.txt` or
 In an unattended run the interpreter never asks. It chooses the most defensible
 value, marks it `assumed`, and records the reason in `assumptions`.
 
-## The composer loop
+## The default loop
 
 ```text
-brief -> scan -> shape -> form plan -> words -> write -> inspect -> read-back + record -> package
+save words -> scan + budget -> arrange -> sketch/edit melody.json -> fill + second voice + compile -> report + audit -> package
 ```
 
-1. **Brief.** The interpreter reads the paste and writes `brief.json`: key,
-   maqam, meter, tempo, then the checkable lines (`B1`, `B2`, …).
-2. **Scan.** The composer runs `paper.py scan-lyrics` so the words, not a
-   guess, set each section's bar budget.
-3. **Shape.** The composer builds `shape.json` before a note: sections, bars
-   taken from the scan, kinds, voice split, relations, anchors and the material
-   deliberately cut.
-4. **Form plan.** `paper.py form-plan` re-scans, turns the shape into
-   `form_plan.json`, and grows any section whose `vocal_bars` cannot hold its
-   lines. The plan is mandatory; lyric headers never decide the form. Then
-   `paper.py plan` writes `plan.json`, which the composer fills with section
-   means, line ends, the hook and the climax before writing a note.
-5. **Words.** `lyrics.txt` is the source. `lyrics_working.txt` is the composer's
-   layout: tags, punctuation and line breaks are free, the word sequence is
-   not. Copy the source to the working file once before the check.
-6. **Write.** Intake builds the mechanical skeleton from the brief and the plan.
-   The composer writes `fill.json`, works anchors first, then fills, then
-   subtracts.
-7. **Inspect.** Compile and run the technical card. Fix every hard gate. Change
-   the smallest unit and recompile; never edit `song.abc`.
-8. **Read-back and record.** Answer the five questions about the finished score
-   and write the bars the owner can check.
-9. **Package.** Run both checks and zip the folder.
+1. **Words.** `save_lyrics.py` saves the owner's words verbatim, writes
+   `source.json` with the sha256 and makes `lyrics_working.txt`. Edit only the
+   working copy: tags, layout and punctuation are free, the word sequence is
+   not.
+2. **Scan and budget.** `intake_lyrics.py --scan` reports line ids, syllables,
+   prosody weights, any metre/foot cuts or the free fallback, and rhythm
+   settings A/B/C. `song_budget.py` always writes `budget.json` and prints the
+   tempo room table. A length conflict prints one `TRADE` card: widen the range,
+   accept a longer ceiling, or accept explicitly shorter lines with their cost.
+3. **Arrange.** `arrange.py suggest` drafts `arrangement.json` from the brief
+   (auto picks an epic arc with choruses and interludes when the style asks for
+   one, or a plain verse form) and the slowest tempo that fits the limit.
+   Edit the draft if needed, then `arrange.py apply` re-tags only the working
+   words, checks them, writes `form_plan.json`, `budget.json`, `intake.json`
+   and `blueprint_skeleton.json`, and records the tempo and any shorter-line
+   trade. `intake_lyrics.py --default-form` stays as the literal-tag fallback.
+4. **Melody.** `sketch_melody.py` drafts `melody.json` (`schema: "melody/1"`)
+   with maqam degrees, a register arc and cadences; overwrite any line, then
+   keep one pitch per scanned syllable, optional melisma lists and rhythm
+   settings. The model writes pitch; the tools own counts, durations, bar cuts
+   and `@line` references.
+5. **Fill, second voice, compile and report.** `author_fill.py` fills every bar
+   exactly. `write_ins.py` writes the oud/guitar part into `fill.json`: taqsim
+   lead-in, line answers, gallop and full interludes. `compile_abc.py --strict`
+   writes `song.abc` and its validation copy; `validate_and_inspect.py` writes
+   the compact `report.json` with mechanical status, totals, real words, craft
+   rows, targets and prosody. `audit_score.py` prints the HARD/FEEL arrangement
+   audit from `assets/benchmark_profile.json` as a report. Craft rows, targets
+   and FEEL rows are reports, never gates.
+6. **Package.** `package_out.py` wraps the default slots and one `report.json`.
+   No owner pages or formal plan are generated by default.
+
+Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
+`package_out.py` for the optional review: `brief.md`, `shape.json`/`shape.md`,
+`plan.json`, `record.json`/`record.md`, `read_back.json`/`read_back.md`,
+`craft.json` and `song.report.json`, checked by `paper.py check`. Slot lists
+are in `references/package.md`.
 
 ## The song folder
 
-One song is one folder with fixed names, so tools never guess a path:
+One song is one folder with fixed names, so tools never guess a path. Default
+delivery uses:
 
 ```text
 input.txt               the owner's paste, verbatim
 style.txt               the style part, split out
 status.json             the run state
 RUN.md                  the human summary and output path
-lyrics.txt              the words, as given
-lyrics_working.txt      the composer's layout
-brief.json              brief.md
-shape.json              shape.md
-form_plan.json
-plan.json
-lyrics_scan.json
-intake.json
-blueprint_skeleton.json
-fill.json
-song.abc
-song.report.json
-song.validation.abc
-record.json             record.md
-read_back.json          read_back.md
-provenance.json         corpus material that was reused
+lyrics.txt              the owner's words, verbatim
+source.json             source sha256 and byte count
+lyrics_working.txt      the layout copy
+brief.json              compact parameters, duration and style ledger
+budget.json             the room table
+arrangement.json        the editable arrangement draft (work file)
+lyrics_scan.json        words, syllables and prosody card
+form_plan.json          the line bar counts
+intake.json             lines, prosody and line plan
+blueprint_skeleton.json the bars and @line references
+melody.json             the model's pitch list and rhythm choice
+fill.json               exact bar cells (both voices)
+song.abc                the compiled score
+song.validation.abc     the validation copy with w: words
+report.json             the one compact delivery report
+song.report.json        compiler report (optional in delivery)
+provenance.json         source material that was reused
 ```
 
-JSON is for tools, Markdown is for the owner, and a pair shares a name. The
-archive keeps the pipeline order: `package_out.py` prefixes each file `00`–`14`.
+Full review adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
+`record.json`/`record.md`, `read_back.json`/`read_back.md` and `craft.json`.
+`package_out.py` prefixes every archive member with its slot number; the lists
+are in `references/package.md`.
 
 ## Commands
 
 ```bash
-# Owner pages
-python3 scripts/paper.py init song
-python3 scripts/paper.py add brief "the first line" --role spine
-python3 scripts/paper.py add shape --section "Verse 1" --id verse_1 --bars 8 --kind verse
-python3 scripts/paper.py scan-lyrics song
-python3 scripts/paper.py form-plan song
-python3 scripts/paper.py render song
-python3 scripts/paper.py check song
-
-# The brief gate and the run state
-python3 scripts/paper.py check-brief song --require-parameters --require-duration
-python3 scripts/paper.py render-brief song
-python3 scripts/song_state.py start song
-python3 scripts/song_state.py verify song
-python3 scripts/song_state.py done song --out-zip song/out.zip
-
-# Words
-cp song/lyrics.txt song/lyrics_working.txt
-python3 scripts/check_lyrics.py song
+# Words, scan and room table
+python3 scripts/save_lyrics.py song --from song/input.txt
 python3 scripts/intake_lyrics.py --scan song/lyrics_working.txt -o song/lyrics_scan.json
+python3 scripts/song_budget.py --lyrics song/lyrics.txt --scan song/lyrics_scan.json \
+  --tempo 104 --meter 4/4 --tempo-min 90 --tempo-max 115 --out song/budget.json
+python3 scripts/paper.py check-brief song --require-parameters --require-duration --require-style
+python3 scripts/song_state.py start song
 
-# Build
-# add --allow-dense "reason" when the form plan used --keep-bars
-python3 scripts/intake_lyrics.py --in song/lyrics_working.txt \
-  -o song/intake.json --skeleton song/blueprint_skeleton.json \
-  --form-plan song/form_plan.json --brief song/brief.json
+# Default build
+python3 scripts/arrange.py suggest --song-dir song \
+  --tempo-min 90 --tempo-max 110 --max-seconds 299
+python3 scripts/arrange.py apply --song-dir song --engine .
+python3 scripts/sketch_melody.py --song-dir song
+python3 scripts/author_fill.py --skeleton song/blueprint_skeleton.json \
+  --melody song/melody.json --intake song/intake.json --out song/fill.json
+python3 scripts/write_ins.py --song-dir song
 python3 scripts/compile_abc.py --skeleton song/blueprint_skeleton.json \
   --fill song/fill.json -o song/song.abc --intake song/intake.json \
   --report song/song.report.json --validation-out song/song.validation.abc --strict
 python3 scripts/validate_and_inspect.py song/song.abc \
-  --report song/song.report.json --validation song/song.validation.abc
+  --report song/song.report.json --validation song/song.validation.abc \
+  --compact-out song/report.json --strict
+python3 scripts/audit_score.py song/song.abc --max-seconds 299 \
+  --maqam kurd --brief song/brief.json
 
-# Deliver
+# Literal lyric-tag form (fallback)
+python3 scripts/intake_lyrics.py --in song/lyrics_working.txt \
+  -o song/intake.json --skeleton song/blueprint_skeleton.json \
+  --default-form --brief song/brief.json
+
+# Deliver and verify
 python3 scripts/package_out.py --song-dir song -o song/out.zip
+python3 scripts/song_state.py verify song
+python3 scripts/song_state.py done song --out-zip song/out.zip
 ```
+
+Full review adds the paper commands (`paper.py form-plan`, `paper.py plan`,
+`paper.py render`, `paper.py check`) and packages with `--full-review`; see
+`references/paper.md` and `references/package.md`.
 
 `validate_and_inspect.py` prints a technical card by default: bar count, errors,
 the section table and the shape evidence. `--reviewer` adds corpus bands, p50s
@@ -153,14 +175,15 @@ Only these block delivery:
 - any abc2midi error or warning;
 - a duration that cannot be written on the grid.
 
-`references/gates.md` is the closed list. Everything else is a report.
+`references/gates.md` is the closed list. Everything else is a report,
+including the `audit_score.py` HARD/FEEL rows and style targets.
 
 ## Corpus and reuse
 
-The corpus is the owner's source material: copy, adapt, remix and reuse it. It
-is chosen after the shape, never before it. Intake does not print seeds or
-percentiles by default; they are reviewer material. Record what was reused in
-`provenance.json`; it is a receipt, not a warning. See `references/corpus.md`.
+The corpus is the owner's source material: copy, adapt, remix and reuse it.
+Intake does not print seeds or percentiles by default; they are reviewer
+material. Record what was reused in `provenance.json`; it is a receipt, not a
+warning. See `references/corpus.md`.
 
 ## Install
 
@@ -239,7 +262,7 @@ uploaded to claude.ai; one is the record.
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.8.zip
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.12.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -252,4 +275,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   handoff and the unattended rule.
 - `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
-- `docs/PLAN_0.3.8.md` — the design record for this release.
+- `docs/PLAN_0.3.12.md` — the design record for this release.

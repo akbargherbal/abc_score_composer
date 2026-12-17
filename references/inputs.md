@@ -1,9 +1,9 @@
-# Inputs: what `plan.json` and `fill.json` accept
+# Inputs: what `melody.json`, `fill.json` and `plan.json` accept
 
-This is the page to open when you are about to type a plan or a fill. The
-structural examples stay in `references/paper.md` and
+This is the page to open when you are about to type a melody, a fill or a
+full-review plan. The structural examples stay in `references/paper.md` and
 `references/blueprint_schema.md`; this page lists the accepted values in one
-place.
+place. The default loop writes `melody.json`; `plan.json` is full review only.
 
 ## 1. Plan enums
 
@@ -13,7 +13,7 @@ that is not listed here fails `paper.py check --require-plan`.
 | Field | Accepted | Notes |
 |---|---|---|
 | `sections[].id` | a section id from `shape.json` | every shape section must appear |
-| `sections[].mean_pitch` | integer MIDI 0–127 | required when the section has `vocal_bars > 0`; the score mean is unweighted, tolerance ±2 semitones |
+| `sections[].mean_pitch` | integer MIDI 0–127, or `null` | optional; when stated it is the arithmetic mean of the vocal-note MIDI values in the section, tolerance ±2 semitones |
 | `sections[].texture` | any non-empty text | free text, not an enum |
 | `sections[].voices` | non-empty list of strings | e.g. `["voc", "oud"]` |
 | `sections[].second_voice` | `answer`, `silent`, `pedal` | exactly one |
@@ -27,12 +27,14 @@ that is not listed here fails `paper.py check --require-plan`.
 | `climax.prepared_by` | a plan section id | the section that prepares the peak |
 
 `paper.py plan` writes `plan.json` with these fields empty. Fill them before a
-note; `paper.py check --require-plan` refuses an empty field.
+note; `paper.py check --require-plan` refuses an empty field, except
+`mean_pitch`, which may stay `null`. A section that states a mean promises it;
+a section that leaves it `null` makes no pitch promise.
 
 **The hook check.** `hook.statements` must start at distinct bars. The plan
 check compares the last two vocal bars of each statement by rhythm only — the
 note/rest types and their durations. A pitch-only change does not pass. The
-craft variation gate is a different check: it accepts a returning cell with a
+craft variation report is a different check: it accepts a returning cell with a
 changed tail or a different pitch sequence.
 
 ## 2. The fill envelope
@@ -67,27 +69,58 @@ Each row is one of:
 
 `ch` and `syl` override the skeleton; omitted ones are kept.
 
-## 3. Rest bars
+## 3. Rest bars and the line box
 
-- A **full-bar rest** is the string `rest`. In the skeleton the bar's `syl` is
-  `""`; in the fill the row is `["rest", "..."]`.
+- A **full-bar rest** is the string `rest`. In the skeleton the bar has
+  `syl: ""` (for example `{"ch": "Gm", "syl": ""}`); in the fill the row is
+  `["rest", "..."]`.
 - An **in-bar rest** is `r:<beats>` inside a voice string, e.g. `r:1 5:1`.
-- A **3-plus-1 line** is three sung bars and one answer bar. The last skeleton
-  bar of the line has `syl: ""`; its fill row starts with `rest`. The words fit
-  the first three bars. Intake then needs `--allow-dense` with the reason.
-  Intake spreads a section's vocal bars by syllable share; it does not reserve
-  the answer bar. Set the empty `syl` bar by hand after intake until 0.4.0.
+
+A line's box is the number of skeleton bars that carry its `@line` syllable
+references. Intake builds those bars from `form_plan.line_bars` (or the scan's
+`est_bars` for an old plan, or the accepted `shorter_line` trade's `line_bars`
+when `--default-form` or `arrange.py apply` builds the plan) and records the
+same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A line is
+shortened below its scan floor only by a recorded `duration.trade.kind ==
+"shorter_line"` with its exact `line_bars` and `cost.beats_per_syllable`; an
+unmatched short line is an error. There is no density waiver, and no line is
+shortened silently or for an answer bar. Reserving an answer bar on top of the
+scan budget waits for 0.4.0.
+
+Write `melody.json` (`schema: melody/1`) with one pitch per scanned syllable
+per line; a nested list is one syllable with a melisma, and `rhythm` is
+optional (`A` balanced, `B` reciting, `C` lifted):
 
 ```json
-{"ch": "Gm", "syl": ""}
+{"schema":"melody/1","lines":{
+  "verse_1.L1":{"rhythm":"A",
+    "pitches":["1","2","b3",["4","3"],"5","4","3","2"]}}}
 ```
 
-```json
-["rest", "r:1 5:1"]
-```
+Run `author_fill.py --skeleton blueprint_skeleton.json --melody melody.json
+--intake intake.json --out fill.json`. It checks the pitch count against the
+intake syllables before writing, fills the skeleton's per-line bars with exact
+`degree:beats` cells, writes `@line:a-b` ranges for every bar, and applies the
+line plan. A helper script must read those bars from the skeleton; never
+hardcode a fixed bar count. `--legacy-lines lines.json` (alias `--lines`) takes
+old `{"line": "1:1 2:1 | ..."}` strings for explicit overrides; a 5-bar line
+needs five cells. `--derive-syl` still rewrites each bar's range from written
+groups and leaves an empty `syl` only on a bar where no syllable is sung.
 
-`author_fill.py --derive-syl` leaves a trailing empty-`syl` bar alone and cuts
-the line into the bars that carry it.
+With `--intake`, default compile requires every intake line referenced and the
+total used syllables to equal the scan total. Literal syllables fail with the
+bar and line unless `--allow-literal-syl` is passed for legacy override; that
+report says `line_map: false`.
+
+With `--intake intake.json`, `author_fill.py` consumes `line_plan`:
+
+- an inner breath at `after_syl` keeps a written rest at that syllable
+  boundary, or inserts a rest of up to `max_beats` by shortening simple notes;
+- a `rest:<b>` ending reserves at least `b` trailing rest beats in the line's
+  last bar using the same trailing-shortening rule;
+- `hold` and `run` endings add no forced rest.
+A planned rest with no room is an error naming the line and bar, and no fill
+is written. `--breath` is legacy only.
 
 ## 4. Key, octave and range
 
@@ -112,7 +145,10 @@ Both are real and do different jobs:
 
 The melisma rate is total vocal notes ÷ total syllables. The rate counts every
 vocal note, so decoration raises it. Do not add decoration to reach a target
-the song does not support.
+the song does not support. Style targets are reports: a `below` row keeps its
+measured number and never blocks delivery. If the target can only be reached
+by decoration or padding, leave it below and explain it; see
+`references/gates.md`.
 
 ## 7. Merged verses
 
@@ -120,9 +156,15 @@ The phrasing test runs per compiled section. If two verses are merged into one
 section, one full-bar rest between them satisfies the test; you do not need one
 rest for each verse.
 
-## 8. Why the plan comes first
+## 8. The plan is optional full review
 
-The plan is a commitment device. Writing `mean_pitch` after compiling would let
-the score define the promise, and the check would compare the score with
-itself. Write the plan first; `paper.py check --require-plan` refuses a plan
-that is missing a section or a line.
+`plan.json` belongs to full review, not the default delivery loop. When full
+review uses it, write the plan before `melody.json`; `paper.py check
+--require-plan` checks that every section and line appears. Agreement between
+the plan and the measured score is a consistency check of the full-review
+package, not a claim that the plan predicted the notes.
+
+The fields cover the peak, hook, cadences, form and order. `mean_pitch` is
+optional: state it when you mean it, leave it `null` when you do not. A stated
+mean is checked within ±2 semitones, and the ordering check uses the means you
+stated. The chorus-lift ear test is separate and uses section medians.

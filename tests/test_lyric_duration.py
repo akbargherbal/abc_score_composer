@@ -256,8 +256,8 @@ class IntakeTests(unittest.TestCase):
         p, data, skel, _tmp = self._intake("--form-plan", FORM)
         self.assertEqual(data["duration"]["fit"], "form_plan")
         self.assertIn("[form plan]", p.stdout)
-        self.assertEqual(_skeleton_bar_count(skel), 132)
-        self.assertEqual(data["duration"]["skeleton_bars"], 132)
+        self.assertEqual(_skeleton_bar_count(skel), 139)
+        self.assertEqual(data["duration"]["skeleton_bars"], 139)
 
     def test_out_of_range_keeps_the_legacy_cap(self):
         p, data, _skel, _tmp = self._intake(prompt=SHORT)

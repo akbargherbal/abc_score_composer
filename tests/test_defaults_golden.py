@@ -84,8 +84,8 @@ class DefaultsGoldenTests(unittest.TestCase):
                           ("song.validation.abc", validation)):
             self.assertEqual(read_bytes(got),
                              read_bytes(os.path.join(GOLDEN, "example", name)))
-        # 0.2.21 removes the default targets from the report. 0.2.22 changes
-        # the main song.abc layout; the notes and validation stay byte-identical.
+        # 0.2.21 removes default targets; 0.2.22 changed main song.abc layout;
+        # 0.3.11 W4 puts real syllable words in validation w: lines.
         rep = json.loads(read_bytes(report))
         self.assertEqual(rep["meta"]["targets"], {})
 

@@ -56,11 +56,13 @@ down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 220 s.
 copies the numbers into `brief.json`. The window's `min` is a note, not a
 floor; a shorter song is normal.
 
-`max` is the one hard length number. `paper.py check-brief` rejects a
-`duration.max_seconds` above `ceiling_seconds`; `compile_abc.py` fails
-`duration_over` when the finished file is longer, and names the bars to cut.
-A non-empty `duration.allow_long` is the only way past either check, and it is
-part of the pack.
+`max` is the one hard length number. `paper.py check-brief` recomputes fit
+from the scan and rejects a `duration.max_seconds` above `ceiling_seconds`;
+`compile_abc.py` fails `duration_over` when the finished file is longer and
+names the extra seconds. The way past the ceiling is a recorded trade: widen
+the tempo range, accept a longer ceiling (`longer_ceiling`) with a reason, or
+accept an explicitly shorter line (`shorter_line`) with its bars and
+beats-per-syllable cost. Never cut a line silently below its scan floor.
 
 The window itself stays a reference. Intake may suggest 4-bar instrumental
 blocks (intro and outro first, then interludes) to reach it; the composer
@@ -82,11 +84,52 @@ placeholder and the composer sets `meta.tempo`.
 ## Line card (optional)
 
 `--line-plan plan` prints a `LINE PLAN` card and writes `line_plan` into
-`intake.json`. Its defaults are measured on the four favourites, not validated
-targets: starts with a rest 18–23%, inner rest 21–40%, ends with a rest 11–20%;
-at line level, ends in rest or hold 41%, repeat 0.38, leap 0.09. It never enters
-`ok`, `--strict` or the fix-me list. The default intake does not build or print
-it.
+`intake.json`. `author_fill.py --intake` consumes its inner breaths and
+`rest:<b>` endings, and `compile_abc.py` reports which planned rests are
+present or missing. Its defaults are measured on the four favourites, not
+validated targets: starts with a rest 18–23%, inner rest 21–40%, ends with a
+rest 11–20%; at line level, ends in rest or hold 41%, repeat 0.38, leap 0.09.
+It never enters `ok`, `--strict` or the fix-me list. The default intake does
+not build or print it.
+
+## Compact report (delivery)
+
+`validate_and_inspect.py` writes `report.json` (or `--compact-out PATH`) with
+the skill version, source sha256, mechanical `ok`/`errors`, duration and tempo,
+bar count, line and syllable totals beside the scan, the real `word_table`,
+the five craft rows as `pass`/`below`, declared style targets as `met`/`below`,
+the scan's `prosody` summary, waivers/notes and the package slots. The full
+`song.report.json` and `craft.json` remain for verbose and full review. A
+`below` row is a report and never a gate.
+
+## Prosody card (report only)
+
+`intake_lyrics.py --scan` writes a `prosody` block per line and a top-level
+`prosody` summary. A line carries `tokens`, `weights` (H/L), `meter` or null,
+`scans`, `feet` with 1-based syllable boundaries and any licence `cut`,
+`foot_cuts`, `irregular` positions, `fallback: "free"` or null, `flagged`, and
+rhythm settings `A`/`B`/`C`. Each setting lists `heavy` and `light` beat
+values, per-bar `durations` that fill the bar exactly, and matching corpus
+shape counts when available. The summary holds `meter_guess`, `meters` counts,
+`scanned`, `free`, `flagged_lines`, `irregular_lines`, `free_lines` and
+`section_variation` (`varied` and each section's suggested setting). The line
+plan carries the same fields and prints them on the `LINE PLAN` card. Unknown
+metres, irregular lines and free fallback are flags for the composer and
+owner, never gates.
+
+## Per-line read-back accounting
+
+These four fields are a mirror for the reviewer, not a gate and not a target.
+`compile_abc.py` writes them on each `line_map` row from the line's own bars;
+`read_back.json` carries the list under `stop.measured.line_accounting` and
+`read_back.md` prints the table.
+
+| Metric | What it measures | Formula | Band | Source | Note |
+|---|---|---|---|---|---|
+| `syllables` | Sung syllable groups in the line's bars. | count of group-first vocal notes | — | derived | Per line; mirror only. |
+| `sung_beats` | Beats the vocal line actually sings. | sum of vocal note durations in the line's bars | — | derived | Per line; rests are excluded. |
+| `box_beats` | Beats the line's box provides. | sum of beats of the line's own bars | — | derived | Per line; from the skeleton's line bars. |
+| `leftover_beats` | Beats left after the sung notes, including rests inside and after the line. | `box_beats - sung_beats` | — | derived | Per line; a mirror, never called a breath and never a gate. |
 
 ## Reference bands
 
@@ -116,7 +159,9 @@ default card shows none of them.
 | `ceiling_seconds` | The length the lyric can carry. | p95 window `max` for the letter count | — | derived | `measure_targets.py` prints it beside the score and shows the difference. |
 | `bars_needed` | Bars the lyric's form needs. | sum of `lyrics_scan.json` line `est_bars` | — | derived | The tempo table holds these bars while it moves the tempo. |
 | `beats_per_syllable` | Room a syllable has at a tempo. | bars × beats per bar ÷ scan syllables | — | derived | The honest melisma room; higher means more space. |
-| `tempo_table` | Every tempo in the requested range with its cost. | bars, seconds, fit, syllables/bar, beats/syllable | — | derived | The first fitting tempo is marked; it never changes the words or the ceiling. |
+| `recommended_tempo` | The slowest tempo in the range that fits the ceiling at `bars_needed`. | first fitting `tempo_table` row | — | derived | The clock is paid by tempo, never by cutting bars; null means widen the range with a recorded reason. |
+| `chosen_tempo_fits` | Whether the brief's tempo fits the ceiling at `bars_needed`. | `bars_needed × beats/bar × 60 ÷ tempo ≤ ceiling` | — | derived | False exits 2; the brief must change tempo or record a widened range. |
+| `tempo_table` | Every tempo in the requested range at `bars_needed` with its cost. | bars, seconds, fit, syllables/bar, beats/syllable, recommended | — | derived | The slowest fitting tempo is marked recommended; it never changes the words or the ceiling. |
 
 ## Structural thresholds
 
@@ -134,13 +179,13 @@ default card shows none of them.
 | `verse_register_range_min` | Fallback range for a verse with no target profile. | semitones | value 12 | craft_thresholds.thresholds.verse_register_range_min | Verbose/JSON only; no order. |
 | `rhythm_variety` | Same as the reference row, used by the variety check. | distinct bar rhythms ÷ sung bars | value 0.28 | craft_thresholds.thresholds.rhythm_variety_min | Verbose/JSON only; no order. |
 | `contour_overlap` | How alike two lines' melodic contours are; used by the variety check. | mean Jaccard overlap | value 0.80 | craft_thresholds.thresholds.contour_overlap_max | Verbose/JSON only; no order. Low confidence (n=1 sectioned file). |
-| `phrasing` | Full-bar vocal rests a sung section needs. | rests per sung section | value 1 | craft_thresholds.thresholds.phrasing | Hard gate: every verse/chorus of 8+ sung bars needs one. |
-| `tessitura_chorus` | Height move a chorus must carry. | chorus mean − verse mean, semitones | value 3.0 | craft_thresholds.thresholds.tessitura_chorus | Hard gate: one clear height move, chorus or outer sections. |
-| `tessitura_outer` | Height move the first and last sections may carry instead. | last mean − first mean, semitones, either direction | value 2.0 | craft_thresholds.thresholds.tessitura_outer | Hard gate: either this or the chorus lift. |
-| `variation_bars` | Distinct bar patterns a score needs. | distinct (type, duration) patterns ÷ sung bars | value 0.28 | craft_thresholds.thresholds.variation_bars | Hard gate: this, cadence types, and a returning cell with a changed tail or pitch must all pass. |
-| `variation_cadences` | Distinct cadence types a score needs. | distinct (end degree, end rhythm) pairs | value 3 | craft_thresholds.thresholds.variation_cadences | Hard gate: both this and bar patterns must pass. |
-| `counterpoint_pitches` | Pitches that make an instrument phrase. | distinct pitches in one run | value 3 | craft_thresholds.thresholds.counterpoint_pitches | Hard gate: each non-final section of 8+ sung bars with an instrument line. |
-| `climax_margin` | How far the peak must stand above the next bar. | semitones | value 2.0 | craft_thresholds.thresholds.climax_margin | Hard gate: the plan's climax bar must be the peak and prepared. |
+| `phrasing` | Full-bar vocal rests a sung section needs. | rests per sung section | value 1 | craft_thresholds.thresholds.phrasing | Report only: `pass` / `below`; never blocks delivery. |
+| `tessitura_chorus` | Height move a chorus must carry. | chorus mean − verse mean, semitones | value 3.0 | craft_thresholds.thresholds.tessitura_chorus | Report only: `pass` / `below`; never blocks delivery. |
+| `tessitura_outer` | Height move the first and last sections may carry instead. | last mean − first mean, semitones, either direction | value 2.0 | craft_thresholds.thresholds.tessitura_outer | Report only: `pass` / `below`; never blocks delivery. |
+| `variation_bars` | Distinct bar patterns a score needs. | distinct (type, duration) patterns ÷ sung bars | value 0.28 | craft_thresholds.thresholds.variation_bars | Report only: `pass` / `below`; never blocks delivery. |
+| `variation_cadences` | Distinct cadence types a score needs. | distinct (end degree, end rhythm) pairs | value 3 | craft_thresholds.thresholds.variation_cadences | Report only: `pass` / `below`; never blocks delivery. |
+| `counterpoint_pitches` | Pitches that make an instrument phrase. | distinct pitches in one run | value 3 | craft_thresholds.thresholds.counterpoint_pitches | Report only: `pass` / `below`; never blocks delivery. |
+| `climax_margin` | How far the peak must stand above the next bar. | semitones | value 2.0 | craft_thresholds.thresholds.climax_margin | Report only: `pass` / `below`; never blocks delivery. |
 
 ## `rhythm_variety` is pitch-blind
 
@@ -159,23 +204,18 @@ The plan's hook check is not this gate. It compares the last two vocal bars of
 each hook statement by rhythm only; a pitch-only change fails it. This gate
 accepts a changed tail or a different pitch sequence.
 
-## Hard gates and context
+## Mechanical gates and context
 
-Only these block delivery: `bar_sum`, `syl_mismatch`/`no_syl`, `range`, `grid`,
-`bad_chord`, `bad_motif`, `bad_repeat`, `bad_group`, `bad_tie`, `bad_meter`,
-`bad_section`, any abc2midi error/warning, `duration_over`, `empty_provenance`,
-and `DURATION unrepresentable`. The lyric window itself is a reference; only
-its `max`, carried in the brief as `ceiling_seconds`, is a gate.
+Mechanical gates are listed once in `references/gates.md`. The lyric window is
+a reference; only its `max`, carried in the brief as `ceiling_seconds`, is a
+gate via `compile_abc.py`'s `duration_over`.
 
-When a `song.report.json` is present, the five craft tests and every declared
-style target are gates too: a `FAIL` row closes `--strict` unless the
-interpreter waived that test in the brief. `TARGET edited` and an edited waiver
-are hard gates now: restore what intake copied, or write the change into the
-brief before the run.
-
-Everything else in this file is context. A declared trait may be listed in
-`meta.flag_exceptions` with a reason; the JSON prints `ACCEPTED` instead of
-asking again. That never hides a hard error and never changes a measured number.
+Craft tests, style targets, `TARGET edited`, target edits and waivers are
+reports. They never change `ok` or `--strict` and never block a package. A
+`below` row stays in the JSON and card with its measured number and detail.
+A declared trait may be listed in `meta.flag_exceptions` with a reason; the
+JSON prints `ACCEPTED` instead of asking again. That never hides a hard error
+and never changes a measured number.
 
 The technical card (default and `--verbose`) shows the section table and shape
 evidence. The reviewer card (`--reviewer`) adds corpus bands, p50s and the

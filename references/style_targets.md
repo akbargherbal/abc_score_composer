@@ -18,5 +18,11 @@ A target without a direction is not a target: `0.5` alone does not say whether
 the score is too high or too low. `check-brief` rejects an unknown key, a value
 outside the table's range and a `kept` term with no number.
 
-The number is the interpreter's promise. It is not a question for the owner and
-it is not the composer's choice.
+An `adapted` row may name a target, or none. When there is no number to measure,
+the `why` must say what is delivered instead: `massive choir` becomes "the
+two-voice answer line carries the choir". A word with no number is never
+waived; it has a row that says what the score does instead.
+
+The number is the interpreter's declared target. It is measured as `met` or
+`below` in the report. A `below` row is advice with a number, never a gate and
+never a reason to refuse delivery; see `references/gates.md`.

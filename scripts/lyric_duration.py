@@ -172,3 +172,122 @@ def duration_budget(n_letters: int, tempo: float, meter: str,
             "p95 upper bound 111.1 + 0.3126*N"
         ),
     }
+
+
+# ---------------------------------------------------------------------------
+# 0.3.11 length trades
+# ---------------------------------------------------------------------------
+
+TRADE_KINDS = ("widen_tempo", "longer_ceiling", "shorter_line")
+TRADE_ACCEPTED_BY = ("owner", "assumption")
+
+
+def scan_line_floors(scan: dict) -> dict[str, int]:
+    """The per-line bar floors recorded by ``intake_lyrics.py --scan``."""
+    floors: dict[str, int] = {}
+    for row in (scan or {}).get("lines") or []:
+        lid = row.get("id")
+        if lid is None:
+            continue
+        floors[str(lid)] = int(row.get("est_bars") or 0)
+    return floors
+
+
+def scan_bars_needed(scan: dict) -> int:
+    """The scan's total bar need: its sum of line floors."""
+    floors = scan_line_floors(scan)
+    if floors:
+        return sum(floors.values())
+    for holder in (scan or {}, (scan or {}).get("totals") or {}):
+        raw = holder.get("bars_needed")
+        if isinstance(raw, int) and not isinstance(raw, bool):
+            return raw
+    return 0
+
+
+def scan_syllable_total(scan: dict) -> int:
+    """Total scanned syllables, from totals or the line rows."""
+    totals = (scan or {}).get("totals") or {}
+    raw = totals.get("syllables")
+    if isinstance(raw, int) and not isinstance(raw, bool):
+        return raw
+    total = 0
+    for row in (scan or {}).get("lines") or []:
+        value = row.get("syllables", row.get("syllable_count", 0))
+        if isinstance(value, int) and not isinstance(value, bool):
+            total += value
+    return total
+
+
+def trade_line_bars_for(trade: dict | None, scan: dict) -> dict[str, int]:
+    """The line bars a trade accepts: exact cut map or the scan floors."""
+    floors = scan_line_floors(scan)
+    if not isinstance(trade, dict) or trade.get("kind") != "shorter_line":
+        return floors
+    raw = trade.get("line_bars")
+    cut = {}
+    if isinstance(raw, dict):
+        for lid, bars in raw.items():
+            if isinstance(bars, int) and not isinstance(bars, bool) and bars > 0:
+                cut[str(lid)] = bars
+    return {lid: cut.get(lid, floor) for lid, floor in floors.items()}
+
+
+def trade_total_bars(trade: dict | None, scan: dict) -> int:
+    """Total bars after applying a shorter_line trade, else the scan need."""
+    if isinstance(trade, dict) and trade.get("kind") == "shorter_line":
+        bars = trade_line_bars_for(trade, scan)
+        if bars:
+            return sum(bars.values())
+    return scan_bars_needed(scan)
+
+
+def validate_shorter_trade(trade: dict, scan: dict, meter: str) -> dict:
+    """Check a shorter_line trade against the scan and return its price.
+
+    Raises ValueError with one plain sentence when a line is unknown, a bar
+    count is not a cut below the scan floor, or the recorded cost does not
+    equal the beats-per-syllable price of the bars it accepts.
+    """
+    floors = scan_line_floors(scan)
+    if not floors:
+        raise ValueError("lyrics_scan.json has no lines to check the trade")
+    raw = trade.get("line_bars")
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError("a shorter_line trade needs duration.trade.line_bars")
+    unknown = sorted(str(k) for k in raw if str(k) not in floors)
+    if unknown:
+        raise ValueError(
+            "duration.trade.line_bars names a line not in the scan: "
+            + ", ".join(unknown))
+    shortened = False
+    for lid, bars in raw.items():
+        lid = str(lid)
+        if not isinstance(bars, int) or isinstance(bars, bool) or bars <= 0:
+            raise ValueError(
+                f"duration.trade.line_bars[{lid}] must be a positive integer")
+        if bars > floors[lid]:
+            raise ValueError(
+                f"duration.trade.line_bars[{lid}]={bars} is above the scan "
+                f"floor {floors[lid]}; a shorter_line trade may only shorten")
+        if bars < floors[lid]:
+            shortened = True
+    if not shortened:
+        raise ValueError(
+            "duration.trade.line_bars does not shorten any scanned line")
+    total = trade_total_bars(trade, scan)
+    syllables = scan_syllable_total(scan)
+    cost = trade.get("cost")
+    if not isinstance(cost, dict) or "beats_per_syllable" not in cost:
+        raise ValueError(
+            "a shorter_line trade needs cost.beats_per_syllable")
+    given = cost.get("beats_per_syllable")
+    if (not isinstance(given, (int, float)) or isinstance(given, bool)
+            or given <= 0):
+        raise ValueError(
+            "duration.trade.cost.beats_per_syllable must be a positive number")
+    return {
+        "bars": total,
+        "beats_per_syllable": round(float(given), 3),
+        "line_bars": trade_line_bars_for(trade, scan),
+    }

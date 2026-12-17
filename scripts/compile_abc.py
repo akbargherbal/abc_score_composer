@@ -504,6 +504,59 @@ def line_refs(syl) -> list[str]:
     return seen
 
 
+def syl_tokens(syl) -> list[str]:
+    if syl is None:
+        return []
+    if isinstance(syl, list):
+        tokens = []
+        for item in syl:
+            tokens.extend(str(item).split())
+        return tokens
+    return str(syl).split()
+
+
+def literal_line_hint(tokens: list[str], line_map: dict, raw_syl) -> str | None:
+    refs = line_refs(raw_syl)
+    if refs:
+        return refs[0]
+    n = len(tokens)
+    if n and line_map:
+        for lid, line in line_map.items():
+            syls = line.get("syllables") or []
+            for start in range(0, max(0, len(syls) - n + 1)):
+                if syls[start:start + n] == tokens:
+                    return lid
+    return None
+
+
+def syllable_meta(syl, line_map: dict) -> list[dict]:
+    """Resolve each syllable slot to (line, index, text) for the word table."""
+    out = []
+    for tok in syl_tokens(syl):
+        if not tok.startswith("@"):
+            out.append({"line": None, "index": None, "text": tok})
+            continue
+        m = re.match(r"^@([^:]+)(?::(\d+)-(\d+))?$", tok)
+        if not m:
+            out.append({"line": None, "index": None, "text": tok})
+            continue
+        line_id, a_s, b_s = m.group(1), m.group(2), m.group(3)
+        line = line_map.get(line_id)
+        if not line:
+            out.append({"line": line_id, "index": None, "text": tok})
+            continue
+        syls = line.get("syllables") or []
+        if a_s and b_s:
+            a, b = int(a_s), int(b_s)
+            for idx in range(a, b + 1):
+                out.append({"line": line_id, "index": idx,
+                            "text": syls[idx - 1]})
+        else:
+            for idx, text in enumerate(syls, 1):
+                out.append({"line": line_id, "index": idx, "text": text})
+    return out
+
+
 def resolve_syllables(syl, line_map: dict, used: dict | None = None) -> list[str] | None:
     if syl is None:
         return None
@@ -650,7 +703,8 @@ def merge_fill(skeleton: dict, fill: dict) -> dict:
 # Compilation
 # ---------------------------------------------------------------------------
 
-def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False) -> dict:
+def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False,
+                      allow_literal_syl: bool = False) -> dict:
     meta = bp.get("meta") or {}
     if "key" not in meta:
         raise CompileError("bad_meta", "meta.key is required")
@@ -666,7 +720,6 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     breath_override = meta.get("breath_beats")
     line_map = build_line_map(intake)
     line_plan = ((intake or {}).get("line_plan") or {}).get("lines") or {}
-    line_plan_applied = bool(line_plan)
     used_lines: dict[str, int] = {}
 
     sections = resolve_sections(bp)
@@ -678,6 +731,9 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     compiled_sections = []
     all_events = []
     auto_breath: list[dict] = []
+    word_rows: list[dict] = []
+    compiled_bar = 0
+    literal_used = 0
 
     for sec in sections:
         sec_bars = sec["bars"]
@@ -817,7 +873,22 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                         )
 
                 groups = sum(1 for e in voc_events if e["type"] == "note" and e.get("group_first"))
-                syls = resolve_syllables(rawbar.get("syl"), line_map, used_lines)
+                raw_syl = rawbar.get("syl")
+                raw_tokens = syl_tokens(raw_syl)
+                literals = [t for t in raw_tokens if not t.startswith("@")]
+                if line_map and literals and not allow_literal_syl:
+                    hint = literal_line_hint(raw_tokens, line_map, raw_syl)
+                    line_name = hint if hint else "unlabeled"
+                    raise CompileError(
+                        "literal_syl",
+                        f"literal syllable(s) {', '.join(literals[:6])!r} on "
+                        f"line {line_name}; use @line:a-b from intake or pass "
+                        f"--allow-literal-syl",
+                        sec["id"], bi,
+                    )
+                if literals:
+                    literal_used += len(literals)
+                syls = resolve_syllables(raw_syl, line_map, used_lines)
                 if syls is None:
                     if groups:
                         warnings.append({
@@ -849,6 +920,24 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                     for ev in voc_events:
                         if ev["type"] == "note":
                             ev["syl"] = group_syl.get(ev["group"])
+                    counts_by_group: dict = {}
+                    group_order = []
+                    for ev in voc_events:
+                        if ev["type"] != "note":
+                            continue
+                        gid = ev.get("group")
+                        if ev.get("group_first"):
+                            group_order.append(gid)
+                        counts_by_group[gid] = counts_by_group.get(gid, 0) + 1
+                    for i, item in enumerate(syllable_meta(raw_syl, line_map)):
+                        gid = group_order[i] if i < len(group_order) else None
+                        word_rows.append({
+                            "bar": compiled_bar + 1,
+                            "line": item["line"],
+                            "syllable": item["index"],
+                            "text": item["text"],
+                            "notes": counts_by_group.get(gid, 0),
+                        })
 
                 out_bars.append({
                     "ch": ch,
@@ -863,6 +952,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 })
                 all_events.extend(voc_events)
                 all_events.extend(ins_events)
+                compiled_bar += 1
             except CompileError as exc:
                 exc.section = exc.section or sec["id"]
                 exc.bar = bi if exc.bar is None else exc.bar
@@ -1139,8 +1229,9 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                                     continue
                                 if "syl" in ev:
                                     if ev.get("group_first"):
-                                        w_counter += 1
-                                        w_tokens.append(f"s{w_counter}")
+                                        token = str(ev.get("syl") or "x").strip()
+                                        token = token.replace(" ", "_") or "x"
+                                        w_tokens.append(token)
                                     else:
                                         w_tokens.append("*")
                                 else:
@@ -1233,6 +1324,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     used_total = sum(used_lines.values())
     missing_lines = []
     partial_lines = []
+    over_lines = []
     if line_map:
         for lid, line in line_map.items():
             got = used_lines.get(lid, 0)
@@ -1240,6 +1332,42 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 missing_lines.append(lid)
             elif got < len(line["syllables"]):
                 partial_lines.append({"id": lid, "used": got, "total": len(line["syllables"])})
+            elif got > len(line["syllables"]):
+                over_lines.append({"id": lid, "used": got, "total": len(line["syllables"])})
+    scan_total = (sum(len(line.get("syllables") or [])
+                      for line in line_map.values()) if line_map else 0)
+    if line_map and not allow_literal_syl:
+        coverage_errors = []
+        if missing_lines:
+            coverage_errors.append({
+                "code": "lyrics_unused",
+                "msg": f"{len(missing_lines)} intake lines are not referenced: "
+                       f"{', '.join(missing_lines[:8])}",
+            })
+        if partial_lines:
+            coverage_errors.append({
+                "code": "lyrics_partial",
+                "msg": f"{len(partial_lines)} intake lines are only partly used",
+            })
+        if over_lines:
+            coverage_errors.append({
+                "code": "lyrics_extra",
+                "msg": f"{len(over_lines)} intake lines are used more than once: "
+                       f"{', '.join(x['id'] for x in over_lines[:8])}",
+            })
+        if used_total != scan_total:
+            coverage_errors.append({
+                "code": "lyrics_total",
+                "msg": f"syllables used {used_total} != scan total {scan_total}",
+            })
+        if coverage_errors:
+            return {
+                "ok": False,
+                "errors": coverage_errors,
+                "warnings": warnings,
+                "sections": [],
+                "meta": meta,
+            }
     alignment_bars = sum(1 for s in compiled_sections for b in s["bars"] if b["syls"] is not None and b["groups"])
     total_vocal_bars = sum(1 for s in compiled_sections for b in s["bars"] if b["groups"])
 
@@ -1286,6 +1414,12 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             first = bars[0]["voc"]
             last = bars[-1]["voc"]
             rec = line_map.get(lid, {})
+            syllables = sum(1 for bar in bars for ev in bar["voc"]
+                            if ev["type"] == "note"
+                            and ev.get("group_first"))
+            sung_beats = sum((ev["dur"] for ev in notes), Fraction(0))
+            box_beats = sum((bar["beats"] for bar in bars), Fraction(0))
+            leftover_beats = box_beats - sung_beats
             line_report.append({
                 "line": lid,
                 "section": sec["id"],
@@ -1295,6 +1429,10 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 "start_bar": global_bar + hits[0][0] + 1,
                 "end_bar": global_bar + hits[-1][0] + 1,
                 "bars": len({bi for bi, _ in hits}),
+                "syllables": syllables,
+                "sung_beats": round(float(sung_beats), 4),
+                "box_beats": round(float(box_beats), 4),
+                "leftover_beats": round(float(leftover_beats), 4),
                 "lyric_count": len(rec.get("syllables") or []),
                 "notes": len(notes),
                 "melisma": round(len(notes) / len(rec["syllables"]), 2) if rec.get("syllables") else None,
@@ -1306,12 +1444,116 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         global_bar += len(sec["bars"])
     line_report.sort(key=lambda r: r["start_bar"])
 
+    plan_report = None
+    plan_all_present = bool(line_plan)
+    if line_plan:
+        bars_for_line: dict[str, list[dict]] = {}
+        for sec in compiled_sections:
+            for bar in sec["bars"]:
+                for lid in bar.get("line_ids") or []:
+                    bars_for_line.setdefault(lid, []).append(bar)
+        plan_lines = {}
+        n_lines = n_breaths = n_breaths_present = n_breaths_missing = 0
+        n_endings_missing = 0
+        for lid, plan in line_plan.items():
+            n_lines += 1
+            bars = bars_for_line.get(lid) or []
+            line_present = bool(bars)
+            seq: list[tuple[str, int, Fraction]] = []
+            syllables_seen = 0
+            for bar in bars:
+                for ev in bar.get("voc") or []:
+                    if ev["type"] == "note":
+                        if ev.get("group_first"):
+                            syllables_seen += 1
+                        seq.append(("note", syllables_seen, ev["dur"]))
+                    elif ev["type"] == "rest":
+                        seq.append(("rest", syllables_seen, ev["dur"]))
+            breaths_out = []
+            line_ok = line_present
+            for item in plan.get("inner_breaths") or []:
+                after = int(item.get("after_syl") or 0)
+                max_beats = float(item.get("max_beats", 0) or 0)
+                present = Fraction(0)
+                last_note_syl = 0
+                for kind, sylno, dur in seq:
+                    if kind == "note":
+                        last_note_syl = sylno
+                    elif last_note_syl == after:
+                        present += dur
+                ok = line_present and present > 0
+                status = "present" if ok else "missing"
+                breaths_out.append({
+                    "after_syl": after,
+                    "max_beats": max_beats,
+                    "present_beats": round(float(present), 4),
+                    "status": status,
+                })
+                n_breaths += 1
+                if ok:
+                    n_breaths_present += 1
+                else:
+                    n_breaths_missing += 1
+                    line_ok = False
+            ending = str(plan.get("ending") or "run")
+            required_beats = None
+            present_end = Fraction(0)
+            if ending.startswith("rest:"):
+                try:
+                    required_beats = float(ending.split(":", 1)[1])
+                except ValueError:
+                    required_beats = 0.5
+                if bars:
+                    for ev in reversed(bars[-1].get("voc") or []):
+                        if ev["type"] == "note":
+                            break
+                        if ev["type"] == "rest":
+                            present_end += ev["dur"]
+                ok = (line_present
+                      and float(present_end) + 1e-9 >= required_beats)
+                status = "present" if ok else "missing"
+                if not ok:
+                    n_endings_missing += 1
+                    line_ok = False
+            elif ending in ("hold", "run"):
+                status = "not_forced"
+                ok = line_present
+            else:
+                status = "not_forced"
+                ok = line_present
+            if not line_ok:
+                plan_all_present = False
+            plan_lines[lid] = {
+                "present_in_score": line_present,
+                "inner_breaths": breaths_out,
+                "ending": {
+                    "planned": ending,
+                    "required_beats": required_beats,
+                    "present_beats": round(float(present_end), 4),
+                    "status": status,
+                },
+                "applied": line_ok,
+            }
+        plan_report = {
+            "lines": plan_lines,
+            "summary": {
+                "lines": n_lines,
+                "inner_breaths": n_breaths,
+                "breaths_present": n_breaths_present,
+                "breaths_missing": n_breaths_missing,
+                "endings_missing": n_endings_missing,
+                "applied": plan_all_present,
+            },
+        }
+
     report = {
         "ok": True,
         "meta": {
             "key": key_out, "maqam": meta.get("maqam"), "meter": f"{meter[0]}/{meter[1]}",
             "tempo": tempo, "grid": f"1/{l_den}", "targets": meta.get("targets", {}),
             "intake_targets": meta.get("intake_targets", {}),
+            "waivers": meta.get("waivers", []),
+            "intake_waivers": meta.get("intake_waivers", []),
             "flag_exceptions": meta.get("flag_exceptions", []),
         },
     }
@@ -1350,17 +1592,20 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
             "vocal_bars": total_vocal_bars,
             "bars_with_syl": alignment_bars,
             "lines_total": len(line_map),
-            "syllables_used": used_total,
+            "syllables_used": used_total + literal_used,
             "missing_lines": missing_lines,
             "partial_lines": partial_lines,
         },
-        "line_map": line_report,
+        "line_map": False if allow_literal_syl else line_report,
+        "word_table": word_rows,
         "auto_breath": auto_breath,
         "errors": [],
         "warnings": warnings,
     }
+    if plan_report is not None:
+        more["line_plan"] = plan_report
     report.update(more)
-    if line_plan_applied:
+    if plan_report is not None and plan_all_present:
         report["line_plan_applied"] = True
     # Provenance is a receipt, not a gate: copy it through unchanged.
     provenance = meta.get("provenance")
@@ -1376,6 +1621,10 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         actual = float(duration.get("file_seconds")
                        or duration.get("predicted_seconds") or 0)
         reason = str((duration or {}).get("allow_long") or "").strip()
+        trade = (duration or {}).get("trade")
+        if not reason and isinstance(trade, dict) \
+                and trade.get("kind") == "longer_ceiling":
+            reason = str(trade.get("reason") or "").strip()
         if actual > ceiling and not reason:
             over = round(actual - ceiling, 1)
             cut = bars_for_seconds(over, tempo, f"{meter[0]}/{meter[1]}")
@@ -1384,9 +1633,11 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 "errors": [{
                     "code": "duration_over",
                     "msg": (f"the score is {actual:.0f} s and the brief's "
-                            f"ceiling is {ceiling} s (+{over:.0f} s). Cut "
-                            f"about {cut} bars, or record why in "
-                            "duration.allow_long"),
+                            f"ceiling is {ceiling} s (+{over:.0f} s). Trim "
+                            f"about {cut} non-vocal bars, return to the "
+                            "brief for a fitting tempo or wider range, or "
+                            "record the chosen trade in duration.trade "
+                            "(longer_ceiling with a reason and allow_long)"),
                 }],
                 "warnings": warnings,
                 "sections": [],
@@ -1629,10 +1880,37 @@ def _validate_fill_against_skeleton(skeleton: dict, fill: dict) -> list[dict]:
                                     })
                         if i < len(s) and s[i] == ')':
                             i += 1
-                    elif s[i] == 'r' or s[i] == '/':
-                        # Rest or comment - skip token
+                    elif s[i] == '/':
+                        # Comment - skip to the end of the token
                         while i < len(s) and not s[i].isspace():
                             i += 1
+                    elif s[i] == 'r':
+                        # A rest carries duration: r:1 is one beat.  A bare r
+                        # has no duration and the compiler rejects it, so the
+                        # dry run says so too.
+                        start = i
+                        while i < len(s) and not s[i].isspace():
+                            i += 1
+                        token = s[start:i]
+                        if ":" not in token:
+                            errors.append({
+                                "code": "bad_duration",
+                                "section": sec_id,
+                                "bar": bar_num,
+                                "msg": f"bar {bar_num+1}: a rest needs a "
+                                       f"duration, e.g. r:1, not {token!r}",
+                            })
+                        else:
+                            try:
+                                total += as_fraction(token.split(":", 1)[1])
+                            except Exception:
+                                errors.append({
+                                    "code": "bad_duration",
+                                    "section": sec_id,
+                                    "bar": bar_num,
+                                    "msg": f"bar {bar_num+1}: cannot parse "
+                                           f"duration in token {token!r}",
+                                })
                     else:
                         # Note token
                         start = i
@@ -1778,6 +2056,9 @@ def main() -> int:
                     help="fill.json with only voc/ins rows")
     ap.add_argument("--strict", action="store_true",
                     help="require syl on every vocal bar")
+    ap.add_argument("--allow-literal-syl", action="store_true",
+                    help="legacy override: allow literal syllables even with "
+                         "--intake (report line_map: false)")
     ap.add_argument("--check", action="store_true",
                     help="dry run: report all fill problems and style flags "
                          "without writing ABC or running abc2midi")
@@ -1819,7 +2100,8 @@ def main() -> int:
         else:
             bp = load_json(args.blueprint)
         intake = load_json(args.intake) if args.intake else None
-        result = compile_blueprint(bp, intake=intake, strict=args.strict)
+        result = compile_blueprint(bp, intake=intake, strict=args.strict,
+                                   allow_literal_syl=args.allow_literal_syl)
     except CompileError as exc:
         err = {"ok": False, "errors": [tagged_error(
             {"code": exc.code, "section": exc.section,

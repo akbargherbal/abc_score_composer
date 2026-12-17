@@ -299,29 +299,36 @@ def _waiver_map(rows: list | None) -> dict:
     for row in rows or []:
         if not isinstance(row, dict):
             continue
-        key = str(row.get("name") or "")
-        out[key] = str(row.get("why") or "")
+        kind = str(row.get("kind") or "test")
+        name = str(row.get("name") or "")
+        if not name:
+            continue
+        out[(kind, name)] = str(row.get("why") or "")
     return out
 
 
 def waivers_edited(waivers: list | None,
                    intake_waivers: list | None = None) -> list[dict]:
-    """Test waivers that differ from the snapshot intake copied.
+    """Waivers that differ from the snapshot intake copied.
 
     A composer may not add, drop or rewrite a waiver.  The interpreter writes
-    them in the brief; intake copies them unchanged.
+    them in the brief; intake copies them unchanged.  The key is (kind, name),
+    so a craft test and a style target can never mask one another.
     """
     current = _waiver_map(waivers)
     snapshot = _waiver_map(intake_waivers)
     out = []
-    for name, why in current.items():
-        if name not in snapshot:
-            out.append({"name": name, "default": None, "value": why})
-        elif snapshot[name] != why:
-            out.append({"name": name, "default": snapshot[name], "value": why})
-    for name, why in snapshot.items():
-        if name not in current:
-            out.append({"name": name, "default": why, "value": None})
+    for (kind, name), why in current.items():
+        if (kind, name) not in snapshot:
+            out.append({"kind": kind, "name": name, "default": None,
+                        "value": why})
+        elif snapshot[(kind, name)] != why:
+            out.append({"kind": kind, "name": name,
+                        "default": snapshot[(kind, name)], "value": why})
+    for (kind, name), why in snapshot.items():
+        if (kind, name) not in current:
+            out.append({"kind": kind, "name": name, "default": why,
+                        "value": None})
     return out
 
 

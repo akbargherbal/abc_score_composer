@@ -1,8 +1,15 @@
 # Paper
 
-Four artifacts carry the composer's thinking. Each has a JSON source that the
-tools read and a Markdown page that the owner reads. `scripts/paper.py` owns the
-format; agents never hand-format a page.
+Four artifacts carry the composer's thinking in **full review**. Each has a
+JSON source that the tools read and a Markdown page that the owner reads.
+`scripts/paper.py` owns the format; agents never hand-format a page.
+
+The default delivery loop writes none of these pages. It uses `brief.json`,
+`form_plan.json`, `intake.json`, `melody.json`, `fill.json` and the compact
+`report.json`; see `references/package.md`. Set `"mode": "full_review"` in
+`brief.json` or pass `--full-review` to `package_out.py` to require the paper
+slots and run `paper.py check`. The plan is a record of intent in that review;
+plan agreement is a consistency check, not a claim that the plan predicted the notes.
 
 | Artifact | Source | Page | Written by |
 |---|---|---|---|
@@ -72,7 +79,9 @@ writes all four pages.
     "replaced_by": "a bare oud bar"}],
  "targets": {"melisma": 1.4, "chorus_lift": 3, "ins_under_vocal": 0.5},
  "waivers": [
-   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"}],
+   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"},
+   {"kind": "target", "name": "chorus_lift",
+    "why": "the poem asks for a low refrain"}],
  "style_decisions": [
    {"kept": "...", "dropped": "...", "why": "..."}]}
 ```
@@ -85,8 +94,10 @@ marked together, not one row each.
 
 - `kept` names a target and the number in `targets`. Example: `melismatic` is
   kept as `melisma` 1.4.
-- `adapted` names a target and a `why`. Example: `massive choir` becomes a
-  two-voice answer line.
+- `adapted` carries a `why`; it may also name a target. Example: `massive
+  choir` becomes a two-voice answer line. Without a target, the reason must say
+  what is delivered instead, because the score cannot measure the original
+  word: `massive choir` becomes "the two-voice answer line carries the choir".
 - `scheduled` names a `where` section and a `why`, and may name a target. It is
   a real commitment only when the named section makes the sound; a quality
   word applied to the whole song is `kept` or `adapted`, not `scheduled`.
@@ -95,9 +106,14 @@ marked together, not one row each.
   dropped for a bare oud bar.
 
 A target key is from `references/style_targets.md`, its value is in range, and
-its direction is fixed in the code table. `waivers` names one of the five craft
-tests and a reason. `style_decisions` keeps its old meaning: the owner-facing
-note about a real choice. The ledger is complete without it.
+its direction is fixed in the code table. `waivers` is an optional full-review
+note naming one craft test or one declared target; it is never needed to
+package because craft rows and targets are reports. A test waiver has
+`kind: test` and one of the five test names. A target waiver has `kind:
+target`, a target key declared in `targets`, and a reason. A target waiver
+cannot name a target that a `kept` row already claims; change that row to
+`adapted` first. `style_decisions` keeps its old meaning: the owner-facing note
+about a real choice. The ledger is complete without it.
 
 The parameters block is a field, not a numbered line. Its keys are exactly
 `key`, `maqam`, `meter` and `tempo`; the metre key is `meter`, never `metre`.
@@ -107,17 +123,29 @@ renumbers.
 `duration` is the interpreter's time block for the finished song, in seconds.
 It is optional so an older brief still loads, but a live run writes it. The
 numbers come from `scripts/song_budget.py`: `min_seconds` and `max_seconds` are
-what the owner asked for, `ceiling_seconds` is what the words can carry,
-`natural_seconds` is the lyric at the measured pace, and `bar_budget` is the
-bars at the brief's tempo and meter. `budget.json` may also carry the scan's
-`bars_needed` and the `tempo_table`: one row per tempo with bars, seconds, fit,
-syllables per bar and beats per syllable. `table_bars` is the count the rows
-use, and `bars_source` says whether it is the scan's need (`scan`) or a planned
-count passed with `--bars` (`planned`). The table chooses nothing; the
-interpreter writes the chosen tempo and its reason in `assumptions`. The
-composer builds to the bar budget and cannot change the tempo to make the
-arithmetic fit. A song under `min_seconds`
-is fine; a song over `ceiling_seconds` is not.
+written only when the owner gave a length; do not invent them. `ceiling_seconds`
+is what the words can carry, `natural_seconds` is the lyric at the measured
+pace, and `bar_budget` is the bars at the brief's tempo and meter.
+`budget.json` always carries the scan's `bars_needed`, `recommended_tempo`,
+`chosen_tempo_fits` and the `tempo_table`: one row per tempo with bars,
+seconds, fit, syllables per bar, beats per syllable and whether it is the
+recommended row. The table always holds `bars_needed`; there is no planned-bar
+option. The table chooses nothing; the interpreter writes the chosen tempo and
+its reason in `assumptions`.
+
+If the chosen tempo does not fit, `song_budget.py` still writes `budget.json`,
+prints all tempo rows and one `TRADE` card, and exits 2. The card gives all
+three choices with numbers: widen the tempo range (naming the slowest fitting
+tempo), accept a longer ceiling in seconds and minutes, or cut line bars to a
+stated bars-per-line count with its beats-per-syllable cost. The interpreter
+may choose `widen_tempo` and record the old range, new range, chosen tempo and
+reason in `assumptions`; or record a `duration.trade`. In an interactive run
+the owner chooses from the card. In an unattended run the chosen trade records
+`accepted_by: "assumption"`. A line is never cut silently: `shorter_line`
+requires exact `line_bars` and `cost.beats_per_syllable`. The composer builds
+to the accepted line bars and cannot change the tempo to make the arithmetic
+fit. A song under `min_seconds` is fine; a song over `ceiling_seconds` is not
+accepted without a recorded `longer_ceiling` trade.
 
 In an unattended run every parameter is present. `assumed` names the values the
 interpreter chose; `assumptions` gives the field, the matching value and the
@@ -130,15 +158,28 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   `metre`;
 - `key` and `maqam` are non-empty strings; `meter` is `N/D`; `tempo` is an
   integer from 20 to 300;
-- `duration`, when present, is an object with `min_seconds` and `max_seconds`,
-  both integers from 30 to 1800, and `min_seconds` is smaller than
-  `max_seconds`;
+- `duration`, when present, has optional `min_seconds` and `max_seconds`; when
+  written they are integers from 30 to 1800 and `min_seconds` is smaller than
+  `max_seconds`. Omit both when the owner gave no length; adding invented
+  bounds fails range checks;
 - `ceiling_seconds` is required and is an integer from 30 to 1800;
   `natural_seconds`, when present, is an integer from 1 to 1800; `bar_budget`,
   when present, is a positive integer;
-- `max_seconds` must not exceed `ceiling_seconds`. `allow_long` is a non-empty
-  reason that lifts that one rule, and `check-brief --allow-long REASON` writes
-  it into the brief;
+- `max_seconds` must not exceed `ceiling_seconds`. A `longer_ceiling` trade
+  with a non-empty `reason` lifts that rule; `check-brief --allow-long REASON`
+  writes both `allow_long` and the matching `longer_ceiling` trade;
+- `duration.trade` has `kind` (`widen_tempo`, `longer_ceiling` or
+  `shorter_line`), a non-empty `reason`, and `accepted_by` (`owner` or
+  `assumption`), with `old` and `new` describing the change. A `shorter_line`
+  trade also requires `line_bars` (a map from scanned line id to a bar count at
+  or below its scan floor) and `cost.beats_per_syllable` (a positive number);
+- `check-brief` recomputes fit from `lyrics_scan.json`: the scan's `bars_needed`
+  (or the bars left by a `shorter_line` trade's `line_bars`), the brief's meter,
+  tempo and `ceiling_seconds`. It does not depend on `budget.json` existing; a
+  missing budget never skips the fit. A non-fitting tempo is rejected unless a
+  `longer_ceiling` trade accepts the longer song, and the message names the
+  failing bars, seconds, ceiling and the trade record. On success it prints
+  `ok` with the chosen trade and its cost;
 - `lines` is non-empty; ids are `B1..Bn` in order; roles are `spine`,
   `exclusion` or `example`; text is non-empty; at least one line is a spine;
 - `style_decisions`, when present, is a list of objects with non-empty
@@ -149,15 +190,18 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   and a `kept` target must have its number in `targets`;
 - `targets` keys come from `references/style_targets.md`, values are numbers in
   range, and the direction is in `scripts/style_targets.py`;
-- `waivers` names a craft test (`phrasing`, `tessitura`, `variation`,
-  `counterpoint` or `climax`), has `kind: test` and a non-empty reason;
+- `waivers` optionally names one craft test (`phrasing`, `tessitura`,
+  `variation`, `counterpoint` or `climax`) with `kind: test`, or one declared
+  target with `kind: target`; both need a non-empty reason. A target waiver
+  needs a target key that is in `targets`. No waiver is needed to package;
 - `assumed` is a list of parameter names; `assumptions` covers every assumed
   field with the same value and a reason.
 
 `render-brief` marks an assumed parameter on its line:
 `- **Maqam:** kurd (assumed: the style names Kurdish)`. A duration renders as
 `- **Duration:** 3:30-4:30 (210-270 s)`, with the ceiling and the natural pace
-on the line below. A recorded override renders as `- **Length override:** ...`.
+on the line below. A recorded override renders as `- **Length override:** ...`;
+a recorded trade renders as `- **Length trade:** ...` with its cost.
 
 ## The shape
 
@@ -219,9 +263,15 @@ python3 scripts/paper.py measure-readback <song-dir> --craft craft.json
 ```
 
 Each answer then carries a `measured` block and a generated `text`, plus one
-top-level `"measured": true`. A line counts as ending with a rest when its last
-sung bar has a trailing rest or the bar after it has no vocal notes; the
-phrasing gate and the sentence then agree.
+top-level `"measured": true`. The `stop` answer's `measured` block carries
+`line_accounting`, one row per line with `syllables`, `sung_beats` (the line's
+vocal note durations), `box_beats` (the beats of the line's own bars) and
+`leftover_beats` (`box_beats - sung_beats`, including rests inside the line
+and after it). `read_back.md` prints these as a per-line table under the
+answers. The four fields are a mirror for the reviewer, never a gate or a
+target. The stop sentence reports the first full-bar rest and points to the
+table; it does not call a leftover a breath, and the phrasing craft report is
+unchanged. An old unmeasured read-back still renders without the table.
 
 ```json
 {"schema": "read_back/1", "measured": true, "answers": [
@@ -249,26 +299,60 @@ stale file cannot under-budget the plan.
 
 Matching starts from the member's `source`, then `id`. A display name or `kind`
 matches only when it points to one scan section, so two choruses named "Chorus"
-keep separate budgets. If a section's `vocal_bars` are too few to hold its
-scanned lines, `--apply` grows them, adds the same delta to `bars`, writes the
-correction into `shape.json`, and prints every change. It warns when a section
-owns words but budgets zero vocal bars, and when a vocal section matches no scan
-section.
+keep separate budgets.
+
+Each scan line's `est_bars` is its floor. `form_plan.json` carries `line_bars`,
+a map from line id to bar count (`{"verse_1.L1": 5, ...}`). Without a trade, a
+section whose `vocal_bars` is below the sum of its lines' scan budgets grows by
+the exact deficit, adds the same delta to `bars`, and the correction is mirrored
+into `shape.json` on `--apply`. A section with more vocal bars than the sum of
+its lines' budgets distributes the extra bars across its lines in order and
+records every result in `line_bars`. No line is budgeted below its scan floor
+without a recorded trade. It warns when a section owns words but budgets zero
+vocal bars, and when a vocal section matches no scan section.
+
+A matching `duration.trade.kind == "shorter_line"` is the one way to write
+lines below their scan floors. `form-plan` validates the trade against the
+scan, writes the trade's exact `line_bars` into `form_plan.line_bars`, sets each
+matched section's `vocal_bars` and `bars` to that total, mirrors the changes
+into `shape.json` on `--apply`, and prints the trade's cost in beats per
+syllable. A malformed trade, a line not in the scan, a bar count above the
+floor, or missing `line_bars`/cost fails with exit 2 and writes nothing. There
+is no automatic cut: without the trade, short shapes grow to the scan floor and
+intake rejects any line below it.
 
 Before writing, `--apply` computes `total_bars × beats × 60 / tempo`. If that
-is over the brief's `ceiling_seconds`, it writes neither file and exits 2 with
-the bars, seconds and ceiling. Return the brief for a faster tempo, or pass
-`--keep-bars "why"` to write the shape as written; the reason lands in
-`form_plan.keep_bars.reason` and intake then takes `--allow-dense "why"`. A
-written shape that is itself over the ceiling still exits 2; only
-`check-brief --allow-long "why"` accepts it. The command never writes density
-or intensity. Fix the plan by hand if the shape cannot express something;
-`check` then proves the plan still matches the shape.
+is over the brief's `ceiling_seconds`, it writes neither file and exits 2,
+printing the bars needed, seconds at the brief tempo, the ceiling, and the
+slowest tempo that fits (or the instruction to widen the tempo range). The
+growth or written shape is allowed only when the brief carries a
+`longer_ceiling` trade with a non-empty reason (or legacy `duration.allow_long`,
+which `check-brief --allow-long "why"` writes with its matching trade). The
+command never writes density or intensity.
+
+An existing `form_plan.keep_bars` block is read as legacy data only; no new run
+writes a `keep_bars` block and it never overrides a line's budget. A short shape
+is refused with exit 2 and neither file is written unless the matching
+`shorter_line` trade accepts those bars. There is no density waiver: intake
+rejects a short line unless that trade matches. Fix the plan by hand if the
+shape cannot express something; `check` then proves the plan still matches the
+shape.
+
+`arrange.py apply` is the default path's form builder: it writes
+`form_plan.json` for the arranged sections and then calls intake with that
+plan (see `references/arrangement.md`). `intake_lyrics.py --default-form` is
+the literal-tag fallback. It reads the lyric section tags and the scan's
+`est_bars` (or the accepted `shorter_line` trade's `line_bars`), writes
+`form_plan.json` beside `-o`, and needs no `shape.json`. It refuses a short
+line without the matching trade and stops with exit 2 before writing a
+skeleton when the resulting bars exceed the brief's ceiling without a recorded
+longer trade; the `shorter_line` cost is printed when the trade is used.
 
 ## The plan
 
-`plan.json` is the musical plan, committed before the fill. Accepted values for
-every field are in `references/inputs.md`.
+`plan.json` is the optional full-review plan, written before the fill when
+full review uses it. Accepted values for every field are in
+`references/inputs.md`.
 
 ```json
 {"schema": "plan/1", "form": "mazhab",
@@ -284,17 +368,19 @@ every field are in `references/inputs.md`.
 
 `paper.py plan <song-dir>` writes the template from `shape.json` and
 `lyrics_scan.json`: every section and line is present, and each `mean_pitch`
-is empty for the composer to fill. `paper.py check --require-plan` checks the
-schema, that every shape section and scan line appears once, that every
-required field is filled, and that the hook and climax bars fall inside the
-song.
+is `null` for the composer to fill or leave. `paper.py check --require-plan`
+checks the schema, that every shape section and scan line appears once, that
+every required field is filled, and that the hook and climax bars fall inside
+the song.
 
 `validate_and_inspect.py --plan plan.json` measures the score against it: a
-section mean within two semitones (the mean is unweighted), a claimed order
-with the right sign, each line's end degree, the highest vocal bar for the
-climax, hook statements at distinct bars with a changed rhythm in the last two
-vocal bars of at least one statement, and the promised second voice. A mismatch
-prints the measured delta and exits 1 under `--strict`.
+stated section mean within two semitones (the arithmetic mean of the vocal-note
+MIDI values), a claimed order with the right sign, each line's end degree, the
+highest vocal bar for the climax, hook statements at distinct bars with a
+changed rhythm in the last two vocal bars of at least one statement, and the
+promised second voice. A section with a `null` mean is skipped, not failed. A
+mismatch prints the measured delta and exits 1 under `--strict`. The
+chorus-lift ear test compares section medians, not these means.
 
 ## What `check` resolves
 

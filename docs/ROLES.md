@@ -17,12 +17,15 @@ its commands. No role owns the whole song alone.
 ```text
 owner pastes lyrics + style into a session whose default agent is song
   -> song writes songs/<slug>-<timestamp>/input.txt and status.json
-  -> interpreter writes lyrics.txt, style.txt and brief.json
-  -> song runs render-brief and check-brief --require-parameters --require-duration
-  -> composer writes the shape, plan, score, record, read-back and out.zip
-  -> song verifies, writes status.json done and RUN.md
+  -> interpreter saves source lyrics, scans, runs the budget card and writes brief.json
+  -> song runs check-brief --require-parameters --require-duration --require-style
+  -> composer builds the default score and out.zip
+  -> song validates, verifies, writes status.json done and RUN.md
   -> owner opens out.zip
 ```
+
+Full review adds the paper pages and `--full-review`; the default run has no
+shape-first step.
 
 No agent reads another agent's private material:
 
@@ -36,37 +39,38 @@ No agent reads another agent's private material:
 ## The song folder
 
 Every song is one folder with fixed names, so a tool can find its input without
-a command-line path and the archive can be checked by name:
+a command-line path and the archive can be checked by name. Default delivery
+uses:
 
 ```text
 input.txt                  the owner's paste, verbatim          song writes
 style.txt                  the style part, split out            interpreter writes
 status.json                the run state                         song writes
 RUN.md                     the human summary and output path     song writes
-lyrics.txt                 the words, as given                   interpreter writes
-lyrics_working.txt         the words, with the composer's layout composer writes
-brief.json                 the interpreter's page                interpreter writes
-brief.md                   the same page for the owner to read   song renders
-shape.json                 the composer's page                   composer writes
-shape.md                   the same page for the owner to read   composer renders
-form_plan.json             the shape, translated for the tools   composer writes
-plan.json                  the musical plan before the fill      composer writes
-lyrics_scan.json           the word scan                         composer writes
-record.json                what changed and why                  composer writes
-record.md                  the same page for the owner to read   composer renders
-read_back.json             five answers about the finished score composer writes
-read_back.md               the same page for the owner to read   composer renders
-provenance.json            corpus material that was reused       composer writes
+lyrics.txt                 the owner's words, verbatim           save_lyrics.py
+source.json                source sha256 and byte count          save_lyrics.py
+lyrics_working.txt         the layout copy                       save_lyrics.py
+brief.json                 the compact interpreter page          interpreter writes
+budget.json                the room table                        interpreter / arrange
+arrangement.json           the editable arrangement draft        arrange suggest
+lyrics_scan.json           words, syllables and prosody          scan
+form_plan.json             line bar counts                       arrange apply / default-form
+intake.json                lines, prosody and line plan          arrange apply / default-form
+blueprint_skeleton.json    bars and @line references             arrange apply / default-form
+melody.json                pitch list and rhythm setting         sketch_melody / composer
+fill.json                  exact bar cells                       author_fill / write_ins
+song.abc                   the compiled score                    compiler writes
+song.validation.abc        validation copy with w: words         compiler writes
+report.json                the one compact delivery report       inspector writes
+provenance.json            source material that was reused       composer writes
 ```
 
-The build files sit beside them: `budget.json`, `intake.json`,
-`blueprint_skeleton.json`, `fill.json`, `song.abc`, `song.report.json`,
-`song.validation.abc`, `craft.json`. The
-packager reads the same names and writes `out.zip`.
+Full review adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
+`record.json`/`record.md`, `read_back.json`/`read_back.md`, `craft.json` and
+`song.report.json`. The packager reads the same names and writes `out.zip`.
 
-In the unattended flow the interpreter writes `lyrics.txt` by splitting the
-paste. A human may also supply `lyrics.txt` directly; the composer only needs
-the file to exist.
+In the unattended flow the interpreter saves the source lyrics with
+`save_lyrics.py`; nobody types or edits `lyrics.txt`.
 
 ## The song agent (primary)
 
@@ -76,16 +80,27 @@ brief and delivery commands. It never composes or interprets. Card:
 
 ## Interpreter (subagent)
 
-Reads the owner's paste and writes the brief. It names the key, maqam, meter,
-tempo and the duration range, runs the length card to derive the ceiling, turns
-the request into checkable lines, and records style decisions. It does not choose a form, a melody or a bar. Card:
-`agents/interpreter.md`.
+Reads the owner's paste, saves the source lyrics, runs the scan and length card,
+and writes the brief. It names the key, maqam, meter, tempo and the duration
+range, turns the request into checkable lines, and records style decisions. It
+does not choose a form, a melody or a bar. Card: `agents/interpreter.md`.
 
 ## Composer (subagent)
 
-Reads the brief and writes the music: shape, form plan, fill, score, record,
-read-back and `out.zip`. It never reads `input.txt` or `style.txt`. Card:
+Reads the brief and writes the music: the form through `arrange.py`,
+`melody.json` (started by `sketch_melody.py`), `fill.json` (with `write_ins.py`
+writing the second voice), the score, `report.json`, the `audit_score.py`
+report and `out.zip`. In full review it also writes the shape, plan, record
+and read-back. It never reads `input.txt` or `style.txt`. Card:
 `agents/composer.md`.
+
+## The default form step
+
+`arrange.py suggest` drafts `arrangement.json` from the brief and the limit;
+`arrange.py apply` re-tags `lyrics_working.txt`, writes the form plan, budget,
+intake and skeleton. `intake_lyrics.py --default-form`, `melody.json`,
+`fill.json`, the score, `report.json` and `out.zip` follow. See
+`references/arrangement.md`.
 
 ## Handoff
 
@@ -93,9 +108,9 @@ read-back and `out.zip`. It never reads `input.txt` or `style.txt`. Card:
 |---|---|---|---|
 | Start | owner → `song` | the raw paste | — |
 | Brief | `song` → `interpreter` | `song_dir`, `input.txt`, "owner is away" | — |
-| Brief back | `interpreter` → `song` | `lyrics.txt`, `style.txt`, `brief.json` | — |
+| Brief back | `interpreter` → `song` | `lyrics.txt`, `source.json`, `style.txt`, `brief.json` | — |
 | Compose | `song` → `composer` | `song_dir`, "brief is final" | `input.txt`, `style.txt` |
-| Deliver | `composer` → `song` | `out.zip`, `song.abc`, `record.json`, `read_back.json` | — |
+| Deliver | `composer` → `song` | `out.zip`, `song.abc`, `report.json` | — |
 | Return | `song` → owner | `status.json`, `RUN.md`, absolute `out.zip` | — |
 
 ## Unattended rule
@@ -115,15 +130,16 @@ means a new run, not a stalled one.
 `status.json` says `running`, `done` or `failed`, the stage, the absolute
 `song_dir`, the absolute `out_zip` when finished, and one error line when
 failed. `RUN.md` is the human summary: the output path, the four parameters,
-the four pages, and what was assumed. The chat is not the return contract.
+any full-review pages, and what was assumed. The chat is not the return
+contract.
 
 ## Folder contract
 
 - One song, one folder.
 - Fixed names; tools never guess a path.
-- JSON is for tools, Markdown is for the owner, and a pair shares a prefix.
-- The archive keeps the pipeline order: slots 00–14, `15_trace.jsonl`,
-  then `16_work/` for the agent files.
+- JSON is for tools, Markdown is for the owner only in full review.
+- The archive keeps the pipeline order: default slots plus `15_trace.jsonl`
+  and `16_work/`; the slot lists are in `references/package.md`.
 - No generated output inside a source folder. Songs live in `songs/` in a
   workspace, never inside the skill repository.
 
@@ -133,8 +149,8 @@ Two more roles fit additively. They read the same folder and add a page; they
 do not change the live contracts.
 
 **Critic.** Reads `song.abc`, `song.report.json`, `shape.json` and
-`record.json`. Writes a critique page with bar references. It does not edit the
-score and does not decide the form.
+`record.json` (full review). Writes a critique page with bar references. It
+does not edit the score and does not decide the form.
 
 **Manager.** Reads several song folders and one brief set. Fans work out to
 interpreters and composers, then collects the archives. It writes only the

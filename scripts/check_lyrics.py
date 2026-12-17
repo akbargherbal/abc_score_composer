@@ -10,6 +10,8 @@ delivery, but the check names it so the composer can restore the source.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import re
 import sys
@@ -126,6 +128,31 @@ def main(argv=None):
     if args.song_dir:
         source_path = os.path.join(args.song_dir, "lyrics.txt")
         working_path = os.path.join(args.song_dir, "lyrics_working.txt")
+        record_path = os.path.join(args.song_dir, "source.json")
+        if not os.path.exists(record_path):
+            print("[source_missing] save_lyrics.py must save the owner's "
+                  "words before the check; missing source.json",
+                  file=sys.stderr)
+            return 1
+        try:
+            with open(record_path, encoding="utf-8") as f:
+                record = json.load(f)
+            want = record.get("sha256")
+            nbytes = int(record.get("bytes"))
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            print(f"[source_changed] source.json is not readable: {exc}",
+                  file=sys.stderr)
+            return 1
+        if not os.path.exists(source_path):
+            print(f"[source_changed] missing {source_path}", file=sys.stderr)
+            return 1
+        with open(source_path, "rb") as f:
+            raw = f.read()
+        if hashlib.sha256(raw).hexdigest() != want or len(raw) != nbytes:
+            print("[source_changed] lyrics.txt differs from the saved source "
+                  "in source.json; save the owner's words again with "
+                  "save_lyrics.py", file=sys.stderr)
+            return 1
     else:
         source_path = args.source or "lyrics.txt"
         working_path = args.working or "lyrics_working.txt"
