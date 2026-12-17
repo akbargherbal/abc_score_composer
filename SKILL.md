@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.11"
+version: "0.3.12"
 description: >-
   Compose a complete two-voice Arabic song score from a lyrics-and-style
   brief. The model writes the pitch list; deterministic Python tools handle

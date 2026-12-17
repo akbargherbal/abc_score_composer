@@ -67,10 +67,11 @@ slowest tempo in the range. `--step` defaults to 1 BPM.
 `assumptions` when it changed, and puts the arranged form's bars in
 `duration.bar_budget`. When the owner's hard limit is higher than the
 lyric-derived ceiling, the arranged brief uses that limit as `ceiling_seconds`
-only together with a recorded `shorter_line` trade with exact `line_bars` and
-`cost.beats_per_syllable`. `budget.json` is regenerated from the saved lyric
-and keeps the unarranged floor and room table; a trade card there is expected.
-`paper.py check-brief` recomputes from the scan and the trade.
+and `max_seconds`, and records a `shorter_line` trade with exact `line_bars`
+and `cost.beats_per_syllable` whenever any line is shortened.
+`budget.json` is regenerated from the saved lyric and keeps the unarranged
+floor and room table; a trade card there is expected. `paper.py check-brief`
+recomputes from the scan and the trade.
 
 After `apply`, update the brief's style ledger so `scheduled` and `adapted`
 rows name the real arranged sections and the declared targets match what the

@@ -1,7 +1,7 @@
 # Implementation Plan — 0.3.12: the arrangement step
 
 **Date:** 2026-12-17
-**Status:** planned; workstreams W0–W3 are ready to run.
+**Status:** built; W0–W3 complete, release artifacts verified, tag `v0.3.12`.
 **Base:** `release/0.3.12`, branched from `release/0.3.11` at `29f80c8`.
 The baseline tag is `pre-0.3.12`.
 **Source:** the v0.3.11 score/critique conversation in
@@ -93,9 +93,10 @@ tempo in the given range. `apply` records the chosen tempo in
 `assumptions` when it changed the brief. Every line shorter than its scan floor
 is written into `duration.trade` as a `shorter_line` with exact `line_bars`
 and cost. When the owner gave a hard limit above the lyric-derived ceiling, the
-arranged brief uses that limit as `ceiling_seconds` only together with that
-recorded trade; `budget.json` keeps the lyric-derived numbers and the reason
-explains the instrumental room. No line is cut silently.
+arranged brief uses that limit as `ceiling_seconds` and records a
+`shorter_line` trade whenever any line is shortened; `budget.json` keeps the
+lyric-derived numbers and the reason explains the instrumental room. No line
+is cut silently.
 
 **D3. The deterministic sketch is a draft, not the composer.** `sketch_melody.py`
 produces a valid `melody/1` file for every sung line: one pitch per scanned

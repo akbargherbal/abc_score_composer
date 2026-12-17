@@ -159,5 +159,5 @@ and no new musical gate, band or threshold.
 
 The design record and migration notes are archived beside the 0.2.x log:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
-`docs/archive/MIGRATION_NOTES.md`. The release plans are `docs/PLAN_0.3.11.md`
+`docs/archive/MIGRATION_NOTES.md`. The release plans are `docs/PLAN_0.3.12.md`
 and the archived earlier plans. Live decisions are in `docs/DECISIONS.md`.

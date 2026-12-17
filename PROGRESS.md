@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.12`
 Plan: `docs/PLAN_0.3.12.md`
-Last updated: 2026-12-17   Tests: targeted docs/install/arrangement tests green; full suite has one expected `test_template_workspace` failure until the 0.3.12 template is built in W3 (630 passed, 1 failed, 7 skipped before the fix run)
-Last: W2 wired the default loop, `references/arrangement.md`, agents, README and the no-LLM end-to-end test.
-Next: W3 release 0.3.12: version, changelog, build artifacts, evidence, tag.
+Last updated: 2026-12-17   Tests: 631 passed, 7 skipped, 20 subtests passed, run twice (without `abc2midi`)
+Last: W3 0.3.12 version, changelog, decisions, deterministic evidence, release artifacts built; tag `v0.3.12`.
+Next: none; release complete.
 
 The 0.3.11 page is `docs/archive/PROGRESS_0.3.11.md`.
 
@@ -13,7 +13,7 @@ The 0.3.11 page is `docs/archive/PROGRESS_0.3.11.md`.
 - [x] W0 baseline: branch, `pre-0.3.12`, plan/progress
 - [x] W1 recover and finish the arrangement tools
 - [x] W2 wire the default loop, docs and agents
-- [ ] W3 release 0.3.12: version, build, evidence, tag
+- [x] W3 release 0.3.12: version, build, evidence, tag
 
 ## Why this release exists
 

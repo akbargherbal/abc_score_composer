@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.3.12
+
+**The arrangement step.** v0.3.11 scores were accurate but flat. This release
+recovers the prototype Claude started from the v0.3.11 critique and finishes
+it inside `abc-score-writer`: the default loop now plans a real form (choruses,
+interludes, an instrument voice) before the skeleton, drafts a shaped melody,
+writes the second voice into the fill, and reports an arrangement audit
+against `assets/benchmark_profile.json`.
+
+### The default loop arranges before it writes
+
+- **`arrange.py suggest`** drafts `arrangement.json` from the brief and the
+  limit. `--preset auto` picks `epic_arc` when the style ledger asks for a
+  chorus lift, call/response, choir, epic, symphonic metal or electric oud,
+  and `plain` otherwise. It tries the richest plan first and the slowest tempo
+  in range that fits.
+- **`arrange.py apply`** re-tags only `lyrics_working.txt` (words checked by
+  `check_lyrics.py`), scans, writes `form_plan.json`, `budget.json`,
+  `intake.json` and `blueprint_skeleton.json`, records the chosen tempo and
+  the exact `shorter_line` trade, and updates `brief.json`. `--default-form`
+  stays as the literal-tag fallback.
+- **`sketch_melody.py`** drafts `melody.json`: one pitch per scanned syllable,
+  maqam degrees, register arc, sadr/ajuz cadences, reciting repeats and tarab
+  turns. The model may overwrite any line; the sketch is a draft, not a
+  replacement for the composer.
+- **`write_ins.py`** is now a default fill step after `author_fill.py`: it
+  writes taqsim lead-ins and tails, line answers, gallop that thickens by
+  section, full interlude patterns and a final rest bar for the second voice
+  (4/4 patterns).
+
+### An audit with a fixed benchmark profile
+
+- `audit_score.py` prints HARD rows (duration, maqam fit, tonic ending) and
+  FEEL rows (chorus lift, interludes, instrumental share, vocal movement,
+  instrument range and scale tones, instrument in interludes, instrument under
+  vocal) measured against `assets/benchmark_profile.json`.
+- The reference `kurd_982e3dca.abc` measures 7/8 FEEL rows; the v0.3.11
+  vocal-only default measured 2/8; the deterministic arrangement test reaches
+  8/8 with 100% maqam fit and packages without an LLM.
+- The audit is a report tool; `package_out.py` still gates only the mechanical
+  errors in `references/gates.md`.
+
+### Docs, agents and packaging
+
+- `SKILL.md` stays under its 12,000-char and 9,000-byte limits and names the
+  new loop. `references/arrangement.md` documents the arrangement schema,
+  sketch, instrument voice, audit profile and 4/4 limit.
+- `agents/composer.md`, `agents/interpreter.md`, `README.md`,
+  `references/package.md`, `references/vocal_craft.md`, `docs/ROLES.md` and
+  `docs/CONTEXT.md` updated. The interpreter keeps lift/choir/oud words visible
+  so `auto` can see them and keeps an owner hard limit honest against the
+  derived ceiling; `arrange.py` records the shorter-line trade.
+- The installer allowlist, `.skill` bundle, claude.ai upload and template all
+  carry the four new scripts, the benchmark asset and the new reference.
+
+### Bugs fixed from the recovered prototype
+
+- `audit_score.py` counts a `Z` whole-bar rest once; the cadence patch stays in
+  `sketch_melody.py`; thin chorus gallop and the final outro rest bar are
+  kept; `hard_fail` checks every input file, not only the first.
+- `arrange.py` handles short/odd lyric counts, defaults to 1 BPM steps,
+  records its tempo assumption, ensures `budget.json` exists, and refuses a
+  trade that exceeds a scan floor.
+- `write_ins.py` exits clearly on a non-4/4 meter.
+
+### Migration
+
+- Existing `intake_lyrics.py --default-form` command lines still work; pass
+  `--preset plain` (or use the fallback) when a lyric tag form is wanted.
+- `VERSION` and the `SKILL.md` frontmatter are `0.3.12`; the template and dist
+  artifacts are rebuilt; the decision log carries the 0.3.12 rows.
+
 ## 0.3.11
 
 **The short path and the honest report.** The tools still make the score, but
