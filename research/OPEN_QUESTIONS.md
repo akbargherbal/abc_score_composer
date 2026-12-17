@@ -13,7 +13,9 @@ then this page for the discussion.
 the committed v0.3.7 package). Session 3 (2026-12-16) took item 1, the line's
 size; see `research/sessions/2026-12-16-3.md`. Session 4 wrapped the finding
 into `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` on `main` for the v0.3.10
-fix. Items 2–17 remain.
+fix. On 2026-12-17 the owner raised the v0.3.12 finding: three different models
+produced nearly identical scores. It is item 11; notes are in
+`research/sessions/2026-12-17.md`. Items 2–11 remain.
 This page remains the report's own agenda.
 
 ---
@@ -203,6 +205,43 @@ to stop tuning the model and tune the situation?
 **Would change the conclusion:** if the owner wants the branch to remain pure
 research with no implementation, the success condition is a clearer map of the
 assumptions, not a feature.
+
+---
+
+## 11. v0.3.12: three models, one score shape
+
+**Finding:** v0.3.12 is acceptable in quality and much cheaper in tokens, but
+three different language models (Claude, DeepSeek, Nvidia) produced scores that
+share the same first four instrumental bars, 80–91% of the instrument bars, the
+same accompaniment patterns, the same form family and almost the same length
+(292.5 / 295.4 / 292.8 s). The vocal notes differ, but even there the models
+rewrote all 24 lines from the deterministic draft and still share most line
+rhythm labels and cadences. Details: `research/sessions/2026-12-17.md`.
+
+**Assumption:** the sameness is not a model coincidence. It comes from the
+0.3.12 default loop letting scripts fill the creative cells: `arrange.py`
+(form, tempo trade), `sketch_melody.py` (melody draft), `author_fill.py`
+(rhythm and note lengths), `write_ins.py` (second voice and interludes).
+
+**Charter conflict:** `docs/ai_tools_principles.md` says tools may solve
+counting, arithmetic, syntax and closed memory, not melody or rhetoric, and
+names seizing creative choice (`مصادرة الاختيار الإبداعي`) as harmful. The token
+saving is mostly in counting, formatting and validation — those can stay with
+code. Removing automatic choices from the creative cells need not restore the
+old token burn if the model writes only the smallest identity-carrying object
+and the script expands and checks it.
+
+**Ask:** which cell should return to the model first — the instrument voice,
+the rhythm/note lengths, or the form/tempo defaults — and which cells stay
+fully deterministic? The smallest test is one cell across the same three
+models, measuring both similarity and token use.
+
+**Would change the conclusion:** if freeing one cell makes the three scores
+meaningfully different without a token jump, the boundary is about right and
+the other cells can follow. If the scores stay similar after freeing them, the
+cause is elsewhere (model distribution or constraints still in the loop). If
+token use jumps back, the model is being asked to write too much instead of a
+small choice.
 
 ---
 

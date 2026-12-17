@@ -404,6 +404,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   fixed before the words' bar need is checked, then the skill freezes the tempo
   and the line box pays. The fix direction: words set the bars, tempo is chosen
   last, one owner for line size, and the breath/ending plan is used or removed.
+- The 2026-12-17 session merged `main` at 0.3.12 and compared three v0.3.12
+  scores from three different models. Finding: the instrument voice and form
+  are mostly written by deterministic scripts, so the outputs share the same
+  shape even though the models wrote different vocal pitches. The charter
+  conflict and a proposed boundary are in `research/OPEN_QUESTIONS.md` item 11
+  and `research/sessions/2026-12-17.md`.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.12).
