@@ -1,0 +1,88 @@
+{
+  "abc_bytes": 3775,
+  "alignment": {
+    "bars_with_syl": 112,
+    "lines_total": 0,
+    "missing_lines": [],
+    "partial_lines": [],
+    "syllables_used": 0,
+    "vocal_bars": 112
+  },
+  "auto_breath": [],
+  "bars": 132,
+  "duration": null,
+  "errors": [],
+  "fill_bytes": 8036,
+  "fill_to_abc_ratio": 2.129,
+  "ins_notes": 633,
+  "line_map": [],
+  "melisma_rate": 1.2180851063829787,
+  "meta": {
+    "flag_exceptions": [],
+    "grid": "1/16",
+    "intake_targets": {},
+    "intake_waivers": [],
+    "key": "Dm",
+    "maqam": "kurd",
+    "meter": "4/4",
+    "targets": {},
+    "tempo": 110,
+    "waivers": []
+  },
+  "native": {
+    "file_bars": 133,
+    "file_seconds": 290.2,
+    "layout": "native",
+    "stop_bars": 1
+  },
+  "ok": true,
+  "sections": [
+    {
+      "bars": 12,
+      "id": "intro",
+      "kind": "intro",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 1
+    },
+    {
+      "bars": 36,
+      "id": "verse_1",
+      "kind": "verse",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 13
+    },
+    {
+      "bars": 36,
+      "id": "verse_2",
+      "kind": "verse",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 49
+    },
+    {
+      "bars": 36,
+      "id": "verse_3",
+      "kind": "verse",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 85
+    },
+    {
+      "bars": 12,
+      "id": "outro",
+      "kind": "outro",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 121
+    }
+  ],
+  "syllables": 376,
+  "vocal_notes": 458,
+  "vocal_range": [
+    60,
+    75
+  ],
+  "warnings": []
+}

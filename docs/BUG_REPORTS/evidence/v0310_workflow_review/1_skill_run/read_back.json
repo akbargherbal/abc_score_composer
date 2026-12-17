@@ -1,0 +1,835 @@
+{
+  "schema": "read_back/1",
+  "measured": true,
+  "answers": [
+    {
+      "question": "stop",
+      "measured": {
+        "first_full_rest": 13,
+        "line_accounting": [
+          {
+            "line": "intro.L1",
+            "section": "intro",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "intro.L2",
+            "section": "intro",
+            "syllables": 13,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L1",
+            "section": "verse_1",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L2",
+            "section": "verse_1",
+            "syllables": 13,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L3",
+            "section": "verse_1",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L4",
+            "section": "verse_1",
+            "syllables": 15,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L5",
+            "section": "verse_1",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L6",
+            "section": "verse_1",
+            "syllables": 15,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L7",
+            "section": "verse_1",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_1.L8",
+            "section": "verse_1",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L1",
+            "section": "verse_2",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L2",
+            "section": "verse_2",
+            "syllables": 13,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L3",
+            "section": "verse_2",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L4",
+            "section": "verse_2",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L5",
+            "section": "verse_2",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L6",
+            "section": "verse_2",
+            "syllables": 13,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L7",
+            "section": "verse_2",
+            "syllables": 16,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_2.L8",
+            "section": "verse_2",
+            "syllables": 12,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L1",
+            "section": "verse_3",
+            "syllables": 13,
+            "sung_beats": 22.0,
+            "box_beats": 24.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L2",
+            "section": "verse_3",
+            "syllables": 14,
+            "sung_beats": 22.0,
+            "box_beats": 24.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L3",
+            "section": "verse_3",
+            "syllables": 14,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L4",
+            "section": "verse_3",
+            "syllables": 15,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L5",
+            "section": "verse_3",
+            "syllables": 15,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L6",
+            "section": "verse_3",
+            "syllables": 16,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L7",
+            "section": "verse_3",
+            "syllables": 11,
+            "sung_beats": 14.0,
+            "box_beats": 16.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "verse_3.L8",
+            "section": "verse_3",
+            "syllables": 13,
+            "sung_beats": 14.0,
+            "box_beats": 16.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "outro.L1",
+            "section": "outro",
+            "syllables": 11,
+            "sung_beats": 18.0,
+            "box_beats": 20.0,
+            "leftover_beats": 2.0
+          },
+          {
+            "line": "outro.L2",
+            "section": "outro",
+            "syllables": 13,
+            "sung_beats": 17.0,
+            "box_beats": 20.0,
+            "leftover_beats": 3.0
+          }
+        ],
+        "lines": 28
+      },
+      "text": "the voice first stops for a full bar at bar 13; see the per-line table for syllables, sung beats, box beats and leftover beats",
+      "bar": 13
+    },
+    {
+      "question": "height",
+      "measured": {
+        "means": {
+          "intro": 66.7,
+          "verse_1": 66.2,
+          "verse_2": 69.2,
+          "verse_3": 70.4,
+          "outro": 62.3
+        },
+        "verse_mean": 68.60000000000001,
+        "chorus_mean": null,
+        "chorus_lift": null,
+        "first_to_last": -4.4
+      },
+      "text": "verse_1 at 66.2; verse_2 at 69.2; verse_3 at 70.4; verse_3 +4.2 st against verse_1; first to last -4.4 st"
+    },
+    {
+      "question": "return",
+      "measured": {
+        "returns": [
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 3,
+            "source_bar": 14,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 4,
+            "source_bar": 35,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 4,
+            "source_bar": 62,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 4,
+            "source_bar": 113,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 4,
+            "source_bar": 118,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 4,
+            "source_bar": 137,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 5,
+            "source_bar": 36,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 5,
+            "source_bar": 46,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 5,
+            "source_bar": 51,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 5,
+            "source_bar": 114,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "outro",
+            "bar": 5,
+            "source_bar": 148,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 6,
+            "source_bar": 27,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 6,
+            "source_bar": 89,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 6,
+            "source_bar": 134,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 7,
+            "source_bar": 28,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 7,
+            "source_bar": 38,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 7,
+            "source_bar": 60,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 7,
+            "source_bar": 70,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 7,
+            "source_bar": 80,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 7,
+            "source_bar": 135,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "outro",
+            "bar": 7,
+            "source_bar": 145,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 8,
+            "source_bar": 26,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 8,
+            "source_bar": 47,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 8,
+            "source_bar": 91,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 8,
+            "source_bar": 100,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "outro",
+            "bar": 8,
+            "source_bar": 146,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 9,
+            "source_bar": 20,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 9,
+            "source_bar": 45,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 9,
+            "source_bar": 50,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "outro",
+            "bar": 9,
+            "source_bar": 142,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "outro",
+            "bar": 9,
+            "source_bar": 147,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 10,
+            "source_bar": 21,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 10,
+            "source_bar": 37,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 10,
+            "source_bar": 39,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 10,
+            "source_bar": 125,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 10,
+            "source_bar": 127,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 11,
+            "source_bar": 31,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 11,
+            "source_bar": 59,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 11,
+            "source_bar": 63,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 11,
+            "source_bar": 69,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 11,
+            "source_bar": 79,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "intro",
+            "source": "verse_1",
+            "bar": 11,
+            "source_bar": 106,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 16,
+            "source_bar": 148,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 18,
+            "source_bar": 145,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 19,
+            "source_bar": 146,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 20,
+            "source_bar": 142,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 20,
+            "source_bar": 147,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 26,
+            "source_bar": 146,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 28,
+            "source_bar": 145,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 36,
+            "source_bar": 148,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 38,
+            "source_bar": 145,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 45,
+            "source_bar": 142,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 45,
+            "source_bar": 147,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 46,
+            "source_bar": 148,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 47,
+            "source_bar": 146,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 50,
+            "source_bar": 142,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 50,
+            "source_bar": 147,
+            "tail_changed": false,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 51,
+            "source_bar": 148,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 60,
+            "source_bar": 145,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 64,
+            "source_bar": 149,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 70,
+            "source_bar": 145,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 80,
+            "source_bar": 145,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 83,
+            "source_bar": 141,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 91,
+            "source_bar": 146,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 100,
+            "source_bar": 146,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 114,
+            "source_bar": 148,
+            "tail_changed": true,
+            "pitch_changed": true
+          },
+          {
+            "section": "verse_1",
+            "source": "outro",
+            "bar": 135,
+            "source_bar": 145,
+            "tail_changed": true,
+            "pitch_changed": true
+          }
+        ]
+      },
+      "text": "67 returning cell(s), 55 with a changed tail: intro from verse_1, intro from verse_1, intro from verse_1, intro from verse_1",
+      "bar": 3
+    },
+    {
+      "question": "second_line",
+      "measured": {
+        "instrument_bars": 136,
+        "sections_with_instrument": [
+          "intro",
+          "verse_1",
+          "verse_2",
+          "verse_3",
+          "outro"
+        ],
+        "contour_sections": [
+          "intro",
+          "verse_1",
+          "verse_2",
+          "verse_3",
+          "outro"
+        ]
+      },
+      "text": "the instrument plays 136 bars; 5 of 5 section(s) with an instrument line answer with a three-pitch phrase"
+    },
+    {
+      "question": "peak",
+      "measured": {
+        "bar": 131,
+        "pitch": 77,
+        "unique": true,
+        "margin": 3
+      },
+      "text": "bar 131 is the unique peak at 77 MIDI, +3 st over the next bar",
+      "bar": 131
+    }
+  ]
+}
