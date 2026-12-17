@@ -101,12 +101,48 @@ def default_song(tmp: str) -> dict:
              "--default-form", "--brief", os.path.join(song, "brief.json")])
     assert p.returncode == 0, p.stdout + p.stderr
     scan = load(os.path.join(song, "lyrics_scan.json"))
-    pattern = ["1", "2", "b3", "2", "1", "5-", "1", "5"]
-    melody = {"schema": "melody/1", "lines": {}}
+    skeleton = load(os.path.join(song, "blueprint_skeleton.json"))
+    brief = load(os.path.join(song, "brief.json"))
+    ma, mb = str(brief["parameters"].get("meter") or "4/4").split("/")
+    beats = int(ma) * 4 // int(mb)
+    boxes = {}
+    for sec in skeleton.get("sections") or []:
+        if sec.get("same_as"):
+            continue
+        for bar in sec.get("bars") or []:
+            hits = re.findall(r"@([^:\s]+):(\d+)-(\d+)",
+                              str(bar.get("syl") or ""))
+            if not hits:
+                continue
+            lid = hits[0][0]
+            count = sum(int(z) - int(x) + 1 for name, x, z in hits
+                        if name == lid)
+            boxes.setdefault(lid, []).append(count)
+    cells = {}
+    cell_for = {}
+    pattern = ["1", "b2", "b3", "2", "1", "5-", "1", "5"]
+    pattern = ["1", "b2", "b3", "4", "5", "4", "b3", "1"]
+    melody = {"schema": "melody/2", "rhythm_cells": cells, "lines": {}}
     for index, line in enumerate(scan["lines"]):
+        lid = line["id"]
+        key = tuple(boxes.get(lid) or [])
+        if key not in cell_for:
+            name = "cell_%d" % (len(cell_for) + 1)
+            cell_for[key] = name
+            bars = []
+            for count in key:
+                halves = beats * 2
+                base, rem = divmod(halves, count)
+                bars.append(" ".join(
+                    (str(v) + "/2" if v % 2 else str(v // 2))
+                    for v in [base + (1 if j < rem else 0)
+                              for j in range(count)]))
+            cells[name] = " | ".join(bars)
         pitches = [pattern[(j + index) % len(pattern)]
                    for j in range(len(line["syllables"]))]
-        melody["lines"][line["id"]] = {"rhythm": "A", "pitches": pitches}
+        if lid.endswith(".L2") or index == len(scan["lines"]) - 1:
+            pitches[-1] = "1"
+        melody["lines"][lid] = {"rhythm": cell_for[key], "pitches": pitches}
     dump(os.path.join(song, "melody.json"), melody)
     p = run([AUTHOR, "--skeleton",
              os.path.join(song, "blueprint_skeleton.json"),

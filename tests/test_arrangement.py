@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -143,6 +144,75 @@ def suggest_and_apply(song, *extra):
     p = run([ARRANGE, "apply", "--song-dir", song, "--engine", BASE])
     assert p.returncode == 0, p.stdout + p.stderr
     return p
+
+
+def write_melody_fixture(song):
+    """A small model-written melody/2: pitches plus named rhythm cells."""
+    scan = load(os.path.join(song, "lyrics_scan.json"))
+    skeleton = load(os.path.join(song, "blueprint_skeleton.json"))
+    brief = load(os.path.join(song, "brief.json"))
+    plan = load(os.path.join(song, "form_plan.json"))
+    meter = brief["parameters"].get("meter") or "4/4"
+    a, b = str(meter).split("/")
+    beats = int(a) * 4 // int(b)
+    kinds = {s["id"]: s.get("kind") for s in plan.get("sections") or []}
+    boxes = {}
+    for sec in skeleton.get("sections") or []:
+        if sec.get("same_as"):
+            continue
+        for bar in sec.get("bars") or []:
+            text = str(bar.get("syl") or "")
+            hits = re.findall(r"@([^:\s]+):(\d+)-(\d+)", text) if False else []
+            import re as _re
+            hits = _re.findall(r"@([^:\s]+):(\d+)-(\d+)", text)
+            if not hits:
+                continue
+            lid = hits[0][0]
+            count = sum(int(z) - int(x) + 1 for name, x, z in hits
+                        if name == lid)
+            boxes.setdefault(lid, []).append(count)
+
+    def rhythm_bar(count):
+        total_halves = beats * 2
+        base, rem = divmod(total_halves, count)
+        if base <= 0:
+            raise AssertionError((count, beats))
+        vals = [base + (1 if i < rem else 0) for i in range(count)]
+        return " ".join(str(v) + "/2" if v % 2 else str(v // 2)
+                        for v in vals)
+
+    cells = {}
+    cell_for = {}
+    lines = {}
+    scan_lines = scan["lines"]
+    for li, line in enumerate(scan_lines):
+        lid = line["id"]
+        bar_counts = boxes.get(lid) or []
+        key = tuple(bar_counts)
+        if key not in cell_for:
+            name = "cell_%d" % (len(cell_for) + 1)
+            cell_for[key] = name
+            cells[name] = " | ".join(rhythm_bar(c) for c in bar_counts)
+        kind = kinds.get(line.get("section")) or "verse"
+        if kind == "chorus":
+            palette = ["4", "5", "b6", "b7", "1+", "b7", "b6", "5"]
+        else:
+            palette = ["1", "b2", "b3", "4", "5", "4", "b3", "b2"]
+        pitches = []
+        n = len(line["syllables"])
+        last_line = li == len(scan_lines) - 1
+        for j in range(n):
+            deg = palette[(j + li) % len(palette)]
+            if last_line and j == n - 1:
+                deg = "1"
+            if j % 2 == 1 and not (last_line and j == n - 1):
+                nxt = palette[(j + li + 1) % len(palette)]
+                pitches.append([deg, nxt])
+            else:
+                pitches.append(deg)
+        lines[lid] = {"rhythm": cell_for[key], "pitches": pitches}
+    dump(os.path.join(song, "melody.json"), {
+        "schema": "melody/2", "rhythm_cells": cells, "lines": lines})
 
 
 def write_ins_fixture(song):
@@ -367,9 +437,11 @@ class ArrangementPipelineTests(unittest.TestCase):
             suggest_and_apply(song)
             p = run([SKETCH, "--song-dir", song])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertFalse(os.path.exists(os.path.join(song, "melody.json")))
+            write_melody_fixture(song)
             melody = load(os.path.join(song, "melody.json"))
             scan = load(os.path.join(song, "lyrics_scan.json"))
-            self.assertEqual(melody["schema"], "melody/1")
+            self.assertEqual(melody["schema"], "melody/2")
             self.assertEqual(set(melody["lines"]),
                              {l["id"] for l in scan["lines"]})
             allowed = {"1", "b2", "b3", "4", "5", "b6", "b7"}
@@ -449,6 +521,7 @@ class AuditTests(unittest.TestCase):
             song = make_song(tmp, REVIEW)
             suggest_and_apply(song)
             run([SKETCH, "--song-dir", song])
+            write_melody_fixture(song)
             run([AUTHOR, "--skeleton",
                  os.path.join(song, "blueprint_skeleton.json"),
                  "--melody", os.path.join(song, "melody.json"),

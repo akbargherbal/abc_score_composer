@@ -46,6 +46,12 @@ class LinesPitchInputTests(unittest.TestCase):
     def path(self, name):
         return os.path.join(self.tmp, name)
 
+    def melody_payload(self, pitches, cell="1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2"):
+        return {"schema": "melody/2",
+                "rhythm_cells": {"line_cell": cell},
+                "lines": {"v.L1": {"rhythm": "line_cell",
+                                   "pitches": pitches}}}
+
     def write(self, name, data):
         path = self.path(name)
         dump(path, data)
@@ -85,13 +91,8 @@ class LinesPitchInputTests(unittest.TestCase):
 
     def test_eight_syllable_line_fills_exact_bars_and_compiles(self):
         skeleton, intake = self.small_inputs()
-        melody = self.write("melody.json", {
-            "schema": "melody/1",
-            "lines": {"v.L1": {
-                "rhythm": "A",
-                "pitches": ["1", "2", "b3", "4", "5", "4", "3", "2"],
-            }},
-        })
+        melody = self.write("melody.json", self.melody_payload(
+            ["1", "2", "b3", "4", "5", "4", "3", "2"]))
         fill = self.path("fill.json")
         p = run(AUTHOR, "--skeleton", skeleton, "--melody", melody,
                 "--intake", intake, "--out", fill)
@@ -126,10 +127,7 @@ class LinesPitchInputTests(unittest.TestCase):
     def test_wrong_pitch_count_fails_before_writing_the_fill(self):
         skeleton, intake = self.small_inputs()
         for pitches, got in ((["1"] * 7, 7), (["1"] * 9, 9)):
-            melody = self.write("melody.json", {
-                "schema": "melody/1",
-                "lines": {"v.L1": {"pitches": pitches}},
-            })
+            melody = self.write("melody.json", self.melody_payload(pitches))
             fill = self.path("missing.json")
             if os.path.exists(fill):
                 os.unlink(fill)
@@ -144,10 +142,7 @@ class LinesPitchInputTests(unittest.TestCase):
     def test_melisma_is_one_syllable_with_two_notes(self):
         skeleton, intake = self.small_inputs()
         pitches = ["1", "2", "b3", ["4", "3"], "5", "4", "3", "2"]
-        melody = self.write("melody.json", {
-            "schema": "melody/1",
-            "lines": {"v.L1": {"rhythm": "A", "pitches": pitches}},
-        })
+        melody = self.write("melody.json", self.melody_payload(pitches))
         fill = self.path("fill.json")
         p = run(AUTHOR, "--skeleton", skeleton, "--melody", melody,
                 "--intake", intake, "--out", fill)
@@ -172,53 +167,62 @@ class LinesPitchInputTests(unittest.TestCase):
         pos = words.index(ARABIC[3])
         self.assertEqual(words[pos + 1], "*")
 
-    def test_melody_applies_line_plan_inner_breath_and_ending(self):
+    def test_melody_honors_explicit_cell_rests_and_ignores_line_plan(self):
         skeleton, intake_path = self.small_inputs()
         intake = load(intake_path)
         fill = self.path("fill.json")
-        melody = self.write("melody.json", {
-            "schema": "melody/1",
-            "lines": {"v.L1": {"rhythm": "A",
-                               "pitches": ["1"] * 8}},
-        })
         intake["line_plan"] = {"lines": {"v.L1": {
             "weights": "HLLLHHHH",
             "inner_breaths": [{"after_syl": 4, "max_beats": 0.5}],
             "ending": "rest:0.5",
         }}}
         dump(intake_path, intake)
+        cell = "1/2 1/2 1/4 1/4 r:1/2 | 1/4 1/4 1/4 1/4 r:1"
+        melody = self.write("melody.json", self.melody_payload(
+            ["1"] * 8, cell=cell))
         p = run(AUTHOR, "--skeleton", skeleton, "--melody", melody,
                 "--intake", intake_path, "--out", fill)
         self.assertEqual(p.returncode, 0, p.stderr)
         rows = load(fill)["fill"]["v"]
-        self.assertIn("r:", rows[0][0])
-        self.assertIn("r:", rows[1][0])
+        self.assertIn("r:1/2", rows[0][0])
+        self.assertIn("r:1", rows[1][0])
         self.assertEqual(beats_sum(rows[0][0]), 2)
         self.assertEqual(beats_sum(rows[1][0]), 2)
-        p = run(*self.compile_args(skeleton, fill, intake_path))
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        report = load(self.path("report.json"))
-        self.assertTrue(report.get("line_plan_applied"))
-        line = report["line_plan"]["lines"]["v.L1"]
-        self.assertEqual(line["inner_breaths"][0]["status"], "present")
-        self.assertEqual(line["ending"]["status"], "present")
+        # A line_plan is a report, not a hidden default: no rest is inserted
+        # when the model's cell writes none.
+        no_rest = self.write("melody-norest.json", self.melody_payload(
+            ["1"] * 8))
+        out2 = self.path("fill-norest.json")
+        p = run(AUTHOR, "--skeleton", skeleton, "--melody", no_rest,
+                "--intake", intake_path, "--out", out2)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rows2 = load(out2)["fill"]["v"]
+        self.assertFalse(any("r:" in row[0] for row in rows2))
 
     def test_melody_rejects_missing_unknown_and_literal_skeleton(self):
         skeleton, intake = self.small_inputs()
-        known = {"schema": "melody/1", "lines": {"v.L1": {
-            "pitches": ["1"] * 8}}}
+        known = self.melody_payload(["1"] * 8)
         bad = self.write("bad.json", {
-            "schema": "melody/1",
-            "lines": {"other.L1": {"pitches": ["1"] * 8}}})
+            "schema": "melody/2",
+            "rhythm_cells": {"line_cell": "1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2"},
+            "lines": {"other.L1": {"rhythm": "line_cell",
+                                   "pitches": ["1"] * 8}}})
         p = run(AUTHOR, "--skeleton", skeleton, "--melody", bad,
                 "--intake", intake, "--out", self.path("out.json"))
         self.assertEqual(p.returncode, 2)
         self.assertIn("unknown line", p.stderr)
-        empty = self.write("empty.json", {"schema": "melody/1", "lines": {}})
+        empty = self.write("empty.json", {
+            "schema": "melody/2", "rhythm_cells": {"c": "1 | 1 | 1 | 1"},
+            "lines": {}})
         p = run(AUTHOR, "--skeleton", skeleton, "--melody", empty,
                 "--intake", intake, "--out", self.path("out.json"))
         self.assertEqual(p.returncode, 2)
         self.assertIn("non-empty 'lines'", p.stderr)
+        old = self.write("old.json", {"schema": "melody/1", "lines": {}})
+        p = run(AUTHOR, "--skeleton", skeleton, "--melody", old,
+                "--intake", intake, "--out", self.path("out.json"))
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("melody/1 is no longer accepted", p.stderr)
         skel = load(skeleton)
         skel["sections"][0]["bars"][0]["syl"] = "1 2 3 4"
         literal_skel = self.write("literal.json", skel)
@@ -228,41 +232,20 @@ class LinesPitchInputTests(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertIn("literal syl", p.stderr)
 
-    def test_rhythm_settings_all_fill_bars_and_keep_heavy_not_lighter(self):
-        from author_fill import RHYTHM_SETTINGS
-        for spec in RHYTHM_SETTINGS.values():
-            self.assertGreaterEqual(spec["heavy"], spec["light"])
+    def test_two_named_cells_produce_different_note_lengths(self):
         skeleton, intake_path = self.small_inputs()
         intake = load(intake_path)
-        for setting in ("A", "B", "C"):
-            intake["line_plan"] = {"lines": {"v.L1": {
-                "weights": "HLLLHHHL"}}}
-            dump(intake_path, intake)
-            melody = self.write("melody.json", {
-                "schema": "melody/1",
-                "lines": {"v.L1": {"rhythm": setting, "pitches": ["1"] * 8}},
-            })
-            fill = self.path(f"fill-{setting}.json")
-            p = run(AUTHOR, "--skeleton", skeleton, "--melody", melody,
-                    "--intake", intake_path, "--out", fill)
-            self.assertEqual(p.returncode, 0, p.stderr)
-            rows = load(fill)["fill"]["v"]
-            for row in rows:
-                self.assertEqual(beats_sum(row[0]), 2)
-
-    def test_rhythm_b_uses_b_durations_and_omitted_rhythm_uses_default(self):
-        skeleton, intake_path = self.small_inputs()
-        intake = load(intake_path)
-        intake["line_plan"] = {"lines": {"v.L1": {
-            "weights": "HLLLHHHL"}}}
         dump(intake_path, intake)
+        cells = {
+            "even": "1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2",
+            "long": "1/4 1/4 1/2 1 | 1/4 1/4 1/2 1",
+        }
         fills = {}
-        for name, entry in (
-                ("B", {"rhythm": "B", "pitches": ["1"] * 8}),
-                ("default", {"pitches": ["1"] * 8}),
-                ("A", {"rhythm": "A", "pitches": ["1"] * 8})):
+        for name, cell in cells.items():
             melody = self.write(f"melody-{name}.json", {
-                "schema": "melody/1", "lines": {"v.L1": entry}})
+                "schema": "melody/2",
+                "rhythm_cells": {name: cell, "unused": "1 | 1"},
+                "lines": {"v.L1": {"rhythm": name, "pitches": ["1"] * 8}}})
             out = self.path(f"fill-{name}.json")
             p = run(AUTHOR, "--skeleton", skeleton, "--melody", melody,
                     "--intake", intake_path, "--out", out)
@@ -271,8 +254,25 @@ class LinesPitchInputTests(unittest.TestCase):
             for row in rows:
                 self.assertEqual(beats_sum(row[0]), 2)
             fills[name] = [row[0] for row in rows]
-        self.assertEqual(fills["default"], fills["A"])
-        self.assertNotEqual(fills["B"], fills["default"])
+        self.assertNotEqual(fills["even"], fills["long"])
+
+    def test_missing_rhythm_cell_name_is_refused_without_default(self):
+        skeleton, intake_path = self.small_inputs()
+        for payload, needle in (
+            ({"schema": "melody/2",
+              "rhythm_cells": {"c": "1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2"},
+              "lines": {"v.L1": {"pitches": ["1"] * 8}}},
+             "missing 'rhythm' cell name"),
+            ({"schema": "melody/2",
+              "rhythm_cells": {"c": "1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2"},
+              "lines": {"v.L1": {"rhythm": "nope", "pitches": ["1"] * 8}}},
+             "rhythm cell 'nope' is not in rhythm_cells"),
+        ):
+            melody = self.write("melody.json", payload)
+            p = run(AUTHOR, "--skeleton", skeleton, "--melody", melody,
+                    "--intake", intake_path, "--out", self.path("out.json"))
+            self.assertEqual(p.returncode, 2)
+            self.assertIn(needle, p.stderr)
 
     def test_legacy_lines_still_accepts_the_old_degree_string(self):
         skeleton, intake = self.small_inputs()
