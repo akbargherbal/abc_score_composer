@@ -1,0 +1,382 @@
+{
+ "meta": {
+  "key": "Dm",
+  "maqam": "nahawand",
+  "meter": "4/4",
+  "tempo": 92,
+  "vocal_octave": 0,
+  "targets": {
+   "melisma": 1.2,
+   "chorus_lift": 3,
+   "call_response": 0.5,
+   "ins_under_vocal": 0.5
+  },
+  "intake_targets": {
+   "melisma": 1.2,
+   "chorus_lift": 3,
+   "call_response": 0.5,
+   "ins_under_vocal": 0.5
+  },
+  "waivers": [],
+  "intake_waivers": []
+ },
+ "motifs": {},
+ "sections": [
+  {
+   "id": "intro",
+   "kind": "intro",
+   "bars": [
+    {
+     "syl": "@intro.L1:1-3"
+    },
+    {
+     "syl": "@intro.L1:4-7"
+    },
+    {
+     "syl": "@intro.L1:8-11"
+    },
+    {
+     "syl": "@intro.L1:12-14"
+    },
+    {
+     "syl": "@intro.L2:1-5"
+    },
+    {
+     "syl": "@intro.L2:6-10"
+    },
+    {
+     "syl": "@intro.L2:11-15"
+    },
+    {
+     "syl": ""
+    }
+   ]
+  },
+  {
+   "id": "verse_1",
+   "kind": "verse",
+   "bars": [
+    {
+     "syl": "@verse_1.L1:1-3"
+    },
+    {
+     "syl": "@verse_1.L1:4-7"
+    },
+    {
+     "syl": "@verse_1.L1:8-11"
+    },
+    {
+     "syl": "@verse_1.L1:12-14"
+    },
+    {
+     "syl": "@verse_1.L2:1-5"
+    },
+    {
+     "syl": "@verse_1.L2:6-10"
+    },
+    {
+     "syl": "@verse_1.L2:11-15"
+    },
+    {
+     "syl": ""
+    },
+    {
+     "syl": "@verse_1.L3:1-3"
+    },
+    {
+     "syl": "@verse_1.L3:4-7"
+    },
+    {
+     "syl": "@verse_1.L3:8-11"
+    },
+    {
+     "syl": "@verse_1.L3:12-14"
+    },
+    {
+     "syl": "@verse_1.L4:1-5"
+    },
+    {
+     "syl": "@verse_1.L4:6-10"
+    },
+    {
+     "syl": "@verse_1.L4:11-15"
+    },
+    {
+     "syl": ""
+    },
+    {
+     "syl": "@verse_1.L5:1-3"
+    },
+    {
+     "syl": "@verse_1.L5:4-7"
+    },
+    {
+     "syl": "@verse_1.L5:8-11"
+    },
+    {
+     "syl": "@verse_1.L5:12-14"
+    },
+    {
+     "syl": "@verse_1.L6:1-5"
+    },
+    {
+     "syl": "@verse_1.L6:6-10"
+    },
+    {
+     "syl": "@verse_1.L6:11-14"
+    },
+    {
+     "syl": ""
+    },
+    {
+     "syl": "@verse_1.L7:1-3"
+    },
+    {
+     "syl": "@verse_1.L7:4-7"
+    },
+    {
+     "syl": "@verse_1.L7:8-11"
+    },
+    {
+     "syl": "@verse_1.L7:12-14"
+    },
+    {
+     "syl": "@verse_1.L8:1-5"
+    },
+    {
+     "syl": "@verse_1.L8:6-10"
+    },
+    {
+     "syl": "@verse_1.L8:11-14"
+    },
+    {
+     "syl": ""
+    }
+   ]
+  },
+  {
+   "id": "chorus",
+   "kind": "chorus",
+   "bars": [
+    {
+     "syl": "@chorus.L1:1-3"
+    },
+    {
+     "syl": "@chorus.L1:4-7"
+    },
+    {
+     "syl": "@chorus.L1:8-11"
+    },
+    {
+     "syl": "@chorus.L1:12-14"
+    },
+    {
+     "syl": "@chorus.L2:1-5"
+    },
+    {
+     "syl": "@chorus.L2:6-10"
+    },
+    {
+     "syl": "@chorus.L2:11-15"
+    },
+    {
+     "syl": ""
+    }
+   ]
+  },
+  {
+   "id": "verse_2",
+   "kind": "verse",
+   "bars": [
+    {
+     "syl": "@verse_2.L1:1-4"
+    },
+    {
+     "syl": "@verse_2.L1:5-8"
+    },
+    {
+     "syl": "@verse_2.L1:9-12"
+    },
+    {
+     "syl": "@verse_2.L1:13-16"
+    },
+    {
+     "syl": "@verse_2.L2:1-4"
+    },
+    {
+     "syl": "@verse_2.L2:5-8"
+    },
+    {
+     "syl": "@verse_2.L2:9-12"
+    },
+    {
+     "syl": ""
+    },
+    {
+     "syl": "@verse_2.L3:1-3"
+    },
+    {
+     "syl": "@verse_2.L3:4-7"
+    },
+    {
+     "syl": "@verse_2.L3:8-11"
+    },
+    {
+     "syl": "@verse_2.L3:12-14"
+    },
+    {
+     "syl": "@verse_2.L4:1-5"
+    },
+    {
+     "syl": "@verse_2.L4:6-10"
+    },
+    {
+     "syl": "@verse_2.L4:11-14"
+    },
+    {
+     "syl": ""
+    },
+    {
+     "syl": "@verse_2.L5:1-3"
+    },
+    {
+     "syl": "@verse_2.L5:4-7"
+    },
+    {
+     "syl": "@verse_2.L5:8-11"
+    },
+    {
+     "syl": "@verse_2.L5:12-14"
+    },
+    {
+     "syl": "@verse_2.L6:1-5"
+    },
+    {
+     "syl": "@verse_2.L6:6-10"
+    },
+    {
+     "syl": "@verse_2.L6:11-15"
+    },
+    {
+     "syl": ""
+    },
+    {
+     "syl": "@verse_2.L7:1-3"
+    },
+    {
+     "syl": "@verse_2.L7:4-6"
+    },
+    {
+     "syl": "@verse_2.L7:7-9"
+    },
+    {
+     "syl": "@verse_2.L7:10-12"
+    },
+    {
+     "syl": "@verse_2.L8:1-4"
+    },
+    {
+     "syl": "@verse_2.L8:5-8"
+    },
+    {
+     "syl": "@verse_2.L8:9-12"
+    },
+    {
+     "syl": "@verse_2.L8:13-16"
+    }
+   ]
+  },
+  {
+   "id": "chorus_2",
+   "kind": "chorus",
+   "bars": [
+    {
+     "from": "chorus",
+     "take": [
+      0
+     ],
+     "syl": "@chorus_2.L1:1-3"
+    },
+    {
+     "from": "chorus",
+     "take": [
+      1
+     ],
+     "syl": "@chorus_2.L1:4-7"
+    },
+    {
+     "from": "chorus",
+     "take": [
+      2
+     ],
+     "syl": "@chorus_2.L1:8-11"
+    },
+    {
+     "from": "chorus",
+     "take": [
+      3
+     ],
+     "syl": "@chorus_2.L1:12-14"
+    },
+    {
+     "from": "chorus",
+     "take": [
+      4
+     ],
+     "syl": "@chorus_2.L2:1-5"
+    },
+    {
+     "from": "chorus",
+     "take": [
+      5
+     ],
+     "syl": "@chorus_2.L2:6-10"
+    },
+    {
+     "from": "chorus",
+     "take": [
+      6
+     ],
+     "syl": "@chorus_2.L2:11-15"
+    },
+    {
+     "from": "chorus",
+     "take": [
+      7
+     ],
+     "syl": ""
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "kind": "outro",
+   "bars": [
+    {
+     "syl": "@outro.L1:1-4"
+    },
+    {
+     "syl": "@outro.L1:5-8"
+    },
+    {
+     "syl": "@outro.L1:9-12"
+    },
+    {
+     "syl": ""
+    },
+    {
+     "syl": "@outro.L2:1-4"
+    },
+    {
+     "syl": "@outro.L2:5-8"
+    },
+    {
+     "syl": "@outro.L2:9-12"
+    },
+    {
+     "syl": "@outro.L2:13-16"
+    }
+   ]
+  }
+ ]
+}

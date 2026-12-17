@@ -94,6 +94,47 @@ class LinePlanTests(unittest.TestCase):
         self.assertTrue(set(plan["weights"]) <= {"H", "L"})
         self.assertEqual(plan["words"], sorted(plan["words"]))
 
+    def test_inner_breath_prefers_a_foot_cut_on_a_word_boundary(self):
+        rec = record(PICKUP_LINE)
+        from prosody_weight import weights as syllable_weights
+        _tokens, heavy = syllable_weights(PICKUP_LINE)
+        weights_text = ("".join("H" if value else "L" for value in heavy)
+                        [:len(rec["syllables"])])
+        rec_with = dict(rec)
+        rec_with["prosody"] = {
+            "weights": weights_text,
+            "feet": [],
+            "meter": None, "scans": False,
+            "irregular": [], "fallback": "free",
+        }
+        plain = plan_for([rec_with])["lines"]["v.L1"]
+        self.assertEqual(plain["inner_breaths"][0]["after_syl"], 5)
+        rec_with = dict(rec)
+        rec_with["prosody"] = {
+            "weights": weights_text,
+            "feet": [{"end": 2, "cut": "none", "kind": "canonical"}],
+            "meter": "al-Kāmil", "scans": True,
+            "irregular": [], "fallback": None,
+        }
+        cut = plan_for([rec_with])["lines"]["v.L1"]
+        self.assertEqual(cut["foot_cuts"], [2])
+        self.assertEqual(cut["inner_breaths"][0]["after_syl"], 2)
+
+    def test_final_cut_changes_the_ending_choice(self):
+        rec = record(LIGHT_END)
+        plain = plan_for([rec])["lines"]["v.L1"]
+        self.assertEqual(plain["ending"], "run")
+        rec_with = dict(rec)
+        rec_with["prosody"] = {
+            "weights": plain["weights"],
+            "feet": [{"end": len(rec["syllables"]), "pattern": "LLHH",
+                      "cut": "qat'", "kind": "final_cut"}],
+            "meter": "al-Kāmil", "scans": True,
+            "irregular": [], "fallback": None,
+        }
+        cut = plan_for([rec_with])["lines"]["v.L1"]
+        self.assertEqual(cut["ending"], "hold")
+
     def test_plan_is_deterministic_and_lyrics_change_it(self):
         one = plan_for([record(PICKUP_LINE)])
         two = plan_for([record(PICKUP_LINE)])
@@ -147,20 +188,52 @@ class CompilerPlanTests(unittest.TestCase):
         with open(report, encoding="utf-8") as f:
             return json.load(f)
 
-    def test_rest_ending_is_a_note_not_a_shortening(self):
+    def test_rest_ending_missing_from_the_fill_is_not_claimed_applied(self):
         report = self.compile_with_ending("rest:1.0")
-        self.assertTrue(report["line_plan_applied"])
+        self.assertFalse(report.get("line_plan_applied"))
         self.assertEqual(report["auto_breath"], [])
         self.assertTrue(any(w.get("code") == "breath_space"
                             for w in report.get("warnings", [])))
+        line = report["line_plan"]["lines"]["verse_1.L1"]
+        self.assertEqual(line["ending"]["status"], "missing")
+        self.assertFalse(line["applied"])
+        self.assertEqual(report["line_plan"]["summary"]["endings_missing"], 1)
 
     def test_run_and_hold_do_not_force_a_breath(self):
         for ending in ("run", "hold"):
             report = self.compile_with_ending(ending)
             self.assertTrue(report["line_plan_applied"])
+            line = report["line_plan"]["lines"]["verse_1.L1"]
+            self.assertEqual(line["ending"]["status"], "not_forced")
             hits = [item for item in report["auto_breath"]
                     if item["section"] == "verse_1" and item["bar"] == 4]
             self.assertEqual(hits, [], ending)
+
+    def test_ignored_inner_breath_is_reported_missing(self):
+        tmp = tempfile.mkdtemp(prefix="abc_plan_ignored_")
+        with open(INTAKE, encoding="utf-8") as f:
+            intake = json.load(f)
+        intake["line_plan"] = {"lines": {"verse_1.L1": {
+            "ending": "rest:1.0",
+            "inner_breaths": [{"after_syl": 4, "max_beats": 1.0}],
+        }}}
+        intake_path = os.path.join(tmp, "intake.json")
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump(intake, f)
+        report_path = os.path.join(tmp, "report.json")
+        p = subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "compile_abc.py"),
+             "--skeleton", SKELETON, "--fill", FILL, "--intake", intake_path,
+             "-o", os.path.join(tmp, "song.abc"), "--report", report_path],
+            capture_output=True, text=True, cwd=BASE)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        with open(report_path, encoding="utf-8") as f:
+            report = json.load(f)
+        self.assertFalse(report.get("line_plan_applied"))
+        line = report["line_plan"]["lines"]["verse_1.L1"]
+        self.assertEqual(line["inner_breaths"][0]["status"], "missing")
+        self.assertEqual(line["ending"]["status"], "missing")
+        self.assertFalse(line["applied"])
 
     def test_no_plan_keeps_the_legacy_report(self):
         tmp = tempfile.mkdtemp(prefix="abc_plan_legacy_")
@@ -174,6 +247,7 @@ class CompilerPlanTests(unittest.TestCase):
         with open(report_path, encoding="utf-8") as f:
             report = json.load(f)
         self.assertNotIn("line_plan_applied", report)
+        self.assertNotIn("line_plan", report)
         self.assertEqual(report["auto_breath"], [])
 
 
@@ -357,7 +431,18 @@ class IntakePlanTests(unittest.TestCase):
         self.assertIn("start ", stdout)
         self.assertIn("| breath ", stdout)
         self.assertIn("| end ", stdout)
+        self.assertIn("metre ", stdout)
+        self.assertIn("scans=", stdout)
+        self.assertIn("rhythm ", stdout)
         self.assertNotIn("line_plan", skeleton)
+        first = data["lines"][0]
+        self.assertIn("prosody", first)
+        self.assertIn("weights", first["prosody"])
+        self.assertIn("rhythm", first["prosody"])
+        plan_line = plan["lines"][first["id"]]
+        self.assertIn("prosody", plan_line)
+        self.assertIn("foot_cuts", plan_line)
+        self.assertEqual(set(plan_line["rhythm"]), {"A", "B", "C"})
 
     def test_line_table_has_every_line_in_order(self):
         stdout, data, _skeleton = self._intake("--line-plan", "plan")

@@ -25,9 +25,12 @@ ALLOWLIST=(
   references/vocal_craft.md
   references/maqam.md
   references/corpus.md
+  references/package.md
   references/paper.md
   references/gates.md
   references/style_targets.md
+  references/arrangement.md
+  assets/benchmark_profile.json
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json
@@ -35,6 +38,7 @@ ALLOWLIST=(
   assets/corpus_fingerprints.bin
   assets/phrase_bank.json
   assets/rhythm_vocab.json
+  assets/prosody_meters.json
   assets/example_prompt.txt
   assets/example_intake.json
   assets/example_blueprint_skeleton.json
@@ -45,7 +49,12 @@ ALLOWLIST=(
   assets/example_craft_fill.json
   assets/example_craft_intake.json
   scripts/abc_common.py
+  scripts/arrange.py
+  scripts/audit_score.py
   scripts/check_lyrics.py
+  scripts/save_lyrics.py
+  scripts/sketch_melody.py
+  scripts/write_ins.py
   scripts/author_fill.py
   scripts/build_rhythm_vocab.py
   scripts/compile_abc.py
@@ -57,6 +66,7 @@ ALLOWLIST=(
   scripts/novelty_check.py
   scripts/paper.py
   scripts/package_out.py
+  scripts/prosody.py
   scripts/prosody_weight.py
   scripts/rhythm_menu.py
   scripts/scaffold_fill.py

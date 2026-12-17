@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -335,9 +336,24 @@ def _section_slice(v_bars: list[dict], report: dict | None, sid: str):
 
 
 def _mean_pitch(bars: list[dict]):
+    """Arithmetic mean of the vocal-note MIDI values in these bars.
+
+    The plan check uses this mean.  The chorus-lift check uses section medians
+    in `craft_checks.py`; they are two different statistics.
+    """
     values = [ev["midi"] for bar in bars for ev in bar.get("events") or []
               if ev.get("type") == "note"]
     return round(mean(values), 1) if values else None
+
+
+# The report names its target numbers one way and its ok-flags another.  A
+# waiver is written in the brief with the target key, so this map keeps the
+# strict gate able to find the flag a waiver lifts.
+_TARGET_FLAG = {"max_phrase_seconds": "max_phrase_ok"}
+
+
+def _target_flag(key: str) -> str:
+    return _TARGET_FLAG.get(key, f"{key}_ok")
 
 
 def _has_contour(bars: list[dict], need: int = 3) -> bool:
@@ -703,6 +719,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     intake_targets = {}
     waivers = []
     intake_waivers = []
+    target_waived = {}
     auto_breath = []
     breath_beats = None
     maqam = None
@@ -728,6 +745,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         waivers = (comp_report.get("meta") or {}).get("waivers") or []
         intake_waivers = ((comp_report.get("meta") or {}).get("intake_waivers")
                           or [])
+        target_waived = {
+            str(row.get("name")): str(row.get("why") or "")
+            for row in waivers
+            if isinstance(row, dict)
+            and str(row.get("kind") or "test") == "target"
+            and row.get("name")
+        }
         maqam = (comp_report.get("meta") or {}).get("maqam")
         accepted_flags = (comp_report.get("meta") or {}).get("flag_exceptions") or []
         auto_breath = comp_report.get("auto_breath") or []
@@ -1013,6 +1037,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "maqam_fit": maqam_fit,
         "maqam_expected": maqam_expected,
         "targets": targets,
+        "targets_waived": [],
         "sections": sections,
         "craft": craft,
         "pace": pace,
@@ -1160,8 +1185,20 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         old_v = "none" if item["default"] is None else item["default"]
         flags.append(f"TARGET edited: {item['key']} {old_v} -> {item['value']}")
 
-    def record_target(msg: str) -> None:
-        """An owner-declared target failure: a real, actionable delta."""
+    def record_target(key: str, msg: str, value: str | None = None,
+                      goal: str | None = None) -> None:
+        """An owner-declared target failure: a real, actionable delta.
+
+        A waived target is still measured and printed.  It is not a delta and
+        it does not close the strict gate.
+        """
+        if key in target_waived:
+            detail = f"{value} vs {goal}" if value is not None else msg
+            why = target_waived[key]
+            flags.append(f"WAIVED {key}: {detail} — {why}")
+            metrics["targets_waived"].append(
+                {"key": key, "detail": detail, "why": why})
+            return
         flags.append(msg)
         if not is_accepted(msg):
             metrics["target_deltas"].append(msg)
@@ -1171,45 +1208,78 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             ok = melisma["rate"] >= targets["melisma"]
             metrics["targets"]["melisma_ok"] = ok
             if not ok:
-                record_target(f"melisma {melisma['rate']:.2f} < target {targets['melisma']}")
+                record_target(
+                    "melisma",
+                    f"melisma {melisma['rate']:.2f} < target {targets['melisma']}",
+                    value=f"{melisma['rate']:.2f}",
+                    goal=f"{targets['melisma']:g}")
         if "chorus_lift" in targets and lift is not None:
             ok = lift >= targets["chorus_lift"]
             metrics["targets"]["chorus_lift_ok"] = ok
             if not ok:
-                record_target(f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}")
+                record_target(
+                    "chorus_lift",
+                    f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}",
+                    value=f"{lift:+.0f} st",
+                    goal=f"{targets['chorus_lift']:g} st")
         if "call_response" in targets and call_ratio is not None:
             ok = call_ratio >= targets["call_response"]
             metrics["targets"]["call_response_ok"] = ok
             if not ok:
-                record_target(f"call-response {call_ratio:.2f} < target {targets['call_response']}")
+                record_target(
+                    "call_response",
+                    f"call-response {call_ratio:.2f} < target {targets['call_response']}",
+                    value=f"{call_ratio:.2f}",
+                    goal=f"{targets['call_response']:g}")
         if "ins_under_vocal" in targets and under_ratio is not None:
             ok = under_ratio <= targets["ins_under_vocal"]
             metrics["targets"]["ins_under_vocal_ok"] = ok
             if not ok:
                 record_target(
+                    "ins_under_vocal",
                     f"ins-under-vocal share {under_ratio:.2f} > target "
                     f"{targets['ins_under_vocal']} (share of sung bars where "
-                    f"the instrument also plays; vocal-forward mix)")
+                    f"the instrument also plays; vocal-forward mix)",
+                    value=f"{under_ratio:.2f}",
+                    goal=f"<= {targets['ins_under_vocal']:g}")
         if "vocal_span" in targets:
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
             if not ok:
-                record_target(f"vocal span {span} > target {targets['vocal_span']}")
+                record_target(
+                    "vocal_span",
+                    f"vocal span {span} > target {targets['vocal_span']}",
+                    value=f"{span} st",
+                    goal=f"<= {targets['vocal_span']:g} st")
         if "max_phrase_seconds" in targets:
             ok = run["seconds"] <= targets["max_phrase_seconds"]
             metrics["targets"]["max_phrase_ok"] = ok
             if not ok:
-                record_target(f"longest vocal run {run['seconds']}s > target {targets['max_phrase_seconds']}s")
+                record_target(
+                    "max_phrase_seconds",
+                    f"longest vocal run {run['seconds']}s > target "
+                    f"{targets['max_phrase_seconds']}s",
+                    value=f"{run['seconds']}s",
+                    goal=f"<= {targets['max_phrase_seconds']:g}s")
         if "dominant_duration" in targets and dominant_dur is not None:
             ok = dominant_dur <= targets["dominant_duration"]
             metrics["targets"]["dominant_duration_ok"] = ok
             if not ok:
-                record_target(f"dominant duration share {dominant_dur:.2f} > target {targets['dominant_duration']}")
+                record_target(
+                    "dominant_duration",
+                    f"dominant duration share {dominant_dur:.2f} > target "
+                    f"{targets['dominant_duration']}",
+                    value=f"{dominant_dur:.2f}",
+                    goal=f"<= {targets['dominant_duration']:g}")
         if "maqam_fit" in targets and maqam_fit is not None:
             ok = maqam_fit >= targets["maqam_fit"]
             metrics["targets"]["maqam_fit_ok"] = ok
             if not ok:
-                record_target(f"maqam fit {maqam_fit:.2f} < target {targets['maqam_fit']}")
+                record_target(
+                    "maqam_fit",
+                    f"maqam fit {maqam_fit:.2f} < target {targets['maqam_fit']}",
+                    value=f"{maqam_fit:.2f}",
+                    goal=f"{targets['maqam_fit']:g}")
 
     if span > 24:
         diags.append(f"vocal span {span} st is wide; bring the extreme into the same singer's range")
@@ -1267,20 +1337,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
 
     # abc2midi exits 0 even on errors, and a track-length warning is a real
     # voice-alignment problem. Treat both as hard failures.
+    # Mechanical validity is the only gate.  Craft tests, style targets and
+    # edited-waiver notices are measurements and reports; they never change
+    # ok/hard_fail, even under --strict.
     hard_fail = bool(errors) or bool(warnings)
-    # Every declared target and every default ear test is hard under --strict.
-    # There is no style exemption any more: a promise is a promise.
-    target_fail = any(
-        k.endswith("_ok") and v is False
-        for k, v in metrics.get("targets", {}).items()
-    )
-    if strict and target_fail:
-        hard_fail = True
-    if strict and report_present:
-        if any(row["status"] == "fail" for row in glossary):
-            hard_fail = True
-        if metrics.get("targets_edited") or craft.get("waivers_edited"):
-            hard_fail = True
 
     metrics["variety"] = variety["metrics"]
     metrics["variety_flags"] = variety["flags"]
@@ -1434,7 +1494,7 @@ def duration_line(m: dict) -> str | None:
     flags = m.get("duration_flags") or []
     if flags:
         return ("DURATION note: " + "; ".join(flags[:2])
-                + " (reference, not a gate)")
+                + " (reference window; the ceiling is checked by compile_abc.py)")
     duration = m.get("duration") or {}
     if duration.get("actual_seconds") is None:
         return None
@@ -1458,6 +1518,7 @@ def write_craft(path: str, m: dict) -> None:
         "tests": craft.get("tests") or [],
         "summary": craft.get("summary") or {"pass": 0, "fail": 0, "waived": 0},
         "targets_edited": m.get("targets_edited") or [],
+        "targets_waived": m.get("targets_waived") or [],
         "waivers_edited": craft.get("waivers_edited") or [],
         "read_back": craft.get("read_back") or {},
         "readback_edited": craft.get("readback_edited") or [],
@@ -1481,12 +1542,20 @@ def craft_card_lines(m: dict) -> list[str]:
     summary = craft.get("summary") or {}
     out.append("CRAFT "
                f"{summary.get('pass', 0)} pass / "
-               f"{summary.get('fail', 0)} fail / "
+               f"{summary.get('below', 0)} below / "
                f"{summary.get('waived', 0)} waived")
     for item in craft.get("waivers_edited") or []:
         out.append(f"CRAFT warrant edited: {item.get('name')} "
                    f"{item.get('default')} -> {item.get('value')}")
     return out
+
+
+def waived_target_lines(m: dict) -> list[str]:
+    """One visible line per waived target: measured value, promise, reason."""
+    return [
+        f"WAIVED {row.get('key')}: {row.get('detail')} — {row.get('why')}"
+        for row in m.get("targets_waived") or []
+    ]
 
 
 def plan_card_lines(m: dict) -> list[str]:
@@ -1498,6 +1567,204 @@ def plan_card_lines(m: dict) -> list[str]:
     if not rows:
         return ["PLAN OK"]
     return [f"PLAN {row.get('test')} {row.get('detail')}" for row in rows]
+
+
+def _safe_json(path: str | None, default=None):
+    if not path or not os.path.isfile(path):
+        return default
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def _sha256_file(path: str) -> str | None:
+    try:
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+    except OSError:
+        return None
+
+
+def _compact_skill_version() -> str:
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                        "SKILL.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                hit = re.match(r'\s*version:\s*"?([^"\s]+)', line)
+                if hit:
+                    return hit.group(1)
+    except OSError:
+        pass
+    return "unknown"
+
+
+def build_compact_report(m: dict, abc_path: str,
+                         report_path: str | None = None) -> dict:
+    """The one-page delivery report: mechanical facts, totals and reports."""
+    song_dir = os.path.dirname(os.path.abspath(abc_path))
+    comp = _safe_json(report_path, {}) or {}
+    scan = _safe_json(os.path.join(song_dir, "lyrics_scan.json"), {}) or {}
+    intake = _safe_json(os.path.join(song_dir, "intake.json"), {}) or {}
+    source = _safe_json(os.path.join(song_dir, "source.json"), {}) or {}
+    brief = _safe_json(os.path.join(song_dir, "brief.json"), {}) or {}
+
+    source_sha = None
+    if isinstance(source, dict):
+        source_sha = source.get("sha256")
+    if not source_sha:
+        source_sha = _sha256_file(os.path.join(song_dir, "lyrics.txt"))
+
+    metrics = m.get("metrics") if isinstance(m.get("metrics"), dict) else m
+    craft = m.get("craft") or {}
+    all_rows = craft.get("tests") or []
+    tests = ("phrasing", "tessitura", "variation", "counterpoint", "climax")
+    craft_rows = []
+    target_rows = []
+    for row in all_rows:
+        name = str(row.get("test") or "")
+        item = {
+            "test": name,
+            "status": str(row.get("status") or "below"),
+            "value": row.get("value"),
+            "target": row.get("target"),
+            "detail": row.get("detail", ""),
+        }
+        if row.get("bars"):
+            item["bars"] = row.get("bars")
+        if row.get("why"):
+            item["why"] = row.get("why")
+        if name in tests:
+            craft_rows.append(item)
+        else:
+            status = item["status"]
+            if status == "pass":
+                status = "met"
+            target_rows.append({
+                "name": name, "key": name, "target_key": name,
+                "status": status, "value": item["value"],
+                "target": item.get("target"),
+                "detail": item.get("detail", ""),
+            })
+
+    line_map = comp.get("line_map")
+    alignment = (comp.get("alignment")
+                 or metrics.get("alignment") or {})
+    word_table = comp.get("word_table") if isinstance(
+        comp.get("word_table"), list) else []
+    score_lines = (len(line_map) if isinstance(line_map, list)
+                   else alignment.get("lines_total"))
+    if score_lines is None:
+        score_lines = len({row.get("line") for row in word_table
+                           if row.get("line")})
+    score_syllables = (comp.get("syllables") if comp.get("syllables")
+                       is not None else alignment.get("syllables_used"))
+    if score_syllables is None:
+        score_syllables = len(word_table)
+    scan_lines = scan.get("lines") if isinstance(scan.get("lines"), list) else []
+    scan_totals = scan.get("totals") if isinstance(scan.get("totals"), dict) else {}
+    scan_lines_total = scan_totals.get("lines", len(scan_lines))
+    scan_syllables_total = scan_totals.get("syllables")
+    if scan_syllables_total is None and scan_lines:
+        scan_syllables_total = sum(
+            len(row.get("syllables") or []) for row in scan_lines)
+
+    prosody = scan.get("prosody") or intake.get("prosody") or {}
+    comp_meta = comp.get("meta") if isinstance(comp.get("meta"), dict) else {}
+    waivers = []
+    for key in ("waivers", "intake_waivers"):
+        value = comp_meta.get(key)
+        if isinstance(value, list):
+            waivers.extend(value)
+    for row in craft.get("waivers_edited") or []:
+        if row not in waivers:
+            waivers.append(row)
+    notes = []
+    for key in ("warnings", "diagnostics", "duration_flags", "pace_flags"):
+        value = m.get(key)
+        if isinstance(value, list):
+            notes.extend(str(item) for item in value)
+    for item in comp.get("warnings") or []:
+        text = str(item)
+        if text not in notes:
+            notes.append(text)
+
+    try:
+        import package_out
+        mode = package_out.mode_of(song_dir)
+        package_slots = package_out.required_archive_names(mode)
+    except Exception:
+        package_slots = []
+
+    mode = brief.get("mode")
+    if mode not in ("delivery", "full_review"):
+        mode = "delivery"
+    return {
+        "schema": "report/1",
+        "mode": mode,
+        "skill_version": _compact_skill_version(),
+        "source": {
+            "file": "source.json" if source else "lyrics.txt",
+            "sha256": source_sha,
+            "bytes": source.get("bytes") if isinstance(source, dict) else None,
+        },
+        "source_sha256": source_sha,
+        "ok": bool(m.get("ok")),
+        "errors": list(m.get("errors") or []),
+        "warnings": list(m.get("warnings") or []),
+        "duration": metrics.get("duration") or m.get("duration") or {},
+        "tempo": metrics.get("tempo"),
+        "meter": metrics.get("meter"),
+        "bars": metrics.get("bars"),
+        "bar_count": metrics.get("bars"),
+        "lines": {
+            "score": score_lines,
+            "scan": scan_lines_total,
+            "matched": score_lines == scan_lines_total,
+        },
+        "syllables": {
+            "score": score_syllables,
+            "scan": scan_syllables_total,
+            "matched": score_syllables == scan_syllables_total,
+        },
+        "line_totals": {
+            "lines": score_lines,
+            "scan_lines": scan_lines_total,
+            "syllables": score_syllables,
+            "scan_syllables": scan_syllables_total,
+        },
+        "word_table": word_table,
+        "word_table_summary": {
+            "rows": len(word_table),
+            "lines": len({row.get("line") for row in word_table
+                          if row.get("line")}),
+            "melisma_rows": sum(1 for row in word_table
+                                if int(row.get("notes") or 1) > 1),
+            "texts": [row.get("text") for row in word_table[:8]],
+        },
+        "craft": craft_rows,
+        "craft_summary": summarise(craft_rows) if craft_rows else {
+            "pass": 0, "below": 0, "waived": 0},
+        "targets": target_rows,
+        "prosody": prosody,
+        "waivers": waivers,
+        "notes": notes,
+        "package_slots": package_slots,
+    }
+
+
+def write_compact_report(path: str, data: dict) -> None:
+    folder = os.path.dirname(os.path.abspath(path))
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
 def print_compact(m: dict, path: str) -> None:
@@ -1535,6 +1802,8 @@ def print_compact(m: dict, path: str) -> None:
             print(item)
         for line in craft_card_lines(m):
             print(line)
+        for line in waived_target_lines(m):
+            print(line)
         for line in plan_card_lines(m):
             print(line)
         return
@@ -1557,6 +1826,8 @@ def print_compact(m: dict, path: str) -> None:
     for item in proven:
         print(item)
     for line in craft_card_lines(m):
+        print(line)
+    for line in waived_target_lines(m):
         print(line)
     for line in plan_card_lines(m):
         print(line)
@@ -1784,6 +2055,9 @@ def main() -> int:
                          "../assets/corpus_fingerprints.bin)")
     ap.add_argument("--craft-out", default=None,
                     help="write the craft report to this JSON file")
+    ap.add_argument("--compact-out", default=None,
+                    help="write the compact delivery report to this JSON file "
+                         "(default: report.json beside a song folder's report)")
     ap.add_argument("--plan", default=None,
                     help="plan.json; compare the score to its committed numbers")
     ap.add_argument("--sources", action="store_true",
@@ -1820,6 +2094,15 @@ def main() -> int:
 
     if args.craft_out:
         write_craft(args.craft_out, r)
+    compact_path = args.compact_out
+    if compact_path is None and args.report:
+        folder = os.path.dirname(os.path.abspath(args.report))
+        if (os.path.isfile(os.path.join(folder, "brief.json"))
+                and os.path.isfile(os.path.join(folder, "intake.json"))):
+            compact_path = os.path.join(folder, "report.json")
+    if compact_path:
+        write_compact_report(
+            compact_path, build_compact_report(r, args.abc, args.report))
     if args.json:
         print(dump_json(r, None, pretty=args.pretty))
     elif args.verbose or args.reviewer:

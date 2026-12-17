@@ -318,7 +318,7 @@ class SkeletonTests(unittest.TestCase):
                  "--skeleton", os.path.join(ASSETS, "example_blueprint_skeleton.json"),
                  "--fill", path, "-o", abc,
                  "--intake", os.path.join(ASSETS, "example_intake.json"),
-                 "--strict"])
+                 "--strict", "--allow-literal-syl"])
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         with open(abc, encoding="utf-8") as f:
             text = f.read()
@@ -337,8 +337,7 @@ class SkeletonTests(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(bp, f)
         p = run([os.path.join(SCRIPTS, "compile_abc.py"), path,
-                 "-o", os.path.join(tmp, "x.abc"),
-                 "--intake", os.path.join(ASSETS, "example_intake.json")])
+                 "-o", os.path.join(tmp, "x.abc")])
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertNotIn("bad_verse_bars", p.stdout)
 

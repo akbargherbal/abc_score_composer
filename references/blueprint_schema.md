@@ -1,10 +1,12 @@
 # Blueprint schema and error codes
 
-The Blueprint is the only file the model composes. The compiler turns it into
-SheetSage2-style ABC. Durations are **quarter-note beats**, pitches are
-**scale degrees**. Only `meta.key` and `sections` are required. Intake builds
-the skeleton from a mandatory form plan; the lyric headers never decide the
-form. Chord symbols are optional and unused.
+The Blueprint skeleton and fill are the compiler input. In the default loop
+intake builds the skeleton and `author_fill.py` builds the fill from
+`melody.json`; the model writes only the pitch list. The compiler turns the
+Blueprint into SheetSage2-style ABC. Durations are **quarter-note beats**,
+pitches are **scale degrees**. Only `meta.key` and `sections` are required.
+Intake builds the skeleton from a form plan; the lyric headers never decide
+the form. Chord symbols are optional and unused.
 
 ## Top level
 
@@ -22,13 +24,13 @@ form. Chord symbols are optional and unused.
 | `vocal_range` | `[low, high]` MIDI. Intake writes `[51, 91]`, the liked-reference range with a two-semitone margin; external default `[48, 84]`. |
 | `instrument_range` | `[low, high]` MIDI, default `[36, 96]`. |
 | `title` | Optional `notes.md` label; `T:` stays empty in the ABC. |
-| `targets` | Owner-declared only. Intake writes none; an edited or added target prints `TARGET edited`. `craft: true` makes craft flags hard under `--strict`. |
+| `targets` | Owner-declared only; intake writes none. An edited/added target prints `TARGET edited`. Targets and craft rows are reports, never gates; see `references/gates.md`. |
 | `flag_exceptions` | A declared trait the owner accepts: `[{"flag":"<verbose flag>","reason":"why"}]`. Prints `ACCEPTED` in the JSON/verbose card; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
-| `breath_beats` | Explicit trailing breath, honoured as written. If the bar has no room, a non-blocking `breath_space` note is reported and notes are left unchanged. |
+| `breath_beats` | Explicit trailing breath, honoured as written; no room gives a non-blocking `breath_space` note and leaves notes unchanged. |
 | `provenance` | Optional list of source-use receipts. The compiler copies it to the report; `package_out.py` reads the same list from `provenance.json` in slot 14. It never blocks a score. |
 
-A provenance entry is a receipt, not a verdict:
+Provenance entries are receipts, not verdicts:
 
 ```json
 {"line":"verse_1.L1","kind":"phrase","phrase_id":"P001",
@@ -36,9 +38,8 @@ A provenance entry is a receipt, not a verdict:
  "adaptation":"kept rhythm; new ending"}
 ```
 
-`kind` is `phrase`, `section` or `whole-song`. A whole-song copy uses
-`"source_bars":"all"` or the bar range. Copying, adapting and remixing the
-owner's corpus are allowed and encouraged. `corpus_use.py` writes this list.
+`kind` is `phrase`, `section` or `whole-song`; whole-song uses `"all"` or a
+bar range. Corpus reuse is allowed and encouraged; `corpus_use.py` writes this.
 
 Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/metrics.md`.
 
@@ -59,9 +60,9 @@ Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/met
   `meter` emits `M:` at the boundary.
 - Bar `ch` is optional and unused by default. When written, it is a chord symbol
   **or a list** of `{"beat":0,"symbol":"Dm"}` / `[beat, symbol]` pairs for
-  mid-bar changes. Every symbol is validated; each chord is emitted before the
-  event at its beat. A string is byte-identical to the old one-chord-per-bar
-  output. Intake writes no `ch`.
+  mid-bar changes. Symbols are validated; each chord is emitted before the
+  event at its beat. A string is byte-identical to the old output. Intake
+  writes no `ch`.
 - `voc` / `ins`: note line or `rest` (whole-bar rest). `syl`: one token per sung
   group, required by `--strict` on vocal bars. `meter`: per-bar override, e.g.
   `"1/4"` in a 2/4 bridge; emits `[M:...]` there and back.
@@ -94,31 +95,31 @@ and the rounded value may still miss the bar:
 | `1:1/3 2:1/3 3:1/3 4:1 5:2` | ✗ grid | `1/3` is exact but not a multiple of a 1/8 beat |
 | `1:1/11` × 11 plus 3 beats | ✗ grid | exact but off-grid; the smallest grid step is a 1/8 beat |
 
-The grid is `L:1/16` or `L:1/32`; a duration is a multiple of `1/4` or `1/8`
-beat. In practice use `1/8`, `1/4`, `3/8`, `1/2`, `3/4`, `1`, `3/2`. The
-decimals `0.25`, `0.5` and `1.5` are exact and legal; `.33` is not. A value such
-as `1/3`, `2/3` or `1/11` is exact and still off-grid; use a tie or the nearest
-grid value.
+The grid is `L:1/16` or `L:1/32` (multiples of `1/4` or `1/8` beat). Use
+`1/8`, `1/4`, `3/8`, `1/2`, `3/4`, `1`, `3/2`; `0.25`, `0.5`, `1.5` are exact,
+`.33` is not. Exact off-grid values (`1/3`, `2/3`, `1/11`) need a tie or the
+nearest grid value.
 
 ### Authoring one line at a time
 
-`author_fill.py` takes a map from intake line id to one `voc` string:
+`author_fill.py` takes `melody.json` (`schema: melody/1`): one entry per line
+with `pitches` (one degree per scanned syllable; a nested list is a melisma on
+one syllable) and optional `rhythm` (`A` balanced, `B` reciting, `C` lifted):
 
 ```json
-{"verse_1.L1": "1:.5 b2:.5 1:1",
- "verse_1.L2": "b3:1 2:1"}
+{"schema":"melody/1","lines":{"verse_1.L1":{"rhythm":"A",
+ "pitches":["1","2","b3",["4","3"],"5","4","3","2"]}}}
 ```
 
-It finds the line’s bars through the skeleton’s `@line` `syl` references, cuts
-the string at the bar lines, and writes one row per bar. `--derive-syl` rewrites
-each bar’s `syl` range from the groups actually written. A note that crosses a
-bar line is an error; use a tie.
-
-`scaffold_fill.py` prints a legal per-bar template: each bar is `rest`, and its
-`syl` range gives the syllable count. `same_as` sections are left out because
-they are filled through their source. `compile_abc.py --check-fill` checks bar
-sums and syllable counts without writing ABC, and sums up the bars that still
-need a vocal line.
+Run it with `--skeleton sk.json --intake intake.json --out fill.json`; it
+checks pitch counts against the intake syllables before writing, fills each
+bar exactly, writes the skeleton's `@line:a-b` references, and applies
+`line_plan` breaths and `rest:<b>` endings (no room is an error naming line and
+bar). It never takes bar cuts or note lengths from the model. `--legacy-lines`
+(alias `--lines`) accepts old `{"line": "1:1 2:1 | ..."}` degree strings for
+explicit overrides; `--derive-syl` rewrites ranges from written groups.
+`scaffold_fill.py` prints legal rest rows; `compile_abc.py --check-fill` checks
+bar sums and syllable counts without writing ABC.
 
 ## Motifs and reuse
 
@@ -149,11 +150,14 @@ error.
 
 ## Lyric references
 
-`syl` accepts literal tokens or `@` references into `intake.json`:
-`@verse_1.L1`, `@verse_1.L1:1-4`, `@verse_1.L1:1-4 @verse_1.L2:1-3`
-(inclusive, 1-based). The compiler checks the resolved count against vocal
-groups (`syl_mismatch`) and reports unused lines. A mismatch names the section,
-bar and first syllables.
+`syl` uses `@` references into `intake.json`: `@verse_1.L1`,
+`@verse_1.L1:1-4`, `@verse_1.L1:1-4 @verse_1.L2:1-3` (inclusive, 1-based).
+With `--intake`, default compile requires every intake line referenced and
+total used syllables equal to the scan total; a missing or partial line fails
+(`lyrics_unused`, `lyrics_partial`, `lyrics_total`). Literal syllables fail
+with the bar and line (`literal_syl`) unless `--allow-literal-syl` is passed
+for legacy override; that report carries `line_map: false`. `syl_mismatch`
+names the section, bar and first syllables.
 
 `intake_lyrics.py` marks each line `sadr`/`ajuz` (trailing `...` or
 alternation), numbers its bayt and budgets four bars per hemistich, or five
@@ -163,11 +167,11 @@ change that budget.
 ## Skeleton
 
 `intake_lyrics.py --skeleton sk.json --form-plan plan.json --brief brief.json`
-writes `meta`, sections, bars and one `syl` reference per bar. The form plan is
-required; there is no header-only build. The skeleton carries no `ch` and no
-targets. A repeated section named exactly the same gets `same_as` with a new
-`syl` list. Fill `voc`/`ins`; `syl` is a default the fill may override.
-`vocal_range` is `[51, 91]`. Every measurement stays in the report JSON.
+writes `meta`, sections, bars and one `syl` per bar. The form plan is required;
+there is no header-only build. The skeleton has no `ch` or targets. A repeated
+section named exactly the same gets `same_as` with a new `syl` list. Fill
+`voc`/`ins`; `syl` is a default the fill may override. `vocal_range` is
+`[51, 91]`. Every measurement stays in the report JSON.
 
 ### Form plan (`--form-plan plan.json`)
 
@@ -184,21 +188,24 @@ targets. A repeated section named exactly the same gets `same_as` with a new
 ```
 
 - `source` names an intake lyric section; `kind` can override it (`[Verse 2]`
-  as `bridge`). `id` becomes the Blueprint section id. `name` is optional and
-  helps `paper.py form-plan` match a scan section when the id is creative.
-- `paper.py form-plan` is a dry run by default: it prints the proposed growth
-  and the total bars and seconds, and writes neither output file. `--apply`
-  grows `vocal_bars` (and `bars` by the same delta) when the scan says the
-  words need more room, and mirrors the change into `shape.json`.
+  as `bridge`). `id` becomes the section id; optional `name` helps
+  `paper.py form-plan` match a scan section when the id is creative.
+- `paper.py form-plan` is a dry run unless `--apply`; it prints proposed growth,
+  bars and seconds. `--apply` writes `line_bars`, grows a short section by the
+  exact deficit and mirrors into `shape.json`; extra vocal bars record the
+  per-line split in `line_bars`.
 - Matching starts from `source`, then `id`. A display name or `kind` must name
   exactly one scan section, so two choruses with the same name stay separate.
 - If the growth would be over the brief's `ceiling_seconds`, neither output
-  file is written, the command exits 2, and the message gives the bars, seconds
-  and ceiling.
+  file is written, the command exits 2, and the message gives the bars, seconds,
+  ceiling and the slowest fitting tempo or instruction to widen the range.
+  A recorded `longer_ceiling` trade (or legacy `allow_long`) allows it; a
+  matching `shorter_line` trade sets `line_bars` and bars.
 - `instrumental_before`, `instrumental_after`, `pickup` carry no `syl`/vocal
   notes. `pickup` is a leading instrumental bar, not a vocal anacrusis.
-  `vocal_bars` is used when `bars` is omitted; otherwise the vocal span is
-  `bars - before - after`. Syllables are spread by share, not four per line.
+  `vocal_bars` is used when `bars` is omitted, else the vocal span is
+  `bars - before - after`. Intake allocates each line by its `line_bars`
+  budget, not by syllable share.
 - `copy_from` copies earlier bars with `from`/`take`; at `tag_from_bar` the
   copied bars wrap the source and are rewritten explicitly.
 - `meter_changes` is a list of `{bar, meter}`; `metric_break` does the same for
@@ -208,19 +215,21 @@ targets. A repeated section named exactly the same gets `same_as` with a new
 ### Fill
 
 `compile_abc.py --skeleton sk.json --fill fill.json` reads `fill[section]` as
-one `[voc, ins]` row per skeleton bar. A row may be a dict with `voc`, `ins`,
-`ch`, `syl` (or `[voc, ins, ch, syl]`): `ch`/`syl` override skeleton defaults.
-`same_as` sections must not appear. `meta`/`motifs` are optional. The full
-envelope and the rest-bar forms are in `references/inputs.md`.
-`compile_abc.py --check` needs no `-o`: it reports all bar errors and
-craft/variety, writes nothing; `--check-fill` checks the fill alone.
+one `[voc, ins]` row per skeleton bar. A row may be a dict (`voc`, `ins`, `ch`,
+`syl`) or `[voc, ins, ch, syl]`; `ch`/`syl` override skeleton defaults.
+`same_as` sections must not appear; `meta`/`motifs` are optional. Envelope and
+rest forms: `references/inputs.md`. `--check` needs no `-o` and writes nothing;
+`--check-fill` checks the fill alone.
 
-## Report line map
+## Report line map and words
 
 `report.line_map` has one entry per lyric occurrence: `line`, `section`,
 `kind`, `role`, `bayt`, `start_bar`, `end_bar`, `bars`, `lyric_count`, `notes`,
-`melisma`, `median`, `lead_rest`, `end_rest`. It adds no `w:` lines.
-`auto_breath` stays empty: the compiler never shortens a note for a breath.
+`melisma`, `median`, `lead_rest`, `end_rest`. Validation `w:` lines carry the
+real syllable text (or literal tokens in override mode). `report.word_table`
+rows give `bar`, `line`, `syllable` index, `text` and `notes`.
+`alignment.syllables_used` stays honest; `auto_breath` stays empty: the compiler
+never shortens a note for a breath.
 
 ## Error codes
 
@@ -237,17 +246,18 @@ craft/variety, writes nothing; `--check-fill` checks the fill alone.
 | `bad_group`, `bad_tie` | malformed melisma / unresolved tie | fix parentheses / pitch |
 | `bad_meter` | malformed meter | use `N/D` |
 | `bad_section` | missing/duplicate/unknown id or cycle | fix ids |
+| `literal_syl` | literal syllable with `--intake` | use `@line:a-b` or `--allow-literal-syl` |
+| `lyrics_unused`, `lyrics_partial`, `lyrics_extra`, `lyrics_total` | intake coverage fails | reference all lines once; match scan total |
 
-A requested breath that does not fit is a non-blocking `breath_space` note, not
-an error: the notes stay exactly as written.
+A requested breath that does not fit is a non-blocking `breath_space` note;
+notes stay exactly as written.
 
 ## Inspector card
 
-The default card prints the hard-gate result, the lyric `DURATION` result and
-the measured `VOCAL range`; `TARGET edited` and a failing `DURATION` also print.
-`--verbose` adds the technical section table and the shape evidence.
-`--reviewer` adds corpus bands, p50s and the target comparison for the owner.
-The source match appears only with `--sources`; it is a neutral receipt, not a
-verdict. `--json` exposes every measurement, including `target_compare`,
-`target_deltas` and (with `--sources`) `source_match`. On success the default
-card is the `OK` line plus the range and duration lines.
+The default card prints hard gates, the lyric `DURATION` result and measured
+`VOCAL range`; `TARGET edited` and a failing `DURATION` also print. `--verbose`
+adds the section table and shape evidence. `--reviewer` adds corpus bands, p50s
+and target comparison. `--sources` alone adds the neutral source-match receipt.
+`--json` exposes every measurement, including `target_compare`, `target_deltas`
+and (with `--sources`) `source_match`. On success the card is the `OK` line plus
+range and duration.

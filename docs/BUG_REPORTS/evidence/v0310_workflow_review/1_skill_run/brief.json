@@ -1,0 +1,105 @@
+{
+ "schema": "brief/1",
+ "spine": "death marches under Al Muhallim's banner, and the rider shares every wound with his horse",
+ "parameters": {
+  "key": "Dm",
+  "maqam": "kurd",
+  "meter": "4/4",
+  "tempo": 108
+ },
+ "duration": {
+  "min_seconds": 240,
+  "max_seconds": 275,
+  "ceiling_seconds": 275,
+  "natural_seconds": 206,
+  "bar_budget": 152,
+  "allow_long": "28 full hemistichs need about 136 sung bars; no tempo in 90-110 fits the 275 s ceiling"
+ },
+ "assumed": [
+  "key",
+  "maqam",
+  "meter",
+  "tempo"
+ ],
+ "assumptions": [
+  {
+   "field": "key",
+   "value": "Dm",
+   "why": "D Kurd suits a baritone"
+  },
+  {
+   "field": "maqam",
+   "value": "kurd",
+   "why": "named in the style"
+  },
+  {
+   "field": "meter",
+   "value": "4/4",
+   "why": "symphonic metal pulse"
+  },
+  {
+   "field": "tempo",
+   "value": 108,
+   "why": "inside 90-110 and keeps the long text shortest while leaving melisma room"
+  }
+ ],
+ "lines": [
+  {
+   "id": "B1",
+   "role": "spine",
+   "text": "death marches under Al Muhallim's banner, and the rider shares every wound with his horse"
+  }
+ ],
+ "style_terms": [
+  {
+   "term": "melismatic",
+   "status": "kept",
+   "target": "melisma"
+  },
+  {
+   "term": "call and response",
+   "status": "adapted",
+   "why": "the oud and guitar line answers at every line end and in the gaps"
+  },
+  {
+   "terms": [
+    "backing vocals",
+    "rich layered vocal harmonies",
+    "massive choir"
+   ],
+   "status": "adapted",
+   "why": "two voices only; the instrument answer stands for the choir, which the producer adds"
+  },
+  {
+   "term": "microtonal ornaments",
+   "status": "adapted",
+   "why": "12-tone score; turns on b2 and grouped melisma"
+  },
+  {
+   "terms": [
+    "classical arabic",
+    "tarab",
+    "Khaliji",
+    "emotive expressive delivery",
+    "belting",
+    "powerful operatic performance",
+    "epic",
+    "clear enunciation",
+    "crisp consonants",
+    "vocal-forward mix",
+    "audiophile",
+    "symphonic metal",
+    "rhythm guitar",
+    "electric oud",
+    "heroic",
+    "tragic",
+    "defiant"
+   ],
+   "status": "adapted",
+   "why": "carried by register rise, long held vowels and syllabic word starts; timbre and mix are production matters"
+  }
+ ],
+ "targets": {
+  "melisma": 1.4
+ }
+}

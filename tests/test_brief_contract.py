@@ -254,3 +254,32 @@ def test_set_param_writes_all_four():
                               encoding="utf-8"))
         assert data["parameters"] == {"key": "Dm", "maqam": "kurd",
                                       "meter": "4/4", "tempo": 80}
+
+
+def test_check_brief_rejects_a_tempo_that_cannot_fit_the_budget():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["duration"]["ceiling_seconds"] = 265
+        data["duration"]["max_seconds"] = 265
+        data["parameters"]["tempo"] = 104
+        write_brief(tmp, data)
+        with open(os.path.join(tmp, "budget.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "budget/1", "bars_needed": 120,
+                       "ceiling_seconds": 265}, f)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "tempo 104 BPM does not fit 120 bars in 265 s" in p.stderr
+        assert "song_budget.py" in p.stderr
+
+        data["parameters"]["tempo"] = 109
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 0, p.stderr
+
+
+def test_check_brief_does_not_check_fit_without_a_budget():
+    with tempfile.TemporaryDirectory() as tmp:
+        write_brief(tmp, VALID)
+        p = check(tmp, "--require-parameters")
+        assert p.returncode == 0, p.stderr

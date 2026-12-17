@@ -19,32 +19,42 @@ The failure this prevents has a name in both traditions:
 | القوس الطبقي | register arc | the verse climbs before the chorus |
 | التجوال السلمي | aimless scalar noodling | notes move, nothing arrives |
 
-The line plan (optional information)
+The line plan and prosody card
 
-Intake can print a `LINE PLAN` card with `--line-plan plan`. It groups each
-line's words, marks heavy syllables and suggests a start, an inner breath and an
-ending. It is information: use it when it helps, ignore it when the words ask
-for something else. The score is still the sum of your rows:
+Intake prints a `LINE PLAN` card with `--line-plan plan` (including the
+arranged build). It groups each line's words, marks heavy syllables and
+suggests a start, an inner breath and an ending. `author_fill.py --intake` consumes the plan:
+planned inner breaths become rests and a `rest:<b>` ending reserves trailing
+rest beats. The scan and line plan also print a `PROSODY` card:
+the weight string (`H` heavy, `L` light), the guessed classical metre or
+`free`, the foot cuts, any irregular syllable position, and rhythm settings
+`A` balanced, `B` reciting and `C` lifted with their heavy/light beat values.
+It is a report, never a gate. Use the card to see foot cuts and heavy
+syllables, and place a breath at a cut. Choose a setting per section from the
+scan's `section_variation` (for example A for a verse, C for a chorus) and
+pass it as `rhythm` in `melody.json`; `author_fill.py` fills the line's bars
+exactly and keeps a heavy syllable at least as long as a light one. Never add
+notes to raise a melisma number. The score is still the sum of your rows:
 
 | line | role | bars | close | motif | register |
 |---|---|---:|---|---|---|
 | `verse_1.L1` | sadr | 4 | an open degree or the maqam's colour note | open with the cell | low |
 | `verse_1.L2` | ajuz | 4 | `5`, or `1` at a section end | same cell, varied ending | higher |
 
-`intake_lyrics.py` infers `role`, `bayt` and a four-bar budget from the trailing
-`...` mark (or alternates when the mark is absent). That budget is the default,
-not a law. A form plan may give the intro, bridge or final chorus a different
-budget; a short line may take two bars. Let the form plan override section
+`intake_lyrics.py` infers `role`, `bayt` and an estimated bar budget from the
+trailing `...` mark (or alternates when the mark is absent). That estimate is
+the line's floor: extra bars are allowed, fewer are not. A form plan records
+the actual per-line counts in `line_bars`; let the form plan set section
 lengths.
 
 A short passage can be an interlude or a bridge; a section kind is not a
 quality judgement.
 
-## The rules are in the skill
+## Gates and measures
 
-The five questions in `SKILL.md` §5 are the rules for setting a bayt. This page
-is the example, not a second rule list. The motif grammar is in
-`references/blueprint_schema.md`.
+The gate policy is in `references/gates.md`; the craft measures are in
+`references/metrics.md`. This page is text-setting guidance, not a second rule
+list. The motif grammar is in `references/blueprint_schema.md`.
 
 ## Worked bayt: eight bars (notation demo)
 
@@ -99,7 +109,10 @@ texture; see **Instrument texture** below.
 
 The second voice carries at least one phrase of three or more distinct pitches
 in every non-final section where it has a written line — an answer, a
-counter-melody or an interlude line. It is not a continuous accompaniment under
+counter-melody or an interlude line. `write_ins.py` is the default helper that
+writes this part: taqsim lead-in, one answer at the end of each line, a gallop
+that thickens by section, full interludes and a final rest bar (4/4 patterns;
+see `references/arrangement.md`). It is not a continuous accompaniment under
 every syllable; a pad is a named choice. A held note over one bar is a pedal,
 marked in the plan. "Subtract notes that only decorate" applies to the phrase,
 not to every note.
@@ -139,8 +152,8 @@ The technical card (default) is the hard-gate result plus the lyric `DURATION`
 result and the measured vocal range. Every other style measurement is in the
 JSON and under `--verbose`, and `references/metrics.md` is the single source for
 its definition. `--reviewer` adds corpus bands, p50s and the target comparison
-for the owner. A measurement is a question, not a repair order. Fix a hard gate,
-`TARGET edited` or `DURATION`; leave the rest for the review.
+for the owner. A measurement is a question, not a repair order. Fix a hard gate;
+treat `TARGET edited`, `DURATION` and the rest as reports for the review.
 
 ## Sanctioned overrides
 

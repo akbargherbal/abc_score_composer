@@ -19,6 +19,9 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
+    resource: "python3 **/scripts/save_lyrics.py *"
+    effect: allow
+  - action: shell
     resource: "python3 **/scripts/intake_lyrics.py --scan *"
     effect: allow
   - action: shell
@@ -39,20 +42,28 @@ The ceiling is the hard maximum. The song may be shorter, and usually is.
 
 ## What you read and write
 
-Read `<song-dir>/input.txt`, the owner's paste, verbatim.
+Read `<song-dir>/input.txt`, the owner's paste, verbatim. Run
+`save_lyrics.py` before anything else; it saves the lyric bytes, tags and
+performance cues into `lyrics.txt`, writes `source.json` with the sha256, and
+makes the working copy. Never type, retype or edit `lyrics.txt`; the composer
+edits only `lyrics_working.txt`.
+
+```bash
+python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt
+```
+
+The paste puts a style block before a `---` line and the lyrics after it. If
+the separator is missing or unclear, `save_lyrics.py` stops and names
+`--lyrics-file` or `--text`; use one of those with the exact owner words. Do
+not guess and never paraphrase.
 
 Write these files in the same folder:
 
-- `lyrics.txt`: the words, in the original order, with their section tags.
-- `style.txt`: the style part, split out. It is an audit copy only; the
-  composer never reads it.
+- `lyrics.txt` and `source.json`: written only by `save_lyrics.py`.
+- `style.txt`: the style part, split out from the paste. It is an audit copy
+  only; the composer never reads it.
 - `budget.json`: the length card's record.
 - `brief.json`: the brief, in the exact schema below.
-
-The paste may put a `Style:` block before a `---` line and the lyrics after it.
-Treat the text before the separator as style and the text after it as lyrics. If
-there is no separator, separate the style words from the lyric lines yourself
-and keep every lyric word exact.
 
 ## The unattended rule
 
@@ -79,15 +90,20 @@ python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
   --out <song-dir>/budget.json
 ```
 
-The scan counts lines and syllables; it writes no notes. The table adds one row
-per tempo: bars, seconds, whether it fits the ceiling, syllables per bar and
-beats per syllable. The last number is the room a syllable has; it is the
-honest answer to "is there room for melisma?" The first fitting tempo is marked.
+The scan counts lines and syllables; it writes no notes. The table always
+holds the scan's `bars_needed` and adds one row per tempo: bars, seconds,
+whether it fits the ceiling, syllables per bar and beats per syllable. The last
+number is the room a syllable has; it is the honest answer to "is there room
+for melisma?" The slowest fitting tempo in the range is marked and named as
+the recommended tempo.
 
-Pick a tempo that fits, or record the price. If no tempo in the range fits,
-there are two choices: keep the range and record a density waiver, or leave the
-range and record why in `assumptions`. Do not ask the owner. Never raise the
-ceiling to fit the wish, and never inflate the ceiling for a melismatic style.
+Choose that recommended tempo, or a faster fitting one and record why in
+`assumptions`. If the chosen tempo does not fit, the script exits 2 and names
+the slowest fitting tempo. If no tempo in the range fits, widen the range,
+rerun the room table and record the old range, the new range, the chosen tempo
+and the reason in `assumptions`. Never cut a line's bars to fit the ceiling.
+Do not ask the owner. Never raise the ceiling to fit the wish, and never
+inflate the ceiling for a melismatic style.
 
 The card gives:
 
@@ -108,9 +124,9 @@ shape, with all four parameters and a duration block present:
 ```json
 {
   "schema": "brief/1",
+  "mode": "delivery",
   "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
-  "duration": {"min_seconds": 210, "max_seconds": 270,
-               "ceiling_seconds": 300, "natural_seconds": 240,
+  "duration": {"ceiling_seconds": 300, "natural_seconds": 240,
                "bar_budget": 90},
   "assumed": ["maqam"],
   "assumptions": [
@@ -136,32 +152,47 @@ Rules:
 
 - `parameters` has exactly `key`, `maqam`, `meter`, `tempo`. The metre key is
   `meter`. Never write `metre`.
-- Write `duration` in every live run: `min_seconds` and `max_seconds` are
-  integers from 30 to 1800, and the minimum is smaller. The range is what the
-  owner asked for.
+- `mode` is `delivery` by default. Write `full_review` only when the owner asks
+  for the paper review; the default loop never needs paper pages.
+- `duration` is written in every live run. `min_seconds` and `max_seconds` are
+  optional; write them only when the owner gave a length, as integers from 30
+  to 1800 with the minimum smaller. Never invent bounds the owner did not
+  give.
 - `ceiling_seconds` is the card's ceiling, `natural_seconds` its natural
-  length, `bar_budget` its bars. They are copied, never adjusted upward.
+  length, `bar_budget` its bars. They are copied, never adjusted upward here.
+  When the owner's hard limit is above the card's ceiling, keep the card's
+  ceiling and omit `max_seconds` unless you record a ceiling trade;
+  `arrange.py` can take the owner's hard limit on its own command line and
+  record the shorter-line trade (see `references/arrangement.md`).
 - `max_seconds` must not exceed `ceiling_seconds`. If it cannot be helped,
   record why in `duration.allow_long` and put the price in `style_decisions`.
 - `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
   `exclusion` or `example`. At least one line is `spine`. `text` is not empty.
 - `style_terms` is the ledger. Every style word ends `kept`, `adapted`,
   `scheduled` or `dropped`. `kept` names a target in `targets`; `adapted` names
-  a target and a reason; `scheduled` names the section and a reason; `dropped`
-  names the reason and what replaced it. A term never disappears.
+  a reason and may name a target (without one, the reason says what is
+  delivered instead); `scheduled` names the section and a reason; `dropped`
+  names the reason and what replaced it. A term never disappears. Keep words
+  like belting, call and response, massive choir, epic, symphonic metal and
+  electric oud in the ledger as `kept` targets or `scheduled` rows: the
+  composer's `arrange.py auto` reads this ledger to choose `epic_arc` over a
+  plain verse form.
 - `spine` is one sentence: the thing the negotiation cannot spend. Everything
   else in the style is currency.
 - `targets` uses the keys and ranges in `references/style_targets.md`. A target
   without a direction is not a target.
-- `waivers` names a craft test the words cannot carry, with the reason. A style
-  term is never waived; it has a row.
+- `waivers` is an optional note for full review, naming a craft test or target
+  the words cannot carry and the reason. Craft rows and targets are reports;
+  no waiver is needed to package. A target waiver must name a target in
+  `targets` and cannot sit beside a `kept` row for it. A style term is never
+  waived; it has a row.
 - `style_decisions` is the owner-facing note for a real choice. The ledger is
   complete on its own.
 - Every field in `assumed` appears in `assumptions` with the same value and a
   reason.
 
-Do not render the page. The song agent runs `render-brief` and
-`check-brief --require-parameters --require-duration` after you return.
+Do not render pages in delivery mode. The song agent checks the brief after you
+return; full review renders pages only when `mode` is `full_review`.
 
 ## The four ways this role goes wrong
 

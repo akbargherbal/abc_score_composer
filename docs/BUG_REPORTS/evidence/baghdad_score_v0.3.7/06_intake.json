@@ -1,0 +1,1796 @@
+{
+  "style": {
+    "raw": "",
+    "tags": [],
+    "maqam": "nahawand",
+    "mood": null,
+    "tempo_hint": 92,
+    "vocal_tags": [],
+    "instrument_tags": [],
+    "mood_tags": [],
+    "vocal_forward": false,
+    "tempo_default": 92,
+    "meter_default": "4/4",
+    "suggested_key": "Dm",
+    "tempo_placeholder": false
+  },
+  "sections": [
+    {
+      "index": 0,
+      "name": "Intro",
+      "key": "intro",
+      "kind": "intro",
+      "cues": "",
+      "lines": [
+        "intro.L1",
+        "intro.L2"
+      ],
+      "couplets": 1,
+      "syllables": 29,
+      "est_bars": 10,
+      "instrumental_before": 0,
+      "instrumental_after": 0,
+      "line_count": 2,
+      "bayts": 1
+    },
+    {
+      "index": 1,
+      "name": "Verse 1",
+      "key": "verse_1",
+      "kind": "verse",
+      "cues": "",
+      "lines": [
+        "verse_1.L1",
+        "verse_1.L2",
+        "verse_1.L3",
+        "verse_1.L4",
+        "verse_1.L5",
+        "verse_1.L6",
+        "verse_1.L7",
+        "verse_1.L8"
+      ],
+      "couplets": 4,
+      "syllables": 114,
+      "est_bars": 40,
+      "instrumental_before": 0,
+      "instrumental_after": 0,
+      "line_count": 8,
+      "bayts": 4
+    },
+    {
+      "index": 2,
+      "name": "Chorus",
+      "key": "chorus",
+      "kind": "chorus",
+      "cues": "",
+      "lines": [
+        "chorus.L1",
+        "chorus.L2"
+      ],
+      "couplets": 1,
+      "syllables": 29,
+      "est_bars": 10,
+      "instrumental_before": 0,
+      "instrumental_after": 0,
+      "line_count": 2,
+      "bayts": 1
+    },
+    {
+      "index": 3,
+      "name": "Verse 2",
+      "key": "verse_2",
+      "kind": "verse",
+      "cues": "",
+      "lines": [
+        "verse_2.L1",
+        "verse_2.L2",
+        "verse_2.L3",
+        "verse_2.L4",
+        "verse_2.L5",
+        "verse_2.L6",
+        "verse_2.L7",
+        "verse_2.L8"
+      ],
+      "couplets": 4,
+      "syllables": 113,
+      "est_bars": 40,
+      "instrumental_before": 0,
+      "instrumental_after": 0,
+      "line_count": 8,
+      "bayts": 4
+    },
+    {
+      "index": 4,
+      "name": "Chorus",
+      "key": "chorus_2",
+      "kind": "chorus",
+      "cues": "",
+      "lines": [
+        "chorus_2.L1",
+        "chorus_2.L2"
+      ],
+      "couplets": 1,
+      "syllables": 29,
+      "est_bars": 10,
+      "instrumental_before": 0,
+      "instrumental_after": 0,
+      "line_count": 2,
+      "bayts": 1
+    },
+    {
+      "index": 5,
+      "name": "Outro",
+      "key": "outro",
+      "kind": "outro",
+      "cues": "",
+      "lines": [
+        "outro.L1",
+        "outro.L2"
+      ],
+      "couplets": 1,
+      "syllables": 28,
+      "est_bars": 10,
+      "instrumental_before": 0,
+      "instrumental_after": 0,
+      "line_count": 2,
+      "bayts": 1
+    }
+  ],
+  "lines": [
+    {
+      "id": "intro.L1",
+      "section": "intro",
+      "section_name": "Intro",
+      "index": 1,
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "count": 14,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "intro.L2",
+      "section": "intro",
+      "section_name": "Intro",
+      "index": 2,
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 15,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L1",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 1,
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "count": 14,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L2",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 2,
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 15,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L3",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 3,
+      "text": "وَدَّعْتُهُ وَبِوُدِّي لَوْ يُوَدِّعُنِي",
+      "syllables": [
+        "وَ",
+        "دَّعْ",
+        "تُ",
+        "هُ",
+        "وَ",
+        "بِ",
+        "وُ",
+        "دِّي",
+        "لَوْ",
+        "يُ",
+        "وَ",
+        "دِّ",
+        "عُ",
+        "نِي"
+      ],
+      "count": 14,
+      "letters": 18,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 2,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L4",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 4,
+      "text": "صَفْوَ الْحَيَاةِ وَأَنِّي لَا أُوَدِّعُهُ",
+      "syllables": [
+        "صَفْ",
+        "وَ",
+        "الْ",
+        "حَ",
+        "يَ",
+        "اةِ",
+        "وَ",
+        "أَ",
+        "نِّي",
+        "لَا",
+        "أُ",
+        "وَ",
+        "دِّ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 15,
+      "letters": 20,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 2,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L5",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 5,
+      "text": "وَكَمْ تَشَفَّعَ بِي أَنْ لَا أُفَارِقَهُ",
+      "syllables": [
+        "وَ",
+        "كَمْ",
+        "تَ",
+        "شَ",
+        "فَّ",
+        "عَ",
+        "بِي",
+        "أَنْ",
+        "لَا",
+        "أُ",
+        "فَ",
+        "ارِ",
+        "قَ",
+        "هُ"
+      ],
+      "count": 14,
+      "letters": 19,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 3,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L6",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 6,
+      "text": "وَلِلضَّرُورَاتِ حَالٌ لَا تُشَفِّعُهُ",
+      "syllables": [
+        "وَ",
+        "لِ",
+        "لضَّ",
+        "رُ",
+        "ورَ",
+        "اتِ",
+        "حَ",
+        "الٌ",
+        "لَا",
+        "تُ",
+        "شَ",
+        "فِّ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 14,
+      "letters": 19,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 3,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L7",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 7,
+      "text": "وَكَمْ تَشَبَّثَ بِي يَوْمَ الرَّحِيلِ ضُحًى",
+      "syllables": [
+        "وَ",
+        "كَمْ",
+        "تَ",
+        "شَ",
+        "بَّ",
+        "ثَ",
+        "بِي",
+        "يَوْ",
+        "مَ",
+        "الرَّ",
+        "حِ",
+        "يلِ",
+        "ضُ",
+        "حًى"
+      ],
+      "count": 14,
+      "letters": 21,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 4,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_1.L8",
+      "section": "verse_1",
+      "section_name": "Verse 1",
+      "index": 8,
+      "text": "وَأَدْمُعِي مُسْتَهِلَّاتٌ وَأَدْمُعُهُ",
+      "syllables": [
+        "وَ",
+        "أَدْ",
+        "مُ",
+        "عِي",
+        "مُسْ",
+        "تَ",
+        "هِ",
+        "لَّ",
+        "اتٌ",
+        "وَ",
+        "أَدْ",
+        "مُ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 14,
+      "letters": 19,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 4,
+      "est_bars": 5
+    },
+    {
+      "id": "chorus.L1",
+      "section": "chorus",
+      "section_name": "Chorus",
+      "index": 1,
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "count": 14,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "chorus.L2",
+      "section": "chorus",
+      "section_name": "Chorus",
+      "index": 2,
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 15,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L1",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 1,
+      "text": "لَا أَكْذِبُ اللَّهَ ثَوْبُ الصَّبْرِ مُنْخَرِقٌ عَنِّي",
+      "syllables": [
+        "لَا",
+        "أَكْ",
+        "ذِ",
+        "بُ",
+        "اللَّ",
+        "هَ",
+        "ثَوْ",
+        "بُ",
+        "الصَّبْ",
+        "رِ",
+        "مُنْ",
+        "خَ",
+        "رِ",
+        "قٌ",
+        "عَ",
+        "نِّي"
+      ],
+      "count": 16,
+      "letters": 26,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L2",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 2,
+      "text": "بِفُرْقَتِهِ لَـٰكِنْ أُرَقِّعُهُ",
+      "syllables": [
+        "بِ",
+        "فُرْ",
+        "قَ",
+        "تِ",
+        "هِ",
+        "لَٰ",
+        "كِنْ",
+        "أُ",
+        "رَ",
+        "قِّ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 12,
+      "letters": 14,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L3",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 3,
+      "text": "إِنِّي أُوَسِّعُ عُذْرِي فِي جِنَايَتِهِ",
+      "syllables": [
+        "إِ",
+        "نِّي",
+        "أُ",
+        "وَ",
+        "سِّ",
+        "عُ",
+        "عُذْ",
+        "رِي",
+        "فِي",
+        "جِ",
+        "نَ",
+        "ايَ",
+        "تِ",
+        "هِ"
+      ],
+      "count": 14,
+      "letters": 19,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 2,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L4",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 4,
+      "text": "بِالْبَيْنِ عَنْهُ وَجُرْمِي لَا يُوَسِّعُهُ",
+      "syllables": [
+        "بِالْ",
+        "بَيْ",
+        "نِ",
+        "عَنْ",
+        "هُ",
+        "وَ",
+        "جُرْ",
+        "مِي",
+        "لَا",
+        "يُ",
+        "وَ",
+        "سِّ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 14,
+      "letters": 21,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 2,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L5",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 5,
+      "text": "أُعْطِيتُ مُلْكًا فَلَمْ أُحْسِنْ سِيَاسَتَهُ",
+      "syllables": [
+        "أُعْ",
+        "طِ",
+        "يتُ",
+        "مُلْ",
+        "كًا",
+        "فَ",
+        "لَمْ",
+        "أُحْ",
+        "سِنْ",
+        "سِ",
+        "يَ",
+        "اسَ",
+        "تَ",
+        "هُ"
+      ],
+      "count": 14,
+      "letters": 22,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 3,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L6",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 6,
+      "text": "وَكُلُّ مَنْ لَا يَسُوسُ الْمُلْكَ يُخْلَعُهُ",
+      "syllables": [
+        "وَ",
+        "كُ",
+        "لُّ",
+        "مَنْ",
+        "لَا",
+        "يَ",
+        "سُ",
+        "وسُ",
+        "الْ",
+        "مُلْ",
+        "كَ",
+        "يُخْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 15,
+      "letters": 21,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 3,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L7",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 7,
+      "text": "وَمَنْ غَدَا لَابِسًا ثَوْبَ النَّعِيمِ",
+      "syllables": [
+        "وَ",
+        "مَنْ",
+        "غَ",
+        "دَا",
+        "لَ",
+        "ابِ",
+        "سًا",
+        "ثَوْ",
+        "بَ",
+        "النَّ",
+        "عِ",
+        "يمِ"
+      ],
+      "count": 12,
+      "letters": 20,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 4,
+      "est_bars": 5
+    },
+    {
+      "id": "verse_2.L8",
+      "section": "verse_2",
+      "section_name": "Verse 2",
+      "index": 8,
+      "text": "بِلَا شُكْرٍ عَلَيْهِ فَإِنَّ اللَّهَ يَنْزِعُهُ",
+      "syllables": [
+        "بِ",
+        "لَا",
+        "شُكْ",
+        "رٍ",
+        "عَ",
+        "لَيْ",
+        "هِ",
+        "فَ",
+        "إِ",
+        "نَّ",
+        "اللَّ",
+        "هَ",
+        "يَنْ",
+        "زِ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 16,
+      "letters": 22,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 4,
+      "est_bars": 5
+    },
+    {
+      "id": "chorus_2.L1",
+      "section": "chorus_2",
+      "section_name": "Chorus",
+      "index": 1,
+      "text": "أَسْتَوْدِعُ اللَّهَ فِي بَغْدَادَ لِي قَمَرًا",
+      "syllables": [
+        "أَسْ",
+        "تَوْ",
+        "دِ",
+        "عُ",
+        "اللَّ",
+        "هَ",
+        "فِي",
+        "بَغْ",
+        "دَ",
+        "ادَ",
+        "لِي",
+        "قَ",
+        "مَ",
+        "رًا"
+      ],
+      "count": 14,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "chorus_2.L2",
+      "section": "chorus_2",
+      "section_name": "Chorus",
+      "index": 2,
+      "text": "بِالْكَرْخِ مِنْ فَلَكِ الْأَزْرَارِ مَطْلَعُهُ",
+      "syllables": [
+        "بِالْ",
+        "كَرْ",
+        "خِ",
+        "مِنْ",
+        "فَ",
+        "لَ",
+        "كِ",
+        "الْ",
+        "أَزْ",
+        "رَ",
+        "ارِ",
+        "مَطْ",
+        "لَ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 15,
+      "letters": 23,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "outro.L1",
+      "section": "outro",
+      "section_name": "Outro",
+      "index": 1,
+      "text": "وَمَنْ غَدَا لَابِسًا ثَوْبَ النَّعِيمِ",
+      "syllables": [
+        "وَ",
+        "مَنْ",
+        "غَ",
+        "دَا",
+        "لَ",
+        "ابِ",
+        "سًا",
+        "ثَوْ",
+        "بَ",
+        "النَّ",
+        "عِ",
+        "يمِ"
+      ],
+      "count": 12,
+      "letters": 20,
+      "estimated": false,
+      "ellipsis": false,
+      "role": "sadr",
+      "bayt": 1,
+      "est_bars": 5
+    },
+    {
+      "id": "outro.L2",
+      "section": "outro",
+      "section_name": "Outro",
+      "index": 2,
+      "text": "بِلَا شُكْرٍ عَلَيْهِ فَإِنَّ اللَّهَ يَنْزِعُهُ",
+      "syllables": [
+        "بِ",
+        "لَا",
+        "شُكْ",
+        "رٍ",
+        "عَ",
+        "لَيْ",
+        "هِ",
+        "فَ",
+        "إِ",
+        "نَّ",
+        "اللَّ",
+        "هَ",
+        "يَنْ",
+        "زِ",
+        "عُ",
+        "هُ"
+      ],
+      "count": 16,
+      "letters": 22,
+      "estimated": false,
+      "ellipsis": true,
+      "role": "ajuz",
+      "bayt": 1,
+      "est_bars": 5
+    }
+  ],
+  "line_plan": {
+    "schema": "line_plan/1",
+    "meter": "4/4",
+    "profile": "assets/line_plan_profile.json",
+    "lines": {
+      "intro.L1": {
+        "weights": "HHLLLLHHHLHLLH",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          4,
+          5,
+          5,
+          5
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "hold"
+      },
+      "intro.L2": {
+        "weights": "HHLHLLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_1.L1": {
+        "weights": "HHLLLLHHHLHLLH",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          4,
+          5,
+          5,
+          5
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "hold"
+      },
+      "verse_1.L2": {
+        "weights": "HHLHLLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_1.L3": {
+        "weights": "HHLLLLHHHLHLLH",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 8,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "hold"
+      },
+      "verse_1.L4": {
+        "weights": "HLHLHLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 9,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_1.L5": {
+        "weights": "LHLHLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "start": "pickup:1.0",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_1.L6": {
+        "weights": "LHLHHLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 8,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "rest:1.0"
+      },
+      "verse_1.L7": {
+        "weights": "LHLHLLHHLLHLLH",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5,
+          5
+        ],
+        "start": "pickup:1.0",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "hold"
+      },
+      "verse_1.L8": {
+        "weights": "LHLHHLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 9,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "chorus.L1": {
+        "weights": "HHLLLLHHHLHLLH",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          4,
+          5,
+          5,
+          5
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "hold"
+      },
+      "chorus.L2": {
+        "weights": "HHLHLLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_2.L1": {
+        "weights": "HHLLLLHLHLHLLHHH",
+        "words": [
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 14,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "hold"
+      },
+      "verse_2.L2": {
+        "weights": "LHLLLLHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_2.L3": {
+        "weights": "HHLHLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 8,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_2.L4": {
+        "weights": "HHLHLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 8,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_2.L5": {
+        "weights": "HHLHHLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_2.L6": {
+        "weights": "LHLHHLHLHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 5,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "rest:1.0"
+      },
+      "verse_2.L7": {
+        "weights": "LHLHHLHHLLHL",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          4
+        ],
+        "start": "pickup:1.0",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "verse_2.L8": {
+        "weights": "LHHHLHLLHLLLHLLL",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5
+        ],
+        "start": "pickup:1.0",
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "chorus_2.L1": {
+        "weights": "HHLLLLHHHLHLLH",
+        "words": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          4,
+          5,
+          5,
+          5
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "hold"
+      },
+      "chorus_2.L2": {
+        "weights": "HHLHLLLHHHLHLLL",
+        "words": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4
+        ],
+        "start": "on_beat",
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "outro.L1": {
+        "weights": "LHLHHLHHLLHL",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          4
+        ],
+        "start": "pickup:1.0",
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      },
+      "outro.L2": {
+        "weights": "LHHHLHLLHLLLHLLL",
+        "words": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5
+        ],
+        "start": "pickup:1.0",
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0
+          }
+        ],
+        "ending": "run"
+      }
+    },
+    "summary": {
+      "lines": 24,
+      "start_with_rest": 6,
+      "start_with_rest_share": 0.25,
+      "inner_breath_lines": 24,
+      "inner_breath_share": 1.0,
+      "ending_rest": 2,
+      "ending_hold": 7,
+      "ending_run": 15,
+      "ending_rest_share": 0.083
+    }
+  },
+  "totals": {
+    "lines": 24,
+    "bayts": 12,
+    "syllables": 342,
+    "letters": 507,
+    "est_bars": 96,
+    "sections": 6,
+    "estimated_lines": 0
+  },
+  "duration": {
+    "letters": 507,
+    "cap_seconds": 270,
+    "cap_minutes": 4.5,
+    "cap_bars": 104,
+    "p95_seconds": 269.59,
+    "p95_minutes": 4.49,
+    "p95_bars": 104,
+    "p95_quantile": 0.95,
+    "tempo": 92,
+    "meter": "4/4",
+    "seconds_per_letter": 0.371,
+    "source": "arabmaqamrock: natural cap 0.371 s/letter (maximum); p95 upper bound 111.1 + 0.3126*N",
+    "max_seconds": 265,
+    "min_seconds": 210,
+    "fit": "form_plan",
+    "tempo_auto": false,
+    "skeleton_bars_before": 120,
+    "skeleton_bars": 96,
+    "trimmed": 0,
+    "window_status": "window",
+    "window": {
+      "letters": 507,
+      "raw_s": 269.59,
+      "cap_s": 270,
+      "max_s": 265,
+      "min_s": 210,
+      "quantile": 0.95,
+      "margin_s": 5,
+      "floor_frac": 0.2
+    },
+    "bars_delta": -8,
+    "ceiling_seconds": 265,
+    "skeleton_seconds": 250.4,
+    "over": 0.0,
+    "over_bars": 0
+  },
+  "form_plan": {
+    "schema": "form_plan/1",
+    "sections": [
+      {
+        "id": "intro",
+        "name": "Intro",
+        "kind": "intro",
+        "source": "intro",
+        "bars": 8,
+        "vocal_bars": 8
+      },
+      {
+        "id": "verse_1",
+        "name": "Verse 1",
+        "kind": "verse",
+        "source": "verse_1",
+        "bars": 32,
+        "vocal_bars": 32
+      },
+      {
+        "id": "chorus",
+        "name": "Chorus",
+        "kind": "chorus",
+        "source": "chorus",
+        "bars": 8,
+        "vocal_bars": 8
+      },
+      {
+        "id": "verse_2",
+        "name": "Verse 2",
+        "kind": "verse",
+        "source": "verse_2",
+        "bars": 32,
+        "vocal_bars": 32
+      },
+      {
+        "id": "chorus_2",
+        "name": "Chorus 2",
+        "kind": "chorus",
+        "source": "chorus_2",
+        "bars": 8,
+        "vocal_bars": 8,
+        "copy_from": "chorus",
+        "tag_from_bar": 5
+      },
+      {
+        "id": "outro",
+        "name": "Outro",
+        "kind": "outro",
+        "source": "outro",
+        "bars": 8,
+        "vocal_bars": 8
+      }
+    ],
+    "keep_bars": {
+      "reason": "4 sung bars per line to fit the ceiling"
+    }
+  },
+  "density": {
+    "warnings": [
+      {
+        "line": "intro.L1",
+        "section": "intro",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "intro.L2",
+        "section": "intro",
+        "syllables": 15,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L1",
+        "section": "verse_1",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L2",
+        "section": "verse_1",
+        "syllables": 15,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L3",
+        "section": "verse_1",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L4",
+        "section": "verse_1",
+        "syllables": 15,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L5",
+        "section": "verse_1",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L6",
+        "section": "verse_1",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L7",
+        "section": "verse_1",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_1.L8",
+        "section": "verse_1",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "chorus.L1",
+        "section": "chorus",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "chorus.L2",
+        "section": "chorus",
+        "syllables": 15,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_2.L2",
+        "section": "verse_2",
+        "syllables": 12,
+        "bars": 3,
+        "budget": 5
+      },
+      {
+        "line": "verse_2.L3",
+        "section": "verse_2",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_2.L4",
+        "section": "verse_2",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_2.L5",
+        "section": "verse_2",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_2.L6",
+        "section": "verse_2",
+        "syllables": 15,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "verse_2.L7",
+        "section": "verse_2",
+        "syllables": 12,
+        "bars": 3,
+        "budget": 5
+      },
+      {
+        "line": "chorus_2.L1",
+        "section": "chorus_2",
+        "syllables": 14,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "chorus_2.L2",
+        "section": "chorus_2",
+        "syllables": 15,
+        "bars": 4,
+        "budget": 5
+      },
+      {
+        "line": "outro.L1",
+        "section": "outro",
+        "syllables": 12,
+        "bars": 3,
+        "budget": 5
+      }
+    ],
+    "errors": [],
+    "allowed": "4 sung bars per line to fit the ceiling"
+  }
+}

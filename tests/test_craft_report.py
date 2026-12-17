@@ -31,7 +31,7 @@ def run(args):
 def card_rows(text: str) -> dict[str, dict]:
     rows = {}
     for line in text.splitlines():
-        hit = re.match(r"CRAFT\s+(\w+)\s+(PASS|FAIL|WAIVED)\s+(.*)", line)
+        hit = re.match(r"CRAFT\s+(\w+)\s+(PASS|BELOW|WAIVED)\s+(.*)", line)
         if hit:
             rows[hit.group(1)] = {"status": hit.group(2),
                                   "detail": hit.group(3)}
@@ -74,29 +74,30 @@ def test_the_reviewed_pack_fails_the_faults_the_owner_heard():
         assert "NOTATION OK" in p.stdout
         assert "CRAFT not checked" not in p.stdout
         rows = card_rows(p.stdout)
-        assert rows["phrasing"]["status"] == "FAIL"
-        assert rows["variation"]["status"] == "FAIL"
-        assert rows["counterpoint"]["status"] == "FAIL"
+        assert rows["phrasing"]["status"] == "BELOW"
+        assert rows["variation"]["status"] == "BELOW"
+        assert rows["counterpoint"]["status"] == "BELOW"
         assert rows["tessitura"]["status"] == "PASS"
         assert rows["climax"]["status"] == "PASS"
-        assert rows["melisma"]["status"] == "FAIL"
+        assert rows["melisma"]["status"] == "BELOW"
         assert "1.08 notes per syllable" in rows["melisma"]["detail"]
         assert "0.65 distinct bars" in rows["variation"]["detail"]
-        assert "3 pass / 4 fail / 0 waived" in p.stdout
+        assert "3 pass / 4 below / 0 waived" in p.stdout
 
         data = load(craft)
         assert data["schema"] == "craft/1"
         assert data["checked"] is True
-        assert data["summary"] == {"pass": 3, "fail": 4, "waived": 0}
+        assert data["summary"] == {"pass": 3, "below": 4, "waived": 0}
         assert {row["test"] for row in data["tests"]} >= {
             "phrasing", "tessitura", "variation", "counterpoint", "climax",
             "melisma", "chorus_lift"}
 
 
-def test_the_reviewed_pack_fails_strict():
+def test_the_reviewed_pack_reports_below_strict_without_failing():
     p = inspect(os.path.join(REVIEW, "song.abc"),
                 os.path.join(REVIEW, "song.report.json"), None, "--strict")
-    assert p.returncode == 1
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "BELOW" in p.stdout
 
 
 def test_the_corrected_pack_passes_every_test_and_target():
@@ -110,7 +111,7 @@ def test_the_corrected_pack_passes_every_test_and_target():
         assert all(row["status"] == "PASS" for row in rows.values())
         assert "1 returning cell(s)" in rows["variation"]["detail"]
         assert "eligible section(s) checked" in rows["counterpoint"]["detail"]
-        assert load(craft)["summary"] == {"pass": 7, "fail": 0, "waived": 0}
+        assert load(craft)["summary"] == {"pass": 7, "below": 0, "waived": 0}
 
 
 def test_the_good_pack_reports_one_return():
@@ -140,7 +141,7 @@ def test_a_pack_without_a_return_fails_variation():
         p = inspect(abc, report, craft)
         assert p.returncode == 0, p.stdout + p.stderr
         rows = card_rows(p.stdout)
-        assert rows["variation"]["status"] == "FAIL"
+        assert rows["variation"]["status"] == "BELOW"
         assert "0 returning cell(s)" in rows["variation"]["detail"]
         assert "0.98 distinct bars" in rows["variation"]["detail"]
 
@@ -180,14 +181,14 @@ def test_a_waiver_lifts_one_fail_and_prints_the_reason():
         assert row["why"] == "the owner asked for no stop in the chorus"
 
 
-def test_an_edited_target_or_waiver_fails_strict():
+def test_an_edited_target_or_waiver_is_reported_not_gated():
     with tempfile.TemporaryDirectory() as tmp:
         abc, report, craft = copy_good(tmp)
         data = load(report)
         data["meta"]["targets"]["melisma"] = 2.0
         write(report, data)
         p = inspect(abc, report, craft, "--strict")
-        assert p.returncode == 1
+        assert p.returncode == 0, p.stdout + p.stderr
         assert "TARGET edited" in p.stdout
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -197,8 +198,27 @@ def test_an_edited_target_or_waiver_fails_strict():
             {"kind": "test", "name": "phrasing", "why": "added later"}]
         write(report, data)
         p = inspect(abc, report, craft, "--strict")
-        assert p.returncode == 1
+        assert p.returncode == 0, p.stdout + p.stderr
         assert "warrant edited" in p.stdout
+
+
+def test_changing_leftover_beats_alone_does_not_change_the_craft_gate():
+    with tempfile.TemporaryDirectory() as tmp:
+        abc, report, craft = copy_good(tmp)
+        baseline = inspect(abc, report, craft, "--strict")
+        assert baseline.returncode == 0, baseline.stdout + baseline.stderr
+        before = load(craft)
+        data = load(report)
+        for row in data.get("line_map") or []:
+            row["leftover_beats"] = 99.0
+        write(report, data)
+        changed_craft = os.path.join(tmp, "craft2.json")
+        p = inspect(abc, report, changed_craft, "--strict")
+        assert p.returncode == 0, p.stdout + p.stderr
+        after = load(changed_craft)
+        assert after["summary"] == before["summary"]
+        assert [(row["test"], row["status"]) for row in after["tests"]] == (
+            [(row["test"], row["status"]) for row in before["tests"]])
 
 
 def test_craft_json_is_written_beside_the_report():

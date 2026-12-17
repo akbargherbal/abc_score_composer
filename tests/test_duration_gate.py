@@ -46,7 +46,7 @@ def run_gate(tmp, paths, duration):
 
 
 class DurationGateTests(unittest.TestCase):
-    def test_over_the_ceiling_fails_with_the_bars_to_cut(self):
+    def test_over_the_ceiling_fails_with_the_extra_bars(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = write_song(tmp)
             p = run_gate(tmp, paths, {"ceiling_seconds": 12})
@@ -55,7 +55,7 @@ class DurationGateTests(unittest.TestCase):
             self.assertIn("27 s", p.stdout)
             self.assertIn("ceiling is 12 s", p.stdout)
             self.assertIn("+15 s", p.stdout)
-            self.assertIn("Cut about 4 bars", p.stdout)
+            self.assertIn("Trim about 4 non-vocal bars", p.stdout)
 
     def test_a_recorded_reason_is_the_one_way_past(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,6 +65,28 @@ class DurationGateTests(unittest.TestCase):
                 "allow_long": "the owner asked for a long tail",
             })
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_a_longer_ceiling_trade_is_the_new_way_past(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_song(tmp)
+            p = run_gate(tmp, paths, {
+                "ceiling_seconds": 12,
+                "trade": {
+                    "kind": "longer_ceiling",
+                    "reason": "the owner asked for a long tail",
+                    "old": "12 s ceiling",
+                    "new": "27 s",
+                    "accepted_by": "owner",
+                },
+            })
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_duration_over_names_the_trade_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_song(tmp)
+            p = run_gate(tmp, paths, {"ceiling_seconds": 12})
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("duration.trade", p.stdout)
 
     def test_under_the_ceiling_is_silent(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,26 @@
+{"at": "2026-12-17T05:02:52Z", "inputs": {"brief.json": "048c7115eaf69d11b781b77448b9b20d4d1c125d815621b0f1c778e6f45c0747", "lyrics.txt": "0e7cf67be87c6404ff58fbf48913d6e72f9c8a42972d3d121c88c693075a840d", "lyrics_working.txt": "0e7cf67be87c6404ff58fbf48913d6e72f9c8a42972d3d121c88c693075a840d"}, "schema": "trace/1", "tool": "package_out.py", "version": "0.3.10"}
+{"bytes": 2314, "file": "00_lyrics.txt", "role": "slot", "sha256": "0e7cf67be87c6404ff58fbf48913d6e72f9c8a42972d3d121c88c693075a840d"}
+{"bytes": 2314, "file": "01_lyrics_working.txt", "role": "slot", "sha256": "0e7cf67be87c6404ff58fbf48913d6e72f9c8a42972d3d121c88c693075a840d"}
+{"bytes": 2230, "file": "02_brief.json", "role": "slot", "sha256": "048c7115eaf69d11b781b77448b9b20d4d1c125d815621b0f1c778e6f45c0747"}
+{"bytes": 1467, "file": "02_brief.md", "role": "slot", "sha256": "d92d76562501616cad028afd1c3c9243f0ef7e11ce272736898ecfb65abbdff3"}
+{"bytes": 1385, "file": "03_shape.json", "role": "slot", "sha256": "cd73fde2211c60da4ebcc726819ced2b97c2426e4e7ae65bb0c815c8eae91837"}
+{"bytes": 802, "file": "03_shape.md", "role": "slot", "sha256": "db3f0f93c2a8d69790e65f464057138791fb43058d1f940421f2e9844e6a7343"}
+{"bytes": 1618, "file": "04_form_plan.json", "role": "slot", "sha256": "9f05fc2faaa2f87d6a0d9e6671efd985671cb4fd5d2e9e61973ecde78715ced3"}
+{"bytes": 2649, "file": "04_plan.json", "role": "slot", "sha256": "7d81838cf18098527b586f21d00285fc521f177074a1fd4f9daea68e06f04627"}
+{"bytes": 20077, "file": "05_lyrics_scan.json", "role": "slot", "sha256": "02cc59ce46602fba5f9ea3b76606fed17a5d762aa02768029aeba338ddfe6589"}
+{"bytes": 36246, "file": "06_intake.json", "role": "slot", "sha256": "403e7cb665471133a9cc2388ebf9033fb4beecd14f27b1bf66e4dcb362ea3cdc"}
+{"bytes": 4138, "file": "07_blueprint_skeleton.json", "role": "slot", "sha256": "46cfe993a12fb9f13682d3bed07c0a02c2cff0987172cc3b234fa13025aa0a00"}
+{"bytes": 16687, "file": "08_fill.json", "role": "slot", "sha256": "8905bde92cabb0380b2eeca3b70ee3203f07510bc8fa26f749c13ef943ab0f06"}
+{"bytes": 4861, "file": "09_song.abc", "role": "slot", "sha256": "03e6ab82a9d90ea2ab6e855b1e574fd208a1b4e5cfd3b5a46603c002c99089a1"}
+{"bytes": 26737, "file": "10_song.report.json", "role": "slot", "sha256": "de45ff5252c626f768c975e16b108fe3afe6c5a3f3f3d15e16f12b3c435ab429"}
+{"bytes": 22661, "file": "10_craft.json", "role": "slot", "sha256": "fd753915de16bfce26c7e8d841db83ca63e7d20850a7ca5748d42260c3b14f3a"}
+{"bytes": 6557, "file": "11_song.validation.abc", "role": "slot", "sha256": "490e491272eea92cb3ce47f27d9d404a2e2b4961a06a3cee10ad0e0c74d32568"}
+{"bytes": 427, "file": "12_record.json", "role": "slot", "sha256": "f08737bff8a949fc8f4a35546b18feb1dd5339c544d09b92a2dc6623b39c174d"}
+{"bytes": 332, "file": "12_record.md", "role": "slot", "sha256": "ff168d5cecaa807d9f1aaee195a00cdc905efdc8ce98dedf9416d2c83a22ac75"}
+{"bytes": 22160, "file": "13_read_back.json", "role": "slot", "sha256": "da99fe0d442399b1d17eec17a9cb2ad01dc0731cd06970982d668958b942c1e6"}
+{"bytes": 1718, "file": "13_read_back.md", "role": "slot", "sha256": "afe2c3ea2df969b6ef38c055d6dd6bfeb0a7127838c7a80de9c259bc2a90675e"}
+{"bytes": 2, "file": "14_provenance.json", "role": "slot", "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+{"bytes": 393, "file": "16_work/go.sh", "role": "agent", "sha256": "27e1898455f7ed7db00e670cd0bd8fb8d95f0ab62358abe6fa770fbb65f7d814"}
+{"bytes": 2533, "file": "16_work/mk.py", "role": "agent", "sha256": "db0b6a8f92e30061ad98b13b44aa4fa16e4ab48588319c26b58c2aaa14dbb6b4"}
+{"bytes": 5227, "file": "16_work/scaffold_fill.py", "role": "agent", "sha256": "71f82bb1a010e9c94759779b8a36f7aa6c3504ef5cc601242beff91ed9563a04"}
+{"bytes": 911, "file": "16_work/setplan.py", "role": "agent", "sha256": "1f4bd2cf0e2e819cc66e06a82d85055c089e056241c5f4809df27dfe5b7d4ddf"}

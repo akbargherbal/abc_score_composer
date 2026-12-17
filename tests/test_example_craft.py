@@ -36,7 +36,7 @@ def test_the_craft_example_passes_all_five_tests(tmp_path):
     p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
              "--report", report, "--strict"])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "CRAFT 5 pass / 0 fail / 0 waived" in p.stdout
+    assert "CRAFT 5 pass / 0 below / 0 waived" in p.stdout
     assert "CRAFT variation     PASS" in p.stdout
     assert "returning cell(s)" in p.stdout
 

@@ -1,0 +1,210 @@
+{
+ "schema": "plan/1",
+ "form": "intro verse chorus verse chorus outro",
+ "sections": [
+  {
+   "id": "intro",
+   "mean_pitch": 65,
+   "texture": "sparse: one clean guitar, answers only",
+   "voices": [
+    "voc",
+    "oud"
+   ],
+   "second_voice": "answer"
+  },
+  {
+   "id": "verse_1",
+   "mean_pitch": 67,
+   "texture": "tender: voice alone, oud answers at line ends",
+   "voices": [
+    "voc",
+    "oud"
+   ],
+   "second_voice": "answer"
+  },
+  {
+   "id": "chorus",
+   "mean_pitch": 73,
+   "texture": "full: rhythm-guitar drive under a high voice",
+   "voices": [
+    "voc",
+    "oud"
+   ],
+   "second_voice": "pedal"
+  },
+  {
+   "id": "verse_2",
+   "mean_pitch": 68,
+   "texture": "medium: voice and oud answering",
+   "voices": [
+    "voc",
+    "oud"
+   ],
+   "second_voice": "answer"
+  },
+  {
+   "id": "chorus_2",
+   "mean_pitch": 72,
+   "texture": "full: rhythm-guitar drive under a high voice",
+   "voices": [
+    "voc",
+    "oud"
+   ],
+   "second_voice": "pedal"
+  },
+  {
+   "id": "outro",
+   "mean_pitch": 56,
+   "texture": "bare: deep voice and oud answers",
+   "voices": [
+    "voc",
+    "oud"
+   ],
+   "second_voice": "answer"
+  }
+ ],
+ "lines": [
+  {
+   "id": "intro.L1",
+   "cadence": "open",
+   "end_degree": "b3"
+  },
+  {
+   "id": "intro.L2",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "verse_1.L1",
+   "cadence": "suspended",
+   "end_degree": "2"
+  },
+  {
+   "id": "verse_1.L2",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "verse_1.L3",
+   "cadence": "open",
+   "end_degree": "5"
+  },
+  {
+   "id": "verse_1.L4",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "verse_1.L5",
+   "cadence": "open",
+   "end_degree": "5"
+  },
+  {
+   "id": "verse_1.L6",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "verse_1.L7",
+   "cadence": "half",
+   "end_degree": "4"
+  },
+  {
+   "id": "verse_1.L8",
+   "cadence": "open",
+   "end_degree": "5"
+  },
+  {
+   "id": "chorus.L1",
+   "cadence": "open",
+   "end_degree": "5"
+  },
+  {
+   "id": "chorus.L2",
+   "cadence": "open",
+   "end_degree": "b7"
+  },
+  {
+   "id": "verse_2.L1",
+   "cadence": "suspended",
+   "end_degree": "2"
+  },
+  {
+   "id": "verse_2.L2",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "verse_2.L3",
+   "cadence": "open",
+   "end_degree": "b6"
+  },
+  {
+   "id": "verse_2.L4",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "verse_2.L5",
+   "cadence": "half",
+   "end_degree": "4"
+  },
+  {
+   "id": "verse_2.L6",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "verse_2.L7",
+   "cadence": "open",
+   "end_degree": "b3"
+  },
+  {
+   "id": "verse_2.L8",
+   "cadence": "open",
+   "end_degree": "5"
+  },
+  {
+   "id": "chorus_2.L1",
+   "cadence": "open",
+   "end_degree": "5"
+  },
+  {
+   "id": "chorus_2.L2",
+   "cadence": "close",
+   "end_degree": "1"
+  },
+  {
+   "id": "outro.L1",
+   "cadence": "open",
+   "end_degree": "b3-"
+  },
+  {
+   "id": "outro.L2",
+   "cadence": "close",
+   "end_degree": "1-"
+  }
+ ],
+ "hook": {
+  "bars": [
+   45,
+   46,
+   47,
+   48
+  ],
+  "statements": [
+   {
+    "bar": 45,
+    "change": "none"
+   },
+   {
+    "bar": 85,
+    "change": "tail"
+   }
+  ]
+ },
+ "climax": {
+  "bar": 47,
+  "prepared_by": "verse_1"
+ }
+}

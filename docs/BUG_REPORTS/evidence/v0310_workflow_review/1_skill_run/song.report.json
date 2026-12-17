@@ -1,0 +1,1194 @@
+{
+  "abc_bytes": 4861,
+  "alignment": {
+    "bars_with_syl": 140,
+    "lines_total": 28,
+    "missing_lines": [],
+    "partial_lines": [],
+    "syllables_used": 385,
+    "vocal_bars": 140
+  },
+  "auto_breath": [],
+  "bars": 152,
+  "duration": {
+    "allow_long": "28 full hemistichs need about 136 sung bars; no tempo in 90-110 fits the 275 s ceiling",
+    "bars_delta": 24,
+    "cap_bars": 128,
+    "cap_minutes": 4.67,
+    "cap_seconds": 280,
+    "ceiling_seconds": 275,
+    "file_seconds": 340.0,
+    "fit": "form_plan",
+    "letters": 554,
+    "max_seconds": 275,
+    "meter": "4/4",
+    "min_seconds": 220,
+    "over": 62.8,
+    "over_bars": 28,
+    "p95_bars": 128,
+    "p95_minutes": 4.74,
+    "p95_quantile": 0.95,
+    "p95_seconds": 284.28,
+    "predicted_seconds": 337.8,
+    "seconds_per_letter": 0.371,
+    "skeleton_bars": 152,
+    "skeleton_bars_before": 136,
+    "skeleton_seconds": 337.8,
+    "source": "arabmaqamrock: natural cap 0.371 s/letter (maximum); p95 upper bound 111.1 + 0.3126*N",
+    "tempo": 108,
+    "tempo_auto": false,
+    "trimmed": 0,
+    "window": {
+      "cap_s": 280,
+      "floor_frac": 0.2,
+      "letters": 554,
+      "margin_s": 5,
+      "max_s": 275,
+      "min_s": 220,
+      "quantile": 0.95,
+      "raw_s": 284.28
+    },
+    "window_status": "window"
+  },
+  "errors": [],
+  "fill_bytes": 16687,
+  "fill_to_abc_ratio": 3.433,
+  "ins_notes": 821,
+  "line_map": [
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 7,
+      "end_pitch": 67,
+      "end_rest": 1.0,
+      "kind": "intro",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "intro.L1",
+      "lyric_count": 14,
+      "median": 67,
+      "melisma": 1.43,
+      "notes": 20,
+      "role": "sadr",
+      "section": "intro",
+      "start_bar": 3,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 12,
+      "end_pitch": 65,
+      "end_rest": 1.0,
+      "kind": "intro",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "intro.L2",
+      "lyric_count": 13,
+      "median": 67,
+      "melisma": 1.46,
+      "notes": 19,
+      "role": "ajuz",
+      "section": "intro",
+      "start_bar": 8,
+      "sung_beats": 18.0,
+      "syllables": 13
+    },
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 18,
+      "end_pitch": 67,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L1",
+      "lyric_count": 14,
+      "median": 67,
+      "melisma": 1.43,
+      "notes": 20,
+      "role": "sadr",
+      "section": "verse_1",
+      "start_bar": 14,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 23,
+      "end_pitch": 62,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L2",
+      "lyric_count": 13,
+      "median": 65,
+      "melisma": 1.54,
+      "notes": 20,
+      "role": "ajuz",
+      "section": "verse_1",
+      "start_bar": 19,
+      "sung_beats": 18.0,
+      "syllables": 13
+    },
+    {
+      "bars": 5,
+      "bayt": 2,
+      "box_beats": 20.0,
+      "end_bar": 28,
+      "end_pitch": 70,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L3",
+      "lyric_count": 14,
+      "median": 69,
+      "melisma": 1.57,
+      "notes": 22,
+      "role": "sadr",
+      "section": "verse_1",
+      "start_bar": 24,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 2,
+      "box_beats": 20.0,
+      "end_bar": 33,
+      "end_pitch": 62,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L4",
+      "lyric_count": 15,
+      "median": 67,
+      "melisma": 1.6,
+      "notes": 24,
+      "role": "ajuz",
+      "section": "verse_1",
+      "start_bar": 29,
+      "sung_beats": 18.0,
+      "syllables": 15
+    },
+    {
+      "bars": 5,
+      "bayt": 3,
+      "box_beats": 20.0,
+      "end_bar": 38,
+      "end_pitch": 69,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L5",
+      "lyric_count": 14,
+      "median": 69,
+      "melisma": 1.57,
+      "notes": 22,
+      "role": "sadr",
+      "section": "verse_1",
+      "start_bar": 34,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 3,
+      "box_beats": 20.0,
+      "end_bar": 43,
+      "end_pitch": 62,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L6",
+      "lyric_count": 15,
+      "median": 67,
+      "melisma": 1.4,
+      "notes": 21,
+      "role": "ajuz",
+      "section": "verse_1",
+      "start_bar": 39,
+      "sung_beats": 18.0,
+      "syllables": 15
+    },
+    {
+      "bars": 5,
+      "bayt": 4,
+      "box_beats": 20.0,
+      "end_bar": 48,
+      "end_pitch": 63,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L7",
+      "lyric_count": 14,
+      "median": 65,
+      "melisma": 1.36,
+      "notes": 19,
+      "role": "sadr",
+      "section": "verse_1",
+      "start_bar": 44,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 4,
+      "box_beats": 20.0,
+      "end_bar": 53,
+      "end_pitch": 62,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_1.L8",
+      "lyric_count": 14,
+      "median": 63,
+      "melisma": 1.5,
+      "notes": 21,
+      "role": "ajuz",
+      "section": "verse_1",
+      "start_bar": 49,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 60,
+      "end_pitch": 70,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L1",
+      "lyric_count": 14,
+      "median": 69,
+      "melisma": 1.5,
+      "notes": 21,
+      "role": "sadr",
+      "section": "verse_2",
+      "start_bar": 56,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 65,
+      "end_pitch": 67,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L2",
+      "lyric_count": 13,
+      "median": 69,
+      "melisma": 1.77,
+      "notes": 23,
+      "role": "ajuz",
+      "section": "verse_2",
+      "start_bar": 61,
+      "sung_beats": 18.0,
+      "syllables": 13
+    },
+    {
+      "bars": 5,
+      "bayt": 2,
+      "box_beats": 20.0,
+      "end_bar": 70,
+      "end_pitch": 70,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L3",
+      "lyric_count": 14,
+      "median": 70,
+      "melisma": 1.57,
+      "notes": 22,
+      "role": "sadr",
+      "section": "verse_2",
+      "start_bar": 66,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 2,
+      "box_beats": 20.0,
+      "end_bar": 75,
+      "end_pitch": 67,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L4",
+      "lyric_count": 14,
+      "median": 69,
+      "melisma": 1.71,
+      "notes": 24,
+      "role": "ajuz",
+      "section": "verse_2",
+      "start_bar": 71,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 3,
+      "box_beats": 20.0,
+      "end_bar": 80,
+      "end_pitch": 69,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L5",
+      "lyric_count": 14,
+      "median": 70,
+      "melisma": 1.5,
+      "notes": 21,
+      "role": "sadr",
+      "section": "verse_2",
+      "start_bar": 76,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 3,
+      "box_beats": 20.0,
+      "end_bar": 85,
+      "end_pitch": 67,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L6",
+      "lyric_count": 13,
+      "median": 69,
+      "melisma": 1.54,
+      "notes": 20,
+      "role": "ajuz",
+      "section": "verse_2",
+      "start_bar": 81,
+      "sung_beats": 18.0,
+      "syllables": 13
+    },
+    {
+      "bars": 5,
+      "bayt": 4,
+      "box_beats": 20.0,
+      "end_bar": 90,
+      "end_pitch": 69,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L7",
+      "lyric_count": 16,
+      "median": 70,
+      "melisma": 1.5,
+      "notes": 24,
+      "role": "sadr",
+      "section": "verse_2",
+      "start_bar": 86,
+      "sung_beats": 18.0,
+      "syllables": 16
+    },
+    {
+      "bars": 5,
+      "bayt": 4,
+      "box_beats": 20.0,
+      "end_bar": 95,
+      "end_pitch": 62,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_2.L8",
+      "lyric_count": 12,
+      "median": 65,
+      "melisma": 1.75,
+      "notes": 21,
+      "role": "ajuz",
+      "section": "verse_2",
+      "start_bar": 91,
+      "sung_beats": 18.0,
+      "syllables": 12
+    },
+    {
+      "bars": 6,
+      "bayt": 1,
+      "box_beats": 24.0,
+      "end_bar": 105,
+      "end_pitch": 69,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L1",
+      "lyric_count": 13,
+      "median": 72,
+      "melisma": 1.46,
+      "notes": 19,
+      "role": "sadr",
+      "section": "verse_3",
+      "start_bar": 100,
+      "sung_beats": 22.0,
+      "syllables": 13
+    },
+    {
+      "bars": 6,
+      "bayt": 1,
+      "box_beats": 24.0,
+      "end_bar": 111,
+      "end_pitch": 69,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L2",
+      "lyric_count": 14,
+      "median": 69,
+      "melisma": 1.5,
+      "notes": 21,
+      "role": "ajuz",
+      "section": "verse_3",
+      "start_bar": 106,
+      "sung_beats": 22.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 2,
+      "box_beats": 20.0,
+      "end_bar": 116,
+      "end_pitch": 69,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L3",
+      "lyric_count": 14,
+      "median": 70,
+      "melisma": 1.43,
+      "notes": 20,
+      "role": "sadr",
+      "section": "verse_3",
+      "start_bar": 112,
+      "sung_beats": 18.0,
+      "syllables": 14
+    },
+    {
+      "bars": 5,
+      "bayt": 2,
+      "box_beats": 20.0,
+      "end_bar": 121,
+      "end_pitch": 67,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L4",
+      "lyric_count": 15,
+      "median": 69,
+      "melisma": 1.27,
+      "notes": 19,
+      "role": "ajuz",
+      "section": "verse_3",
+      "start_bar": 117,
+      "sung_beats": 18.0,
+      "syllables": 15
+    },
+    {
+      "bars": 5,
+      "bayt": 3,
+      "box_beats": 20.0,
+      "end_bar": 126,
+      "end_pitch": 74,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L5",
+      "lyric_count": 15,
+      "median": 72,
+      "melisma": 1.53,
+      "notes": 23,
+      "role": "sadr",
+      "section": "verse_3",
+      "start_bar": 122,
+      "sung_beats": 18.0,
+      "syllables": 15
+    },
+    {
+      "bars": 5,
+      "bayt": 3,
+      "box_beats": 20.0,
+      "end_bar": 131,
+      "end_pitch": 72,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L6",
+      "lyric_count": 16,
+      "median": 72,
+      "melisma": 1.5,
+      "notes": 24,
+      "role": "ajuz",
+      "section": "verse_3",
+      "start_bar": 127,
+      "sung_beats": 18.0,
+      "syllables": 16
+    },
+    {
+      "bars": 4,
+      "bayt": 4,
+      "box_beats": 16.0,
+      "end_bar": 135,
+      "end_pitch": 70,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L7",
+      "lyric_count": 11,
+      "median": 69,
+      "melisma": 1.55,
+      "notes": 17,
+      "role": "sadr",
+      "section": "verse_3",
+      "start_bar": 132,
+      "sung_beats": 14.0,
+      "syllables": 11
+    },
+    {
+      "bars": 4,
+      "bayt": 4,
+      "box_beats": 16.0,
+      "end_bar": 139,
+      "end_pitch": 63,
+      "end_rest": 1.0,
+      "kind": "verse",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "verse_3.L8",
+      "lyric_count": 13,
+      "median": 67,
+      "melisma": 1.46,
+      "notes": 19,
+      "role": "ajuz",
+      "section": "verse_3",
+      "start_bar": 136,
+      "sung_beats": 14.0,
+      "syllables": 13
+    },
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 145,
+      "end_pitch": 63,
+      "end_rest": 1.0,
+      "kind": "outro",
+      "lead_rest": 0.0,
+      "leftover_beats": 2.0,
+      "line": "outro.L1",
+      "lyric_count": 11,
+      "median": 62,
+      "melisma": 1.55,
+      "notes": 17,
+      "role": "sadr",
+      "section": "outro",
+      "start_bar": 141,
+      "sung_beats": 18.0,
+      "syllables": 11
+    },
+    {
+      "bars": 5,
+      "bayt": 1,
+      "box_beats": 20.0,
+      "end_bar": 150,
+      "end_pitch": 62,
+      "end_rest": 2.0,
+      "kind": "outro",
+      "lead_rest": 0.0,
+      "leftover_beats": 3.0,
+      "line": "outro.L2",
+      "lyric_count": 13,
+      "median": 63,
+      "melisma": 1.62,
+      "notes": 21,
+      "role": "ajuz",
+      "section": "outro",
+      "start_bar": 146,
+      "sung_beats": 17.0,
+      "syllables": 13
+    }
+  ],
+  "line_plan": {
+    "lines": {
+      "intro.L1": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 5,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "intro.L2": {
+        "applied": true,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [],
+        "present_in_score": true
+      },
+      "outro.L1": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "outro.L2": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 9,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_1.L1": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 5,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_1.L2": {
+        "applied": true,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [],
+        "present_in_score": true
+      },
+      "verse_1.L3": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_1.L4": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 2,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_1.L5": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 2,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_1.L6": {
+        "applied": true,
+        "ending": {
+          "planned": "rest:1.0",
+          "present_beats": 1.0,
+          "required_beats": 1.0,
+          "status": "present"
+        },
+        "inner_breaths": [],
+        "present_in_score": true
+      },
+      "verse_1.L7": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 10,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_1.L8": {
+        "applied": true,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0,
+            "present_beats": 1.0,
+            "status": "present"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_2.L1": {
+        "applied": true,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [],
+        "present_in_score": true
+      },
+      "verse_2.L2": {
+        "applied": true,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 6,
+            "max_beats": 1.0,
+            "present_beats": 1.0,
+            "status": "present"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_2.L3": {
+        "applied": true,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [],
+        "present_in_score": true
+      },
+      "verse_2.L4": {
+        "applied": true,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0,
+            "present_beats": 1.0,
+            "status": "present"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_2.L5": {
+        "applied": true,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [],
+        "present_in_score": true
+      },
+      "verse_2.L6": {
+        "applied": true,
+        "ending": {
+          "planned": "rest:1.0",
+          "present_beats": 1.0,
+          "required_beats": 1.0,
+          "status": "present"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 6,
+            "max_beats": 1.0,
+            "present_beats": 1.0,
+            "status": "present"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_2.L7": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 6,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_2.L8": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 5,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L1": {
+        "applied": true,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 6,
+            "max_beats": 1.0,
+            "present_beats": 1.0,
+            "status": "present"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L2": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 7,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L3": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 9,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L4": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 10,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L5": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 6,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L6": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 5,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L7": {
+        "applied": false,
+        "ending": {
+          "planned": "hold",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 4,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      },
+      "verse_3.L8": {
+        "applied": false,
+        "ending": {
+          "planned": "run",
+          "present_beats": 0.0,
+          "required_beats": null,
+          "status": "not_forced"
+        },
+        "inner_breaths": [
+          {
+            "after_syl": 9,
+            "max_beats": 1.0,
+            "present_beats": 0.0,
+            "status": "missing"
+          }
+        ],
+        "present_in_score": true
+      }
+    },
+    "summary": {
+      "applied": false,
+      "breaths_missing": 17,
+      "breaths_present": 5,
+      "endings_missing": 0,
+      "inner_breaths": 22,
+      "lines": 28
+    }
+  },
+  "melisma_rate": 1.516883116883117,
+  "meta": {
+    "flag_exceptions": [],
+    "grid": "1/16",
+    "intake_targets": {
+      "melisma": 1.4
+    },
+    "intake_waivers": [],
+    "key": "Dm",
+    "maqam": "kurd",
+    "meter": "4/4",
+    "targets": {
+      "melisma": 1.4
+    },
+    "tempo": 108,
+    "waivers": []
+  },
+  "native": {
+    "file_bars": 153,
+    "file_seconds": 340.0,
+    "layout": "native",
+    "stop_bars": 1
+  },
+  "ok": true,
+  "sections": [
+    {
+      "bars": 13,
+      "id": "intro",
+      "kind": "intro",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 1
+    },
+    {
+      "bars": 42,
+      "id": "verse_1",
+      "kind": "verse",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 14
+    },
+    {
+      "bars": 42,
+      "id": "verse_2",
+      "kind": "verse",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 56
+    },
+    {
+      "bars": 43,
+      "id": "verse_3",
+      "kind": "verse",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 98
+    },
+    {
+      "bars": 12,
+      "id": "outro",
+      "kind": "outro",
+      "meter": "4/4",
+      "same_as": null,
+      "start_bar": 141
+    }
+  ],
+  "syllables": 385,
+  "vocal_notes": 584,
+  "vocal_range": [
+    60,
+    77
+  ],
+  "warnings": []
+}

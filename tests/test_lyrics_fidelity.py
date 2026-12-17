@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -27,6 +29,11 @@ def run(source, working):
         f.write(source)
     with open(wp, "w", encoding="utf-8") as f:
         f.write(working)
+    raw = source.encode("utf-8")
+    with open(os.path.join(d, "source.json"), "w", encoding="utf-8") as f:
+        json.dump({"schema": "lyrics_source/1",
+                   "sha256": hashlib.sha256(raw).hexdigest(),
+                   "bytes": len(raw), "source": "test"}, f)
     p = subprocess.run([sys.executable, CHECK, d], capture_output=True,
                        text=True)
     return p, wp
@@ -49,6 +56,11 @@ class LyricsFidelityTests(unittest.TestCase):
         d = tempfile.mkdtemp(prefix="lyrics_")
         with open(os.path.join(d, "lyrics.txt"), "w", encoding="utf-8") as f:
             f.write(SOURCE)
+        raw = SOURCE.encode("utf-8")
+        with open(os.path.join(d, "source.json"), "w", encoding="utf-8") as f:
+            json.dump({"schema": "lyrics_source/1",
+                       "sha256": hashlib.sha256(raw).hexdigest(),
+                       "bytes": len(raw), "source": "test"}, f)
         p = subprocess.run([sys.executable, CHECK, d], capture_output=True,
                            text=True)
         self.assertEqual(p.returncode, 1)
@@ -110,6 +122,41 @@ class LyricsFidelityTests(unittest.TestCase):
         self.assertEqual(p.returncode, 1)
         p, _ = run("عَلَى\n", "علي\n")
         self.assertEqual(p.returncode, 1)
+
+    def test_compiled_validation_uses_the_real_arabic_syllables(self):
+        tmp = tempfile.mkdtemp(prefix="lyrics_abc_")
+        tokens = ["وَ", "لَ", "قَدْ", "ذَكَرْ", "تُ", "كِ"]
+        bp = {
+            "meta": {"key": "Dm", "meter": "3/4", "tempo": 80},
+            "sections": [{"id": "v", "kind": "verse", "bars": [{
+                "voc": " ".join("1:.5" for _ in tokens),
+                "ins": "rest", "syl": f"@v.L1:1-{len(tokens)}",
+            }]}],
+        }
+        intake = {"lines": [{
+            "id": "v.L1", "section": "v", "role": "sadr", "bayt": 1,
+            "text": SOURCE.splitlines()[1].split(" ")[0],
+            "syllables": tokens,
+        }]}
+        bp_path = os.path.join(tmp, "bp.json")
+        intake_path = os.path.join(tmp, "intake.json")
+        validation = os.path.join(tmp, "validation.abc")
+        with open(bp_path, "w", encoding="utf-8") as f:
+            json.dump(bp, f)
+        with open(intake_path, "w", encoding="utf-8") as f:
+            json.dump(intake, f, ensure_ascii=False)
+        p = subprocess.run([sys.executable,
+                            os.path.join(BASE, "scripts", "compile_abc.py"),
+                            bp_path, "--intake", intake_path,
+                            "-o", os.path.join(tmp, "song.abc"),
+                            "--validation-out", validation],
+                           capture_output=True, text=True, cwd=BASE)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        with open(validation, encoding="utf-8") as f:
+            words = " ".join(line[2:].strip() for line in f
+                             if line.startswith("w:")).split()
+        self.assertEqual(words, tokens)
+        self.assertNotIn("s1", words)
 
     def test_punctuation_and_whitespace_are_layout(self):
         p, _ = run(

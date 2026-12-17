@@ -53,6 +53,7 @@ def test_interpreter_shell_is_the_scan_and_the_budget_card_only():
     allowed = [rule for rule in got
                if rule[0] == "shell" and rule[2] == "allow"]
     assert set(allowed) == {
+        ("shell", "python3 **/scripts/save_lyrics.py *", "allow"),
         ("shell", "python3 **/scripts/intake_lyrics.py --scan *", "allow"),
         ("shell", "python3 **/scripts/song_budget.py *", "allow"),
     }

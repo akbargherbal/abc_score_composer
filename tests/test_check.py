@@ -75,6 +75,19 @@ class CheckTests(unittest.TestCase):
         self.assertIn("metrics", data["craft"])
         self.assertIn("rhythm_variety_whole", data["variety"]["metrics"])
 
+    def test_check_line_map_carries_per_line_accounting(self):
+        p = check("--json")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        line_map = json.loads(p.stdout)["report"]["line_map"]
+        self.assertTrue(line_map)
+        for row in line_map:
+            for key in ("syllables", "sung_beats", "box_beats",
+                        "leftover_beats"):
+                self.assertIn(key, row)
+            self.assertAlmostEqual(
+                row["box_beats"] - row["sung_beats"],
+                row["leftover_beats"], places=3)
+
 
 class HoldBandTests(unittest.TestCase):
     def craft(self, band=None, melismatic_ceiling=None):
