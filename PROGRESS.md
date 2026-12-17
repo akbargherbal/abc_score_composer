@@ -1,36 +1,29 @@
-# abc-score-writer 0.3.10: progress
+# abc-score-writer 0.3.11: progress
 
-Branch: `release/0.3.10`
-Plan: `docs/archive/PLAN_0.3.10.md`
-Last updated: 2026-12-16   Tests: 575 passed, 7 skipped without `abc2midi`;
-578 passed, 4 skipped with `abc2midi` 4.88; extracted source zip 568 passed,
-14 skipped; 20 subtests passed in each run
-Last: W5 docs, release build, E2E, artifacts.
-Next: owner live run, then tag `v0.3.10`.
+Branch: `release/0.3.11`
+Plan: `docs/PLAN_0.3.11.md`
+Last updated: 2026-12-17   Tests: not yet run on 0.3.11
+Last: W0 baseline, review evidence, plan and progress page.
+Next: W1 gate policy: mechanical blocks, craft reports.
 
-The 0.3.9 page is `docs/archive/PROGRESS_0.3.9.md`.
+The 0.3.10 page is `docs/archive/PROGRESS_0.3.10.md`.
 
-## 0.3.10 — the words own the line
+## 0.3.11 — the short path and the honest report
 
-- [x] W0 baseline: `pre-0.3.10`, branch, bug report, suite
-- [x] W1 the room table owns the clock
-- [x] W2 the scan owns the form plan and intake
-- [x] W3 the line plan and fill use the same box
-- [x] W4 the read-back shows the leftover
-- [x] W5 docs, release build, E2E, artifacts
-- [ ] owner run
-- [ ] tag `v0.3.10`
+- [x] W0 baseline: branch, review evidence, `pre-0.3.11`, plan/progress
+- [ ] W1 gate policy: mechanical blocks, craft reports
+- [ ] W2 save source lyrics and check against them
+- [ ] W3 resolve length before writing; always write the room table
+- [ ] W4 composer writes pitches; tool owns bars and counting
+- [ ] W5 prosody, metre and rhythm settings feed the writer
+- [ ] W6 short default path, compact report, opt-in full review
+- [ ] W7 regression pack and documentation truth read
+- [ ] W8 release 0.3.11
 
 ## Why this release exists
 
-The v0.3.7 run fixed the tempo, found the lyric too long for the ceiling, and
-cut every line from 5 bars to 4. The words then stopped short of a box set
-before they were written. The leftover was counted as breathing and the owner
-heard hurried and stretched words.
-
-0.3.10 makes the scan's bar need the line's floor. The form plan, intake
-skeleton and fill helper carry the same per-line bars. The clock is paid with
-tempo: the slowest fitting tempo in range is chosen, or the range is widened
-with a recorded reason. A short line is refused. The line plan is consumed by
-the fill helper. Read-back reports per line syllables, sung beats, box beats
-and leftover beats as a mirror, not a gate.
+The v0.3.10 tools work. The wrapper around them costs too much. The model read
+about 99,000 characters of rules before writing a note, shipped 26 files for a
+small score, treated craft tests as hard gates, and retyped the owner's words.
+This release keeps the mechanical tools and shrinks the default path. See
+`docs/BUG_REPORTS/REVIEW_0.3.10_WORKFLOW.md` and `docs/PLAN_0.3.11.md`.
