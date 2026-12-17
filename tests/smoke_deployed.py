@@ -153,7 +153,7 @@ def main() -> int:
             json.dump({"schema": "budget/1", "bars_needed": 0}, f)
         with open(os.path.join(song, "melody.json"), "w",
                   encoding="utf-8") as f:
-            json.dump({"schema": "melody/1", "lines": {}}, f)
+            json.dump({"schema": "melody/2", "rhythm_cells": {}, "lines": {}}, f)
         compact = os.path.join(song, "report.json")
 
         run([os.path.join(scripts, "intake_lyrics.py"),

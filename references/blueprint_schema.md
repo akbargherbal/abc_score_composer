@@ -102,22 +102,26 @@ nearest grid value.
 
 ### Authoring one line at a time
 
-`author_fill.py` takes `melody.json` (`schema: melody/1`): one entry per line
-with `pitches` (one degree per scanned syllable; a nested list is a melisma on
-one syllable) and optional `rhythm` (`A` balanced, `B` reciting, `C` lifted):
+`author_fill.py` takes `melody.json` (`schema: melody/2`): named
+`rhythm_cells` (bar-separated durations, one per sung pitch group, with
+`r:<beats>` for explicit rests) and one entry per line with `pitches` (one
+degree per scanned syllable; a nested list is a melisma on one syllable) and a
+`rhythm` cell name:
 
 ```json
-{"schema":"melody/1","lines":{"verse_1.L1":{"rhythm":"A",
- "pitches":["1","2","b3",["4","3"],"5","4","3","2"]}}}
+{"schema":"melody/2",
+ "rhythm_cells":{"verse_a":"3/4 3/4 1/2 | 3/4 3/4 1/2"},
+ "lines":{"verse_1.L1":{"rhythm":"verse_a",
+   "pitches":["1","2","b3",["4","3"],"5","4","3","2"]}}}
 ```
 
 Run it with `--skeleton sk.json --intake intake.json --out fill.json`; it
-checks pitch counts against the intake syllables before writing, fills each
-bar exactly, writes the skeleton's `@line:a-b` references, and applies
-`line_plan` breaths and `rest:<b>` endings (no room is an error naming line and
-bar). It never takes bar cuts or note lengths from the model. `--legacy-lines`
-(alias `--lines`) accepts old `{"line": "1:1 2:1 | ..."}` degree strings for
-explicit overrides; `--derive-syl` rewrites ranges from written groups.
+checks pitch counts against the intake syllables, duration counts per bar and
+every bar sum before writing, fills each bar exactly, writes the skeleton's
+`@line:a-b` references, and inserts no breaths or ending rests. A mismatch or
+old `melody/1` file fails with the line/bar named. `--legacy-lines` (alias
+`--lines`) accepts old `{"line": "1:1 2:1 | ..."}` degree strings for explicit
+overrides; `--derive-syl` rewrites ranges from written groups.
 `scaffold_fill.py` prints legal rest rows; `compile_abc.py --check-fill` checks
 bar sums and syllable counts without writing ABC.
 

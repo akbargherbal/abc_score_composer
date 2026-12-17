@@ -84,13 +84,14 @@ placeholder and the composer sets `meta.tempo`.
 ## Line card (optional)
 
 `--line-plan plan` prints a `LINE PLAN` card and writes `line_plan` into
-`intake.json`. `author_fill.py --intake` consumes its inner breaths and
-`rest:<b>` endings, and `compile_abc.py` reports which planned rests are
-present or missing. Its defaults are measured on the four favourites, not
-validated targets: starts with a rest 18–23%, inner rest 21–40%, ends with a
-rest 11–20%; at line level, ends in rest or hold 41%, repeat 0.38, leap 0.09.
-It never enters `ok`, `--strict` or the fix-me list. The default intake does
-not build or print it.
+`intake.json`. It is advice, not a hidden default: the `melody/2` path does
+not insert its inner breaths or endings, and the model writes explicit rests in
+its rhythm cells; `compile_abc.py` reports which planned rests are present or
+missing. The legacy `--legacy-lines` override still applies the plan. Its
+defaults are measured on the four favourites, not validated targets: starts
+with a rest 18–23%, inner rest 21–40%, ends with a rest 11–20%; at line level,
+ends in rest or hold 41%, repeat 0.38, leap 0.09. It never enters `ok`,
+`--strict` or the fix-me list. The default intake does not build or print it.
 
 ## Compact report (delivery)
 

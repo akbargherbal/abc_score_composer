@@ -19,8 +19,9 @@ Required:
 - `15_trace.jsonl` and any `16_work/` files
 
 Optional in delivery: `song.report.json`, `craft.json`, `lines.json`,
-`arrangement.json` (the arranged draft travels as `16_work/arrangement.json`)
-and other helper files. Delivery does not write or require `brief.md`,
+`arrangement.json`, `arrangement_options.json`, `ins.json` and other
+helper files; they travel under `16_work/`. No new required slot was added for the
+0.3.13 model-written choices. Delivery does not write or require `brief.md`,
 `shape.json`, `shape.md`, `plan.json`, `record.json`, `record.md`,
 `read_back.json` or `read_back.md`; paper files that happen to sit in the
 folder are left out of a delivery zip. `audit_score.py` writes no file; its

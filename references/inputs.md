@@ -87,40 +87,42 @@ unmatched short line is an error. There is no density waiver, and no line is
 shortened silently or for an answer bar. Reserving an answer bar on top of the
 scan budget waits for 0.4.0.
 
-Write `melody.json` (`schema: melody/1`) with one pitch per scanned syllable
-per line; a nested list is one syllable with a melisma, and `rhythm` is
-optional (`A` balanced, `B` reciting, `C` lifted):
+Write `melody.json` (`schema: melody/2`) with named `rhythm_cells` and one
+pitch per scanned syllable per line. A nested list is one syllable with a
+melisma. A cell gives one duration per sung pitch group, `|` between bars, and
+`r:<beats>` for an explicit rest or breath:
 
 ```json
-{"schema":"melody/1","lines":{
-  "verse_1.L1":{"rhythm":"A",
-    "pitches":["1","2","b3",["4","3"],"5","4","3","2"]}}}
+{"schema":"melody/2",
+ "rhythm_cells":{"verse_a":"3/4 3/4 1/2 | 3/4 3/4 1/2"},
+ "lines":{"verse_1.L1":{"rhythm":"verse_a",
+   "pitches":["1","2","b3",["4","3"],"5","4","3","2"]}}}
 ```
 
 Run `author_fill.py --skeleton blueprint_skeleton.json --melody melody.json
 --intake intake.json --out fill.json`. It checks the pitch count against the
-intake syllables before writing, fills the skeleton's per-line bars with exact
-`degree:beats` cells, writes `@line:a-b` ranges for every bar, and applies the
-line plan. A helper script must read those bars from the skeleton; never
-hardcode a fixed bar count. `--legacy-lines lines.json` (alias `--lines`) takes
-old `{"line": "1:1 2:1 | ..."}` strings for explicit overrides; a 5-bar line
-needs five cells. `--derive-syl` still rewrites each bar's range from written
-groups and leaves an empty `syl` only on a bar where no syllable is sung.
+intake syllables, the duration count against each bar's sung groups, and every
+bar sum before writing; it fills the skeleton's per-line bars with exact
+`degree:beats` cells and writes `@line:a-b` ranges for every bar. It inserts no
+breath, ending or note length. A missing or old `melody/1` file with `A`/`B`/`C`
+labels is refused with a migration message. A helper script must read those
+bars from the skeleton; never hardcode a fixed bar count. `--legacy-lines
+lines.json` (alias `--lines`) takes old `{"line": "1:1 2:1 | ..."}` strings for
+explicit overrides; a 5-bar line needs five cells. `--derive-syl` still
+rewrites each bar's range from written groups and leaves an empty `syl` only on
+a bar where no syllable is sung.
 
 With `--intake`, default compile requires every intake line referenced and the
 total used syllables to equal the scan total. Literal syllables fail with the
 bar and line unless `--allow-literal-syl` is passed for legacy override; that
 report says `line_map: false`.
 
-With `--intake intake.json`, `author_fill.py` consumes `line_plan`:
-
-- an inner breath at `after_syl` keeps a written rest at that syllable
-  boundary, or inserts a rest of up to `max_beats` by shortening simple notes;
-- a `rest:<b>` ending reserves at least `b` trailing rest beats in the line's
-  last bar using the same trailing-shortening rule;
-- `hold` and `run` endings add no forced rest.
-A planned rest with no room is an error naming the line and bar, and no fill
-is written. `--breath` is legacy only.
+`line_plan` is advice, not a hidden default: the `melody/2` path does not
+insert a planned inner breath or ending rest. Write explicit `r:<beats>` rests
+in the rhythm cell where the line should breathe or end; `author_fill.py`
+checks they fit the bar. A rest with no room fails naming the line and bar, and
+no fill is written. `--breath` and `line_plan` application remain legacy only
+for the `--legacy-lines` override.
 
 ## 4. Key, octave and range
 

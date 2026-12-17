@@ -1,7 +1,8 @@
 # Implementation Plan — 0.3.13: return the creative choices
 
 **Date:** 2026-12-17
-**Status:** planned; workstreams W0–W4 are ready to run.
+**Status:** implemented (W0–W4); deterministic checks and build done; live
+three-model acceptance run is pending before the final `v0.3.13` tag.
 **Base:** `release/0.3.13`, branched from `main` at `633c3b9` (the SWOT and
 evidence commit). The baseline tag is `pre-0.3.13`.
 **Source:** `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` and the three v0.3.12

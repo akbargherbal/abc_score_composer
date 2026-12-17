@@ -507,7 +507,9 @@ class ArrangementPipelineTests(unittest.TestCase):
                          "02_budget.json", "04_form_plan.json",
                          "08_melody.json", "08_fill.json", "09_song.abc",
                          "12_report.json", "14_provenance.json",
-                         "16_work/arrangement.json", "16_work/ins.json"):
+                         "16_work/arrangement.json",
+                         "16_work/arrangement_options.json",
+                         "16_work/ins.json"):
                 self.assertIn(slot, names)
 
 
