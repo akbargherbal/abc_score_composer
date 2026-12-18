@@ -170,3 +170,27 @@ Related reading (not evidence for this song): the line-box family of bugs in
 
 Until then: step 10 is the first decisive step, and its decisive weakness is
 **uniform line bars chosen by the schema, then spent without variation**.
+
+---
+
+## 7. Cascading vs local (clarified 2026-12-18)
+
+The step-10 uniform box is **cascading**: `arrange.py apply` writes the
+4-bar lines into `01_lyrics_working.txt` tags, `05_lyrics_scan.json`,
+`02_budget.json`, `02_brief.json` trade, `04_form_plan.json`,
+`06_intake.json` and `07_blueprint_skeleton.json`; `sketch_melody.py` boxes,
+`melody.json` cell sizes, `08_fill.json`, `ins.json` sections and the compiled
+ABC all sit on those numbers. Changing the box means redoing steps 10-17.
+
+The step-11 octave slips are **local**: they live in 13 lines of
+`08_melody.json` (44 tokens), are copied straight into `08_fill.json` and the
+compiled `09_song.abc`, and are only *measured* by the reports. No later
+decision reads them: `write_ins.py` reads only `blueprint_skeleton.json` and
+`ins.json`, and `author_fill.py` only expands cells. Fixing them means editing
+44 degree tokens and re-running fill/compile/validate (steps 12, 15, 16), not
+re-planning the arrangement. They are decisive for how the score sounds if
+left in, and they pollute the tallies slightly (reported `tessitura` +5.0 st;
+with the slips normalised the section means put the lift near +4.5 st, still
+above the +3 target; range Eb3-Eb5 would narrow). The rhythm/rest choices in
+`melody.json` are likewise local to melody + fills, but are partly enabled by
+the cascading 4-bar boxes.
