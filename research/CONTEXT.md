@@ -482,7 +482,13 @@ the arrangement better than the model. This is worth testing, not assuming.
   vs card 275; meter not in assumed). Owner clarification (2026-12-18): the
   5-minute value is a maximum, not a target; shorter is fine, so the
   quality-relevant point of the 108 BPM trade is the lost room per line (1.14
-  vs 1.41 bps), not the 289 s length. Next pending row: 8 Gate brief.
+  vs 1.41 bps), not the 289 s length; row 8 done (clean re-run passes in
+  0.14 s: parameters, duration, trade line_bars/cost, spine, lines, style
+  rows, targets all structurally valid; it does not read style.txt, does not
+  compare the brief ceiling 300 with the budget 275, and scheduled.where is
+  text only; actual gate invocation is not logged in out.zip. Nvidia Ultra's
+  brief fails the same check yet shipped). Next pending row: 9 Re-scan +
+  budget.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 8 — Gate brief (DeepSeek matching package trace)
+Next: WORKFLOW_0.3.13 step 9 — Re-scan + budget (DeepSeek matching package trace)
 
 ## Workstreams
 
@@ -31,3 +31,5 @@ Next-session record: owner set the next session to trace one matching package th
 Walkthrough note: steps 1–7 recorded in `research/WORKFLOW_0.3.13.md`; input adds `---` (words unchanged). State/spawn logs are not in out.zip delivery slots (artifact limit), and interpreter outputs exist with a passing DeepSeek brief. Step 4 saved the lyrics verbatim (2508 B, sha `f9195e58...`; style 396 B). Step 5 scan is fast (0.21 s) and accurate (28 lines / 385 syllables / 136 bars); the packaged scan is the composer's later re-scan. Step 6 room table is cheap (0.24 s): natural 206 s, card ceiling 275 s vs owner 300 s; at 108 BPM and 136 bars = 302 s, so brief uses 300 s limit and a shorter_line trade to 130 total bars / 110 sung bars (1.14 bps; 136 bars at 110 BPM = 297 s would fit without a trade). Step 7 brief (5,711 B) passes check-brief (0.14 s): 22 style rows (2 kept, 4 scheduled, 16 adapted, 0 dropped), 4 targets later all met in the matching report (melisma 1.382, chorus +5 st, call_response 1.0, ins_under_vocal 0.291), 2 anchor lines.
 
 Owner clarification (2026-12-18): 5 minutes is a maximum, not a target; a shorter score is fine. The 108 BPM / 4-bar trade is judged on musical room (1.14 vs 1.41 beats per syllable), not on the 289 s length.
+
+Step 8 gate brief: re-run on the packaged brief passes in 0.14 s; structural checks only (no style.txt/input.txt, no budget ceiling compare), and the gate invocation itself is not logged in out.zip. Next row: 9 Re-scan + budget.
