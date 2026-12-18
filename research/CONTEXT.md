@@ -472,8 +472,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   row 4 done (words saved verbatim: 2508 B, sha `f9195e58...`, style 396 B;
   working copy later retagged by arrange); row 5 done (scan is fast and accurate:
   28 lines / 385 syllables / 136 bars; packaged file is the composer's later
-  re-scan of the working copy, not the interpreter's original scan). Next
-  pending row: 6 Room table.
+  re-scan of the working copy, not the interpreter's original scan); row 6
+  done (natural 206 s, card ceiling 275 s vs owner 300 s; 136 bars at 90-110
+  BPM gives 363-297 s, no row fits 275; brief uses 300 s, tempo 108 and a
+  shorter_line trade to 130 total bars / 110 sung bars, 1.14 bps; at 300 s,
+  136 bars at 110 BPM would have fit without a trade). Next pending row:
+  7 Write brief.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
