@@ -470,7 +470,10 @@ the arrangement better than the model. This is worth testing, not assuming.
   spawn cannot be checked from the supplied zip (artifact limit, not a run
   failure); interpreter outputs exist and DeepSeek's brief passes check-brief;
   row 4 done (words saved verbatim: 2508 B, sha `f9195e58...`, style 396 B;
-  working copy later retagged by arrange). Next pending row: 5 Scan lyrics.
+  working copy later retagged by arrange); row 5 done (scan is fast and accurate:
+  28 lines / 385 syllables / 136 bars; packaged file is the composer's later
+  re-scan of the working copy, not the interpreter's original scan). Next
+  pending row: 6 Room table.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
