@@ -468,8 +468,9 @@ the arrangement better than the model. This is worth testing, not assuming.
   packaged input adds `---`; words unchanged); rows 2–3 done indirectly from
   `out.zip` only: `status.json`/`RUN.md` are not delivery slots, so state and
   spawn cannot be checked from the supplied zip (artifact limit, not a run
-  failure); interpreter outputs exist and DeepSeek's brief passes check-brief.
-  Next pending row: 4 Save words.
+  failure); interpreter outputs exist and DeepSeek's brief passes check-brief;
+  row 4 done (words saved verbatim: 2508 B, sha `f9195e58...`, style 396 B;
+  working copy later retagged by arrange). Next pending row: 5 Scan lyrics.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
