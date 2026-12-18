@@ -428,6 +428,9 @@ the arrangement better than the model. This is worth testing, not assuming.
   (differences plus causes). The reports are
   `research/compare_v0.3.13/diff_deepseek.md` and `diff_nvidia.md`; the
   durable qualitative summary is `research/CEILING_v0.3.13.md`.
+- Next session: write the comprehensive 0.3.14 plan focused on quality and
+  adherence to `docs/ai_tools_principles.md`, starting from
+  `research/sessions/2026-12-18.md` and `research/CEILING_v0.3.13.md`.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

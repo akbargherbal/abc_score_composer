@@ -8,15 +8,12 @@ owner can take them in any order.
 Use `research/CONTEXT.md` first, then `research/REPORT.md` for the argument,
 then this page for the discussion.
 
-**Next session:** the agenda is the case-study README at
-`research/case_study/baghdad_score_v0.3.7/README.md` (questions A, B and C on
-the committed v0.3.7 package). Session 3 (2026-12-16) took item 1, the line's
-size; see `research/sessions/2026-12-16-3.md`. Session 4 wrapped the finding
-into `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` on `main` for the v0.3.10
-fix. On 2026-12-17 the owner raised the v0.3.12 finding: three different models
-produced nearly identical scores. It is item 11; notes are in
-`research/sessions/2026-12-17.md`. Items 2–11 remain.
-This page remains the report's own agenda.
+**Next session:** continue from `research/sessions/2026-12-18.md` and build
+the comprehensive 0.3.14 plan focused on quality while obeying
+`docs/ai_tools_principles.md`. Read `research/CEILING_v0.3.13.md` and the two
+reports in `research/compare_v0.3.13/` first. Items 2–11 below remain the
+wider report agenda from earlier sessions. This page remains the report's own
+agenda.
 
 ---
 
