@@ -1,7 +1,7 @@
 # Research plan — retract the wrong-reference study and redo it on the same song
 
 **Date:** 2026-12-18
-**Status:** drafted for owner approval; not executed
+**Status:** in progress (owner will run the two matching model sessions; W0–W2 prepared by research agent)
 **Branch:** `research`
 **Baseline tag:** `v0.3.13-rc3` (`8f3077c`); branch head at drafting `e305bb2`
 **Release tag:** none. This is a research record; it changes no skill, gate or
@@ -109,26 +109,32 @@ what does it write, and how does that compare to `y`?
 
 - Words: `tests/fixtures/antara_lyrics.txt` (28 lines; all 28 match dataset
   line 107). Preserve diacritics, ellipses and section tags; do not edit.
-- Style: from dataset `lyrics.jsonl` line 107, `style_prompt`. Recommended
-  paste uses the descriptive block (`genre` through `instrumentation`) verbatim
-  and omits only the Suno control headers (`[Is_MAX_MODE...]`,
-  `[START_ON...]`, `[QUALITY...]`, `[REALISM...]`); record this transform in
-  `source.json`. The negative `exclude_styles` list is stored in `source.json`
-  and not passed as style words unless the owner chooses to include it.
+- Style: from dataset `lyrics.jsonl` line 107, `style_prompt`. The paste uses
+  the descriptive block (`genre` through `instrumentation`) verbatim and omits
+  only the Suno control headers (`[Is_MAX_MODE...]`, `[START_ON...]`,
+  `[QUALITY...]`, `[REALISM...]`); this transform is recorded in
+  `research/redo_982e3dca/source.json`. The negative `exclude_styles` list is
+  stored in `source.json` and not passed as style words.
 - Owner prompt kept constant with the 0.3.13 baseline:
   `BPM 90-110 - max. track duration 5 minutes` / `Write the abc score.`
+- The reference stays at its existing path
+  `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`; do not move or copy
+  it.
 - Same two models as the 0.3.13 case: DeepSeek Flash 4.1 low thinking and
-  Nvidia Super VL (record exact model IDs and trace files; if unavailable,
-  record that instead of substituting silently).
+  Nvidia Super VL. The owner reruns both sessions; record exact model IDs and
+  trace files with the returned packages (if a run is unavailable, record that
+  instead of substituting silently).
 
 **Method:**
 
 1. Save the dataset row extract and hashes in `research/redo_982e3dca/source.json`.
 2. Build `research/redo_982e3dca/input.txt` in the v0.3.13 paste format:
    style block, `---`, lyric section tags and the 28 lines.
-3. Run the v0.3.13 default loop once per model for this input; store each
-   package zip under `research/redo_982e3dca/samples/<model>/out.zip` (small
-   evidence exception, same as the old samples; record sha256).
+3. The owner runs the v0.3.13 default loop once per model for this input;
+   the returned packages are stored under
+   `research/redo_982e3dca/samples/<model>/out.zip` (small evidence exception,
+   same as the old samples; record sha256). The research agent does not call
+   the models.
 4. Verify each package carries the unchanged words, a brief, and a valid
    strict report.
 5. Judge each package against `y` with `abc-score-judge` compare mode. Keep
@@ -187,17 +193,19 @@ as valid.
 - Write the exact paste, the prompt, model settings and the transform choices.
 - Verify the 28 lyric lines byte-match the fixture/dataset and the style block
   matches the dataset descriptive fields.
-- Record whether the owner chooses the original style block or the fixture's
-  simplified Kurd line; default is the dataset descriptive block.
+- The input uses the dataset descriptive style block (see `source.json`); if
+  the owner asks for the fixture's simplified Kurd line instead, record the
+  change and rebuild `input.txt` before running.
 
 **Done when:** a fresh reader can reconstruct `input.txt` from `source.json`
 and the prompt without guessing.
 
-### W3 — run the two matching candidate packages
+### W3 — owner runs the two matching candidate packages
 
 **Files:** `research/redo_982e3dca/samples/` (new zips and hashes).
 
-- Run the two models on `input.txt` with the same 90–110 BPM / 300 s prompt.
+- The owner runs the two models on `input.txt` with the same 90–110 BPM / 300 s
+  prompt; the research agent prepares the input and records what returns.
 - Store packages and trace/provenance hashes; record any unavailable model or
   run failure plainly; never edit the skill or the input to force a result.
 - Verify words are unchanged and packages are strict-valid before judging.
@@ -237,11 +245,11 @@ and the owner has a short Arabic summary of the result.
 
 ## 5. Open decisions for the owner
 
-1. **Style input for the redo:** use the dataset descriptive block (`genre` through
-   `instrumentation`, Suno headers omitted) — recommended, because it is the
-   prompt that produced the audio `y` transcribes; or use the existing fixture's
-   simplified `Maqam Kurd, 4/4, 90-110 BPM, melismatic, call and response, big
-   chorus, epic` line. The chosen text is recorded in `source.json`.
+1. **Style input for the redo (default taken):** the prepared input uses the
+   dataset descriptive block (`genre` through `instrumentation`, Suno headers
+   omitted). If you prefer the fixture's simplified `Maqam Kurd, 4/4, 90-110 BPM,
+   melismatic, call and response, big chorus, epic` line, say so and
+   `input.txt` will be rebuilt before the runs.
 2. **Judge identity guard:** add it to the research-only
    `.opencode/skills/abc-score-judge` now — recommended; it is not in the
    release skill.

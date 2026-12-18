@@ -1,0 +1,55 @@
+{
+  "schema": "reference_source/1",
+  "created": "2026-12-18",
+  "reference": {
+    "path": "research/compare_v0.3.13/samples/y/kurd_982e3dca.abc",
+    "sha256": "fd2f7fc24078f22338a71a3a4be885220842638155ec6a77acfc9b81b72dc48f",
+    "note": "kept at its existing path per owner; Antara/Kurd reference, not Baghdad"
+  },
+  "track": {
+    "track_id": "982e3dca-3146-43b6-9c73-e2a810c128a6",
+    "audio_sha256": "2c8e508f1721921754b95565f0ca980ebe3b46e90459e35acbd1c4bee46ce6b6",
+    "duration_s": 294.408,
+    "maqam": "Kurd",
+    "lyric_group_id": "cc7343499b2f6e16",
+    "poem_slug": "اقتحام-الحرب-وشكوى-وبكاء-الجواد-الأدهم",
+    "original_title": "08-اقتحام-الحرب-وشكوى-وبكاء-الجواد-الأدهم",
+    "n_lines": 28,
+    "n_sections": 5,
+    "has_harakat": true
+  },
+  "dataset": {
+    "manifest": {
+      "path": "/content/arabmaqamrock/datasets/five_stars/manifest.jsonl",
+      "sha256": "648f5dcbd4ee8b84827bda47d0609aa146bdab41351cd0e3437b7249ce683401",
+      "line": 107,
+      "record_sha256": "4cb91c47d416b8cb790b7e17c9a54bfb0f142da0051b0a9f3055364651979048"
+    },
+    "lyrics": {
+      "path": "/content/arabmaqamrock/datasets/five_stars/lyrics.jsonl",
+      "sha256": "5bce6a3ce837e4e5b29e53d2cb2a96ecc0028355af920fd588f3a334757b95a6",
+      "line": 107,
+      "record_sha256": "a1346bde8ede10e09ba191d51a1254bf170177282f89421f8a5566dd852eb32b"
+    }
+  },
+  "fixture": {
+    "path": "tests/fixtures/antara_lyrics.txt",
+    "sha256": "fe7e48f1a4521205354cb7a32c48d7193947cc0ca6f5c45a4baa4ccb7a10c948",
+    "lyrics_lines": 28,
+    "matches_dataset_lines": true
+  },
+  "style": {
+    "source": "lyrics.jsonl line 107 style_prompt",
+    "used": [
+      "genre",
+      "vocals",
+      "production",
+      "instrumentation"
+    ],
+    "omitted": [
+      "Suno control headers ([Is_MAX_MODE...], [QUALITY...], [REALISM...], [START_ON...])",
+      "exclude_styles negative list"
+    ],
+    "reason": "descriptive style block of the reference track; Suno control tags are not musical style words and the negative list is kept for audit, not passed as style words"
+  }
+}
