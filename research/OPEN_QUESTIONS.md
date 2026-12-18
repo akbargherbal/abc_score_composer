@@ -8,12 +8,12 @@ owner can take them in any order.
 Use `research/CONTEXT.md` first, then `research/REPORT.md` for the argument,
 then this page for the discussion.
 
-**Next session:** continue from `research/sessions/2026-12-18.md` and build
-the comprehensive 0.3.14 plan focused on quality while obeying
-`docs/ai_tools_principles.md`. Read `research/CEILING_v0.3.13.md` and the two
-reports in `research/compare_v0.3.13/` first. Items 2–11 below remain the
-wider report agenda from earlier sessions. This page remains the report's own
-agenda.
+**Next session:** execute `research/PLAN_reference_error.md` and redo the
+comparison on the matching Antara/Kurd words and style. Read
+`research/compare_v0.3.13/RETRACTION.md`; the old `CEILING_v0.3.13.md` and the
+two reports in `research/compare_v0.3.13/` are retracted and must not be cited
+as evidence. Items 2–11 below remain the wider report agenda from earlier
+sessions. This page remains the report's own agenda.
 
 ---
 

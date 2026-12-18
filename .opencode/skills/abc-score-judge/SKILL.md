@@ -17,7 +17,8 @@ ruler the composer chases.
 - **Review alone** — one score package. Answer: is it any good, what is weak,
   what should the owner listen for?
 - **Compare (default when a reference score `y` is given)** — a desired score
-  `y` and a candidate score `y'`. Answer two questions:
+  `y` and a candidate score `y'`. First verify `y` belongs to the same words and
+  style as `y'` (see process step 0). Answer two questions:
   1. What are the real differences between `y` and `y'`?
   2. What causes those differences: missing instruction, conflicting
      instruction, tool/pipeline limit, model default, lost in translation, no
@@ -41,6 +42,10 @@ something like `y`?"** Answer that with evidence, not blame.
   notes, bar counts, or exact phrases. Compare musical traits and choices.
   `y` can contain transcription mistakes; flag likely artifacts instead of
   calling them gaps.
+- **Compare only the same song.** A reference transcription of another poem,
+  maqam, language or style is not a reference for `y'`. Verify identity before
+  comparing (process step 0); if it cannot be verified, say so and do not write
+  same-song gap claims.
 - **Cite evidence for causes.** Every claimed cause must name the file and
   section/line (skill instruction, reference, tool rule, package field) that
   supports it. If the cause is a guess, say "hypothesis" and give confidence.
@@ -96,6 +101,13 @@ Before judging, read:
 
 ## Process: compare mode
 
+0. **Verify that `y` and `y'` belong to the same song.** Check the candidate's
+   words/brief against the reference's track ID, dataset row, source metadata
+   or lyrics. A reference transcription usually has no lyrics, so require its
+   source identity (track ID, dataset row, or a file that names it), or mark
+   identity unverified. If the reference is for another poem, maqam, language
+   or style, stop: write a short note that the comparison is void and name the
+   mismatch; do not write gap claims or causes.
 1. **Facts for both sides.** Run the same counting tools on `y` and `y'`. Record
    section names and bar ranges, line ranges, vocal/instrument activity, rests,
    motion, range, rhythm, and any package measurements. Note what files are

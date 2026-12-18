@@ -4,6 +4,21 @@
 render made from the same words, prompt and style. `y'` is what our AI agents
 actually wrote.
 
+## Before comparing: identity check
+
+A reference is only a reference for the same song. Before opening the lenses:
+
+- Match the candidate's `lyrics.txt` / `brief.json` with the reference's track
+  ID, dataset row, source metadata or lyrics.
+- A SheetSage2 ABC often has no lyrics; record its source identity (track ID,
+  dataset row, filename plus owner confirmation) instead of assuming it matches
+  the candidate's words.
+- Check the same maqam/mode, language and style family. If they differ, stop and
+  write a short note: the comparison is void and why. Do not list gaps between
+  two different songs.
+- If identity is unknown, mark the comparison unverified and say what would
+  confirm it; do not claim same-song causes.
+
 ## What `y` is for
 
 - It shows a **musical direction and quality**: melodic shape, breath, motion,

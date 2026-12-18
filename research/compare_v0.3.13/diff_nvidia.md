@@ -1,3 +1,9 @@
+> **RETRACTED — 2026-12-18.** This report compared Baghdad/Nahawand candidate
+> packages (`samples/y-telda/`) with a reference that belongs to a different
+> poem and style (Antara/Kurd, `kurd_982e3dca.abc`). The comparison is void.
+> See `RETRACTION.md` and `research/PLAN_reference_error.md`. The text below is
+> kept as history and must not be cited as same-song evidence.
+
 # Diff judge: y vs y'
 
 **Verdict:** The candidate sings one long, even stream of notes in fixed four-bar boxes, while the reference breathes in short phrases, varies its rhythm and melody, and gives the instrument its own lines. The biggest real gaps are breath, melodic/rhythmic variety, a through-written second voice, and section growth.

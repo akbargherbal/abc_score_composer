@@ -10,6 +10,13 @@ Sources: `research/sessions/2026-12-18.md`,
 
 ---
 
+> **Source warning (2026-12-18):** `research/CEILING_v0.3.13.md` and the two
+> `research/compare_v0.3.13/diff_*.md` reports are retracted — they compared
+> Baghdad/Nahawand candidates with an Antara/Kurd reference. Treat §1 and the
+> six quality lenses in §2, where they rest on that comparison, as unconfirmed
+> until `research/PLAN_reference_error.md` is executed. The charter checks,
+> code facts and non-comparative observations in this note stand.
+
 ## 1. What the v0.3.13 case study says is wrong
 
 The two v0.3.13 candidates are valid, complete and cheap. They are still below

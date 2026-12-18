@@ -1,3 +1,10 @@
+> **RETRACTED — 2026-12-18.** This summary rests on comparing Baghdad/Nahawand
+> candidate packages with a reference from another poem and style
+> (Antara/Kurd, `kurd_982e3dca.abc`). Its comparison claims and causes are void.
+> See `research/compare_v0.3.13/RETRACTION.md` and
+> `research/PLAN_reference_error.md`. Kept as history; do not cite as
+> same-song evidence.
+
 # The qualitative ceiling of abc-score-writer 0.3.13
 
 A reference note for the `research` branch. It compares the desired score `y`

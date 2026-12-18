@@ -328,10 +328,12 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` | SWOT of the current v0.3.12 score-writing workflow, with three run packages under `docs/BUG_REPORTS/evidence/v0312_three_models/`. |
 | `research/sessions/` | Dated session notes; the latest is `2026-12-18.md`. |
 | `research/JUDGE_PROPOSAL.md` | Proposal for an ABC score judge skill (owner-only, read-only, post-score). The draft skill is `.opencode/skills/abc-score-judge/`. |
-| `research/CEILING_v0.3.13.md` | Qualitative reference: desired score `y` vs two v0.3.13 candidates, with causes and the ceiling of the current skill. |
+| `research/CEILING_v0.3.13.md` | **RETRACTED 2026-12-18** qualitative summary: it compared Baghdad/Nahawand candidates with an Antara/Kurd reference. Kept as history; do not cite. See `research/compare_v0.3.13/RETRACTION.md`. |
+| `research/PLAN_reference_error.md` | Plan to bound the wrong-reference damage and redo the experiment on the matching Antara/Kurd words and style. |
+| `research/redo_982e3dca/` | Matching redo input, source hashes and later new candidate packages/judgments. |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
 | `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
-| `research/compare_v0.3.13/` | The two detailed diff reports and the three inputs they compare (one SheetSage2 reference ABC, two v0.3.13 packages). |
+| `research/compare_v0.3.13/` | **RETRACTED comparison** (Baghdad candidates vs Antara/Kurd reference), its inputs and `RETRACTION.md`; kept as history. |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/case_study/baghdad_score_v0.3.7/` | The full v0.3.7 package (brief, shape, plan, intake, fill, score, craft, read-back, the agent's generators) and the next-session agenda in its `README.md`. |
@@ -427,19 +429,25 @@ the arrangement better than the model. This is worth testing, not assuming.
 - Later on 2026-12-18 the owner supplied the v0.3.13 comparison samples:
   desired SheetSage2 score `y` and two agent packages. They are kept in
   `research/compare_v0.3.13/samples/`. The judge skill gained a compare mode
-  (differences plus causes). The reports are
-  `research/compare_v0.3.13/diff_deepseek.md` and `diff_nvidia.md`; the
-  durable qualitative summary is `research/CEILING_v0.3.13.md`.
+  (differences plus causes). The reports
+  `research/compare_v0.3.13/diff_deepseek.md` and `diff_nvidia.md` and
+  `research/CEILING_v0.3.13.md` were later **retracted** (2026-12-18): `y`
+  belongs to the Antara/Kurd poem (28 lines), while the packages were written
+  for Baghdad/Nahawand; they are not a same-song comparison. See
+  `research/compare_v0.3.13/RETRACTION.md` and
+  `research/PLAN_reference_error.md`.
 - Later on 2026-12-18 a preparation note for the 0.3.14 quality plan was
   written: `research/PREP_0.3.14.md` (discussion only; not a plan). The owner
   then asked to step back and trace the current v0.3.13 workflow first, step
   by step, using the two candidate packages. That trace is
   `research/WORKFLOW_0.3.13.md` (18 steps from the shipped skill, file origins,
   and a pending walkthrough log).
-- Next session: continue the step-by-step walkthrough in
-  `research/WORKFLOW_0.3.13.md` from the first `pending` row, using
-  `research/CEILING_v0.3.13.md` for quality effects. Do not write the 0.3.14
-  plan until the owner finishes walking the steps. The preparation note stays
+- Next session: execute `research/PLAN_reference_error.md` to redo the
+  comparison on the matching Antara/Kurd words and style; the reference stays
+  at `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` and the owner
+  reruns DeepSeek and Nvidia Super. Do not cite the retracted
+  `research/CEILING_v0.3.13.md` as evidence. The workflow walkthrough pauses
+  until the matching findings exist; the preparation note stays
   `research/PREP_0.3.14.md`.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`

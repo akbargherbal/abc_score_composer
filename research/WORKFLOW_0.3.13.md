@@ -8,7 +8,9 @@ Source of truth: `dist/abc-score-writer-0.3.13.zip` — `SKILL.md`,
 `agents/song.md`, `agents/interpreter.md`, `agents/composer.md` and
 `references/`. The two v0.3.13 packages under
 `research/compare_v0.3.13/samples/y-telda/` show the actual delivered files.
-The quality comparison is `research/CEILING_v0.3.13.md`.
+The quality comparison `research/CEILING_v0.3.13.md` is **retracted**
+(2026-12-18: wrong-song reference); quality effects wait for the matching redo
+in `research/PLAN_reference_error.md`.
 
 Baseline owner prompt this trace follows:
 
@@ -201,8 +203,9 @@ compile/validate when the binary is present; if it is missing the card says
 
 For each step, the later discussion explains in plain language:
 **what the agent does**, **why the step is needed**, **how efficient it is**,
-and **how it affected the final quality** as outlined in
-`research/CEILING_v0.3.13.md` (the gap between `y` and `y'`).
+and **how it affected the final quality** using the matching redo in
+`research/PLAN_reference_error.md` once available. Do not use the retracted
+`research/CEILING_v0.3.13.md` (wrong-song reference).
 
 | Step | Name | Status | Plain what / why / efficiency / quality effect |
 |---|---|---|---|

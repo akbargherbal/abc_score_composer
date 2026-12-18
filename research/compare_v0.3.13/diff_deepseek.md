@@ -1,3 +1,9 @@
+> **RETRACTED — 2026-12-18.** This report compared Baghdad/Nahawand candidate
+> packages (`samples/y-telda/`) with a reference that belongs to a different
+> poem and style (Antara/Kurd, `kurd_982e3dca.abc`). The comparison is void.
+> See `RETRACTION.md` and `research/PLAN_reference_error.md`. The text below is
+> kept as history and must not be cited as same-song evidence.
+
 # Diff judge: y vs y'
 
 **Verdict:** The biggest real gap is how the voice moves and breathes: `y` repeats notes in short phrases and leaves half-bar gaps, while `y'` mostly walks by steps through full four-bar lines and sings one stretch of bars 88–103 for 36.35 seconds without a breath. Behind that, `y'`'s second voice is a two-cell loop repeated everywhere, while `y`'s instrument has its own varied answers and scale runs.
