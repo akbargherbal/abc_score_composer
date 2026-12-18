@@ -5,7 +5,7 @@ observations kept so they are not lost when the owner writes the 0.3.14 repair
 plan. Branch `research` is documentation-only.
 
 Source of the trace: matching DeepSeek package
-`research/redo_982e3dca/samples/deepseek/out.zip`, steps 1–10 of
+`research/redo_982e3dca/samples/deepseek/out.zip`, steps 1–12 of
 `research/WORKFLOW_0.3.13.md`. Reference `y` stays at
 `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` and is a quality
 direction, not a note template.
