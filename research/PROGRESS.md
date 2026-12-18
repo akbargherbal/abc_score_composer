@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 3 — Spawn interpreter (DeepSeek matching package trace)
+Next: WORKFLOW_0.3.13 step 4 — Save words (DeepSeek matching package trace)
 
 ## Workstreams
 
@@ -28,4 +28,4 @@ W5 note: dated addendum added to `research/sessions/2026-12-18.md`; suite re-run
 
 Next-session record: owner set the next session to trace one matching package through `research/WORKFLOW_0.3.13.md` against `y`, using the matching case study `research/redo_982e3dca/` (not the retracted `CEILING_v0.3.13.md` / `compare_v0.3.13` reports), explaining in plain Arabic, judging with `abc-score-judge` where useful, and respecting `docs/ai_tools_principles.md`.
 
-Walkthrough note: steps 1–2 recorded in `research/WORKFLOW_0.3.13.md`; packaged input adds `---` (words unchanged), and `status.json`/`RUN.md` are absent from the zip so orchestrator state is unverified.
+Walkthrough note: steps 1–3 recorded in `research/WORKFLOW_0.3.13.md`; input adds `---` (words unchanged), state files are absent from the zip, and interpreter outputs exist with a passing DeepSeek brief but no spawn log.
