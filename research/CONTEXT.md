@@ -524,8 +524,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   notes, 24 st / 7 pitch classes; 29.1% under vocal (target <=55% met; y
   5.6%); 19/20 silent bars instrument-active; `call_response` 1.0 counts
   only fully silent bars and misses that answer plays inside the last sung
-  bar; all instrumental spaces reuse the same motif unchanged). Next pending
-  row: 14 Compile.
+  bar; chorus line-heads cycle motif[0]/motif[1] across the 4 lines; all
+  instrumental spaces reuse the same motif unchanged; responsibility: motif
+  pitches + answer timing = composer, uniform reuse / 1-bar answer / whole-bar
+  line_ends / 2-cell cap / no melody input = write_ins.py + schema,
+  call_response gap definition = measure_targets.py, 29.1% overlap target =
+  brief). Next pending row: 14 Compile.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
