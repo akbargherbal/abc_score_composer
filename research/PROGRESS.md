@@ -3,9 +3,9 @@
 Branch: `research`
 Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
-Tests: 642 passed, 7 skipped, 33 subtests passed (160.79 s, no code changes)
-Last finished: W4 — judged both matching packages and published findings
-Next: W5 — session addendum, suite run and handoff
+Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
+Last finished: W5 — session addendum, suite run and handoff
+Next: owner choice on the next discussion / research item (no active workstream)
 
 ## Workstreams
 
@@ -14,7 +14,7 @@ Next: W5 — session addendum, suite run and handoff
 - [x] W2 — rebuild the matching paste input
 - [x] W3 — matching candidate packages received (DeepSeek, Nvidia Ultra)
 - [x] W4 — judged matching packages and published findings
-- [ ] W5 — close session and hand off
+- [x] W5 — closed session and handed off
 
 Owner decisions: reference stays at
 `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`; both matching model
@@ -23,3 +23,5 @@ runs (DeepSeek low and Nvidia Ultra) are delivered and judged.
 W4 note: `research/redo_982e3dca/diff_deepseek.md`, `diff_nvidia.md` and `FINDINGS.md` now judge both matching packages against `y`; `research/CONTEXT.md`, `OPEN_QUESTIONS.md`, `PREP_0.3.14.md`, `WORKFLOW_0.3.13.md` and `compare_v0.3.13/RETRACTION.md` point to them, never to the retracted ceiling.
 
 W3 note: owner delivered `/content/case_study/{ds_l_02,nultra_02}.zip`. Copied to `research/redo_982e3dca/samples/{deepseek,nvidia_ultra}/out.zip`; both carry the unchanged 28-line lyrics (sha256 `f9195e58...`) and strict-validate clean. Owner corrected the Nvidia model label to Ultra (not Super).
+
+W5 note: dated addendum added to `research/sessions/2026-12-18.md`; suite re-run `642 passed, 7 skipped, 33 subtests passed in 155.52 s`; W5 checkpoint tag pushed.

@@ -450,6 +450,9 @@ the arrangement better than the model. This is worth testing, not assuming.
   remain retracted and must not be cited as same-song evidence. The workflow
   walkthrough and the 0.3.14 preparation note (`research/PREP_0.3.14.md`) now
   use the matching findings.
+  Session closed 2026-12-18: all W0–W5 pushed, suite 642 passed / 7 skipped /
+  33 subtests passed in 155.52 s; next is the owner's choice of discussion
+  item. No skill, gate or release changed.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

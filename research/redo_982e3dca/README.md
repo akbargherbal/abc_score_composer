@@ -41,4 +41,5 @@ the dataset and the fixture; do not edit them.
 - W3 complete: both packages stored and verified.
 - W4 complete: matched compare-mode reports are `diff_deepseek.md` and
   `diff_nvidia.md`; the combined answer is `FINDINGS.md`.
-- W5: session addendum, suite run and handoff.
+- W5 complete: dated addendum in `research/sessions/2026-12-18.md`; suite
+  `642 passed, 7 skipped, 33 subtests passed in 155.52 s`; handoff done.

@@ -1,7 +1,7 @@
 # Research plan — retract the wrong-reference study and redo it on the same song
 
 **Date:** 2026-12-18
-**Status:** W0–W4 done; W5 handoff pending. The two matched packages were supplied on 2026-12-18 (`DeepSeek low` and `Nvidia Ultra`; owner corrected Super -> Ultra), and the matching reports plus `FINDINGS.md` are published under `research/redo_982e3dca/`.
+**Status:** W0–W5 done (2026-12-18). The two matched packages were supplied on 2026-12-18 (`DeepSeek low` and `Nvidia Ultra`; owner corrected Super -> Ultra); matching reports, `FINDINGS.md` and the closed-session addendum are published, suite `642 passed, 7 skipped, 33 subtests passed in 155.52 s`. Next is the owner's choice of discussion item.
 **Branch:** `research`
 **Baseline tag:** `v0.3.13-rc3` (`8f3077c`); branch head at drafting `e305bb2`
 **Release tag:** none. This is a research record; it changes no skill, gate or
@@ -337,14 +337,14 @@ next item in `research/PROGRESS.md`.
 
 ## 8. Definition of done
 
-- [ ] `research/compare_v0.3.13/RETRACTION.md` exists and old reports carry
+- [x] `research/compare_v0.3.13/RETRACTION.md` exists and old reports carry
       banners; every live research pointer is corrected.
-- [ ] Judge compare mode checks reference identity or states it unverified.
-- [ ] `research/redo_982e3dca/source.json`, `input.txt`, `README.md` pin the
+- [x] Judge compare mode checks reference identity or states it unverified.
+- [x] `research/redo_982e3dca/source.json`, `input.txt`, `README.md` pin the
       28-line Antara words and the owner's one-line Kurd style with hashes.
-- [ ] Two matching v0.3.13 packages (or recorded runs) exist and are strict
+- [x] Two matching v0.3.13 packages (or recorded runs) exist and are strict
       valid with unchanged words.
-- [ ] New diff reports and `FINDINGS.md` compare them with `y` under the
+- [x] New diff reports and `FINDINGS.md` compare them with `y` under the
       judge limits; old ceiling is not cited as valid evidence.
-- [ ] `research/PROGRESS.md` and session addendum close the loop; suite result
+- [x] `research/PROGRESS.md` and session addendum close the loop; suite result
       recorded; all workstream commits pushed to `research`; no release tag.
