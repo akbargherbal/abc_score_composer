@@ -6,17 +6,17 @@ current skill produces that ceiling.
 
 Inputs:
 
-- `y` — `kurd_982e3dca.abc` from `/content/v0313_abc_scores_samples/y/`. A
-  SheetSage2 transcription of a good Suno render made from the same words,
-  prompt and style. It shows the melodic direction and scoring style we want,
-  not a note-for-note template.
-- `y'` DeepSeek — package in `/content/v0313_abc_scores_samples/y-telda/ds_out.zip`
+- `y` — `kurd_982e3dca.abc` at
+  `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`. A SheetSage2
+  transcription of a good Suno render made from the same words, prompt and
+  style. It shows the melodic direction and scoring style we want, not a
+  note-for-note template.
+- `y'` DeepSeek — `research/compare_v0.3.13/samples/y-telda/ds_out.zip`
   (DeepSeek Flash 4.1 low thinking).
-- `y'` Nvidia — package in `/content/v0313_abc_scores_samples/y-telda/nsuper_out.zip`
+- `y'` Nvidia — `research/compare_v0.3.13/samples/y-telda/nsuper_out.zip`
   (Nvidia Super VL).
-- Full per-candidate reports:
-  `/content/abc-score-judge-workspace/compare-v0313/diff_ds.md` and
-  `diff_nsuper.md`.
+- Full per-candidate reports: `research/compare_v0.3.13/diff_deepseek.md` and
+  `research/compare_v0.3.13/diff_nvidia.md`.
 
 Caveat on `y`: it has only the ABC file, no lyrics, brief, or report. It can
 contain SheetSage2 mistakes. Exact notes, bar counts and odd holds are not the
