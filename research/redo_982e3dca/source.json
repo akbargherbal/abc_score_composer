@@ -39,23 +39,32 @@
     "matches_dataset_lines": true
   },
   "style": {
-    "source": "lyrics.jsonl line 107 style_prompt",
-    "used": [
-      "genre",
-      "vocals",
-      "production",
-      "instrumentation"
-    ],
-    "omitted": [
-      "Suno control headers ([Is_MAX_MODE...], [QUALITY...], [REALISM...], [START_ON...])",
-      "exclude_styles negative list"
-    ],
-    "reason": "descriptive style block of the reference track; Suno control tags are not musical style words and the negative list is kept for audit, not passed as style words"
+    "source": "owner's redo input /content/kurd_982e3dca.txt line 1; one-line Antara brief (same brief family as docs/BUG_REPORTS/evidence/v0310_workflow_review, Maqam Kurd)",
+    "used": "line 1 verbatim: classical arabic, melismatic, microtonal ornaments, belting, tarab, Khaliji, emotive expressive delivery, symphonic metal, powerful operatic performance, rhythm guitar, electric oud, epic, clear enunciation, vocal-forward mix, crisp consonants, audiophile, call and response, backing vocals, rich layered vocal harmonies, massive choir, Maqam Kurd (Phrygian Mode), mood: heroic, tragic, defiant",
+    "dataset_style_prompt_for_audit": "[Is_MAX_MODE: MAX](MAX) [QUALITY: MAX](MAX) [REALISM: MAX](MAX)\n[START_ON: TRUE]\n[START_ON: \"وَمُحَلِّمٌ يَسْعَوْنَ تَحْتَ\"]\n\ngenre: \"Symphonic cinematic orchestral ballad, hymn-like grand concert hall acoustics, heavy rock instrumentation, stately groove, 110 BPM.\"\nvocals: \"Male deep baritone, mixed-voice chest-head resonance blend on sustained notes, breath-supported melismatic runs, controlled vibrato, commanding presence without forcing, precise Arabic diction, melismatic phrasing in Maqam Kurd with unhurried phrase-ending sustains.\"\nproduction: \"Audiophile recording, punchy centered mix, forward vocals pulling instrumentation down on sustained phrases then band re-enters between lines, bright presence, clean transients, large dynamic range, natural breath room between phrases.\"\ninstrumentation: \"Distorted electric guitars, orchestral strings, weighted acoustic rock drums, tight rhythm section.\"",
+    "note": "owner chose the one-line Antara brief and started the DeepSeek run with it; the earlier prepared dataset descriptive block is superseded"
   },
   "input": {
     "path": "research/redo_982e3dca/input.txt",
-    "sha256": "06edd1ecb228fa9ee6b22a294c7c3e011270446651b6efd44436c80ab29721e4",
-    "format": "style block, ---, tests/fixtures/antara_lyrics.txt verbatim",
-    "owner_prompt": "BPM 90-110 - max. track duration 5 minutes\nWrite the abc score."
+    "owner_path": "/content/kurd_982e3dca.txt",
+    "sha256": "4e9643d8525dec90a0d0864c459cffcdae5d862913f661dcebf23c7030699925",
+    "bytes": 2904,
+    "format": "line 1 style brief, then [Lyrics] and tests/fixtures/antara_lyrics.txt (28 lines) verbatim; no --- separator; no trailing newline",
+    "owner_prompt": "BPM 90-110 – max. track duration 5 minutes\nWrite the abc score.",
+    "prompt_used_in_screenshot": "@abc-score-writer\nGiven:\n@kurd_982e3dca.txt\nBPM 90-110 – max. track duration 5 minutes\nWrite the abc score."
+  },
+  "runs": {
+    "deepseek": {
+      "status": "started by owner 2026-12-18",
+      "workspace": "v0313_ds_l_02",
+      "model_shown": "DeepSeek V4.1 Flash 1214 Free OpenCode low",
+      "input": "@kurd_982e3dca.txt",
+      "package": "pending"
+    },
+    "nvidia_super": {
+      "status": "pending",
+      "input": "@kurd_982e3dca.txt",
+      "package": "pending"
+    }
   }
 }

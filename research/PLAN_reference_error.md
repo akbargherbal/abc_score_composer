@@ -107,14 +107,17 @@ what does it write, and how does that compare to `y`?
 
 **Inputs to pin:**
 
-- Words: `tests/fixtures/antara_lyrics.txt` (28 lines; all 28 match dataset
-  line 107). Preserve diacritics, ellipses and section tags; do not edit.
-- Style: from dataset `lyrics.jsonl` line 107, `style_prompt`. The paste uses
-  the descriptive block (`genre` through `instrumentation`) verbatim and omits
-  only the Suno control headers (`[Is_MAX_MODE...]`, `[START_ON...]`,
-  `[QUALITY...]`, `[REALISM...]`); this transform is recorded in
-  `research/redo_982e3dca/source.json`. The negative `exclude_styles` list is
-  stored in `source.json` and not passed as style words.
+- Words: owner file `/content/kurd_982e3dca.txt` (byte-exact copy at
+  `research/redo_982e3dca/input.txt`): style line, then `[Lyrics]` and the 28
+  lines of `tests/fixtures/antara_lyrics.txt` (all 28 match dataset line 107).
+  Preserve diacritics, ellipses and section tags; do not edit.
+- Style: the owner chose the one-line Antara brief with `Maqam Kurd (Phrygian
+  Mode)` as line 1 of `/content/kurd_982e3dca.txt`; the dataset descriptive
+  block prepared earlier is superseded and kept in `source.json` for audit.
+  The negative `exclude_styles` list is stored in `source.json` and not passed
+  as style words.
+- Prompt: owner ran `@kurd_982e3dca.txt` with `BPM 90-110 – max. track
+  duration 5 minutes` and `Write the abc score.`.
 - Owner prompt kept constant with the 0.3.13 baseline:
   `BPM 90-110 - max. track duration 5 minutes` / `Write the abc score.`
 - The reference stays at its existing path
