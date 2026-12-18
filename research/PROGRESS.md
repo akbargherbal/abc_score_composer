@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 12 — Fill vocal bars (DeepSeek matching package trace)
+Next: WORKFLOW_0.3.13 step 13 — Second voice (DeepSeek matching package trace)
 
 ## Workstreams
 
@@ -43,3 +43,5 @@ Step-10 notes file: owner asked to store the arrangement cause analysis before a
 Step 11 melody card + melody: card 0.08 s, writes nothing; packaged 08_melody.json 9,612 B: 8 rhythm cells, only 4 duration values, A-D same frame, A used 11 lines; 532 notes = 1.382/syllable (142 melisma groups, 137 two-note, 123 neighbor turns); rests only line-end (5x r:3/2, 3x r:1); chorus +5 st but L1/L3 17/18 identical pitches, L2/L4 16/19; verse_2.L7 = verse_3.L6. Octave-marker slips: 44 intervals >=8 st (b7->1 = -10 st, 1->b7 = +10 st, b2-->1 = +11 st; ABC c2D2c4 = C5-D4-C5), inflating range to Eb3-Eb5 (24 st); no error/warning. Craft phrasing 0, variation 0.182 (target 0.28; y 0.629), climax below. Next row: 12 Fill vocal bars.
 
 Cascading note (2026-12-18): added §7 to `research/NOTES_ARRANGEMENT_0.3.13.md` classifying step-10 box as cascading (written into 7 files and later boxes) and step-11 octave slips as local (44 tokens in 13 lines, copied to fill/ABC, only measured; no later decision reads them; corrected lift ~+4.5 st still above +3).
+
+Step 12 fill vocal bars: author_fill.py reproduced in 0.28 s / 23 MB, 11,623 B: 130 bars, 110 vocal bars / 532 notes, 20 rest bars (4 intro lead + 16 interlude/outro), 28 line-end rests only (no inner breath; --breath not passed), markers on 110 vocal bars. Zip 08_fill.json (13,362 B) is step-13 merged copy; vocal column/markers identical to fresh fill. No pitch-leap check, so the 44 octave slips pass through. Next row: 13 Second voice.

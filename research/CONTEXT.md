@@ -512,7 +512,13 @@ the arrangement better than the model. This is worth testing, not assuming.
   uniform 4-bar boxes cascade into scan/budget/brief trade/form plan/skeleton
   and later boxes; step-11 octave slips are local data (melody -> fill -> ABC
   -> reports only; `write_ins.py` reads only skeleton + ins.json), fix = 44
-  tokens + fill/compile re-run. Next pending row: 12 Fill vocal bars.
+  tokens + fill/compile re-run); row 12 done (author_fill.py reproduced in
+  0.28 s / 23 MB: 130 bars, 110 vocal bars / 532 notes, 20 rest bars = 4
+  intro lead + 12 interludes/outro, 28 embedded rests all line-end, 110
+  markers; `--breath` not used, no inner rest; zip 08_fill.json 13,362 B is
+  step-13 merged copy, its vocal column/markers identical to fresh fill; no
+  pitch sanity check, so octave slips pass through). Next pending row: 13
+  Second voice.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
