@@ -479,7 +479,10 @@ the arrangement better than the model. This is worth testing, not assuming.
   136 bars at 110 BPM would have fit without a trade); row 7 done (brief
   passes check-brief in 0.14 s; 22 style rows = 2 kept / 4 scheduled / 16
   adapted / 0 dropped; 4 targets later all met; 2 anchor lines; duration 300
-  vs card 275; meter not in assumed). Next pending row: 8 Gate brief.
+  vs card 275; meter not in assumed). Owner clarification (2026-12-18): the
+  5-minute value is a maximum, not a target; shorter is fine, so the
+  quality-relevant point of the 108 BPM trade is the lost room per line (1.14
+  vs 1.41 bps), not the 289 s length. Next pending row: 8 Gate brief.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
