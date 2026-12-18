@@ -1,0 +1,230 @@
+# Workflow trace: abc-score-writer 0.3.13 default loop
+
+Status: baseline trace only. This is the reference we will walk through step by
+step. It is not a plan, not a review, and it changes no skill or tool.
+Last updated: 2026-12-18.
+
+Source of truth: `dist/abc-score-writer-0.3.13.zip` — `SKILL.md`,
+`agents/song.md`, `agents/interpreter.md`, `agents/composer.md` and
+`references/`. The two v0.3.13 packages under
+`research/compare_v0.3.13/samples/y-telda/` show the actual delivered files.
+The quality comparison is `research/CEILING_v0.3.13.md`.
+
+Baseline owner prompt this trace follows:
+
+```text
+@abc-score-writer
+Given:
+@04_lyrics_and_style.txt
+BPM 90-110 - max. track duration 5 minutes
+Write the abc score.
+```
+
+The owner then waits. No question is asked during a normal run. `full_review`
+is opt-in and is not part of this trace.
+
+---
+
+## 1. Who does what
+
+| Actor | Job | Writes music? |
+|---|---|---|
+| `song` (primary agent) | Owns one folder, starts the interpreter, checks the brief, starts the composer, verifies delivery, writes the return files | No |
+| `interpreter` (subagent) | Reads the paste, saves the words, runs the scan and budget, writes `brief.json` | No |
+| `composer` (subagent) | Reads the brief and skill, writes the three creative files, runs the tools, fixes mechanical errors, packages | Yes |
+| Python scripts | Count, compute, expand, check, format and package | No; they contain no pattern library or hidden default in a creative cell |
+
+The composer never reads the raw paste (`input.txt`) or `style.txt`. The
+interpreter never writes notes. The brief is final once the song agent gates
+it.
+
+---
+
+## 2. The steps, in order
+
+### A. Song orchestrator starts the run
+
+1. **Make the song folder.** Create
+   `songs/<slug>-<timestamp>/` from the first lyric line or the style. Write
+   the owner's paste verbatim to `input.txt`.
+2. **Start state.** `song_state.py start <song-dir>` writes `status.json`
+   (`state: running`, `stage: interpreter`).
+3. **Spawn the interpreter.** Pass only the absolute folder path. Wait for the
+   background result; do not poll and do not ask the owner.
+
+### B. Interpreter reads the paste and writes the brief
+
+4. **Save the words verbatim.** `save_lyrics.py <song-dir> --from
+   <song-dir>/input.txt` splits `style.txt` from `lyrics.txt` at the single
+   `---` line, writes `lyrics.txt`, the working copy `lyrics_working.txt`
+   (byte-identical), and `source.json` (sha256 and byte count). The words are
+   never retyped or edited here.
+5. **Scan the lyric lines.** `intake_lyrics.py --scan lyrics_working.txt -o
+   lyrics_scan.json` produces line ids, syllable tokens and counts, estimated
+   flags (unvocalized Arabic or fallback), and advice cards for prosody, metre /
+   foot cuts and rhythm settings.
+6. **Compute the room table.** `song_budget.py --lyrics lyrics.txt --scan
+   lyrics_scan.json --tempo <chosen> --meter 4/4 --tempo-min 90 --tempo-max
+   110 --step 1 --out budget.json` turns the lyric letters into a natural
+   length, a ceiling (a corpus quantile, not a tune target), the bar need, and
+   a table of tempos, bars, seconds, syllables per bar and beats per syllable.
+   The interpreter chooses a fitting tempo from that table, or widens the
+   range with a recorded reason.
+7. **Write `brief.json`.** The interpreter writes `parameters` (`key`,
+   `maqam`, `meter`, `tempo`), copies `duration` values (`ceiling_seconds`,
+   `natural_seconds`, `bar_budget`), records every assumed value and its
+   reason, writes the `lines` list and the one-sentence `spine`, fills the
+   `style_terms` ledger (each style word becomes `kept`, `adapted`,
+   `scheduled` or `dropped` with a target or reason), writes `targets`, and
+   optional `waivers` and `style_decisions`. No notes are written.
+
+### C. Song orchestrator gates the brief
+
+8. **Check the brief.** `paper.py check-brief <song-dir> --require-parameters
+   --require-duration --require-style`. This checks schema, presence and
+   duration/copy rules. If it fails, record an attempt with `song_state.py
+   attempt ... interpreter` and retry the interpreter once with the one-line
+   error; if it fails again, mark the run failed and stop.
+
+### D. Composer writes the music
+
+The composer reads only the song folder and installed skill, plus
+`SKILL.md` and `references/arrangement.md`. It does not read `input.txt` or
+`style.txt`.
+
+9. **Re-scan and re-run the room table.** `intake_lyrics.py --scan` and
+   `song_budget.py` as in steps 5–6. The composer sees the scan line ids and
+   the room card; if a `TRADE` card appears, it sends the brief back to the
+   interpreter for a recorded trade (in the normal path it does not raise
+   tempo or cut line bars here).
+10. **Choose the form and tempo, then build the skeleton.**
+    `arrange.py options --song-dir <song-dir> --tempo-min 90 --tempo-max 110
+    --max-seconds <limit>` computes and writes `arrangement_options.json`: fit
+    options with sections, line bars/floors, fitting tempos and priced
+    shorter-line trades. It picks no default. The composer writes
+    `arrangement.json`: `sections` (`id`, `name`, `kind`, `cue`, `lines` +
+    `line_bars` or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`,
+    `max_seconds`, and if any line is below the scan floor, `trade: {"kind":
+    "shorter_line", "reason": "..."}`. `arrange.py apply` validates the choice,
+    re-tags only `lyrics_working.txt`, runs the word check and writes
+    `form_plan.json`, `budget.json`, `intake.json` and
+    `blueprint_skeleton.json`, and updates `brief.json` parameters/tempo/trade.
+    The composer then updates the brief's `style_terms` and `targets` so
+    scheduled/adapted rows name the arranged sections.
+11. **Print the melody card and write the melody.** `sketch_melody.py
+    --song-dir <song-dir>` prints an options card only (maqam degrees, line
+    syllable counts and bar boxes, cell format, register/cadence choices); it
+    writes no `melody.json`. The composer writes `melody.json` (`schema:
+    "melody/2"`): named `rhythm_cells` (durations, `|` bar separators,
+    explicit `r:<beats>` rests/breaths), and per line its `rhythm` cell name
+    plus one pitch per scanned syllable (a nested list is a melisma). A
+    one-bar cell repeats across a line when it fits.
+12. **Fill the vocal bars.** `author_fill.py --skeleton
+    blueprint_skeleton.json --melody melody.json --intake intake.json --out
+    fill.json` expands the model's cells into exact vocal note/rest units,
+    checks pitch-group counts against syllables and every bar sum, writes
+    `@line:a-b` range markers, and inserts no breath, ending rest or note
+    length of its own.
+13. **Write the second voice.** The composer writes `ins.json` (`schema:
+    "ins/1"`): one `motif` cell, one `answer` cell, and one rule per skeleton
+    section (`cell`, `on`, `density`, optional `rest_bars`). `write_ins.py
+    --song-dir <song-dir>` reads it, validates maqam degrees, exact bar sums,
+    section coverage and the final outro rest, and writes only the `ins` cells
+    of `fill.json`; there is no built-in pattern library and no default. Missing
+    or invalid fields stop with the section/bar named.
+14. **Compile.** `compile_abc.py --skeleton ... --fill fill.json --intake
+    intake.json -o song.abc --report song.report.json --validation-out
+    song.validation.abc --strict` writes `song.abc` (runtime score, no `w:`
+    lyric rows), `song.report.json` and `song.validation.abc` (validation copy
+    with `w:` rows and per-section meter changes).
+15. **Inspect and audit.** `validate_and_inspect.py song.abc --report
+    song.report.json --validation song.validation.abc --strict` writes compact
+    `report.json` and checks the mechanical gates. `audit_score.py song.abc
+    --max-seconds <limit> --maqam <maqam> --brief brief.json` prints HARD and
+    FEEL rows from `assets/benchmark_profile.json`. The composer fixes any HARD
+    or mechanical error (`references/gates.md`) and may revise the smallest
+    named bar or phrase up to three passes. FEEL, craft and style rows are
+    reports, never repair orders. No step ranks musical quality.
+16. **Package.** `package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`
+    writes the default delivery zip: the numbered slots (`00_lyrics.txt` …
+    `12_report.json`, `14_provenance.json`, `15_trace.jsonl`) plus the other
+    agent-written files under `16_work/` (for example
+    `16_work/arrangement_options.json`, `16_work/arrangement.json`,
+    `16_work/ins.json`, and any kept `input.txt` or `style.txt`). The composer
+    reports the absolute `out.zip` path and a short compact summary. No owner
+    pages or formal plan.
+
+### E. Song orchestrator verifies and closes
+
+17. **Check the delivery outside the composer.** Run
+    `validate_and_inspect.py <song-dir>/song.abc --report
+    <song-dir>/song.report.json --validation <song-dir>/song.validation.abc
+    --compact-out <song-dir>/report.json --strict`, then `song_state.py verify
+    <song-dir>` (mode-aware checks of `out.zip`, `song.abc`, `report.json`, and
+    the zip copies; delivery also checks `09_song.abc` and `12_report.json`).
+    If it fails, record an attempt with `song_state.py attempt ... composer`,
+    retry the composer once, then fail and stop.
+18. **Finish.** `song_state.py done <song-dir> --out-zip <song-dir>/out.zip`
+    writes final `status.json` (`state: done`, `stage: done`, absolute path)
+    and `RUN.md`. The song answers the owner in one short paragraph with the
+    absolute `out.zip` path and any assumptions.
+
+Optional for machines with `abc2midi`: notation is checked by the strict
+compile/validate when the binary is present; if it is missing the card says
+`NOTATION not checked (abc2midi missing)`. It is not required.
+
+---
+
+## 3. File origin at a glance
+
+| File (delivery name) | Written by | What it carries |
+|---|---|---|
+| `00_lyrics.txt`, `01_lyrics_working.txt`, `00_source.json`, `style.txt` | `save_lyrics.py` | Saved words, hash, working copy, style audit copy (style/input stay in the folder and go under `16_work/` if present) |
+| `05_lyrics_scan.json` | `intake_lyrics.py --scan` | Tokens, counts, estimated flags, advice cards |
+| `02_budget.json` | `song_budget.py` | Ceiling, natural length, tempo/room table |
+| `02_brief.json` | interpreter | Parameters, duration, assumptions, lines, spine, style ledger, targets |
+| `16_work/arrangement_options.json` | `arrange.py options` | Fit table only |
+| `16_work/arrangement.json` | composer | Chosen form, sections, tempo, trade |
+| `04_form_plan.json`, `06_intake.json`, `07_blueprint_skeleton.json` | `arrange.py apply` | Arranged skeleton and line boxes |
+| `08_melody.json` | composer | `melody/2` rhythm cells and pitches |
+| `08_fill.json` | `author_fill.py` + `write_ins.py` | Vocal and instrument bar fills |
+| `16_work/ins.json` | composer | `ins/1` motif, answer, section rules |
+| `09_song.abc` | `compile_abc.py` | Runtime score |
+| `11_song.validation.abc` | `compile_abc.py` | Validation copy with `w:` lyrics |
+| `10_song.report.json`, `12_report.json` | compiler/inspector | Technical report and compact report |
+| `14_provenance.json`, `15_trace.jsonl` | tools/pkg | Trace and reuse receipts |
+| `out.zip`, `status.json`, `RUN.md` | packager, `song_state.py` | Delivery, state and return note |
+
+---
+
+## 4. Walkthrough log (to fill one step at a time)
+
+For each step, the later discussion explains in plain language:
+**what the agent does**, **why the step is needed**, **how efficient it is**,
+and **how it affected the final quality** as outlined in
+`research/CEILING_v0.3.13.md` (the gap between `y` and `y'`).
+
+| Step | Name | Status | Plain what / why / efficiency / quality effect |
+|---|---|---|---|
+| 1 | Make song folder | pending | |
+| 2 | Start state | pending | |
+| 3 | Spawn interpreter | pending | |
+| 4 | Save words | pending | |
+| 5 | Scan lyrics | pending | |
+| 6 | Room table | pending | |
+| 7 | Write brief | pending | |
+| 8 | Gate brief | pending | |
+| 9 | Re-scan + budget | pending | |
+| 10 | Form/tempo + skeleton | pending | |
+| 11 | Melody card + melody | pending | |
+| 12 | Fill vocal bars | pending | |
+| 13 | Second voice | pending | |
+| 14 | Compile | pending | |
+| 15 | Inspect + audit | pending | |
+| 16 | Package | pending | |
+| 17 | Verify delivery | pending | |
+| 18 | Finish | pending | |
+
+Resume rule: open this file, check the first row marked `pending`, and
+continue there. Update the row and `research/CONTEXT.md` in the same commit;
+keep the trace itself unchanged unless a code fact is found to be wrong.

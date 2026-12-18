@@ -330,6 +330,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/JUDGE_PROPOSAL.md` | Proposal for an ABC score judge skill (owner-only, read-only, post-score). The draft skill is `.opencode/skills/abc-score-judge/`. |
 | `research/CEILING_v0.3.13.md` | Qualitative reference: desired score `y` vs two v0.3.13 candidates, with causes and the ceiling of the current skill. |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
+| `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
 | `research/compare_v0.3.13/` | The two detailed diff reports and the three inputs they compare (one SheetSage2 reference ABC, two v0.3.13 packages). |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
@@ -429,10 +430,17 @@ the arrangement better than the model. This is worth testing, not assuming.
   (differences plus causes). The reports are
   `research/compare_v0.3.13/diff_deepseek.md` and `diff_nvidia.md`; the
   durable qualitative summary is `research/CEILING_v0.3.13.md`.
-- Next session: write the comprehensive 0.3.14 plan focused on quality and
-  adherence to `docs/ai_tools_principles.md`, starting from
-  `research/sessions/2026-12-18.md`, `research/CEILING_v0.3.13.md` and
-  `research/PREP_0.3.14.md` (the preparation note; not a plan yet).
+- Later on 2026-12-18 a preparation note for the 0.3.14 quality plan was
+  written: `research/PREP_0.3.14.md` (discussion only; not a plan). The owner
+  then asked to step back and trace the current v0.3.13 workflow first, step
+  by step, using the two candidate packages. That trace is
+  `research/WORKFLOW_0.3.13.md` (18 steps from the shipped skill, file origins,
+  and a pending walkthrough log).
+- Next session: continue the step-by-step walkthrough in
+  `research/WORKFLOW_0.3.13.md` from the first `pending` row, using
+  `research/CEILING_v0.3.13.md` for quality effects. Do not write the 0.3.14
+  plan until the owner finishes walking the steps. The preparation note stays
+  `research/PREP_0.3.14.md`.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
