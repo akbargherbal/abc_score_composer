@@ -537,7 +537,9 @@ the arrangement better than the model. This is worth testing, not assuming.
   Owner rule (2026-12-18): examples are correct or removed; §8 of the notes
   file audits the three touched examples (arrangement.md ins.json snippet =
   partial/wrong; vocal_craft gap example = right idea, old format; assets
-  craft model = fails HARD maqam + 6/8 FEEL). Next pending row: 14 Compile.
+  craft model = fails HARD maqam + 6/8 FEEL). Session closed 2026-12-18
+  after row 13; next session resumes at row 14 Compile. Notes and repair
+  candidates: `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§8).
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

@@ -2,10 +2,10 @@
 
 Branch: `research`
 Plan: `research/PLAN_reference_error.md`
-Last updated: 2026-12-18
+Last updated: 2026-12-18 (session closed)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
-Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 14 — Compile (DeepSeek matching package trace)
+Last finished: workflow trace steps 1–13 (docs-only); session closed
+Next: WORKFLOW_0.3.13 step 14 — Compile (DeepSeek matching package trace). Resume protocol: `git fetch`, read `research/WORKFLOW_0.3.13.md` row 13 and `research/NOTES_ARRANGEMENT_0.3.13.md`, then run step 14.
 
 ## Workstreams
 
@@ -51,3 +51,5 @@ Step 13 second voice: reproduced write_ins.py (0.06 s, 14 MB) to a fill dict-equ
 SKILL.md role in step 13 (2026-12-18): line 15 forbids a scale walk; docs example (arrangement.md 131-143) anchors the copied rule pattern and the answer cell equals the example motif exactly; line_ends whole-bar meaning undocumented; vocal_craft gap-answer example (inline ins) cannot be expressed by ins/1; audit FEEL rows pass on the repeated scale run; skill says craft/reference rows are reports, never gates.
 
 Example rule (owner, 2026-12-18): examples are either correct or removed, never kept wrong. Added §8 to `research/NOTES_ARRANGEMENT_0.3.13.md` auditing the three step-13 examples: arrangement.md ins.json snippet (partial map + answer on whole line-end bar; agent answer = example motif), vocal_craft gap example (right idea, old inline format not expressible in ins/1), assets craft model (passes 5 craft checks but fails HARD maqam and 6/8 FEEL on fresh audit). Repair plan must regenerate examples and check them with the same commands.
+
+Session closed 2026-12-18: workflow trace steps 1–13 recorded and pushed; stopped before step 14. Evidence and repair notes in `research/NOTES_ARRANGEMENT_0.3.13.md` §1–§8. No code/skill/gate/release changed; last suite result 642 passed, 7 skipped, 33 subtests passed in 155.52 s (unchanged). Next session: step 14 — Compile.
