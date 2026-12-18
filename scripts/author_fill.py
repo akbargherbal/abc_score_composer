@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """Turn lyric pitches or degree strings into a Fill JSON skeleton.
 
-Default input is ``melody.json`` (``schema: melody/1``): one pitch per scanned
-syllable, a nested list for a melisma on one syllable, and an optional
-``rhythm`` setting (``A``/``B``/``C``)::
+Default input is ``melody.json`` (``schema: melody/2``): one pitch per scanned
+syllable, a nested list for a melisma on one syllable, named rhythm cells, and
+a line map.  A rhythm cell is a bar-separated list of durations, one per sung
+pitch group, with explicit ``r:<beats>`` rests/breaths::
 
-    {"schema": "melody/1", "lines": {
-        "verse_1.L1": {"rhythm": "A",
-                       "pitches": ["1", "2", "b3", ["4", "3"], "2"]}}}
+    {"schema": "melody/2",
+     "rhythm_cells": {
+       "verse_a": "1 1/2 1/2 1 | 1/2 1/2 1 1 | 1 1 1/2 1/2 | 1/2 1/2 1 1"},
+     "lines": {
+       "verse_1.L1": {"rhythm": "verse_a",
+                      "pitches": ["1", "2", "b3", ["4", "3"]]}}}
 
 The helper reads the skeleton's per-line bars and ``@line:a-b`` ranges, checks
-the pitch count against ``intake.json``, supplies exact durations that fill
-every bar, applies the intake ``line_plan`` breaths/endings, and writes the
-``@line`` ranges into every row.  It never chooses pitches.
+the pitch count against ``intake.json`` and the cell's duration count/bar sums,
+and writes the ``@line`` ranges into every row.  It inserts no breath, ending
+rest or note length of its own.  It never chooses pitches.
 
 Usage::
 
@@ -50,7 +54,6 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compile_abc import bar_beats, parse_meter  # noqa: E402
-from prosody import RHYTHM_SETTINGS, allocate_units  # noqa: E402
 
 LINE_RE = re.compile(r"@([^:\s]+):")
 RANGE_RE = re.compile(r"@([^:\s]+):(\d+)-(\d+)")
@@ -347,10 +350,65 @@ def line_boxes(skeleton: dict) -> dict[str, list[dict]]:
     return out
 
 
-def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict, list[str]]:
-    """Validate melody/1 and return ``(lines, ordered_ids)`` or raise FillError."""
-    if not isinstance(data, dict) or data.get("schema") != "melody/1":
-        raise FillError("melody JSON must have schema 'melody/1'")
+def _cell_bars(value, name):
+    if isinstance(value, str):
+        bars = [part.strip() for part in value.split("|")]
+    elif isinstance(value, list) and value and all(isinstance(x, str) for x in value):
+        bars = []
+        for item in value:
+            bars.extend(part.strip() for part in item.split("|"))
+    else:
+        raise FillError(
+            f"rhythm cell {name!r} must be a bar string or a list of bar strings")
+    if not bars or any(not b for b in bars):
+        raise FillError(f"rhythm cell {name!r} has an empty bar")
+    for bi, text in enumerate(bars, 1):
+        for token in text.split():
+            if token.startswith("r:"):
+                try:
+                    dur = Fraction(token[2:])
+                except (ValueError, ZeroDivisionError):
+                    raise FillError(
+                        f"rhythm cell {name!r} bar {bi}: bad rest token {token!r}")
+                if dur <= 0:
+                    raise FillError(
+                        f"rhythm cell {name!r} bar {bi}: rest must be positive")
+                continue
+            try:
+                dur = Fraction(token)
+            except (ValueError, ZeroDivisionError):
+                raise FillError(
+                    f"rhythm cell {name!r} bar {bi}: token {token!r} must be a "
+                    "duration (e.g. 1, 1/2, .5) or r:<beats>; pitches belong in "
+                    "the line's pitches list")
+            if dur <= 0:
+                raise FillError(
+                    f"rhythm cell {name!r} bar {bi}: duration must be positive")
+    return bars
+
+
+def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict, dict, list[str]]:
+    """Validate melody/2 and return ``(lines, rhythm_cells, ordered_ids)``."""
+    if not isinstance(data, dict):
+        raise FillError("melody JSON must be an object with schema 'melody/2'")
+    if data.get("schema") == "melody/1":
+        raise FillError(
+            "melody/1 is no longer accepted: its A/B/C rhythm labels are "
+            "replaced by model-written named cells. Use schema 'melody/2' with "
+            "'rhythm_cells' and a 'rhythm' cell name per line")
+    if data.get("schema") != "melody/2":
+        raise FillError(
+            "melody JSON must have schema 'melody/2'; got %r"
+            % data.get("schema"))
+    raw_cells = data.get("rhythm_cells")
+    if not isinstance(raw_cells, dict) or not raw_cells:
+        raise FillError(
+            "melody/2 needs a non-empty 'rhythm_cells' object of named cells")
+    cells = {}
+    for name, value in raw_cells.items():
+        if not isinstance(name, str) or not name.strip():
+            raise FillError("rhythm_cells names must be non-empty strings")
+        cells[name] = _cell_bars(value, name)
     lines = data.get("lines")
     if not isinstance(lines, dict) or not lines:
         raise FillError("melody JSON needs a non-empty 'lines' object")
@@ -370,10 +428,16 @@ def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict
             raise FillError(
                 f"{lid}: unknown key(s): {', '.join(extra)}; accepted: "
                 "rhythm, pitches")
-        rhythm = str(entry.get("rhythm") or "A").strip().upper()
-        if rhythm not in RHYTHM_SETTINGS:
+        rhythm = entry.get("rhythm")
+        if not isinstance(rhythm, str) or not rhythm.strip():
             raise FillError(
-                f"{lid}: unknown rhythm {rhythm!r}; accepted: A, B, C")
+                f"{lid}: missing 'rhythm' cell name; name a cell from "
+                "rhythm_cells")
+        rhythm = rhythm.strip()
+        if rhythm not in cells:
+            raise FillError(
+                f"{lid}: rhythm cell {rhythm!r} is not in rhythm_cells; "
+                f"available: {', '.join(sorted(cells))}")
         raw_pitches = entry.get("pitches")
         if not isinstance(raw_pitches, list) or not raw_pitches:
             raise FillError(f"{lid}: pitches must be a non-empty list")
@@ -400,7 +464,7 @@ def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict
                 f"{lid}: expected {expected} pitches for {expected} syllables, "
                 f"got {got}")
         normalized[lid] = {"rhythm": rhythm, "pitches": pitches}
-    return normalized, list(owners)
+    return normalized, cells, list(owners)
 
 
 def line_weights(line_id: str, intake_line: dict, intake: dict,
@@ -426,40 +490,50 @@ def line_weights(line_id: str, intake_line: dict, intake: dict,
     return [False] * expected
 
 
-def allocate_bar_units(entries: list[dict], cap_units: int,
-                       setting: str, where: str) -> list[int]:
-    """Return quarter-beat units for each syllable, summing to ``cap_units``."""
-    needs = [len(e["pitches"]) for e in entries]
-    if sum(needs) > cap_units:
-        raise FillError(
-            f"{where}: {sum(needs)} quarter-beats needed for "
-            f"{len(entries)} syllable group(s) and melisma, only "
-            f"{cap_units} available")
-    heavies = [bool(e["heavy"]) for e in entries]
-    try:
-        return allocate_units(needs, heavies, cap_units, setting)
-    except ValueError as exc:
-        raise FillError(f"{where}: {exc}") from exc
+def _format_beats(value: Fraction) -> str:
+    return fmt_beats(value)
 
 
-def _degree_token(degrees: list[str], units: int) -> str:
-    """Render one syllable's pitches with durations summing to ``units``."""
+def _degree_token_dur(degrees: list[str], dur: Fraction) -> str:
+    """Render one syllable's pitches with durations summing to ``dur`` beats."""
     n = len(degrees)
     if n == 1:
-        return f"{degrees[0]}:{fmt_beats(Fraction(units, 4))}"
-    base, rem = divmod(units, n)
+        return f"{degrees[0]}:{_format_beats(dur)}"
+    q = dur * 4
+    if q.denominator == 1:
+        units = int(q)
+        base, rem = divmod(units, n)
+        parts = []
+        for j, degree in enumerate(degrees):
+            u = base + (1 if j < rem else 0)
+            parts.append(f"{degree}:{_format_beats(Fraction(u, 4))}")
+        return "(" + " ".join(parts) + ")"
+    chunk = (dur / n).limit_denominator(64)
     parts = []
+    left = dur
     for j, degree in enumerate(degrees):
-        u = base + (1 if j < rem else 0)
-        parts.append(f"{degree}:{fmt_beats(Fraction(u, 4))}")
+        d = chunk if j < n - 1 else left
+        left -= d
+        parts.append(f"{degree}:{_format_beats(d)}")
     return "(" + " ".join(parts) + ")"
 
 
-def melody_cells(line_id: str, entry: dict, intake: dict,
-                 intake_line: dict, boxes: list[dict]) -> list[str]:
-    """Turn one melody line into exact bar cells using the skeleton boxes."""
+def _cell_bar_tokens(text: str) -> list[tuple[str, Fraction]]:
+    out = []
+    for token in text.split():
+        if token.startswith("r:"):
+            out.append(("rest", Fraction(token[2:])))
+        else:
+            out.append(("note", Fraction(token)))
+    return out
+
+
+def melody_cells(line_id: str, entry: dict, cells: dict,
+                 boxes: list[dict]) -> list[str]:
+    """Expand one line's named rhythm cell into exact bar cells."""
     pitches = entry["pitches"]
-    rhythm = entry["rhythm"]
+    cell_name = entry["rhythm"]
+    raw_bars = cells[cell_name]
     expected = len(pitches)
     box_of: dict[int, int] = {}
     for box_pos, box in enumerate(boxes):
@@ -476,31 +550,41 @@ def melody_cells(line_id: str, entry: dict, intake: dict,
         raise FillError(
             f"{line_id}: skeleton boxes cover {len(box_of)} of {expected} "
             f"syllables; missing {missing[:6]}")
-    heavy = line_weights(line_id, intake_line, intake, expected)
-    cells = []
-    for box in boxes:
-        cap = box["beats"] * 4
-        if cap.denominator != 1:
-            raise FillError(
-                f"{line_id}: {box['section']} bar {box['bar'] + 1} has "
-                f"non-quarter beat capacity {box['beats']}")
-        entries = []
-        for idx in sorted(box["indices"]):
-            entries.append({
-                "index": idx,
-                "heavy": heavy[idx - 1],
-                "pitches": pitches[idx - 1],
-            })
-        if not entries:
-            raise FillError(
-                f"{line_id}: {box['section']} bar {box['bar'] + 1} has no "
-                f"syllable indices")
+    if len(raw_bars) > len(boxes) or len(boxes) % len(raw_bars) != 0:
+        raise FillError(
+            f"{line_id}: rhythm cell {cell_name!r} has {len(raw_bars)} bar(s) "
+            f"for {len(boxes)} bar(s); write {len(boxes)} bar groups or a "
+            "divisor of them (for example 1 bar repeated)")
+    out_cells = []
+    for box_pos, box in enumerate(boxes):
+        text = raw_bars[box_pos % len(raw_bars)]
+        tokens = _cell_bar_tokens(text)
+        duration_tokens = [d for kind, d in tokens if kind == "note"]
+        indices = sorted(box["indices"])
         where = f"{line_id}: {box['section']} bar {box['bar'] + 1}"
-        units = allocate_bar_units(entries, int(cap), rhythm, where)
-        tokens = [_degree_token(e["pitches"], u)
-                  for e, u in zip(entries, units)]
-        cells.append(" ".join(tokens))
-    return cells
+        if len(duration_tokens) != len(indices):
+            raise FillError(
+                f"{where}: rhythm cell {cell_name!r} bar {box_pos % len(raw_bars) + 1} "
+                f"has {len(duration_tokens)} duration unit(s) for "
+                f"{len(indices)} syllable group(s); add or remove durations "
+                "for this line's bar")
+        total = sum((d for _, d in tokens), Fraction(0))
+        if total != box["beats"]:
+            raise FillError(
+                f"{where}: rhythm cell {cell_name!r} sums to "
+                f"{_format_beats(total)} beats, bar needs "
+                f"{_format_beats(box['beats'])}")
+        pieces = []
+        pitch_pos = 0
+        for kind, dur in tokens:
+            if kind == "rest":
+                pieces.append("r:" + _format_beats(dur))
+            else:
+                idx = indices[pitch_pos]
+                pitch_pos += 1
+                pieces.append(_degree_token_dur(pitches[idx - 1], dur))
+        out_cells.append(" ".join(pieces) if pieces else "rest")
+    return out_cells
 
 
 def _is_rest(unit: str) -> bool:
@@ -646,7 +730,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--skeleton", required=True)
     ap.add_argument("--melody", default=None,
-                    help="melody/1 JSON (default pitch input)")
+                    help="melody/2 JSON (default pitch and rhythm-cell input)")
     ap.add_argument("--legacy-lines", "--lines", dest="legacy_lines",
                     default=None,
                     help="legacy JSON {line id: degree string} (voc only)")
@@ -686,19 +770,14 @@ def main() -> int:
         data = load_json(args.melody)
         try:
             owners = line_boxes(skeleton)
-            normalized, order = normalize_melody(data, owners, intake_lines)
+            normalized, rhythm_cells, order = normalize_melody(
+                data, owners, intake_lines)
             prepared = []
             for line_id in order:
                 boxes = owners[line_id]
-                intake_line = intake_lines[line_id]
                 try:
-                    cells = melody_cells(line_id, normalized[line_id], intake,
-                                         intake_line, boxes)
-                    plan = plan_lines.get(line_id)
-                    if plan:
-                        bars = [(b["section"], b["bar"], b["beats"])
-                                for b in boxes]
-                        cells = apply_line_plan(line_id, cells, bars, plan)
+                    cells = melody_cells(line_id, normalized[line_id],
+                                         rhythm_cells, boxes)
                 except FillError as exc:
                     print(f"[bad_fill] {exc}", file=sys.stderr)
                     return 2

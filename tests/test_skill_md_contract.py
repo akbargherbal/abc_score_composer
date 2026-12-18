@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract test for the 0.3.11 short SKILL.md.
+"""Contract test for the 0.3.13 short SKILL.md.
 
 The sheet is the default reading path: one selected loop, melody input, a short
 prosody/gate note and links.  Schemas and package rules live in references.
@@ -47,10 +47,11 @@ class SkillMdContractTests(unittest.TestCase):
     def test_names_the_default_loop_in_order(self):
         steps = (
             "save_lyrics.py", "intake_lyrics.py --scan", "song_budget.py",
-            "arrange.py suggest", "arrange.py apply", "--default-form",
+            "arrange.py options", "arrangement_options.json",
+            "arrangement.json", "arrange.py apply", "--default-form",
             "sketch_melody.py", "melody.json", "author_fill.py",
-            "write_ins.py", "compile_abc.py", "validate_and_inspect.py",
-            "audit_score.py", "package_out.py",
+            "ins.json", "write_ins.py", "compile_abc.py",
+            "validate_and_inspect.py", "audit_score.py", "package_out.py",
         )
         positions = [self.text.find(step) for step in steps]
         for step, at in zip(steps, positions):
@@ -60,8 +61,9 @@ class SkillMdContractTests(unittest.TestCase):
         self.assertIn("report.json", self.text)
 
     def test_default_melody_and_prosody_are_named(self):
-        for phrase in ("melody/1", "verse_1.l1", "rhythm", "prosody",
-                       "free fallback", "heavy syllables", "melisma number"):
+        for phrase in ("melody/2", "verse_1.l1", "rhythm_cells", "ins/1",
+                       "prosody", "free fallback", "heavy syllables",
+                       "melisma number"):
             self.assertIn(phrase, self.lower, phrase)
 
     def test_single_gate_pointer_and_links(self):
@@ -81,7 +83,7 @@ class SkillMdContractTests(unittest.TestCase):
                        "**Shape.**", "required:", "optional in the package"):
             self.assertNotIn(phrase, self.text, phrase)
         self.assertIn("Every song lives in one folder", self.text)
-        self.assertIn("Build the skeleton", self.text)
+        self.assertIn("arrangement_options.json", self.text)
         self.assertNotIn("shape.json", self.text.split("## Full review")[0])
 
     def test_corpus_is_visible_and_reusable(self):
