@@ -28,4 +28,4 @@ W5 note: dated addendum added to `research/sessions/2026-12-18.md`; suite re-run
 
 Next-session record: owner set the next session to trace one matching package through `research/WORKFLOW_0.3.13.md` against `y`, using the matching case study `research/redo_982e3dca/` (not the retracted `CEILING_v0.3.13.md` / `compare_v0.3.13` reports), explaining in plain Arabic, judging with `abc-score-judge` where useful, and respecting `docs/ai_tools_principles.md`.
 
-Walkthrough note: steps 1–3 recorded in `research/WORKFLOW_0.3.13.md`; input adds `---` (words unchanged), state files are absent from the zip, and interpreter outputs exist with a passing DeepSeek brief but no spawn log.
+Walkthrough note: steps 1–3 recorded in `research/WORKFLOW_0.3.13.md`; input adds `---` (words unchanged). The owner supplied only `out.zip`; state/spawn logs are not in delivery slots (artifact limit, not a failure), and interpreter outputs exist with a passing DeepSeek brief.
