@@ -487,8 +487,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   rows, targets all structurally valid; it does not read style.txt, does not
   compare the brief ceiling 300 with the budget 275, and scheduled.where is
   text only; actual gate invocation is not logged in out.zip. Nvidia Ultra's
-  brief fails the same check yet shipped). Next pending row: 9 Re-scan +
-  budget.
+  brief fails the same check yet shipped); row 9 done (re-run scan + budget
+  reproduces 28/385/136 and the same TRADE at ~0.4 s; packaged scan/budget
+  are the post-arrange versions from step 10; `arrange.py apply` wrote the
+  trade in brief from arrangement.json; step 9 has no separately visible file
+  and no session log shows whether a send-back happened). Next pending row:
+  10 Form/tempo + skeleton.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

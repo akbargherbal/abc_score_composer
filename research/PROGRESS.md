@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 9 — Re-scan + budget (DeepSeek matching package trace)
+Next: WORKFLOW_0.3.13 step 10 — Form/tempo + skeleton (DeepSeek matching package trace)
 
 ## Workstreams
 
@@ -33,3 +33,5 @@ Walkthrough note: steps 1–7 recorded in `research/WORKFLOW_0.3.13.md`; input a
 Owner clarification (2026-12-18): 5 minutes is a maximum, not a target; a shorter score is fine. The 108 BPM / 4-bar trade is judged on musical room (1.14 vs 1.41 beats per syllable), not on the 289 s length.
 
 Step 8 gate brief: re-run on the packaged brief passes in 0.14 s; structural checks only (no style.txt/input.txt, no budget ceiling compare), and the gate invocation itself is not logged in out.zip. Next row: 9 Re-scan + budget.
+
+Step 9 re-scan + budget: reproduced (~0.4 s) same 28 lines / 385 syllables / 136 bars and same TRADE; packaged scan/budget are post-arrange (step 10) files, and the brief trade was written by arrange.py apply. Next row: 10 Form/tempo + skeleton.
