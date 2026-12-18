@@ -220,7 +220,7 @@ proposed cause against `docs/ai_tools_principles.md`.
 
 | Step | Name | Status | Plain what / why / efficiency / quality effect |
 |---|---|---|---|
-| 1 | Make song folder | pending | |
+| 1 | Make song folder | done | **What:** orchestrator should create `songs/<slug>-<timestamp>/` and write the owner paste verbatim to `input.txt`. **Evidence:** `00_source.json` records `songs/kurd_982e3dca/input.txt`; packaged `16_work/input.txt` (2908 B, sha `e6b9662e...`) adds a `---` separator after the style line vs pinned owner file `research/redo_982e3dca/input.txt` (2904 B, sha `4e9643d8...`). Words are unchanged: 28 lines / 385 syllables, `00_lyrics.txt` sha `f9195e58...`. **Why/effect:** folder creation is trivial and cheap; editing the input before saving breaks the verbatim promise (risk of wording drift), though no word harm occurred here. Who inserted `---` is not visible in the zip (hypothesis: runner/interpreter workaround because `save_lyrics.py` expects a separator). `status.json`/`RUN.md` are outside the zip. |
 | 2 | Start state | pending | |
 | 3 | Spawn interpreter | pending | |
 | 4 | Save words | pending | |
