@@ -328,6 +328,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` | SWOT of the current v0.3.12 score-writing workflow, with three run packages under `docs/BUG_REPORTS/evidence/v0312_three_models/`. |
 | `research/sessions/` | Dated session notes; the latest is `2026-12-18.md`. |
 | `research/JUDGE_PROPOSAL.md` | Proposal for an ABC score judge skill (owner-only, read-only, post-score). The draft skill is `.opencode/skills/abc-score-judge/`. |
+| `research/CEILING_v0.3.13.md` | Qualitative reference: desired score `y` vs two v0.3.13 candidates, with causes and the ceiling of the current skill. |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/case_study/baghdad_score_v0.3.7/` | The full v0.3.7 package (brief, shape, plan, intake, fill, score, craft, read-back, the agent's generators) and the next-session agenda in its `README.md`. |
@@ -420,6 +421,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   proposal (owner-only, read-only, post-score). Notes and first evaluation
   results: `research/sessions/2026-12-18.md`. The skill is a research asset,
   not wired into the writing loop or release build.
+- Later on 2026-12-18 the owner supplied the v0.3.13 comparison samples
+  (`/content/v0313_abc_scores_samples/`): desired SheetSage2 score `y` and two
+  agent packages. The judge skill gained a compare mode (differences plus
+  causes). The two reports and summary are in
+  `/content/abc-score-judge-workspace/compare-v0313/`; the durable qualitative
+  reference is `research/CEILING_v0.3.13.md`.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
