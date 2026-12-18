@@ -228,9 +228,8 @@ Objective checks for the skill output:
 - brief compliance and generic tells are kept separate;
 - at most three listening checks, each short and concrete.
 
-## Open decision
+## Decision (2026-12-18)
 
-Before drafting: should the first version speak **only to the owner** (explain
-and guide listening), or also produce **a short note for the composer** on the
-next run? The recommendation is owner-only first: it keeps the judge a mirror,
-not a ruler.
+The first version speaks **only to the owner** (explain and guide listening).
+It does not write a composer note. This keeps the judge a mirror, not a ruler.
+The draft skill is at `.opencode/skills/abc-score-judge/`.

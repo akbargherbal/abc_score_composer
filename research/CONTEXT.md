@@ -31,8 +31,10 @@ The `research` branch is deliberately different:
 
 The branch was created from `main` at **0.3.8** on **2026-12-13**. 0.3.8 is the
 same skill as 0.3.7 plus project-scaffolding features; the skill itself did not
-change. On **2026-12-17** the branch merged `main` at **0.3.12**; the skill and
-code are now 0.3.12, while the research files are unchanged.
+change. On **2026-12-17** the branch merged `main` at **0.3.12**; on **2026-12-18**
+`release/0.3.13` was merged into `main` and `main` into the branch; the skill
+and code are now 0.3.13, while the research files are unchanged apart from
+the judge work below.
 
 ---
 
@@ -324,7 +326,8 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/REPORT.md` | The full investigation report. |
 | `research/OPEN_QUESTIONS.md` | The bit-by-bit discussion agenda. |
 | `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` | SWOT of the current v0.3.12 score-writing workflow, with three run packages under `docs/BUG_REPORTS/evidence/v0312_three_models/`. |
-| `research/sessions/` | Dated session notes; the latest is `2026-12-16-4.md`. |
+| `research/sessions/` | Dated session notes; the latest is `2026-12-18.md`. |
+| `research/JUDGE_PROPOSAL.md` | Proposal for an ABC score judge skill (owner-only, read-only, post-score). The draft skill is `.opencode/skills/abc-score-judge/`. |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/case_study/baghdad_score_v0.3.7/` | The full v0.3.7 package (brief, shape, plan, intake, fill, score, craft, read-back, the agent's generators) and the next-session agenda in its `README.md`. |
@@ -412,6 +415,11 @@ the arrangement better than the model. This is worth testing, not assuming.
   conflict and a proposed boundary are in `research/OPEN_QUESTIONS.md` item 11
   and `research/sessions/2026-12-17.md`; the SWOT of the workflow is in
   `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md`.
+- The 2026-12-18 session merged v0.3.13, overviewed the external
+  `music-composition-skills` repo, and drafted the `abc-score-judge` skill and
+  proposal (owner-only, read-only, post-score). Notes and first evaluation
+  results: `research/sessions/2026-12-18.md`. The skill is a research asset,
+  not wired into the writing loop or release build.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
-  (currently 0.3.12).
+  (currently 0.3.13), plus the research-only judge skill draft.
