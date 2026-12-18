@@ -25,7 +25,9 @@ It must never become a ruler the composer chases.
 - **Tag every finding** as **score fact**, **likely ear**, or **needs ear**.
 - **Never invent a count.** Use the package reports or a counting tool. If a
   fact is missing, say so.
-- **Keep it short.** One page. At most three listening checks.
+- **Keep it short.** One page, about 45–65 lines. At most 2–4 bullets in
+  What works and Main weaknesses, and at most 2 bullets per lens. Cut any minor
+  observation. At most three listening checks.
 
 ## What to read
 
@@ -65,7 +67,11 @@ Before judging, read these three references:
 
 1. **Facts first.** Check that the mechanical result is valid, then collect
    section names and bar ranges, line ranges, vocal and instrument activity,
-   and any measured rhythm/range/motion facts. Note any file that is missing.
+   and any measured rhythm/range/motion facts. Check whether the main
+   `song.abc` carries the words on the notes (`w:` lines) or whether only
+   `song.validation.abc` does; check the syllable splits for Arabic long
+   vowels (a long vowel chopped into an extra little syllable). Note any file
+   that is missing.
 2. **Walk the five lenses** (words and breath; melody motion and memory; form
    and contrast; second voice; maqam and words fit). For each, note strengths
    as well as weaknesses. A useful judge is not a complaint generator.

@@ -23,7 +23,8 @@ is the gap this judge exists to name.
 
 State the level when a claim rests on thin ground:
 
-- **Score fact** — counted or seen in the files. Give the range.
+- **Score fact** — counted or seen in the files. Give the range. Check the
+  main score itself, not only the validation copy or report.
 - **Likely ear** — a prediction from score shape and craft knowledge. Say
   "probably" or "likely".
 - **Needs ear** — voice, pronunciation, tuning, timbre, mix, and how the seed

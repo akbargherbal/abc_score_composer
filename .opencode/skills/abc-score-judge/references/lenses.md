@@ -13,9 +13,16 @@ score.
 - Are extra syllables packed into a bar or long words rushed?
 - Does the line ending match the sentence and rhyme?
 - Do heavy syllables land on long or strong notes?
+- Does the main `song.abc` carry the words on the notes (`w:` lines), or only
+  the validation copy? If missing, say so as a score fact and a render
+  question.
+- Read the syllable split under a few lines. Look for long vowels chopped into
+  an extra syllable or placed on a quick note (for example `بغداد` split as
+  *bagh-da-aa-da* instead of *bagh-daa-da*), and small words carrying the
+  ornament while the main word passes.
 
 Plain-ear ask: read the line silently. Is there room to breathe inside it?
-Does a long word land on a long note?
+Does a long word land on a long note, or get chopped into pieces?
 
 Caution: the prosody scan is advice from set rules, not law. A free-scan line
 or an unusual stress placement may be a deliberate choice.
