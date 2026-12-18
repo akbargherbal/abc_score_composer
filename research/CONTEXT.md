@@ -501,7 +501,14 @@ the arrangement better than the model. This is worth testing, not assuming.
   a dedicated note: `research/NOTES_ARRANGEMENT_0.3.13.md` (uniform `line_bars`
   per section is the direct cause; 5 bars were left unused at 108 BPM; 136
   bars at 110 BPM would fit 300 s without a trade; repair candidates listed
-  as options, not decisions).
+  as options, not decisions); row 11 done (8 rhythm cells, 4 duration values,
+  28/28 lines, 532 notes = 1.382/syllable via 142 melisma groups (137
+  two-note, 123 neighbor turns), rests only at line ends (0 inner), chorus
+  +5 st but L1/L3 17/18 same pitches and L2/L4 16/19 same, verse_2.L7 =
+  verse_3.L6; NEW: 44 octave-marker slips `b7->1`/-10 st, `1->b7`/+10 st,
+  `b2-->1`/+11 st in intro/verse lines, eg ABC `c2D2c4` = C5-D4-C5; range
+  inflated to 24 st; craft phrasing 0/variation 0.182/climax below, no
+  errors or warnings). Next pending row: 12 Fill vocal bars.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

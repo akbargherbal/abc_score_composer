@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 11 — Melody card + melody (DeepSeek matching package trace)
+Next: WORKFLOW_0.3.13 step 12 — Fill vocal bars (DeepSeek matching package trace)
 
 ## Workstreams
 
@@ -39,3 +39,5 @@ Step 9 re-scan + budget: reproduced (~0.4 s) same 28 lines / 385 syllables / 136
 Step 10 form/tempo + skeleton: reproduced in ~1.1 s (options 0.42 s, apply 0.72 s); composer wrote a custom epic_arc arrangement (8 sections, 130 bars = 289 s at 108 BPM, 110 sung + 20 instrumental, 4-bar lines, 4-line chorus); skeleton 130 boxes / 110 syllable ranges, no notes. Ceilings still disagree (275/280/284/300). Next row: 11 Melody card + melody.
 
 Step-10 notes file: owner asked to store the arrangement cause analysis before a repair plan; written to `research/NOTES_ARRANGEMENT_0.3.13.md` (schema `line_bars` per section is the root cause; 130 of 135 available bars used at 108 BPM; 136 bars at 110 BPM fits 300 s with no trade; 24 lines cut from floor 5 to 4; ceiling disagreement 275/280/284/300; repair candidates only).
+
+Step 11 melody card + melody: card 0.08 s, writes nothing; packaged 08_melody.json 9,612 B: 8 rhythm cells, only 4 duration values, A-D same frame, A used 11 lines; 532 notes = 1.382/syllable (142 melisma groups, 137 two-note, 123 neighbor turns); rests only line-end (5x r:3/2, 3x r:1); chorus +5 st but L1/L3 17/18 identical pitches, L2/L4 16/19; verse_2.L7 = verse_3.L6. Octave-marker slips: 44 intervals >=8 st (b7->1 = -10 st, 1->b7 = +10 st, b2-->1 = +11 st; ABC c2D2c4 = C5-D4-C5), inflating range to Eb3-Eb5 (24 st); no error/warning. Craft phrasing 0, variation 0.182 (target 0.28; y 0.629), climax below. Next row: 12 Fill vocal bars.
