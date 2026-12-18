@@ -465,8 +465,9 @@ the arrangement better than the model. This is worth testing, not assuming.
   `research/compare_v0.3.13/diff_*.md` are not the case study.
 - Walkthrough progress (2026-12-18): tracing the matching DeepSeek package
   through `research/WORKFLOW_0.3.13.md`; row 1 done (input not byte-identical:
-  packaged input adds `---`; words unchanged). Next pending row: 2 Start
-  state.
+  packaged input adds `---`; words unchanged); row 2 done (status.json/RUN.md
+  absent from the zip; orchestrator state unverifiable). Next pending row:
+  3 Spawn interpreter.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
