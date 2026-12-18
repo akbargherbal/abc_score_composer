@@ -10,6 +10,17 @@ Source of the trace: matching DeepSeek package
 `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` and is a quality
 direction, not a note template.
 
+**Do not lose these four points (details in the sections named):**
+1. The direct cause of the uniform form is `line_bars` being one number per
+   section, not per line; the fix candidate is a per-line bar map (§2).
+2. The 5-minute limit did not force the cut: 5 bars were unused at 108 BPM,
+   and 136 bars at 110 BPM fit 300 s with no trade (§3).
+3. It is cascading: the boxes are written into 7 files and all later steps
+   sit on them. The step-11 octave slips are the opposite: local data in 13
+   lines, fixable without replanning the form (§7).
+4. The ceilings disagree (275 / 280 / 284 / 300); 289 s passes only through
+   300 (§4).
+
 ---
 
 ## 1. What happened
