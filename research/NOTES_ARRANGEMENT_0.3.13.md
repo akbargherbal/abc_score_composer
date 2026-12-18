@@ -205,3 +205,27 @@ with the slips normalised the section means put the lift near +4.5 st, still
 above the +3 target; range Eb3-Eb5 would narrow). The rhythm/rest choices in
 `melody.json` are likewise local to melody + fills, but are partly enabled by
 the cascading 4-bar boxes.
+
+---
+
+## 8. Example rule (owner decision, 2026-12-18)
+
+**Rule: an example is either correct or removed. No example is better than a
+wrong example.** This applies to every worked example in the skill, the
+references and the assets, not only to the second voice.
+
+Audit of the examples touched by the step-13 trace (read-only; the shipped
+skill is not edited on this branch):
+
+| Example | What it teaches | Verdict |
+|---|---|---|
+| `references/arrangement.md` lines 128-160, `ins.json` snippet | `motif` + `answer` + rules; intro motif on instrumental + answer on `line_ends`, verse_1 answer on `line_ends`, interlude motif on all, outro motif + `rest_bars` | **Wrong/misleading.** It is a partial map (intro, verse_1, interlude_1, outro only), so copying it fails section coverage; it puts the answer on `line_ends`, which the code implements as the whole last sung bar, and never says so; and the agent's packaged `answer` cell is this example's `motif` cell exactly (`5 b6 5 4 b3`). |
+| `references/vocal_craft.md` lines 120-129, two-bar answer | "The instrument rests under the first bar and answers the one-beat gap in the second" (`ins: "r:1 5:1"`) | **Right idea, wrong path.** It is the old inline fill format; `ins/1` (two fixed cells, one rule per section) cannot express a per-line gap whose length differs (1 vs 1.5 beats). Needs a current-format example or removal. |
+| `assets/example_craft_fill.json` + `example_craft_blueprint_skeleton.json`, called the "craft model" in `vocal_craft.md` line 99 | A model that "passes all five ear tests" | **Wrong/outdated as a model.** It does pass the five craft checks (phrasing/tessitura/variation/counterpoint/climax), but on a fresh compile+audit it fails the HARD maqam row for Kurd (natural 2nd present) and 6 of 8 FEEL rows: under-vocal 88% (text says "not a continuous accompaniment"; audit band is <=60%), 1 interlude, instrumental share 3%, instrument range 19 st, 10 interlude notes, chorus lift 1.9 st. It is 2/4 at 76 BPM and uses `R1`-`R4` motif transformations (`+oct`, `vary:end-b2`) that the `ins/1` path does not offer. |
+
+Repair-plan consequence: every kept example must be regenerated from a clean
+current run and must pass the same commands the model is told to run
+(`check-brief`, `compile_abc --strict`, `validate_and_inspect --strict`,
+`audit_score`); stale or non-executable examples are deleted, not annotated.
+A short docs check (run the examples, fail on drift) is the natural way to keep
+this rule from rotting, but it is a plan item, not something this branch does.

@@ -534,7 +534,10 @@ the arrangement better than the model. This is worth testing, not assuming.
   the answer cell is the example motif exactly, docs do not explain that
   line_ends is a whole vocal bar, vocal_craft's gap-answer example cannot be
   expressed by ins/1, and audit FEEL rows pass on the repeated scale run.
-  Next pending row: 14 Compile.
+  Owner rule (2026-12-18): examples are correct or removed; §8 of the notes
+  file audits the three touched examples (arrangement.md ins.json snippet =
+  partial/wrong; vocal_craft gap example = right idea, old format; assets
+  craft model = fails HARD maqam + 6/8 FEEL). Next pending row: 14 Compile.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
