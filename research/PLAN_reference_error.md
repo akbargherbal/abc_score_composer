@@ -1,7 +1,7 @@
 # Research plan — retract the wrong-reference study and redo it on the same song
 
 **Date:** 2026-12-18
-**Status:** W0–W2 done; W3 waits for the owner to run the two model sessions (DeepSeek and Nvidia Super) on `research/redo_982e3dca/input.txt`.
+**Status:** W0–W3 done; W4 judging in progress. The two matched packages were supplied on 2026-12-18 (`DeepSeek low` and `Nvidia Ultra`; owner corrected Super -> Ultra).
 **Branch:** `research`
 **Baseline tag:** `v0.3.13-rc3` (`8f3077c`); branch head at drafting `e305bb2`
 **Release tag:** none. This is a research record; it changes no skill, gate or
@@ -124,9 +124,10 @@ what does it write, and how does that compare to `y`?
   `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`; do not move or copy
   it.
 - Same two models as the 0.3.13 case: DeepSeek Flash 4.1 low thinking and
-  Nvidia Super VL. The owner reruns both sessions; record exact model IDs and
-  trace files with the returned packages (if a run is unavailable, record that
-  instead of substituting silently).
+  Nvidia Ultra (owner correction: the old study label said Super; the redone
+  Nvidia run is Ultra). The owner reruns both sessions; record exact model IDs
+  and trace files with the returned packages (if a run is unavailable, record
+  that instead of substituting silently).
 
 **Method:**
 
@@ -194,11 +195,11 @@ as valid.
 `research/redo_982e3dca/README.md` (new), `source.json`.
 
 - Write the exact paste, the prompt, model settings and the transform choices.
-- Verify the 28 lyric lines byte-match the fixture/dataset and the style block
-  matches the dataset descriptive fields.
-- The input uses the dataset descriptive style block (see `source.json`); if
-  the owner asks for the fixture's simplified Kurd line instead, record the
-  change and rebuild `input.txt` before running.
+- Verify the 28 lyric lines byte-match the fixture/dataset and the style line
+  is the owner's one-line Antara/Kurd brief.
+- The owner chose the one-line Kurd brief in `/content/kurd_982e3dca.txt`
+  instead of the dataset descriptive block; that change is recorded in
+  `source.json`.
 
 **Done when:** a fresh reader can reconstruct `input.txt` from `source.json`
 and the prompt without guessing.
@@ -248,11 +249,10 @@ and the owner has a short Arabic summary of the result.
 
 ## 5. Open decisions for the owner
 
-1. **Style input for the redo (default taken):** the prepared input uses the
-   dataset descriptive block (`genre` through `instrumentation`, Suno headers
-   omitted). If you prefer the fixture's simplified `Maqam Kurd, 4/4, 90-110 BPM,
-   melismatic, call and response, big chorus, epic` line, say so and
-   `input.txt` will be rebuilt before the runs.
+1. **Style input for the redo (settled):** the owner chose the one-line brief in
+   `/content/kurd_982e3dca.txt` (Maqam Kurd, Phrygian Mode, heroic/tragic/
+   defiant mood); both runs used that file. The dataset descriptive block is
+   kept in `source.json` for audit only.
 2. **Judge identity guard:** add it to the research-only
    `.opencode/skills/abc-score-judge` now — recommended; it is not in the
    release skill.
@@ -341,7 +341,7 @@ next item in `research/PROGRESS.md`.
       banners; every live research pointer is corrected.
 - [ ] Judge compare mode checks reference identity or states it unverified.
 - [ ] `research/redo_982e3dca/source.json`, `input.txt`, `README.md` pin the
-      28-line Antara words and dataset style with hashes.
+      28-line Antara words and the owner's one-line Kurd style with hashes.
 - [ ] Two matching v0.3.13 packages (or recorded runs) exist and are strict
       valid with unchanged words.
 - [ ] New diff reports and `FINDINGS.md` compare them with `y` under the

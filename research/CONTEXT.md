@@ -445,7 +445,8 @@ the arrangement better than the model. This is worth testing, not assuming.
 - Next session: execute `research/PLAN_reference_error.md` to redo the
   comparison on the matching Antara/Kurd words and style; the reference stays
   at `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` and the owner
-  reruns DeepSeek and Nvidia Super. Do not cite the retracted
+  reruns DeepSeek and Nvidia Ultra (owner correction; old label said Super).
+  Do not cite the retracted
   `research/CEILING_v0.3.13.md` as evidence. The workflow walkthrough pauses
   until the matching findings exist; the preparation note stays
   `research/PREP_0.3.14.md`.

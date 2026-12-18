@@ -55,16 +55,51 @@
   },
   "runs": {
     "deepseek": {
-      "status": "started by owner 2026-12-18",
+      "status": "package received 2026-12-18",
       "workspace": "v0313_ds_l_02",
       "model_shown": "DeepSeek V4.1 Flash 1214 Free OpenCode low",
       "input": "@kurd_982e3dca.txt",
-      "package": "pending"
+      "supplied_archive": "/content/case_study/ds_l_02.zip",
+      "package": "research/redo_982e3dca/samples/deepseek/out.zip",
+      "archive_sha256": "c6a03bb0dc48439a26277b4e4d62670825c9586d37d47e851d4da9abd3895521",
+      "lyrics_sha256": "f9195e585b3bcddaa70198faf1b48486046f4377637f0b8235079c716ddc17f9",
+      "lyrics_lines": 28,
+      "lyrics_match_fixture": true,
+      "song_abc": "09_song.abc",
+      "song_abc_sha256": "5df515ffc2310f7d26367b441e59f6855add44d382545b7067def202378c4462",
+      "song_abc_bytes": 2935,
+      "report_ok": true,
+      "report_errors": [],
+      "strict_validate_exit": 0,
+      "bars": 129,
+      "tempo": 108,
+      "meter": "4/4",
+      "key": "Dm",
+      "packaged_input_sha256": "e6b9662e153639c04e494ad69967394b1ae4eb23c7cdbd91a7a8ae7ebc94e822",
+      "packaged_input_note": "skill wrapper added --- after the style line; lyric body is byte-identical (f9195e...) to owner input and fixture"
     },
-    "nvidia_super": {
-      "status": "pending",
+    "nvidia_ultra": {
+      "status": "package received 2026-12-18",
+      "model": "Nvidia Ultra (owner correction: not Super; supplied name nultra_02)",
       "input": "@kurd_982e3dca.txt",
-      "package": "pending"
+      "supplied_archive": "/content/case_study/nultra_02.zip",
+      "package": "research/redo_982e3dca/samples/nvidia_ultra/out.zip",
+      "archive_sha256": "d3c313d855ad6940ce68145110594184060107fd3dc3a03123ff3fd25384deaf",
+      "lyrics_sha256": "f9195e585b3bcddaa70198faf1b48486046f4377637f0b8235079c716ddc17f9",
+      "lyrics_lines": 28,
+      "lyrics_match_fixture": true,
+      "song_abc": "09_song.abc",
+      "song_abc_sha256": "51f43b262e82cf40add29de846f446af88ef1c458fa41984c65c8e31eec2ddb1",
+      "song_abc_bytes": 2712,
+      "report_ok": true,
+      "report_errors": [],
+      "strict_validate_exit": 0,
+      "bars": 125,
+      "tempo": 105,
+      "meter": "4/4",
+      "key": "Dm",
+      "packaged_input_sha256": "e9eb99052b0abf089c2350eebf6b1cc731f2a8d399350a84272760d94ea3a395",
+      "packaged_input_note": "skill wrapper added the BPM line and ---; lyric body is byte-identical (f9195e...) to owner input and fixture"
     }
   }
 }
