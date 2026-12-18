@@ -491,8 +491,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   reproduces 28/385/136 and the same TRADE at ~0.4 s; packaged scan/budget
   are the post-arrange versions from step 10; `arrange.py apply` wrote the
   trade in brief from arrangement.json; step 9 has no separately visible file
-  and no session log shows whether a send-back happened). Next pending row:
-  10 Form/tempo + skeleton.
+  and no session log shows whether a send-back happened); row 10 done
+  (options 0.42 s, apply 0.72 s; custom `epic_arc` arrangement: 8 sections,
+  130 bars = 289 s at 108 BPM, 110 sung + 20 instrumental, 4-bar lines, 8/8/6
+  line verses and a 4-line chorus; skeleton 130 boxes/110 syllable ranges, no
+  notes; ceilings still disagree 275/280/284/300). Next pending row: 11
+  Melody card + melody.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

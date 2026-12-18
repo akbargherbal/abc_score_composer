@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 10 — Form/tempo + skeleton (DeepSeek matching package trace)
+Next: WORKFLOW_0.3.13 step 11 — Melody card + melody (DeepSeek matching package trace)
 
 ## Workstreams
 
@@ -35,3 +35,5 @@ Owner clarification (2026-12-18): 5 minutes is a maximum, not a target; a shorte
 Step 8 gate brief: re-run on the packaged brief passes in 0.14 s; structural checks only (no style.txt/input.txt, no budget ceiling compare), and the gate invocation itself is not logged in out.zip. Next row: 9 Re-scan + budget.
 
 Step 9 re-scan + budget: reproduced (~0.4 s) same 28 lines / 385 syllables / 136 bars and same TRADE; packaged scan/budget are post-arrange (step 10) files, and the brief trade was written by arrange.py apply. Next row: 10 Form/tempo + skeleton.
+
+Step 10 form/tempo + skeleton: reproduced in ~1.1 s (options 0.42 s, apply 0.72 s); composer wrote a custom epic_arc arrangement (8 sections, 130 bars = 289 s at 108 BPM, 110 sung + 20 instrumental, 4-bar lines, 4-line chorus); skeleton 130 boxes / 110 syllable ranges, no notes. Ceilings still disagree (275/280/284/300). Next row: 11 Melody card + melody.
