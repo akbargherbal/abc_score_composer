@@ -8,12 +8,12 @@ owner can take them in any order.
 Use `research/CONTEXT.md` first, then `research/REPORT.md` for the argument,
 then this page for the discussion.
 
-**Next session:** execute `research/PLAN_reference_error.md` and redo the
-comparison on the matching Antara/Kurd words and style. Read
-`research/compare_v0.3.13/RETRACTION.md`; the old `CEILING_v0.3.13.md` and the
-two reports in `research/compare_v0.3.13/` are retracted and must not be cited
-as evidence. Items 2–11 below remain the wider report agenda from earlier
-sessions. This page remains the report's own agenda.
+**Next session:** the matching Antara/Kurd redo is complete. Read
+`research/redo_982e3dca/FINDINGS.md` and its two diff reports; the old
+`CEILING_v0.3.13.md` and the reports in `research/compare_v0.3.13/` are
+retracted and must not be cited as evidence. Items 2–11 below remain the wider
+report agenda from earlier sessions. This page remains the report's own
+agenda.
 
 ---
 

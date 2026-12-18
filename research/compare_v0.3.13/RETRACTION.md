@@ -38,6 +38,9 @@ evidence.
 
 ## Redo
 
-See `research/PLAN_reference_error.md` and `research/redo_982e3dca/`: the redo
-uses the 28 Antara lines and the dataset style block, and the owner reruns
-DeepSeek and Nvidia Super on that input.
+See `research/PLAN_reference_error.md` and `research/redo_982e3dca/`: the
+matching redo is complete. It uses the owner's 28 Antara lines and one-line
+Kurd style brief from `/content/kurd_982e3dca.txt`; both packages, the new
+`diff_deepseek.md` / `diff_nvidia.md` reports and `FINDINGS.md` are in
+`research/redo_982e3dca/`. Owner correction: the Nvidia model is Ultra, not
+Super.

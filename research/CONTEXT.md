@@ -330,7 +330,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/JUDGE_PROPOSAL.md` | Proposal for an ABC score judge skill (owner-only, read-only, post-score). The draft skill is `.opencode/skills/abc-score-judge/`. |
 | `research/CEILING_v0.3.13.md` | **RETRACTED 2026-12-18** qualitative summary: it compared Baghdad/Nahawand candidates with an Antara/Kurd reference. Kept as history; do not cite. See `research/compare_v0.3.13/RETRACTION.md`. |
 | `research/PLAN_reference_error.md` | Plan to bound the wrong-reference damage and redo the experiment on the matching Antara/Kurd words and style. |
-| `research/redo_982e3dca/` | Matching redo input, source hashes and later new candidate packages/judgments. |
+| `research/redo_982e3dca/` | Matching Antara/Kurd redo: input, source hashes, both verified packages, matching `diff_*.md` reports and `FINDINGS.md` (2026-12-18). |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
 | `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
 | `research/compare_v0.3.13/` | **RETRACTED comparison** (Baghdad candidates vs Antara/Kurd reference), its inputs and `RETRACTION.md`; kept as history. |
@@ -442,14 +442,14 @@ the arrangement better than the model. This is worth testing, not assuming.
   by step, using the two candidate packages. That trace is
   `research/WORKFLOW_0.3.13.md` (18 steps from the shipped skill, file origins,
   and a pending walkthrough log).
-- Next session: execute `research/PLAN_reference_error.md` to redo the
-  comparison on the matching Antara/Kurd words and style; the reference stays
-  at `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` and the owner
-  reruns DeepSeek and Nvidia Ultra (owner correction; old label said Super).
-  Do not cite the retracted
-  `research/CEILING_v0.3.13.md` as evidence. The workflow walkthrough pauses
-  until the matching findings exist; the preparation note stays
-  `research/PREP_0.3.14.md`.
+- Matching redo complete (2026-12-18): `research/PLAN_reference_error.md` was
+  executed through W4. Read `research/redo_982e3dca/FINDINGS.md` and the two
+  matching reports (`diff_deepseek.md`, `diff_nvidia.md`); the reference stays
+  at `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`. The old
+  `research/CEILING_v0.3.13.md` and `research/compare_v0.3.13/diff_*.md`
+  remain retracted and must not be cited as same-song evidence. The workflow
+  walkthrough and the 0.3.14 preparation note (`research/PREP_0.3.14.md`) now
+  use the matching findings.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

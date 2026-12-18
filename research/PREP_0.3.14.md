@@ -4,39 +4,42 @@ Status: discussion note only. This is not a plan. It changes no skill, tool,
 gate, test or release.
 
 Sources: `research/sessions/2026-12-18.md`,
-`research/CEILING_v0.3.13.md`, the two reports in
-`research/compare_v0.3.13/`, `docs/ai_tools_principles.md`, and the current
-`SKILL.md` and scripts. Read `research/CONTEXT.md` first.
+`research/redo_982e3dca/FINDINGS.md` and its two diff reports,
+`docs/ai_tools_principles.md`, and the current `SKILL.md` and scripts. Read
+`research/CONTEXT.md` first. The old `CEILING_v0.3.13.md` and
+`compare_v0.3.13/diff_*.md` are retracted wrong-song comparisons and are not
+sources here.
 
 ---
 
-> **Source warning (2026-12-18):** `research/CEILING_v0.3.13.md` and the two
-> `research/compare_v0.3.13/diff_*.md` reports are retracted — they compared
-> Baghdad/Nahawand candidates with an Antara/Kurd reference. Treat §1 and the
-> six quality lenses in §2, where they rest on that comparison, as unconfirmed
-> until `research/PLAN_reference_error.md` is executed. The charter checks,
-> code facts and non-comparative observations in this note stand.
+> **Matching redo complete (2026-12-18):** §1 below uses the matching
+> Antara/Kurd packages under `research/redo_982e3dca/` (DeepSeek and Nvidia
+> Ultra; owner correction, not Super). The old
+> `CEILING_v0.3.13.md` and `compare_v0.3.13/diff_*.md` stay retracted and are
+> not evidence. The charter checks and non-comparative code facts stand.
 
-## 1. What the v0.3.13 case study says is wrong
+## 1. What the matching v0.3.13 redo says is wrong
 
-The two v0.3.13 candidates are valid, complete and cheap. They are still below
-the desired direction `y`. The gap is not one bad note; it is the shape of the
-song. The evidence is measured in the candidate packages and in `y`:
+The two matching v0.3.13 candidates are valid, complete and cheap. They write
+the right 28-line Antara poem in Maqam Kurd and keep all 385 syllables, but both
+are still below the desired direction `y`. The gap is the shape of the song.
+Evidence is measured in the matching packages and in `y`:
 
-| Area | What `y` does (direction, not a template) | What the candidates do | Where the cause sits |
-|---|---|---|---|
-| Breath | Rests inside sung bars about 19%; longest continuous vocal run about 12 s | DeepSeek about 4.7% rests, one 36 s run; Nvidia 0% rests, one 106 s run | Four-bar line trade; no tool inserts a rest; model does not choose one; reports never act |
-| Melodic memory | About 30% repeated notes, 15% leaps, 55% steps | 6% / 14% / 80% and 2% / 27% / 71%; many lines share openings and cadences | Model's safe stepwise default; no contour chosen; motion numbers never reach the composer |
-| Rhythm variety | Mixed note lengths, bar shapes and endings | Four rhythm cells cover most lines; one or two bar-rhythm patterns cover almost everything | One-bar cell repeats by rule; no request to vary; no feedback |
-| Second voice | Its own answers, scale runs, interlude lines; under the voice about 5.6% | Two fixed cells (`motif`, `answer`) looped by rule; under the voice 24–29% | `ins/1` schema has only two cells; `write_ins.py` expands cells cyclically |
-| Form growth | Sections differ in size and job; later chorus is longer and fuller | Every line is four bars; Chorus 2 copies Chorus 1 or stays equal; Interlude 2 copies Interlude 1 | Four-bar trade; no instruction to develop a return; no chooser |
-| Words and style | (No lyrics in `y`, so not comparable) | Arabic long vowel `بغداد` split into three pieces; `w:` lyrics only in the validation copy; one model's `style_terms` is empty | Scanner bug; pipeline decision; style ledger did not survive the handoff |
-| Choice | One reference direction, then a hoped-for better seed | One pass, no shortlist, no filter, no ear; E6 is still out of scope | No comparison or selection step |
+| Area | What `y` does (direction, not a template) | DeepSeek matching package | Nvidia Ultra matching package | Where the cause sits |
+|---|---|---|---|---|
+| Breath | Rests inside sung bars about 19%; 37 sung bars with a rest ≥0.5 beat; longest run 12.0 s | Rest share 0.091; only one line-end rest per line (1–1.5 beats); longest run 8.33 s | Rest share 0.0; no rest in any sung bar; one 91.43 s run (bars 9–48) | Shorter-line trade; no tool inserts a rest; line plan off; reports never act |
+| Melodic memory | 30% repeated notes, 15% leaps, 55% steps; range 22 st | 2% / 14% / 83%; range 24 st; 532 notes (1.38/syllable) | 2% / 29% / 69%; range 12 st; 385 notes (1.00/syllable) | Model stepwise default; no contour chosen; motion numbers advisory |
+| Rhythm variety | 0.63 distinct bar rhythms; mixed note lengths and endings | 0.182; 8 cells for 28 lines | 0.051; 5 bar patterns / 98 sung bars | One-bar cell repeats; free cells reused; no feedback |
+| Second voice | Own answers and three varied interludes; under the voice 5.6%; range 33 st, 8 pcs | Two cells looped; same motif in both interludes; under voice 29.1%; 24 st, 7 pcs | Two cells cycled; identical 8-bar interludes; under voice 61.2%; 8 st, 6 pcs | `ins/1` has only two cells; `write_ins.py` repeats them |
+| Form growth | 9 varied blocks (23/12/13/9/25/6/18/13/6), three returns and three instrumental breaks | 8 blocks; two 32-bar verses, one late 16-bar chorus; lift +5 st; tonic close | 9 blocks; three choruses, two identical interludes; lift +4 st; tonic close | 3–4 bar line trade; no instruction or chooser for a developed return |
+| Words and style | No lyrics in `y`, so word-fit is not comparable | 28/28 lines and 385/385 syllables; style ledger 22 rows, 4 targets met; words only in validation copy | 28/28 lines and 385/385 syllables; brief style ledger empty, key/maqam missing, check-brief fails; words only in validation copy | Runtime `w:` only in validation copy by design; style ledger lost before brief; delivery does not re-check brief |
+| Choice | One reference direction, then a hoped-for better seed | One pass; craft `phrasing` and `variation` below, never block | One pass; craft `phrasing` and `variation` below, never block | No comparison, shortlist, filter or ear; E6 still out of scope |
 
-What is already good and must be kept: valid ABC, exact bar sums, syllable
-alignment (Nvidia 342/342), maqam spelling, chorus lift and low tonic close in
-DeepSeek, tonic close in Nvidia, a full style ledger in DeepSeek, and near
-v0.3.12 token cost.
+What is already good and must be kept: valid ABC and exact bar sums; 28/28 lines
+and 385/385 syllables in both matching runs; Maqam Kurd flat second and no
+natural second in both; tonic close in both; chorus lift +5 st (DeepSeek) and
++4 st (Nvidia); DeepSeek's full style ledger and 1.38 notes/syllable melisma;
+Nvidia's three chorus returns and two interludes; near v0.3.12 token cost.
 
 The short sentence: the skill builds a correct skeleton, but several tool
 limits and missing cues set a low musical ceiling; a number gate is not the
@@ -91,11 +94,12 @@ kind, the evidence, the charter check and the smallest test.
 
 **Kind:** order and arithmetic bug (safe code change) plus a trade rule.
 
-**Evidence:** all 24 candidate lines are four bars with 1.12 beats per
-syllable. The scan asks for five bars per line. Both models recorded the
-`shorter_line` trade to fit a 265–300 s ceiling. The earlier bug report
+**Evidence:** in the matching redo, the scan floors are 5 bars for 24 lines and
+4 for 4; both models recorded a `shorter_line` trade to fit 300 s at 108 / 105
+BPM. DeepSeek wrote 26 lines at 4 bars and 2 at 3 (cost 1.14 beats/syllable);
+Nvidia wrote 14 lines at 3 and 14 at 4 (cost 1.02). The earlier bug report
 (`docs/BUG_REPORTS/bug_report_0.3.10_line_box.md`) proposed the fix but it is
-still not the default path: `arrange.py options` offers the four-bar trade as
+still not the default path: `arrange.py options` offers the short-line trade as
 an ordinary option and `apply` accepts it with a reason string.
 
 **Change to propose:** the scan's bar need sets the line box; tempo is the
@@ -118,9 +122,10 @@ needs an explicit trade with exact cost.
 **Kind:** schema/instruction correction.
 
 **Evidence:** `melody/2` already accepts explicit `r:<beats>` rests and named
-rhythm cells. But `author_fill.py` inserts nothing and the one-bar cell repeats
-across a line by rule, so both models fell into one or two rhythm skeletons and
-left rests only at line ends.
+rhythm cells. But `author_fill.py` inserts nothing and a one-bar cell repeats
+across a line by rule: DeepSeek wrote rests only at line ends (1–1.5 beats),
+one per line, and reused 8 cells; Nvidia wrote no rests in any sung bar (rest
+share 0.0) and only 5 distinct bar-rhythm patterns across 98 sung bars.
 
 **Change to propose:** keep explicit rests and cells as the only source of
 rhythm; make cell reuse an explicit choice, not a silent auto-repeat; show the
@@ -141,9 +146,10 @@ the fill still checks exact sums.
 **Kind:** schema limit.
 
 **Evidence:** `scripts/write_ins.py` accepts exactly `motif` and `answer` and
-repeats them cyclically (`cell[k % len(cell)]`). Both models used the same
-rule in both interludes; Nvidia copied Interlude 1 into Interlude 2 and wrote
-only 36 instrument notes across both interludes.
+repeats them cyclically (`cell[k % len(cell)]`). Both matching candidates use
+the same motif in both interludes; Nvidia expands it under 61.2% of sung bars
+and makes bars 49–56 and 91–98 identical. `y` uses three varied interludes and
+plays under only 5.6% of sung bars.
 
 **Change to propose:** allow several named cells and a per-section choice of
 which cell plays, plus a way to write a distinct interlude or answer. The
@@ -163,9 +169,11 @@ fix; no new required delivery slot beyond the updated work file.
 
 **Kind:** instruction plus option shape, not a gate.
 
-**Evidence:** Chorus 2 copies Chorus 1 in Nvidia and stays equal length in
-DeepSeek; both settled on even four-bar blocks. The arrangement schema already
-allows custom sections, cues and bars; nothing asks for a change on return.
+**Evidence:** the matching form blocks are regular: DeepSeek has two 32-bar
+verses and one late 16-bar chorus; Nvidia has three 16/16/24-bar labeled
+choruses and copies an 8-bar interlude exactly. Both use 3–4 bar line boxes.
+The arrangement schema already allows custom sections, cues and bars; nothing
+asks for a change on return.
 
 **Change to propose:** make the music card explicitly mention the return
 choice (change size, register, density or keep a deliberate copy) in prose;
@@ -183,37 +191,47 @@ table; a deliberate return is explained; no new gate is added.
 
 **Kind:** correctness bugs and memory plumbing.
 
-**Evidence:** `intake_lyrics.py` splits a long Arabic vowel (`بغداد`) into
-three pieces; `compile_abc.py` deliberately has no `w:` lines in the runtime
-`song.abc` (they live only in `song.validation.abc`); Nvidia's `brief.json`
-has `style_terms: []` and no targets despite a style prompt.
+**Evidence:** `compile_abc.py` deliberately has no `w:` lines in the runtime
+`song.abc` (they live only in `song.validation.abc`); both matching candidates
+share that, and `y` has no lyrics at all. Nvidia's matching `brief.json` has
+`style_terms: []`, no targets/spine/lines and omits key/maqam; running
+`paper.py check-brief --require-parameters --require-duration --require-style`
+on the delivered package fails. DeepSeek's brief passes and its ledger has 22
+rows / 4 targets. The style line was in `16_work/style.txt`; it was lost before
+the brief. The earlier Baghdad material showed a long-vowel split (`بغداد` into
+three pieces); the matching Antara splits were not judged by a native speaker.
 
 **Change to propose:**
-- Fix the Arabic long-vowel splitting bug where the rule is closed and
-  unambiguous; keep estimated/ambiguous scans as reports, never a prosody gate.
+- Check the earlier long-vowel split bug (`بغداد` became three syllables in the
+  Baghdad material); fix it where the rule is closed and unambiguous, and keep
+  estimated/ambiguous scans as reports, never a prosody gate.
 - Decide with the owner whether the runtime `song.abc` should carry `w:` lines
   for the renderer; if yes, change the pipeline; if no, document the reason.
 - Check why the style ledger was lost between input and brief; make the
-  handoff preserve it and show the live terms to the composer. A schema
-  check for a missing required file may remind; an empty or weak style ledger
-  is not proof of bad music and must not become a taste gate.
+  handoff preserve it and show the live terms to the composer. Make sure the
+  intended `check-brief` step runs (or re-run it in delivery) so an empty
+  ledger or missing key/maqam cannot pass silently. A schema check may remind;
+  an empty or weak style ledger is not proof of bad music and must not become a
+  taste gate.
 
 **Charter check:** Arabic syllable counting is a counting bug (safe code fix
 when the reference is closed). Style terms are memory: the tool keeps them and
 shows them; it does not score whether the music is "melismatic enough".
 
-**Smallest test:** `بغداد` counts as two syllables in the scan; a style file
-with terms produces a non-empty brief ledger; the runtime score decision is
-made and checked.
+**Smallest test:** the earlier long-vowel case is checked/fixed if still open;
+a style file with terms produces a non-empty brief ledger that passes
+`check-brief`; the runtime score `w:` decision is made and checked.
 
 ### F. Feedback and selection (E6): blind filter plus the owner's ear
 
 **Kind:** environment shift; this reopens the 0.3.0 out-of-scope decision, so
 it needs the owner's explicit yes or later.
 
-**Evidence:** neither candidate changes despite the project already measuring
-the gap; reports are advisory and the composer never sees them; there is one
-pass and no chooser. `docs/archive/MIGRATION_NOTES.md` defines E6 as N
+**Evidence:** both matching candidates keep the same defaults despite the
+reports; craft `phrasing` and `variation` are below in both and never block;
+the composer sees no reference or chooser; there is one pass.
+`research/redo_982e3dca/FINDINGS.md` records the shared limits and the
+DeepSeek/Nvidia differences. `docs/archive/MIGRATION_NOTES.md` defines E6 as N
 candidates, a blind structural filter, and the owner's ear; the filter may not
 judge taste.
 

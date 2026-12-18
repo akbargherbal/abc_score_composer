@@ -39,6 +39,6 @@ the dataset and the fixture; do not edit them.
 ## Status
 
 - W3 complete: both packages stored and verified.
-- W4: judge each package against `y` in compare mode (reports under this
-  folder).
+- W4 complete: matched compare-mode reports are `diff_deepseek.md` and
+  `diff_nvidia.md`; the combined answer is `FINDINGS.md`.
 - W5: session addendum, suite run and handoff.

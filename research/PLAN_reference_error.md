@@ -1,7 +1,7 @@
 # Research plan — retract the wrong-reference study and redo it on the same song
 
 **Date:** 2026-12-18
-**Status:** W0–W3 done; W4 judging in progress. The two matched packages were supplied on 2026-12-18 (`DeepSeek low` and `Nvidia Ultra`; owner corrected Super -> Ultra).
+**Status:** W0–W4 done; W5 handoff pending. The two matched packages were supplied on 2026-12-18 (`DeepSeek low` and `Nvidia Ultra`; owner corrected Super -> Ultra), and the matching reports plus `FINDINGS.md` are published under `research/redo_982e3dca/`.
 **Branch:** `research`
 **Baseline tag:** `v0.3.13-rc3` (`8f3077c`); branch head at drafting `e305bb2`
 **Release tag:** none. This is a research record; it changes no skill, gate or
