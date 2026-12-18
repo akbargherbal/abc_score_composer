@@ -110,7 +110,7 @@ def make_delivery_song(tmp: str) -> str:
     write_json(os.path.join(song, "blueprint_skeleton.json"),
                {"meta": {}, "sections": []})
     write_json(os.path.join(song, "melody.json"), {
-        "schema": "melody/1", "lines": {}})
+        "schema": "melody/2", "rhythm_cells": {}, "lines": {}})
     write_json(os.path.join(song, "fill.json"), {"fill": {}})
     write(os.path.join(song, "song.abc"), "X:1\nK:Dm\n")
     write_json(os.path.join(song, "song.report.json"), {"bars": 2})

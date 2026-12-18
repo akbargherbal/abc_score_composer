@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.3.13
+
+**Return the creative choices.** v0.3.12 made valid scores cheaply, but the
+scripts also chose the form, tempo trade, second-voice patterns, rhythm and
+breaths, and pre-filled a melody draft. Three models produced almost the same
+song. This release keeps the counting, checking, formatting, gates and packaging
+and returns the small creative cells to the model, with no hidden defaults and
+no similarity gate.
+
+### Small model-written objects; tools expand and check
+
+- **`arrange.py options` and `arrangement.json`.** `arrange.py options`
+  computes and writes `arrangement_options.json` (candidate sections, line
+  floors, fitting tempos, bar counts, shorter-line prices) and chooses no
+  default. The model writes `arrangement.json` with its chosen form, bars,
+  cues, tempo bounds and explicit shorter-line trade. `arrange.py apply`
+  validates that choice before writing the form plan, budget, intake and
+  skeleton. `--preset auto` and automatic richest/slowest picking are removed;
+  `--default-form` stays as the literal-tag fallback.
+- **`melody/2` named rhythm cells and explicit rests.** `melody.json` now
+  carries model-written `rhythm_cells` (bar-separated durations, one per sung
+  pitch group, `r:<beats>` for explicit rests/breaths) and a line map with
+  pitches and a cell name. `author_fill.py` expands and checks counts and bar
+  sums, inserts no breath/ending/note length, and refuses old `melody/1` A/B/C
+  labels with a migration message. `line_plan` and prosody remain advice.
+- **`sketch_melody.py` is an options card.** It prints maqam degrees, line
+  syllable counts/bar boxes, the cell format and register/cadence choices; it
+  writes no `melody.json` and seeds no contour.
+- **`ins.json` (`ins/1`) second voice.** The model writes a short `motif`, a
+  short `answer` and one rule per skeleton section (`cell`, `on`, `density`,
+  optional `rest_bars`). `write_ins.py` expands and checks maqam degrees, bar
+  sums, section coverage and the final outro rest; its built-in taqsim/gallop/
+  answer pattern library is removed. Missing or malformed creative input exits
+  with a named section/bar fix and writes nothing; `ins.json` packages under
+  `16_work/` with no new required slot.
+- **No hidden defaults.** A missing creative field stops the tool with a named
+  fix; the composer fills its own file and reruns without asking the owner.
+  The unattended return contract (`status.json`, `RUN.md`, `out.zip`) and
+  package layout stay.
+
+### Docs, tests and release evidence
+
+- `SKILL.md`, `references/arrangement.md`, `references/inputs.md`,
+  `references/blueprint_schema.md`, `references/vocal_craft.md`,
+  `references/package.md`, `agents/composer.md`, `agents/interpreter.md`,
+  `README.md`, `docs/CONTEXT.md` and `docs/ROLES.md` describe the new boundary.
+- New tests cover `ins/1` validation and expansion, options-only arranging,
+  apply validation, named rhythm cells, explicit rests, old-schema refusal and
+  the options-only melody card. The no-LLM deterministic pipeline still
+  compiles, audits 8/8 FEEL rows and packages with fixture model choices.
+- No similarity score or taste threshold is added to the composer, audit,
+  inspector or package gate; similarity stays a release diagnostic.
+- `VERSION` and the `SKILL.md` frontmatter are `0.3.13`; the four artifacts and
+  template are rebuilt; the decision log carries the 0.3.13 rows.
+
 ## 0.3.12
 
 **The arrangement step.** v0.3.11 scores were accurate but flat. This release

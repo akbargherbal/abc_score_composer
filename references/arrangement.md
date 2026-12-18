@@ -1,37 +1,53 @@
-# Arrangement: form, sketch, second voice and audit
+# Arrangement: form, melody options, second voice and audit
 
-The default loop plans a piece before it writes notes. The lyric tags are
-where the words were, not the shape the song must take. Four deterministic
-tools sit around the engine:
+The default loop keeps arithmetic and checking in code and the small creative
+choices in the model. The lyric tags are where the words were, not the shape
+the song must take.
 
 | Tool | Input | Output |
 |---|---|---|
-| `arrange.py suggest` | `lyrics.txt`, `brief.json`, time limit | `arrangement.json` (a draft to read or edit) |
+| `arrange.py options` | `lyrics.txt`, `brief.json`, time limit | `arrangement_options.json`: fit table and options; no choice is made |
+| model writes `arrangement.json` | options table, brief, lyric lines | chosen form, tempo, section bars/cues, optional shorter-line trade |
 | `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, `budget.json`, updated `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` |
-| `sketch_melody.py` | `lyrics_scan.json`, `form_plan.json`, `brief.json` | `melody.json` draft |
-| `write_ins.py` | `blueprint_skeleton.json`, `fill.json`, `brief.json` | the `ins` cells of `fill.json` |
+| `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | printed options card only; writes no `melody.json` |
+| model writes `melody.json` | card, blank boxes | `melody/2`: pitches, named rhythm cells, explicit rests |
+| `author_fill.py` | skeleton, `melody.json`, intake | exact vocal bar cells in `fill.json` |
+| model writes `ins.json` | skeleton, brief | `ins/1`: motif, answer, one rule per section |
+| `write_ins.py` | `ins.json`, skeleton, `fill.json`, brief | the `ins` cells of `fill.json` |
 | `audit_score.py` | one or more `.abc` files and `assets/benchmark_profile.json` | HARD/FEEL table; optional `--json` and `--brief` |
 
-## Arrange
+## Arrange: options then model choice
 
 ```bash
-python3 scripts/arrange.py suggest --song-dir song \
+python3 scripts/arrange.py options --song-dir song \
   --tempo-min 90 --tempo-max 110 --max-seconds 299
-# read song/arrangement.json; edit line bars, section order or cues if needed
+# read song/arrangement_options.json; write song/arrangement.json yourself
 python3 scripts/arrange.py apply --song-dir song --engine .
 ```
 
-`--preset auto` is the default. It picks `epic_arc` (intro, verses, three
-choruses, two interludes, outro) when the brief's `targets` or `style_terms`
-ask for `chorus_lift`, `call_response`, choir, epic, symphonic, metal, electric
-oud, belting or backing voices; otherwise it picks `plain` (intro, verses,
-outro). Force `--preset epic_arc` or `--preset plain` when the brief is
-ambiguous.
+`options` computes every fitting preset/knob combination and the slowest
+fitting tempo for each. It writes `arrangement_options.json` with line floors,
+candidate sections, tempos, bar counts, durations and priced shorter-line
+trades. It writes no `arrangement.json` and selects no default. Use `--preset`
+as a filter (`all` is the default, or one of `plain`, `epic_arc`).
 
-`suggest` tries the richest plan first (`chorus 4 bars/line`, `verse 3`,
-`interlude 8`, `lead 8`) and falls back to leaner knobs only if needed. Inside
-the first plan that fits `max_seconds * margin` (default 0.98), it chooses the
-slowest tempo in the range. `--step` defaults to 1 BPM.
+The model writes `arrangement.json`. It may pick one option or write another
+valid section map and tempo inside the shown range. Every section needs `id`,
+`name`, `kind`, `cue`, and either `lines` + `line_bars` or `bars`. The top level
+needs `meter`, `tempo`, `tempo_min`, `tempo_max`, `max_seconds` and `step`.
+If any `line_bars` is below `line_floors`, include the explicit trade:
+
+```json
+"trade": {"kind": "shorter_line",
+          "reason": "the model chose shorter chorus lines for this poem"}
+```
+
+`apply` refuses a missing choice, a tempo outside the stated range, a gap or
+reorder of lyric lines, a missing section field, or a shorter line without that
+trade. It writes the form plan, budget, intake and skeleton, re-tags only the
+working copy, checks the words, and records any tempo assumption and the exact
+`shorter_line` bars and cost. `intake_lyrics.py --default-form` stays as the
+literal-tag fallback.
 
 ### `arrangement.json`
 
@@ -41,23 +57,22 @@ slowest tempo in the range. `--step` defaults to 1 BPM.
  "max_seconds": 299,
  "sections": [
    {"kind": "intro", "name": "Intro", "id": "intro",
-    "lines": [1, 2], "line_bars": 3, "lead_bars": 8,
+    "lines": [1, 2], "line_bars": 4, "lead_bars": 4,
     "cue": "single clean oud | close-mic'd, plate reverb, short decay"},
    {"kind": "chorus", "name": "Chorus 1", "id": "chorus_1",
     "lines": [9, 12], "line_bars": 4, "cue": "..."},
    {"kind": "interlude", "name": "Interlude 1", "id": "interlude_1",
-    "bars": 8, "cue": "..."}]}
+    "bars": 4, "cue": "..."}]}
 ```
 
 - `lines` is a 1-based inclusive pair of sung lyric lines. Every lyric line
   must appear once, in order; `apply` refuses a gap or a reorder.
-- `line_bars` is the per-line bar target. A value below the scan floor is a
-  cut and is priced; a value above the floor is capped at the floor so the
-  `shorter_line` trade stays legal.
-- `lead_bars` / `tail_bars` add instrumental bars to a sung section;
-  `bars` sizes an instrumental section.
-- The `id` must match the scan's section key (for example `chorus_1.L1`).
-  `apply` checks it and names the mismatch.
+- `line_bars` is the per-line bar target. A value below the scan floor needs
+  the explicit `trade` reason and is priced; `apply` caps it at the floor only
+  to keep the trade honest and reports the exact bars.
+- `lead_bars` / `tail_bars` add instrumental bars to a sung section; `bars`
+  sizes an instrumental section. The section `id` must match the scan's section
+  key (for example `chorus_1.L1`), or `apply` names the mismatch.
 - `apply` re-tags only `lyrics_working.txt`; `lyrics.txt` and `source.json`
   are never touched, and `check_lyrics.py` must pass.
 
@@ -66,57 +81,83 @@ slowest tempo in the range. `--step` defaults to 1 BPM.
 `apply` writes `parameters.meter` and `parameters.tempo`, records the tempo in
 `assumptions` when it changed, and puts the arranged form's bars in
 `duration.bar_budget`. When the owner's hard limit is higher than the
-lyric-derived ceiling, the arranged brief uses that limit as `ceiling_seconds`
-and `max_seconds`, and records a `shorter_line` trade with exact `line_bars`
-and `cost.beats_per_syllable` whenever any line is shortened.
-`budget.json` is regenerated from the saved lyric and keeps the unarranged
-floor and room table; a trade card there is expected. `paper.py check-brief`
-recomputes from the scan and the trade.
+lyric-derived ceiling, the arranged brief uses the owner's limit as
+`ceiling_seconds` and `max_seconds`; the model's trade reason is recorded with
+the exact line bars and `cost.beats_per_syllable`. `budget.json` is regenerated
+from the saved lyric and keeps the unarranged floor and room table.
+`paper.py check-brief` recomputes from the scan and the trade.
 
-After `apply`, update the brief's style ledger so `scheduled` and `adapted`
+After `apply`, update `brief.json` style rows so `scheduled` and `adapted`
 rows name the real arranged sections and the declared targets match what the
 arrangement can deliver. `audit_score.py --brief` prints a `STYLE` warning for
 a dropped word or a row with no recorded delivery. `check-brief` stays the
 validator.
 
-## Melody sketch
+## Melody options, pitches and rhythm cells
 
 ```bash
 python3 scripts/sketch_melody.py --song-dir song
 ```
 
-The sketch writes a complete `melody/1` file: one pitch per scanned syllable,
-degrees inside the maqam, a low intro/verse register, each chorus higher than
-the last, sadr endings open and ajuz endings on the tonic, a step limit with
-phrase-head leaps, and two-note turns on a share of heavy syllables (or spread
-through the line when the scan has no weights). It prints a contour table.
-Read it, then overwrite any line in `melody.json` where the phrase should say
-something specific. The sketch is a draft; the model still owns the melody.
+The card prints the maqam degrees, each line's syllable count and bar boxes,
+the `melody/2` shape, and register/cadence choices to use or ignore. It writes
+no `melody.json` and picks no contour. The model writes `melody.json`:
 
-`--melisma` sets the share of syllables given a two-note turn (default 0.22);
-`--maqam` overrides the brief's maqam; `-o` writes another path.
-
-## Second voice
-
-```bash
-python3 scripts/write_ins.py --song-dir song
+```json
+{"schema": "melody/2",
+ "rhythm_cells": {
+   "verse_a": "3/4 3/4 1/2 | 3/4 3/4 1/2",
+   "chorus_a": "1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2"},
+ "lines": {
+   "verse_1.L1": {"rhythm": "verse_a",
+     "pitches": ["1", "2", "b3", ["4", "3"], "2", "1"]}}}
 ```
 
-Run it after `author_fill.py` and before `compile_abc.py`. It writes only the
-instrument cells:
+- A cell is a bar-separated list of durations. Each duration is one sung pitch
+  group, including a melisma group; `r:<beats>` is an explicit rest or breath.
+- A one-bar cell repeats across the line when it fits every bar; a multi-bar
+  cell needs the same number of bars or a divisor of the line's bars.
+- `author_fill.py` checks the pitch count against the intake syllables, the
+  duration count against each bar's sung groups, and every bar sum. It inserts
+  no rest, breath, ending or note length. A mismatch names the line, bar and
+  required count; fix your cell or line map and rerun.
+- Old `melody/1` files with `A`/`B`/`C` labels are refused; there is no silent
+  conversion. The scan prosody card and `line_plan` remain advice, not hidden
+  defaults.
 
-- **lead-in / tail**: an oud taqsim that states the maqam and lands on the
-  dominant or tonic;
-- **interlude**: gallop, rising and falling 16th-note runs, sequence and
-  cadence; the second interlude adds a swell and held top note;
-- **sung bars**: an answer figure at the end of each line, more gallop bars in
-  verse 2, choruses and the final chorus (the wall of sound);
-- **outro**: the final bar is a full-bar rest, so the compiler does not add an
-  extra rest bar after the planned form.
+## Second voice: `ins.json`
 
-The patterns are written for 4/4. Another meter exits with a clear message;
-the composer writes that second voice by hand. Every bar sums exactly and
-every note is a maqam degree. The script is idempotent.
+Write `ins.json` (`schema: "ins/1"`) after `author_fill.py`:
+
+```json
+{"schema": "ins/1",
+ "motif": ["5:1 b6:.5 5:.5 4:1 b3:1"],
+ "answer": ["b3:.5 4:.5 5:1 4:.5 b3:.5 b3:1"],
+ "sections": {
+   "intro": [
+     {"cell": "motif", "on": "instrumental", "density": 4},
+     {"cell": "answer", "on": "line_ends", "density": 1}],
+   "verse_1": {"cell": "answer", "on": "line_ends", "density": 1},
+   "interlude_1": {"cell": "motif", "on": "all", "density": 4},
+   "outro": {"cell": "motif", "on": "all", "density": 4,
+             "rest_bars": [12]}}}
+```
+
+- `motif` and `answer` are one or more bars of `degree:beats` tokens (or
+  `r:<beats>` rests). Every bar must sum to the meter's bar length and every
+  degree must be in the brief's maqam.
+- `sections` needs one entry for every skeleton section id. An entry is a rule
+  or a non-empty list of rules. Each rule needs `cell` (`motif` or `answer`),
+  `on` (`all`, `instrumental`, `line_ends`, `line_heads` or `none`) and
+  `density` (1-4: eligible bars in each four-bar block for `all`/`instrumental`,
+  or consecutive bars at each line edge). Optional `rest_bars` are 1-based bar
+  numbers left as full-bar rests.
+- `write_ins.py` expands the cells into the selected bars, checks maqam
+  degrees, exact bar sums, every section covered and the final outro rest bar,
+  then writes only the `ins` cells of `fill.json`. It has no built-in pattern
+  library. A missing file/section, unknown cell or mode, bad degree, bad sum or
+  non-rest final outro bar exits non-zero naming the section/bar and writes
+  nothing. It is idempotent.
 
 ## Audit
 
@@ -139,4 +180,4 @@ interludes, and instrument under vocal at most 60%.
 
 The audit is a report tool. `package_out.py` does not read it; delivery still
 follows the mechanical gates in `references/gates.md`. Exit code 1 means any
-input failed a HARD row.
+input failed a HARD row. No similarity or taste row is added as a gate.

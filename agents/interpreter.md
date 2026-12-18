@@ -162,8 +162,8 @@ Rules:
   length, `bar_budget` its bars. They are copied, never adjusted upward here.
   When the owner's hard limit is above the card's ceiling, keep the card's
   ceiling and omit `max_seconds` unless you record a ceiling trade;
-  `arrange.py` can take the owner's hard limit on its own command line and
-  record the shorter-line trade (see `references/arrangement.md`).
+  `arrange.py options`/`apply` can take the owner's hard limit and the model
+  records any shorter-line trade explicitly (see `references/arrangement.md`).
 - `max_seconds` must not exceed `ceiling_seconds`. If it cannot be helped,
   record why in `duration.allow_long` and put the price in `style_decisions`.
 - `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
@@ -175,8 +175,8 @@ Rules:
   names the reason and what replaced it. A term never disappears. Keep words
   like belting, call and response, massive choir, epic, symphonic metal and
   electric oud in the ledger as `kept` targets or `scheduled` rows: the
-  composer's `arrange.py auto` reads this ledger to choose `epic_arc` over a
-  plain verse form.
+  composer reads this ledger when choosing the form from
+  `arrangement_options.json` (for example `epic_arc` over a plain verse).
 - `spine` is one sentence: the thing the negotiation cannot spend. Everything
   else in the style is currency.
 - `targets` uses the keys and ranges in `references/style_targets.md`. A target

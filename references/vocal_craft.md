@@ -23,17 +23,17 @@ The line plan and prosody card
 
 Intake prints a `LINE PLAN` card with `--line-plan plan` (including the
 arranged build). It groups each line's words, marks heavy syllables and
-suggests a start, an inner breath and an ending. `author_fill.py --intake` consumes the plan:
-planned inner breaths become rests and a `rest:<b>` ending reserves trailing
-rest beats. The scan and line plan also print a `PROSODY` card:
-the weight string (`H` heavy, `L` light), the guessed classical metre or
-`free`, the foot cuts, any irregular syllable position, and rhythm settings
-`A` balanced, `B` reciting and `C` lifted with their heavy/light beat values.
-It is a report, never a gate. Use the card to see foot cuts and heavy
-syllables, and place a breath at a cut. Choose a setting per section from the
-scan's `section_variation` (for example A for a verse, C for a chorus) and
-pass it as `rhythm` in `melody.json`; `author_fill.py` fills the line's bars
-exactly and keeps a heavy syllable at least as long as a light one. Never add
+suggests a start, an inner breath and an ending. These are advice, not hidden
+defaults: `author_fill.py` does not insert a breath or ending rest; write
+explicit `r:<beats>` rests in your `melody/2` rhythm cells where the line
+needs them. The scan and line plan also print a `PROSODY` card: the weight
+string (`H` heavy, `L` light), the guessed classical metre or `free`, the foot
+cuts, any irregular syllable position, and the offered `A`/`B`/`C` rhythm
+settings with their heavy/light beat values. It is a report, never a gate. Use
+the card to see foot cuts and heavy syllables, then write named `rhythm_cells`
+in `melody.json` (`melody/2`) with explicit durations and rests; a cell gives
+one duration per sung pitch group, with `|` between bars. `author_fill.py`
+checks the count and bar sums and keeps the model's lengths exactly. Never add
 notes to raise a melisma number. The score is still the sum of your rows:
 
 | line | role | bars | close | motif | register |
@@ -109,13 +109,13 @@ texture; see **Instrument texture** below.
 
 The second voice carries at least one phrase of three or more distinct pitches
 in every non-final section where it has a written line — an answer, a
-counter-melody or an interlude line. `write_ins.py` is the default helper that
-writes this part: taqsim lead-in, one answer at the end of each line, a gallop
-that thickens by section, full interludes and a final rest bar (4/4 patterns;
-see `references/arrangement.md`). It is not a continuous accompaniment under
-every syllable; a pad is a named choice. A held note over one bar is a pedal,
-marked in the plan. "Subtract notes that only decorate" applies to the phrase,
-not to every note.
+counter-melody or an interlude line. You write the second voice as `ins.json`
+(`schema: "ins/1"`): a short `motif`, a short `answer`, and one rule per
+skeleton section choosing where they play (`write_ins.py` expands and checks
+it; see `references/arrangement.md`). There are no built-in patterns. It is not
+a continuous accompaniment under every syllable; a pad is a named choice. A
+held note over one bar is a pedal, marked in the plan. "Subtract notes that
+only decorate" applies to the phrase, not to every note.
 
 Two bars (2/4):
 

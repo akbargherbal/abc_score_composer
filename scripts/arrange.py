@@ -8,14 +8,18 @@ time limit, which lines are intro, verse and chorus, where the instrumental
 blocks go, how many bars each line gets, and what tempo fits.  It then writes
 everything the engine needs.
 
-  arrange.py suggest --song-dir D --tempo-min 90 --tempo-max 110 --max-seconds 299
-        -> D/arrangement.json   (a draft you are expected to read and edit)
+  arrange.py options --song-dir D --tempo-min 90 --tempo-max 110 --max-seconds 299
+        -> D/arrangement_options.json   (computed fit table and option list;
+                                         this script chooses no default)
+  # the model writes D/arrangement.json from the table or edits a section map
   arrange.py apply   --song-dir D --engine ENGINE_DIR
         -> D/lyrics_working.txt (re-tagged, words untouched), lyrics_scan.json,
            budget.json, brief.json trade, form_plan.json, intake.json,
            blueprint_skeleton.json
 
-Lines are numbered 1..N in the order they appear in lyrics.txt.
+Lines are numbered 1..N in the order they appear in lyrics.txt.  The option
+list is arithmetic only; the form and tempo choice belongs in the model's
+arrangement.json.
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 PRESETS = {
     # share of bayts (couplets) per block, in order. Instrumental blocks are
@@ -193,7 +198,27 @@ def build_blocks(nlines, preset, chorus_bars, verse_bars, interlude_bars, lead):
     return blocks
 
 
-def cmd_suggest(a):
+def _option_scan(sd):
+    """Read (or compute) the scan line floors without changing the song files."""
+    scan_path = os.path.join(sd, "lyrics_scan.json")
+    scan = load_json(scan_path)
+    if not isinstance(scan, dict) or not isinstance(scan.get("lines"), list):
+        src = os.path.join(sd, "lyrics_working.txt")
+        if not os.path.isfile(src):
+            src = os.path.join(sd, "lyrics.txt")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "scan.json")
+            rc, msg = run([sys.executable,
+                           os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                        "intake_lyrics.py"),
+                           "--scan", src, "-o", out])
+            if rc:
+                sys.exit("[arrange] scan failed while building options: " + msg)
+            scan = load_json(out, {})
+    return scan
+
+
+def cmd_options(a):
     sd = a.song_dir
     lines = lyric_lines(os.path.join(sd, "lyrics.txt"))
     n = len(lines)
@@ -206,48 +231,101 @@ def cmd_suggest(a):
     max_seconds = a.max_seconds
     if max_seconds is None:
         max_seconds = duration.get("max_seconds") or duration.get("ceiling_seconds") or 299
-    preset = a.preset
-    if preset == "auto":
-        preset = "epic_arc" if wants_epic(sd) else "plain"
-    best = None
-    # Richest plan first; within a plan, the slowest tempo that fits.
-    for cb, vb, ib, lead in ((4, 3, 8, 8), (4, 3, 6, 8), (4, 3, 4, 8),
-                              (3, 3, 4, 4), (3, 3, 4, 2)):
-        blocks = build_blocks(n, preset, cb, vb, ib, lead)
-        if not blocks:
-            continue
-        for tempo in range(int(a.tempo_min), int(a.tempo_max) + 1, int(a.step)):
-            secs = total_bars(blocks) * beats_per_bar(meter) * 60 / tempo
-            if secs <= float(max_seconds) * a.margin:
-                best = (tempo, blocks, secs, (cb, vb, ib, lead))
-                break
-        if best:
-            break
-    if not best:
-        sys.exit("[arrange] nothing fits %s s at %s-%s BPM even with the leanest "
-                 "plan; tell the owner and offer a longer limit"
+    scan = _option_scan(sd)
+    scan_lines = scan.get("lines") or []
+    floors = {l["id"]: int(l.get("est_bars") or 0) for l in scan_lines}
+    syl_total = sum(len(l.get("syllables") or []) for l in scan_lines)
+    presets = list(PRESETS) if a.preset == "all" else [a.preset]
+    options = []
+    for preset in presets:
+        # Richest plan first; all fitting plans are listed, none is selected.
+        for cb, vb, ib, lead in ((4, 3, 8, 8), (4, 3, 6, 8), (4, 3, 4, 8),
+                                  (3, 3, 4, 4), (3, 3, 4, 2)):
+            blocks = build_blocks(n, preset, cb, vb, ib, lead)
+            if not blocks:
+                continue
+            bars = total_bars(blocks)
+            beats = beats_per_bar(meter)
+            slowest = None
+            secs = None
+            for tempo in range(int(a.tempo_min), int(a.tempo_max) + 1, int(a.step)):
+                trial = bars * beats * 60 / tempo
+                if trial <= float(max_seconds) * a.margin:
+                    slowest = tempo
+                    secs = trial
+                    break
+            if slowest is None:
+                continue
+            # Price the option's own per-line bars when they sit below the scan floor.
+            line_bars, floors_used, cursor = {}, [], 0
+            for b in blocks:
+                if not b.get("lines"):
+                    continue
+                a0, z0 = b["lines"]
+                count = z0 - a0 + 1
+                mine = scan_lines[cursor:cursor + count]
+                cursor += count
+                for line in mine:
+                    lid = line["id"]
+                    floor = int(line.get("est_bars") or 0)
+                    lb = min(int(b.get("line_bars", 3)), floor)
+                    line_bars[lid] = lb
+                    if lb < floor:
+                        floors_used.append({"line": lid, "floor_bars": floor,
+                                            "line_bars": lb})
+            sung_bars = sum(line_bars.values())
+            trade = None
+            if floors_used:
+                trade = {
+                    "lines": floors_used,
+                    "sung_bars": sung_bars,
+                    "scan_floor_bars": sum(int(l.get("est_bars") or 0)
+                                           for l in scan_lines),
+                    "cost": {"beats_per_syllable":
+                             round(sung_bars * beats / max(1, syl_total), 2)},
+                }
+            options.append({
+                "preset": preset,
+                "knobs": {"chorus_bars": cb, "verse_bars": vb,
+                          "interlude_bars": ib, "lead_bars": lead},
+                "total_bars": bars,
+                "slowest_fit_bpm": slowest,
+                "tempo_max_bpm": int(a.tempo_max),
+                "seconds_at_slowest": round(secs, 1),
+                "sections": blocks,
+                "shorter_line": trade,
+            })
+    if not options:
+        sys.exit("[arrange] nothing fits %s s at %s-%s BPM; widen the range, "
+                 "raise the ceiling, or price shorter lines"
                  % (max_seconds, a.tempo_min, a.tempo_max))
-    tempo, blocks, secs, knobs = best
     spec = {
-        "schema": "arrangement/1", "preset": preset, "meter": meter,
-        "tempo": tempo, "tempo_min": int(a.tempo_min),
-        "tempo_max": int(a.tempo_max), "step": int(a.step),
-        "max_seconds": int(max_seconds), "sections": blocks,
-        "note": "line_bars: chorus/verse bars per line; lead_bars: instrumental "
-                "bars before the first sung line; edit freely, then run apply. "
-                "knobs (chorus,verse,interlude,lead)=%s" % (knobs,),
+        "schema": "arrangement_options/1",
+        "meter": meter,
+        "tempo_min": int(a.tempo_min), "tempo_max": int(a.tempo_max),
+        "step": int(a.step), "max_seconds": int(max_seconds),
+        "margin": float(a.margin),
+        "lines": n,
+        "line_floors": floors,
+        "options": options,
+        "note": "Computed fit table only; no choice is made here. Write "
+                "arrangement.json with sections, meter, tempo, tempo_min, "
+                "tempo_max, step and max_seconds. If any line_bars is below "
+                "line_floors, include \"trade\": {\"kind\": \"shorter_line\", "
+                "\"reason\": \"...\"} so the shorter lines are explicit.",
     }
-    with open(os.path.join(sd, "arrangement.json"), "w", encoding="utf-8") as f:
+    out = os.path.join(sd, "arrangement_options.json")
+    with open(out, "w", encoding="utf-8") as f:
         json.dump(spec, f, ensure_ascii=False, indent=1)
-    print("[arrange] %d lines, preset %s, tempo %d, %d bars, %.0f s (limit %s)"
-          % (n, preset, tempo, total_bars(blocks), secs, max_seconds))
-    for b in blocks:
-        detail = ("lines %d-%d x %d bars" % (b["lines"][0], b["lines"][1],
-                                             b["line_bars"])
-                  if b.get("lines") else "%d bars instrumental" % b["bars"])
-        if b.get("lead_bars"):
-            detail += " +%d lead" % b["lead_bars"]
-        print("  %-12s %-9s %s" % (b["name"], b["kind"], detail))
+    print("[arrange] %d lines; %d fitting option(s) written to %s (no default "
+          "choice)" % (n, len(options), out))
+    for opt in options:
+        print("  %-8s tempo>=%d bars=%d %.0fs trade=%s sections=%s"
+              % (opt["preset"], opt["slowest_fit_bpm"], opt["total_bars"],
+                 opt["seconds_at_slowest"], "yes" if opt["shorter_line"] else "no",
+                 ",".join("%s:%s" % (s["kind"],
+                                     s.get("bars") or "%s-%s" % tuple(s["lines"]))
+                          for s in opt["sections"])))
 
 
 def _record_tempo(brief, tempo, tempo_min, tempo_max, limit):
@@ -272,16 +350,46 @@ def cmd_apply(a):
     sd, eng = a.song_dir, a.engine
     spec = load_json(os.path.join(sd, "arrangement.json"))
     if not isinstance(spec, dict) or not spec.get("sections"):
-        sys.exit("[arrange] missing or empty arrangement.json")
+        sys.exit("[arrange] missing or empty arrangement.json; write your "
+                 "choice from arrangement_options.json, then rerun apply")
+    for field in ("meter", "tempo", "tempo_min", "tempo_max",
+                  "max_seconds"):
+        if spec.get(field) is None:
+            sys.exit("[arrange] arrangement.json is missing %r; copy the "
+                     "bounds and meter from arrangement_options.json" % field)
+    try:
+        tempo = int(spec["tempo"])
+        tempo_min = int(spec["tempo_min"])
+        tempo_max = int(spec["tempo_max"])
+        limit = int(spec["max_seconds"])
+    except (TypeError, ValueError):
+        sys.exit("[arrange] tempo, tempo_min, tempo_max and max_seconds must "
+                 "be integers")
+    if tempo_min > tempo_max or not (tempo_min <= tempo <= tempo_max):
+        sys.exit("[arrange] tempo %s is outside the arrangement's own range "
+                 "%s-%s BPM; choose a tempo inside the option table"
+                 % (tempo, tempo_min, tempo_max))
     lines = lyric_lines(os.path.join(sd, "lyrics.txt"))
     blocks = spec["sections"]
+    if not isinstance(blocks, list):
+        sys.exit("[arrange] arrangement.json sections must be a list")
     for i, b in enumerate(blocks):
-        if not b.get("id"):
-            b["id"] = re.sub(r"\W+", "_", str(b.get("name") or "section")).lower().strip("_")
-        if not b.get("name"):
-            b["name"] = str(b.get("kind") or "section").title()
-        if not b.get("cue"):
-            b["cue"] = CUES.get(str(b.get("kind")), "")
+        if not isinstance(b, dict):
+            sys.exit("[arrange] section %d must be an object" % (i + 1))
+        for field in ("id", "name", "kind"):
+            if not str(b.get(field) or "").strip():
+                sys.exit("[arrange] section %d is missing %r" % (i + 1, field))
+        if "lines" in b:
+            if not (isinstance(b["lines"], list) and len(b["lines"]) == 2):
+                sys.exit("[arrange] section %r lines must be [first, last]"
+                         % b["id"])
+            if b.get("line_bars") is None:
+                sys.exit("[arrange] section %r is missing 'line_bars'; write "
+                         "one explicit count" % b["id"])
+        elif b.get("bars") is None:
+            sys.exit("[arrange] section %r is missing 'bars'" % b["id"])
+        if b.get("cue") is None:
+            sys.exit("[arrange] section %r is missing 'cue'" % b["id"])
     used = []
     for b in blocks:
         if b.get("lines"):
@@ -310,8 +418,7 @@ def cmd_apply(a):
     scan = load_json(os.path.join(sd, "lyrics_scan.json"))
     ids = [l["id"] for l in scan["lines"]]
     bylines = {l["id"]: l for l in scan["lines"]}
-    meter = str(spec.get("meter") or "4/4")
-    tempo = int(spec.get("tempo") or 100)
+    meter = str(spec["meter"])
     beats = beats_per_bar(meter)
     # 2. Per-line bars; never above the scan floor (the trade could not price it).
     line_bars, k, sections, syl_total, sung_bars = {}, 0, [], 0, 0
@@ -324,7 +431,10 @@ def cmd_apply(a):
                 sys.exit("[arrange] section %s does not match scan ids %s; "
                          "rename the section" % (b["id"], mine[:2]))
             for i in mine:
-                lb = int(b.get("line_bars", 3))
+                lb = int(b["line_bars"])
+                if lb <= 0:
+                    sys.exit("[arrange] section %r line_bars must be positive"
+                             % b["id"])
                 floor = int(bylines[i]["est_bars"])
                 line_bars[i] = min(lb, floor)
                 syl_total += len(bylines[i]["syllables"])
@@ -347,10 +457,19 @@ def cmd_apply(a):
         sys.exit("[arrange] %d scan lines but sections use %d" % (len(ids), k))
     bars = sum(s["bars"] for s in sections)
     secs = bars * beats * 60 / tempo
-    limit = int(spec.get("max_seconds") or 299)
     if secs > limit:
         sys.exit("[arrange] %d bars = %.0f s at %d BPM, over the %s s limit"
                  % (bars, secs, tempo, limit))
+    trade_spec = spec.get("trade")
+    cut = {i: v for i, v in line_bars.items()
+           if v < int(bylines[i]["est_bars"])}
+    if cut and not (isinstance(trade_spec, dict)
+                    and trade_spec.get("kind") == "shorter_line"
+                    and str(trade_spec.get("reason") or "").strip()):
+        sys.exit("[arrange] shorter line(s) %s are below the scan floor; add "
+                 "\"trade\": {\"kind\": \"shorter_line\", \"reason\": "
+                 "\"...\"} to arrangement.json or raise line_bars"
+                 % ", ".join(sorted(cut)))
     with open(os.path.join(sd, "form_plan.json"), "w", encoding="utf-8") as f:
         json.dump({"schema": "form_plan/1", "sections": sections,
                    "line_bars": line_bars}, f, ensure_ascii=False, indent=1)
@@ -364,8 +483,7 @@ def cmd_apply(a):
     brief.setdefault("parameters", {}).update(
         {"meter": meter, "tempo": tempo})
     if old_tempo != tempo:
-        _record_tempo(brief, tempo, int(spec.get("tempo_min", 90)),
-                      int(spec.get("tempo_max", 110)), limit)
+        _record_tempo(brief, tempo, tempo_min, tempo_max, limit)
     d = brief.setdefault("duration", {})
     if not isinstance(d, dict):
         d = brief["duration"] = {}
@@ -375,15 +493,10 @@ def cmd_apply(a):
     d["bar_budget"] = bars
     d.pop("allow_long", None)
     full = sum(int(l["est_bars"]) for l in scan["lines"])
-    cut = {i: v for i, v in line_bars.items()
-           if v < int(bylines[i]["est_bars"])}
     if cut:
         d["trade"] = {
             "kind": "shorter_line", "accepted_by": "assumption",
-            "reason": "the owner's hard limit of %s s and the arrangement "
-                      "(instrumental lead-in, interludes, chorus) leave %d "
-                      "sung bars instead of the scan floor of %d"
-                      % (limit, sung_bars, full),
+            "reason": str(trade_spec.get("reason")),
             "old": "%d bars" % full, "new": "%d sung bars" % sung_bars,
             "line_bars": line_bars,
             "cost": {"beats_per_syllable":
@@ -400,9 +513,9 @@ def cmd_apply(a):
     bcmd = [sys.executable, f"{eng}/scripts/song_budget.py",
             "--lyrics", f"{sd}/lyrics.txt", "--scan", f"{sd}/lyrics_scan.json",
             "--tempo", str(tempo), "--meter", meter,
-            "--tempo-min", str(spec.get("tempo_min", 90)),
-            "--tempo-max", str(spec.get("tempo_max", 110)),
-            "--step", str(spec.get("step", 1)), "--out", budget_out]
+            "--tempo-min", str(tempo_min),
+            "--tempo-max", str(tempo_max),
+            "--step", str(int(spec.get("step") or 1)), "--out", budget_out]
     brc, bmsg = run(bcmd)
     if brc not in (0, 2) or not os.path.isfile(budget_out):
         sys.exit("[arrange] song_budget failed: " + bmsg.strip()[-500:])
@@ -427,18 +540,18 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("suggest")
+    s = sub.add_parser("options")
     s.add_argument("--song-dir", required=True)
     s.add_argument("--tempo-min", type=int, default=90)
     s.add_argument("--tempo-max", type=int, default=110)
     s.add_argument("--step", type=int, default=1)
     s.add_argument("--max-seconds", type=int, default=None)
     s.add_argument("--meter", default=None)
-    s.add_argument("--preset", default="auto",
-                   choices=("auto",) + tuple(PRESETS))
+    s.add_argument("--preset", default="all",
+                   choices=("all",) + tuple(PRESETS))
     s.add_argument("--margin", type=float, default=0.98,
-                   help="share of the limit the plan may use")
-    s.set_defaults(fn=cmd_suggest)
+                   help="share of the limit the options table may use")
+    s.set_defaults(fn=cmd_options)
     p = sub.add_parser("apply")
     p.add_argument("--song-dir", required=True)
     p.add_argument("--engine", required=True)
