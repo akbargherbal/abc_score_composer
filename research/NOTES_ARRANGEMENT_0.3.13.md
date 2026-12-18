@@ -1,0 +1,172 @@
+# Notes: the arrangement step is the first decisive decision (v0.3.13)
+
+Status: research notes, 2026-12-18. **Not a plan and not a gate.** These are
+observations kept so they are not lost when the owner writes the 0.3.14 repair
+plan. Branch `research` is documentation-only.
+
+Source of the trace: matching DeepSeek package
+`research/redo_982e3dca/samples/deepseek/out.zip`, steps 1–10 of
+`research/WORKFLOW_0.3.13.md`. Reference `y` stays at
+`research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` and is a quality
+direction, not a note template.
+
+---
+
+## 1. What happened
+
+Step 10 (`Form/tempo + skeleton`) is the first step where a musical structure
+is actually chosen. Everything before it is setup, words, scan, budget and a
+written brief.
+
+The composer wrote its own `arrangement.json` (preset `epic_arc`, modified) and
+`arrange.py apply` turned it into the skeleton:
+
+- 8 sections, **130 bars**, **289 s** at **108 BPM**, 4/4.
+- Intro 2 lines x 3 bars + 4 lead bars; verse_1 8 x 4; interlude_1 8 bars;
+  verse_2 8 x 4; interlude_2 4 bars; verse_3 6 x 4; chorus 4 x 4; outro 4.
+- **110 sung bars + 20 instrumental bars (15%)**.
+- A recorded `shorter_line` trade: 24 of 28 lines sit at 4 bars, cost
+  **1.14 beats per syllable** (the natural floor is **1.41**).
+- The scan floors were 5 bars for 24 lines and 4 bars for 4 lines. So the
+  arrangement cut 24 lines below their own floor, all by the same amount.
+
+Cost of the tools: `arrange.py options` 0.42 s, `arrange.py apply` 0.72 s,
+~23 MB. The model's authoring time is not measurable (no session log in
+`out.zip`).
+
+---
+
+## 2. The direct cause: `line_bars` is one number per section
+
+This is the finding to keep. The schema in `arrangement.json` gives a section
+one `line_bars` value, and the code applies that same value to every line in
+the section:
+
+```python
+# arrange.py, lines 423-442
+for i in mine:
+    lb = int(b["line_bars"])
+    floor = int(bylines[i]["est_bars"])
+    line_bars[i] = min(lb, floor)
+```
+
+So `verse_1` with `line_bars: 4` gives all eight verse lines 4 bars, the
+15-syllable line and the 11-syllable line alike. There is no per-line field.
+A line cannot get 5 bars unless the composer splits the section into smaller
+sections (`verse_1a`, `verse_1b`, ...) or the schema changes.
+
+Supporting evidence:
+
+- `arrange.py` line 181: presets set `"line_bars": chorus_bars if kind ==
+  "chorus" else verse_bars` — uniform per section.
+- `arrange.py` lines 259-276: every one of the 10 options is priced with the
+  same uniform line bars, and all 10 carry a `shorter_line` trade.
+- `references/arrangement.md` lines 36-73: `line_bars` is described as the
+  per-line target but the example uses one value (`"line_bars": 4`) for a
+  whole section.
+- `min(lb, floor)` also means a section can never give a line more than its
+  scan floor, so the arrangement cannot compensate a long line even if the
+  composer wants to.
+
+**Ranking of responsibility**
+
+1. **Tool/schema (primary):** one `line_bars` per section, uniform presets,
+   uniform doc example, options that all need a trade.
+2. **Composer choice (secondary):** chose 4 bars (better than the 3-bar
+   presets), kept the owner's 8/8/6 verse grouping and a 4-line chorus, but
+   did not split sections, did not spend the leftover bars on long lines, and
+   gave 20 bars to instruments.
+3. **Brief (secondary):** no target for line-level contrast, inner rests, or
+   chorus development; only "rests at line ends".
+4. **Owner's 5-minute limit: not a cause.** It is a budget, and the budget was
+   not exhausted (see §3).
+
+---
+
+## 3. The limit was not the problem; the spending was
+
+At 108 BPM, 300 s allows **135 bars**. The song used **130**. Five bars were
+left unused. At 110 BPM, 300 s allows **137 bars**; 136 bars at 110 BPM is
+296.7 s, which fits the owner's limit with no trade at all.
+
+So the squeeze was a choice, not a forced cut:
+
+- 24 lines were cut to 4 bars while 5 bars were still available in the
+  budget.
+- The 20 instrumental bars were spent before the vocal lines were topped up.
+- Choosing 108 BPM instead of 110 added 5 s and made 136 bars (302 s) look
+  impossible.
+
+Owner clarification recorded 2026-12-18: 5 minutes is a **maximum**, not a
+target; a shorter song is fine. So the 289 s length is acceptable. The
+quality-relevant loss is **room per line** (1.14 vs 1.41 beats per syllable),
+not the duration.
+
+---
+
+## 4. What it costs musically
+
+- **Uniform boxes.** Lines of 11 and 16 syllables get the same 4 bars. The
+  long line must either crowd syllables or drop breath/melisma.
+- **Equal verses.** 32 / 32 / 24 bars with identical line lengths; nothing in
+  the structure marks a verse as different from another.
+- **Literal chorus.** The 4 chorus lines are the repeated final bayt; without
+  a planned difference the second pass is a copy, not a lift.
+- **Short interlude_2.** 4 bars against 8 for interlude_1; risks being a short
+  repeat of the same idea instead of an answer.
+- **Ceiling disagreement.** The same run records 275 s (card), 280 s (cap),
+  284 s (p95) and 300 s (owner limit / brief). 289 s passes only through the
+  300 door. This does not break the melody but weakens the audit: two tools
+  disagree about whether the song is legal.
+
+What it does **not** decide: whether the melody uses the room it has. Rests,
+rhythm cells, melisma and a real second voice are written in steps 11-14. If
+the melody step breaks the symmetry, the arrangement cost is smaller than it
+looks. That is the open question to check next.
+
+---
+
+## 5. Repair directions (candidates for the plan, not decisions)
+
+Ordered by leverage, not by effort.
+
+1. **Per-line bar map.** Let `arrangement.json` carry
+   `line_bars: {"verse_1.L1": 5, "verse_1.L2": 4, ...}` (or a per-section
+   list), validate the sum, and keep the existing `shorter_line` trade
+   pricing. This removes the root cause instead of compensating for it.
+2. **Options table with variation.** `arrange.py options` should offer at
+   least one no-trade option and one option with per-line bars, and should
+   price instrumental bars in the total, so the composer sees the real menu.
+3. **Spend the leftover bars.** A rule in the composer brief: if the budget
+   has room, give it to the longest lines first, not to a uniform round
+   number.
+4. **Line-level contrast target.** Add a brief target or a judge note for
+   inner rests / breath and for a different ending per verse. Keep it out of
+   the gate: the charter says code counts, the mind judges.
+5. **Chorus development.** Plan the second chorus pass as a lift (higher
+   layer, different ending, or an answer from the instrument) instead of a
+   literal repeat.
+6. **One ceiling.** Pick the owner's limit (300 s) as the only ceiling,
+   propagate it to budget/intake/brief, and make `check-brief` compare the
+   brief number with `budget.json` instead of trusting it.
+7. **Melody-step compensation.** If the schema change is too large for
+   0.3.14, require explicit rests and varied rhythm cells inside the 4-bar
+   boxes. This treats the symptom; it does not remove the uniform box.
+
+Related reading (not evidence for this song): the line-box family of bugs in
+`docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` on `main`.
+
+---
+
+## 6. What would change this conclusion
+
+- If step 11 writes rests, varied rhythm cells and different endings per
+  verse inside the 4-bar boxes, then the arrangement is a constraint, not the
+  main cause.
+- If the matching report shows a healthy rest share and rhythm variety, the
+  loss is mostly the literal chorus and the equal verses, not the room.
+- If the owner's ear prefers the tighter 4-bar reading, the "wasted room"
+  argument weakens and only the symmetry/chorus points remain.
+
+Until then: step 10 is the first decisive step, and its decisive weakness is
+**uniform line bars chosen by the schema, then spent without variation**.

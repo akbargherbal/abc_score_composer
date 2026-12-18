@@ -37,3 +37,5 @@ Step 8 gate brief: re-run on the packaged brief passes in 0.14 s; structural che
 Step 9 re-scan + budget: reproduced (~0.4 s) same 28 lines / 385 syllables / 136 bars and same TRADE; packaged scan/budget are post-arrange (step 10) files, and the brief trade was written by arrange.py apply. Next row: 10 Form/tempo + skeleton.
 
 Step 10 form/tempo + skeleton: reproduced in ~1.1 s (options 0.42 s, apply 0.72 s); composer wrote a custom epic_arc arrangement (8 sections, 130 bars = 289 s at 108 BPM, 110 sung + 20 instrumental, 4-bar lines, 4-line chorus); skeleton 130 boxes / 110 syllable ranges, no notes. Ceilings still disagree (275/280/284/300). Next row: 11 Melody card + melody.
+
+Step-10 notes file: owner asked to store the arrangement cause analysis before a repair plan; written to `research/NOTES_ARRANGEMENT_0.3.13.md` (schema `line_bars` per section is the root cause; 130 of 135 available bars used at 108 BPM; 136 bars at 110 BPM fits 300 s with no trade; 24 lines cut from floor 5 to 4; ceiling disagreement 275/280/284/300; repair candidates only).

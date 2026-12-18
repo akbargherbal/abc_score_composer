@@ -332,6 +332,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/PLAN_reference_error.md` | Plan to bound the wrong-reference damage and redo the experiment on the matching Antara/Kurd words and style. |
 | `research/redo_982e3dca/` | Matching Antara/Kurd redo: input, source hashes, both verified packages, matching `diff_*.md` reports and `FINDINGS.md` (2026-12-18). |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
+| `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates. Notes for the future plan, not a plan. |
 | `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
 | `research/compare_v0.3.13/` | **RETRACTED comparison** (Baghdad candidates vs Antara/Kurd reference), its inputs and `RETRACTION.md`; kept as history. |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
@@ -496,7 +497,11 @@ the arrangement better than the model. This is worth testing, not assuming.
   130 bars = 289 s at 108 BPM, 110 sung + 20 instrumental, 4-bar lines, 8/8/6
   line verses and a 4-line chorus; skeleton 130 boxes/110 syllable ranges, no
   notes; ceilings still disagree 275/280/284/300). Next pending row: 11
-  Melody card + melody.
+  Melody card + melody. The owner asked to keep the step-10 cause analysis in
+  a dedicated note: `research/NOTES_ARRANGEMENT_0.3.13.md` (uniform `line_bars`
+  per section is the direct cause; 5 bars were left unused at 108 BPM; 136
+  bars at 110 BPM would fit 300 s without a trade; repair candidates listed
+  as options, not decisions).
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
