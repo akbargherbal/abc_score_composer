@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: owner choice on the next discussion / research item (no active workstream)
+Next: trace the matching DeepSeek package step by step through WORKFLOW_0.3.13 and study why the agent cannot write a high-quality score
 
 ## Workstreams
 
@@ -25,3 +25,5 @@ W4 note: `research/redo_982e3dca/diff_deepseek.md`, `diff_nvidia.md` and `FINDIN
 W3 note: owner delivered `/content/case_study/{ds_l_02,nultra_02}.zip`. Copied to `research/redo_982e3dca/samples/{deepseek,nvidia_ultra}/out.zip`; both carry the unchanged 28-line lyrics (sha256 `f9195e58...`) and strict-validate clean. Owner corrected the Nvidia model label to Ultra (not Super).
 
 W5 note: dated addendum added to `research/sessions/2026-12-18.md`; suite re-run `642 passed, 7 skipped, 33 subtests passed in 155.52 s`; W5 checkpoint tag pushed.
+
+Next-session record: owner set the next session to trace one matching package through `research/WORKFLOW_0.3.13.md` against `y`, using the matching case study `research/redo_982e3dca/` (not the retracted `CEILING_v0.3.13.md` / `compare_v0.3.13` reports), explaining in plain Arabic, judging with `abc-score-judge` where useful, and respecting `docs/ai_tools_principles.md`.

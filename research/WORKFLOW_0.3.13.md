@@ -210,6 +210,14 @@ and **how it affected the final quality** using the matching redo in
 `research/redo_982e3dca/FINDINGS.md` (available 2026-12-18). Do not use the
 retracted `research/CEILING_v0.3.13.md` (wrong-song reference).
 
+**Next session:** trace the matching DeepSeek package
+`research/redo_982e3dca/samples/deepseek/out.zip` step by step (the stronger
+matching package by default; `samples/nvidia_ultra/out.zip` is available for
+comparison), against reference `y` at
+`research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`. Record each row below
+in plain Arabic, judge where useful with `abc-score-judge`, and test every
+proposed cause against `docs/ai_tools_principles.md`.
+
 | Step | Name | Status | Plain what / why / efficiency / quality effect |
 |---|---|---|---|
 | 1 | Make song folder | pending | |

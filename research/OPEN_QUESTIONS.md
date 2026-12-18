@@ -8,8 +8,13 @@ owner can take them in any order.
 Use `research/CONTEXT.md` first, then `research/REPORT.md` for the argument,
 then this page for the discussion.
 
-**Next session:** the matching Antara/Kurd redo is complete. Read
-`research/redo_982e3dca/FINDINGS.md` and its two diff reports; the old
+**Next session:** trace one matching package step by step through
+`research/WORKFLOW_0.3.13.md` to study why the AI agent cannot write a
+high-quality score. Use the real matching case study
+`research/redo_982e3dca/` (`FINDINGS.md`, `diff_deepseek.md`,
+`diff_nvidia.md`; DeepSeek is the default trace candidate, Nvidia Ultra is
+available for comparison) against reference `y` at
+`research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`. The old
 `CEILING_v0.3.13.md` and the reports in `research/compare_v0.3.13/` are
 retracted and must not be cited as evidence. Items 2–11 below remain the wider
 report agenda from earlier sessions. This page remains the report's own

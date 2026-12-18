@@ -451,8 +451,18 @@ the arrangement better than the model. This is worth testing, not assuming.
   walkthrough and the 0.3.14 preparation note (`research/PREP_0.3.14.md`) now
   use the matching findings.
   Session closed 2026-12-18: all W0–W5 pushed, suite 642 passed / 7 skipped /
-  33 subtests passed in 155.52 s; next is the owner's choice of discussion
-  item. No skill, gate or release changed.
+  33 subtests passed in 155.52 s. No skill, gate or release changed.
+- Next session agenda (owner-set): study why the AI agent cannot write a
+  high-quality score by tracing one matching package step by step through
+  `research/WORKFLOW_0.3.13.md`, using the real matching case study
+  `research/redo_982e3dca/` (`FINDINGS.md`, `diff_deepseek.md`,
+  `diff_nvidia.md`). Reference `y` stays at
+  `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`. The trace uses the
+  stronger matching package (DeepSeek by default; Nvidia Ultra available for
+  comparison), explains each step in plain Arabic, wears the judge hat and
+  uses `abc-score-judge` where useful, and keeps `docs/ai_tools_principles.md`
+  in view. The retracted `research/CEILING_v0.3.13.md` and
+  `research/compare_v0.3.13/diff_*.md` are not the case study.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
