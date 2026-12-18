@@ -40,6 +40,13 @@ it in the same sentence.
 - **Heavy / light syllable** — whether a spoken syllable carries weight or
   passes quickly in the words.
 - **Prosody** — how the words' weight and rhythm fit the melody.
+- **y / reference** — the score we wish we could get, often a SheetSage2
+  transcription of a good render. A direction, not a template.
+- **y' / candidate** — the score the AI agent wrote.
+- **Gap** — a real musical difference between y and y'. Not every difference is
+  a gap; some are transcriber noise or valid choices.
+- **Transcription artifact** — a mistake made by SheetSage2, not a trait of the
+  music we want.
 - **Score fact** — something counted or seen directly in the files.
 - **Likely ear** — a reasonable prediction of what it will sound like, not yet
   heard.

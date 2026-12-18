@@ -62,3 +62,11 @@ If the brief or arrangement gives a reason, record it. If one is missing, say
 The project charter: code owns counting and memory; the mind owns rhetoric.
 Any number shown before writing becomes a target the composer chases. The same
 numbers after the score are a mirror for the owner. This judge is that mirror.
+
+## Comparing with a reference
+
+In compare mode, the reference `y` is a ceiling for inspiration, not a
+mandatory form. Do not turn its bars, notes or statistics into targets for the
+composer. Treat `y` as evidence of a musical direction; compare traits in plain
+words. When a difference could be a SheetSage2 mistake, say so before blaming
+the composing skill.
