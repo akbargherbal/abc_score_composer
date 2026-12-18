@@ -517,8 +517,15 @@ the arrangement better than the model. This is worth testing, not assuming.
   intro lead + 12 interludes/outro, 28 embedded rests all line-end, 110
   markers; `--breath` not used, no inner rest; zip 08_fill.json 13,362 B is
   step-13 merged copy, its vocal column/markers identical to fresh fill; no
-  pitch sanity check, so octave slips pass through). Next pending row: 13
-  Second voice.
+  pitch sanity check, so octave slips pass through); row 13 done (ins.json
+  1,040 B; write_ins.py reproduced in 0.06 s / 14 MB, output fill dict-equal
+  to package 08_fill.json; motif = 2 bars of straight ascending scale,
+  answer = one 5-note bar; 51 instrument bars = 23 motif + 28 answer, 324
+  notes, 24 st / 7 pitch classes; 29.1% under vocal (target <=55% met; y
+  5.6%); 19/20 silent bars instrument-active; `call_response` 1.0 counts
+  only fully silent bars and misses that answer plays inside the last sung
+  bar; all instrumental spaces reuse the same motif unchanged). Next pending
+  row: 14 Compile.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.

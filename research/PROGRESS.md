@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: W5 — session addendum, suite run and handoff
-Next: WORKFLOW_0.3.13 step 13 — Second voice (DeepSeek matching package trace)
+Next: WORKFLOW_0.3.13 step 14 — Compile (DeepSeek matching package trace)
 
 ## Workstreams
 
@@ -45,3 +45,5 @@ Step 11 melody card + melody: card 0.08 s, writes nothing; packaged 08_melody.js
 Cascading note (2026-12-18): added §7 to `research/NOTES_ARRANGEMENT_0.3.13.md` classifying step-10 box as cascading (written into 7 files and later boxes) and step-11 octave slips as local (44 tokens in 13 lines, copied to fill/ABC, only measured; no later decision reads them; corrected lift ~+4.5 st still above +3).
 
 Step 12 fill vocal bars: author_fill.py reproduced in 0.28 s / 23 MB, 11,623 B: 130 bars, 110 vocal bars / 532 notes, 20 rest bars (4 intro lead + 16 interlude/outro), 28 line-end rests only (no inner breath; --breath not passed), markers on 110 vocal bars. Zip 08_fill.json (13,362 B) is step-13 merged copy; vocal column/markers identical to fresh fill. No pitch-leap check, so the 44 octave slips pass through. Next row: 13 Second voice.
+
+Step 13 second voice: reproduced write_ins.py (0.06 s, 14 MB) to a fill dict-equal to packaged 08_fill.json. motif = 2 ascending-scale bars, answer = 1 five-note bar; rules give 51/130 instrument bars (23 motif + 28 answer), 324 notes, range D3-D5 (24 st, 7 pitch classes), 29.1% under vocal (target <=55% met; y 5.6%), 19/20 vocal-silent bars active. call_response 1.0 counts only fully silent bars; answer actually plays inside the last sung bar. Interlude_2 = first half of interlude_1; chorus line-heads repeat motif[0]. Next row: 14 Compile.
