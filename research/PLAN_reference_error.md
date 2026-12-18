@@ -1,7 +1,7 @@
 # Research plan — retract the wrong-reference study and redo it on the same song
 
 **Date:** 2026-12-18
-**Status:** in progress (owner will run the two matching model sessions; W0–W2 prepared by research agent)
+**Status:** W0–W2 done; W3 waits for the owner to run the two model sessions (DeepSeek and Nvidia Super) on `research/redo_982e3dca/input.txt`.
 **Branch:** `research`
 **Baseline tag:** `v0.3.13-rc3` (`8f3077c`); branch head at drafting `e305bb2`
 **Release tag:** none. This is a research record; it changes no skill, gate or

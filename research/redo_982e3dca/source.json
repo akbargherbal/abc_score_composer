@@ -51,5 +51,11 @@
       "exclude_styles negative list"
     ],
     "reason": "descriptive style block of the reference track; Suno control tags are not musical style words and the negative list is kept for audit, not passed as style words"
+  },
+  "input": {
+    "path": "research/redo_982e3dca/input.txt",
+    "sha256": "06edd1ecb228fa9ee6b22a294c7c3e011270446651b6efd44436c80ab29721e4",
+    "format": "style block, ---, tests/fixtures/antara_lyrics.txt verbatim",
+    "owner_prompt": "BPM 90-110 - max. track duration 5 minutes\nWrite the abc score."
   }
 }
