@@ -352,7 +352,7 @@ Inventory for the repair plan; not a plan and not a gate.
 |---|---|
 | By urgency | P0: 1 (D01) - P1: 8 (D02, D03, D04, D05, D07, D08, D09, D10) - P2: 6 (D06, D11, D12, D13, D14, D15) - P3: 3 (D16, D17, D18) |
 | By importance | Critical: 1 (D01) - High: 6 (D02, D04, D05, D06, D07, D08) - Medium: 8 (D03, D09, D10, D11, D12, D13, D14, D15) - Low: 3 (D16, D17, D18) |
-| By scope | Cascading: 2 (D01, D02) - Global: 3 (D04, D06, D07) - Local: 1 (D05) - Docs: 1 (D08) - Tooling: 4 (D09, D10,12, D15) - Process: 7 (D03, D11, D13, D14, D16, D17, D18) |
+| By scope | Cascading: 2 (D01, D02) - Global: 3 (D04, D06, D07) - Local: 1 (D05) - Docs: 1 (D08) - Tooling: 4 (D09, D10, D12, D15) - Process: 7 (D03, D11, D13, D14, D16, D17, D18) |
 | By primary cause | Tool/schema/measure/gate: 8 (D01, D03, D07, D09, D10, D12, D14, D15) - Agent/composer/brief: 5 (D02, D04, D05, D06, D13) - Docs: 1 (D08) - Policy/process/pipeline/environment: 4 (D11, D16, D17, D18) |
 
 **Reading of the table for the plan**
