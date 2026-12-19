@@ -2,10 +2,10 @@
 
 Branch: `research`
 Plan: `research/PLAN_reference_error.md`
-Last updated: 2026-12-19 (retracted files archived)
+Last updated: 2026-12-19 (repair plan written)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: workflow trace steps 1–18 (docs-only); walkthrough complete
-Next: owner writes the repair plan from `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§11) and the completed 18-row trace in `research/WORKFLOW_0.3.13.md`; before that the retracted comparison files were archived to `research/archive/retracted_compare_v0.3.13/`. Start with D01 (P0). Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
+Next: review the self-contained repair plan at `docs/PLAN_0.3.14.md` (written docs-only on this branch; its content does not refer to this branch and needs no other file from it). Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
 
 ## Workstreams
 
@@ -71,3 +71,5 @@ Defect classification added 2026-12-19: NOTES_ARRANGEMENT_0.3.13.md §10, 18 def
 Coverage check added 2026-12-19: §11 maps FINDINGS.md obstacles to D01-D20. Added D19 (no selection/feedback loop, High/P2/Process) and D20 (no rest mechanism, High/P1/Tooling); D14 now notes package_out never runs check-brief. Counts now 20 defects: P0 1, P1 9, P2 7, P3 3; Critical 1, High 8, Medium 8, Low 3. Answer: fixing all raises the floor (room, reports, slips, schema, docs, gates) but does not guarantee a y-like score; remaining gaps are agent taste, feedback/selection (D19), breath-writing, and ear/render/reference unknowns. Next: owner repair plan.
 
 Archive action (2026-12-19): owner asked to archive the retracted comparison files first. Moved via `git mv` to `research/archive/retracted_compare_v0.3.13/`: CEILING_v0.3.13.md, diff_deepseek.md, diff_nvidia.md (+ README). Valid reference y and Baghdad samples stay at `research/compare_v0.3.13/samples/`; RETRACTION.md updated; archive/retraction pointers updated in CONTEXT, PREP_0.3.14, FINDINGS, WORKFLOW_0.3.13, OPEN_QUESTIONS, PLAN_reference_error, session note, PROGRESS. This changes the earlier PLAN_reference_error decision "keep in place" (2026-12-18). Suite after archive (docs-only): 642 passed, 7 skipped, 33 subtests passed in 167.21 s. Next: owner repair plan.
+
+Repair plan written 2026-12-19: `docs/PLAN_0.3.14.md` (docs-only, self-contained, no references to this branch/research paths; embeds the matching evidence, D01-D20 register, decisions, W0-W9 workstreams with files/tests/checkpoints and main AGENTS §5 housekeeping). Covers D01-D20 including D19 review pass and D20 breath advice; respects docs/ai_tools_principles.md (no taste gates, no corpus/reference targets). Not executed. Suite after writing plan (docs-only): 642 passed, 7 skipped, 33 subtests passed in 175.03 s. Next: owner review/transfer to execution branch.
