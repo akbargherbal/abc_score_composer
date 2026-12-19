@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18 (session closed)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: workflow trace steps 1–13 (docs-only); session closed
-Next: WORKFLOW_0.3.13 step 17 — Verify delivery (DeepSeek matching package trace). Resume protocol: `git fetch`, read `research/WORKFLOW_0.3.13.md` row 16 and `research/NOTES_ARRANGEMENT_0.3.13.md`, then run step 17.
+Next: WORKFLOW_0.3.13 step 18 — Finish (DeepSeek matching package trace). Resume protocol: `git fetch`, read `research/WORKFLOW_0.3.13.md` row 17 and `research/NOTES_ARRANGEMENT_0.3.13.md`, then run step 18.
 
 ## Workstreams
 
@@ -61,3 +61,5 @@ Notes 2026-12-19: added §9 subsections on how the octave-marker slips arose (de
 Step 15 inspect + audit: validate_and_inspect reproduced in 0.65 s / 26.8 MB, 12_report.json byte-identical, exit 0, errors/warnings empty, 28/28 lines, 385/385 syllables; 4/4 targets met; craft 6 pass / 3 below (phrasing 0, variation 0.182, climax +1 st) with strict still 0. audit_score 0.08 s / 13.6 MB: HARD 3/3, FEEL 8/8 (range 24 st, 7 pcs, 96 interlude notes, under vocal 29%). Duration window note (287 s > 275 window, ceiling 300) advisory. No leap row, call_response still blind. Next row: 16 Package.
 
 Step 16 package: reproduced package_out.py (0.32 s / 19.2 MB, exit 0); 45,744 B same size as package, 22/22 members same order, 21 byte-identical, only 15_trace.jsonl timestamp line differs. Gates check_lyrics + report_reason pass; provenance [] accepted; craft never blocks (no-ops). Delivered ABC has no words (words only in validation copy), no audio/MIDI, no paper slots. Next row: 17 Verify delivery.
+
+Step 17 verify delivery: validate rerun 0.44 s / 26.7 MB exit 0, report.json byte-identical to packaged 12_report; song_state.py verify 0.07 s / 14.3 MB exit 0 "[run] verified". Verify is presence-only: checks song.abc/report.json exist, out.zip valid, has 09_song.abc and 12_report.json; no report ok check, no hash compare against 15_trace.jsonl (tampered zip member copy still verified exit 0). status.json/RUN.md absence expected. Repair candidate: verify hashes + report ok. Next row: 18 Finish.

@@ -551,8 +551,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   22/22 members same order, 21 byte-identical, only trace timestamp line
   differs; provenance `[]`; gates check_lyrics + report ok; craft never
   blocks (deprecated no-ops); runtime ABC has no words, words only in
-  validation copy). Next pending row: 17 Verify delivery. Notes and repair
-  candidates: `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§9).
+  validation copy). Row 17 done (validate rerun 0.44 s, report byte-identical;
+  song_state.py verify 0.07 s, exit 0; verify is presence-only: no hash check
+  against 15_trace.jsonl, no report.json ok check; tampered zip member still
+  passes; status.json/RUN.md absent is expected). Next pending row: 18
+  Finish. Notes and repair candidates:
+  `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§9).
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
