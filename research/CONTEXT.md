@@ -335,6 +335,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/redo_982e3dca/` | Matching Antara/Kurd redo: input, source hashes, both verified packages, matching `diff_*.md` reports and `FINDINGS.md` (2026-12-18). |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
 | `research/FACTS_0.3.15.md` | **Living facts register for v0.3.15** (started 2026-12-19): mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts D01–D06, the reference-vs-candidates measurement table, external library review, unconfirmed items, update rules and update log. Evidence base for the next repair plan. |
+| `research/v0315_output/` | **v0.3.15 evidence packages** (saved 2026-12-19): DeepSeek, Claude and Nemotron zips, plus `REFERENCE/ajam_f9cb7bf5.abc` and `.txt`. See its `README.md`. |
 | `research/FEEDBACK_0.3.15.md` | Intersection of the three models' `llm_feedback.md` (DeepSeek, Claude, Nemotron) and which claims were verified against the v0.3.15 tree. |
 | `main:datasets/177_abc_lyrics_dataset_enriched.pkl` | **On `main` since 2026-12-19** (commit `3adab8a`; docs in `main:datasets/README.md`): 177-row × 24-column pandas DataFrame of ABC scores, lyrics, section maps, style prompts, score measurements and word/line alignments. Reference/source material for mining examples; no runtime script reads it; not an agent template, gate or target. Next-session discussion. |
 | `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates, defect register D01-D20 (§10) and FINDINGS coverage (§11). Notes for the future plan, not a plan. |
@@ -588,10 +589,11 @@ the arrangement better than the model. This is worth testing, not assuming.
 
 The latest assessment is **`research/FACTS_0.3.15.md`**. It is a living register:
 mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts
-D01–D06, and §7 dataset example method (SheetSage2 caveat, pattern card,
-first breath-and-answer witness), each with evidence (`file:line`, package
-fields, measured numbers against the Ajam reference) and a status. It is the evidence base for the next
-repair plan, not the plan. Update it in place; do not open a new file for the
+D01–D06, §7 dataset example method (SheetSage2 caveat, pattern card, first
+breath-and-answer witness), and §8 witness candidates W1–W7 mapped to the
+three agents' shortfalls, each with evidence (`file:line`, package fields,
+measured numbers against the Ajam reference) and a status. It is the evidence
+base for the next repair plan, not the plan. Update it in place; do not open a new file for the
 same release. `research/FEEDBACK_0.3.15.md` holds the three-model feedback
 intersection and the claims that were rejected.
 
@@ -640,3 +642,10 @@ Headline facts from the 2026-12-19 measurements:
   of behavior only, never proof of maqam/key/meter; pattern cards ask one
   decision question before `melody.json`/`ins.json`; first card is breath and
   answer (track `5a30fe55...`, bars 42–45).
+- Witness candidates (§8, added 2026-12-19): track row 38 (bars 42–44) for
+  breath and answer; row 2 for second-voice blocks, rhythm variety, varied
+  return and short values; rows 23/26 for small chorus lift; rows 2/38 for
+  2/4. Coarse 177-track scan: median 22 full-bar rests, under-vocal 0.12,
+  distinct rhythms 0.54, chorus lift 2 st; pitch is transcription-level,
+  rhythm/second-voice/breath behavior is the usable evidence. Packages now
+  saved in `research/v0315_output/`.

@@ -3,7 +3,8 @@
 **Started:** 2026-12-19. **Baseline:** skill `0.3.15` (`git archive v0.3.15`).
 **Latest update:** 2026-12-19 (discussion synthesis: §6 D01–D06 added;
 Q03/Q04/Q09 strengthened; §4 and §5 rewritten; §7 dataset-example method
-and first card added).
+and first card added; §8 witness candidates mapped to the three agents'
+shortfalls added; packages saved in `research/v0315_output/`).
 **Status:** living register. Update it after every measurement; do not start a
 new file for the same release.
 
@@ -40,9 +41,10 @@ what was verified or rejected).
 Inputs:
 
 - v0.3.15 tree extracted with `git archive v0.3.15` into `/tmp/v0315skill`.
-- Three v0.3.15 packages from `/content/v0315_output.zip`:
-  `ds_l_v0315` (DeepSeek 4.1 flash), `claude_v0315` (Claude Sonnet),
-  `nultra_v0315` (Nemotron Ultra 550B).
+- Three v0.3.15 packages saved in `research/v0315_output/` on this branch
+  (copied from `/content/v0315_output.zip`): `ds_l_v0315` (DeepSeek 4.1
+  flash), `claude_v0315` (Claude Sonnet), `nultra_v0315` (Nemotron Ultra
+  550B), plus `REFERENCE/ajam_f9cb7bf5.abc`.
 - All three on the same poem: 44 lines, 429 syllables, 5:00 ceiling, Ajam.
 - Reference `y`: `REFERENCE/ajam_f9cb7bf5.abc` from the same zip. It is a
   **SheetSage2 transcription** of a Suno track made with the same prompt, style
@@ -490,6 +492,140 @@ does the singer take one full-bar breath, and what short phrase answers it?"
 Status: method added 2026-12-19 from the owner's discussion; witness scan
 is a coarse 2026-12-19 measurement. Not yet tested in a skill run.
 
+## 8. Witness candidates mapped to the v0.3.15 shortfalls
+
+Added 2026-12-19 after the three packages were saved in
+`research/v0315_output/` and a dataset scan. All dataset figures come from
+a coarse 2026-12-19 scan of the 177-row pickle (`ABC_SCORE`,
+`score_melody_vocal`, `score_structure`): bar parser, no meter-change
+handling, exact tool definitions not guaranteed. They are observations and
+direction, not targets. Pitch figures come from a SheetSage2 transcription:
+use them for broad tendency only, and use the verified reference `y` for
+pitch cards, never dataset notes for maqam rules.
+
+### Dataset medians against the reference and the three agents
+
+| Behavior | Reference y | Dataset (177 tracks) | DeepSeek / Claude / Nemotron |
+|---|---:|---:|---:|
+| full-bar vocal rests | 39 / 174 bars | median 22 | 16 / 1 / 0 |
+| instrument under vocal | 0.09 | median 0.12 | 0.43 / 0.46 / 0.95 |
+| distinct bar rhythms | 0.56 | median 0.54 | 0.31 / 0.12 / 0.03 |
+| repeated pitches (`repeat_ratio`) | 0.38 | median 0.34 | 0.06 / 0.10 / 0.01 |
+| stepwise share (`step_ratio`) | 0.50 | median 0.50 | 0.88 / 0.80 / 0.86 |
+| median vocal note length | ~1.5/16 | 0.26 s | 3.4–4.7/16 |
+| chorus median lift | 2 st | median 2 st; 106/177 ≤2, 113 ≤3 | 14 / 7 / 8 st |
+| meter | 2/4 | 78 tracks 2/4, 99 tracks 4/4 | all 4/4 |
+
+### W1 — Breath and answer (Q02, Q03, Q09) — row 38
+
+Track `c35b1038-50c1-448e-80c0-7db40b0b8a8b`, maqam column Ajam, 2/4,
+`L:1/16`, `Q:1/4=72`, `K:Cm`. Bars 42–44 (inside verse 1):
+
+| Bar | Vocal | Ins |
+|---|---|---|
+| 42 | `G8` | rest |
+| 43 | full-bar rest (`Z`) | `zEFGABcG` |
+| 44 | `G2e2edcz` | rest |
+
+Notice: the singer holds a long note, takes a whole-bar breath, the
+instrument answers with its own seven-note phrase during that breath, then
+the singer returns with a short phrase while the instrument is silent. The
+instrument is not echoing every small gap.
+
+How to explain it: "Where does the singer take a full-bar breath, and what
+short phrase answers it? The breath is not free time to delete; shorten the
+phrase if the clock is tight." The two agents' own `revision.md` say they
+left `phrasing` below because the 300 s ceiling / 3-bar trade left no room.
+
+### W2 — The second voice is a voice, not a bed (Q07) — row 2
+
+Track `541050d9-0dde-4f90-a650-2352ab8a0b19`, Ajam, 4/4, `L:1/16`,
+`Q:1/4=75`, `K:Cm`. Interlude bars 36–39 have 4 bars of vocal rest and a
+4-bar instrument melody, starting:
+
+| Bar | Vocal | Ins |
+|---|---|---|
+| 36 | full-bar rest | `c2cde2cdedc2D2E2` |
+| 37 | full-bar rest | `F2fga3gagf2G,2A,2` |
+
+Bar 38–39 continue the phrase. At verse 2 bar 40 the vocal returns
+(`z2EFG2AG3G2c4`) and the instrument plays only `e2z12z2`, then `Z3` (bars
+41–43 silent). Whole-track `ins_under_vocal` is 0.07.
+
+How to explain it: "Is this line a character with its own melody, or a bed?
+Name where the voices do not overlap and one instrument phrase of three or
+more distinct pitches that answers a vocal rest." Agent examples of the
+bed: Nemotron `D4A4^F4d4` every bar; Claude `F8A4c4` repeated under verse;
+DeepSeek `z12f2ed` echo in almost every gap.
+
+### W3 — Each bar has its own rhythm (Q05) — row 2
+
+Track row 2, verse 1 bars 7–9:
+
+| Bar | Vocal |
+|---|---|
+| 7 | `E2E2E2DC3CDE3G` |
+| 8 | `F2z8C2D2EF-` |
+| 9 | `F2FFF2EG2F2DF3G` |
+
+Three different rhythm patterns, including an in-bar rest in bar 8. The
+coarse scan gives 0.80 distinct bar rhythms for this track (dataset median
+0.54); the three agents scored 0.31 / 0.12 / 0.03.
+
+How to explain it: "Each bar makes its own rhythm; a cell that returns must
+change something, not repeat unchanged across the line."
+
+### W4 — The return is changed (Q05, Q09) — row 2
+
+Chorus 1 bar 27 vs chorus 2 bar 49 of track row 2:
+
+| | Bar | Vocal |
+|---|---:|---|
+| Chorus 1 | 27 | `e2e3de2eddd3cc-` |
+| Chorus 2 | 49 | `e2e3de2e2ddc2cc-` |
+
+Bar 4 of the same phrases: chorus 1 bar 30 `e2e2BAAGG4z4` vs chorus 2 bar
+52 `e2e2BAGGG4z4`. The listener recognizes the return, but rhythm and pitch
+are not copied exactly.
+
+How to explain it: "Which phrase returns, and what changed in the return?
+The listener should recognize it came from before, not hear a copy."
+
+### W5 — Syllabic short values, not held blocks (Q04, Q01) — row 2
+
+Track row 2 verse 1 bar 7 `E2E2E2DC3CDE3G` uses short values; the dataset
+median vocal note length is 0.26 s and median notes/sec 1.85. (Rhythm is the
+trustworthy part here; pitch is transcription-level.) The agents' notes per
+beat are 0.83–0.95 vs reference 1.66, with notes lasting 3.4–4.7/16 vs
+1.5/16; they lowered the melisma target to 1.1 or 0 instead of writing
+short syllabic values.
+
+How to explain it: "Say each syllable on a short note; do not hold every
+word. Do not chase a melisma number by adding notes on one syllable."
+
+### W6 — Chorus lift is small, energy comes elsewhere (Q06) — rows 23, 26
+
+Across the 177 dataset tracks the median chorus-vs-verse pitch median is
++2 semitones (106/177 ≤2, 113 ≤3, 141 ≤4). Track row 23 (Ajam, 2/4, Q71)
+medians 74→75 st with density 2.19→2.17 notes/sec; row 26 (Ajam, 4/4)
+74→76 st with density 2.23→2.23. The agents lift 14 / 7 / 8 st and the
+skill default asks `chorus_lift >= 3`.
+
+How to explain it: "Lift the chorus a little; change energy by rhythm,
+texture and phrase shape, not by an octave jump."
+
+### W7 — 2/4 is normal, not exotic (Q10) — rows 2, 38
+
+78 of 177 dataset tracks are 2/4 and 99 are 4/4. Both witness tracks row 2
+(4/4, Q75) and row 38 (2/4, Q72) breathe and have rhythm variety; all three
+agents defaulted to 4/4 at 108–110.
+
+How to explain it: "Choose meter and tempo from the poem and style; do not
+accept the menu default without a reason."
+
+Status: witness candidates and explanations recorded 2026-12-19; not yet
+placed in the skill, not gates, no numeric target adopted.
+
 ## Update log
 
 - 2026-12-19 — file created after the v0.3.15 run review. Sources: three
@@ -503,3 +639,8 @@ is a coarse 2026-12-19 measurement. Not yet tested in a skill run.
   card format, coarse scan (166/177 tracks), and first worked card (breath
   and answer, row 4 / track `5a30fe55...`, bars 42–45). Not yet tested in a
   skill run; no M/Q status changed.
+- 2026-12-19 — saved the three v0.3.15 packages and reference in
+  `research/v0315_output/`; added §8 dataset witness candidates W1–W7 for
+  Q02/Q03/Q04/Q05/Q06/Q07/Q09/Q10 with row/track/bar evidence and short
+  explanations. Coarse dataset scan statistics recorded; no M/Q status
+  changed.

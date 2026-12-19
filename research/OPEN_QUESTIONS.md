@@ -14,7 +14,9 @@ D01–D06, reference measurement table, external library review, §7 dataset
 example method with SheetSage2 caveat and first pattern card, update rules). It
 is the evidence base for the next repair plan, not the plan. The three-model
 feedback intersection is `research/FEEDBACK_0.3.15.md`; context is
-`research/CONTEXT.md` §13.
+`research/CONTEXT.md` §13. Packages are saved in `research/v0315_output/`;
+§8 maps dataset witness candidates (rows 2/23/26/38) to the three agents'
+shortfalls.
 
 **Next session:** trace one matching package step by step through
 `research/WORKFLOW_0.3.13.md` to study why the AI agent cannot write a
