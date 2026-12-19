@@ -142,11 +142,11 @@ def build_pipeline(tmp):
                   no_trade[0])
     spec = {
         "schema": "arrangement/1", "form": chosen["form"],
-        "meter": opts["meter"], "tempo": 124,
+        "meter": opts["meter"], "tempo": 123,
         "tempo_min": opts["tempo_min"], "tempo_max": opts["tempo_max"],
         "step": opts["step"], "max_seconds": opts["max_seconds"],
         "sections": json.loads(json.dumps(chosen["sections"])),
-        "note": "Deterministic acceptance: no-trade fit at 124 BPM.",
+        "note": "Deterministic acceptance: no-trade fit at 123 BPM.",
     }
     dump(os.path.join(song, "arrangement.json"), spec)
     p = run([os.path.join(SCRIPTS, "arrange.py"), "apply",
@@ -290,6 +290,7 @@ def build_pipeline(tmp):
     return {
         "bars": report["bars"],
         "seconds": report["duration"]["actual_seconds"],
+        "file_seconds": report["duration"].get("file_seconds"),
         "lines": report["lines"]["score"],
         "syllables": report["syllables"]["score"],
         "leap_report": report["leap_report"],
@@ -308,6 +309,8 @@ def test_deterministic_acceptance_0314():
         assert got["syllables"] == 385
         assert got["seconds"] <= 300
         assert got["leap_report"]["largest_leap_semitones"] >= 0
+        assert abs(float(got["audit_seconds"])
+                   - float(got["file_seconds"])) <= 1.0
         assert got["tampered_fails"] is True
 
 

@@ -45,7 +45,7 @@ NOTE = re.compile(
 DEFAULT_PROFILE = {
     "schema": "benchmark_profile/1",
     "hard": {
-        "duration_margin": 0.995,
+        "duration_margin": 1.0,
         "maqam_min_pct": 98.0,
         "flat2_min_pct": 4.0,
         "natural2_max_pct": 2.0,
@@ -234,7 +234,7 @@ def rows(s, max_s, profile):
     hard = profile["hard"]
     feel = profile["feel"]
     R = []
-    R.append(("HARD", "duration <= limit (with margin)",
+    R.append(("HARD", "duration <= owner limit",
               s["seconds"] <= max_s * float(hard["duration_margin"]),
               "%d s of %s s" % (s["seconds"], max_s)))
     maqam = s["_maqam"]

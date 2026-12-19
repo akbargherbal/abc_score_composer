@@ -256,6 +256,26 @@ def test_set_param_writes_all_four():
                                       "meter": "4/4", "tempo": 80}
 
 
+def test_set_param_keeps_built_skeleton_meta_in_step():
+    with tempfile.TemporaryDirectory() as tmp:
+        write_brief(tmp, {"schema": "brief/1",
+                          "parameters": {"key": "Dm", "maqam": "kurd",
+                                         "meter": "4/4", "tempo": 80},
+                          "lines": [{"id": "B1", "role": "spine",
+                                     "text": "x"}],
+                          "style_decisions": []})
+        skel = os.path.join(tmp, "blueprint_skeleton.json")
+        with open(skel, "w", encoding="utf-8") as f:
+            json.dump({"meta": {"key": "Dm", "maqam": "kurd",
+                                  "meter": "4/4", "tempo": 80},
+                       "sections": []}, f)
+        p = run(["set-param", tmp, "key=F"])
+        assert p.returncode == 0, p.stderr
+        data = json.load(open(skel, encoding="utf-8"))
+        assert data["meta"]["key"] == "F"
+        assert data["meta"]["maqam"] == "kurd"
+
+
 def test_check_brief_rejects_a_tempo_that_cannot_fit_the_budget():
     with tempfile.TemporaryDirectory() as tmp:
         data = json.loads(json.dumps(VALID))

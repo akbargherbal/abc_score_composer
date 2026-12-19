@@ -56,7 +56,7 @@ Every song lives in one folder. Run the steps in order.
 
    ```bash
    python3 <skill>/scripts/arrange.py options --song-dir <song-dir> \
-     --tempo-min 90 --tempo-max 115 --max-seconds 299
+     --tempo-min 90 --tempo-max 115 --max-seconds 300
    ```
 
    Read `arrangement_options.json` (poem sections, per-line floors, tempos,
@@ -119,7 +119,7 @@ Every song lives in one folder. Run the steps in order.
      --report <song-dir>/song.report.json \
      --validation <song-dir>/song.validation.abc --strict
    python3 <skill>/scripts/audit_score.py <song-dir>/song.abc \
-     --max-seconds 299 --maqam <maqam> --brief <song-dir>/brief.json
+     --max-seconds 300 --maqam <maqam> --brief <song-dir>/brief.json
    ```
 
    `write_ins.py` expands `ins.json`, checks maqam, bar sums and final outro

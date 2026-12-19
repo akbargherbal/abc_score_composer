@@ -495,27 +495,48 @@ def _format_beats(value: Fraction) -> str:
     return fmt_beats(value)
 
 
-def _degree_token_dur(degrees: list[str], dur: Fraction) -> str:
-    """Render one syllable's pitches with durations summing to ``dur`` beats."""
+def _degree_token_dur(degrees: list[str], dur: Fraction,
+                      where: str = "") -> str:
+    """Render one syllable's pitches with positive durations summing to ``dur``."""
     n = len(degrees)
     if n == 1:
+        if dur <= 0:
+            raise FillError(f"{where}: melisma duration must be positive")
         return f"{degrees[0]}:{_format_beats(dur)}"
     q = dur * 4
     if q.denominator == 1:
         units = int(q)
+        if units < n:
+            raise FillError(
+                f"{where}: melisma has {n} pitches in {_format_beats(dur)} "
+                f"beats; the grid holds {units} quarter-beat unit(s), so "
+                "every pitch needs a positive duration. Lengthen the cell "
+                "duration or reduce the pitches on this syllable")
         base, rem = divmod(units, n)
         parts = []
         for j, degree in enumerate(degrees):
             u = base + (1 if j < rem else 0)
+            if u <= 0:
+                raise FillError(
+                    f"{where}: melisma pitch {j + 1} would get zero duration")
             parts.append(f"{degree}:{_format_beats(Fraction(u, 4))}")
         return "(" + " ".join(parts) + ")"
     chunk = (dur / n).limit_denominator(64)
+    if chunk <= 0:
+        raise FillError(
+            f"{where}: melisma has {n} pitches in {_format_beats(dur)} "
+            "beats; split duration is below the grid")
     parts = []
     left = dur
     for j, degree in enumerate(degrees):
         d = chunk if j < n - 1 else left
+        if d <= 0:
+            raise FillError(
+                f"{where}: melisma pitch {j + 1} would get zero duration")
         left -= d
         parts.append(f"{degree}:{_format_beats(d)}")
+    if left != 0:
+        raise FillError(f"{where}: melisma duration split did not sum to the cell")
     return "(" + " ".join(parts) + ")"
 
 
@@ -586,7 +607,7 @@ def melody_cells(line_id: str, entry: dict, cells: dict,
             else:
                 idx = indices[pitch_pos]
                 pitch_pos += 1
-                pieces.append(_degree_token_dur(pitches[idx - 1], dur))
+                pieces.append(_degree_token_dur(pitches[idx - 1], dur, where))
         out_cells.append(" ".join(pieces) if pieces else "rest")
     return out_cells
 

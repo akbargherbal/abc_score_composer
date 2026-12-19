@@ -939,7 +939,10 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             if (not reason and isinstance(trade, dict)
                     and trade.get("kind") == "longer_ceiling"):
                 reason = str(trade.get("reason") or "").strip()
-            over = actual_s > ceiling + 1e-9
+            # The clock is the serialized score length (compile file_seconds,
+            # including the final stop bar), not the trimmed musical length.
+            clock_s = float(duration.get("file_seconds") or actual_s)
+            over = clock_s > ceiling + 1e-9
             update.update({
                 "ceiling_seconds": ceiling,
                 "window": False,
@@ -947,7 +950,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             })
             if over and not reason:
                 duration_flags.append(
-                    f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is above "
+                    f"{clock_s:.0f} s ({clock_s / 60.0:.1f} min) is above "
                     f"the owner ceiling {ceiling} s")
         duration.update(update)
     # If the file has no compiler report, a modal key still tells us the

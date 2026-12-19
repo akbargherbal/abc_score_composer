@@ -2,7 +2,7 @@
   "schema": "benchmark_profile/1",
   "source": "reference kurd_982e3dca.abc and the v0.3.12 arrangement study",
   "hard": {
-    "duration_margin": 0.995,
+    "duration_margin": 1.0,
     "maqam_min_pct": 98.0,
     "flat2_min_pct": 4.0,
     "natural2_max_pct": 2.0

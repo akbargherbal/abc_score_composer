@@ -20,7 +20,7 @@ the song must take.
 
 ```bash
 python3 scripts/arrange.py options --song-dir song \
-  --tempo-min 90 --tempo-max 110 --max-seconds 299
+  --tempo-min 90 --tempo-max 110 --max-seconds 300
 # read song/arrangement_options.json; write song/arrangement.json yourself
 python3 scripts/arrange.py apply --song-dir song --engine .
 ```
@@ -63,7 +63,7 @@ literal-tag fallback.
 ```json
 {"schema": "arrangement/1", "preset": "epic_arc", "meter": "4/4",
  "tempo": 104, "tempo_min": 90, "tempo_max": 110, "step": 1,
- "max_seconds": 299,
+ "max_seconds": 300,
  "sections": [
    {"kind": "intro", "name": "Intro", "id": "intro",
     "lines": [1, 2], "line_bars": {"intro.L1": 5, "intro.L2": 5},
@@ -212,7 +212,7 @@ Write `ins.json` (`schema: "ins/2"`) after `author_fill.py`:
 ## Audit
 
 ```bash
-python3 scripts/audit_score.py song/song.abc --max-seconds 299 \
+python3 scripts/audit_score.py song/song.abc --max-seconds 300 \
   --maqam kurd --brief song/brief.json
 ```
 
@@ -221,7 +221,7 @@ reference. Bands are in `assets/benchmark_profile.json` (override with
 `--profile`). `--json` prints the measurements.
 
 HARD rows describe the brief's core promises: duration under the limit with
-the profile margin, vocal maqam fit (flat second present, natural second
+the owner maximum, vocal maqam fit (flat second present, natural second
 absent for Kurd/Bayati), and ending on the tonic. FEEL rows are printed as
 `REFERENCE BANDS (observation, not target)`: they list which reference bands
 match or not, with the plain warning that bands are provisional reference

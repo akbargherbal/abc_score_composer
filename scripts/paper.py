@@ -1188,6 +1188,17 @@ def cmd_set_param(args):
                 raise SystemExit("[paper] tempo must be an integer")
         params[key] = value.strip() if isinstance(value, str) else value
     save(path, brief)
+    # Keep the already-built skeleton in step with the four parameters too.
+    skel_path = os.path.join(d, "blueprint_skeleton.json")
+    if os.path.isfile(skel_path):
+        skel = load(skel_path, {})
+        if isinstance(skel, dict):
+            meta = skel.setdefault("meta", {})
+            if isinstance(meta, dict):
+                for key in PARAM_KEYS:
+                    if key in params:
+                        meta[key] = params[key]
+                save(skel_path, skel)
     print("[paper] set " + ", ".join(args.pairs))
     return 0
 
