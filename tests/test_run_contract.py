@@ -57,9 +57,31 @@ def make_delivery(tmp, brief=None):
             with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
                 f.write("# page\n")
         slots += ["04_plan.json", "10_craft.json"]
+    import hashlib
+    folder_for = {
+        "09_song.abc": "song.abc",
+        "12_report.json": "report.json",
+        "04_plan.json": "plan.json",
+        "10_craft.json": "craft.json",
+    }
+    manifest = []
     with zipfile.ZipFile(out, "w") as z:
         for name in slots:
-            z.writestr(name, "X:1\n" if name.endswith(".abc") else "{}")
+            folder_name = folder_for.get(name)
+            path = os.path.join(tmp, folder_name) if folder_name else None
+            if path and os.path.isfile(path):
+                raw = open(path, "rb").read()
+            else:
+                raw = (b"X:1\n" if name.endswith(".abc") else b"{}")
+            z.writestr(name, raw)
+            manifest.append({
+                "schema": "trace/1", "file": name, "role": "slot",
+                "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+            })
+        trace_lines = [{"schema": "trace/1", "tool": "test",
+                        "mode": brief.get("mode") or "delivery"}] + manifest
+        z.writestr("15_trace.jsonl", "\n".join(
+            json.dumps(row, sort_keys=True) for row in trace_lines) + "\n")
     return out
 
 
@@ -164,10 +186,26 @@ def test_verify_full_review_requires_paper_artifacts():
         with open(os.path.join(tmp, "report.json"), "w", encoding="utf-8") as f:
             json.dump({"schema": "report/1", "ok": True, "errors": []}, f)
         out = os.path.join(tmp, "out.zip")
+        import hashlib
+        with open(os.path.join(tmp, "rest.json"), "w", encoding="utf-8") as f:
+            f.write("{}")
+        report_raw = open(os.path.join(tmp, "report.json"), "rb").read()
+        slots = {
+            "09_song.abc": b"X:1\n",
+            "04_plan.json": b"{}",
+            "10_craft.json": b"{}",
+            "12_report.json": report_raw,
+        }
+        manifest = [{
+            "schema": "trace/1", "file": name, "role": "slot",
+            "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+        } for name, raw in slots.items()]
         with zipfile.ZipFile(out, "w") as z:
-            z.writestr("09_song.abc", "X:1\n")
-            z.writestr("04_plan.json", "{}")
-            z.writestr("10_craft.json", "{}")
+            for name, raw in slots.items():
+                z.writestr(name, raw)
+            z.writestr("15_trace.jsonl", "\n".join(
+                json.dumps(row, sort_keys=True) for row in
+                [{"schema": "trace/1", "mode": "full_review"}] + manifest) + "\n")
         p = run("verify", tmp)
         assert p.returncode == 1
         assert "missing record.json" in p.stderr
@@ -175,6 +213,24 @@ def test_verify_full_review_requires_paper_artifacts():
                      "craft.json"):
             with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
                 f.write("{}")
+        # Rebuild the archive after the folder files exist, as a package would.
+        os.remove(out)
+        slots = {
+            "09_song.abc": b"X:1\n",
+            "04_plan.json": b"{}",
+            "10_craft.json": b"{}",
+            "12_report.json": report_raw,
+        }
+        manifest = [{
+            "schema": "trace/1", "file": name, "role": "slot",
+            "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+        } for name, raw in slots.items()]
+        with zipfile.ZipFile(out, "w") as z:
+            for name, raw in slots.items():
+                z.writestr(name, raw)
+            z.writestr("15_trace.jsonl", "\n".join(
+                json.dumps(row, sort_keys=True) for row in
+                [{"schema": "trace/1", "mode": "full_review"}] + manifest) + "\n")
         assert run("verify", tmp).returncode == 0
 
 

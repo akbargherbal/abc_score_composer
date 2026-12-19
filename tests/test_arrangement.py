@@ -379,6 +379,12 @@ class ArrangeApplyTests(unittest.TestCase):
             self.assertEqual(skeleton["line_bars"], form["line_bars"])
             self.assertEqual(sum(len(s["bars"]) for s in skeleton["sections"]
                                  if not s.get("same_as")), 136)
+            hist = os.path.join(song, "16_work", "history",
+                                "before_arrange")
+            self.assertTrue(os.path.isfile(
+                os.path.join(hist, "brief.json")))
+            self.assertTrue(os.path.isfile(
+                os.path.join(hist, "lyrics_working.txt")))
 
     def test_apply_records_an_explicit_shorter_line_trade(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -587,6 +593,10 @@ class ArrangementPipelineTests(unittest.TestCase):
                          "16_work/arrangement_options.json",
                          "16_work/ins.json"):
                 self.assertIn(slot, names)
+            self.assertIn("16_work/history/before_arrange/brief.json",
+                          names)
+            self.assertIn("16_work/history/fill.before_ins.json",
+                          names)
 
 
 class AuditTests(unittest.TestCase):

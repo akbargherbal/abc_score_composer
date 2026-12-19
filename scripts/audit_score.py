@@ -170,8 +170,16 @@ def stats(path, maqam, max_s):
     for s, _b, m, _d in sung:
         sections.setdefault(s, []).append(m)
 
+    def kind_of(name):
+        low = str(name or "").lower()
+        for kind in ("verse", "chorus", "intro", "outro", "interlude",
+                     "bridge", "pre-chorus"):
+            if low == kind or low.startswith(kind + "_") or low.startswith(kind + " "):
+                return kind
+        return low
+
     def mean(kind):
-        v = [m for s, ms in sections.items() if s == kind for m in ms]
+        v = [m for s, ms in sections.items() if kind_of(s) == kind for m in ms]
         return sum(v) / len(v) if v else None
 
     mv, mc = mean("verse"), mean("chorus")
@@ -185,15 +193,16 @@ def stats(path, maqam, max_s):
     ipc = {(m - tonic) % 12 for _, _, m, _ in ins if m is not None}
     imidi = [m for _, _, m, _ in ins if m is not None]
     inter_ins = sum(1 for s, _b, m, _d in ins
-                    if s == "interlude" and m is not None)
+                    if kind_of(s) == "interlude" and m is not None)
     nsec = {k: 0 for k in ("chorus", "interlude", "verse")}
     order = []
     for s, *_ in voc:
         if not order or order[-1] != s:
             order.append(s)
     for s in order:
-        if s in nsec:
-            nsec[s] += 1
+        kind = kind_of(s)
+        if kind in nsec:
+            nsec[kind] += 1
     last = sung[-1][2] if sung else None
     return {
         "file": os.path.basename(path), "tempo": p["tempo"],

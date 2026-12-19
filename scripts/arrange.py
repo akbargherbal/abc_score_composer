@@ -27,6 +27,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -552,6 +553,15 @@ def cmd_apply(a):
     if used != list(range(1, len(lines) + 1)):
         sys.exit("[arrange] the sections must use every lyric line once, in "
                  "order; got %s of %d" % (used[:6], len(lines)))
+    # Preserve the previous generated versions before overwriting them.
+    history_dir = os.path.join(sd, "16_work", "history", "before_arrange")
+    os.makedirs(history_dir, exist_ok=True)
+    for name in ("lyrics_working.txt", "lyrics_scan.json", "form_plan.json",
+                 "budget.json", "intake.json", "blueprint_skeleton.json",
+                 "brief.json"):
+        src = os.path.join(sd, name)
+        if os.path.isfile(src):
+            shutil.copyfile(src, os.path.join(history_dir, name))
     # 1. Re-tag the working copy: words, order and punctuation stay as saved.
     out = []
     for b in blocks:

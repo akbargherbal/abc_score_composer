@@ -22,6 +22,7 @@ Stdlib only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -32,12 +33,13 @@ STATUS = "status.json"
 RUN_MD = "RUN.md"
 STAGES = ("interpreter", "composer")
 DELIVERY = ("song.abc", "report.json")
-FULL_REVIEW = ("song.abc", "record.json", "read_back.json", "plan.json",
-               "craft.json")
+FULL_REVIEW = ("song.abc", "report.json", "record.json", "read_back.json",
+               "plan.json", "craft.json")
 SONG_SLOT = "09_song.abc"
 PLAN_SLOT = "04_plan.json"
 CRAFT_SLOT = "10_craft.json"
 REPORT_SLOT = "12_report.json"
+TRACE_SLOT = "15_trace.jsonl"
 
 
 def now() -> str:
@@ -177,23 +179,90 @@ def delivery_problems(d: str, out_zip: str | None) -> list[str]:
         path = os.path.join(d, name)
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
             problems.append(f"missing {name}")
+    report_path = os.path.join(d, "report.json")
+    if os.path.isfile(report_path) and os.path.getsize(report_path) > 0:
+        try:
+            with open(report_path, encoding="utf-8") as f:
+                report_doc = json.load(f)
+        except (OSError, json.JSONDecodeError) as exc:
+            problems.append(f"bad report.json: {exc}")
+            report_doc = None
+        if isinstance(report_doc, dict):
+            if report_doc.get("ok") is False:
+                detail = "; ".join(str(x) for x in
+                                   (report_doc.get("errors") or [])[:2])
+                problems.append("report.json says not ok"
+                                + (f": {detail}" if detail else ""))
+            elif report_doc.get("errors"):
+                detail = "; ".join(str(x) for x in report_doc["errors"][:2])
+                problems.append(f"report.json has errors: {detail}")
     out = os.path.abspath(out_zip) if out_zip else os.path.join(d, "out.zip")
     if not os.path.isfile(out) or os.path.getsize(out) == 0:
         problems.append(f"missing {os.path.basename(out)}")
         return problems
     try:
-        with zipfile.ZipFile(out) as z:
-            names = z.namelist()
+        z = zipfile.ZipFile(out)
     except zipfile.BadZipFile as exc:
         problems.append(f"bad {os.path.basename(out)}: {exc}")
         return problems
-    if SONG_SLOT not in names:
-        problems.append(f"{os.path.basename(out)} has no {SONG_SLOT}")
-    slots = ((PLAN_SLOT, CRAFT_SLOT) if mode == "full_review"
-             else (REPORT_SLOT,))
-    for slot in slots:
-        if slot not in names:
-            problems.append(f"{os.path.basename(out)} has no {slot}")
+    with z:
+        names = z.namelist()
+        name_set = set(names)
+        if SONG_SLOT not in name_set:
+            problems.append(f"{os.path.basename(out)} has no {SONG_SLOT}")
+        slots = ((PLAN_SLOT, CRAFT_SLOT, REPORT_SLOT)
+                 if mode == "full_review" else (REPORT_SLOT,))
+        for slot in slots:
+            if slot not in name_set:
+                problems.append(f"{os.path.basename(out)} has no {slot}")
+        # Compare packed score and report with the folder copies.
+        for arc, folder_name in ((SONG_SLOT, "song.abc"),
+                                 (REPORT_SLOT, "report.json")):
+            folder_path = os.path.join(d, folder_name)
+            if arc in name_set and os.path.isfile(folder_path):
+                if z.read(arc) != open(folder_path, "rb").read():
+                    problems.append(f"{arc} differs from {folder_name}")
+        # Re-hash every archive member against the trace manifest.
+        if TRACE_SLOT not in name_set:
+            problems.append(f"{os.path.basename(out)} has no {TRACE_SLOT}")
+        else:
+            entries = []
+            try:
+                raw = z.read(TRACE_SLOT).decode("utf-8")
+                for line in raw.splitlines():
+                    if line.strip():
+                        row = json.loads(line)
+                        if isinstance(row, dict):
+                            entries.append(row)
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                problems.append(f"bad {TRACE_SLOT}: {exc}")
+                entries = []
+            manifest = {}
+            for row in entries:
+                arc = row.get("file")
+                if isinstance(arc, str) and arc and row.get("sha256"):
+                    manifest[arc] = row
+            if not manifest:
+                problems.append(f"{TRACE_SLOT} has no file manifest")
+            for arc, row in manifest.items():
+                if arc not in name_set:
+                    problems.append(
+                        f"{TRACE_SLOT} names missing member {arc}")
+                    continue
+                data = z.read(arc)
+                if hashlib.sha256(data).hexdigest() != row.get("sha256"):
+                    problems.append(
+                        f"{arc} sha256 does not match {TRACE_SLOT}")
+                size = row.get("bytes")
+                if isinstance(size, int) and not isinstance(size, bool):
+                    if len(data) != size:
+                        problems.append(
+                            f"{arc} bytes does not match {TRACE_SLOT}")
+            for member in names:
+                if member == TRACE_SLOT:
+                    continue
+                if member not in manifest:
+                    problems.append(f"{member} is not in {TRACE_SLOT}")
     # Craft results are reports, not a delivery gate.
     return problems
 

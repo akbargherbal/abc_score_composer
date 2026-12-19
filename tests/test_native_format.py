@@ -112,6 +112,15 @@ class NativeFormatTests(unittest.TestCase):
         errors = native_format_errors(text)
         self.assertTrue(any("expected V: Ins" in e for e in errors), errors)
 
+    def test_runtime_abc_keeps_every_exact_section_id(self):
+        bp = load(os.path.join(ASSETS, "example_blueprint_skeleton.json"))
+        fill = load(os.path.join(ASSETS, "example_fill.json"))
+        intake = load(os.path.join(ASSETS, "example_intake.json"))
+        res = compile_bp(compile_abc.merge_fill(bp, fill), intake=intake)
+        for sec in bp["sections"]:
+            self.assertIn(f"% {sec['id']}", res["abc"])
+        self.assertIn("% verse_1", res["abc"])
+
     def test_inspector_trims_the_stop_bar(self):
         res = compile_bp(ending_blueprint())
         tmp = tempfile.mkdtemp(prefix="abc_native_")

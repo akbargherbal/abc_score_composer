@@ -1198,7 +1198,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     for sec in compiled_sections:
         sec_meter = sec["meter"]
         sec_beats = bar_beats(sec_meter)
-        marker = f"% {str(sec['kind']).strip().lower()}"
+        marker = f"% {sec['id']}"
         body_lines.append(marker)
         validation_lines.append(marker)
         change = sec_meter != current_meter
