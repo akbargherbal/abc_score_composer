@@ -266,3 +266,38 @@ Two small factual notes for the repair plan:
   report keeps the ids). The runtime file also has no words by design; words
   live in the validation copy only. The inspector reports 129 bars because it
   trims the final full-rest bar as the native stop bar; the file has 130.
+
+### How the slips arose (degree spelling, 2026-12-19)
+
+Degree octaves are fixed: in D/kurd `1` = D4 and degrees 1-7 climb from it
+(`1` D4, `b2` Eb4, `b3` F4, `4` G4, `5` A4, `b6` Bb4, `b7` C5), so `1+` = D5
+and `b7-` = C4. There is no phrase-relative octave. The composer wrote high
+phrases but kept writing `1` for the tonic:
+
+- `intro.L1` wrote `b7 1 b7` aiming at C-D-C steps; correct is `b7 1+ b7`
+  (C5-D5-C5) or `b7- 1 b7-`. As written it is C5-D4-C5 (-10, +10 st), which
+  compiles to `c2D2c4`.
+- `intro.L2` wrote `b2- ... 1`: `b2-` is Eb3, a whole octave below the
+  intended `b2` (Eb4), so `_E,` -> `D` is +11 st.
+- `verse_3.L5` repeats `b7 1` (11 slips, alternating C5<->D4).
+
+So the errors are octave-marker typos (a missing `+` on the upper tonic or an
+extra `-` on an upper neighbour), written without checking the compiled
+pitches. The per-line list of the 13 affected lines is in
+`research/WORKFLOW_0.3.13.md` row 11.
+
+### Detection options (recorded from the 2026-12-19 discussion)
+
+1. **Interval report row.** `validate_and_inspect` already parses the pitch
+   list and computes `leap_ratio`; print the largest leap, the count of leaps
+   >= 8 st, and the line/bar/note pairs. Report only, never a gate.
+2. **Octave-marker suspicion check.** Adjacent notes >= 8 st apart, especially
+   `b7 <-> 1` or `b2- -> 1`, with a message naming the likely missing or
+   extra octave marker. Same data as (1), clearer wording.
+3. **`compile_abc` warning** (not a strict error) on any vocal interval
+   >= 8 st, so the composer sees it on the compile report.
+4. **Readable pitch listing** per line (`c2D2c4` or `C5 D4 C5`) for a quick
+   sanity read, and clearer card/doc wording (`b7` is above `1`; `-` moves a
+   whole octave, not a step).
+5. **`audit_score` / judge review** can notice the 24 st range as a symptom,
+   but it runs after the score and was not part of the unattended run.
