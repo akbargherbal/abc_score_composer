@@ -79,7 +79,8 @@ def default_song(tmp: str) -> dict:
                    "text": "the heart repeats its question"}],
         "spine": "the heart repeats its question",
         "style_terms": [
-            {"term": "melismatic", "status": "kept", "target": "melisma"},
+            {"term": "melismatic", "status": "kept", "target": "melisma",
+             "why": "the paste names it"},
             {"term": "steady two-voice pulse", "status": "adapted",
              "why": "a steady vocal with restful instrument rows"},
         ],

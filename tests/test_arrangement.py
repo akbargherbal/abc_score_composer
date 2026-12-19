@@ -52,23 +52,31 @@ def make_song(tmp, lyrics_path, *, style_epic=True, max_seconds=299):
     os.makedirs(song)
     with open(lyrics_path, encoding="utf-8") as f:
         words = f.read()
-    paste = ("Maqam Kurd, 4/4, 90-110 BPM, melismatic, call and response, "
-             "big chorus, epic\n\n---\n\n" + words)
+    style_line = ("Maqam Kurd, 4/4, 90-110 BPM, melismatic, call and response, "
+                  "big chorus, epic" if style_epic
+                  else "Maqam Kurd, 4/4, 90-110 BPM, melismatic")
+    paste = (style_line + "\n\n---\n\n" + words)
     with open(os.path.join(song, "input.txt"), "w", encoding="utf-8") as f:
         f.write(paste)
     with open(os.path.join(song, "style.txt"), "w", encoding="utf-8") as f:
         f.write(paste.split("\n---", 1)[0])
     p = run([SAVE, song, "--from", os.path.join(song, "input.txt")])
     assert p.returncode == 0, p.stdout + p.stderr
-    terms = ([{"term": "melismatic", "status": "kept", "target": "melisma"},
-              {"term": "belting", "status": "kept", "target": "chorus_lift"},
+    terms = ([{"term": "melismatic", "status": "kept", "target": "melisma",
+               "why": "the style asks for melisma"},
+              {"term": "belting", "status": "kept", "target": "chorus_lift",
+               "why": "the chorus lifts"},
               {"term": "call and response", "status": "kept",
-               "target": "call_response"},
+               "target": "call_response",
+               "why": "the second voice answers"},
+              {"term": "big chorus", "status": "adapted",
+               "why": "the chorus sections repeat and lift"},
               {"terms": ["massive choir", "electric oud", "epic"],
                "status": "scheduled", "where": "chorus_3",
                "why": "the arranged form schedules the choir and oud"}]
              if style_epic else
-             [{"term": "melismatic", "status": "kept", "target": "melisma"}])
+             [{"term": "melismatic", "status": "kept", "target": "melisma",
+               "why": "the style asks for melisma"}])
     targets = ({"melisma": 1.2, "chorus_lift": 3, "call_response": 0.5}
                if style_epic else {"melisma": 1.2})
     brief = {

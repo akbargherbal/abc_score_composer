@@ -91,11 +91,19 @@ def make_delivery_song(tmp: str) -> str:
         "schema": "brief/1", "mode": "delivery",
         "parameters": {"key": "Dm", "maqam": "kurd", "meter": "2/4",
                        "tempo": 74},
+        "duration": {"ceiling_seconds": 300, "natural_seconds": 60,
+                     "bar_budget": 10},
+        "assumed": [], "assumptions": [],
+        "spine": "one verse",
         "lines": [{"id": "B1", "role": "spine", "text": "يا ليل"}],
+        "style_terms": [
+            {"term": "melismatic", "status": "adapted",
+             "why": "the vocal line carries the turns"}],
         "style_decisions": [],
     })
     write_json(os.path.join(song, "budget.json"), {
         "schema": "budget/1", "bars_needed": 2,
+        "ceiling_seconds": 300,
         "recommended_tempo": 74})
     write_json(os.path.join(song, "form_plan.json"), {
         "schema": "form_plan/1",
@@ -130,7 +138,14 @@ def make_song(tmp: str) -> str:
         "schema": "brief/1", "mode": "full_review",
         "parameters": {"key": "Dm", "maqam": "kurd", "meter": "2/4",
                        "tempo": 74},
+        "duration": {"ceiling_seconds": 300, "natural_seconds": 60,
+                     "bar_budget": 10},
+        "assumed": [], "assumptions": [],
+        "spine": "one verse",
         "lines": [{"id": "B1", "role": "spine", "text": "يا ليل"}],
+        "style_terms": [
+            {"term": "melismatic", "status": "adapted",
+             "why": "the vocal line carries the turns"}],
         "style_decisions": [],
     })
     write(os.path.join(song, "brief.md"), "# Brief\n")
@@ -273,6 +288,8 @@ class DeliveryPackageTests(unittest.TestCase):
                          z.read("15_trace.jsonl").decode("utf-8").splitlines()]
             self.assertEqual(trace[0]["schema"], "trace/1")
             self.assertEqual(trace[0]["mode"], "delivery")
+            self.assertEqual(trace[0].get("gates"), {
+                "check_lyrics": True, "check_brief": True, "report": True})
             self.assertIn("lyrics_working.txt", trace[0]["inputs"] or {})
             self.assertTrue(any(row.get("file") == "16_work/compose.py"
                                 and row.get("role") == "agent"
@@ -405,3 +422,19 @@ class FullReviewPackageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def test_delivery_refuses_an_incomplete_brief_and_writes_no_zip():
+    with tempfile.TemporaryDirectory() as tmp:
+        song = make_delivery_song(tmp)
+        path = os.path.join(song, "brief.json")
+        with open(path, encoding="utf-8") as f:
+            brief = json.load(f)
+        del brief["parameters"]["key"]
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(brief, f)
+        out = os.path.join(tmp, "out.zip")
+        p = run(song, out)
+        assert p.returncode == 1
+        assert "key" in p.stderr
+        assert not os.path.exists(out)

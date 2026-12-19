@@ -44,7 +44,8 @@ def brief():
                        "tempo": 109},
         "lines": [{"id": "B1", "role": "spine", "text": "the horse"}],
         "style_terms": [
-            {"term": "melismatic", "status": "kept", "target": "melisma"},
+            {"term": "melismatic", "status": "kept", "target": "melisma",
+             "why": "the style names it"},
             {"term": "sweeping chorus", "status": "adapted",
              "target": "chorus_lift",
              "why": "the last refrain moves up a step"},
