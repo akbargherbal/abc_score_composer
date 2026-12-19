@@ -61,7 +61,7 @@ class SkillMdContractTests(unittest.TestCase):
         self.assertIn("report.json", self.text)
 
     def test_default_melody_and_prosody_are_named(self):
-        for phrase in ("melody/2", "verse_1.l1", "rhythm_cells", "ins/1",
+        for phrase in ("melody/2", "verse_1.l1", "rhythm_cells", "ins/2",
                        "prosody", "free fallback", "heavy syllables",
                        "melisma number"):
             self.assertIn(phrase, self.lower, phrase)

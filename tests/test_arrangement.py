@@ -231,26 +231,32 @@ def write_melody_fixture(song):
 
 
 def write_ins_fixture(song):
-    """A small model-written ins/1 object used by the no-LLM pipeline tests."""
+    """A small model-written ins/2 object used by the no-LLM pipeline tests."""
     sk = load(os.path.join(song, "blueprint_skeleton.json"))
     sections = {}
+    n_inter = 0
     for sec in sk["sections"]:
         sid = sec["id"]
         bars = sec.get("bars") or []
         rules = [{"cell": "motif", "on": "instrumental", "density": 4},
                  {"cell": "answer", "on": "line_ends", "density": 1}]
         if sec.get("kind") == "interlude":
-            rules = [{"cell": "motif", "on": "all", "density": 4}]
+            n_inter += 1
+            rules = [{"cell": "motif" if n_inter == 1 else "turn",
+                      "on": "all", "density": 4}]
         if sec.get("kind") == "outro" and bars:
             rules[-1] = dict(rules[-1], rest_bars=[len(bars)])
         sections[sid] = rules
     dump(os.path.join(song, "ins.json"), {
-        "schema": "ins/1",
-        "motif": [
-            "1:.5 b2:.5 b3:.5 4:.5 5:.5 b6:.5 b7:.5 1+:.5",
-            "1+:.5 b7:.5 b6:.5 5:.5 4:.5 b3:.5 b2:.5 1-:.5",
-        ],
-        "answer": ["b3:1 4:.5 5:.5 b3:1 1:1"],
+        "schema": "ins/2",
+        "cells": {
+            "motif": [
+                "1:.5 b2:.5 b3:.5 4:.5 5:.5 b6:.5 b7:.5 1+:.5",
+                "1+:.5 b7:.5 b6:.5 5:.5 4:.5 b3:.5 b2:.5 1-:.5",
+            ],
+            "answer": ["b3:1 4:.5 5:.5 b3:1 1:1"],
+            "turn": ["5:1 b6:1 5:.5 4:.5 4:1"],
+        },
         "sections": sections,
     })
 

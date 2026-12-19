@@ -1,40 +1,56 @@
 #!/usr/bin/env python3
 """Expand the model's second voice (``ins.json``) into ``fill.json``.
 
-The model writes ``ins.json`` (schema ``ins/1``): a short motif, a short
-answer, and one explicit rule for every skeleton section.  This script only
+The model writes ``ins.json`` (schema ``ins/2``): a map of at least two named
+cells and one explicit rule for every skeleton section.  This script only
 expands those small cells into the section's bars and checks the mechanical
-facts: maqam degrees, exact bar sums, known section ids, and the final outro
-rest bar.  It never chooses a pattern or fills a missing creative cell.
+facts: maqam degrees, exact bar sums or a cell that fits a real vocal gap,
+known section ids, and the final outro rest bar.  It never chooses a pattern
+or fills a missing creative cell.
 
 Schema::
 
     {
-      "schema": "ins/1",
-      "motif": ["5:1 b6:.5 5:.5 4:1 b3:1", "4:.5 b3:.5 2:1 1:2"],
-      "answer": ["b3:.5 4:.5 5:1 4:.5 b3:.5 b3:1"],
+      "schema": "ins/2",
+      "cells": {
+        "motif": ["5:1 b6:.5 5:.5 4:1 b3:1", "4:.5 b3:.5 2:1 1:2"],
+        "answer": ["b3:.5 4:.5 5:1 4:.5 b3:.5 b3:1"],
+        "turn": ["5:.5 b6:.5 4:.5 b3:.5"]
+      },
       "sections": {
         "intro": [
           {"cell": "motif", "on": "instrumental", "density": 4},
           {"cell": "answer", "on": "line_ends", "density": 1}
         ],
-        "verse_1": {"cell": "answer", "on": "line_ends", "density": 1},
-        "interlude_1": {"cell": "motif", "on": "all", "density": 4},
+        "verse_1": [
+          {"cell": "answer", "on": "line_ends", "density": 1},
+          {"cell": "turn", "on": "vocal_gaps", "density": 2}
+        ],
+        "interlude_1": [
+          {"cell": "motif", "on": "all", "density": 4},
+          {"cell": "answer", "on": "all", "density": 1}
+        ],
         "outro": {"cell": "motif", "on": "all", "density": 4,
                   "rest_bars": [12]}
       }
     }
 
-A cell is one or more bars (a list of strings, or ``|``-separated).  Every bar
-must sum to the meter's bar length.  Degree tokens use the engine notation
-(``1``, ``b3``, ``5-``); rest tokens are ``r:beats``.  A section rule picks a
-cell (``motif`` or ``answer``), where it plays (``all``, ``instrumental``,
-``line_ends``, ``line_heads`` or ``none``), and its density (1-4): how many
-eligible bars in each four-bar block (``all``/``instrumental``) or consecutive
-bars at each line edge (``line_ends``/``line_heads``).  Optional ``rest_bars``
-are 1-based bar numbers inside that section to leave as full-bar rests.
+A cell is one or two bar strings (list or ``|``-separated).  For full-bar
+placement every bar must sum to the meter's bar length.  A short cell may be
+shorter than one bar only when used with ``on: "vocal_gaps"``: it is placed
+inside an explicit rest span in a sung vocal bar, never over a sung syllable.
+Degree tokens use the engine notation (``1``, ``b3``, ``5-``); rest tokens are
+``r:beats``.  ``on`` modes are ``all``, ``instrumental``, ``line_ends``,
+``line_heads``, ``none`` and ``vocal_gaps``.  ``line_ends`` means the whole
+last sung bar (not just a rest inside it).  Density 1-4 limits eligible bars
+in each four-bar block for ``all``/``instrumental``, consecutive line-edge
+bars for ``line_ends``/``line_heads``, or gap spans per four-bar block for
+``vocal_gaps``.  Optional ``rest_bars`` are 1-based bar numbers inside that
+section to leave as full-bar rests.
 
 Run after ``author_fill.py`` and before ``compile_abc.py``.  Idempotent.
+Before overwriting ``fill.json`` the previous fill is copied to
+``16_work/history/fill.before_ins.json``.
 """
 from __future__ import annotations
 
@@ -42,13 +58,15 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
 from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(__file__))
 from sketch_melody import MAQAM  # noqa: E402
 
-TOKEN_LINE = re.compile(r"^@([^:\s]+):")
+TOKEN_LINE = re.compile(r"@([^:\s]+):")
+LINE_ID_RE = re.compile(r"@([^:\s]+):")
 
 
 class InsError(Exception):
@@ -67,7 +85,54 @@ def bar_beats(meter):
     return beats
 
 
+def fmt_beats(value: Fraction) -> str:
+    return (str(value.numerator) if value.denominator == 1
+            else f"{value.numerator}/{value.denominator}")
+
+
+def split_units(text: str) -> list[str]:
+    units: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    for ch in text or "":
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        if ch.isspace() and depth == 0:
+            if buf:
+                units.append("".join(buf))
+                buf = []
+            continue
+        buf.append(ch)
+    if buf:
+        units.append("".join(buf))
+    return units
+
+
+def _dur_text(text: str) -> Fraction:
+    text = text.strip().rstrip("~")
+    if "/" in text:
+        a, b = text.split("/", 1)
+        return Fraction(int(a), int(b))
+    return Fraction(text).limit_denominator(64)
+
+
+def _unit_kind_dur(unit: str) -> tuple[str, Fraction]:
+    if unit.startswith("r:"):
+        return "rest", _dur_text(unit[2:])
+    if unit.startswith("(") and unit.endswith(")"):
+        inner = split_units(unit[1:-1])
+        total = Fraction(0)
+        for part in inner:
+            _kind, dur = _unit_kind_dur(part)
+            total += dur
+        return "note", total
+    return "note", _dur_text(unit.rsplit(":", 1)[-1])
+
+
 def parse_cell(value, name, maqam, meter_beats):
+    """Parse one named cell; return (bars, totals, raw_texts)."""
     if isinstance(value, str):
         raw_bars = value.split("|")
     elif isinstance(value, list) and value:
@@ -78,12 +143,17 @@ def parse_cell(value, name, maqam, meter_beats):
             raw_bars.extend(item.split("|"))
     else:
         raise InsError(
-            "cell %r must be one or more bar strings (list or '|'-separated)" % name)
+            "cell %r must be one or two bar strings (list or '|'-separated)" % name)
     bars = [b.strip() for b in raw_bars]
     if not bars or any(not b for b in bars):
         raise InsError("cell %r has an empty bar" % name)
+    if len(bars) > 2:
+        raise InsError(
+            "cell %r has %d bars; a cell is one or two bar strings"
+            % (name, len(bars)))
     allowed = set(MAQAM.get(maqam, []))
     out = []
+    totals = []
     for bi, text in enumerate(bars, 1):
         tokens = text.split()
         total = Fraction(0)
@@ -116,12 +186,18 @@ def parse_cell(value, name, maqam, meter_beats):
                             name, bi, degree, maqam,
                             ", ".join(MAQAM.get(maqam, []))))
             total += dur
-        if total != meter_beats:
+        if total > meter_beats:
             raise InsError(
                 "cell %r bar %d sums to %s beats, meter needs %s"
-                % (name, bi, total, meter_beats))
+                % (name, bi, fmt_beats(total), fmt_beats(meter_beats)))
+        if total < meter_beats and len(bars) > 1:
+            raise InsError(
+                "cell %r bar %d sums to %s beats, meter needs %s; only a "
+                "one-bar short cell may be used for vocal_gaps"
+                % (name, bi, fmt_beats(total), fmt_beats(meter_beats)))
         out.append(" ".join(tokens))
-    return out
+        totals.append(total)
+    return out, totals
 
 
 def line_groups(bars):
@@ -175,8 +251,10 @@ def select_bars(rule, bars):
         for group in line_groups(bars):
             chosen.extend(group[:density])
         return chosen
+    if on == "vocal_gaps":
+        return []
     raise InsError("unknown 'on' %r; accepted: all, instrumental, line_ends, "
-                   "line_heads, none" % on)
+                   "line_heads, none, vocal_gaps" % on)
 
 
 def section_rules(entry, sid):
@@ -191,20 +269,69 @@ def section_rules(entry, sid):
     return rules
 
 
-def validate_spec(spec, sk, maqam, meter_beats):
+def vocal_gap_spans(rows, bars):
+    """Return explicit rest spans inside sung bars of one section.
+
+    Each item is ``(bar_index, start_beat, gap_beats, line_id)`` where the bar
+    has at least one vocal note and the span is a written rest inside that bar.
+    """
+    spans = []
+    for bi, row in enumerate(rows):
+        text = str(row[0] if row else "")
+        if not text.strip() or text.strip() == "rest":
+            continue
+        units = split_units(text)
+        parsed = []
+        has_note = False
+        for unit in units:
+            kind, dur = _unit_kind_dur(unit)
+            parsed.append((kind, dur))
+            if kind == "note":
+                has_note = True
+        if not has_note:
+            continue
+        offset = Fraction(0)
+        line_id = ""
+        if bi < len(bars):
+            m = LINE_ID_RE.search(str(bars[bi].get("syl") or ""))
+            if m:
+                line_id = m.group(1)
+        for kind, dur in parsed:
+            if kind == "rest" and dur > 0:
+                spans.append((bi, offset, dur, line_id))
+            offset += dur
+    return spans
+
+
+def validate_spec(spec, sk, maqam, meter_beats, fill=None):
     if not isinstance(spec, dict):
         raise InsError("ins.json must be a JSON object")
-    if spec.get("schema") != "ins/1":
+    schema = spec.get("schema")
+    if schema == "ins/1":
         raise InsError(
-            "ins.json schema must be 'ins/1', got %r" % spec.get("schema"))
-    if "motif" not in spec:
-        raise InsError("ins.json is missing required cell 'motif'")
-    if "answer" not in spec:
-        raise InsError("ins.json is missing required cell 'answer'")
-    cells = {
-        "motif": parse_cell(spec["motif"], "motif", maqam, meter_beats),
-        "answer": parse_cell(spec["answer"], "answer", maqam, meter_beats),
-    }
+            "ins/1 is no longer accepted; migrate to schema 'ins/2': put "
+            "each named cell in a 'cells' map (at least two cells) and use "
+            "that cell name in every section rule")
+    if schema != "ins/2":
+        raise InsError(
+            "ins.json schema must be 'ins/2', got %r" % schema)
+    unknown_top = sorted(set(spec) - {"schema", "cells", "sections"})
+    if unknown_top:
+        raise InsError(
+            "ins.json has unknown top-level key(s): %s; accepted: schema, "
+            "cells, sections" % ", ".join(unknown_top))
+    raw_cells = spec.get("cells")
+    if not isinstance(raw_cells, dict) or len(raw_cells) < 2:
+        raise InsError(
+            "ins/2 needs a 'cells' object with at least two named cells")
+    cells = {}
+    cell_totals = {}
+    for name, value in raw_cells.items():
+        if not isinstance(name, str) or not name.strip():
+            raise InsError("cell names must be non-empty strings")
+        parsed, totals = parse_cell(value, name, maqam, meter_beats)
+        cells[name] = parsed
+        cell_totals[name] = totals
     smap = spec.get("sections")
     if not isinstance(smap, dict):
         raise InsError("ins.json needs a 'sections' object with one entry per "
@@ -221,12 +348,14 @@ def validate_spec(spec, sk, maqam, meter_beats):
             "ins.json names unknown section(s): %s; skeleton sections are %s"
             % (", ".join(extra), ", ".join(str(x) for x in known)))
 
+    fill_map = (fill or {}).get("fill") or {}
     resolved = {}
     for sec in sk.get("sections") or []:
         sid = sec.get("id")
         bars = sec.get("bars") or []
         n = len(bars)
         ins = ["rest"] * n
+        rows = fill_map.get(sid) or []
         for rule in section_rules(smap[sid], sid):
             unknown = sorted(set(rule) - {"cell", "on", "density", "rest_bars"})
             if unknown:
@@ -238,18 +367,79 @@ def validate_spec(spec, sk, maqam, meter_beats):
                 raise InsError("section %r rule is missing 'cell'" % sid)
             if rule["cell"] not in cells:
                 raise InsError(
-                    "section %r cell %r is unknown; use 'motif' or 'answer'"
-                    % (sid, rule["cell"]))
+                    "section %r cell %r is unknown; named cells: %s"
+                    % (sid, rule["cell"], ", ".join(sorted(cells))))
             if "on" not in rule:
                 raise InsError(
                     "section %r rule is missing 'on'; accepted: all, "
-                    "instrumental, line_ends, line_heads, none" % sid)
+                    "instrumental, line_ends, line_heads, none, vocal_gaps" % sid)
             if "density" not in rule:
                 raise InsError("section %r rule is missing 'density'" % sid)
             if isinstance(rule["density"], bool) or not isinstance(rule["density"], int) \
                     or not 1 <= rule["density"] <= 4:
                 raise InsError(
                     "section %r density must be an integer 1-4" % sid)
+            on = rule["on"]
+            if on == "vocal_gaps":
+                names = cells[rule["cell"]]
+                totals = cell_totals[rule["cell"]]
+                if len(names) != 1:
+                    raise InsError(
+                        "section %r cell %r has %d bars; a vocal_gaps cell "
+                        "must be one short bar string"
+                        % (sid, rule["cell"], len(names)))
+                if len(rows) != n:
+                    raise InsError(
+                        "section %r fill has %d rows but skeleton has %d bars"
+                        % (sid, len(rows), n))
+                spans = vocal_gap_spans(rows, bars)
+                if not spans:
+                    raise InsError(
+                        "section %r has no explicit vocal rest spans inside "
+                        "sung bars for on 'vocal_gaps'; write r:<beats> rests "
+                        "in the sung melody cells or choose another 'on' mode"
+                        % sid)
+                cell_beats = totals[0]
+                blocks = {}
+                for span in spans:
+                    blocks.setdefault(span[0] // 4, []).append(span)
+                selected = []
+                for key in sorted(blocks):
+                    selected.extend(blocks[key][:int(rule["density"])])
+                used_bars = set()
+                for bi, start, gap_beats, line_id in selected:
+                    if bi in used_bars:
+                        continue
+                    if cell_beats > gap_beats:
+                        label = line_id or "unknown"
+                        raise InsError(
+                            "section %r line %s bar %d: vocal gap is %s "
+                            "beat(s) but cell %r is %s beat(s); shorten the "
+                            "cell or write a longer rest"
+                            % (sid, label, bi + 1, fmt_beats(gap_beats),
+                               rule["cell"], fmt_beats(cell_beats)))
+                    pieces = []
+                    if start > 0:
+                        pieces.append("r:" + fmt_beats(start))
+                    pieces.append(names[0])
+                    trailing = meter_beats - start - cell_beats
+                    if trailing < 0:
+                        raise InsError(
+                            "section %r bar %d: cell %r does not fit the bar"
+                            % (sid, bi + 1, rule["cell"]))
+                    if trailing > 0:
+                        pieces.append("r:" + fmt_beats(trailing))
+                    ins[bi] = " ".join(pieces)
+                    used_bars.add(bi)
+                continue
+            # Full-bar placement requires every bar of the cell to fill a bar.
+            for bi_cell, total in enumerate(cell_totals[rule["cell"]], 1):
+                if total != meter_beats:
+                    raise InsError(
+                        "section %r cell %r bar %d sums to %s beats, meter "
+                        "needs %s for full-bar placement"
+                        % (sid, rule["cell"], bi_cell,
+                           fmt_beats(total), fmt_beats(meter_beats)))
             try:
                 selected = select_bars(rule, bars)
             except InsError as exc:
@@ -258,6 +448,21 @@ def validate_spec(spec, sk, maqam, meter_beats):
             for k, bi in enumerate(selected):
                 if 0 <= bi < n:
                     ins[bi] = cell[k % len(cell)]
+            rest_bars = rule.get("rest_bars") or []
+            if not isinstance(rest_bars, list):
+                raise InsError("section %r rest_bars must be a list" % sid)
+            for rb in rest_bars:
+                if isinstance(rb, bool) or not isinstance(rb, int):
+                    raise InsError(
+                        "section %r rest_bars must be 1-based bar numbers"
+                        % sid)
+                if not 1 <= rb <= n:
+                    raise InsError(
+                        "section %r rest bar %r is outside 1..%d"
+                        % (sid, rb, n))
+                ins[rb - 1] = "rest"
+        # Rest bars are allowed with vocal_gaps too.
+        for rule in section_rules(smap[sid], sid):
             rest_bars = rule.get("rest_bars") or []
             if not isinstance(rest_bars, list):
                 raise InsError("section %r rest_bars must be a list" % sid)
@@ -290,8 +495,8 @@ def main():
     brief_path = os.path.join(sd, "brief.json")
     ins_path = os.path.join(sd, "ins.json")
     if not os.path.isfile(ins_path):
-        sys.exit("[ins] missing %s; write the model's motif, answer and "
-                 "section map there (schema ins/1), then rerun" % ins_path)
+        sys.exit("[ins] missing %s; write the model's named cells and "
+                 "section map there (schema ins/2), then rerun" % ins_path)
     try:
         sk = json.load(open(sk_path, encoding="utf-8"))
         fill = json.load(open(fill_path, encoding="utf-8"))
@@ -301,7 +506,8 @@ def main():
         if m not in MAQAM:
             raise InsError("unknown maqam %s" % m)
         meter = str(brief["parameters"].get("meter") or "4/4")
-        resolved = validate_spec(spec, sk, m, bar_beats(parse_meter(meter)))
+        resolved = validate_spec(spec, sk, m, bar_beats(parse_meter(meter)),
+                                 fill=fill)
     except (OSError, json.JSONDecodeError, KeyError, InsError) as exc:
         sys.exit("[ins] %s" % exc)
 
@@ -319,6 +525,12 @@ def main():
             row[1] = ins[i]
         stats[sid] = sum(1 for x in ins if x != "rest")
 
+    # Keep a history copy before overwriting the previous fill.
+    history_dir = os.path.join(sd, "16_work", "history")
+    os.makedirs(history_dir, exist_ok=True)
+    if os.path.isfile(fill_path):
+        shutil.copyfile(fill_path,
+                        os.path.join(history_dir, "fill.before_ins.json"))
     json.dump(fill, open(fill_path, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print("[ins] wrote instrument bars: " + ", ".join(

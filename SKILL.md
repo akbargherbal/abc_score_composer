@@ -107,10 +107,10 @@ Every song lives in one folder. Run the steps in order.
    `author_fill.py` expands your cells, checks duration counts against sung
    pitch groups and every bar sum, inserts no rest, and writes `@line:a-b`.
 
-   Write `ins.json` (`schema: "ins/1"`) for the second voice: `motif`,
-   `answer`, and one rule per skeleton section (`cell`, `on`, `density`,
-   optional `rest_bars`; `on` is `all`, `instrumental`, `line_ends`,
-   `line_heads` or `none`). No built-in patterns and no default. Run:
+   Write `ins.json` (`schema: "ins/2"`): a `cells` map (at least two named
+   cells) and one rule per section (`cell`, `on`, `density`, optional
+   `rest_bars`; `on`: `all`, `instrumental`, `line_ends`, `line_heads`,
+   `none`, `vocal_gaps`). No built-in patterns or defaults. Run:
 
    ```bash
    python3 <skill>/scripts/write_ins.py --song-dir <song-dir>
