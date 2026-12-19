@@ -1,14 +1,17 @@
 # v0.3.15 facts report
 
 **Started:** 2026-12-19. **Baseline:** skill `0.3.15` (`git archive v0.3.15`).
+**Latest update:** 2026-12-19 (discussion synthesis: §6 D01–D06 added;
+Q03/Q04/Q09 strengthened; §4 and §5 rewritten).
 **Status:** living register. Update it after every measurement; do not start a
 new file for the same release.
 
-This is the durable facts file for the v0.3.15 assessment. It records mechanical
-defects and quality defects found in the three v0.3.15 model runs, with the
-measurement and the file/line that proves each one. It is **not a plan** and
-proposes no gate, target or release change. The research branch rules and the
-charter in `docs/ai_tools_principles.md` still apply.
+This is the durable facts file for the v0.3.15 assessment and the evidence base
+for the next repair plan. It records mechanical defects, quality defects and
+the design facts agreed in discussion, each with the measurement and the
+file/line that proves it. It is **not itself a plan** and proposes no gate,
+target or release change; decisions belong in the repair plan. The research
+branch rules and the charter in `docs/ai_tools_principles.md` still apply.
 
 Linked from `research/CONTEXT.md` (§13 and the §10 table). Companion file:
 `research/FEEDBACK_0.3.15.md` (the three `llm_feedback.md` intersection and
@@ -18,13 +21,17 @@ what was verified or rejected).
 
 - Keep the IDs. Add a new row or bullet when a fact is measured; do not reuse
   an ID for a different defect.
-- Each entry needs: evidence (`file:line` or package field), which model hit it,
-  and status (`confirmed`, `unconfirmed`, `fixed in <version>`).
+- Each entry needs: evidence (`file:line`, package field, or measured fact),
+  which model hit it (where applicable), and status (`confirmed`,
+  `unconfirmed`, `fixed in <version>`). Discussion entries use `agreed` or
+  `open` and say so explicitly.
 - A fix is not done until re-measured on a fresh run; then change the status
   and add a line to the Update log.
 - Keep taste out of the facts. Numbers are observations; the reference is a
   direction, never a template. Do not quote the retracted
   `research/archive/retracted_compare_v0.3.13/` reports.
+- D entries record agreed diagnosis and design facts from discussion. They are
+  not gates, targets or plan items.
 - Session notes stay in `research/sessions/`; this file is the canonical facts.
 
 ## 0. What was measured
@@ -174,11 +181,12 @@ Direction, not template.
   while having 0–16 full-bar rests. Status: confirmed.
 - **Q03 — The skill asks for breath and the clock forbids it.**
   `phrasing` craft row wants a full-bar vocal rest per sung section
-  (`craft_checks.py:1019`). After the 300 s ceiling, 429 syllables and the
-  3-bar line trade, no bar is free; all three packages have `phrasing` below
-  and `revision.md` in DeepSeek/Claude names the ceiling as the reason. The
-  reference has 39 full-bar rests. Status: confirmed. This is a design
-  conflict, not model failure.
+  (`craft_checks.py:1019`). The brief is 429 syllables under a 300 s ceiling;
+  the audit's real HARD limit is 297.5 s (M09), and the sanctioned 3-bar
+  `shorter_line` trade leaves no free bar. All three packages have `phrasing`
+  below; DeepSeek and Claude name the ceiling in `revision.md`; all three
+  packaged anyway because craft never blocks. The reference has 39 full-bar
+  rests. This is a design contradiction, not model failure. Status: confirmed.
 - **Q04 — Melody surface targets conflict.** `style_targets.md:10` default
   `melisma >= 1.4` (vocal notes per syllable over the whole song) vs
   `SKILL.md:150` "never add notes to raise a melisma number". DeepSeek and
@@ -219,13 +227,15 @@ Direction, not template.
   delivery; step 6 review reads only the package's own reports and writes an
   optional `revision.md`; no audio or ear is in the loop. All three left
   `phrasing` below and packaged; DeepSeek and Claude wrote an arithmetic
-  reason in `revision.md` and stopped. Status: confirmed.
+  reason in `revision.md` and stopped; Nemotron packaged without a
+  `revision.md`. The agent that follows the written instructions literally
+  complies and ships. Status: confirmed.
 - **Q10 — Default meter/tempo pulls away from the reference without a
   constraint.** Meter is supported (`arrange.py` parses any N/D) and 2/4 at 72
   fits 5:00 (reference 292 s), yet the intake default is `4/4`, the budget
-  example is 4/4, and the menu prints 4/4; all three chose 4/4 at 108–110.
-  No reference or style cue suggests the slow 2/4 pulse. Status: confirmed as
-  default, not a hard tool limit.
+  example is `4/4`, and the menu prints `4/4`; all three chose `4/4` at
+  108–110. No reference or style cue suggests the slow 2/4 pulse. Status:
+  confirmed as default, not a hard tool limit.
 
 ## 3. Unconfirmed / not a defect
 
@@ -241,31 +251,185 @@ Direction, not template.
   path" (DeepSeek). Minor docs friction, low priority.
 - The reference's Ajam fit and off-tonic ending: transcription artifact.
 
+None of these was resolved in the 2026-12-19 discussion; the `set-param`/key
+item still needs a check.
+
 ## 4. What this means in one paragraph
 
 The mechanical layer works and can be repaired (M01–M09 are small, specific
-fixes). The quality gap is structural: the skill's numbers either ignore the
-reference's traits (repeat speech, breath/answer, rhythm change), reward their
-opposite (`call_response`, `chorus_lift`, `melisma`, repeatable cells), or are
-disabled by the clock (`phrasing`). The bands themselves were taken from a
-different reference (`kurd_982e3dca`). And because every craft/target row is
-"observation only", the agent that leaves them below is following the skill.
-No single gate or template is needed; the missing piece is the craft standard
-and a feedback loop that can hear it.
+fixes). The quality gap is structural, not a deficit of model knowledge: the
+craft pages already exist in `vocal_craft.md`, `arrangement.md` and
+`example_craft_fill.json`, but they sit on the shelf because no step asks for
+a musical decision and nothing in acceptance requires one. The skill's numbers
+either ignore the reference's traits (`repeat_ratio`, `onsets_per_beat`, leap
+share), reward their opposite (`call_response`, `chorus_lift`, `melisma`,
+repeatable cells), or are disabled by the clock (`phrasing`); the reference
+bands come from a different song (`kurd_982e3dca`). Because craft and target
+rows are observations that never block, the compliant agent leaves them below
+and ships. What is missing is the third category between hard gate and
+ignored observation — a craft standard — and an ear/judge feedback loop that
+can hear whether a score meets it. No single gate or note-for-note template is
+needed.
 
-## 5. Open threads for next sessions
+## 5. Open threads for the next repair plan
 
-- Decide the first correction: inverted metrics (`call_response`,
-  `chorus_lift`, `melisma`) or the time budget that bans full-bar breath.
-- Decide how the reference's behavior is given to the agent without becoming a
-  template: a decision asked in the loop, short examples next to the step, a
-  craft standard, or an ear/judge pass.
-- Re-check M09 clocks and the unconfirmed `set-param` key issue.
-- After any fix, re-run the same poem on at least two models and compare
+- **Repair order (open):** M01–M09 are clear and non-controversial. For quality,
+  decide whether to start with the inverted metrics (`call_response`,
+  `chorus_lift`, `melisma`), the clock that blocks breath, or the craft
+  standard and reminders. Nothing decided here.
+- **Craft standard (open):** how to define and request it without becoming a
+  gate or template — a short pre-writing decision card, step-local short
+  examples, or a post-writing advisory review with reasons.
+- **Reference as direction (open):** how the agent names and aims at one
+  behavior from `y` without copying its notes or importing its transcription
+  artifacts.
+- **External library (open):** which design ideas from D06 to borrow and which
+  to reject; take discipline, not pop repertoire.
+- **Model / code / ear split (open):** how D04 becomes concrete in the skill
+  without adding basic-music textbooks or long summary dumps.
+- **Re-check M09 clocks** and the unconfirmed `set-param`/`blueprint_skeleton`
+  key issue.
+- **After any fix:** re-run the same poem on at least two models and compare
   against the same table in §0.
+
+## 6. Agreed design facts from discussion (D)
+
+These are conclusions reached on 2026-12-19 from the v0.3.15 evidence, the
+three feedback files, and the external library quick survey. They are not
+implementation decisions.
+
+### D01 — Roles and the definition of done
+
+Three roles: the skill designer sets the definition of done and the craft
+standard; the tools guard counting and mechanics; the agent makes musical
+choices inside them. In v0.3.15, `SKILL.md:128`,
+`references/metrics.md:119` and `200-206`, and `references/gates.md:84`
+define done as valid ABC plus hard gates;
+craft, style and reference rows are observations that "never block". Step 6
+review reads only the package's own reports and writes an optional
+`revision.md`. Result: leaving craft below is compliant with the skill as
+written, not model failure. Status: confirmed.
+
+### D02 — The missing third category
+
+Between a hard gate and an ignored observation there is no category "craft
+standard": expected by the designer, may be deviated from only with a written
+reason, and not a mechanical blocker. Today the skill has only gate versus
+observation; all three left `phrasing` below and packaged. Status: agreed
+diagnosis (2026-12-19); no implementation decided.
+
+### D03 — Craft knowledge is already on the shelf
+
+The v0.3.15 tree already contains `references/vocal_craft.md` (196 lines:
+breath opportunities, a worked 2/4 line with inner breath, a full-bar answer
+per sung section, a `vocal_gaps` example), `references/arrangement.md`
+(234 lines) and `assets/example_craft_fill.json` (a craft example that passes
+the checks). But the steps in `SKILL.md` ask for files and schemas, not named
+musical decisions; the reference pages are listed only at the end of
+`SKILL.md` (lines 183-186); agents work from the tools and scripts; no step
+forces opening them. DeepSeek and Claude accepted `phrasing: below` in
+`revision.md` with arithmetic reasons. Status: confirmed.
+
+### D04 — What belongs to the model, the code, and the ear
+
+The model has broad music and poetry craft in its weights, but recall is
+probabilistic; exact counting, metrical precision and long-context detail are
+unreliable (2024–2025 research check). Agreed split:
+
+- **Model:** makes and explains craft choices from a short task brief and
+  short examples at the decision point.
+- **Code:** owns counting, budgets, schemas and mechanical checks.
+- **Ear/judge:** owns whether breath feels natural, whether the second voice
+  is a character or a pad, whether a deviation reason is good, and whether a
+  score that passes mechanics has anything worth hearing.
+- **Do not add:** full taf'ilat/balagha textbooks, long summary dumps, or
+  "you are a large language model" flattery. Give a short role, the local task
+  constraints, short examples, and feedback.
+
+Status: agreed design fact; not a v0.3.15 measurement.
+
+### D05 — The reference is a direction, not a template
+
+`y` is a SheetSage2 transcription of a Suno track made from the same prompt,
+style and lyrics. Its likely transcription artifacts include the 68% Ajam
+overlap (fails our own HARD row), key spelling and off-tonic ending. Its
+behavioral traits are the direction, not its notes: 38% repeated pitches, 50%
+steps, 12% leaps, 1.66 notes/beat; 39 full-bar vocal rests; instrument under
+vocal 9% and active 25% of bars with its own melodic material; 76/135 distinct
+bar rhythms (56%), longest vocal run 10.8 s; chorus lift 2 semitones; second
+voice enters as melodic blocks. Agreed: aim at these behaviors; never copy
+notes or turn them into a gate. Status: confirmed.
+
+### D06 — External library review: `music-composition-skills`
+
+Source: `https://github.com/jtydhr88/music-composition-skills`, cloned
+2026-12-19 at commit `e283141babb8806f2798d5fd2d9e833e75c1bd26`. It has 29
+skills; skill bodies are Chinese and the README is English. It is built around
+an ARR-SPEC for pop composition/arrangement and Suno/YuE2 compilation. Survey
+scope: quick survey of all frontmatter/openings; full bodies of `mc-workflow`
+§1–§4, `mc-ai-tell-audit` §2–§7 plus appendix, `mc-symbolic-score` §3–§7,
+`mc-arrangement-arch` §1–§4, and `mc-development` §1–§3 plus the ten
+operations. Not the full library.
+
+Strong transferable design ideas (ranked):
+
+1. **Decision-forcing must-fill fields** before writing: intent, climax,
+   energy high/low, subtraction events, entries/exits.
+2. **"A rule you cannot test is an opinion"** — every rule carries a
+   self-check action or failure condition (their 20-question self-check).
+3. **Separate compliance from machine-tell count:** "did it do what the spec
+   said?" and "does it carry machine fingerprints?" are two numbers that are
+   never merged. Their 82 threshold is calibrated to their pop corpus and is
+   not adopted here.
+4. **Boundary/ownership tables** ("one decision, one owner") and **one
+   artifact, four uses** (handoff, A/B variable, compile source, acceptance
+   baseline).
+5. **Legitimate deviation with a written reason:** a failed item means change
+   it, or write one sentence saying why this piece should be that way; nothing
+   blocks delivery.
+6. **Evidence tiers from measured recordings** (62 arrangements: "strong
+   rule / tendency / not a rule") with honesty about what was measured,
+   including cases where an automated metric disagreed with ears.
+
+Relevant sections for us: `mc-workflow` §3, `mc-ai-tell-audit` §2–§3,
+`mc-symbolic-score` §3 and §6b, `mc-arrangement-arch` §2–§3; craft ideas in
+`mc-development`, `mc-counterpoint`, `mc-texture-layering`, `mc-melody`,
+`mc-vocal-direction`.
+
+Not relevant to our two-voice Arabic qasida ABC score: pop style layers,
+mixing/mastering, sound design, render/compile backends, Western functional
+harmony/modulation/progressions, strict species counterpoint, lyric writing.
+
+Do not import: verse–chorus–bridge form, 8-bar sections, "chorus sits higher",
+"new material under half plus a return", the 82 threshold, the 17-condition
+gate language, or the full ARR-SPEC schema. Take the discipline (forced
+choices, testable rules, written reasons), not the pop repertoire.
+
+Direct translation for our defects, for the repair plan to consider:
+
+- **Breath vs clock:** time budget is code's job, breath is craft; never delete
+  the breath to fit. Ask "where does the singer breathe?" and choose syllable
+  density or phrase length instead.
+- **Second voice as pad:** "is this line a character or bedding?" Name two of
+  the four complementarity axes (rhythmic density, interval colour, motion
+  type, staggered peaks) or it is still accompaniment; name where the voices
+  do not overlap.
+- **Repeated rhythm / long runs:** each section says what it does with prior
+  material; criterion "the listener can recognize it came from before"; ask
+  which bar repeats too long and what changes in the return.
+- **Definition of done:** passing mechanical checks is not acceptance; ask
+  "does this score contain something worth hearing? What is the one craft
+  choice it makes?" Craft rows remain advisory with a reason field.
+
+Status: external review, 2026-12-19; not a v0.3.15 measurement and not a
+decision to borrow code or text.
 
 ## Update log
 
 - 2026-12-19 — file created after the v0.3.15 run review. Sources: three
   packages in `/content/v0315_output.zip`, `REFERENCE/ajam_f9cb7bf5.abc`,
   v0.3.15 tree. M01–M09 and Q01–Q10 recorded; 4 items listed unconfirmed.
+- 2026-12-19 — discussion synthesis: added §6 D01–D06; strengthened Q03, Q04
+  and Q09 with the discussion evidence; rewrote §4 and §5; recorded the
+  external `music-composition-skills` review (commit `e283141`). No M/Q status
+  changed; no fix applied.

@@ -334,7 +334,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/PLAN_reference_error.md` | Plan to bound the wrong-reference damage and redo the experiment on the matching Antara/Kurd words and style. |
 | `research/redo_982e3dca/` | Matching Antara/Kurd redo: input, source hashes, both verified packages, matching `diff_*.md` reports and `FINDINGS.md` (2026-12-18). |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
-| `research/FACTS_0.3.15.md` | **Living facts register for v0.3.15** (started 2026-12-19): mechanical defects M01–M09, quality defects Q01–Q10, the reference-vs-candidates measurement table, unconfirmed items, update rules and update log. Main v0.3.15 focus file. |
+| `research/FACTS_0.3.15.md` | **Living facts register for v0.3.15** (started 2026-12-19): mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts D01–D06, the reference-vs-candidates measurement table, external library review, unconfirmed items, update rules and update log. Evidence base for the next repair plan. |
 | `research/FEEDBACK_0.3.15.md` | Intersection of the three models' `llm_feedback.md` (DeepSeek, Claude, Nemotron) and which claims were verified against the v0.3.15 tree. |
 | `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates, defect register D01-D20 (§10) and FINDINGS coverage (§11). Notes for the future plan, not a plan. |
 | `docs/PLAN_0.3.14.md` | Self-contained repair plan for 0.3.14 (docs-only, written 2026-12-19; does not refer to this branch; W0-W9, D01-D20, main AGENTS housekeeping). Not executed. |
@@ -586,11 +586,12 @@ the arrangement better than the model. This is worth testing, not assuming.
 ## 13. Current v0.3.15 facts (read before continuing)
 
 The latest assessment is **`research/FACTS_0.3.15.md`**. It is a living register:
-mechanical defects M01–M09 and quality defects Q01–Q10, each with evidence
-(`file:line`, package fields, measured numbers against the Ajam reference) and
-a status. Update it in place; do not open a new file for the same release.
-`research/FEEDBACK_0.3.15.md` holds the three-model feedback intersection and
-the claims that were rejected.
+mechanical defects M01–M09, quality defects Q01–Q10, and agreed design facts
+D01–D06, each with evidence (`file:line`, package fields, measured numbers
+against the Ajam reference) and a status. It is the evidence base for the next
+repair plan, not the plan. Update it in place; do not open a new file for the
+same release. `research/FEEDBACK_0.3.15.md` holds the three-model feedback
+intersection and the claims that were rejected.
 
 Headline facts from the 2026-12-19 measurements:
 
@@ -612,6 +613,16 @@ Headline facts from the 2026-12-19 measurements:
 - The definition of done excludes all of this: craft rows, style targets and
   bands are observations that never block; review reads only self-reports; no
   ear or reference is in the loop.
-- Open decision (not taken): fix the inverted metrics first or the time budget
-  that bans full-bar breath; and how the reference's behavior is given to the
-  agent without becoming a template or a gate.
+- Discussion synthesis (§6 D01–D06): the gap is not missing model knowledge;
+  craft pages already exist on the shelf but no step asks for a decision and
+  nothing in acceptance requires craft. The missing piece is a craft standard
+  between gate and ignored observation, plus an ear/judge loop. The skill
+  designer owns done, tools guard mechanics, the agent makes choices. Do not
+  dump basic-music textbooks; use a short brief, local examples, code counting
+  and an ear. External `music-composition-skills` library: borrow its
+  decision-forcing/testable-rule/written-reason discipline, not its pop form,
+  threshold 82, gate language or Suno/mixing layers.
+- Open decisions (not taken): repair order (inverted metrics, time budget
+  blocking breath, or craft standard/reminders); how the craft standard and
+  reference behavior are given without a template or gate; how the
+  model/code/ear split becomes concrete; which library ideas to borrow.
