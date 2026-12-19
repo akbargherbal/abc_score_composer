@@ -547,8 +547,12 @@ the arrangement better than the model. This is worth testing, not assuming.
   0.08 s; all 4 targets, 3/3 HARD, 8/8 FEEL pass; craft 6/3 below:
   phrasing 0, variation 0.182, climax +1 st; under-report only, strict exits
   0; no leap row; call_response blind to overlap; duration window note
-  advisory). Next pending row: 16 Package. Notes and repair candidates:
-  `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§9).
+  advisory). Row 16 done (package_out.py reproduced in 0.32 s / 19.2 MB;
+  22/22 members same order, 21 byte-identical, only trace timestamp line
+  differs; provenance `[]`; gates check_lyrics + report ok; craft never
+  blocks (deprecated no-ops); runtime ABC has no words, words only in
+  validation copy). Next pending row: 17 Verify delivery. Notes and repair
+  candidates: `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§9).
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
