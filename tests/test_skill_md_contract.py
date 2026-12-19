@@ -86,6 +86,18 @@ class SkillMdContractTests(unittest.TestCase):
         self.assertIn("arrangement_options.json", self.text)
         self.assertNotIn("shape.json", self.text.split("## Full review")[0])
 
+    def test_review_note_sits_before_package_and_is_optional(self):
+        text = self.text
+        review = text.find("16_work/revision.md")
+        package = text.find("package_out.py --song-dir")
+        self.assertGreaterEqual(review, 0)
+        self.assertGreater(package, review)
+        low = text.lower()
+        for phrase in ("optional", "never blocks", "no report row is a gate"):
+            self.assertIn(phrase, low)
+        for bad in ("required repair", "must raise"):
+            self.assertNotIn(bad, low)
+
     def test_corpus_is_visible_and_reusable(self):
         self.assertIn("corpus", self.lower)
         self.assertIn("source", self.lower)

@@ -124,3 +124,14 @@ def test_gate_policy_lives_on_one_page():
     gates = (ROOT / "references" / "gates.md").read_text(encoding="utf-8")
     assert "Mechanical facts block delivery" in gates
     assert "Reports, not gates" in gates
+
+
+def test_review_pass_is_documented_as_optional_everywhere():
+    gates = (ROOT / "references" / "gates.md").read_text(encoding="utf-8")
+    assert "One optional review pass" in gates
+    assert "16_work/revision.md" in gates
+    assert "never blocks packaging" in gates.lower()
+    assert "no report row is a repair order" in gates.lower()
+    composer = (ROOT / "agents" / "composer.md").read_text(encoding="utf-8")
+    assert composer.count("16_work/revision.md") >= 1
+    assert "never blocks packaging" in composer.lower()

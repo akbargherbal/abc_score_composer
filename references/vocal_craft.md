@@ -174,6 +174,11 @@ JSON and under `--verbose`, and `references/metrics.md` is the single source for
 its definition. `--reviewer` adds corpus bands, p50s and the target comparison
 for the owner. A measurement is a question, not a repair order. Fix a hard gate;
 treat `TARGET edited`, `DURATION` and the rest as reports for the review.
+After compile, validate and audit, the composer may read the compact report and
+these observations and write an optional plain `16_work/revision.md`: what it
+saw, what it changed in `melody.json` or `ins.json`, and what it left alone and
+why. It reruns affected tools within the three-pass limit; the note never
+blocks packaging and no report row is a required repair.
 
 ## Sanctioned overrides
 

@@ -149,3 +149,31 @@ class CompactReportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def test_package_works_with_and_without_review_note_and_craft_below():
+    import zipfile
+    sys.path.insert(0, os.path.join(BASE, "tests"))
+    from test_package_out import make_delivery_song
+    with tempfile.TemporaryDirectory() as tmp:
+        song = make_delivery_song(tmp)
+        # A craft-below report and a visible leap warning do not block package.
+        dump(os.path.join(song, "craft.json"), {
+            "schema": "craft/1", "checked": True,
+            "tests": [{"test": "variation", "status": "below",
+                       "detail": "low variation"}],
+            "summary": {"pass": 0, "below": 1, "waived": 0}})
+        out = os.path.join(tmp, "out1.zip")
+        p = run([os.path.join(SCRIPTS, "package_out.py"),
+                 "--song-dir", song, "-o", out])
+        assert p.returncode == 0, p.stderr
+        note = os.path.join(song, "16_work", "revision.md")
+        os.makedirs(os.path.dirname(note), exist_ok=True)
+        with open(note, "w", encoding="utf-8") as f:
+            f.write("# Revision\n\nLeft the ending alone; the rest reads well.\n")
+        out2 = os.path.join(tmp, "out2.zip")
+        p = run([os.path.join(SCRIPTS, "package_out.py"),
+                 "--song-dir", song, "-o", out2])
+        assert p.returncode == 0, p.stderr
+        with zipfile.ZipFile(out2) as z:
+            assert "16_work/revision.md" in z.namelist()

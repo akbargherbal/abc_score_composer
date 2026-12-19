@@ -125,8 +125,8 @@ Every song lives in one folder. Run the steps in order.
 6. Review before packaging. Read `report.json` and audit observations (leaps,
    rests, repeated lines, second-voice cells/interludes, call-response, craft).
    Write an optional plain `16_work/revision.md`: what you saw, changed, left
-   alone and why. Rerun affected tools within three passes. It never blocks
-   packaging and no report row is a gate.
+   alone and why. Rerun affected tools within three passes. It never blocks packaging
+   and no report row is a gate.
 
 7. Package and report the absolute path:
    `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`.
