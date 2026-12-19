@@ -16,7 +16,10 @@ is the evidence base for the next repair plan, not the plan. The three-model
 feedback intersection is `research/FEEDBACK_0.3.15.md`; context is
 `research/CONTEXT.md` §13. Packages are saved in `research/v0315_output/`;
 §8 maps dataset witness candidates (rows 2/23/26/38) to the three agents'
-shortfalls.
+shortfalls. The design questions for the next release were answered on
+2026-12-19; `research/FACTS_0.3.15.md` §9 holds the ten 0.3.16 decisions
+(cards plus judge, mechanical then quality, behavior not reference, Q01–Q10
+scope, release 0.3.16). Items 1–11 below remain the wider report agenda.
 
 **Next session:** trace one matching package step by step through
 `research/WORKFLOW_0.3.13.md` to study why the AI agent cannot write a

@@ -4,7 +4,8 @@
 **Latest update:** 2026-12-19 (discussion synthesis: §6 D01–D06 added;
 Q03/Q04/Q09 strengthened; §4 and §5 rewritten; §7 dataset-example method
 and first card added; §8 witness candidates mapped to the three agents'
-shortfalls added; packages saved in `research/v0315_output/`).
+shortfalls added; packages saved in `research/v0315_output/`; §9 owner
+decisions for the 0.3.16 plan added).
 **Status:** living register. Update it after every measurement; do not start a
 new file for the same release.
 
@@ -274,26 +275,15 @@ ignored observation — a craft standard — and an ear/judge feedback loop that
 can hear whether a score meets it. No single gate or note-for-note template is
 needed.
 
-## 5. Open threads for the next repair plan
+## 5. Threads for the next repair plan
 
-- **Repair order (open):** M01–M09 are clear and non-controversial. For quality,
-  decide whether to start with the inverted metrics (`call_response`,
-  `chorus_lift`, `melisma`), the clock that blocks breath, or the craft
-  standard and reminders. Nothing decided here.
-- **Craft standard (open):** how to define and request it without becoming a
-  gate or template — a short pre-writing decision card, step-local short
-  examples, or a post-writing advisory review with reasons.
-- **Reference as direction (open):** how the agent names and aims at one
-  behavior from `y` without copying its notes or importing its transcription
-  artifacts.
-- **External library (open):** which design ideas from D06 to borrow and which
-  to reject; take discipline, not pop repertoire.
-- **Model / code / ear split (open):** how D04 becomes concrete in the skill
-  without adding basic-music textbooks or long summary dumps.
+The owner answered the design questions on 2026-12-19; decisions are in §9.
+The remaining non-decision items are work for the 0.3.16 plan:
+
 - **Re-check M09 clocks** and the unconfirmed `set-param`/`blueprint_skeleton`
-  key issue.
-- **After any fix:** re-run the same poem on at least two models and compare
-  against the same table in §0.
+  key issue (recorded in §3).
+- **After the fix:** re-run the same 44-line poem on the three models and
+  compare against the table in §0 (decision 9 in §9).
 
 ## 6. Agreed design facts from discussion (D)
 
@@ -626,6 +616,42 @@ accept the menu default without a reason."
 Status: witness candidates and explanations recorded 2026-12-19; not yet
 placed in the skill, not gates, no numeric target adopted.
 
+## 9. Owner decisions for the 0.3.16 plan (2026-12-19)
+
+Agreed in discussion after the v0.3.15 assessment. These are directions for
+the repair plan, not implementation and not gates or numeric targets.
+
+1. **Craft standard placement:** a short decision card before writing
+   (`melody.json` / `ins.json`), then an advisory review after writing. The
+   agent writes one reason if it departs from the card. A card is a craft
+   standard, not a gate and not a template.
+2. **Advisory review:** an independent, read-only judge for the owner. It
+   reads the finished package, writes what it sees, what the ear should listen
+   for, the weak places and bar references. It does not edit notes, block
+   delivery, or feed its notes back as agent targets.
+3. **Repair order:** mechanical M01–M09 first (small and definite), then the
+   quality core (inverted counts, clock that keeps breath, cards, judge).
+4. **Behavior, not a reference:** the skill states the desired behavior from
+   evidence (dataset witnesses and measurements). Do not assume a reference
+   score always exists; `y` is evidence only. A pitch-sensitive card uses the
+   verified reference if one is present; otherwise label the source
+   transcription-level.
+5. **External library:** borrow discipline only — forced decision fields,
+   written reason, and keeping compliance ("did it follow the cards?") apart
+   from the ear question ("is there something worth hearing?") in the judge
+   page. Reject the numeric threshold (82), pop repertoire and full schema.
+6. **Mind / code / ear split:** a short role line at the top of the skill and
+   decision cards at the steps; no textbooks or long summaries.
+7. **Judge timing:** runs automatically after the package is assembled, writes
+   one page for the owner, and does not alter the package.
+8. **Quality scope:** all Q01–Q10 are in the release — inverted counts
+   (`call_response`, `chorus_lift`, `melisma`), a clock that keeps the breath,
+   cards, judge, meter/tempo default (2/4 is normal), and removing or
+   correcting the reference bands that came from a different song.
+9. **Verification:** re-run the same 44-line poem on the same three models and
+   compare with the §0 table.
+10. **Release number:** `0.3.16`.
+
 ## Update log
 
 - 2026-12-19 — file created after the v0.3.15 run review. Sources: three
@@ -643,4 +669,10 @@ placed in the skill, not gates, no numeric target adopted.
   `research/v0315_output/`; added §8 dataset witness candidates W1–W7 for
   Q02/Q03/Q04/Q05/Q06/Q07/Q09/Q10 with row/track/bar evidence and short
   explanations. Coarse dataset scan statistics recorded; no M/Q status
+  changed.
+- 2026-12-19 — owner resolved the release design questions; §5 rewritten to
+  leave only work items and §9 added with the ten 0.3.16 decisions (cards +
+  adjudication, independent automatic judge after packaging, mechanical then
+  quality, behavior not reference, library discipline only, short role line,
+  full Q01–Q10 scope, three-model rerun, release 0.3.16). No M/Q status
   changed.

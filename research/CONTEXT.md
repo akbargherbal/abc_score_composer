@@ -590,8 +590,9 @@ the arrangement better than the model. This is worth testing, not assuming.
 The latest assessment is **`research/FACTS_0.3.15.md`**. It is a living register:
 mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts
 D01–D06, §7 dataset example method (SheetSage2 caveat, pattern card, first
-breath-and-answer witness), and §8 witness candidates W1–W7 mapped to the
-three agents' shortfalls, each with evidence (`file:line`, package fields,
+breath-and-answer witness), §8 witness candidates W1–W7 mapped to the three
+agents' shortfalls, and §9 owner decisions for the 0.3.16 plan, each with
+evidence (`file:line`, package fields,
 measured numbers against the Ajam reference) and a status. It is the evidence
 base for the next repair plan, not the plan. Update it in place; do not open a new file for the
 same release. `research/FEEDBACK_0.3.15.md` holds the three-model feedback
@@ -626,10 +627,12 @@ Headline facts from the 2026-12-19 measurements:
   and an ear. External `music-composition-skills` library: borrow its
   decision-forcing/testable-rule/written-reason discipline, not its pop form,
   threshold 82, gate language or Suno/mixing layers.
-- Open decisions (not taken): repair order (inverted metrics, time budget
-  blocking breath, or craft standard/reminders); how the craft standard and
-  reference behavior are given without a template or gate; how the
-  model/code/ear split becomes concrete; which library ideas to borrow.
+- 0.3.16 decisions (§9, 2026-12-19): short craft card before writing plus an
+  advisory review after; independent read-only judge for the owner, run
+  automatically after packaging; M01–M09 first then the quality core; the
+  skill states desired behavior (no assumed reference; `y` is evidence only);
+  borrow library discipline only; short role line plus step cards; fix all
+  Q01–Q10; re-run the same poem on the three models; release number 0.3.16.
 - New resource on `main` (2026-12-19, commit `3adab8a`):
   `datasets/177_abc_lyrics_dataset_enriched.pkl` (177 rows × 24 columns,
   pandas pickle) with ABC scores, lyrics, sections, style prompts, score
