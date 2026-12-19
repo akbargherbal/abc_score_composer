@@ -587,9 +587,10 @@ the arrangement better than the model. This is worth testing, not assuming.
 ## 13. Current v0.3.15 facts (read before continuing)
 
 The latest assessment is **`research/FACTS_0.3.15.md`**. It is a living register:
-mechanical defects M01–M09, quality defects Q01–Q10, and agreed design facts
-D01–D06, each with evidence (`file:line`, package fields, measured numbers
-against the Ajam reference) and a status. It is the evidence base for the next
+mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts
+D01–D06, and §7 dataset example method (SheetSage2 caveat, pattern card,
+first breath-and-answer witness), each with evidence (`file:line`, package
+fields, measured numbers against the Ajam reference) and a status. It is the evidence base for the next
 repair plan, not the plan. Update it in place; do not open a new file for the
 same release. `research/FEEDBACK_0.3.15.md` holds the three-model feedback
 intersection and the claims that were rejected.
@@ -635,3 +636,7 @@ Headline facts from the 2026-12-19 measurements:
   material for mining examples in the next session; no runtime script reads it.
   Use it for big-picture questions and as a sanity check after the agent
   writes, never as an input/target/template for the agent.
+- Dataset witnesses (§7, added 2026-12-19): SheetSage2 examples are evidence
+  of behavior only, never proof of maqam/key/meter; pattern cards ask one
+  decision question before `melody.json`/`ins.json`; first card is breath and
+  answer (track `5a30fe55...`, bars 42–45).

@@ -2,7 +2,8 @@
 
 **Started:** 2026-12-19. **Baseline:** skill `0.3.15` (`git archive v0.3.15`).
 **Latest update:** 2026-12-19 (discussion synthesis: §6 D01–D06 added;
-Q03/Q04/Q09 strengthened; §4 and §5 rewritten).
+Q03/Q04/Q09 strengthened; §4 and §5 rewritten; §7 dataset-example method
+and first card added).
 **Status:** living register. Update it after every measurement; do not start a
 new file for the same release.
 
@@ -424,6 +425,71 @@ Direct translation for our defects, for the repair plan to consider:
 Status: external review, 2026-12-19; not a v0.3.15 measurement and not a
 decision to borrow code or text.
 
+## 7. Dataset examples and witnesses (method + first card)
+
+Source: `datasets/177_abc_lyrics_dataset_enriched.pkl` on `main` (commit
+`3adab8a`; 177 rows × 24 columns). `ABC_SCORE` is a SheetSage2
+transcription of suno-generated audio. A coarse scan on 2026-12-19 (simple
+bar parser; meter changes not handled) found **166 of 177** tracks with at
+least one full-bar vocal rest followed within the next bar by a short
+instrument phrase of 2–12 notes while vocal rests. That is a presence check,
+not curation and not a target.
+
+### SheetSage2 caveat (applies to every witness)
+
+- Dataset examples are evidence of **behavior** (breathing, answering,
+  second-voice activity, rhythm variety, phrase return), not proof of
+  **maqam, key spelling, meter or exact pitch** accuracy.
+- Do not quote a dataset ABC as an authority for maqam rules or copy its key
+  signature as correct. If an example is used for a pitch-sensitive rule,
+  label it "transcription, maqam unverified" and prefer a verified reference.
+- Dataset aggregates stay reviewer/sanity-check material after the agent
+  writes. They are never an input, template or target for the agent.
+
+### Pattern card format (to use in the skill)
+
+1. Pattern name in plain ear words (e.g. "breath and answer").
+2. A short witness: 2–4 bars, vocal and instrument side by side.
+3. **What to notice** — the behavior, not the notes.
+4. **What not to copy** — notes, rhythm cell, key spelling, plus the
+   SheetSage2 caveat.
+5. One decision question asked **before** the relevant file (`melody.json`
+   or `ins.json`), with the answer written in the worksheet/state, not kept
+   only in the head.
+6. If the agent departs from the suggested pattern, one written reason.
+
+A pattern card is a craft standard: expected, not a hard gate, not a template.
+
+### First card — breath and answer
+
+Witness: row index 4, track `5a30fe55-88d8-4939-86c0-b8ebfaa07f75`, maqam
+column `Ajam`, 2/4, `L:1/16`, `Q:1/4=67`, `K:Dm`. Chorus starts at bar 42
+(`% chorus`). Bars 42–45:
+
+| Bar | Vocal | Ins |
+|---|---|---|
+| 42 | `f2e2dddd` | rest |
+| 43 | `de2Ac2cB` | rest |
+| 44 | full-bar rest (`Z`) | `z2bbbz2g` |
+| 45 | `z4zce2` | `bfgefz3` |
+
+**What to notice:** the sung phrase finishes on `B` in bar 43; the singer is
+silent for the whole of bar 44; the instrument answers there with a short
+four-note figure (`b b b g`); the singer re-enters late in bar 45. The
+melody is a phrase followed by real silence, not an uninterrupted chain.
+In bar 45 the instrument continues its own line briefly while the singer
+returns, then rests; it is not a continuous bed under the vocal.
+
+**What not to copy:** the notes, the exact rhythm cell, `K:Dm` (the maqam
+column says Ajam — transcription spelling is unreliable), and any claim
+that this bar proves Ajam is correct.
+
+**Decision question before writing `melody.json` / `ins.json`:** "Where
+does the singer take one full-bar breath, and what short phrase answers it?"
+
+Status: method added 2026-12-19 from the owner's discussion; witness scan
+is a coarse 2026-12-19 measurement. Not yet tested in a skill run.
+
 ## Update log
 
 - 2026-12-19 — file created after the v0.3.15 run review. Sources: three
@@ -433,3 +499,7 @@ decision to borrow code or text.
   and Q09 with the discussion evidence; rewrote §4 and §5; recorded the
   external `music-composition-skills` review (commit `e283141`). No M/Q status
   changed; no fix applied.
+- 2026-12-19 — added §7: dataset example method, SheetSage2 caveat, pattern
+  card format, coarse scan (166/177 tracks), and first worked card (breath
+  and answer, row 4 / track `5a30fe55...`, bars 42–45). Not yet tested in a
+  skill run; no M/Q status changed.

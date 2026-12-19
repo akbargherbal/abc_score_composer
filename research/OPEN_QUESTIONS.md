@@ -10,7 +10,8 @@ then this page for the discussion.
 
 **Latest (2026-12-19):** the v0.3.15 assessment is in
 `research/FACTS_0.3.15.md` (mechanical M01–M09, quality Q01–Q10, design facts
-D01–D06, reference measurement table, external library review, update rules). It
+D01–D06, reference measurement table, external library review, §7 dataset
+example method with SheetSage2 caveat and first pattern card, update rules). It
 is the evidence base for the next repair plan, not the plan. The three-model
 feedback intersection is `research/FEEDBACK_0.3.15.md`; context is
 `research/CONTEXT.md` §13.
