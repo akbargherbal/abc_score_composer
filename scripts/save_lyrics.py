@@ -48,6 +48,16 @@ def _is_section_header(line: str) -> tuple[bool, bool]:
     return True, name == "lyrics"
 
 
+def _strip_lyrics_heading(style: str) -> str:
+    """Drop a standalone ``Lyrics:`` delimiter line from the style part."""
+    kept = []
+    for line in style.splitlines(keepends=True):
+        if line.strip().lower() in ("lyrics", "lyrics:"):
+            continue
+        kept.append(line)
+    return "".join(kept)
+
+
 def split_paste(text: str) -> tuple[str, str] | None:
     """Return (style, lyrics) at one --- or the first clear section header.
 
@@ -57,7 +67,7 @@ def split_paste(text: str) -> tuple[str, str] | None:
     hits = [i for i, line in enumerate(lines) if SEP_RE.match(line)]
     if len(hits) == 1:
         i = hits[0]
-        return "".join(lines[:i]), "".join(lines[i + 1:])
+        return _strip_lyrics_heading("".join(lines[:i])), "".join(lines[i + 1:])
     if len(hits) > 1:
         return None
     headers = []
@@ -70,7 +80,7 @@ def split_paste(text: str) -> tuple[str, str] | None:
     # A recognised header inside the first non-empty line with no style
     # before it is still a lyrics-only paste (style empty).
     i, drop = headers[0]
-    style = "".join(lines[:i])
+    style = _strip_lyrics_heading("".join(lines[:i]))
     lyric_lines = lines[i + 1:] if drop else lines[i:]
     return style, "".join(lyric_lines)
 

@@ -66,7 +66,8 @@ live in `assets/craft_thresholds.json`; the definitions are in
 `package_out.py` runs the mechanical gates: source words, `paper.py check-brief
 <script-dir> --require-parameters --require-duration --require-style`, the
 compact `report.json` status, line map / syllable coverage, duration ceiling
-and provenance. Delivery requires the short slot list and one `report.json`;
+and the `provenance.json` slot (`corpus_use.py init <song-dir>` writes `[]`;
+content is never judged). Delivery requires the short slot list and one `report.json`;
 it needs no owner pages or formal plan. A missing fixed-name file, a broken
 word, an incomplete brief, a failed mechanical report or `{}` provenance writes
 no zip and prints one line. The trace run line records `gates` (`check_lyrics`,

@@ -93,3 +93,14 @@ def test_vocal_craft_gap_example_is_current_ins2_with_explicit_rest():
     assert "r:1" in text
     old = '"voc": "1:1 b2:1", "ins": "rest"'
     assert old not in text
+
+
+def test_paper_brief_example_validates_with_current_rules():
+    text = open(os.path.join(BASE, "references", "paper.md"), encoding="utf-8").read()
+    block = text.split("## The brief", 1)[1]
+    match = re.search(r"```json\n(\{.*?\})\n```", block, re.S)
+    assert match, "paper.md brief example not found"
+    brief = json.loads(match.group(1))
+    sys.path.insert(0, SCRIPTS)
+    import paper
+    paper.validate_brief(brief, require_parameters=True, require_duration=True, require_style=True)

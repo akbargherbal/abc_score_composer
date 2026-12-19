@@ -93,8 +93,11 @@ review) runs `paper.py check-brief <song-dir> --require-parameters
 --require-duration --require-style`; full review also requires `paper.py
 check` to pass. It runs the source-word check (`check_lyrics.py`), requires
 `source.json` and `provenance.json`, and refuses an empty-file `{}` provenance.
-A missing file, broken words, incomplete brief, broken mechanical report or
-broken full-review check writes no zip and prints one line.
+The loop creates `provenance.json` with `corpus_use.py init <song-dir>` (`[]`
+when nothing was reused; `import`/`record --out` appends receipts). Content is
+never judged; a missing slot fails naming the file and the exact fix. A missing
+file, broken words, incomplete brief, broken mechanical report or broken
+full-review check writes no zip and prints one line.
 
 `song_state.py verify` checks hashes, not just presence: every zip member must
 match its manifest entry in `15_trace.jsonl` (bytes and sha256), the packed

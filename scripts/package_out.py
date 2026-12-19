@@ -310,6 +310,11 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
     """Write ``out`` and return the archive member names in order."""
     mode = mode_of(song_dir, full_review=full_review)
     missing = missing_files(song_dir, mode)
+    if "provenance.json" in missing:
+        raise SystemExit(
+            "[missing_file] package_out: missing provenance.json; run "
+            "`python3 <skill>/scripts/corpus_use.py init <song-dir>` to write "
+            "[] when nothing was reused, or record receipts with corpus_use.py")
     if missing:
         raise SystemExit("[missing_file] package_out: cannot build out.zip; "
                          "missing " + ", ".join(missing))
@@ -336,11 +341,16 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
     # old callers.  Craft results are measured and reported, never gates.
 
     provenance = os.path.join(song_dir, "provenance.json")
+    if not os.path.isfile(provenance):
+        raise SystemExit(
+            "[missing_file] package_out: missing provenance.json; run "
+            "`python3 <skill>/scripts/corpus_use.py init <song-dir>` to write "
+            "[] when nothing was reused, or record receipts with corpus_use.py")
     if not provenance_is_ledger(provenance):
         raise SystemExit(
             "[empty_provenance] package_out: provenance.json must be a list; "
-            "write [] when nothing was reused, or the entries from "
-            "corpus_use.py")
+            "run `python3 <skill>/scripts/corpus_use.py init <song-dir>` to "
+            "write [] when nothing was reused, or add entries from corpus_use.py")
     gates = {"check_lyrics": True, "check_brief": True, "report": True}
     trace = write_trace(song_dir, out, mode, gates=gates)
 

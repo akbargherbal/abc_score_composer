@@ -70,7 +70,8 @@ writes all four pages.
    {"id": "B1", "role": "spine", "text": "..."},
    {"id": "B2", "role": "example", "text": "...", "checkable": "..."}],
  "style_terms": [
-   {"term": "melismatic", "status": "kept", "target": "melisma"},
+   {"term": "melismatic", "status": "kept", "target": "melisma",
+    "why": "the long vowels open into turns"},
    {"terms": ["massive choir", "symphonic metal"], "status": "adapted",
     "target": "call_response",
     "why": "two voices cannot carry a choir; the answer line does"},

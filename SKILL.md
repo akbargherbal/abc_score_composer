@@ -128,11 +128,11 @@ Every song lives in one folder. Run the steps in order.
    alone and why. Rerun affected tools within three passes. It never blocks packaging
    and no report row is a gate.
 
-7. Package and report the absolute path:
-   `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`.
-
-   Delivery packages default slots and compact `report.json`; no owner
-   pages or formal plan. Slots: `references/package.md`.
+7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
+   `import`/`record --out` appends), then
+   `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`
+   and report its absolute path. Default slots and compact `report.json`;
+   slots: `references/package.md`.
 
 ## Worked half-line
 
@@ -171,14 +171,14 @@ Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
 - You write form/tempo, pitches, named rhythm cells and rests, and the
   second-voice cells/map. Tools count, expand, format and check; missing
   creative fields stop with a named fix.
-- The brief owns parameters; form plan owns form. Never edit `song.abc`.
-- `write_ins.py` expands `ins.json`; the second voice must play. Audit is a
-  report, not a gate. Similarity is never a target or a gate.
-- `source.json` owns saved words; `provenance.json` owns reuse receipts. The
-  corpus is source material: copy, adapt and record reuse.
-- Stdlib only. `abc2midi` is optional: when present it gates notation; when
-  absent the card says `NOTATION not checked (abc2midi missing)`. Do not
-  install packages; a local host that wants the check follows the README.
+- The brief owns parameters, form plan owns form; never edit `song.abc`.
+- `write_ins.py` expands `ins.json`; the second voice must play. Audit and
+  similarity are reports, not gates.
+- `source.json` owns saved words; `provenance.json` records reuse receipts.
+  Source material may be copied, adapted, recorded.
+- Stdlib only. `abc2midi` is optional: present gates notation; absent prints
+  `NOTATION not checked (abc2midi missing)`. Do not install packages; the
+  README explains the optional check.
 
 **References:** `references/package.md` (slots), `references/arrangement.md`
 (form, melody, second voice, audit), `references/inputs.md` (values),

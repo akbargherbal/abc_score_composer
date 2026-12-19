@@ -28,7 +28,7 @@ the form. Chord symbols are optional and unused.
 | `flag_exceptions` | A declared trait the owner accepts: `[{"flag":"<verbose flag>","reason":"why"}]`. Prints `ACCEPTED` in the JSON/verbose card; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
 | `breath_beats` | Explicit trailing breath, honoured as written; no room gives a non-blocking `breath_space` note and leaves notes unchanged. |
-| `provenance` | Optional list of source-use receipts. The compiler copies it to the report; `package_out.py` reads the same list from `provenance.json` in slot 14. It never blocks a score. |
+| `provenance` | Source-use receipts (`provenance.json` is a required delivery slot; create it with `corpus_use.py init <song-dir>` as `[]` when nothing was reused, and `import`/`record --out` appends receipts). The compiler copies it to the report; content is never judged and never blocks a score, only the slot must exist. |
 
 Provenance entries are receipts, not verdicts:
 

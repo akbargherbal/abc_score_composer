@@ -103,3 +103,15 @@ def test_raw_paste_with_lyrics_heading_and_ambiguous_paste(tmp_path):
     assert p.returncode == 2
     assert not (song2 / "lyrics.txt").exists()
     assert not (song2 / "style.txt").exists()
+
+
+def test_plain_lyrics_heading_before_separator_is_stripped_from_style(tmp_path):
+    paste = "Maqam Ajam, 2/4, oud\nLyrics:\n---\n[Verse 1]\nيا ليل\n"
+    inp = tmp_path / "input.txt"
+    inp.write_bytes(paste.encode("utf-8"))
+    song = tmp_path / "song"
+    p = run(SAVE, str(song), "--from", str(inp))
+    assert p.returncode == 0, p.stderr
+    assert (song / "style.txt").read_text(encoding="utf-8") == "Maqam Ajam, 2/4, oud\n"
+    assert (song / "lyrics.txt").read_text(encoding="utf-8") == "[Verse 1]\nيا ليل\n"
+    assert hashlib.sha256(inp.read_bytes()).hexdigest() == hashlib.sha256(paste.encode("utf-8")).hexdigest()

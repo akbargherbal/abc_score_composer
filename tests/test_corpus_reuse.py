@@ -237,5 +237,33 @@ class NoDiscouragingLineTests(unittest.TestCase):
             self.assertNotIn(phrase, p.stdout.lower())
 
 
+def test_init_writes_empty_provenance_and_keeps_existing_receipts():
+    with tempfile.TemporaryDirectory() as tmp:
+        song = os.path.join(tmp, "song")
+        os.makedirs(song)
+        p = run([CORPUS_TOOL, "init", song], check=True)
+        path = os.path.join(song, "provenance.json")
+        assert load(path) == []
+        entry = [{"line": "verse_1.L1", "kind": "phrase", "phrase_id": "P001",
+                  "source_id": "suno-0031.abc", "source_bars": [63, 64],
+                  "adaptation": "new ending"}]
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(entry, f)
+        p = run([CORPUS_TOOL, "init", song], check=True)
+        assert load(path) == entry
+
+
+def test_missing_provenance_error_names_init_fix():
+    with tempfile.TemporaryDirectory() as tmp:
+        song = make_song(tmp)
+        os.remove(os.path.join(song, "provenance.json"))
+        out = os.path.join(tmp, "out.zip")
+        p = run([PACKAGER, "--song-dir", song, "-o", out])
+        assert p.returncode != 0
+        assert "provenance.json" in p.stderr
+        assert "corpus_use.py init" in p.stderr
+        assert not os.path.exists(out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
