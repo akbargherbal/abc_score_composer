@@ -554,9 +554,13 @@ the arrangement better than the model. This is worth testing, not assuming.
   validation copy). Row 17 done (validate rerun 0.44 s, report byte-identical;
   song_state.py verify 0.07 s, exit 0; verify is presence-only: no hash check
   against 15_trace.jsonl, no report.json ok check; tampered zip member still
-  passes; status.json/RUN.md absent is expected). Next pending row: 18
-  Finish. Notes and repair candidates:
-  `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§9).
+  passes; status.json/RUN.md absent is expected). Row 18 done (done requires
+  status.json from step 2; direct run on a zip-restored folder exits 1
+  "missing status.json; run start first"; after start/stage/attempt rebuilt,
+  done exits 0 in 0.07 s, writes status.json 372 B + RUN.md 440 B with the
+  brief's assumed key/maqam/tempo; out.zip unchanged). ALL 18 ROWS DONE
+  (2026-12-19). Evidence and repair notes: `research/NOTES_ARRANGEMENT_0.3.13.md`
+  (§1–§9). Next: owner's repair plan.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
