@@ -5,7 +5,7 @@ observations kept so they are not lost when the owner writes the 0.3.14 repair
 plan. Branch `research` is documentation-only.
 
 Source of the trace: matching DeepSeek package
-`research/redo_982e3dca/samples/deepseek/out.zip`, steps 1–12 of
+`research/redo_982e3dca/samples/deepseek/out.zip`, steps 1–14 of
 `research/WORKFLOW_0.3.13.md`. Reference `y` stays at
 `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` and is a quality
 direction, not a note template.
@@ -164,6 +164,13 @@ Ordered by leverage, not by effort.
    0.3.14, require explicit rests and varied rhythm cells inside the 4-bar
    boxes. This treats the symptom; it does not remove the uniform box.
 
+8. **Leap/octave report row (§9).** `validate_and_inspect` and `audit_score`
+   already print `step_ratio`/`leap_ratio`/`repeat_ratio`; they do not flag a
+   single interval of an octave or more, so 44 octave-marker slips passed
+   `--strict`. A report row (never a gate) such as "largest leap, count of
+   leaps >= 8 st, and the bars where they occur" would surface the slips at
+   step 14 without ranking taste.
+
 Related reading (not evidence for this song): the line-box family of bugs in
 `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` on `main`.
 
@@ -229,3 +236,33 @@ current run and must pass the same commands the model is told to run
 `audit_score`); stale or non-executable examples are deleted, not annotated.
 A short docs check (run the examples, fail on drift) is the natural way to keep
 this rule from rotting, but it is a plan item, not something this branch does.
+
+---
+
+## 9. Compile: faithful serializer, no musical check (step 14, 2026-12-19)
+
+`compile_abc.py` was reproduced on the packaged inputs in 0.18 s / 23 MB; all
+three outputs (`09_song.abc`, `10_song.report.json`,
+`11_song.validation.abc`) are byte-identical to the package. `--strict` exits
+clean: `ok: true`, 0 errors, 0 warnings, 130/130 bar sums, 532 vocal notes,
+324 instrument notes, 385/385 syllables, 28/28 lines.
+
+What it owns: degrees and beats to ABC notation, key spelling, chords, voice
+alignment, bar sums, grid fit, syllable attachment. What it never does:
+choose a note, filter pitches to the maqam, compare intervals, or judge
+repetition. That is why the step-11 octave slips (44 within-line leaps of
+>= 8 st in 13 lines; 43 of 10 st, 1 of 11 st; 46 in 33 bars when cross-line
+jumps are included) survive compile and `--strict` untouched and become
+literal ABC (e.g. `intro.L1` bar 7 `c2D2c4` = C5-D4-C5).
+
+Two small factual notes for the repair plan:
+
+- `line_map` in the compile report already contains everything needed to see
+  the uniform form: 26 lines of 4 bars + 2 intro lines of 3 bars, and
+  `leftover_beats` 1.5 on 26 lines and 1.0 on 4. The data is there; nothing
+  reads it.
+- The delivered runtime ABC labels all three verses `% verse` and both
+  interludes `% interlude`, so the file does not name its own sections (the
+  report keeps the ids). The runtime file also has no words by design; words
+  live in the validation copy only. The inspector reports 129 bars because it
+  trims the final full-rest bar as the native stop bar; the file has 130.

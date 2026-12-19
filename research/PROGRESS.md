@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18 (session closed)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: workflow trace steps 1–13 (docs-only); session closed
-Next: WORKFLOW_0.3.13 step 14 — Compile (DeepSeek matching package trace). Resume protocol: `git fetch`, read `research/WORKFLOW_0.3.13.md` row 13 and `research/NOTES_ARRANGEMENT_0.3.13.md`, then run step 14.
+Next: WORKFLOW_0.3.13 step 15 — Inspect + audit (DeepSeek matching package trace). Resume protocol: `git fetch`, read `research/WORKFLOW_0.3.13.md` row 14 and `research/NOTES_ARRANGEMENT_0.3.13.md`, then run step 15.
 
 ## Workstreams
 
@@ -53,3 +53,5 @@ SKILL.md role in step 13 (2026-12-18): line 15 forbids a scale walk; docs exampl
 Example rule (owner, 2026-12-18): examples are either correct or removed, never kept wrong. Added §8 to `research/NOTES_ARRANGEMENT_0.3.13.md` auditing the three step-13 examples: arrangement.md ins.json snippet (partial map + answer on whole line-end bar; agent answer = example motif), vocal_craft gap example (right idea, old inline format not expressible in ins/1), assets craft model (passes 5 craft checks but fails HARD maqam and 6/8 FEEL on fresh audit). Repair plan must regenerate examples and check them with the same commands.
 
 Session closed 2026-12-18: workflow trace steps 1–13 recorded and pushed; stopped before step 14. Evidence and repair notes in `research/NOTES_ARRANGEMENT_0.3.13.md` §1–§8. No code/skill/gate/release changed; last suite result 642 passed, 7 skipped, 33 subtests passed in 155.52 s (unchanged). Next session: step 14 — Compile.
+
+Step 14 compile: reproduced compile_abc.py in 0.18 s / 23 MB; 09_song.abc, 10_song.report.json and 11_song.validation.abc byte-identical to package. ok true, 0 errors, 0 warnings, strict passes. 130 bars both voices, 532 vocal + 324 ins notes, melisma 1.382, range Eb3-Eb5 (24 st), 385/385 syllables, 28/28 lines. Runtime ABC has no word rows (words in validation copy). line_map again shows 26x4-bar + 2x3-bar boxes, leftover 1.5/1.0 beats each line; 44 within-line octave-marker leaps (>=8 st) pass strict because no tool checks intervals; `% verse` collapses verse_1/2/3 labels; inspector will trim the final full-rest bar (130 file bars -> 129 metric bars). Next row: 15 Inspect + audit.
