@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.13"
+version: "0.3.14"
 description: >-
   Compose a complete two-voice Arabic song score from a lyrics-and-style
   brief. The model writes the small creative choices (form, melody, rhythm,

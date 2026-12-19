@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.14`
 Plan: `docs/PLAN_0.3.14.md`
-Last updated: 2026-12-19   Tests: 676 passed, 7 skipped, 37 subtests passed (targeted W8 docs/roles/default tests green) (without `abc2midi`)
-Last: W8 optional one-pass review note documented and contract-tested before packaging.
-Next: W9 release build, deterministic acceptance, suite twice and tag `v0.3.14`.
+Last updated: 2026-12-19   Tests: 681 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
+Last: W9 release 0.3.14 built, deterministic acceptance recorded, suite green twice.
+Next: complete; tagged `v0.3.14`.
 
 The 0.3.13 page is `docs/archive/PROGRESS_0.3.13.md`.
 
@@ -19,4 +19,4 @@ The 0.3.13 page is `docs/archive/PROGRESS_0.3.13.md`.
 - [x] W6 examples and docs: correct or remove every example
 - [x] W7 delivery integrity: verbatim input, history, verify hashes, section labels
 - [x] W8 review pass: one plain note before packaging, no gate
-- [ ] W9 release build, acceptance and tag `v0.3.14`
+- [x] W9 release build, acceptance and tag `v0.3.14`
