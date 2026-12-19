@@ -502,7 +502,11 @@ def main():
         fill = json.load(open(fill_path, encoding="utf-8"))
         brief = json.load(open(brief_path, encoding="utf-8"))
         spec = json.load(open(ins_path, encoding="utf-8"))
-        m = (brief["parameters"].get("maqam") or "kurd").lower()
+        raw_maqam = brief["parameters"].get("maqam")
+        if not isinstance(raw_maqam, str) or not raw_maqam.strip():
+            raise InsError("[missing_maqam] brief.json parameters.maqam is "
+                           "missing; set it in brief.json before write_ins.py")
+        m = raw_maqam.strip().lower()
         if m not in MAQAM:
             raise InsError("unknown maqam %s" % m)
         meter = str(brief["parameters"].get("meter") or "4/4")

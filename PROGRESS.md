@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.16`
 Plan: `docs/PLAN_0.3.16.md`
-Last updated: 2026-12-19   Tests: 687 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
-Last: W1 input, example and package truth: `Lyrics:` heading stripped from style, paper.md kept example fixed, `corpus_use.py init` + provenance error/rule consistent; composer step sentence moved to W7 docs sweep so template stays green.
-Next: W2 — tool truth: budget message, no silent maqam, real menu, contracts (M04, M06, M07, M08).
+Last updated: 2026-12-19   Tests: 690 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
+Last: W2 tool truth: budget message matches priced trade, missing maqam fails `[missing_maqam]`, `arrange.py options` builds poem-derived forms/interludes (no presets; `--form`), step-local contract keys in SKILL.md.
+Next: W3 — melody durations and one clock (M03, M09, key check).
 
 The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 
@@ -12,7 +12,7 @@ The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 
 - [x] W0 baseline: branch, `pre-0.3.16`, plan/progress, suite baseline
 - [x] W1 input, example and package truth: M01, M02, M05
-- [ ] W2 tool truth: budget message, no silent maqam, real menu, contracts (M04, M06, M07, M08)
+- [x] W2 tool truth: budget message, no silent maqam, real menu, contracts (M04, M06, M07, M08)
 - [ ] W3 melody durations and one clock: M03, M09, key check
 - [ ] W4 honest observations and no inverted targets: Q01, Q02, Q04, Q06, Q07, Q08, Q10
 - [ ] W5 craft cards, decision record, written reasons, breath and second voice

@@ -23,7 +23,7 @@ Usage:
 
 The room table always holds the scan's bars_needed.  The clock is paid by
 tempo, never by cutting a line's bars.  If no tempo in the range fits, widen
-the range and record why; do not cut the words.
+the range and record why; never cut the words silently.
 """
 
 from __future__ import annotations
@@ -242,8 +242,11 @@ def print_card(budget: dict, out: str | None) -> None:
             print(f"[budget] no tempo in {tempo_text(lo)}-{tempo_text(hi)} "
                   f"fits the {budget['ceiling_seconds']} s owner ceiling at "
                   f"{budget['bars_needed']} bars.")
-            print("[budget] widen the tempo range with a recorded reason; "
-                  "do not cut bars to fit the ceiling.")
+            print("[budget] no tempo in range fits: widen the tempo range, "
+                  "accept an explicitly priced shorter_line trade naming "
+                  "each cut line and cost, or raise the ceiling only with "
+                  "the owner's approval; never silently cut bars or delete "
+                  "a breath.")
     if out:
         print(f"[budget] wrote {out}")
 

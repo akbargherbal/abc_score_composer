@@ -134,6 +134,20 @@ class SkillMdContractTests(unittest.TestCase):
                        "3-plus-1", "change the bar count"):
             self.assertNotIn(phrase, self.text, phrase)
 
+
+    def test_step_local_contract_keys_are_named(self):
+        for phrase in ("min_seconds", "bar_budget", "style_terms", "where",
+                       "assumptions", "line_bars", "shorter_line",
+                       "beats_per_syllable", "rhythm_cells", "pitches",
+                       "sections", "density", "rest_bars", "vocal_gaps"):
+            self.assertIn(phrase, self.text, phrase)
+
+    def test_step_local_contracts_are_not_only_at_the_end(self):
+        loop = self.text.split("## Worked half-line", 1)[0]
+        for phrase in ("style_terms` rows", "shorter_line", "rhythm_cells",
+                       "rest_bars"):
+            self.assertIn(phrase, loop, phrase)
+
     def test_frontmatter_matches_VERSION(self):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
             version = f.read().strip()

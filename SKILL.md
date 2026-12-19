@@ -41,9 +41,14 @@ Every song lives in one folder. Run the steps in order.
      --out <song-dir>/budget.json
    ```
 
-   `brief.json` has `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
-   and the style ledger. Use `meter`, never `metre`. The owner maximum is the
-   one hard `ceiling_seconds`; the lyric window is informational. A failed fit
+   `brief.json`: `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
+   (`min_seconds`, `max_seconds`, `ceiling_seconds`, `natural_seconds`,
+   `bar_budget`), `spine`, `lines` (`id`, `role`, `text`), `targets`,
+   `style_terms` rows (`term` or `terms`, `status` kept/adapted/scheduled/
+   dropped, `target`, `where`, `why`, `replaced_by`; kept needs target number,
+   every row needs `where` or `why`), `assumed` + `assumptions` (`field`,
+   `value`, `why`). Use `meter`, never `metre`. The owner maximum is the one
+   hard `ceiling_seconds`; the lyric window is informational. A failed fit
    prints one `TRADE` card: widen range, longer ceiling, or priced lines.
 
 3. Get the computed form and tempo options, then choose. `arrange.py options`
@@ -54,12 +59,13 @@ Every song lives in one folder. Run the steps in order.
      --tempo-min 90 --tempo-max 115 --max-seconds 299
    ```
 
-   Read `arrangement_options.json` (sections, per-line floors, tempos,
+   Read `arrangement_options.json` (poem sections, per-line floors, tempos,
    prices), then write `arrangement.json`: `sections` (`id`, `name`, `kind`,
-   `cue`, `lines` and a per-line `line_bars` map, or `bars`), `meter`, `tempo`,
-   `tempo_min`, `tempo_max`, `step`, `max_seconds`. A line below its floor needs
-   `"trade": {"kind": "shorter_line", ..., "line_bars": {...}, "cost": ...}`;
-   prefer no trade when one fits. Then run:
+   `cue`, `lines` as `[first,last]` + `line_bars` map keyed by every line id,
+   or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`,
+   `max_seconds`. A line below its floor needs `"trade": {"kind":
+   "shorter_line", "reason": "...", "line_bars": {...}, "cost":
+   {"beats_per_syllable": ...}}`; prefer no trade when one fits. Then run:
 
    ```bash
    python3 <skill>/scripts/arrange.py apply --song-dir <song-dir> --engine <skill>
@@ -77,12 +83,12 @@ Every song lives in one folder. Run the steps in order.
    prints an options card only: degrees, syllable/bar boxes, breath
    opportunities, one current `melody/2` cell with explicit rests, returned-line
    advice; it writes no `melody.json`. Write `melody.json` (`schema:
-   "melody/2"`): named `rhythm_cells` with explicit durations and rests, and
-   one pitch per scanned syllable per line (nested list = melisma). A cell uses
-   one duration per sung pitch group, `|` between bars and `r:<beats>` for a
-   rest; a one-bar cell repeats when it fits. No `A`/`B`/`C` labels or default
-   length, breath or ending. Vary a returned line’s register, rhythm, ending or
-   answer.
+   "melody/2"`): `rhythm_cells` map name -> cell string (one duration per sung
+   pitch group, `|` between bars, `r:<beats>` rest; every bar sums to the
+   meter; a one-bar cell repeats when it fits); `lines` map line id ->
+   `{"rhythm": cell_name, "pitches": [...]}` with one pitch per scanned
+   syllable (nested list = melisma). No `A`/`B`/`C` labels or default length,
+   breath or ending. Vary a returned line’s register, rhythm, ending or answer.
 
 5. Fill, write the second voice, compile, inspect and audit:
 
@@ -96,10 +102,11 @@ Every song lives in one folder. Run the steps in order.
    `author_fill.py` expands your cells, checks duration counts against sung
    pitch groups and every bar sum, inserts no rest, and writes `@line:a-b`.
 
-   Write `ins.json` (`schema: "ins/2"`): a `cells` map (at least two named
-   cells) and one rule per section (`cell`, `on`, `density`, optional
-   `rest_bars`; `on`: `all`, `instrumental`, `line_ends`, `line_heads`,
-   `none`, `vocal_gaps`). No built-ins or defaults. Run:
+   Write `ins.json` (`schema: "ins/2"`): `cells` map of at least two named
+   cells (cell string or bar strings) and `sections` rules per skeleton
+   section (`cell`, `on`: `all`, `instrumental`, `line_ends`, `line_heads`,
+   `none`, `vocal_gaps`; `density` 1–4; optional `rest_bars` list). No
+   built-ins or defaults. Run:
 
    ```bash
    python3 <skill>/scripts/write_ins.py --song-dir <song-dir>

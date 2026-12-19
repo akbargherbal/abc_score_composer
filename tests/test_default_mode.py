@@ -147,6 +147,22 @@ class CompactReportTests(unittest.TestCase):
                                 for row in data["targets"]))
 
 
+def test_missing_maqam_is_named_not_silently_kurd(tmp_path):
+    song = tmp_path / "song"
+    song.mkdir()
+    (song / "brief.json").write_text('{"parameters": {"meter": "4/4"}}', encoding="utf-8")
+    for name in ("lyrics_scan.json", "blueprint_skeleton.json", "form_plan.json",
+                 "fill.json", "ins.json"):
+        (song / name).write_text("{}", encoding="utf-8")
+    p = run([os.path.join(SCRIPTS, "sketch_melody.py"), "--song-dir", str(song)])
+    assert p.returncode != 0
+    assert "[missing_maqam]" in p.stderr
+    assert "kurd" not in p.stdout.lower()
+    p = run([os.path.join(SCRIPTS, "write_ins.py"), "--song-dir", str(song)])
+    assert p.returncode != 0
+    assert "[missing_maqam]" in p.stderr
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

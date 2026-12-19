@@ -218,6 +218,9 @@ class BudgetTests(unittest.TestCase):
             self.assertNotIn("density waiver", p.stdout + p.stderr)
             self.assertIn("no tempo in 85-95 fits the 265 s owner ceiling at "
                           "120 bars", p.stdout)
+            self.assertIn("priced shorter_line trade", p.stdout)
+            self.assertIn("never silently cut bars or delete a breath", p.stdout)
+            self.assertNotIn("do not cut bars", p.stdout)
 
     def test_the_baghdad_reproduction_at_0975_recommends_105_bpm(self):
         with tempfile.TemporaryDirectory() as tmp:

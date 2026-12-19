@@ -73,8 +73,11 @@ def main():
                                   encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         sys.exit("[melody] cannot read the song inputs: %s" % exc)
-    maqam = (a.maqam or (brief.get("parameters") or {}).get("maqam")
-             or "kurd").lower()
+    raw_maqam = a.maqam or (brief.get("parameters") or {}).get("maqam")
+    if not isinstance(raw_maqam, str) or not raw_maqam.strip():
+        sys.exit("[missing_maqam] brief.json parameters.maqam is missing; "
+                 "set it in brief.json before sketch_melody.py")
+    maqam = raw_maqam.strip().lower()
     if maqam not in MAQAM:
         sys.exit("[melody] unknown maqam %s; options: %s"
                  % (maqam, ", ".join(sorted(MAQAM))))

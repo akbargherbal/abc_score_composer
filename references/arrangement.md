@@ -25,13 +25,14 @@ python3 scripts/arrange.py options --song-dir song \
 python3 scripts/arrange.py apply --song-dir song --engine .
 ```
 
-`options` computes every fitting preset/knob combination, with per-line
-`line_bars` maps and the actual seconds at each tempo. It writes
-`arrangement_options.json` with real line floors, candidate sections, total
-bars including instrumental bars, the tempo table, and shorter-line prices per
+`options` builds every fitting combination from the poem's own section tags and
+line map (not a fixed preset or chorus recipe), with per-line `line_bars` maps
+and the actual seconds at each tempo. It writes `arrangement_options.json`
+with `poem_sections`, real line floors, candidate sections, total bars
+including instrumental interludes, the tempo table, and shorter-line prices per
 line. It includes at least one no-trade option whenever one fits the hard
-ceiling, writes no `arrangement.json` and selects no default. Use `--preset` as
-a filter (`all` is the default, or one of `plain`, `epic_arc`). The owner
+ceiling, writes no `arrangement.json` and selects no default. Use `--form` as
+a filter (`all` is the default, `poem` or `poem_interludes`). The owner
 maximum is the one hard ceiling; the lyric window is informational only.
 
 The model writes `arrangement.json`. It may pick one option or write another

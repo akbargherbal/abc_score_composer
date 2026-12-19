@@ -134,18 +134,19 @@ def build_pipeline(tmp):
     assert p.returncode == 0, p.stdout + p.stderr
     opts = load(os.path.join(song, "arrangement_options.json"))
     no_trade = [o for o in opts["options"]
-                if o["preset"] == "epic_arc" and not o["requires_trade"]
+                if o["form"] == "poem_interludes"
+                and not o["requires_trade"]
                 and o["instrumental_bars"] > 0]
     assert no_trade
     chosen = next((o for o in no_trade if o["total_bars"] == 152),
                   no_trade[0])
     spec = {
-        "schema": "arrangement/1", "preset": chosen["preset"],
-        "meter": opts["meter"], "tempo": 123,
+        "schema": "arrangement/1", "form": chosen["form"],
+        "meter": opts["meter"], "tempo": 124,
         "tempo_min": opts["tempo_min"], "tempo_max": opts["tempo_max"],
         "step": opts["step"], "max_seconds": opts["max_seconds"],
         "sections": json.loads(json.dumps(chosen["sections"])),
-        "note": "Deterministic acceptance: no-trade fit at 123 BPM.",
+        "note": "Deterministic acceptance: no-trade fit at 124 BPM.",
     }
     dump(os.path.join(song, "arrangement.json"), spec)
     p = run([os.path.join(SCRIPTS, "arrange.py"), "apply",
