@@ -1,23 +1,21 @@
-# abc-score-writer 0.3.15: progress
+# abc-score-writer 0.3.16: progress
 
-Branch: `release/0.3.15`
-Plan: `docs/PLAN_0.3.14.md`
-Last updated: 2026-12-19   Tests: 683 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
-Last: 0.3.15 hotfix: score_metrics.py added to the runtime allowlist, guard test added, artifacts rebuilt.
-Next: complete; suite green, tag `v0.3.15`.
+Branch: `release/0.3.16`
+Plan: `docs/PLAN_0.3.16.md`
+Last updated: 2026-12-19   Tests: 683 passed, 7 skipped, 37 subtests passed (baseline on `pre-0.3.16`, without `abc2midi`)
+Last: W0 baseline: branch `release/0.3.16`, tag `pre-0.3.16`, plan and progress page; archive 0.3.15 page.
+Next: W1 — input, example and package truth (M01, M02, M05).
 
-The 0.3.13 page is `docs/archive/PROGRESS_0.3.13.md`.
+The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 
-## 0.3.14 — repair the v0.3.13 workflow gaps
+## 0.3.16 — honest mechanics, craft standards and an independent judge
 
-- [x] W0 baseline: branch, `pre-0.3.14`, plan/progress
-- [x] W1 lines/clock: per-line `line_bars`, honest options, one hard ceiling
-- [x] W2 brief gate: source words, style ledger, assumptions, duration; package runs it
-- [x] W3 breath guidance: default line card, explicit rests, model-written
-- [x] W4 second voice `ins/2`: named cells, section rules, `vocal_gaps`
-- [x] W5 honest measurement: leap report, call-response, observation rows, audit labels
-- [x] W6 examples and docs: correct or remove every example
-- [x] W7 delivery integrity: verbatim input, history, verify hashes, section labels
-- [x] W8 review pass: one plain note before packaging, no gate
-- [x] W9 release build, acceptance and tag `v0.3.14`
-- [x] 0.3.15 hotfix: runtime allowlist carries `score_metrics.py`; artifacts rebuilt
+- [x] W0 baseline: branch, `pre-0.3.16`, plan/progress, suite baseline
+- [ ] W1 input, example and package truth: M01, M02, M05
+- [ ] W2 tool truth: budget message, no silent maqam, real menu, contracts (M04, M06, M07, M08)
+- [ ] W3 melody durations and one clock: M03, M09, key check
+- [ ] W4 honest observations and no inverted targets: Q01, Q02, Q04, Q06, Q07, Q08, Q10
+- [ ] W5 craft cards, decision record, written reasons, breath and second voice
+- [ ] W6 independent judge and definition of done
+- [ ] W7 documentation, examples and contracts sweep
+- [ ] W8 release build, deterministic acceptance, owner three-model rerun, tag `v0.3.16`
