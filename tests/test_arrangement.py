@@ -348,6 +348,28 @@ class ArrangeOptionsTests(unittest.TestCase):
                     self.assertEqual(used, list(range(1, count + 1)),
                                      (count, form))
 
+    def test_options_accepts_2_4_and_requires_a_meter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp, ANTARA)
+            p = run([ARRANGE, "options", "--song-dir", song,
+                     "--tempo-min", "60", "--tempo-max", "120",
+                     "--max-seconds", "300", "--meter", "2/4"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            opts = load(os.path.join(song, "arrangement_options.json"))
+            self.assertEqual(opts["meter"], "2/4")
+            row = opts["options"][0]
+            tempo = row["tempo_table"][0]
+            expected = row["total_bars"] * 2 * 60.0 / tempo["tempo"]
+            self.assertAlmostEqual(tempo["seconds"], round(expected, 1), places=1)
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp, ANTARA)
+            brief = load(os.path.join(song, "brief.json"))
+            brief["parameters"].pop("meter")
+            dump(os.path.join(song, "brief.json"), brief)
+            p = options_for(song)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("meter", p.stderr)
+
 
 class ArrangeApplyTests(unittest.TestCase):
     def test_apply_retags_words_keeps_words_and_carries_per_line_map(self):
@@ -618,8 +640,8 @@ class AuditTests(unittest.TestCase):
     def test_profile_asset_and_override(self):
         profile = load(PROFILE)
         self.assertEqual(profile["schema"], "benchmark_profile/1")
-        self.assertIn("feel", profile)
-        self.assertIn("chorus_lift_min_st", profile["feel"])
+        self.assertNotIn("feel", profile)
+        self.assertIn("legacy_note", profile)
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp, REVIEW)
             suggest_and_apply(song)
@@ -639,13 +661,14 @@ class AuditTests(unittest.TestCase):
                      "-o", os.path.join(song, "song.abc")])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             strict = load(PROFILE)
-            strict["feel"]["chorus_lift_min_st"] = 99
+            strict["hard"]["duration_margin"] = 1.0
             custom = os.path.join(tmp, "profile.json")
             dump(custom, strict)
             p = run([AUDIT, os.path.join(song, "song.abc"), "--profile",
                      custom, "--maqam", "kurd"])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            self.assertNotIn("8/8", p.stdout)
+            self.assertNotIn("FEEL", p.stdout)
+            self.assertIn("OBSERVATIONS (not targets)", p.stdout)
 
     def test_hard_fail_checks_every_file_and_brief_warns_dropped(self):
         with tempfile.TemporaryDirectory() as tmp:

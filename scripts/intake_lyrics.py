@@ -239,7 +239,10 @@ def parse_style(block: str, profile: dict | None,
     target_defaults = (target or {}).get("defaults") or {}
     if style["tempo_hint"] is not None:
         style["tempo_default"] = int(style["tempo_hint"])
-    style["meter_default"] = target_defaults.get("meter") or "4/4"
+    meter_match = re.search(r"\b(\d+)/(\d+)\b", raw)
+    style["meter_default"] = (
+        meter_match.group(0) if meter_match
+        else (target_defaults.get("meter") or "2/4"))
     return style
 
 
@@ -948,7 +951,7 @@ def build_skeleton(out: dict, form_plan: dict,
     meta = {
         "key": key,
         "maqam": (style.get("maqam") or "").lower() or None,
-        "meter": style.get("meter_default") or "4/4",
+        "meter": style.get("meter_default") or "2/4",
         "tempo": tempo_value if tempo_value is not None else PLACEHOLDER_TEMPO,
         "vocal_octave": 0,
         "targets": dict(targets or {}),
@@ -983,7 +986,7 @@ def style_from_params(params: dict) -> dict:
         "mood_tags": [],
         "vocal_forward": False,
         "tempo_default": tempo_value,
-        "meter_default": str(params.get("meter") or "4/4"),
+        "meter_default": str(params.get("meter") or "2/4"),
         "suggested_key": str(params.get("key") or "Dm"),
         "tempo_placeholder": tempo_value is None,
     }
@@ -1166,7 +1169,7 @@ def scan_mode(args) -> int:
     params = brief.get("parameters") or {}
     style = style_from_params(params)
     tempo = int(style.get("tempo_default") or PLACEHOLDER_TEMPO)
-    meter = style.get("meter_default") or "4/4"
+    meter = style.get("meter_default") or "2/4"
 
     sections, line_records = read_lyrics(text, tempo)
     letters_total = sum(int(r.get("letters") or 0) for r in line_records)
@@ -1517,7 +1520,7 @@ def main() -> int:
     assign_roles(sections, line_records, tempo, wide_grid)
 
     # The score length is reported, not enforced: the form plan owns the form.
-    meter_text = style.get("meter_default") or "4/4"
+    meter_text = style.get("meter_default") or "2/4"
     bars_before = sum(_section_total_bars(s) for s in sections)
     win_status = window_status(letters_total)
     win = window(letters_total)

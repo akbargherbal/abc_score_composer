@@ -230,8 +230,9 @@ class DefaultWorkflowTests(unittest.TestCase):
             self.assertEqual(report["word_table"][0]["text"], "قلبي")
             self.assertTrue(any(row["status"] == "below"
                                 for row in report["craft"]))
-            self.assertTrue(any(row["status"] == "below"
-                                for row in report["targets"]))
+            self.assertEqual(report["targets"], [])
+            self.assertIn("behavior", report)
+            self.assertIn("call_response_breakdown", report)
             self.assertIn("prosody", report)
             self.assertIn("12_report.json", report["package_slots"])
             # Package has default slots and no owner pages or paper plan.

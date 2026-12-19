@@ -294,7 +294,10 @@ def cmd_options(a):
     brief = load_json(os.path.join(sd, "brief.json"), {}) or {}
     params = brief.get("parameters") or {}
     duration = brief.get("duration") if isinstance(brief.get("duration"), dict) else {}
-    meter = a.meter or params.get("meter") or "4/4"
+    meter = a.meter or params.get("meter")
+    if not meter:
+        sys.exit("[arrange] brief.json parameters.meter is missing; choose a "
+                 "meter (for example 2/4 or 4/4) before running options")
     max_seconds = a.max_seconds
     if max_seconds is None:
         max_seconds = (duration.get("ceiling_seconds")

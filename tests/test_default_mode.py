@@ -140,11 +140,9 @@ class CompactReportTests(unittest.TestCase):
             statuses = {row["test"]: row["status"]
                         for row in data["craft"]}
             self.assertIn("below", statuses.values())
-            self.assertTrue(data["targets"])
-            self.assertTrue(all(row["status"] in ("met", "below", "waived")
-                                for row in data["targets"]))
-            self.assertTrue(any(row["status"] == "below"
-                                for row in data["targets"]))
+            self.assertEqual(data["targets"], [])
+            self.assertIn("behavior", data)
+            self.assertIn("call_response_breakdown", data)
 
 
 def test_missing_maqam_is_named_not_silently_kurd(tmp_path):

@@ -42,7 +42,7 @@ def test_the_craft_example_passes_all_five_tests(tmp_path):
     p = run([os.path.join(SCRIPTS, "audit_score.py"), abc,
              "--max-seconds", "299", "--maqam", "kurd"])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "REFERENCE BANDS (observation, not target)" in p.stdout
+    assert "OBSERVATIONS (not targets)" in p.stdout
     assert "FEEL rows passed" not in p.stdout
 
 

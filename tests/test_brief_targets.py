@@ -117,14 +117,13 @@ def test_term_and_terms_together_fail():
         assert "not both" in p.stderr
 
 
-def test_a_kept_term_without_a_number_fails():
+def test_a_kept_observation_term_needs_no_number():
     with tempfile.TemporaryDirectory() as tmp:
         data = brief()
         data["targets"].pop("melisma")
         write(tmp, data)
-        p = check(tmp)
-        assert p.returncode == 1
-        assert "targets.melisma" in p.stderr
+        p = check(tmp, "--require-style", "--require-duration")
+        assert p.returncode == 0, p.stderr
 
 
 def test_adapted_without_a_target_is_valid_when_the_reason_names_the_substitute():
@@ -345,5 +344,6 @@ def test_the_doc_table_matches_the_code_table():
                 encoding="utf-8").read()
     for key, row in TARGETS.items():
         assert f"`{key}`" in text, key
-        assert f"{row['default']:g}" in text, key
+        assert row["default"] is None
         assert f"| {row['direction']} |" in text, key
+        assert "observation-only" in text

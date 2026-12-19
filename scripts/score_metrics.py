@@ -60,10 +60,12 @@ def instrument_onsets(i_bars: list[dict]) -> dict[int, list[float]]:
 
 
 def call_response(v_bars: list[dict], i_bars: list[dict]) -> dict:
-    """Measure answers to real vocal rest spans and separate silent bars.
+    """Report full-bar breath answers and in-bar gap answers separately.
 
-    A span is answered when an instrument note onset falls inside the span.
-    The metric is ``None`` when there are no spans; it is never a fake 1.0.
+    A gap is answered when an instrument onset falls inside the rest span.
+    Full-bar rest answers count bars where the singer is silent for the whole
+    bar and the instrument plays. Ratios are ``None`` when the count is zero;
+    no single ratio hides the other kind.
     """
     spans = vocal_gap_spans(v_bars)
     onsets = instrument_onsets(i_bars)
@@ -77,22 +79,23 @@ def call_response(v_bars: list[dict], i_bars: list[dict]) -> dict:
         if ok:
             answered += 1
     total = len(spans)
-    silent_bars = 0
-    silent_answered = 0
+    full_bars = 0
+    full_answered = 0
     for bv, bi in zip(v_bars, i_bars):
         if not bar_has_notes(bv):
-            silent_bars += 1
+            full_bars += 1
             if bar_has_notes(bi):
-                silent_answered += 1
+                full_answered += 1
     return {
         "spans": spans,
-        "span_count": total,
-        "answered_count": answered,
-        "call_response": (round(answered / total, 4) if total else None),
-        "vocal_silent_bars": silent_bars,
-        "silent_bar_answered": silent_answered,
-        "silent_bar_answer_ratio": (round(silent_answered / silent_bars, 4)
-                                    if silent_bars else None),
+        "in_bar_gap_count": total,
+        "in_bar_gap_answered": answered,
+        "in_bar_gap_answer_ratio": (round(answered / total, 4)
+                                    if total else None),
+        "full_bar_rest_count": full_bars,
+        "full_bar_rest_answered": full_answered,
+        "full_bar_answer_ratio": (round(full_answered / full_bars, 4)
+                                  if full_bars else None),
     }
 
 

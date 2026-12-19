@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.16`
 Plan: `docs/PLAN_0.3.16.md`
-Last updated: 2026-12-19   Tests: 695 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
-Last: W3 melody durations and one clock: melisma tokens never get `:0` (named early error), audit margin set to 1.0 (no hidden 297.5 s), validate compares the serialized file clock, SKILL/doc examples use 300 s, `set-param` keeps skeleton meta in step.
-Next: W4 — honest observations and no inverted targets (Q01, Q02, Q04, Q06, Q07, Q08, Q10).
+Last updated: 2026-12-19   Tests: 696 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
+Last: W4 honest observations and no inverted targets: call-response split into full-bar/in-bar ratios, behavior observation block in compact/verbose output, style behavior keys observation-only (no defaults/below), audit FEEL/reference bands removed, target_profile bands trimmed, 2/4 accepted and meter required in arrange.
+Next: W5 — craft cards, decision record, written reasons, breath and second voice.
 
 The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 
@@ -14,7 +14,7 @@ The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 - [x] W1 input, example and package truth: M01, M02, M05
 - [x] W2 tool truth: budget message, no silent maqam, real menu, contracts (M04, M06, M07, M08)
 - [x] W3 melody durations and one clock: M03, M09, key check
-- [ ] W4 honest observations and no inverted targets: Q01, Q02, Q04, Q06, Q07, Q08, Q10
+- [x] W4 honest observations and no inverted targets: Q01, Q02, Q04, Q06, Q07, Q08, Q10
 - [ ] W5 craft cards, decision record, written reasons, breath and second voice
 - [ ] W6 independent judge and definition of done
 - [ ] W7 documentation, examples and contracts sweep

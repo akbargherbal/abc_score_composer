@@ -36,7 +36,7 @@ def rows(craft):
 def test_the_baseline_numbers_are_reproducible():
     craft = craft_report()
     data = rows(craft)
-    assert data["melisma"]["value"] == 1.08
+    assert "melisma" not in data
     assert round(data["variation"]["value"], 2) == 0.65
     assert data["tessitura"]["status"] == "pass"
     assert data["climax"]["status"] == "pass"
@@ -56,7 +56,7 @@ def test_the_readback_reports_the_measured_lift():
     assert read_back["peak"]["bar"] == 45
 
 
-def test_the_five_tests_are_two_pass_and_four_fail():
+def test_the_five_tests_are_two_pass_and_three_fail():
     data = rows(craft_report())
     five = ("phrasing", "tessitura", "variation", "counterpoint", "climax")
     passed = [name for name in five if data[name]["status"] == "pass"]
@@ -64,7 +64,7 @@ def test_the_five_tests_are_two_pass_and_four_fail():
     assert passed == ["tessitura", "climax"]
     assert failed == ["phrasing", "variation", "counterpoint"]
     summary = craft_report()["summary"]
-    assert summary == {"pass": 3, "below": 4, "waived": 0}
+    assert summary == {"pass": 2, "below": 3, "waived": 0}
 
 
 def test_the_archive_matches_the_fixture():

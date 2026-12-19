@@ -47,10 +47,10 @@ and never block a package:
 - the five craft tests: `phrasing`, `tessitura`, `variation`, `counterpoint`,
   `climax`;
 - every declared style target and its `met` / `below` status;
-- reference bands, audit `REFERENCE BANDS (observation, not target)` rows,
-  p50s, corpus comparison, variety, pace and target edits;
+- reference bands, audit `OBSERVATIONS (not targets)` rows, p50s, corpus
+  comparison, variety, pace and target edits;
 - leap locations, suspected octave markers, rest/rhythm/repeated-line
-  observations and honest `call_response`;
+  observations, full-bar rest answers and in-bar gap answers;
 - prosody weights, metre match and rhythm settings;
 - waivers. A recorded waiver is shown as a note; a missing waiver is never a
   failure.

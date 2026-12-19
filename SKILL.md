@@ -36,8 +36,8 @@ Every song lives in one folder. Run the steps in order.
    python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics_working.txt \
      -o <song-dir>/lyrics_scan.json
    python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
-     --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 4/4 \
-     --max-seconds 300 --tempo-min 90 --tempo-max 115 --step 1 \
+     --scan <song-dir>/lyrics_scan.json --tempo 72 --meter 2/4 \
+     --max-seconds 300 --tempo-min 60 --tempo-max 150 --step 1 \
      --out <song-dir>/budget.json
    ```
 
@@ -45,11 +45,14 @@ Every song lives in one folder. Run the steps in order.
    (`min_seconds`, `max_seconds`, `ceiling_seconds`, `natural_seconds`,
    `bar_budget`), `spine`, `lines` (`id`, `role`, `text`), `targets`,
    `style_terms` rows (`term` or `terms`, `status` kept/adapted/scheduled/
-   dropped, `target`, `where`, `why`, `replaced_by`; kept needs target number,
-   every row needs `where` or `why`), `assumed` + `assumptions` (`field`,
-   `value`, `why`). Use `meter`, never `metre`. The owner maximum is the one
-   hard `ceiling_seconds`; the lyric window is informational. A failed fit
-   prints one `TRADE` card: widen range, longer ceiling, or priced lines.
+   dropped, `target`, `where`, `why`, `replaced_by`; the four behavior keys
+   are observation-only and kept needs no target number; every row needs
+   `where` or `why`), `assumed` + `assumptions` (`field`, `value`, `why`).
+   Choose meter and tempo from the poem and style (2/4 is normal; the example
+   uses 2/4 at 72 BPM; 4/4 is equally valid). Use `meter`, never `metre`. The
+   owner maximum is the one hard `ceiling_seconds`; the lyric window is
+   informational. A failed fit prints one `TRADE` card: widen range, longer
+   ceiling, or priced lines.
 
 3. Get the computed form and tempo options, then choose. `arrange.py options`
    prints and writes the fit table only; it picks no default form or tempo:
@@ -160,8 +163,8 @@ never a gate; never add notes to raise a melisma number. More:
 ## Gates
 
 Mechanical facts block delivery: fix the source, then rerun the tool. Craft
-rows, style targets, prosody and reference bands are reports; `below` never
-blocks `--strict` or packaging. One gate list: `references/gates.md`.
+rows, style observations, behavior rows, prosody and reference bands are
+reports; `below` never blocks `--strict` or packaging. One gate list: `references/gates.md`.
 
 ## Full review
 

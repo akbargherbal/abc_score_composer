@@ -2,9 +2,10 @@
 """The one table of style words and their checkable targets.
 
 `references/style_targets.md` prints this table for the reader; this module is
-the source the validator and the intake copy use.  A target without a direction
-is not a target: "0.5" alone cannot say whether the score is too high or too
-low.
+the source the validator and the intake copy use.  These four behavior keys
+are observation-only in 0.3.16: no default number is given and no met/below
+verdict is produced.  A style word is kept by naming its behavior key; it is
+never a reason to add notes or raise a number.
 """
 
 from __future__ import annotations
@@ -13,29 +14,29 @@ TESTS = ("phrasing", "tessitura", "variation", "counterpoint", "climax")
 
 TARGETS = {
     "melisma": {
-        "default": 1.4,
-        "direction": "min",
+        "default": None,
+        "direction": "observation",
         "low": 1.0,
         "high": 6.0,
         "measures": "vocal notes per syllable over the whole song",
     },
     "chorus_lift": {
-        "default": 3.0,
-        "direction": "min",
+        "default": None,
+        "direction": "observation",
         "low": 0.0,
         "high": 12.0,
         "measures": "chorus mean minus verse mean, in semitones",
     },
     "call_response": {
-        "default": 0.5,
-        "direction": "min",
+        "default": None,
+        "direction": "observation",
         "low": 0.0,
         "high": 1.0,
         "measures": "share of vocal gaps the instrument answers",
     },
     "ins_under_vocal": {
-        "default": 0.5,
-        "direction": "max",
+        "default": None,
+        "direction": "observation",
         "low": 0.0,
         "high": 1.0,
         "measures": "share of sung bars where the instrument also plays",

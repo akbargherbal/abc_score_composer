@@ -86,11 +86,11 @@ class TargetTests(unittest.TestCase):
                          [{"key": "max_phrase_seconds", "default": None,
                            "value": 14}])
 
-    def test_explicit_melisma_is_added_flagged_and_honoured(self):
+    def test_explicit_melisma_is_flagged_as_edit_but_not_below(self):
         data, _ = self._compile_and_inspect({"melisma": 5.0})
         self.assertIn("TARGET edited: melisma none -> 5.0", data["flags"])
-        self.assertTrue(any(f.startswith("melisma ") and "< target 5.0" in f
-                            for f in data["flags"]))
+        self.assertFalse(any(f.startswith("melisma ") and "< target" in f
+                             for f in data["flags"]))
 
     def test_helper_ignores_craft_switch(self):
         self.assertEqual(targets_edited({"craft": True, **DEFAULT_TARGETS}), [])

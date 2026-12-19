@@ -676,7 +676,8 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
                 raise BriefError(
                     f"style_terms[{index}] ({label}): {target!r} is not a "
                     "target key")
-            if status == "kept" and target not in targets:
+            if (status == "kept" and target not in targets
+                    and (TARGETS.get(target) or {}).get("direction") != "observation"):
                 raise BriefError(
                     f"style_terms[{index}] ({label}): kept {target} has no "
                     f"number in targets.{target}")

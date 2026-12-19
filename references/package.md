@@ -26,7 +26,7 @@ Host session/token logs and `status.json`/`RUN.md` stay outside the zip. Deliver
 `shape.json`, `shape.md`, `plan.json`, `record.json`, `record.md`,
 `read_back.json` or `read_back.md`; paper files that happen to sit in the
 folder are left out of a delivery zip. `audit_score.py` writes no file; its
-HARD rows and reference-band observations are a report and are not a package slot.
+HARD rows and observation values are a report and are not a package slot.
 
 Archive order:
 
@@ -59,12 +59,15 @@ report, or wherever `--compact-out PATH` names it. It carries:
 - `lines` and `syllables` totals beside the scan totals, plus `line_totals`;
 - the real `word_table` rows and `word_table_summary`;
 - the five `craft` rows as `pass` / `below` (or `waived`);
-- declared style `targets` as `met` / `below` (or `waived`);
+- declared style targets as observation rows (the four behavior keys have no
+  default target and no `below` verdict);
 - the scan's `prosody` summary;
 - `leap_report` (leaps, suspected octave markers, locations), `observations`
   (rests, bar rhythms, repeated-line pairs, second-voice cells, interlude
-  blocks, under-vocal share), honest `call_response` and separate
-  `silent_bar_answer_ratio`;
+  blocks, under-vocal share), `behavior` (repeat/step/leap, notes/beat,
+  median note length, rests, bar rhythms, verse/chorus medians and density),
+  and `call_response_breakdown` (full-bar rest answers and in-bar gap answers
+  separately);
 - `waivers`, `notes` and the required `package_slots`.
 
 The full `song.report.json` and `craft.json` remain available for verbose and

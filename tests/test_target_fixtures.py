@@ -114,9 +114,10 @@ class TargetFixtureTests(unittest.TestCase):
         self.assertLessEqual(profile["bands"]["long_note_share_max"]["max"], 0.15)
         self.assertGreaterEqual(profile["bands"]["rhythm_variety_min"]["min"], 0.25)
         for key in ("step_ratio_max", "leap_ratio_max", "repeat_ratio_min",
-                    "rest_ratio_min", "ins_active_max", "ins_under_vocal_max",
-                    "call_response_min", "chord_distinct_min"):
+                    "rest_ratio_min", "ins_active_max", "chord_distinct_min"):
             self.assertIn(key, profile["bands"])
+        self.assertNotIn("ins_under_vocal_max", profile["bands"])
+        self.assertNotIn("call_response_min", profile["bands"])
         self.assertEqual(profile["metrics"]["section_lengths"]["status"], "measured")
         self.assertEqual(profile["metrics"]["verse_median"]["n"], 1)
         self.assertEqual(profile["metrics"]["verse_median"]["evidence"], "one_file")

@@ -622,8 +622,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     bars_with_vocal = sum(1 for b in v_bars if bar_has_notes(b))
     bars_with_ins = sum(1 for b in i_bars if bar_has_notes(b))
     cr = call_response(v_bars, i_bars)
-    call_ratio = cr["call_response"]
-    silent_bar_answer_ratio = cr["silent_bar_answer_ratio"]
+    gap_answer_ratio = cr["in_bar_gap_answer_ratio"]
+    full_bar_answer_ratio = cr["full_bar_answer_ratio"]
     under_vocal = sum(1 for bv, bi in zip(v_bars, i_bars)
                       if bar_has_notes(bv) and bar_has_notes(bi))
     under_ratio = under_vocal / bars_with_vocal if bars_with_vocal else None
@@ -1041,7 +1041,41 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         repeated_line_pairs=rep_pairs,
         second_voice_cells_used=len(ins_cells),
         distinct_interlude_blocks=len(set(inter_blocks)))
+    note_durs = [float(ev.get("dur") or 0) for ev in v_notes]
+    median_note_beats = (round(median(note_durs), 3) if note_durs else None)
+    median_note_seconds = (round(median(note_durs) * 60.0 / max(1, hdr["Q"]), 3)
+                           if note_durs else None)
+    behavior = {
+        "repeat_ratio": round(reps / moves, 3),
+        "step_ratio": round(steps / moves, 3),
+        "leap_ratio": round(leaps / moves, 3),
+        "onsets_per_beat": round(onset, 3),
+        "median_vocal_note_beats": median_note_beats,
+        "median_vocal_note_seconds": median_note_seconds,
+        "full_bar_vocal_rest_count": obs["full_bar_vocal_rest_count"],
+        "inner_rest_beats": obs["inner_rest_beats"],
+        "instrument_under_vocal_share": (round(under_ratio, 3)
+                                         if under_ratio is not None else None),
+        "instrument_active_share": (round(bars_with_ins / total_bars, 3)
+                                    if total_bars else None),
+        "distinct_bar_rhythms": obs["distinct_bar_rhythms"],
+        "longest_vocal_run_seconds": run["seconds"],
+        "verse_median": round(verse_med, 2) if verse_med is not None else None,
+        "chorus_median": round(chorus_med, 2) if chorus_med is not None else None,
+        "chorus_lift": lift,
+        "verse_density": (round(verse_density, 3)
+                          if verse_density is not None else None),
+        "chorus_density": (round(chorus_density, 3)
+                           if chorus_density is not None else None),
+        "full_bar_rest_count": cr["full_bar_rest_count"],
+        "full_bar_rest_answered": cr["full_bar_rest_answered"],
+        "full_bar_answer_ratio": cr["full_bar_answer_ratio"],
+        "in_bar_gap_count": cr["in_bar_gap_count"],
+        "in_bar_gap_answered": cr["in_bar_gap_answered"],
+        "in_bar_gap_answer_ratio": cr["in_bar_gap_answer_ratio"],
+    }
     metrics = {
+        "behavior": behavior,
         "bars": total_bars,
         "tempo": hdr["Q"],
         "meter": f"{hdr['M'][0]}/{hdr['M'][1]}",
@@ -1061,8 +1095,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "bars_with_ins": bars_with_ins,
         "vocal_active_ratio": bars_with_vocal / total_bars if total_bars else None,
         "ins_active_ratio": bars_with_ins / total_bars if total_bars else None,
-        "call_response": call_ratio,
-        "silent_bar_answer_ratio": silent_bar_answer_ratio,
+        "call_response_breakdown": cr,
+        "in_bar_gap_count": cr["in_bar_gap_count"],
+        "in_bar_gap_answered": cr["in_bar_gap_answered"],
+        "in_bar_gap_answer_ratio": gap_answer_ratio,
+        "full_bar_rest_count": cr["full_bar_rest_count"],
+        "full_bar_rest_answered": cr["full_bar_rest_answered"],
+        "full_bar_answer_ratio": full_bar_answer_ratio,
         "call_response_spans": cr["spans"],
         "leap_report": leap_doc,
         "observations": obs,
@@ -1117,7 +1156,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "rest_ratio": band("rest_ratio"),
         "vocal_active_ratio": band("vocal_active_bars"),
         "ins_active_ratio": band("ins_active_bars"),
-        "call_response": band("ins_in_vocal_gaps"),
         "chorus_lift": band("chorus_lift_semitones"),
         "chord_changes_per_bar": band("chord_changes_per_bar"),
     }
@@ -1128,7 +1166,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         ("onsets_per_beat", onset), ("rest_ratio", rest_ratio),
         ("vocal_active_ratio", metrics["vocal_active_ratio"]),
         ("ins_active_ratio", metrics["ins_active_ratio"]),
-        ("call_response", call_ratio), ("chorus_lift", lift),
+        ("chorus_lift", lift),
         ("chord_changes_per_bar", chord_changes),
     ):
         side = outside(value, bands.get(key))
@@ -1196,7 +1234,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 tbands.get("ins_active_max"))
         compare("ins_under_vocal", metrics["ins_under_vocal"],
                 tbands.get("ins_under_vocal_max"))
-        compare("call_response", call_ratio, tbands.get("call_response_min"))
         compare("chords", metrics["chord_distinct"],
                 tbands.get("chord_distinct_min"))
         whole = ((variety.get("metrics") or {})
@@ -1259,44 +1296,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             metrics["target_deltas"].append(msg)
 
     if targets:
-        if "melisma" in targets and melisma:
-            ok = melisma["rate"] >= targets["melisma"]
-            metrics["targets"]["melisma_ok"] = ok
-            if not ok:
-                record_target(
-                    "melisma",
-                    f"melisma {melisma['rate']:.2f} < target {targets['melisma']}",
-                    value=f"{melisma['rate']:.2f}",
-                    goal=f"{targets['melisma']:g}")
-        if "chorus_lift" in targets and lift is not None:
-            ok = lift >= targets["chorus_lift"]
-            metrics["targets"]["chorus_lift_ok"] = ok
-            if not ok:
-                record_target(
-                    "chorus_lift",
-                    f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}",
-                    value=f"{lift:+.0f} st",
-                    goal=f"{targets['chorus_lift']:g} st")
-        if "call_response" in targets and call_ratio is not None:
-            ok = call_ratio >= targets["call_response"]
-            metrics["targets"]["call_response_ok"] = ok
-            if not ok:
-                record_target(
-                    "call_response",
-                    f"call-response {call_ratio:.2f} < target {targets['call_response']}",
-                    value=f"{call_ratio:.2f}",
-                    goal=f"{targets['call_response']:g}")
-        if "ins_under_vocal" in targets and under_ratio is not None:
-            ok = under_ratio <= targets["ins_under_vocal"]
-            metrics["targets"]["ins_under_vocal_ok"] = ok
-            if not ok:
-                record_target(
-                    "ins_under_vocal",
-                    f"ins-under-vocal share {under_ratio:.2f} > target "
-                    f"{targets['ins_under_vocal']} (share of sung bars where "
-                    f"the instrument also plays; vocal-forward mix)",
-                    value=f"{under_ratio:.2f}",
-                    goal=f"<= {targets['ins_under_vocal']:g}")
         if "vocal_span" in targets:
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
@@ -1340,20 +1339,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         diags.append(f"vocal span {span} st is wide; bring the extreme into the same singer's range")
     if run["seconds"] > 12:
         diags.append(f"longest vocal run {run['seconds']}s (information)")
-    if call_ratio is not None and call_ratio < 0.5:
-        diags.append(f"Ins answers only {call_ratio:.0%} of vocal gaps; add gap riffs")
-    if bars_with_vocal and under_ratio == 0:
-        diags.append("Ins never sounds under the vocal; add a sustained root or muted riff in some vocal bars")
-    if lift is not None and lift <= 0:
-        # A flat median is fine when the chorus lifts by peak or density (the
-        # target's final chorus reaches D6 and is denser than the verse).
-        peak_lift = (verse_peak is not None and chorus_peak is not None
-                     and chorus_peak > verse_peak)
-        dense = (verse_density is not None and chorus_density is not None
-                 and chorus_density > verse_density)
-        if not (peak_lift or dense):
-            diags.append("chorus is not above the verse; lift the chorus register "
-                         "by peak, tessitura or density")
     if maqam_fit is not None and maqam_fit < 0.8:
         diags.append(f"maqam fit {maqam_fit:.0%} for {maqam}; expected pitch classes "
                      f"{maqam_expected} from the tonic (0-11)")
@@ -1815,8 +1800,14 @@ def build_compact_report(m: dict, abc_path: str,
         "notes": notes,
         "leap_report": metrics.get("leap_report"),
         "observations": metrics.get("observations"),
-        "call_response": metrics.get("call_response"),
-        "silent_bar_answer_ratio": metrics.get("silent_bar_answer_ratio"),
+        "behavior": metrics.get("behavior"),
+        "call_response_breakdown": metrics.get("call_response_breakdown"),
+        "full_bar_rest_count": metrics.get("full_bar_rest_count"),
+        "full_bar_rest_answered": metrics.get("full_bar_rest_answered"),
+        "full_bar_answer_ratio": metrics.get("full_bar_answer_ratio"),
+        "in_bar_gap_count": metrics.get("in_bar_gap_count"),
+        "in_bar_gap_answered": metrics.get("in_bar_gap_answered"),
+        "in_bar_gap_answer_ratio": metrics.get("in_bar_gap_answer_ratio"),
         "package_slots": package_slots,
     }
 
@@ -1962,17 +1953,15 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
             print(f"REGISTER verse {m.get('verse_median')}  chorus {m.get('chorus_median')}  "
                   f"lift {m['chorus_lift']:+.0f} st  "
                   f"(p50 {cb.get('p50', '?')}, p90 {cb.get('p90', '?')})")
-        if m.get("call_response") is not None:
-            print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
-                  f"under-vocal {(m.get('ins_under_vocal') or 0):.2f}  "
-                  f"call-response {m['call_response']:.2f}")
-        else:
-            print(f"INS active {m['bars_with_ins']}/{m['bars']} bars")
+        bd = m.get("call_response_breakdown") or {}
+        print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
+              f"under-vocal {(m.get('ins_under_vocal') or 0):.2f}  "
+              f"full-bar-answer {bd.get('full_bar_answer_ratio')}  "
+              f"gap-answer {bd.get('in_bar_gap_answer_ratio')}")
         mel = m.get("melisma")
         if mel:
-            tgt = m.get("targets", {}).get("melisma")
             print(f"MELISMA {mel['rate']:.2f} notes/syl ({mel.get('notes')} notes / "
-                  f"{mel.get('syllables')} syl)" + (f"  target {tgt} {'OK' if mel['rate'] >= tgt else 'LOW'}" if tgt else ""))
+                  f"{mel.get('syllables')} syl) [observation]")
         if m["sections"]:
             print("SECTIONS " + " | ".join(
                 f"{s['label']} {s['bars']}b med {s['median']} ({s['vocal_notes']}n, ins {s['ins_notes']})"
@@ -2005,7 +1994,10 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
         if m.get("band_flags"):
             print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     else:
-        print(f"INS active {m['bars_with_ins']}/{m['bars']} bars")
+        bd = m.get("call_response_breakdown") or {}
+        print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
+              f"full-bar-answer {bd.get('full_bar_answer_ratio')}  "
+              f"gap-answer {bd.get('in_bar_gap_answer_ratio')}")
         if m["sections"]:
             print("SECTIONS " + " | ".join(
                 f"{s['label']} {s['bars']}b ({s['vocal_notes']}n, ins {s['ins_notes']})"
@@ -2032,6 +2024,19 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
               f"{obs.get('second_voice_cells_used')}  interlude-blocks "
               f"{obs.get('distinct_interlude_blocks')}  under-vocal "
               f"{obs.get('under_vocal_share')}")
+    beh = m.get("behavior") or {}
+    if beh:
+        print("BEHAVIOR repeat {repeat_ratio} step {step_ratio} leap {leap_ratio} "
+              "onsets/beat {onsets_per_beat} median-note {median_vocal_note_beats}b/"
+              "{median_vocal_note_seconds}s rests {full_bar_vocal_rest_count} "
+              "bar-rhythms {distinct_bar_rhythms} under-vocal "
+              "{instrument_under_vocal_share} chorus-lift {chorus_lift}".format(
+                  **{k: beh.get(k) for k in (
+                      "repeat_ratio", "step_ratio", "leap_ratio",
+                      "onsets_per_beat", "median_vocal_note_beats",
+                      "median_vocal_note_seconds", "full_bar_vocal_rest_count",
+                      "distinct_bar_rhythms", "instrument_under_vocal_share",
+                      "chorus_lift")}))
     print(f"PHRASE longest {m['longest_vocal_run']['seconds']}s")
     if m.get("flag_locations"):
         print("LOCATIONS (full) " + " | ".join(

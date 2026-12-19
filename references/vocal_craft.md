@@ -144,9 +144,9 @@ instrument bar with rests so it sums to 2 beats, and never writes a note over
 a sung syllable. If the cell is longer than the gap, `write_ins.py` stops and
 names the section, line, bar, gap beats and cell beats.
 
-The inspector reports honest `call_response` over real vocal rest spans (and
-keeps `silent_bar_answer_ratio` separate) plus `ins_under_vocal`; both are
-reference observations, not orders. The owner's ear decides whether a bar wants
+The inspector reports full-bar rest answers and in-bar gap answers separately
+(`full_bar_answer_ratio`, `in_bar_gap_answer_ratio`) plus `ins_under_vocal`;
+these are observations, not orders. The owner's ear decides whether a bar wants
 a pad, a counterline or silence.
 
 ### New worked line: pickup, inner rest, run-on ending (synthetic)

@@ -61,7 +61,7 @@ literal-tag fallback.
 ### `arrangement.json`
 
 ```json
-{"schema": "arrangement/1", "preset": "epic_arc", "meter": "4/4",
+{"schema": "arrangement/1", "form": "poem", "meter": "2/4",
  "tempo": 104, "tempo_min": 90, "tempo_max": 110, "step": 1,
  "max_seconds": 300,
  "sections": [
@@ -217,18 +217,18 @@ python3 scripts/audit_score.py song/song.abc --max-seconds 300 \
 ```
 
 `audit_score.py` prints one column per score so a new score can sit beside a
-reference. Bands are in `assets/benchmark_profile.json` (override with
-`--profile`). `--json` prints the measurements.
+reference. The old FEEL bands came from a different song and are removed; the
+asset keeps only a `legacy_note` saying they are not a verdict or target.
+`--profile` may override the HARD thresholds; `--json` prints the measurements.
 
-HARD rows describe the brief's core promises: duration under the limit with
-the owner maximum, vocal maqam fit (flat second present, natural second
-absent for Kurd/Bayati), and ending on the tonic. FEEL rows are printed as
-`REFERENCE BANDS (observation, not target)`: they list which reference bands
-match or not, with the plain warning that bands are provisional reference
-observations, not laws or a quality verdict. There is no success certificate
-such as "FEEL rows passed: N/N". The reference bands cover chorus lift,
-interludes, instrumental share, vocal note length, instrument range and scale
-tones, interlude notes, and instrument under vocal; they never block a score.
+HARD rows describe the brief's core promises: duration under the owner
+maximum, vocal maqam fit (flat second present, natural second absent for
+Kurd/Bayati), and ending on the tonic. An `OBSERVATIONS (not targets)` block
+prints the duration, bars, average notes/beat, instrumental share, under-vocal
+share, full-bar answer ratio, in-bar gap answer ratio and chorus lift as plain
+numbers, with the warning that they are observations, not laws or a quality
+verdict. There is no success certificate such as "FEEL rows passed: N/N", no
+matched/unmatched band score, and no reference band blocks a score.
 
 The audit is a report tool. `package_out.py` does not read it; delivery still
 follows the mechanical gates in `references/gates.md`. Exit code 1 means any

@@ -133,17 +133,21 @@ D16 | D16 |
 """
 
 
-def test_silent_bar_answer_is_not_a_fake_call_response():
+def test_full_bar_answer_and_in_bar_gap_are_separate_observations():
     data = inspect_text(UNANSWERED_GAP, "--json", "--strict")
-    assert data["call_response"] == 0.0
-    assert data["silent_bar_answer_ratio"] == 1.0
+    assert data["in_bar_gap_answer_ratio"] == 0.0
+    assert data["full_bar_answer_ratio"] == 1.0
+    assert data["in_bar_gap_count"] == 1
+    assert data["full_bar_rest_count"] == 1
 
 
 def test_instrument_in_every_gap_gives_one_and_no_gap_is_none():
     answered = inspect_text(ANSWERED_GAP, "--json", "--strict")
-    assert answered["call_response"] == 1.0
+    assert answered["in_bar_gap_answer_ratio"] == 1.0
+    assert answered["full_bar_answer_ratio"] is None
     none = inspect_text(NO_GAP, "--json", "--strict")
-    assert none["call_response"] is None
+    assert none["in_bar_gap_answer_ratio"] is None
+    assert none["full_bar_answer_ratio"] is None
 
 
 def test_observations_are_report_only_and_in_compact_json_and_verbose():
@@ -169,9 +173,22 @@ def test_observations_are_report_only_and_in_compact_json_and_verbose():
                 "distinct_interlude_blocks", "under_vocal_share"):
         assert key in obs, key
     assert "leap_report" in data
+    for key in ("repeat_ratio", "step_ratio", "leap_ratio", "onsets_per_beat",
+                "median_vocal_note_beats", "median_vocal_note_seconds",
+                "full_bar_vocal_rest_count", "instrument_under_vocal_share",
+                "instrument_active_share", "distinct_bar_rhythms",
+                "longest_vocal_run_seconds", "verse_median", "chorus_median",
+                "chorus_lift", "verse_density", "chorus_density",
+                "full_bar_answer_ratio", "in_bar_gap_answer_ratio"):
+        assert key in data["behavior"], key
+    assert "call_response_breakdown" in data
+    assert "full_bar_answer_ratio" in data
+    assert "in_bar_gap_answer_ratio" in data
     verbose = run([VALIDATE, abc, "--report", report, "--verbose"]).stdout
     assert "OBSERVATIONS" in verbose
     assert "LEAPS" in verbose
+    assert "BEHAVIOR" in verbose
+    assert "full-bar-answer" in verbose and "gap-answer" in verbose
 
 
 def test_audit_prints_reference_observations_not_a_pass_certificate():
@@ -183,11 +200,12 @@ def test_audit_prints_reference_observations_not_a_pass_certificate():
                 "V:Ins\nD4 D4 D4 D4 | D4 D4 D4 D4 |\n")
     p = run([AUDIT, abc, "--max-seconds", "299", "--maqam", "kurd"])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "REFERENCE BANDS (observation, not target)" in p.stdout
+    assert "OBSERVATIONS (not targets)" in p.stdout
     assert "FEEL rows passed" not in p.stdout
     assert "not laws" in p.stdout
     assert "8/8" not in p.stdout
-    assert "matched" in p.stdout and "unmatched" in p.stdout
+    assert "full-bar-answer" in p.stdout and "gap-answer" in p.stdout
+    assert "REFERENCE BANDS" not in p.stdout
 
 
 def test_compile_report_carries_a_non_blocking_leap_warning_object():

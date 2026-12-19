@@ -93,11 +93,15 @@ The default intake does not build or print the full card.
 `validate_and_inspect.py` writes `report.json` (or `--compact-out PATH`) with
 the skill version, source sha256, mechanical `ok`/`errors`, duration and tempo,
 bar count, line and syllable totals beside the scan, the real `word_table`,
-the five craft rows as `pass`/`below`, declared style targets as `met`/`below`,
-the scan's `prosody` summary, `leap_report`, `observations`, honest
-`call_response` and separate `silent_bar_answer_ratio`, waivers/notes and the
-package slots. The full `song.report.json` and `craft.json` remain for verbose
-and full review. A `below` row is a report and never a gate.
+the five craft rows as `pass`/`below`, declared style targets as observation
+rows (no default target or `below` verdict on the four behavior keys), the
+scan's `prosody` summary, `leap_report`, `observations`, `behavior`
+(repeat/step/leap shares, notes per beat, median note length, rests, bar
+rhythms, under-vocal share, verse/chorus medians and density), and the
+`call_response_breakdown` (full-bar rest answers and in-bar gap answers
+separately), waivers/notes and the package slots. The full `song.report.json`
+and `craft.json` remain for verbose and full review. A `below` row is a report
+and never a gate.
 
 ### Leap report and observation rows (report only)
 
@@ -114,11 +118,12 @@ without changing `ok`/`--strict`:
 The compact report also carries observation rows, all report-only: inner rest
 beats/share, full-bar vocal rest count, distinct bar rhythms, repeated
 lyric-line pitch-pair similarity, second-voice cells used, distinct interlude
-blocks and under-vocal share. The audit labels its FEEL rows `REFERENCE BANDS
-(observation, not target)`, lists matched/unmatched bands, and prints no
-success certificate; bands are provisional reference observations, not laws.
-Craft `below`, style targets, leaps, rests and call-response are observations:
-they never change `ok`, `--strict`, `verify` or packaging.
+blocks and under-vocal share, plus a compact `behavior` object with the same
+tone and breath measures. The audit prints HARD rows and an `OBSERVATIONS (not
+targets)` block; it prints no FEEL pass certificate and no foreign reference
+bands. Craft `below`, style observations, leaps, rests, full-bar answers and
+in-bar gap answers are observations: they never change `ok`, `--strict`,
+`verify` or packaging.
 
 ## Prosody card (report only)
 
@@ -161,8 +166,9 @@ default card shows none of them.
 | `syllables_per_second` | How fast syllables pass in the sung span. | syllables ÷ sung span seconds | min 1.51 / max 2.51 | target_profile.bands.syllables_per_second | n=4 SheetSage2 takes; verbose/JSON only. |
 | `vocal_span` | Distance between the lowest and highest sung pitch. | highest MIDI − lowest MIDI | max 24 | target_profile.bands.vocal_span_max | n=4; the liked 177 median is also 24. Verbose/JSON only; no order. |
 | `ins_active` | Share of all bars where the instrument sounds. | bars with an Ins note ÷ all bars | max 0.50 | target_profile.bands.ins_active_max | n=4 SheetSage2 takes; verbose/JSON only. |
-| `ins_under_vocal` | Share of **sung** bars where the instrument also plays. | bars with both vocal and Ins ÷ bars with vocal | max 0.23 | target_profile.bands.ins_under_vocal_max | n=4 SheetSage2 takes; verbose/JSON only. |
-| `call_response` | Share of real vocal rest spans inside sung bars answered by an instrument onset. | answered rest spans ÷ vocal rest spans | min 0.05 | target_profile.bands.call_response_min | n=4 SheetSage2 takes; verbose/JSON only; null when there are no spans. Silent-bar share stays separate in `silent_bar_answer_ratio`. |
+| `ins_under_vocal` | Share of **sung** bars where the instrument also plays. | bars with both vocal and Ins ÷ bars with vocal | — | derived observation | Report-only; no default maximum or band. |
+| `full_bar_answer_ratio` | Share of full-bar vocal rests answered by the instrument. | answered full-bar rests ÷ full-bar vocal rests | — | derived observation | Null when there are no full-bar rests; reported separately from in-bar gaps. |
+| `in_bar_gap_answer_ratio` | Share of in-bar vocal rest spans with an instrument onset inside. | answered gap spans ÷ gap spans | — | derived observation | Null when there are no gap spans; never hidden by full-bar answers. |
 | `chord_distinct` | Size of the chord vocabulary. | distinct chord symbols | min 4.5 | target_profile.bands.chord_distinct_min | n=4 SheetSage2 takes; verbose/JSON only. |
 | `leap_ratio` | Share of vocal moves larger than a whole step. | leaps ÷ vocal moves | max 0.21 | target_profile.bands.leap_ratio_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.69 | target_profile.bands.step_ratio_max | n=22 rated fixtures; verbose/JSON only. |
@@ -229,7 +235,7 @@ carried in the brief as `ceiling_seconds` is the one hard clock gate via
 `compile_abc.py`'s `duration_over`; the lyric reference window is never a
 second ceiling.
 
-Craft tests, style targets, `TARGET edited`, target edits and waivers are
+Craft tests, style observations, `TARGET edited`, target edits and waivers are
 reports. They never change `ok` or `--strict` and never block a package. A
 `below` row stays in the JSON and card with its measured number and detail.
 A declared trait may be listed in `meta.flag_exceptions` with a reason; the

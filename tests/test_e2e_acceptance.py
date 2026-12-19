@@ -249,7 +249,8 @@ def build_pipeline(tmp):
              os.path.join(song, "song.abc"), "--max-seconds", "300",
              "--maqam", "kurd", "--brief", os.path.join(song, "brief.json")])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "REFERENCE BANDS (observation, not target)" in p.stdout
+    assert "OBSERVATIONS (not targets)" in p.stdout
+    assert "behavior" in report and "call_response_breakdown" in report
     with open(os.path.join(song, "16_work", "revision.md"), "w",
               encoding="utf-8") as f:
         f.write("# Revision\n\nRead the compact report and audit observations. "

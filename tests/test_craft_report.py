@@ -79,18 +79,17 @@ def test_the_reviewed_pack_fails_the_faults_the_owner_heard():
         assert rows["counterpoint"]["status"] == "BELOW"
         assert rows["tessitura"]["status"] == "PASS"
         assert rows["climax"]["status"] == "PASS"
-        assert rows["melisma"]["status"] == "BELOW"
-        assert "1.08 notes per syllable" in rows["melisma"]["detail"]
+        assert "melisma" not in rows
+        assert "chorus_lift" not in rows
         assert "0.65 distinct bars" in rows["variation"]["detail"]
-        assert "3 pass / 4 below / 0 waived" in p.stdout
+        assert "2 pass / 3 below / 0 waived" in p.stdout
 
         data = load(craft)
         assert data["schema"] == "craft/1"
         assert data["checked"] is True
-        assert data["summary"] == {"pass": 3, "below": 4, "waived": 0}
-        assert {row["test"] for row in data["tests"]} >= {
-            "phrasing", "tessitura", "variation", "counterpoint", "climax",
-            "melisma", "chorus_lift"}
+        assert data["summary"] == {"pass": 2, "below": 3, "waived": 0}
+        assert {row["test"] for row in data["tests"]} == {
+            "phrasing", "tessitura", "variation", "counterpoint", "climax"}
 
 
 def test_the_reviewed_pack_reports_below_strict_without_failing():
@@ -106,12 +105,12 @@ def test_the_corrected_pack_passes_every_test_and_target():
         p = inspect(GOOD_ABC, GOOD_REPORT, craft, "--strict")
         assert p.returncode == 0, p.stdout + p.stderr
         rows = card_rows(p.stdout)
-        assert set(rows) >= {"phrasing", "tessitura", "variation",
-                             "counterpoint", "climax", "melisma"}
+        assert set(rows) == {"phrasing", "tessitura", "variation",
+                             "counterpoint", "climax"}
         assert all(row["status"] == "PASS" for row in rows.values())
         assert "1 returning cell(s)" in rows["variation"]["detail"]
         assert "eligible section(s) checked" in rows["counterpoint"]["detail"]
-        assert load(craft)["summary"] == {"pass": 7, "below": 0, "waived": 0}
+        assert load(craft)["summary"] == {"pass": 5, "below": 0, "waived": 0}
 
 
 def test_the_good_pack_reports_one_return():
@@ -227,5 +226,5 @@ def test_craft_json_is_written_beside_the_report():
         p = inspect(GOOD_ABC, GOOD_REPORT, craft)
         assert p.returncode == 0, p.stderr
         data = load(craft)
-        assert data["summary"]["pass"] == 7
+        assert data["summary"]["pass"] == 5
         assert data["abc2midi"]["available"] in (True, False)

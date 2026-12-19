@@ -97,33 +97,34 @@ def below_target(report_path):
     return data
 
 
-def test_a_below_target_melisma_reports_below_without_blocking():
+def test_observation_target_melisma_is_not_a_below_verdict():
     with tempfile.TemporaryDirectory() as tmp:
         abc, report = copy_good(tmp)
         below_target(report)
         p = inspect(abc, report, None, "--strict")
         assert p.returncode == 0, p.stdout + p.stderr
-        assert "CRAFT melisma" in p.stdout
-        assert "BELOW" in p.stdout
+        assert "CRAFT melisma" not in p.stdout
+        assert "BELOW" not in p.stdout
 
 
 def test_a_target_waiver_lifts_the_gate_and_prints_reason_and_value():
     with tempfile.TemporaryDirectory() as tmp:
         abc, report = copy_good(tmp)
-        data = below_target(report)
-        waiver = {"kind": "target", "name": "melisma",
-                  "why": "the poem is syllabic; decoration would be padding"}
+        data = load(report)
+        data["meta"]["targets"] = {"max_phrase_seconds": 1}
+        data["meta"]["intake_targets"] = {"max_phrase_seconds": 1}
+        waiver = {"kind": "target", "name": "max_phrase_seconds",
+                  "why": "the long phrase is deliberate"}
         data["meta"]["waivers"] = [waiver]
         data["meta"]["intake_waivers"] = [waiver]
         write(report, data)
         craft = os.path.join(tmp, "craft.json")
         p = inspect(abc, report, craft, "--strict")
         assert p.returncode == 0, p.stdout + p.stderr
-        assert "WAIVED melisma:" in p.stdout
-        assert "the poem is syllabic" in p.stdout
-        assert card_rows(p.stdout)["melisma"]["status"] == "WAIVED"
+        assert "WAIVED max_phrase_seconds:" in p.stdout
+        assert "the long phrase is deliberate" in p.stdout
         saved = load(craft)
-        assert saved["targets_waived"][0]["key"] == "melisma"
+        assert saved["targets_waived"][0]["key"] == "max_phrase_seconds"
         assert saved["targets_waived"][0]["why"] == waiver["why"]
 
 

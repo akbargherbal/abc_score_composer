@@ -50,16 +50,6 @@ DEFAULT_PROFILE = {
         "flat2_min_pct": 4.0,
         "natural2_max_pct": 2.0,
     },
-    "feel": {
-        "chorus_lift_min_st": 3.0,
-        "interludes_min": 2,
-        "instrumental_share_pct": [12.0, 40.0],
-        "avg_vocal_note_beats_max": 0.8,
-        "instrument_range_min_semitones": 24,
-        "instrument_pitch_classes_min": 6,
-        "interlude_instrument_notes_min": 40,
-        "instrument_under_vocal_max_pct": 60.0,
-    },
 }
 
 
@@ -86,10 +76,8 @@ def load_profile(path=None):
     elif path:
         raise SystemExit(f"[audit] missing profile {path}")
     out = {"schema": DEFAULT_PROFILE["schema"],
-           "hard": dict(DEFAULT_PROFILE["hard"]),
-           "feel": dict(DEFAULT_PROFILE["feel"])}
-    for group in ("hard", "feel"):
-        out[group].update(profile.get(group) or {})
+           "hard": dict(DEFAULT_PROFILE["hard"])}
+    out["hard"].update(profile.get("hard") or {})
     return out
 
 
@@ -223,16 +211,18 @@ def stats(path, maqam, max_s):
         "ins_pcs": len(ipc), "ins_under_vocal": round(under, 2),
         "interlude_ins_notes": inter_ins,
         "ends_on_tonic": last is not None and (last - tonic) % 12 == 0,
-        "call_response": (round(cr["call_response"], 3)
-                          if cr["call_response"] is not None else None),
-        "silent_bar_answer_ratio": cr["silent_bar_answer_ratio"],
+        "in_bar_gap_count": cr["in_bar_gap_count"],
+        "in_bar_gap_answered": cr["in_bar_gap_answered"],
+        "in_bar_gap_answer_ratio": cr["in_bar_gap_answer_ratio"],
+        "full_bar_rest_count": cr["full_bar_rest_count"],
+        "full_bar_rest_answered": cr["full_bar_rest_answered"],
+        "full_bar_answer_ratio": cr["full_bar_answer_ratio"],
         "_maqam": maqam,
     }
 
 
 def rows(s, max_s, profile):
     hard = profile["hard"]
-    feel = profile["feel"]
     R = []
     R.append(("HARD", "duration <= owner limit",
               s["seconds"] <= max_s * float(hard["duration_margin"]),
@@ -248,41 +238,6 @@ def rows(s, max_s, profile):
               ok_mode, "%.1f%% in set, b2 %.1f%%, nat2 %.1f%%"
               % (s["in_maqam"], s["flat2_pct"], s["natural2_pct"])))
     R.append(("HARD", "ends on the tonic", s["ends_on_tonic"], ""))
-    lift_min = float(feel["chorus_lift_min_st"])
-    R.append(("FEEL", "has a chorus that lifts >= %g st" % lift_min,
-              (s["chorus_lift"] or 0) >= lift_min,
-              "lift %s st, %d chorus section(s)"
-              % (s["chorus_lift"], s["n_chorus"])))
-    interludes_min = int(feel["interludes_min"])
-    R.append(("FEEL", ">= %d instrumental interludes" % interludes_min,
-              s["n_interlude"] >= interludes_min,
-              "%d interlude(s)" % s["n_interlude"]))
-    share = feel["instrumental_share_pct"]
-    lo, hi = float(share[0]), float(share[1])
-    R.append(("FEEL", "instrumental share %g-%g%%" % (lo, hi),
-              lo <= s["instr_bar_share"] <= hi,
-              "%.0f%% of bars" % s["instr_bar_share"]))
-    note_max = float(feel["avg_vocal_note_beats_max"])
-    R.append(("FEEL", "vocal moves (avg note <= %g beat)" % note_max,
-              s["avg_note_beats"] <= note_max,
-              "%.2f beats" % s["avg_note_beats"]))
-    range_min = int(feel["instrument_range_min_semitones"])
-    R.append(("FEEL", "instrument range >= %d st" % range_min,
-              bool(s["ins_range"])
-              and s["ins_range"][1] - s["ins_range"][0] >= range_min,
-              "%s" % (s["ins_range"],)))
-    pcs_min = int(feel["instrument_pitch_classes_min"])
-    R.append(("FEEL", "instrument uses >= %d scale tones" % pcs_min,
-              s["ins_pcs"] >= pcs_min,
-              "%d pitch classes" % s["ins_pcs"]))
-    notes_min = int(feel["interlude_instrument_notes_min"])
-    R.append(("FEEL", "instrument plays in the interludes (>= %d notes)"
-              % notes_min, s["interlude_ins_notes"] >= notes_min,
-              "%d notes" % s["interlude_ins_notes"]))
-    under_max = float(feel["instrument_under_vocal_max_pct"])
-    R.append(("FEEL", "instrument under vocal <= %g%%" % under_max,
-              s["ins_under_vocal"] * 100 <= under_max,
-              "%.0f%%" % (100 * s["ins_under_vocal"])))
     return R
 
 
@@ -313,20 +268,16 @@ def main():
                 w, ("PASS " if r[i][2] else "FAIL ") + r[i][3][:w - 7])
         print(line)
     hard_fail = any(not r[2] for rr in R for r in rr if r[0] == "HARD")
-    print("\nREFERENCE BANDS (observation, not target):")
+    print("\nOBSERVATIONS (not targets):")
     for k, s in enumerate(S):
-        matched, unmatched = [], []
-        for r in R[k]:
-            if r[0] != "FEEL":
-                continue
-            (matched if r[2] else unmatched).append(r[1])
-        line = (f"  {s['file']}: matched {len(matched)}; "
-                f"unmatched {len(unmatched)}")
-        if unmatched:
-            line += " (" + "; ".join(unmatched) + ")"
-        print(line)
-    print("Reference bands are provisional observations from the reference "
-          "study, not laws or a quality verdict.")
+        print(f"  {s['file']}: {s['seconds']}s {s['bars']} bars  "
+              f"note/beats {s['avg_note_beats']}  "
+              f"in-str {s['instr_bar_share']}%  "
+              f"under-vocal {s['ins_under_vocal']}  "
+              f"full-bar-answer {s['full_bar_answer_ratio']}  "
+              f"gap-answer {s['in_bar_gap_answer_ratio']}  "
+              f"chorus-lift {s['chorus_lift']} st")
+    print("These numbers are observations, not laws or a quality verdict.")
     if a.brief and os.path.exists(a.brief):
         try:
             with open(a.brief, encoding="utf-8") as f:
