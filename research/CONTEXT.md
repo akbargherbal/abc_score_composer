@@ -33,8 +33,10 @@ The branch was created from `main` at **0.3.8** on **2026-12-13**. 0.3.8 is the
 same skill as 0.3.7 plus project-scaffolding features; the skill itself did not
 change. On **2026-12-17** the branch merged `main` at **0.3.12**; on **2026-12-18**
 `release/0.3.13` was merged into `main` and `main` into the branch; the skill
-and code are now 0.3.13, while the research files are unchanged apart from
-the judge work below.
+and code were 0.3.13 at that merge, while the research files are unchanged
+apart from the judge work below. On 2026-12-19 `main` reached **0.3.15**; the
+research checkout's `VERSION` still says 0.3.13 until main is merged. See §13
+for the v0.3.15 facts.
 
 ---
 
@@ -332,6 +334,8 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/PLAN_reference_error.md` | Plan to bound the wrong-reference damage and redo the experiment on the matching Antara/Kurd words and style. |
 | `research/redo_982e3dca/` | Matching Antara/Kurd redo: input, source hashes, both verified packages, matching `diff_*.md` reports and `FINDINGS.md` (2026-12-18). |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
+| `research/FACTS_0.3.15.md` | **Living facts register for v0.3.15** (started 2026-12-19): mechanical defects M01–M09, quality defects Q01–Q10, the reference-vs-candidates measurement table, unconfirmed items, update rules and update log. Main v0.3.15 focus file. |
+| `research/FEEDBACK_0.3.15.md` | Intersection of the three models' `llm_feedback.md` (DeepSeek, Claude, Nemotron) and which claims were verified against the v0.3.15 tree. |
 | `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates, defect register D01-D20 (§10) and FINDINGS coverage (§11). Notes for the future plan, not a plan. |
 | `docs/PLAN_0.3.14.md` | Self-contained repair plan for 0.3.14 (docs-only, written 2026-12-19; does not refer to this branch; W0-W9, D01-D20, main AGENTS housekeeping). Not executed. |
 | `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
@@ -567,6 +571,47 @@ the arrangement better than the model. This is worth testing, not assuming.
   FINDINGS.md: fixes raise the floor but do not guarantee a y-like score;
   D19 selection/feedback and ear/render unknowns remain). Next: owner's
   repair plan.
+- The 2026-12-19 v0.3.15 session measured the three matching v0.3.15
+  packages (`ds_l_v0315`, `claude_v0315`, `nultra_v0315`) against reference
+  `REFERENCE/ajam_f9cb7bf5.abc` (SheetSage2, same poem) and recorded the
+  defects in `research/FACTS_0.3.15.md` and the feedback intersection in
+  `research/FEEDBACK_0.3.15.md`. Main is at **0.3.15**; the research checkout
+  `VERSION` still says 0.3.13 until main is merged.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
+
+---
+
+## 13. Current v0.3.15 facts (read before continuing)
+
+The latest assessment is **`research/FACTS_0.3.15.md`**. It is a living register:
+mechanical defects M01–M09 and quality defects Q01–Q10, each with evidence
+(`file:line`, package fields, measured numbers against the Ajam reference) and
+a status. Update it in place; do not open a new file for the same release.
+`research/FEEDBACK_0.3.15.md` holds the three-model feedback intersection and
+the claims that were rejected.
+
+Headline facts from the 2026-12-19 measurements:
+
+- Reference y (`ajam_f9cb7bf5.abc`, SheetSage2 transcription of a Suno track):
+  2/4 at 72; 174 bars; 38% repeated pitches, 50% stepwise; 1.66 notes/beat;
+  39 full-bar vocal rests; instrument under vocal 9%; 76 distinct bar rhythms
+  (56%); chorus lift 2 semitones.
+- Candidates (DeepSeek / Claude / Nemotron): 4/4 at 110/110/108; repeated
+  pitches 6/10/1%; stepwise 88/80/86%; full-bar rests 16/1/0; instrument under
+  vocal 43/46/95%; distinct bar rhythms 31/12/3%; chorus lift 14/7/8 st.
+- The quality gap is structural: the skill's measures ignore the reference's
+  traits, reward the opposite (`call_response >= 0.5` when y measures 0.18;
+  `chorus_lift >= 3` when y lifts 2; `melisma >= 1.4` vs "never add notes";
+  one-bar cells repeat across the line), or are disabled by the clock
+  (`phrasing` asks a full-bar rest the 300 s ceiling + 3-bar line trade
+  forbids). The audit's reference bands come from a different song
+  (`assets/benchmark_profile.json`: `kurd_982e3dca.abc`), and the Ajam
+  reference matches only 6/8 of them.
+- The definition of done excludes all of this: craft rows, style targets and
+  bands are observations that never block; review reads only self-reports; no
+  ear or reference is in the loop.
+- Open decision (not taken): fix the inverted metrics first or the time budget
+  that bans full-bar breath; and how the reference's behavior is given to the
+  agent without becoming a template or a gate.

@@ -8,6 +8,11 @@ owner can take them in any order.
 Use `research/CONTEXT.md` first, then `research/REPORT.md` for the argument,
 then this page for the discussion.
 
+**Latest (2026-12-19):** the v0.3.15 assessment is in
+`research/FACTS_0.3.15.md` (mechanical M01–M09, quality Q01–Q10, reference
+measurement table, update rules). The three-model feedback intersection is
+`research/FEEDBACK_0.3.15.md`; context is `research/CONTEXT.md` §13.
+
 **Next session:** trace one matching package step by step through
 `research/WORKFLOW_0.3.13.md` to study why the AI agent cannot write a
 high-quality score. Use the real matching case study
