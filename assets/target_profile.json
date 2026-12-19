@@ -1,7 +1,7 @@
 {
   "bands": {
     "call_response_min": {
-      "min": 0.69,
+      "min": 0.05,
       "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "chord_distinct_min": {
@@ -103,7 +103,7 @@
   "files": [
     {
       "bars": 132,
-      "call_response": 0.769,
+      "call_response": 0.379,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.432,
       "chord_distinct": 8,
@@ -153,6 +153,7 @@
       "seconds_per_syllable": 0.534,
       "section_lengths": null,
       "section_metrics_status": "unlabelled",
+      "silent_bar_answer_ratio": 0.7692,
       "step_ratio": 0.485,
       "sung_span_seconds": 202.3,
       "syllables_per_second": 1.972,
@@ -168,7 +169,7 @@
     },
     {
       "bars": 163,
-      "call_response": 0.791,
+      "call_response": 0.327,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.429,
       "chord_distinct": 6,
@@ -214,6 +215,7 @@
       "seconds_per_syllable": 0.65,
       "section_lengths": null,
       "section_metrics_status": "unlabelled",
+      "silent_bar_answer_ratio": 0.7907,
       "step_ratio": 0.43,
       "sung_span_seconds": 224.4,
       "syllables_per_second": 1.778,
@@ -229,7 +231,7 @@
     },
     {
       "bars": 92,
-      "call_response": 0.879,
+      "call_response": 0.324,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.815,
       "chord_distinct": 7,
@@ -277,6 +279,7 @@
       "seconds_per_syllable": 0.713,
       "section_lengths": null,
       "section_metrics_status": "unlabelled",
+      "silent_bar_answer_ratio": 0.8788,
       "step_ratio": 0.499,
       "sung_span_seconds": 198.51,
       "syllables_per_second": 2.01,
@@ -292,7 +295,7 @@
     },
     {
       "bars": 142,
-      "call_response": 0.783,
+      "call_response": 0.061,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.451,
       "chord_distinct": 7,
@@ -340,6 +343,7 @@
       "seconds_per_syllable": 0.606,
       "section_lengths": null,
       "section_metrics_status": "unlabelled",
+      "silent_bar_answer_ratio": 0.7826,
       "step_ratio": 0.437,
       "sung_span_seconds": 201.86,
       "syllables_per_second": 1.977,
@@ -362,15 +366,15 @@
   },
   "metrics": {
     "call_response": {
-      "max": 0.879,
-      "median": 0.787,
-      "min": 0.769,
+      "max": 0.379,
+      "median": 0.326,
+      "min": 0.061,
       "n": 4,
       "values": {
-        "goldfish_lora_2-4_74bpm.abc": 0.769,
-        "hog_lora_2-4_75bpm.abc": 0.791,
-        "shellfish_lora_4-4_77bpm.abc": 0.879,
-        "vulture_lora_2-4_70bpm.abc": 0.783
+        "goldfish_lora_2-4_74bpm.abc": 0.379,
+        "hog_lora_2-4_75bpm.abc": 0.327,
+        "shellfish_lora_4-4_77bpm.abc": 0.324,
+        "vulture_lora_2-4_70bpm.abc": 0.061
       }
     },
     "chord_changes_per_bar": {

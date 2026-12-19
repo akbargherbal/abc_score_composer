@@ -1,27 +1,23 @@
-# abc-score-writer 0.3.13: progress
+# abc-score-writer 0.3.15: progress
 
-Branch: `release/0.3.13`
-Plan: `docs/PLAN_0.3.13.md`
-Last updated: 2026-12-17   Tests: 642 passed, 7 skipped, 33 subtests passed, run twice (without `abc2midi`)
-Last: W4 docs, version 0.3.13, evidence, release artifacts built; deterministic suite green twice.
-Next: owner runs the same poem on Claude / DeepSeek / Nvidia independently; then tag `v0.3.13`.
+Branch: `release/0.3.15`
+Plan: `docs/PLAN_0.3.14.md`
+Last updated: 2026-12-19   Tests: 683 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
+Last: 0.3.15 hotfix: score_metrics.py added to the runtime allowlist, guard test added, artifacts rebuilt.
+Next: complete; suite green, tag `v0.3.15`.
 
-The 0.3.12 page is `docs/archive/PROGRESS_0.3.12.md`.
+The 0.3.13 page is `docs/archive/PROGRESS_0.3.13.md`.
 
-## 0.3.13 — return the creative choices
+## 0.3.14 — repair the v0.3.13 workflow gaps
 
-- [x] W0 baseline: branch, `pre-0.3.13`, plan/progress
-- [x] W1 second voice: model writes `ins.json`, tool expands and checks
-- [x] W2 form and tempo: options table, model writes arrangement, apply checks
-- [x] W3 rhythm and melody: named cells, explicit breaths, options card
-- [x] W4 docs, version 0.3.13, build, deterministic suite (live three-model acceptance owner-run; final tag pending)
-
-## Why this release exists
-
-v0.3.12 produces valid scores cheaply, but the scripts also make most musical
-choices: fixed form and tempo trade, fixed second-voice patterns, rhythm
-templates and a pre-filled melody draft. Three different models produced almost
-the same song. This release keeps the counting and checking tools and returns
-small creative choices to the model, with no hidden defaults and no similarity
-gate. See `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` and
-`docs/PLAN_0.3.13.md`.
+- [x] W0 baseline: branch, `pre-0.3.14`, plan/progress
+- [x] W1 lines/clock: per-line `line_bars`, honest options, one hard ceiling
+- [x] W2 brief gate: source words, style ledger, assumptions, duration; package runs it
+- [x] W3 breath guidance: default line card, explicit rests, model-written
+- [x] W4 second voice `ins/2`: named cells, section rules, `vocal_gaps`
+- [x] W5 honest measurement: leap report, call-response, observation rows, audit labels
+- [x] W6 examples and docs: correct or remove every example
+- [x] W7 delivery integrity: verbatim input, history, verify hashes, section labels
+- [x] W8 review pass: one plain note before packaging, no gate
+- [x] W9 release build, acceptance and tag `v0.3.14`
+- [x] 0.3.15 hotfix: runtime allowlist carries `score_metrics.py`; artifacts rebuilt

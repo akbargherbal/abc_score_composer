@@ -31,15 +31,16 @@ the ``voc`` cells for the supplied lines.  ``--derive-syl`` counts the sung
 groups the agent actually wrote in each bar and rewrites the bar's ``syl``
 range from them; the line's total must equal the intake syllable count, so the
 compiler's ``syl_mismatch`` gate still has the last word.  When ``--intake``
-carries a ``line_plan``, the helper consumes it: an inner breath becomes a
-rest at the planned syllable boundary (keeping a written rest there, otherwise
-inserting up to ``max_beats``), and a ``rest:<b>`` ending reserves at least
-``b`` trailing rest beats in the line's last bar.  A planned rest with no room
-is an error naming the line and bar; it is never dropped.  ``hold`` and
-``run`` endings add no forced rest.  ``--breath`` stays legacy and is not the
-normal path.  A note that crosses a bar line is an error naming the bar; a bar
-that carries two lyric lines is out of scope for v1 and points to hand-written
-rows.
+only with legacy ``--legacy-lines``: when ``--intake`` carries a
+``line_plan``, that legacy path consumes it (an inner breath becomes a rest at
+the planned syllable boundary, keeping a written rest there, otherwise
+inserting up to ``max_beats``; a ``rest:<b>`` ending reserves trailing rest
+beats).  The default ``--melody`` path ignores the line plan and never inserts
+a rest, breath or ending: only explicit ``r:<beats>`` cells become rests.
+``--breath`` is legacy for ``--legacy-lines`` only.  A planned rest with no
+room in legacy mode is an error naming the line and bar.  A note that crosses
+a bar line is an error naming the bar; a bar that carries two lyric lines is
+out of scope for v1 and points to hand-written rows.
 """
 
 from __future__ import annotations
@@ -570,10 +571,13 @@ def melody_cells(line_id: str, entry: dict, cells: dict,
                 "for this line's bar")
         total = sum((d for _, d in tokens), Fraction(0))
         if total != box["beats"]:
+            rest_note = ("; a written rest does not fit in this bar"
+                         if total > box["beats"]
+                         and any(k == "rest" for k, _d in tokens) else "")
             raise FillError(
                 f"{where}: rhythm cell {cell_name!r} sums to "
                 f"{_format_beats(total)} beats, bar needs "
-                f"{_format_beats(box['beats'])}")
+                f"{_format_beats(box['beats'])}{rest_note}")
         pieces = []
         pitch_pos = 0
         for kind, dur in tokens:
@@ -738,8 +742,8 @@ def main() -> int:
     ap.add_argument("--merge", default=None,
                     help="keep ins/ch/syl and meta from this Fill")
     ap.add_argument("--breath", action="store_true",
-                    help="legacy: reserve the compiler's trailing breath per "
-                         "line; the compiler inserts planned line ends")
+                    help="legacy for --legacy-lines only: reserve the "
+                         "compiler's trailing breath per line")
     ap.add_argument("--derive-syl", action="store_true",
                     help="rewrite each supplied bar's syl range from the sung "
                          "groups actually written (needs --intake)")
@@ -753,6 +757,10 @@ def main() -> int:
     if not args.melody and not args.legacy_lines:
         print("[bad_fill] pass --melody melody.json (or legacy "
               "--legacy-lines lines.json)", file=sys.stderr)
+        return 2
+    if args.melody and args.breath:
+        print("[bad_fill] --breath is legacy for --legacy-lines only; write "
+              "explicit r:<beats> in the melody/2 cell", file=sys.stderr)
         return 2
     if args.melody and not args.intake:
         print("[bad_fill] --melody needs --intake", file=sys.stderr)

@@ -146,7 +146,7 @@ def test_a_wish_above_the_ceiling_needs_a_recorded_reason():
         write_brief(tmp, data)
         p = check(tmp)
         assert p.returncode == 1
-        assert "above the lyric ceiling 265 s" in p.stderr
+        assert "above the owner ceiling 265 s" in p.stderr
         p = check(tmp, "--allow-long", "the owner asked for a long tarab intro")
         assert p.returncode == 0, p.stderr
         saved = json.load(open(os.path.join(tmp, "brief.json"),
@@ -236,7 +236,7 @@ def test_render_brief_writes_only_one_page_and_marks_assumed():
         text = open(os.path.join(tmp, "brief.md"), encoding="utf-8").read()
         assert "**Maqam:** kurd (assumed: the style names Maqam Kurd)" in text
         assert "**Duration:** 3:30-4:30 (210-270 s)" in text
-        assert "**Ceiling:** 5:00 (300 s) from the lyric" in text
+        assert "**Ceiling:** 5:00 (300 s) owner maximum" in text
         assert "natural pace 4:00" in text
         assert "**B1** (spine): the warning" in text
 
@@ -283,3 +283,133 @@ def test_check_brief_does_not_check_fit_without_a_budget():
         write_brief(tmp, VALID)
         p = check(tmp, "--require-parameters")
         assert p.returncode == 0, p.stderr
+
+
+def test_brief_ceiling_above_budget_ceiling_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["duration"]["ceiling_seconds"] = 320
+        data["duration"]["max_seconds"] = 300
+        write_brief(tmp, data)
+        with open(os.path.join(tmp, "budget.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "budget/1", "bars_needed": 90,
+                       "ceiling_seconds": 300,
+                       "reference_window": {"max_seconds": 250,
+                                            "role": "informational_reference"}}, f)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "does not match the budget ceiling 300 s" in p.stderr
+
+        data["duration"]["ceiling_seconds"] = 300
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 0, p.stderr
+
+
+def test_brief_duration_numbers_are_ordered():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["duration"].update({"min_seconds": 300, "max_seconds": 300,
+                                 "ceiling_seconds": 300})
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "min_seconds must be less than max_seconds" in p.stderr
+
+
+def test_source_style_phrases_must_each_have_a_ledger_row():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["spine"] = "the song keeps one promise"
+        data["style_terms"] = [{"term": "melismatic", "status": "kept",
+                                "target": "melisma", "why": "named"}]
+        data["targets"] = {"melisma": 1.2}
+        write_brief(tmp, data)
+        with open(os.path.join(tmp, "style.txt"), "w",
+                  encoding="utf-8") as f:
+            f.write("Maqam Kurd, 4/4, 90-110 BPM, melismatic, big choir")
+        p = check(tmp, "--require-style")
+        assert p.returncode == 1
+        assert "big choir" in p.stderr
+        data["style_terms"].append({
+            "term": "big choir", "status": "adapted",
+            "why": "the second voice answers"})
+        write_brief(tmp, data)
+        p = check(tmp, "--require-style")
+        assert p.returncode == 0, p.stderr
+
+
+def test_style_text_requires_a_non_empty_ledger():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["style_terms"] = []
+        write_brief(tmp, data)
+        with open(os.path.join(tmp, "style.txt"), "w",
+                  encoding="utf-8") as f:
+            f.write("melismatic")
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "style_terms" in p.stderr
+
+
+def test_scheduled_section_must_exist_in_form_plan():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["style_terms"] = [
+            {"term": "symphonic metal", "status": "scheduled",
+             "where": "verse_9", "why": "the band enters"}]
+        write_brief(tmp, data)
+        with open(os.path.join(tmp, "form_plan.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "form_plan/1", "sections": [
+                {"id": "verse_1", "name": "Verse 1", "kind": "verse",
+                 "bars": 4}]}, f)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "verse_9" in p.stderr
+        data["style_terms"][0]["where"] = "verse_1"
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 0, p.stderr
+
+
+def test_anchored_line_id_must_exist_in_scan():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["lines"][0]["anchor"] = "verse_1.L9"
+        write_brief(tmp, data)
+        with open(os.path.join(tmp, "lyrics_scan.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "lyrics_scan/1", "lines": [
+                {"id": "verse_1.L1", "est_bars": 4}]}, f)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "verse_1.L9" in p.stderr
+        data["lines"][0]["anchor"] = "verse_1.L1"
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 0, p.stderr
+
+
+def test_every_ledger_row_needs_where_or_why_and_meter_assumption():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["style_terms"] = [{"term": "melismatic", "status": "kept",
+                                "target": "melisma"}]
+        data["targets"] = {"melisma": 1.2}
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "where or why" in p.stderr
+        data = json.loads(json.dumps(VALID))
+        data["style_terms"] = [{"term": "melismatic", "status": "kept",
+                                "target": "melisma", "why": "named"}]
+        data["targets"] = {"melisma": 1.2}
+        data["assumed"] = ["maqam", "meter"]
+        data["assumptions"] = [
+            {"field": "maqam", "value": "kurd", "why": "the style names it"}]
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "meter" in p.stderr

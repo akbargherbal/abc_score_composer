@@ -218,7 +218,8 @@ def provenance_is_ledger(path: str) -> bool:
         return False
 
 
-def write_trace(song_dir: str, out: str, mode: str = "delivery") -> str:
+def write_trace(song_dir: str, out: str, mode: str = "delivery",
+                gates: dict | None = None) -> str:
     """Write trace.jsonl: the run record the zip carries."""
     path = os.path.join(song_dir, TRACE)
     inputs = {}
@@ -234,6 +235,7 @@ def write_trace(song_dir: str, out: str, mode: str = "delivery") -> str:
         "at": datetime.now(timezone.utc).replace(microsecond=0)
               .isoformat().replace("+00:00", "Z"),
         "inputs": inputs,
+        "gates": gates or {},
     }]
     for prefix, name, _arc, _required in slots_for(mode):
         candidate = os.path.join(song_dir, name)
@@ -316,6 +318,11 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
                    song_dir])
     if reason:
         raise SystemExit(reason)
+    reason = gate([sys.executable, os.path.join(SCRIPTS, "paper.py"),
+                   "check-brief", song_dir, "--require-parameters",
+                   "--require-duration", "--require-style"])
+    if reason:
+        raise SystemExit(reason)
     if mode == "full_review":
         reason = gate([sys.executable, os.path.join(SCRIPTS, "paper.py"),
                        "check", song_dir])
@@ -334,7 +341,8 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             "[empty_provenance] package_out: provenance.json must be a list; "
             "write [] when nothing was reused, or the entries from "
             "corpus_use.py")
-    trace = write_trace(song_dir, out, mode)
+    gates = {"check_lyrics": True, "check_brief": True, "report": True}
+    trace = write_trace(song_dir, out, mode, gates=gates)
 
     members = []
     tmp = out + ".tmp"

@@ -59,16 +59,20 @@ when arranging, sketching or auditing. Never read `input.txt`, `style.txt`,
    composer.
 3. **Arrange and build the skeleton.** Run `arrange.py options --song-dir
    <song-dir> --tempo-min ... --tempo-max ... --max-seconds ...`. It writes
-   `arrangement_options.json` and makes no choice. Read the fit table, then
-   write `arrangement.json` yourself: `sections` (each with `id`, `name`,
-   `kind`, `cue`, and `lines`+`line_bars` or `bars`), `meter`, `tempo`,
-   `tempo_min`, `tempo_max`, `step`, `max_seconds`; add `"trade": {"kind":
-   "shorter_line", "reason": "..."}` if any `line_bars` is below the scan floor.
+   `arrangement_options.json` and makes no choice. Read the fit table (prefer
+   a no-trade option when one fits the one owner ceiling), then write
+   `arrangement.json` yourself: `sections` (each with `id`, `name`, `kind`,
+   `cue`, and for sung sections `lines` plus a per-line `line_bars` map keyed
+   by every line id in that section, or `bars` for instruments), `meter`,
+   `tempo`, `tempo_min`, `tempo_max`, `step`, `max_seconds`; a section-wide
+   integer `line_bars` is refused. If any line is below its scan floor add
+   `"trade": {"kind": "shorter_line", "reason": "...", "line_bars": {...},
+   "cost": {"beats_per_syllable": ...}}` naming each cut line and its cost.
    Then run `arrange.py apply --song-dir <song-dir> --engine <skill>`. It
    validates your choice, re-tags only `lyrics_working.txt`, writes
-   `form_plan.json` with `line_bars`, `budget.json`, `intake.json` and
-   `blueprint_skeleton.json`, records the tempo and any shorter-line trade, and
-   keeps the words checked. After it runs, update `brief.json` `style_terms`
+   `form_plan.json` with the same `line_bars` map, `budget.json`, `intake.json`
+   and `blueprint_skeleton.json`, records the tempo and any shorter-line trade,
+   and keeps the words checked. After it runs, update `brief.json` `style_terms`
    (`where`/`why`) and `targets` so scheduled/adapted rows name the arranged
    sections. Use `intake_lyrics.py --default-form` only when the lyric tags
    must be the form. The skeleton is the single line box and the `@line:a-b`
@@ -76,29 +80,48 @@ when arranging, sketching or auditing. Never read `input.txt`, `style.txt`,
    count in a helper. Details: `references/arrangement.md`.
 4. **Write the melody.** `lyrics.txt` is saved; edit only
    `lyrics_working.txt` if layout changes. Run `sketch_melody.py --song-dir
-   <song-dir>` for the options card; it writes no `melody.json`. Write
-   `melody.json` (`schema: "melody/2"`) yourself: named `rhythm_cells` with
-   explicit durations and `r:<beats>` rests/breaths, and per line one pitch per
-   scanned syllable (a nested list is a melisma) plus its `rhythm` cell name.
-   There are no A/B/C labels and no default note length, breath or ending;
-   the scan `line_plan` is advice, not an automatic rest source.
+   <song-dir>` for the options card; it writes no `melody.json`. The card
+   shows breath opportunities by default (word boundary, bar and beats that
+   fit), one current `melody/2` cell with an explicit `r:<beats>` rest, and
+   returned-line advice. Write `melody.json` (`schema: "melody/2"`) yourself:
+   named `rhythm_cells` with explicit durations and `r:<beats>` rests/breaths,
+   and per line one pitch per scanned syllable (a nested list is a melisma)
+   plus its `rhythm` cell name. There are no A/B/C labels and no default note
+   length, breath or ending; the scan `line_plan` is advice, not an automatic
+   rest source. Write a rest explicitly where the words need one. When a lyric
+   line returns, vary its register, rhythm, ending or second-voice answer.
 5. **Fill, write the second voice and compile.** Run `author_fill.py
    --skeleton ... --melody ... --intake ... --out fill.json`; it expands your
    cells, checks the count against sung pitch groups and bar sums, inserts no
    rest of its own, and writes `@line:a-b`. Write `ins.json` (`schema:
-   "ins/1"`) for the second voice: `motif`, `answer`, and one rule per skeleton
-   section (`cell`, `on`, `density`, optional `rest_bars`). There are no
-   built-in patterns. Then run `write_ins.py --song-dir <song-dir>`; it expands
-   and checks the instrument cells. Then run `compile_abc.py ... --strict`.
+   "ins/2"`) for the second voice: a `cells` map of at least two named cells
+   (one or two bar strings; a short cell may be less than a bar only for a
+   real vocal gap), and one rule or rule list per skeleton section (`cell`,
+   `on`, `density`, optional `rest_bars`). `on` is `all`, `instrumental`,
+   `line_ends` (the whole last sung bar), `line_heads`, `none` or
+   `vocal_gaps` (answers inside an explicit rest span in a sung vocal bar;
+   never over a sung syllable). There are no built-in patterns. Then run
+   `write_ins.py --song-dir <song-dir>`; it expands and checks the instrument
+   cells and saves the previous fill under `16_work/history/`. Then run
+   `compile_abc.py ... --strict`.
 6. **Inspect, audit and revise.** Run `validate_and_inspect.py song.abc
    --report song.report.json --validation song.validation.abc --strict` to
-   write the compact `report.json`. Run `audit_score.py song.abc --max-seconds
-   ... --maqam ... --brief brief.json`: fix any HARD row (duration, maqam,
-   tonic); FEEL rows are advice. Fix every mechanical error in
-   `references/gates.md`; craft and style rows are reports, never repair
-   orders. Do not add notes to raise a melisma number. Recompile the smallest
-   named bar or phrase, up to three passes.
-7. **Package.** Run `package_out.py --song-dir <song-dir> -o out.zip`. Report
+   write the compact `report.json` (including leap locations and observation
+   rows). Run `audit_score.py song.abc --max-seconds ... --maqam ... --brief
+   brief.json`: fix any HARD row (duration, maqam, tonic); reference-band rows
+   are observations, not targets or repair orders. Fix every mechanical error
+   in `references/gates.md`; craft and style rows are reports. Do not add notes
+   to raise a melisma number. Recompile the smallest named bar or phrase, up to
+   three passes.
+7. **Review before package.** Read the compact report and audit observations:
+   leaps and suspected octave slips, inner/full-bar rests, repeated lyric-line
+   pairs, second-voice cells and interlude blocks, honest `call_response`,
+   craft and style rows. Write an optional short plain note
+   `16_work/revision.md` saying what you saw, what you changed in `melody.json`
+   or `ins.json`, and what you left alone and why. If changed, rerun the
+   affected tools within the three-pass limit. The note never blocks packaging
+   and no report row is a gate.
+8. **Package.** Run `package_out.py --song-dir <song-dir> -o out.zip`. Report
    the absolute `out.zip` path and the compact summary in one short paragraph.
 
 ## Full review

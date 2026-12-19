@@ -39,6 +39,11 @@ def test_the_craft_example_passes_all_five_tests(tmp_path):
     assert "CRAFT 5 pass / 0 below / 0 waived" in p.stdout
     assert "CRAFT variation     PASS" in p.stdout
     assert "returning cell(s)" in p.stdout
+    p = run([os.path.join(SCRIPTS, "audit_score.py"), abc,
+             "--max-seconds", "299", "--maqam", "kurd"])
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "REFERENCE BANDS (observation, not target)" in p.stdout
+    assert "FEEL rows passed" not in p.stdout
 
 
 def test_the_craft_example_has_the_3_plus_1_rest_bar(tmp_path):

@@ -87,10 +87,13 @@ unmatched short line is an error. There is no density waiver, and no line is
 shortened silently or for an answer bar. Reserving an answer bar on top of the
 scan budget waits for 0.4.0.
 
-Write `melody.json` (`schema: melody/2`) with named `rhythm_cells` and one
-pitch per scanned syllable per line. A nested list is one syllable with a
-melisma. A cell gives one duration per sung pitch group, `|` between bars, and
-`r:<beats>` for an explicit rest or breath:
+`sketch_melody.py` shows per-line breath opportunities (word boundary, bar box
+and beats that fit), one current `melody/2` cell example with explicit rests,
+and returned-line advice; it writes no file. Write `melody.json` (`schema:
+melody/2`) with named `rhythm_cells` and one pitch per scanned syllable per
+line. A nested list is one syllable with a melisma. A cell gives one duration
+per sung pitch group, `|` between bars, and `r:<beats>` for an explicit rest
+or breath:
 
 ```json
 {"schema":"melody/2",
@@ -121,8 +124,12 @@ report says `line_map: false`.
 insert a planned inner breath or ending rest. Write explicit `r:<beats>` rests
 in the rhythm cell where the line should breathe or end; `author_fill.py`
 checks they fit the bar. A rest with no room fails naming the line and bar, and
-no fill is written. `--breath` and `line_plan` application remain legacy only
-for the `--legacy-lines` override.
+leaves the previous fill untouched. `--breath` and `line_plan` application
+remain legacy only for the `--legacy-lines` override. The second voice is
+`ins.json` (`schema: ins/2`): named `cells` map (at least two) and section
+rules; see `references/arrangement.md`. `line_ends` means the whole last sung
+bar; `vocal_gaps` answers inside a real explicit rest span and never over a
+sung syllable.
 
 ## 4. Key, octave and range
 
@@ -160,7 +167,7 @@ rest for each verse.
 
 ## 8. The plan is optional full review
 
-`plan.json` belongs to full review, not the default delivery loop. When full
+`plan.json` belongs to full review, not the default review loop. When full
 review uses it, write the plan before `melody.json`; `paper.py check
 --require-plan` checks that every section and line appears. Agreement between
 the plan and the measured score is a consistency check of the full-review

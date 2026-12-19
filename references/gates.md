@@ -22,14 +22,18 @@ score can accept a gate away.
 | `native_format` | the file uses the compiler's two-voice layout | recompile; never hand-edit `song.abc` |
 | `abc2midi` | when the binary is present, abc2midi reports no error or warning; when absent the card says `NOTATION not checked (abc2midi missing)` | fix the notation |
 | `DURATION unrepresentable` | a duration cannot be written on the grid | change the duration |
-| `duration_over` | the finished file is longer than the brief's `duration.ceiling_seconds` | record the chosen trade in `duration.trade` and `duration.allow_long`; never cut a line silently below its scan floor |
+| `duration_over` | the finished file is longer than the brief's `duration.ceiling_seconds` (the owner maximum copied from `budget.json`) | record the chosen trade in `duration.trade` and `duration.allow_long`; never cut a line silently below its scan floor |
+| `check-brief` | required parameters, duration numbers, brief ceiling matching `budget.json`, style ledger against `style.txt`, scheduled sections in `form_plan.json`, anchored line ids in `lyrics_scan.json`, ledger `where`/`why`, assumptions | fix the named brief field or add the missing ledger row; this is mechanical memory, not style taste |
 
 `ch` is optional and never required. A chord-free score is clean.
 
 ## Words
 
 `save_lyrics.py` saves the owner's words verbatim in `lyrics.txt` and writes
-`source.json` with the sha256. The composer edits only `lyrics_working.txt`.
+`source.json` with the sha256. `input.txt` is the owner's verbatim paste and no
+tool edits it; `save_lyrics.py` splits it at one `---` or a recognized section
+header and stops without writing if the split is ambiguous. The composer edits
+only `lyrics_working.txt`.
 `check_lyrics.py` verifies the hash and compares the working word sequence
 with the saved source. Tags, punctuation, line breaks and whitespace are free.
 The word sequence is not. A moved, added, dropped or changed word exits 1.
@@ -43,7 +47,10 @@ and never block a package:
 - the five craft tests: `phrasing`, `tessitura`, `variation`, `counterpoint`,
   `climax`;
 - every declared style target and its `met` / `below` status;
-- reference bands, p50s, corpus comparison, variety, pace and target edits;
+- reference bands, audit `REFERENCE BANDS (observation, not target)` rows,
+  p50s, corpus comparison, variety, pace and target edits;
+- leap locations, suspected octave markers, rest/rhythm/repeated-line
+  observations and honest `call_response`;
 - prosody weights, metre match and rhythm settings;
 - waivers. A recorded waiver is shown as a note; a missing waiver is never a
   failure.
@@ -56,12 +63,26 @@ live in `assets/craft_thresholds.json`; the definitions are in
 
 ## Packaging
 
-`package_out.py` runs the mechanical gates: source words, the compact
-`report.json` status, line map / syllable coverage, duration ceiling and
-provenance. Delivery requires the short slot list and one `report.json`; it
-needs no owner pages or formal plan. A missing fixed-name file, a broken word,
-a failed mechanical report or `{}` provenance writes no zip and prints one
-line. The slot lists live in `references/package.md`.
+`package_out.py` runs the mechanical gates: source words, `paper.py check-brief
+<script-dir> --require-parameters --require-duration --require-style`, the
+compact `report.json` status, line map / syllable coverage, duration ceiling
+and provenance. Delivery requires the short slot list and one `report.json`;
+it needs no owner pages or formal plan. A missing fixed-name file, a broken
+word, an incomplete brief, a failed mechanical report or `{}` provenance writes
+no zip and prints one line. The trace run line records `gates` (`check_lyrics`,
+`check_brief`, `report`). `song_state.py verify` re-hashes every zip member
+against `15_trace.jsonl`, compares the packed score and report with the folder
+copies, and refuses a report with `ok: false` or errors. History copies live
+under `16_work/history/`; host logs and `status.json`/`RUN.md` stay outside the
+zip. The slot lists live in `references/package.md`.
+
+## One optional review pass
+
+After compile, validate and audit, the composer may read the compact report and
+audit observations and write a short plain note in `16_work/revision.md`
+(what it saw, what it changed, what it left alone and why), then rerun affected
+tools within the three-pass limit. The note is optional and never blocks packaging;
+no report row is a repair order.
 
 `--allow-craft` and `--require-craft` are accepted as no-ops for old callers
 and print one deprecation line. They do not change the result.

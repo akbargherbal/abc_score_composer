@@ -95,3 +95,14 @@ def test_song_body_is_the_run_not_the_music():
     assert "status.json" in text
     assert "run.md" in text
     assert "do not compose" in text
+
+
+def test_composer_review_is_before_package_and_not_a_gate():
+    text = read(COMPOSER)
+    low = text.lower()
+    review = text.find("16_work/revision.md")
+    package = text.find("**Package.**")
+    assert review >= 0 and package > review
+    assert "never blocks packaging" in low
+    assert "no report row is a gate" in low
+    assert "required repair" not in low

@@ -33,6 +33,7 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import parse_abc  # noqa: E402
+from score_metrics import call_response as measure_call_response  # noqa: E402
 from craft_checks import (  # noqa: E402
     analyse_variety, load_thresholds, rhythm_variety_ratio,
 )
@@ -238,10 +239,7 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
     ins_under = sum(1 for bv, bi in zip(v_bars, i_bars)
                     if any(ev["type"] == "note" for ev in bv["events"])
                     and any(ev["type"] == "note" for ev in bi["events"]))
-    vocal_silent = len(v_bars) - bars_with_vocal
-    call_num = sum(1 for bv, bi in zip(v_bars, i_bars)
-                   if not any(ev["type"] == "note" for ev in bv["events"])
-                   and any(ev["type"] == "note" for ev in bi["events"]))
+    cr = measure_call_response(v_bars, i_bars)
     chord_seq = [bar["chords"][0] for bar in v_bars if bar.get("chords")]
     chord_changes = (sum(1 for a, b in zip(chord_seq, chord_seq[1:]) if a != b)
                      / len(v_bars)) if v_bars else None
@@ -272,8 +270,9 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
         "ins_active_ratio": round(bars_with_ins / len(v_bars), 3) if v_bars else None,
         "ins_under_vocal": (round(ins_under / bars_with_vocal, 3)
                             if bars_with_vocal else None),
-        "call_response": (round(call_num / vocal_silent, 3)
-                          if vocal_silent else None),
+        "call_response": (round(cr["call_response"], 3)
+                          if cr["call_response"] is not None else None),
+        "silent_bar_answer_ratio": cr["silent_bar_answer_ratio"],
         "chord_symbols": sorted(set(chord_seq)),
         "chord_vocabulary": list(dict.fromkeys(chord_seq)),
         "chord_distinct": len(set(chord_seq)),

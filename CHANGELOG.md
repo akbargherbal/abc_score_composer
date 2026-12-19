@@ -1,5 +1,93 @@
 # Changelog
 
+## 0.3.15
+
+**Runtime allowlist hotfix.** `scripts/score_metrics.py`, added in 0.3.14 for
+honest leap/call-response observations, was missing from the installer
+allowlist. Installed skills and the claude.ai upload therefore omitted it, and
+compile, validate, audit and craft failed with `ModuleNotFoundError`.
+
+- Added `scripts/score_metrics.py` to `install.sh`.
+- Added a guard test that every local import of an allowlisted runtime script
+  is itself in the allowlist, plus an explicit installed-file test.
+- Rebuilt the runtime bundle `.skill`, source archive `.zip`, claude.ai upload
+  and template workspace for `0.3.15`. No behaviour, gate, target or threshold
+  changed.
+
+## 0.3.14
+
+**Repair the v0.3.13 workflow gaps.** This release removes mechanical
+blockages, misleading reports and missing cues found in the matching v0.3.13
+runs, while keeping words, counts, bar sums and packaging honest and keeping
+taste out of code gates. No taste, similarity or corpus gate is added.
+
+### Form, clock and brief integrity
+
+- **Per-line `line_bars`.** `arrangement.json` maps every line id in each
+  sung section to its own bar count; a section-wide integer is refused.
+  `arrange.py options` shows real line floors, instrumental bars, a tempo
+  table and priced shorter-line trades, with at least one no-trade option when
+  the ceiling allows one. `apply` carries the same map into the scan, budget,
+  form plan, intake and skeleton and keeps history copies under
+  `16_work/history/before_arrange/`.
+- **One hard clock ceiling.** The owner maximum (`song_budget.py
+  --max-seconds`, default 300 s) is stored once in `budget.json` and copied to
+  the brief. `check-brief` refuses a higher brief ceiling; the lyric-derived
+  window is an informational reference only. Compiler and inspector read the
+  same ceiling.
+- **Brief gate always runs.** `check-brief` checks its own source style text
+  against the ledger (every source phrase named, `where`/`why`, scheduled
+  sections in the form plan, anchored line ids in the scan, assumptions and
+  ordered duration numbers). `package_out.py` runs the gate for delivery and
+  full review and records gate results in `15_trace.jsonl`.
+
+### Melody breath guidance and `ins/2`
+
+- `sketch_melody.py` shows breath opportunities by default (word boundary,
+  bar box and beats that fit), one current `melody/2` cell with an explicit
+  rest, and returned-line advice. Rests remain model-written `r:<beats>`;
+  `author_fill.py` inserts none, and a rest with no room fails naming the
+  line and bar without touching the previous fill.
+- `ins.json` is now `ins/2`: a `cells` map of at least two named cells and
+  section rules with `all`, `instrumental`, `line_ends` (the whole last sung
+  bar), `line_heads`, `none` or `vocal_gaps`. `vocal_gaps` answers only inside
+  real explicit vocal rest spans and never over a sung syllable. Old `ins/1`
+  is refused with a migration message; the previous fill is copied to
+  `16_work/history/fill.before_ins.json`.
+
+### Honest measurement, examples and delivery
+
+- `validate_and_inspect.py` and the compiler report expose a leap report
+  (`largest_leap_semitones`, `leaps_ge_8_count`, locations and suspected
+  `b7<->1` / `b2- -> 1` octave markers), honest `call_response` over real
+  vocal rest spans with separate `silent_bar_answer_ratio`, and observation
+  rows (rests, bar rhythms, repeated-line pitch pairs, second-voice cells,
+  interlude blocks, under-vocal share). They never change `ok`/`--strict`.
+- `audit_score.py` prints HARD rows and `REFERENCE BANDS (observation, not
+  target)` with matched/unmatched bands and no pass certificate; bands are
+  provisional observations, not laws.
+- Kept examples (`assets/example_*`, `assets/example_craft_*`) were corrected
+  to pass strict compile/validate, audit HARD rows and the advertised craft
+  rows; stale `ins/1` and integer `line_bars` examples are removed.
+- `input.txt` is verbatim and never edited; `save_lyrics.py` splits a raw
+  paste at one `---` or a recognised section header and stops if ambiguous.
+  Runtime ABC comments keep exact section ids (`% verse_1`, `% interlude_1`).
+  `song_state.py verify`/`done` re-hash every zip member against
+  `15_trace.jsonl`, compare packed score/report copies with the folder and
+  refuse a failed report.
+- The default loop adds one optional composer review pass writing a plain
+  `16_work/revision.md` before packaging; it reruns affected tools within
+  three passes and never gates or requires a number to rise.
+
+### Release
+
+- `VERSION` and `SKILL.md` frontmatter are `0.3.14`; the four artifacts
+  (runtime bundle `.skill`, source archive `.zip`, claude.ai upload and
+  template workspace) are rebuilt. Deterministic acceptance on the 28-line /
+  385-syllable Antara fixture is recorded in `docs/archive/E2E_0.3.14.md`;
+  the full suite is green twice without `abc2midi`. The report-only policy
+  and the no-new-gate rule are unchanged.
+
 ## 0.3.13
 
 **Return the creative choices.** v0.3.12 made valid scores cheaply, but the

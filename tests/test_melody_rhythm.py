@@ -208,8 +208,64 @@ class MelodyRhythmTests(unittest.TestCase):
             self.assertIn("maqam kurd", p.stdout)
             self.assertIn("v.L1", p.stdout)
             self.assertIn("boxes: 4 | 4", p.stdout)
+            self.assertIn("r:", p.stdout)
+            self.assertIn("cell example", p.stdout)
+            self.assertIn("returned line", p.stdout)
             self.assertFalse(os.path.exists(
                 os.path.join(song, "melody.json")))
+
+    def test_sketch_shows_breath_words_and_beats_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            intake = load(os.path.join(song, "intake.json"))
+            intake["lines"][0]["text"] = "one two three four five six seven eight"
+            intake["line_plan"] = {"lines": {"v.L1": {
+                "words": [0, 0, 1, 1, 2, 2, 3, 3],
+                "inner_breaths": [{"after_syl": 4, "max_beats": 1.0}],
+                "ending": "run"}}}
+            dump(os.path.join(song, "intake.json"), intake)
+            scan = load(os.path.join(song, "lyrics_scan.json"))
+            scan["lines"][0]["text"] = "one two three four five six seven eight"
+            dump(os.path.join(song, "lyrics_scan.json"), scan)
+            p = run([SKETCH, "--song-dir", song])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn('after word "two" / before "three"', p.stdout)
+            self.assertIn("bar 1", p.stdout)
+            self.assertIn("up to 1.0 beat(s) fit", p.stdout)
+            self.assertFalse(os.path.exists(os.path.join(song, "melody.json")))
+
+    def test_bad_rest_names_line_bar_and_leaves_existing_fill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            out = os.path.join(song, "fill.json")
+            sentinel = {"keep": True}
+            dump(out, sentinel)
+            dump(os.path.join(song, "melody.json"), payload(
+                cell="1/4 1/4 1/4 1/4 r:2 | 1/2 1/2 1/2 1/2"))
+            p = run([AUTHOR, "--skeleton",
+                     os.path.join(song, "blueprint_skeleton.json"),
+                     "--melody", os.path.join(song, "melody.json"),
+                     "--intake", os.path.join(song, "intake.json"),
+                     "--out", out])
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("v.L1", p.stderr)
+            self.assertIn("v bar 1", p.stderr)
+            self.assertIn("rest does not fit", p.stderr)
+            self.assertEqual(load(out), sentinel)
+
+    def test_breath_flag_is_legacy_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            dump(os.path.join(song, "melody.json"), payload())
+            p = run([AUTHOR, "--skeleton",
+                     os.path.join(song, "blueprint_skeleton.json"),
+                     "--melody", os.path.join(song, "melody.json"),
+                     "--intake", os.path.join(song, "intake.json"),
+                     "--out", os.path.join(song, "fill.json"), "--breath"])
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("legacy for --legacy-lines only", p.stderr)
+            self.assertEqual(load(os.path.join(song, "fill.json")),
+                             {"fill": {}})
 
 
 if __name__ == "__main__":

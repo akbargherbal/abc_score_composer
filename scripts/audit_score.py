@@ -5,13 +5,13 @@
                  [--brief brief.json] [--profile PATH] [--json]
 
 Prints one column per score so a new score can be set beside a reference.
-HARD rows (duration, maqam, tonic) describe the brief's core promises; FEEL
-rows describe the things listeners notice and score generators tend to
-flatten: instrumental breathing room, a real lift into the chorus, an
-instrument that plays more than rests, a vocal that is not one long legato
-line.  Bands come from assets/benchmark_profile.json; read them as targets for
-the style asked for, not as laws (a tender ballad should fail some of them on
-purpose).  The audit is a report tool; package_out.py does not read it.
+HARD rows (duration, maqam, tonic) describe the brief's core promises.
+REFERENCE BANDS rows are observations, never targets or a quality verdict:
+instrumental breathing room, a real lift into the chorus, an instrument that
+plays more than rests, a vocal that is not one long legato line.  Bands come
+from assets/benchmark_profile.json; read them as provisional reference
+observations, not laws (a tender ballad should fail some of them on purpose).
+The audit is a report tool; package_out.py does not read it.
 """
 from __future__ import annotations
 
@@ -20,6 +20,11 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from score_metrics import (  # noqa: E402
+    bars_from_simple_events, call_response as measure_call_response,
+)
 
 SETS = {  # pitch classes above the tonic
     "kurd": {0, 1, 3, 5, 7, 8, 10}, "bayati": {0, 1, 3, 5, 7, 8, 10},
@@ -165,8 +170,16 @@ def stats(path, maqam, max_s):
     for s, _b, m, _d in sung:
         sections.setdefault(s, []).append(m)
 
+    def kind_of(name):
+        low = str(name or "").lower()
+        for kind in ("verse", "chorus", "intro", "outro", "interlude",
+                     "bridge", "pre-chorus"):
+            if low == kind or low.startswith(kind + "_") or low.startswith(kind + " "):
+                return kind
+        return low
+
     def mean(kind):
-        v = [m for s, ms in sections.items() if s == kind for m in ms]
+        v = [m for s, ms in sections.items() if kind_of(s) == kind for m in ms]
         return sum(v) / len(v) if v else None
 
     mv, mc = mean("verse"), mean("chorus")
@@ -175,18 +188,21 @@ def stats(path, maqam, max_s):
     total_bars = max(p["bars"]["Vocal"], p["bars"]["Ins"])
     sung_bars = len(vb)
     under = len(vb & insb) / max(1, sung_bars)
+    cr = measure_call_response(bars_from_simple_events(voc),
+                               bars_from_simple_events(ins))
     ipc = {(m - tonic) % 12 for _, _, m, _ in ins if m is not None}
     imidi = [m for _, _, m, _ in ins if m is not None]
     inter_ins = sum(1 for s, _b, m, _d in ins
-                    if s == "interlude" and m is not None)
+                    if kind_of(s) == "interlude" and m is not None)
     nsec = {k: 0 for k in ("chorus", "interlude", "verse")}
     order = []
     for s, *_ in voc:
         if not order or order[-1] != s:
             order.append(s)
     for s in order:
-        if s in nsec:
-            nsec[s] += 1
+        kind = kind_of(s)
+        if kind in nsec:
+            nsec[kind] += 1
     last = sung[-1][2] if sung else None
     return {
         "file": os.path.basename(path), "tempo": p["tempo"],
@@ -207,6 +223,9 @@ def stats(path, maqam, max_s):
         "ins_pcs": len(ipc), "ins_under_vocal": round(under, 2),
         "interlude_ins_notes": inter_ins,
         "ends_on_tonic": last is not None and (last - tonic) % 12 == 0,
+        "call_response": (round(cr["call_response"], 3)
+                          if cr["call_response"] is not None else None),
+        "silent_bar_answer_ratio": cr["silent_bar_answer_ratio"],
         "_maqam": maqam,
     }
 
@@ -286,17 +305,28 @@ def main():
     w = 26
     print("%-52s" % "" + "".join("%-*s" % (w, s["file"][:w - 2]) for s in S))
     for i in range(len(R[0])):
-        line = "%-5s %-46s" % (R[0][i][0], R[0][i][1][:46])
+        kind = R[0][i][0]
+        label = "REF" if kind == "FEEL" else kind
+        line = "%-5s %-46s" % (label, R[0][i][1][:46])
         for r in R:
             line += "%-*s" % (
                 w, ("PASS " if r[i][2] else "FAIL ") + r[i][3][:w - 7])
         print(line)
     hard_fail = any(not r[2] for rr in R for r in rr if r[0] == "HARD")
-    feel = [sum(1 for r in rr if r[0] == "FEEL" and r[2]) for rr in R]
-    total = sum(1 for r in R[0] if r[0] == "FEEL")
-    print("\nFEEL rows passed: " + ", ".join(
-        "%s %d/%d" % (S[k]["file"][:18], feel[k], total)
-        for k in range(len(S))))
+    print("\nREFERENCE BANDS (observation, not target):")
+    for k, s in enumerate(S):
+        matched, unmatched = [], []
+        for r in R[k]:
+            if r[0] != "FEEL":
+                continue
+            (matched if r[2] else unmatched).append(r[1])
+        line = (f"  {s['file']}: matched {len(matched)}; "
+                f"unmatched {len(unmatched)}")
+        if unmatched:
+            line += " (" + "; ".join(unmatched) + ")"
+        print(line)
+    print("Reference bands are provisional observations from the reference "
+          "study, not laws or a quality verdict.")
     if a.brief and os.path.exists(a.brief):
         try:
             with open(a.brief, encoding="utf-8") as f:

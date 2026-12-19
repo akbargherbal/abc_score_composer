@@ -26,7 +26,8 @@ def brief():
                      "bar_budget": 120},
         "lines": [{"id": "B1", "role": "spine", "text": "the horse"}],
         "style_terms": [
-            {"term": "melismatic", "status": "kept", "target": "melisma"},
+            {"term": "melismatic", "status": "kept", "target": "melisma",
+             "why": "the style names it"},
             {"term": "massive choir", "status": "adapted",
              "target": "call_response",
              "why": "two voices cannot carry a choir; the answer line does"},
