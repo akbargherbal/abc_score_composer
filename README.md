@@ -195,6 +195,14 @@ Intake does not print seeds or percentiles by default; they are reviewer
 material. Record what was reused in `provenance.json`; it is a receipt, not a
 warning. See `references/corpus.md`.
 
+## Dataset
+
+`datasets/177_abc_lyrics_dataset_enriched.pkl` is a 177-row pandas DataFrame
+(24 columns) holding ABC scores, words, section maps, style prompts, analysis
+fields and word/line alignments. `datasets/README.md` lists the columns and how
+to load it. It is reference/source material for example study; no runtime
+script reads it, and its aggregates are not an agent target or gate.
+
 ## Install
 
 ```bash
@@ -285,4 +293,6 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   handoff and the unattended rule.
 - `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
+- `datasets/` — the 177-row enriched ABC + lyrics dataset; see
+  `datasets/README.md`.
 - `docs/PLAN_0.3.13.md` — the design record for this release.

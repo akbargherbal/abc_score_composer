@@ -165,6 +165,14 @@ The composer does not read seeds, p50s or target bands while writing.
 No candidate selection (E6), no critic, no manager, no separate fill context,
 and no new musical gate, band or threshold.
 
+## Datasets
+
+`datasets/177_abc_lyrics_dataset_enriched.pkl` (177 rows, 24 columns) is the
+enriched dataset of ABC scores, words, section maps, style prompts,
+measurements and word/line alignments; see `datasets/README.md`. It is
+reference/source material for example study, not an agent input, template or
+gate, and no runtime script reads it.
+
 ## Where the design lives
 
 The design record and migration notes are archived beside the 0.2.x log:
