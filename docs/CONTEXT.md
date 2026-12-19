@@ -3,29 +3,39 @@
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.13 is
+## What 0.3.14 is
 
 The tools count, expand, format and check; the model writes the small creative
 choices. The default delivery loop goes from the saved lyrics to `out.zip`
-using one compact `report.json`: `arrange.py options` computes the fit table
-and the model writes `arrangement.json` (form, tempo, bars, trade) for
-`arrange.py apply`; `sketch_melody.py` prints melody options only and the model
-writes `melody.json` (`melody/2` pitches and named rhythm cells with explicit
-breaths); the model writes `ins.json` (`ins/1` motif, answer and section map)
-for `write_ins.py` to expand and check; `audit_score.py` reports HARD/FEEL rows
-against `assets/benchmark_profile.json` as a report. The full-review paper
-artifacts (`brief.md`, `shape.json`, `plan.json`, `record.json`, `read_back.json`
-and their pages) are opt-in. There are no default targets, no default chords,
-no hidden creative defaults and no similarity gate.
+using one compact `report.json`: `arrange.py options` computes the fit table and
+the model writes `arrangement.json` (form, tempo, per-line `line_bars` maps,
+trade) for `arrange.py apply`; the owner maximum is the one hard clock ceiling
+(tracked once in `budget.json` and copied to the brief, with the lyric window
+informational); `sketch_melody.py` prints melody options with breath
+opportunities, word positions and bar boxes, and the model writes `melody.json`
+(`melody/2` pitches, named rhythm cells, explicit rests); the model writes
+`ins.json` (`ins/2` named cells, section rules and `vocal_gaps` answers) for
+`write_ins.py`; `check-brief` checks the source style ledger, schedule and
+anchors mechanically and `package_out.py` always runs it; `audit_score.py`
+reports HARD rows and `REFERENCE BANDS (observation, not target)` with no pass
+certificate. Delivery integrity is mechanical: verbatim `input.txt`, history
+copies under `16_work/history/`, section ids kept in runtime ABC comments, and
+`song_state.py verify` re-hashes every zip member and report. One optional
+plain composer review note (`16_work/revision.md`) sits before packaging. The
+full-review paper artifacts remain opt-in. There are no default targets, no
+default chords, no hidden creative defaults and no taste, similarity or corpus
+gate.
 
 ## The two failures this skill is fixing
 
 The 0.3.2 run was 7:00 and sounded regular.
 
-1. **Length is arithmetic.** Time = bars × beats ÷ tempo. The run made 147 bars
-   at 84 BPM. The interpreter sets the tempo, runs `song_budget.py`, and writes
-   the lyric's derived ceiling into the brief; a length conflict prints one
-   `TRADE` card. The composer spends up to the accepted ceiling.
+1. **Length is arithmetic.** Time = bars × beats ÷ tempo. The interpreter sets
+   the tempo, runs `song_budget.py --max-seconds <owner max>`, and writes the
+   owner ceiling into the brief; the lyric window is informational only. A
+   length conflict prints one `TRADE` card. Lines have their own bar counts
+   (`line_bars` maps), instrumental bars count in the total, and the composer
+   spends up to the accepted ceiling.
 2. **Monotony is composition.** The run sang for 231 s without a rest, used few
    bar rhythms, and kept the oud under every vocal bar. The craft reports
    measure stop, height, return, second line and peak; they guide writing and
@@ -58,24 +68,28 @@ parent passes paths, not file contents. The composer never reads `input.txt` or
 ```text
 save lyrics -> scan + budget -> arrange options + model arrangement -> apply
 -> melody options + model melody.json -> fill -> model ins.json + write_ins
--> compile -> report + audit -> package
+-> compile -> report + audit -> optional revision.md -> package
 ```
 
 `save_lyrics.py` saves the source and working copy. The scan reports syllables,
 prosody weights, metre/foot cuts or free fallback and offered rhythm settings
-(advice only). `arrange.py options` writes the fit table; the model writes
-`arrangement.json`; `arrange.py apply` validates it and builds `form_plan.json`,
-`budget.json`, `intake.json` and `blueprint_skeleton.json` (with
-`--default-form` as the literal-tag fallback). `sketch_melody.py` prints the
-melody options card and writes no file; the model writes `melody.json`
+(advice only). `arrange.py options` writes the fit table with per-line maps;
+the model writes `arrangement.json`; `arrange.py apply` validates it and builds
+`form_plan.json`, `budget.json`, `intake.json` and `blueprint_skeleton.json`
+with the same map and history snapshots (with `--default-form` as the
+literal-tag fallback). `sketch_melody.py` prints the melody options card with
+breath opportunities and writes no file; the model writes `melody.json`
 (`melody/2`: pitches, named rhythm cells, explicit rests). `author_fill.py`
-expands and checks it; the model writes `ins.json` (`ins/1`: motif, answer,
-section map); `write_ins.py` expands and checks the second voice; the compiler
-and inspector write `song.abc`, its validation copy and the compact
-`report.json`; `audit_score.py` prints the HARD/FEEL report; `package_out.py`
-delivers the default slots. Mechanical facts gate; craft rows, FEEL rows and
-style targets report. Missing creative fields exit with a named fix; no tool
-inserts a default pattern, rhythm, breath, form or tempo.
+expands and checks it; the model writes `ins.json` (`ins/2`: named cells,
+section rules, `vocal_gaps`); `write_ins.py` expands and checks the second
+voice and saves the previous fill under `16_work/history/`; the compiler and
+inspector write `song.abc`, its validation copy and the compact `report.json`
+with leap locations and observation rows; `audit_score.py` prints HARD rows and
+reference-band observations; `package_out.py` runs the brief gate and delivers
+the default slots. Mechanical facts gate; craft rows, reference bands, leap
+observations, style targets and the optional review note report. Missing
+creative fields exit with a named fix; no tool inserts a default pattern,
+rhythm, breath, form or tempo.
 
 `brief.json` `mode: full_review` or `package_out.py --full-review` adds
 `shape.json`, `plan.json`, `record.json`, `read_back.json` and the owner pages,
@@ -94,8 +108,11 @@ and runs `paper.py check`.
 
 `paper.py` owns the format: `init`, `add`, `scan-lyrics`, `form-plan`, `plan`,
 `measure-readback`, `render`, `check`, `render-brief` and `check-brief`.
-`check-brief` validates the brief schema, its assumed fields, its duration and
-its ceiling before the composer starts. `check` resolves citations and the
+`check-brief` validates the brief schema, its assumed fields, its duration
+ceiling against `budget.json`, its style ledger against the interpreter's own
+source text, scheduled sections, anchored line ids, `where`/`why` rows and
+assumptions before the composer starts. `package_out.py` always runs the same
+gate before writing a zip. `check` resolves citations and the
 form plan in full review; `check --craft` also compares the stated read-back
 with the measured craft report. Plan agreement is a consistency check, not a
 claim that the plan predicted the notes.
@@ -107,8 +124,8 @@ One song, one folder, fixed names. Default delivery carries `lyrics.txt`,
 `lyrics_scan.json`, `form_plan.json`, `intake.json`,
 `blueprint_skeleton.json`, `melody.json`, `fill.json`, `song.abc`,
 `song.validation.abc`, `report.json`, `provenance.json`, `15_trace.jsonl` and
-`16_work/` (including `arrangement_options.json`, `arrangement.json` and
-`ins.json`). Full review adds the
+`16_work/` (including `arrangement_options.json`, `arrangement.json`, `ins.json`,
+history snapshots and optional `revision.md`). Full review adds the
 paper slots. The run also writes `input.txt`, `style.txt`, `status.json` and
 `RUN.md`. Full lists: `references/package.md`, `docs/ROLES.md` and `README.md`.
 
@@ -119,7 +136,8 @@ Three roles are live:
 - **Song** owns the run and the handoff. It never composes.
 - **Interpreter** reads the paste and writes the brief.
 - **Composer** reads the brief and writes the score and `out.zip`; in full
-  review it also writes the shape, plan, record and read-back.
+  review it also writes the shape, plan, record and read-back. It may write one
+  optional plain review note before packaging; no report row is a gate.
 
 Two more are additive later: a **critic** (reads the score and writes a page)
 and a **manager** (fans work out across song folders). Neither changes the live
@@ -131,7 +149,8 @@ Mechanical facts block delivery: bar sums, syllable resolution, grid, range,
 an optional chord/motif/repeat/group/tie that does not resolve, a bad meter or
 section, an empty score, the two voices covering the same bars, the native
 format, source words changed, an accepting trade for an over-ceiling length,
-and any abc2midi error or warning. The closed list is `references/gates.md`.
+the brief memory gate and delivery hashes/report status, and any abc2midi
+error or warning. The closed list is `references/gates.md`.
 Bands, p50s, craft rows, prosody and target comparisons are reports, never
 gates.
 

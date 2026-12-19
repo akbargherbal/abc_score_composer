@@ -87,10 +87,11 @@ make a song folder.
    python3 <skill>/scripts/song_state.py verify <song-dir>
    ```
 
-   `song_state.py verify` is mode-aware: in delivery it checks `out.zip`,
-   `song.abc` and `report.json` and the zip's `09_song.abc` and
-   `12_report.json`; in full review it checks the paper files and the zip's
-   `04_plan.json` and `10_craft.json`. In full review also run
+   `song_state.py verify` is mode-aware: in delivery it checks `out.zip` and
+   re-hashes every member against `15_trace.jsonl`, compares the zip's
+   `09_song.abc` and `12_report.json` with the folder files, and checks
+   `report.json` `ok`/errors; in full review it also checks the paper files and
+   the zip's `04_plan.json` and `10_craft.json`. In full review also run
    `paper.py check <song-dir>` and check the absolute `out.zip` path. You may
    also run `unzip -l <song-dir>/out.zip`. If a check fails, record the attempt
    with `python3 <skill>/scripts/song_state.py attempt <song-dir> composer` and
@@ -111,7 +112,10 @@ make a song folder.
   artifact is a failure after the wait, and `status.json` says `failed`.
 - Pass only the folder path to a child. Never paste the raw lyrics or the raw
   style into a child prompt.
-- Never pass `input.txt` or `style.txt` to the composer.
+- Never pass `input.txt` or `style.txt` to the composer. Never edit
+  `input.txt`; it is the owner's verbatim paste. History copies travel under
+  `16_work/history/`; host session/token logs and `status.json`/`RUN.md` stay
+  outside `out.zip`.
 - Do not write the brief, the shape, the score, the record or the read-back.
 - `status.json` and `RUN.md` are the return contract. The chat is not. The owner
   may close the session and read the files later.

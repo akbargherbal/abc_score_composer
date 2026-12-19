@@ -122,9 +122,11 @@ renumbers.
 
 `duration` is the interpreter's time block for the finished song, in seconds.
 It is optional so an older brief still loads, but a live run writes it. The
-numbers come from `scripts/song_budget.py`: `min_seconds` and `max_seconds` are
-written only when the owner gave a length; do not invent them. `ceiling_seconds`
-is what the words can carry, `natural_seconds` is the lyric at the measured
+numbers come from `scripts/song_budget.py --max-seconds <owner max>`: the owner
+maximum is the one hard `ceiling_seconds`, copied to `max_seconds`; the
+lyric-derived natural window is an informational reference, never a second
+ceiling. `min_seconds` and `max_seconds` are written only when the owner gave a
+length; do not invent them. `natural_seconds` is the lyric at the measured
 pace, and `bar_budget` is the bars at the brief's tempo and meter.
 `budget.json` always carries the scan's `bars_needed`, `recommended_tempo`,
 `chosen_tempo_fits` and the `tempo_table`: one row per tempo with bars,
@@ -164,10 +166,19 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   bounds fails range checks;
 - `ceiling_seconds` is required and is an integer from 30 to 1800;
   `natural_seconds`, when present, is an integer from 1 to 1800; `bar_budget`,
-  when present, is a positive integer;
-- `max_seconds` must not exceed `ceiling_seconds`. A `longer_ceiling` trade
-  with a non-empty `reason` lifts that rule; `check-brief --allow-long REASON`
-  writes both `allow_long` and the matching `longer_ceiling` trade;
+  when present, is a positive integer; `min_seconds < max_seconds <=
+  ceiling_seconds` when present;
+- when `budget.json` exists, `ceiling_seconds` must match its
+  `ceiling_seconds` and `max_seconds` must not exceed it; a higher number is
+  refused by name;
+- every `style_terms` row needs a `where` or `why`; when `style.txt` (or the
+  style part of `input.txt`) has text, `style_terms` is non-empty and every
+  comma-separated style phrase is named by a ledger row after normalisation;
+  `scheduled` `where` names an existing `form_plan.json` section id (or the
+  brief's form map before the form is applied); anchored line ids in `lines`
+  or `spine` exist in `lyrics_scan.json`;
+- every field in `assumed` has a matching `assumptions` entry with the same
+  value and a reason, including `meter` when assumed;
 - `duration.trade` has `kind` (`widen_tempo`, `longer_ceiling` or
   `shorter_line`), a non-empty `reason`, and `accepted_by` (`owner` or
   `assumption`), with `old` and `new` describing the change. A `shorter_line`

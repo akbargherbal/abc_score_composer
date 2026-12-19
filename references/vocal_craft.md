@@ -23,10 +23,12 @@ The line plan and prosody card
 
 Intake prints a `LINE PLAN` card with `--line-plan plan` (including the
 arranged build). It groups each line's words, marks heavy syllables and
-suggests a start, an inner breath and an ending. These are advice, not hidden
-defaults: `author_fill.py` does not insert a breath or ending rest; write
-explicit `r:<beats>` rests in your `melody/2` rhythm cells where the line
-needs them. The scan and line plan also print a `PROSODY` card: the weight
+suggests a start, an inner breath and an ending. `sketch_melody.py` shows the
+breath opportunities by default (word boundary, bar and beats that fit) on its
+melody card. These are advice, not hidden defaults: `author_fill.py` does not
+insert a breath or ending rest; write explicit `r:<beats>` rests in your
+`melody/2` rhythm cells where the line needs them. When the form returns a
+lyric line, vary its register, rhythm, ending or second-voice answer. The scan and line plan also print a `PROSODY` card: the weight
 string (`H` heavy, `L` light), the guessed classical metre or `free`, the foot
 cuts, any irregular syllable position, and the offered `A`/`B`/`C` rhythm
 settings with their heavy/light beat values. It is a report, never a gate. Use
@@ -97,10 +99,11 @@ The matching intro, chorus and outro are in
 craft model.
 
 The craft model is `assets/example_craft_blueprint_skeleton.json` with
-`assets/example_craft_fill.json`: it passes all five ear tests, carries a
+`assets/example_craft_fill.json`: it passes all five craft rows, carries a
 returning cell with a changed tail, has one full-bar answer bar per sung
-section, and rises to a prepared climax. Use it when a bar needs an example of
-a score that passes the card.
+section, rises to a prepared climax, and passes the audit HARD maqam/tonic and
+duration rows. Use it when a bar needs an example of a score that passes the
+card; the reference bands remain observations, not promises.
 
 The `ins` line here demonstrates bar-filling grammar, not the reference
 texture; see **Instrument texture** below.
@@ -110,24 +113,41 @@ texture; see **Instrument texture** below.
 The second voice carries at least one phrase of three or more distinct pitches
 in every non-final section where it has a written line — an answer, a
 counter-melody or an interlude line. You write the second voice as `ins.json`
-(`schema: "ins/1"`): a short `motif`, a short `answer`, and one rule per
-skeleton section choosing where they play (`write_ins.py` expands and checks
-it; see `references/arrangement.md`). There are no built-in patterns. It is not
-a continuous accompaniment under every syllable; a pad is a named choice. A
-held note over one bar is a pedal, marked in the plan. "Subtract notes that
-only decorate" applies to the phrase, not to every note.
+(`schema: "ins/2"`): a `cells` map of at least two named cells and one rule or
+rule list per skeleton section choosing where they play (`write_ins.py` expands
+and checks it; see `references/arrangement.md`). There are no built-in
+patterns. It is not a continuous accompaniment under every syllable; a pad is
+a named choice. A held note over one bar is a pedal, marked in the plan.
+"Subtract notes that only decorate" applies to the phrase, not to every note.
 
-Two bars (2/4):
+`line_ends` plays the whole last sung bar. To answer a breath inside a sung
+bar, write the rest explicitly in `melody/2` and give the section a
+`vocal_gaps` rule with a short one-bar cell:
 
 ```json
-{"syl": "@verse_1.L1:1-2", "voc": "1:1 b2:1", "ins": "rest"}
-{"syl": "@verse_1.L1:3-4", "voc": "5:.5 b6:.5 r:1", "ins": "r:1 5:1"}
+{"schema": "ins/2",
+ "cells": {
+   "motif": ["1:1 b2:1 1:1 b7-:1"],
+   "answer": ["5:.5 b6:.5 b3:.5 4:.5"]
+ },
+ "sections": {
+   "verse_1": [
+     {"cell": "answer", "on": "vocal_gaps", "density": 2}],
+   "interlude": {"cell": "motif", "on": "all", "density": 4},
+   "outro": {"cell": "motif", "on": "all", "density": 4,
+             "rest_bars": [8]}}}
 ```
 
-The instrument rests under the first bar and answers the one-beat gap in the
-second. `call_response` and `ins_under_vocal` in the inspector are references,
-not orders; the owner's ear decides whether a bar wants a pad, a counterline or
-silence.
+With the vocal cell `5:.5 b6:.5 r:1` in a 2/4 bar, `vocal_gaps` places the
+half-bar `answer` cell only inside the explicit one-beat rest span, pads the
+instrument bar with rests so it sums to 2 beats, and never writes a note over
+a sung syllable. If the cell is longer than the gap, `write_ins.py` stops and
+names the section, line, bar, gap beats and cell beats.
+
+The inspector reports honest `call_response` over real vocal rest spans (and
+keeps `silent_bar_answer_ratio` separate) plus `ins_under_vocal`; both are
+reference observations, not orders. The owner's ear decides whether a bar wants
+a pad, a counterline or silence.
 
 ### New worked line: pickup, inner rest, run-on ending (synthetic)
 

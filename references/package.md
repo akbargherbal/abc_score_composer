@@ -19,13 +19,14 @@ Required:
 - `15_trace.jsonl` and any `16_work/` files
 
 Optional in delivery: `song.report.json`, `craft.json`, `lines.json`,
-`arrangement.json`, `arrangement_options.json`, `ins.json` and other
-helper files; they travel under `16_work/`. No new required slot was added for the
-0.3.13 model-written choices. Delivery does not write or require `brief.md`,
+`arrangement.json`, `arrangement_options.json`, `ins.json`, `16_work/revision.md`,
+history copies under `16_work/history/` and other helper files; they travel
+under `16_work/`. No new required slot was added for the model-written choices.
+Host session/token logs and `status.json`/`RUN.md` stay outside the zip. Delivery does not write or require `brief.md`,
 `shape.json`, `shape.md`, `plan.json`, `record.json`, `record.md`,
 `read_back.json` or `read_back.md`; paper files that happen to sit in the
 folder are left out of a delivery zip. `audit_score.py` writes no file; its
-HARD/FEEL table is a report and is not a package slot.
+HARD rows and reference-band observations are a report and are not a package slot.
 
 Archive order:
 
@@ -60,6 +61,10 @@ report, or wherever `--compact-out PATH` names it. It carries:
 - the five `craft` rows as `pass` / `below` (or `waived`);
 - declared style `targets` as `met` / `below` (or `waived`);
 - the scan's `prosody` summary;
+- `leap_report` (leaps, suspected octave markers, locations), `observations`
+  (rests, bar rhythms, repeated-line pairs, second-voice cells, interlude
+  blocks, under-vocal share), honest `call_response` and separate
+  `silent_bar_answer_ratio`;
 - `waivers`, `notes` and the required `package_slots`.
 
 The full `song.report.json` and `craft.json` remain available for verbose and
@@ -83,16 +88,26 @@ including `04_plan.json`, `10_craft.json`, `12_record.json`, `12_record.md`,
 ## Gates and provenance
 
 Delivery requires the fixed files and a `report.json` whose mechanical `ok` is
-not false and whose `errors` list is empty. Full review also requires
-`paper.py check` to pass. Every package runs the source-word check
-(`check_lyrics.py`), requires `source.json` and `provenance.json`, and refuses
-an empty-file `{}` provenance. A missing file, broken words, broken mechanical
-report or broken full-review check writes no zip and prints one line.
+not false and whose `errors` list is empty. Every package (delivery and full
+review) runs `paper.py check-brief <song-dir> --require-parameters
+--require-duration --require-style`; full review also requires `paper.py
+check` to pass. It runs the source-word check (`check_lyrics.py`), requires
+`source.json` and `provenance.json`, and refuses an empty-file `{}` provenance.
+A missing file, broken words, incomplete brief, broken mechanical report or
+broken full-review check writes no zip and prints one line.
+
+`song_state.py verify` checks hashes, not just presence: every zip member must
+match its manifest entry in `15_trace.jsonl` (bytes and sha256), the packed
+`09_song.abc` and `12_report.json` must equal the folder files, and
+`report.json` must have `ok` true with no errors. A tampered package fails and
+names the member. Craft and reference rows remain reports and never fail
+verify.
 
 `--allow-craft` and `--require-craft` are accepted no-ops for old callers and
 print one deprecation line. Craft rows and style targets are reports; a
 `below` row never blocks a package.
 
-`15_trace.jsonl` records the mode, skill version, input hashes, every slot's
-size and sha256, and every `16_work/` file. `16_work/` holds every other
-agent-written file that is not a slot.
+`15_trace.jsonl` records the mode, skill version, input hashes, gate results
+(`check_lyrics`, `check_brief`, `report`), every slot's size and sha256, and
+every `16_work/` file. `16_work/` holds every other agent-written file that is
+not a slot, including history snapshots under `16_work/history/`.
