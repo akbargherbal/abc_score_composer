@@ -9,7 +9,7 @@ measure; they do not compose. A report is a question, not an order.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.14.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.15.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -284,7 +284,7 @@ uploaded to claude.ai; one is the record.
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.14.zip
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.15.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -297,4 +297,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   handoff and the unattended rule.
 - `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
-- `docs/PLAN_0.3.14.md` — the design record for this release.
+- `docs/PLAN_0.3.14.md` — the design record for 0.3.14; 0.3.15 is the runtime allowlist hotfix.

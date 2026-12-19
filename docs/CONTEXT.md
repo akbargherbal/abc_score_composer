@@ -3,7 +3,7 @@
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.14 is
+## What 0.3.15 is
 
 The tools count, expand, format and check; the model writes the small creative
 choices. The default delivery loop goes from the saved lyrics to `out.zip`
@@ -22,9 +22,11 @@ certificate. Delivery integrity is mechanical: verbatim `input.txt`, history
 copies under `16_work/history/`, section ids kept in runtime ABC comments, and
 `song_state.py verify` re-hashes every zip member and report. One optional
 plain composer review note (`16_work/revision.md`) sits before packaging. The
-full-review paper artifacts remain opt-in. There are no default targets, no
-default chords, no hidden creative defaults and no taste, similarity or corpus
-gate.
+full-review paper artifacts remain opt-in. 0.3.15 is a hotfix: the runtime
+allowlist now includes `scripts/score_metrics.py`, so installed skills and the
+claude.ai upload carry every module the compile, validate, audit and craft
+scripts import. There are no default targets, no default chords, no hidden
+creative defaults and no taste, similarity or corpus gate.
 
 ## The two failures this skill is fixing
 

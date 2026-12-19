@@ -212,3 +212,40 @@ class InstallTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RuntimeImportClosureTests(unittest.TestCase):
+    def test_every_local_import_of_a_runtime_script_is_in_the_allowlist(self):
+        import ast
+        listed, _agents = listed_sets()
+        allow_scripts = {os.path.basename(path) for path in listed
+                         if path.startswith("scripts/")}
+        all_scripts = {name for name in os.listdir(os.path.join(BASE, "scripts"))
+                       if name.endswith(".py")}
+        missing = {}
+        for name in sorted(allow_scripts):
+            path = os.path.join(BASE, "scripts", name)
+            with open(path, encoding="utf-8") as f:
+                tree = ast.parse(f.read(), filename=path)
+            for node in ast.walk(tree):
+                modules = []
+                if isinstance(node, ast.Import):
+                    modules = [alias.name.split(".")[0]
+                               for alias in node.names]
+                elif (isinstance(node, ast.ImportFrom) and node.level == 0
+                      and node.module):
+                    modules = [node.module.split(".")[0]]
+                for module in modules:
+                    local = module + ".py"
+                    if local in all_scripts and local not in allow_scripts:
+                        missing.setdefault(name, set()).add(local)
+        self.assertEqual(missing, {})
+
+    def test_score_metrics_is_installed_for_every_runtime_script(self):
+        listed, _agents = listed_sets()
+        self.assertIn("scripts/score_metrics.py", listed)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(run_install("--project", tmp).returncode, 0)
+            path = os.path.join(tmp, ".opencode", "skills", SKILL_ID,
+                                "scripts", "score_metrics.py")
+            self.assertTrue(os.path.isfile(path))

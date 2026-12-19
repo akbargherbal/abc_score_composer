@@ -70,6 +70,7 @@ ALLOWLIST=(
   scripts/prosody_weight.py
   scripts/rhythm_menu.py
   scripts/scaffold_fill.py
+  scripts/score_metrics.py
   scripts/song_budget.py
   scripts/song_state.py
   scripts/style_targets.py

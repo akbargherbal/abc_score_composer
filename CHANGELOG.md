@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.15
+
+**Runtime allowlist hotfix.** `scripts/score_metrics.py`, added in 0.3.14 for
+honest leap/call-response observations, was missing from the installer
+allowlist. Installed skills and the claude.ai upload therefore omitted it, and
+compile, validate, audit and craft failed with `ModuleNotFoundError`.
+
+- Added `scripts/score_metrics.py` to `install.sh`.
+- Added a guard test that every local import of an allowlisted runtime script
+  is itself in the allowlist, plus an explicit installed-file test.
+- Rebuilt the runtime bundle `.skill`, source archive `.zip`, claude.ai upload
+  and template workspace for `0.3.15`. No behaviour, gate, target or threshold
+  changed.
+
 ## 0.3.14
 
 **Repair the v0.3.13 workflow gaps.** This release removes mechanical
