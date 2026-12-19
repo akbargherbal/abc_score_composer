@@ -2,7 +2,8 @@
 """Print the melody options card for ``melody/2``; write no melody file.
 
 The model owns both the pitches and the rhythm.  This card shows the maqam
-degrees, each line's syllable count and bar boxes, the named rhythm-cell
+degrees, each line's syllable count and bar boxes, the line-plan breath
+opportunities (word boundary and beats that fit), the named rhythm-cell
 format (one duration per sung pitch group, explicit ``r:<beats>`` for rests
 and breaths), and a few register/cadence choices to use or ignore.  It does
 not pre-fill ``melody.json`` and chooses no contour.
@@ -86,22 +87,95 @@ def main():
           "'|' between bars, r:<beats> for an explicit rest/breath; "
           "a one-bar cell repeats across the line when it fits every bar")
     print('shape: {"schema":"melody/2","rhythm_cells":{'
-          '"my_cell":"1 1/2 1/2 1 | 1 1/2 1/2 1"},'
+          '"my_cell":"1 1/2 r:1/2 1 | 1 1/2 1/2 1"},'
           '"lines":{"line_id":{"rhythm":"my_cell","pitches":["1","b3"]}}}')
+    print("cell example: one current melody/2 cell with an explicit rest "
+          "(r:<beats>); the model decides whether a rest belongs there")
     print("register/cadence options: verse can sit low, chorus can lift; "
           "sadr lines may end open (%s), ajuz lines may close on 1; "
           "your ear decides"
           % ", ".join(str(x) for x in OPEN.get(maqam, [1, 4])))
-    print("line boxes:")
+    # Line-plan breath advice: visible by default, never inserted by code.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    plan_lines = {}
+    meter = (brief.get("parameters") or {}).get("meter") or "4/4"
+    intake = None
+    intake_path = os.path.join(sd, "intake.json")
+    if os.path.isfile(intake_path):
+        try:
+            intake = json.load(open(intake_path, encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            intake = None
+    if isinstance(intake, dict):
+        plan_lines = (((intake.get("line_plan") or {}).get("lines")) or {})
+        meter = ((intake.get("prosody") or {}).get("meter_guess")
+                 or meter)
+    if not plan_lines:
+        try:
+            from line_plan import build_plan, load_profile
+            recs = []
+            for line in scan.get("lines") or []:
+                rec = dict(line)
+                rec.setdefault("role", "sadr")
+                rec.setdefault("bayt", 1)
+                if isinstance(rec.get("syllables"), list) and rec["syllables"]:
+                    rec.setdefault("count", len(rec["syllables"]))
+                recs.append(rec)
+            built = build_plan(recs, str(meter), load_profile())
+            plan_lines = built.get("lines") or {}
+        except Exception:
+            plan_lines = {}
+    print("line boxes and breath opportunities (advice only; write rests "
+          "explicitly with r:<beats> where the words need them):")
+    seen_text = {}
     for line in scan.get("lines") or []:
         lid = line.get("id")
         info = boxes.get(lid) or {"section": line.get("section"),
                                   "kind": None, "bars": []}
         n = len(line.get("syllables") or [])
         counts = info["bars"]
+        text = str(line.get("text") or "")
+        norm = re.sub(r"\s+", " ", text).strip()
+        if norm:
+            seen_text.setdefault(norm, []).append(lid)
         print("  %-14s %-5s %3d syllables  %d bar(s)  boxes: %s"
               % (lid, info.get("kind") or "-", n, len(counts),
                  " | ".join(str(x) for x in counts) if counts else "-"))
+        item = plan_lines.get(lid) or {}
+        breaths = item.get("inner_breaths") or []
+        words = item.get("words") or []
+        word_text = text.split()
+        for breath in breaths:
+            after = int(breath.get("after_syl") or 0)
+            max_beats = breath.get("max_beats", 0)
+            boundary = f"after syllable {after}"
+            if 0 < after < len(words):
+                w0, w1 = words[after - 1], words[after]
+                if w0 != w1 and w0 < len(word_text) and w1 < len(word_text):
+                    boundary = (f'after word "{word_text[w0]}" / before '
+                                f'"{word_text[w1]}" (after syllable {after})')
+            bar_no = 1
+            cum = 0
+            for bi, count in enumerate(counts or []):
+                cum += int(count)
+                if cum >= after:
+                    bar_no = bi + 1
+                    break
+            print("      breath: %s; bar %d has %s box; up to %s beat(s) fit"
+                  % (boundary, bar_no, str(counts[bar_no - 1])
+                     if counts and bar_no <= len(counts) else "-",
+                     max_beats))
+        if not breaths:
+            print("      breath: none advised")
+    repeated = [(norm, ids) for norm, ids in seen_text.items()
+                if len(ids) > 1]
+    if repeated:
+        for _norm, ids in repeated:
+            print("  returned line: %s - vary its register, rhythm, ending "
+                  "or second-voice answer" % ", ".join(ids))
+    else:
+        print("  returned lines: when a lyric line returns, vary register, "
+              "rhythm, ending or answer")
     print("Write melody.json with one pitch per syllable and one named rhythm "
           "cell per line; missing choices stop author_fill.py with a named "
           "fix.")
