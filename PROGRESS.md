@@ -2,16 +2,16 @@
 
 Branch: `release/0.3.14`
 Plan: `docs/PLAN_0.3.14.md`
-Last updated: 2026-12-19   Tests: 642 passed, 7 skipped, 33 subtests passed, run twice (without `abc2midi`)
-Last: W0 baseline: branch, `pre-0.3.14`, plan/progress.
-Next: W1 lines set the room; one clock.
+Last updated: 2026-12-19   Tests: 645 passed, 7 skipped, 33 subtests passed (without `abc2midi`)
+Last: W1 per-line `line_bars`, honest options, one hard ceiling and brief budget check.
+Next: W2 brief integrity and style reach.
 
 The 0.3.13 page is `docs/archive/PROGRESS_0.3.13.md`.
 
 ## 0.3.14 — repair the v0.3.13 workflow gaps
 
 - [x] W0 baseline: branch, `pre-0.3.14`, plan/progress
-- [ ] W1 lines/clock: per-line `line_bars`, honest options, one hard ceiling
+- [x] W1 lines/clock: per-line `line_bars`, honest options, one hard ceiling
 - [ ] W2 brief gate: source words, style ledger, assumptions, duration; package runs it
 - [ ] W3 breath guidance: default line card, explicit rests, model-written
 - [ ] W4 second voice `ins/2`: named cells, section rules, `vocal_gaps`

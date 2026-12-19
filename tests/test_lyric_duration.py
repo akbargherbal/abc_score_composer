@@ -242,8 +242,11 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(d["fit"], "form_plan")
         self.assertEqual(d["window_status"], "window")
         self.assertEqual(d["cap_seconds"], 290)
-        self.assertEqual(d["max_seconds"], 285)
-        self.assertEqual(d["min_seconds"], 230)
+        self.assertEqual(d["reference_window"]["max_seconds"], 285)
+        self.assertEqual(d["reference_window"]["min_seconds"], 230)
+        self.assertEqual(d["reference_window"]["role"],
+                         "informational_reference")
+        self.assertNotIn("ceiling_seconds", d)
         # No brief tempo: the neutral placeholder is used for the estimate.
         self.assertEqual(d["tempo"], 80)
         self.assertTrue(d["tempo_auto"])
@@ -276,41 +279,42 @@ class IntakeTests(unittest.TestCase):
         abc, report = self._compile(out, skel, tmp)
         rep = load(report)
         self.assertEqual(rep["duration"]["fit"], "form_plan")
-        self.assertEqual(rep["duration"]["max_seconds"], 285)
+        self.assertEqual(rep["duration"]["reference_window"]["max_seconds"],
+                         285)
         v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
                  "--report", report, "--verbose"], check=True)
         duration_lines = [x for x in v.stdout.splitlines()
                           if x.startswith("DURATION")]
         self.assertEqual(len(duration_lines), 1)
-        self.assertIn("vs lyric window 230.0-285.0 s", duration_lines[0])
+        self.assertIn("lyric reference window 230-285 s", duration_lines[0])
+        self.assertIn("informational", duration_lines[0])
 
-    def test_window_flags_both_ends(self):
+    def test_reference_window_is_informational_and_ceiling_is_hard(self):
         _p, _data, skel, tmp = self._intake()
         out = os.path.join(tmp, "intake.json")
         abc, report = self._compile(out, skel, tmp)
         rep = load(report)
+        # Outside the lyric reference window is not a failure.
         over = os.path.join(tmp, "over.json")
-        rep["duration"]["max_seconds"] = 235
+        rep["duration"]["reference_window"]["max_seconds"] = 235
         with open(over, "w", encoding="utf-8") as f:
             json.dump(rep, f)
         v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
                  "--report", over], check=True)
         flags = [x for x in v.stdout.splitlines()
                  if x.startswith("DURATION note:")]
-        self.assertEqual(len(flags), 1)
-        self.assertIn("above the reference window 230-235 s", flags[0])
-        self.assertIn("form and tempo are yours", flags[0])
-        under = os.path.join(tmp, "under.json")
-        rep["duration"]["min_seconds"] = 500
-        rep["duration"]["max_seconds"] = 560
-        with open(under, "w", encoding="utf-8") as f:
+        self.assertEqual(flags, [])
+        # The owner ceiling remains the hard clock number.
+        hard = os.path.join(tmp, "hard.json")
+        rep["duration"]["ceiling_seconds"] = 10
+        with open(hard, "w", encoding="utf-8") as f:
             json.dump(rep, f)
         v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
-                 "--report", under], check=True)
+                 "--report", hard], check=True)
         flags = [x for x in v.stdout.splitlines()
                  if x.startswith("DURATION note:")]
         self.assertEqual(len(flags), 1)
-        self.assertIn("below the reference window 500-560 s", flags[0])
+        self.assertIn("above the owner ceiling 10 s", flags[0])
 
 
 class CompileReportDurationTests(unittest.TestCase):

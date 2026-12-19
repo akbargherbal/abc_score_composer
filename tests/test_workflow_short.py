@@ -60,7 +60,7 @@ def default_song(tmp: str) -> dict:
     assert p.returncode == 0, p.stderr
     p = run([BUDGET, "--lyrics", os.path.join(song, "lyrics.txt"),
              "--scan", os.path.join(song, "lyrics_scan.json"),
-             "--tempo", "104", "--meter", "4/4",
+             "--tempo", "104", "--meter", "4/4", "--max-seconds", "265",
              "--tempo-min", "90", "--tempo-max", "110", "--step", "1",
              "--out", os.path.join(song, "budget.json")])
     assert p.returncode == 2, p.stdout + p.stderr

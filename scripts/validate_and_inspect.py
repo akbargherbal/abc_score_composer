@@ -896,67 +896,60 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             + advice
         )
 
-    # Lyric duration cap (arabmaqamrock): 0.371 s per Arabic letter is a
-    # maximum, not an exact length.  A shorter score is fine; only an overrun
-    # beyond the 10% phrase tolerance is flagged.  A bare ABC has no cap.
+    # The owner maximum (ceiling_seconds) is the one hard clock ceiling.
+    # The lyric-derived window is an informational reference only.
     duration = None
     duration_flags: list[str] = []
     if comp_report and comp_report.get("duration"):
         duration = dict(comp_report["duration"])
+        actual_s = float(total_beats) * 60.0 / max(1, hdr["Q"])
         cap_s = float(duration.get("cap_seconds") or 0)
-        max_s = duration.get("max_seconds")
-        min_s = duration.get("min_seconds")
-        win = duration.get("window")
-        if not isinstance(win, dict):
-            win = {}
-        if max_s is None:
-            # The form-plan route stores the reference under duration.window;
-            # use it instead of falling back to the legacy 0.371 s/letter cap.
-            max_s = win.get("max_s")
-        if min_s is None:
-            min_s = win.get("min_s")
-        if cap_s > 0:
-            actual_s = float(total_beats) * 60.0 / max(1, hdr["Q"])
-            deviation = actual_s / cap_s - 1.0
-            if max_s is not None and min_s is not None:
-                # 0.2.15 window: both ends are decisive; there is no 10%
-                # slack.  The message names the two things the composer can
-                # still change without touching a lyric line.
-                max_s, min_s = float(max_s), float(min_s)
-                ok = min_s <= actual_s <= max_s
-                duration.update({
-                    "actual_seconds": round(actual_s, 2),
-                    "actual_minutes": round(actual_s / 60.0, 2),
-                    "deviation": round(deviation, 3),
-                    "min_seconds": min_s,
-                    "max_seconds": max_s,
-                    "window": True,
-                    "ok": ok,
-                })
-                if actual_s > max_s:
-                    duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is above "
-                        f"the reference window {min_s:.0f}-{max_s:.0f} s; the "
-                        f"form and tempo are yours")
-                elif actual_s < min_s:
-                    duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is below "
-                        f"the reference window {min_s:.0f}-{max_s:.0f} s; the "
-                        f"form and tempo are yours")
-            else:
-                duration.update({
-                    "actual_seconds": round(actual_s, 2),
-                    "actual_minutes": round(actual_s / 60.0, 2),
-                    "deviation": round(deviation, 3),
-                    "ok": deviation <= 0.10,
-                })
-                if not duration["ok"]:
-                    duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) exceeds "
-                        f"lyric cap {cap_s:.0f} s ({deviation:+.0%}); trim the "
-                        f"form, not the tempo"
-                    )
-
+        ceiling = duration.get("ceiling_seconds")
+        ref = duration.get("reference_window")
+        if not isinstance(ref, dict):
+            win = duration.get("window")
+            if isinstance(win, dict) and win:
+                ref = {
+                    "min_seconds": win.get("min_s", duration.get("min_seconds")),
+                    "max_seconds": win.get("max_s", duration.get("max_seconds")),
+                    "role": "informational_reference",
+                }
+            elif (duration.get("min_seconds") is not None
+                  and duration.get("max_seconds") is not None):
+                ref = {
+                    "min_seconds": duration.get("min_seconds"),
+                    "max_seconds": duration.get("max_seconds"),
+                    "role": "informational_reference",
+                }
+        if ref:
+            ref.setdefault("role", "informational_reference")
+            ref.setdefault("note", "lyric-derived reference only, not a ceiling")
+        deviation = (actual_s / cap_s - 1.0) if cap_s > 0 else 0.0
+        update = {
+            "actual_seconds": round(actual_s, 2),
+            "actual_minutes": round(actual_s / 60.0, 2),
+            "deviation": round(deviation, 3),
+            "ok": True,
+        }
+        if ref:
+            update["reference_window"] = ref
+        if isinstance(ceiling, int) and not isinstance(ceiling, bool):
+            reason = str(duration.get("allow_long") or "").strip()
+            trade = duration.get("trade")
+            if (not reason and isinstance(trade, dict)
+                    and trade.get("kind") == "longer_ceiling"):
+                reason = str(trade.get("reason") or "").strip()
+            over = actual_s > ceiling + 1e-9
+            update.update({
+                "ceiling_seconds": ceiling,
+                "window": False,
+                "ok": (not over) or bool(reason),
+            })
+            if over and not reason:
+                duration_flags.append(
+                    f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is above "
+                    f"the owner ceiling {ceiling} s")
+        duration.update(update)
     # If the file has no compiler report, a modal key still tells us the
     # intended family.  Dphr is the ABC spelling of the Kurd/Phrygian scale.
     if not maqam:
@@ -1490,24 +1483,28 @@ def range_line(m: dict) -> str | None:
 
 
 def duration_line(m: dict) -> str | None:
-    """The lyric-window result, always on the default card when known."""
+    """The duration result, always on the default card when known."""
     flags = m.get("duration_flags") or []
     if flags:
-        return ("DURATION note: " + "; ".join(flags[:2])
-                + " (reference window; the ceiling is checked by compile_abc.py)")
+        return ("DURATION note: " + "; ".join(flags[:2]))
     duration = m.get("duration") or {}
     if duration.get("actual_seconds") is None:
         return None
     actual = duration["actual_seconds"]
-    if (duration.get("window") is True
-            and duration.get("min_seconds") is not None
-            and duration.get("max_seconds") is not None):
-        return (f"DURATION {actual} s vs lyric window "
-                f"{duration.get('min_seconds')}-{duration.get('max_seconds')} s OK")
+    ref = duration.get("reference_window") or {}
+    ref_txt = ""
+    if (ref.get("min_seconds") is not None
+            and ref.get("max_seconds") is not None):
+        ref_txt = (f" (lyric reference window "
+                   f"{ref.get('min_seconds')}-{ref.get('max_seconds')} s, "
+                   "informational)")
+    ceiling = duration.get("ceiling_seconds")
+    if isinstance(ceiling, int) and not isinstance(ceiling, bool):
+        return f"DURATION {actual} s vs owner ceiling {ceiling} s OK{ref_txt}"
     if duration.get("cap_seconds") is not None:
         return (f"DURATION {actual} s vs lyric cap "
-                f"{duration.get('cap_seconds')} s OK")
-    return f"DURATION {actual} s OK"
+                f"{duration.get('cap_seconds')} s OK{ref_txt}")
+    return f"DURATION {actual} s OK{ref_txt}"
 
 
 def write_craft(path: str, m: dict) -> None:
@@ -1860,21 +1857,22 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
               f"(syllables from {pace['source']}){band_text}")
     duration = m.get("duration") or {}
     if duration.get("actual_seconds") is not None:
-        dev = float(duration.get("deviation") or 0)
-        dev_text = f"{abs(dev):.0%} under" if dev < 0 else f"{dev:+.0%} over"
-        if (duration.get("window") is True
-                and duration.get("min_seconds") is not None
-                and duration.get("max_seconds") is not None):
+        ref = duration.get("reference_window") or {}
+        ref_txt = ""
+        if (ref.get("min_seconds") is not None
+                and ref.get("max_seconds") is not None):
+            ref_txt = (f"; lyric reference window "
+                       f"{ref.get('min_seconds')}-{ref.get('max_seconds')} s "
+                       "(informational, not a ceiling)")
+        ceiling = duration.get("ceiling_seconds")
+        if isinstance(ceiling, int) and not isinstance(ceiling, bool):
             print(f"DURATION {duration['actual_seconds']} s "
-                  f"({duration['actual_minutes']} min) vs lyric window "
-                  f"{duration.get('min_seconds')}-{duration.get('max_seconds')} s "
-                  f"(cap {duration.get('cap_seconds')} s), {dev_text}")
+                  f"({duration['actual_minutes']} min) vs owner ceiling "
+                  f"{ceiling} s{ref_txt}")
         else:
             print(f"DURATION {duration['actual_seconds']} s "
-                  f"({duration['actual_minutes']} min) vs lyric cap "
-                  f"{duration.get('cap_seconds')} s "
-                  f"({duration.get('cap_minutes')} min), {dev_text}; "
-                  f"p95 {duration.get('p95_seconds')} s")
+                  f"({duration['actual_minutes']} min) "
+                  f"(cap {duration.get('cap_seconds')} s){ref_txt}")
     rng = m["range"]
     rest_sung = m.get("rest_ratio_sung")
     rest_sung_txt = f"{rest_sung:.2f}" if rest_sung is not None else "n/a"

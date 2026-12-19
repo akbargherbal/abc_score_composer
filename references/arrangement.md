@@ -7,7 +7,7 @@ the song must take.
 | Tool | Input | Output |
 |---|---|---|
 | `arrange.py options` | `lyrics.txt`, `brief.json`, time limit | `arrangement_options.json`: fit table and options; no choice is made |
-| model writes `arrangement.json` | options table, brief, lyric lines | chosen form, tempo, section bars/cues, optional shorter-line trade |
+| model writes `arrangement.json` | options table, brief, lyric lines | chosen form, tempo, per-line `line_bars` map per section and cues, optional shorter-line trade |
 | `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, `budget.json`, updated `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` |
 | `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | printed options card only; writes no `melody.json` |
 | model writes `melody.json` | card, blank boxes | `melody/2`: pitches, named rhythm cells, explicit rests |
@@ -32,14 +32,18 @@ trades. It writes no `arrangement.json` and selects no default. Use `--preset`
 as a filter (`all` is the default, or one of `plain`, `epic_arc`).
 
 The model writes `arrangement.json`. It may pick one option or write another
-valid section map and tempo inside the shown range. Every section needs `id`,
-`name`, `kind`, `cue`, and either `lines` + `line_bars` or `bars`. The top level
-needs `meter`, `tempo`, `tempo_min`, `tempo_max`, `max_seconds` and `step`.
-If any `line_bars` is below `line_floors`, include the explicit trade:
+valid section map and tempo inside the shown range. Every sung section needs
+`id`, `name`, `kind`, `cue`, `lines` and a `line_bars` object mapping every
+line id in that section to its own bar count; an instrumental section needs
+`bars`. The top level needs `meter`, `tempo`, `tempo_min`, `tempo_max`,
+`max_seconds` and `step`. A section-wide integer `line_bars` is refused.
+If any line in a `line_bars` map is below `line_floors`, include the explicit
+trade naming every cut line and its cost:
 
 ```json
-"trade": {"kind": "shorter_line",
-          "reason": "the model chose shorter chorus lines for this poem"}
+"trade": {"kind": "shorter_line", "reason": "the model chose shorter chorus lines for this poem",
+          "line_bars": {"chorus_1.L1": 4, "chorus_1.L2": 4},
+          "cost": {"beats_per_syllable": 1.02}}
 ```
 
 `apply` refuses a missing choice, a tempo outside the stated range, a gap or
@@ -57,19 +61,24 @@ literal-tag fallback.
  "max_seconds": 299,
  "sections": [
    {"kind": "intro", "name": "Intro", "id": "intro",
-    "lines": [1, 2], "line_bars": 4, "lead_bars": 4,
+    "lines": [1, 2], "line_bars": {"intro.L1": 5, "intro.L2": 5},
+    "lead_bars": 4,
     "cue": "single clean oud | close-mic'd, plate reverb, short decay"},
    {"kind": "chorus", "name": "Chorus 1", "id": "chorus_1",
-    "lines": [9, 12], "line_bars": 4, "cue": "..."},
+    "lines": [9, 12],
+    "line_bars": {"chorus_1.L1": 4, "chorus_1.L2": 4},
+    "cue": "..."},
    {"kind": "interlude", "name": "Interlude 1", "id": "interlude_1",
     "bars": 4, "cue": "..."}]}
 ```
 
 - `lines` is a 1-based inclusive pair of sung lyric lines. Every lyric line
   must appear once, in order; `apply` refuses a gap or a reorder.
-- `line_bars` is the per-line bar target. A value below the scan floor needs
-  the explicit `trade` reason and is priced; `apply` caps it at the floor only
-  to keep the trade honest and reports the exact bars.
+- `line_bars` is an object keyed by line id, one positive integer per line in
+  the section, with exact coverage and no unknown ids. A value below the scan
+  floor needs the explicit `trade` with `line_bars` naming that line and its
+  cost; `apply` keeps the chosen bars, never clips them silently, and records
+  the exact bars and beats-per-syllable cost.
 - `lead_bars` / `tail_bars` add instrumental bars to a sung section; `bars`
   sizes an instrumental section. The section `id` must match the scan's section
   key (for example `chorus_1.L1`), or `apply` names the mismatch.
@@ -80,12 +89,13 @@ literal-tag fallback.
 
 `apply` writes `parameters.meter` and `parameters.tempo`, records the tempo in
 `assumptions` when it changed, and puts the arranged form's bars in
-`duration.bar_budget`. When the owner's hard limit is higher than the
-lyric-derived ceiling, the arranged brief uses the owner's limit as
-`ceiling_seconds` and `max_seconds`; the model's trade reason is recorded with
-the exact line bars and `cost.beats_per_syllable`. `budget.json` is regenerated
-from the saved lyric and keeps the unarranged floor and room table.
-`paper.py check-brief` recomputes from the scan and the trade.
+`duration.bar_budget`. The owner's maximum is the one hard ceiling, stored in
+`budget.json` as `ceiling_seconds` and copied to the brief's `max_seconds` and
+`ceiling_seconds`; the lyric-derived window is an informational reference.
+`arrange.py apply` regenerates `budget.json` with the hard ceiling and the
+arranged `line_bars`, and records a shorter-line trade with the exact line bars
+and `cost.beats_per_syllable`. `paper.py check-brief` recomputes from the scan,
+refuses a brief ceiling higher than `budget.json`, and validates the trade.
 
 After `apply`, update `brief.json` style rows so `scheduled` and `adapted`
 rows name the real arranged sections and the declared targets match what the

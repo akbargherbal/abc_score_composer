@@ -1522,18 +1522,22 @@ def main() -> int:
     win_status = window_status(letters_total)
     win = window(letters_total)
     budget = duration_budget(letters_total, tempo, meter_text)
+    budget["reference_window"] = {
+        "min_seconds": win["min_s"],
+        "max_seconds": win["max_s"],
+        "cap_seconds": win["cap_s"],
+        "role": "informational_reference",
+        "note": "lyric-derived reference only, not a ceiling",
+    }
     if letters_total and win_status != "legacy":
-        # The window is a reference band, not a gate: the plan owns the form.
-        # Report the window next to the plan's bar total so the composer can
-        # see both numbers without either one trimming the score.
+        # The lyric window is an informational reference, not a gate: the
+        # owner maximum in the brief's ceiling is the only hard clock ceiling.
         budget.update({
             "cap_seconds": win["cap_s"],
             "cap_minutes": round(win["cap_s"] / 60.0, 2),
             "cap_bars": bars_for_seconds(win["cap_s"], tempo, meter_text),
             "p95_seconds": win["raw_s"],
             "p95_bars": bars_for_seconds(win["raw_s"], tempo, meter_text),
-            "max_seconds": win["max_s"],
-            "min_seconds": win["min_s"],
         })
     fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
            "trimmed": 0}
@@ -1663,11 +1667,16 @@ def main() -> int:
         over = round(max(0.0, skeleton_seconds - ceiling), 1)
         budget.update({
             "ceiling_seconds": ceiling,
+            "max_seconds": ceiling,
+            "ceiling_source": "owner_maximum",
             "skeleton_seconds": round(skeleton_seconds, 1),
             "over": over,
             "over_bars": (bars_for_seconds(over, tempo, meter_text)
                           if over else 0),
         })
+        for key in ("min_seconds", "max_seconds"):
+            if isinstance(brief_duration.get(key), int):
+                budget[key] = brief_duration[key]
         reason = brief_duration.get("allow_long")
         if isinstance(reason, str) and reason.strip():
             budget["allow_long"] = reason.strip()
@@ -1706,7 +1715,8 @@ def main() -> int:
         print(f"NOTICE {budget['notice']}")
     if win_status != "legacy":
         print(f"WINDOW {win['min_s']}-{win['max_s']} s "
-              f"(cap {win['cap_s']} s, p95 raw {win['raw_s']} s)")
+              f"(reference only, not a ceiling; cap {win['cap_s']} s, "
+              f"p95 raw {win['raw_s']} s)")
     if budget.get("ceiling_seconds") is not None:
         tail = "fits"
         if budget.get("over"):

@@ -55,12 +55,12 @@ Every song lives in one folder. Run the steps in order.
      --tempo-min 90 --tempo-max 115 --max-seconds 299
    ```
 
-   Read `arrangement_options.json` (candidate sections, line bars/floors,
-   fitting tempos and shorter-line prices), then write `arrangement.json`:
-   `sections` (with `id`, `name`, `kind`, `cue`, `lines`+`line_bars` or `bars`),
-   `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`, `max_seconds`. For any
-   `line_bars` below the floor add `"trade": {"kind": "shorter_line",
-   "reason": "..."}`. Then run:
+   Read `arrangement_options.json` (sections, floors, tempos, prices), then
+   write `arrangement.json`: `sections` (`id`, `name`, `kind`, `cue`, `lines`
+   and per-line `line_bars` map, or `bars`), `meter`, `tempo`, `tempo_min`,
+   `tempo_max`, `step`, `max_seconds`. A line below its floor needs
+   `"trade": {"kind": "shorter_line", ..., "line_bars": {...}, "cost": ...}`;
+   prefer no trade when one fits. Then run:
 
    ```bash
    python3 <skill>/scripts/arrange.py apply --song-dir <song-dir> --engine <skill>

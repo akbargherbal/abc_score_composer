@@ -146,7 +146,7 @@ def test_a_wish_above_the_ceiling_needs_a_recorded_reason():
         write_brief(tmp, data)
         p = check(tmp)
         assert p.returncode == 1
-        assert "above the lyric ceiling 265 s" in p.stderr
+        assert "above the owner ceiling 265 s" in p.stderr
         p = check(tmp, "--allow-long", "the owner asked for a long tarab intro")
         assert p.returncode == 0, p.stderr
         saved = json.load(open(os.path.join(tmp, "brief.json"),
@@ -236,7 +236,7 @@ def test_render_brief_writes_only_one_page_and_marks_assumed():
         text = open(os.path.join(tmp, "brief.md"), encoding="utf-8").read()
         assert "**Maqam:** kurd (assumed: the style names Maqam Kurd)" in text
         assert "**Duration:** 3:30-4:30 (210-270 s)" in text
-        assert "**Ceiling:** 5:00 (300 s) from the lyric" in text
+        assert "**Ceiling:** 5:00 (300 s) owner maximum" in text
         assert "natural pace 4:00" in text
         assert "**B1** (spine): the warning" in text
 
@@ -283,3 +283,36 @@ def test_check_brief_does_not_check_fit_without_a_budget():
         write_brief(tmp, VALID)
         p = check(tmp, "--require-parameters")
         assert p.returncode == 0, p.stderr
+
+
+def test_brief_ceiling_above_budget_ceiling_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["duration"]["ceiling_seconds"] = 320
+        data["duration"]["max_seconds"] = 300
+        write_brief(tmp, data)
+        with open(os.path.join(tmp, "budget.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump({"schema": "budget/1", "bars_needed": 90,
+                       "ceiling_seconds": 300,
+                       "reference_window": {"max_seconds": 250,
+                                            "role": "informational_reference"}}, f)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "does not match the budget ceiling 300 s" in p.stderr
+
+        data["duration"]["ceiling_seconds"] = 300
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 0, p.stderr
+
+
+def test_brief_duration_numbers_are_ordered():
+    with tempfile.TemporaryDirectory() as tmp:
+        data = json.loads(json.dumps(VALID))
+        data["duration"].update({"min_seconds": 300, "max_seconds": 300,
+                                 "ceiling_seconds": 300})
+        write_brief(tmp, data)
+        p = check(tmp)
+        assert p.returncode == 1
+        assert "min_seconds must be less than max_seconds" in p.stderr

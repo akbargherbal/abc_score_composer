@@ -252,7 +252,7 @@ def render_brief(brief):
         natural = duration.get("natural_seconds")
         if isinstance(ceiling, int):
             line = (f"- **Ceiling:** {_clock(ceiling)} ({ceiling} s) "
-                    "from the lyric")
+                    "owner maximum")
             if isinstance(natural, int):
                 line += f"; natural pace {_clock(natural)}"
             out.append(line)
@@ -607,8 +607,7 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
                 and reason is None and longer_reason is None):
             raise BriefError(
                 f"duration.max_seconds {duration['max_seconds']} s is above "
-                f"the lyric ceiling {ceiling} s: the words cannot carry that "
-                "long. Add words to the lyric, lower max_seconds, or record "
+                f"the owner ceiling {ceiling} s: lower max_seconds or record "
                 "why with check-brief --allow-long \"reason\"")
 
     spine = brief.get("spine")
@@ -878,6 +877,34 @@ def cmd_check_brief(args):
     params = brief.get("parameters") or {}
     duration = brief.get("duration") if isinstance(
         brief.get("duration"), dict) else {}
+    budget_path = os.path.join(d, "budget.json")
+    if os.path.exists(budget_path):
+        try:
+            budget_doc = load(budget_path)
+        except (SystemExit, OSError, json.JSONDecodeError) as exc:
+            print(f"[brief] bad budget.json: {exc}", file=sys.stderr)
+            return 1
+        budget_ceiling = (budget_doc.get("ceiling_seconds")
+                          if isinstance(budget_doc, dict) else None)
+        brief_ceiling = duration.get("ceiling_seconds")
+        if (isinstance(budget_ceiling, int)
+                and not isinstance(budget_ceiling, bool)):
+            if (not isinstance(brief_ceiling, int)
+                    or isinstance(brief_ceiling, bool)
+                    or brief_ceiling != budget_ceiling):
+                print(
+                    f"[brief] duration.ceiling_seconds {brief_ceiling!r} does "
+                    f"not match the budget ceiling {budget_ceiling} s; copy "
+                    "the ceiling from budget.json (or rerun song_budget.py "
+                    "with the owner maximum)", file=sys.stderr)
+                return 1
+            high = duration.get("max_seconds")
+            if (isinstance(high, int) and not isinstance(high, bool)
+                    and high > budget_ceiling):
+                print(
+                    f"[brief] duration.max_seconds {high} s is above the "
+                    f"budget ceiling {budget_ceiling} s", file=sys.stderr)
+                return 1
     trade = duration.get("trade")
     allow_long = str(duration.get("allow_long") or "").strip()
     if allow_long:
@@ -1704,6 +1731,34 @@ def cmd_form_plan(args):
     params = brief.get("parameters") or {}
     duration = brief.get("duration") if isinstance(
         brief.get("duration"), dict) else {}
+    budget_path = os.path.join(d, "budget.json")
+    if os.path.exists(budget_path):
+        try:
+            budget_doc = load(budget_path)
+        except (SystemExit, OSError, json.JSONDecodeError) as exc:
+            print(f"[brief] bad budget.json: {exc}", file=sys.stderr)
+            return 1
+        budget_ceiling = (budget_doc.get("ceiling_seconds")
+                          if isinstance(budget_doc, dict) else None)
+        brief_ceiling = duration.get("ceiling_seconds")
+        if (isinstance(budget_ceiling, int)
+                and not isinstance(budget_ceiling, bool)):
+            if (not isinstance(brief_ceiling, int)
+                    or isinstance(brief_ceiling, bool)
+                    or brief_ceiling != budget_ceiling):
+                print(
+                    f"[brief] duration.ceiling_seconds {brief_ceiling!r} does "
+                    f"not match the budget ceiling {budget_ceiling} s; copy "
+                    "the ceiling from budget.json (or rerun song_budget.py "
+                    "with the owner maximum)", file=sys.stderr)
+                return 1
+            high = duration.get("max_seconds")
+            if (isinstance(high, int) and not isinstance(high, bool)
+                    and high > budget_ceiling):
+                print(
+                    f"[brief] duration.max_seconds {high} s is above the "
+                    f"budget ceiling {budget_ceiling} s", file=sys.stderr)
+                return 1
     trade = duration.get("trade")
     shorter_trade = (trade if isinstance(trade, dict)
                      and trade.get("kind") == "shorter_line" else None)
