@@ -543,7 +543,11 @@ the arrangement better than the model. This is worth testing, not assuming.
   `w:` rows; line_map shows the 4-bar boxes with 1.5-beat leftovers; 44
   octave slips pass strict because no interval check exists; `% verse` labels
   collapsed in ABC comments; inspector later trims final full-rest bar to
-  129). Next pending row: 15 Inspect + audit. Notes and repair candidates:
+  129). Row 15 done (validate 0.65 s, 12_report byte-identical; audit
+  0.08 s; all 4 targets, 3/3 HARD, 8/8 FEEL pass; craft 6/3 below:
+  phrasing 0, variation 0.182, climax +1 st; under-report only, strict exits
+  0; no leap row; call_response blind to overlap; duration window note
+  advisory). Next pending row: 16 Package. Notes and repair candidates:
   `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§9).
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`

@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-18 (session closed)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: workflow trace steps 1–13 (docs-only); session closed
-Next: WORKFLOW_0.3.13 step 15 — Inspect + audit (DeepSeek matching package trace). Resume protocol: `git fetch`, read `research/WORKFLOW_0.3.13.md` row 14 and `research/NOTES_ARRANGEMENT_0.3.13.md`, then run step 15.
+Next: WORKFLOW_0.3.13 step 16 — Package (DeepSeek matching package trace). Resume protocol: `git fetch`, read `research/WORKFLOW_0.3.13.md` row 15 and `research/NOTES_ARRANGEMENT_0.3.13.md`, then run step 16.
 
 ## Workstreams
 
@@ -57,3 +57,5 @@ Session closed 2026-12-18: workflow trace steps 1–13 recorded and pushed; stop
 Step 14 compile: reproduced compile_abc.py in 0.18 s / 23 MB; 09_song.abc, 10_song.report.json and 11_song.validation.abc byte-identical to package. ok true, 0 errors, 0 warnings, strict passes. 130 bars both voices, 532 vocal + 324 ins notes, melisma 1.382, range Eb3-Eb5 (24 st), 385/385 syllables, 28/28 lines. Runtime ABC has no word rows (words in validation copy). line_map again shows 26x4-bar + 2x3-bar boxes, leftover 1.5/1.0 beats each line; 44 within-line octave-marker leaps (>=8 st) pass strict because no tool checks intervals; `% verse` collapses verse_1/2/3 labels; inspector will trim the final full-rest bar (130 file bars -> 129 metric bars). Next row: 15 Inspect + audit.
 
 Notes 2026-12-19: added §9 subsections on how the octave-marker slips arose (degree octave table, b7 1 vs b7 1+, b2- = Eb3, verse_3.L5 11 slips) and detection options (interval report row, suspicion check, compile warning, readable pitch listing, audit/judge). Next row: 15 Inspect + audit.
+
+Step 15 inspect + audit: validate_and_inspect reproduced in 0.65 s / 26.8 MB, 12_report.json byte-identical, exit 0, errors/warnings empty, 28/28 lines, 385/385 syllables; 4/4 targets met; craft 6 pass / 3 below (phrasing 0, variation 0.182, climax +1 st) with strict still 0. audit_score 0.08 s / 13.6 MB: HARD 3/3, FEEL 8/8 (range 24 st, 7 pcs, 96 interlude notes, under vocal 29%). Duration window note (287 s > 275 window, ceiling 300) advisory. No leap row, call_response still blind. Next row: 16 Package.
