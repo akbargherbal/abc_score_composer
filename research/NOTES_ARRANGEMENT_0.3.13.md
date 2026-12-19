@@ -21,6 +21,9 @@ direction, not a note template.
 4. The ceilings disagree (275 / 280 / 284 / 300); 289 s passes only through
    300 (§4).
 
+Whole-walkthrough defect table with importance, urgency and pipeline position:
+**§10** (added 2026-12-19).
+
 ---
 
 ## 1. What happened
@@ -301,3 +304,66 @@ pitches. The per-line list of the 13 affected lines is in
    whole octave, not a step).
 5. **`audit_score` / judge review** can notice the 24 st range as a symptom,
    but it runs after the score and was not part of the unattended run.
+
+---
+
+## 10. Defect classification across the 18-step walkthrough (2026-12-19)
+
+Inventory for the repair plan; not a plan and not a gate.
+
+**Scales used**
+
+- **Importance** (impact on the delivered score if left unfixed):
+  **Critical** = shapes most of the score; **High** = clearly audible defect
+  or a misleading signal; **Medium** = weakens control or measurement;
+  **Low** = auditability / housekeeping.
+- **Urgency** (for the 0.3.14 repair plan): **P0** = root cause, fix first;
+  **P1** = include in 0.3.14; **P2** = next pass or policy question; **P3** =
+  cleanup when convenient.
+- **Scope**: **Cascading** = written into files later steps build on (needs
+  replanning from that step); **Global** = shapes the whole score but lives
+  in one file/choice; **Local** = one cell/file, cheap re-run; **Tooling**,
+  **Process**, **Docs** = measure, gate, workflow or documentation behaviour.
+
+| ID | Defect / limitation | Origin -> seen (step) | Primary cause | Scope | Importance | Urgency | Fix type / size |
+|---|---|---|---|---|---|---|---|
+| D01 | `arrangement.json` gives one `line_bars` per section, not per line: 26/28 lines forced to 4 bars (2 intro lines 3); room 1.14 beats/syllable vs natural floor 1.41; box written into 7 files | 10 -> 10-15 | Tool/schema (`arrange.py`) | Cascading | Critical | P0 | schema + options; M |
+| D02 | 108 BPM + `shorter_line` trade chosen while 136 bars at 110 BPM = 296.7 s fits the 300 s limit with no trade; at 108, 300 s allows 135 bars and 130 were used (5 unused) | 6/7/10 -> all bars | Agent/brief choice (interpreter assumption + composer) | Cascading | High | P1 | options/guidance; S-M |
+| D03 | Ceilings disagree: budget card 275 s vs brief 300 s; report note says 287 s is above the 220-275 window while under the owner ceiling; `check-brief` trusts the brief's 300 | 6-9, 15 | Tool/contract (`song_budget`, `check-brief`) | Process | Medium | P1 | unify ceiling + check; S |
+| D04 | Melody mechanical: 123/142 melisma groups are 2-note neighbour turns; 4 duration values; cells A-D one frame; rests only at line ends (0 inner rest, 0 full-bar vocal rest in verses/chorus); variation 0.182 vs 0.28 (y 0.629); step/leap/repeat 0.83/0.14/0.02 (y 0.55/0.15/0.30) | 11 -> 15/judge | Agent/composer (melody choice) | Global | High | P1 | schema/guidance + report; M |
+| D05 | 44 octave-marker slips in 13 lines (43 of 10 st + 1 of 11 st; 46 in 33 bars with cross-line jumps); `b7 1` meant `b7 1+`; `b2-` = Eb3 meant `b2` Eb4; range inflated to Eb3-Eb5 (24 st); compile freezes them literally (`c2D2c4` = C5-D4-C5) | 11 -> 14 -> 15 | Agent/composer (degree typos; no interval check exists) | Local | High | P1 | interval report row + clear warning; S |
+| D06 | Chorus literal repeat: L1/L3 share 17/18 pitch tokens, L2/L4 16/19; verse_2.L7 = verse_3.L6; +5 st lift is register only | 11 | Agent/composer (choice) | Global | High | P2 | guidance/report row; S |
+| D07 | Second voice weak and schema-limited: `ins/1` has only 2 fixed cells (`motif`, `answer`); `write_ins.py` reads no melody; motif = literal ascending scale of 2 octaves; answer is 1 bar repeated 28x at `line_ends` and plays inside the last sung bar; interlude_2 = first half of interlude_1; 29.1% under vocal (y 5.6%); 324 notes; 24 st range / 7 pitch classes | 13 -> 14-15 | Tool/schema (`ins/1`, `write_ins.py`) + agent content | Global | High | P1 | schema extension + report; M-L |
+| D08 | Wrong or stale examples (owner rule: correct or removed): `references/arrangement.md` ins snippet is partial (4 of 8 sections), puts `answer` on whole-bar `line_ends`, and its `motif` cell is the agent's `answer` cell verbatim; `vocal_craft.md` gap-answer example is the old inline format `ins/1` cannot express; `assets/example_craft_fill.json` "craft model" fails HARD maqam and 6/8 FEEL on a fresh audit | Skill docs (guides 13-14) | Docs/examples | Docs | High | P1 | regenerate from clean run or delete; docs check; M |
+| D09 | `call_response` misleading: counts only fully silent vocal bars with any instrument note; 19/19 silent bars give 1.0; the 28 answers inside sung bars and their end rests are invisible | 15 | Tool/measure (`validate_and_inspect`) | Tooling | Medium | P1 | count rests/gaps or report two numbers; S |
+| D10 | No leap/interval report row: `leap_ratio` is overall only; no largest leap or bars; the 44 slips pass `--strict` | 14-15 | Tool/measure (no interval check) | Tooling | Medium | P1 | report row, never a gate; S |
+| D11 | Craft BELOW cannot fail `--strict`/package and triggers no composer revision: phrasing 0, variation 0.182, climax +1 st (target 2); 6 pass / 3 below | 15-16 | Policy/by design (charter; `SKILL.md`) | Process | Medium | P2 | policy discussion, not a taste gate; S |
+| D12 | FEEL/audit bands pass on mechanical shapes: instrument range 24 st is the band boundary met by the scale motif; 96 interlude notes from 2 identical interludes; under-vocal 29% under 60%; melisma 1.38 via turns; 8/8 FEEL | 15 | Tool/measure (`benchmark_profile`) | Tooling | Medium | P2 | band/profile review; S-M |
+| D13 | Brief style ledger mostly prose: 16/22 style rows adapted and unenforced; only 2/28 lines anchored (spine and sample); `meter` missing from `assumed` | 7 -> 11-15 | Interpreter/brief | Process | Medium | P2 | brief guidance; S |
+| D14 | `check-brief` blind spots: never reads `style.txt`/`input.txt`; trusts the brief ceiling 300 vs budget 275; `scheduled.where` checked as text only; no session log proves the gate ran (Nvidia Ultra brief missing fields still shipped) | 8 | Tool/gate (`paper.py`) | Process | Medium | P2 | gate checks; S |
+| D15 | `song_state.py verify` is presence-only: checks `song.abc`/`report.json` exist non-empty, zip readable, zip has `09_song.abc` and `12_report.json`; no `report.json` ok check, no hash compare with `15_trace.jsonl`, no folder-vs-zip compare; a tampered zip member still verified exit 0 | 17 (also 18) | Tool (`song_state.py`) | Tooling | Medium | P2 | hash + report check; S |
+| D16 | Overwrites hide history: `arrange.py apply` rewrites scan/budget/lyrics tags; `write_ins.py` overwrites `fill.json`; interpreter step-5/9 files absent; no session/token log (cost unmeasurable); `status.json`/`RUN.md` outside zip | 5/9/12/16 | Pipeline design | Process | Low | P3 | keep versions/logs; S |
+| D17 | Input edited before save: `---` separator added after the style line (`16_work/input.txt` 2908 B vs pinned 2904 B, sha differs); words unchanged (2508 B, 385 syllables); who inserted it is not visible | 1 -> 4 | Runner/process workaround | Process | Low | P3 | store owner paste verbatim, separator elsewhere; S |
+| D18 | Presentation/environment: runtime ABC has no `w:` words (by design; words only in validation copy), no audio/MIDI render, section comments collapse to `% verse` x3 and `% interlude` x2, `abc2midi` missing, inspector trims final rest bar (129 vs 130 bars), `done` needs step-2 `status.json` | 14-18 | Design/environment | Process | Low | P3 | labels/optional midi/notes; S |
+
+**Rollups**
+
+| View | Counts |
+|---|---|
+| By urgency | P0: 1 (D01) - P1: 8 (D02, D03, D04, D05, D07, D08, D09, D10) - P2: 6 (D06, D11, D12, D13, D14, D15) - P3: 3 (D16, D17, D18) |
+| By importance | Critical: 1 (D01) - High: 6 (D02, D04, D05, D06, D07, D08) - Medium: 8 (D03, D09, D10, D11, D12, D13, D14, D15) - Low: 3 (D16, D17, D18) |
+| By scope | Cascading: 2 (D01, D02) - Global: 3 (D04, D06, D07) - Local: 1 (D05) - Docs: 1 (D08) - Tooling: 4 (D09, D10,12, D15) - Process: 7 (D03, D11, D13, D14, D16, D17, D18) |
+| By primary cause | Tool/schema/measure/gate: 8 (D01, D03, D07, D09, D10, D12, D14, D15) - Agent/composer/brief: 5 (D02, D04, D05, D06, D13) - Docs: 1 (D08) - Policy/process/pipeline/environment: 4 (D11, D16, D17, D18) |
+
+**Reading of the table for the plan**
+
+- Fix D01 first: it is the only Critical/P0, and it is the only reason many
+  later choices were squeezed. D02 and D03 are the same decision family
+  (budget ceiling and no-trade option).
+- The P1 cluster is cheap where it counts: D08 (docs, owner already ruled),
+  D05+D10 (octave slips and the report row that would have caught them), D09
+  (`call_response` truth), D04 (melody guidance/schema), D07 (second-voice
+  schema). These change the ear more than their size suggests.
+- Keep D11/D12 as reports, per `docs/ai_tools_principles.md`: do not convert
+  craft/FEEL rows into taste gates; make their numbers honest instead.
+- P2/P3 items are mostly integrity and audit convenience (D15, D16, D17, D18).

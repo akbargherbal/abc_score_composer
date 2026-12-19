@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-19 (walkthrough complete)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: workflow trace steps 1–18 (docs-only); walkthrough complete
-Next: owner writes the repair plan from `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§9) and the completed 18-row trace in `research/WORKFLOW_0.3.13.md`. Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
+Next: owner writes the repair plan from `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§10) and the completed 18-row trace in `research/WORKFLOW_0.3.13.md`. Start with D01 (P0). Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
 
 ## Workstreams
 
@@ -65,3 +65,5 @@ Step 16 package: reproduced package_out.py (0.32 s / 19.2 MB, exit 0); 45,744 B 
 Step 17 verify delivery: validate rerun 0.44 s / 26.7 MB exit 0, report.json byte-identical to packaged 12_report; song_state.py verify 0.07 s / 14.3 MB exit 0 "[run] verified". Verify is presence-only: checks song.abc/report.json exist, out.zip valid, has 09_song.abc and 12_report.json; no report ok check, no hash compare against 15_trace.jsonl (tampered zip member copy still verified exit 0). status.json/RUN.md absence expected. Repair candidate: verify hashes + report ok. Next row: 18 Finish.
 
 Step 18 finish: done requires status.json from step 2 (zip-restored folder exits 1 "missing status.json; run start first"); after rebuilding start/stage/attempt, done exits 0 in 0.07 s / 14.3 MB, writes status.json (372 B: state done, stage done, absolute out_zip, error null) and RUN.md (440 B: key Dm, maqam kurd, meter 4/4, tempo 108, assumed key/maqam/tempo lines). out.zip unchanged (45,744 B), status/RUN.md not in zip. All 18 trace rows done; walkthrough complete 2026-12-19. Next: owner repair plan from NOTES_ARRANGEMENT_0.3.13.md §1–§9.
+
+Defect classification added 2026-12-19: NOTES_ARRANGEMENT_0.3.13.md §10, 18 defects D01-D18 with importance (1 Critical, 6 High, 8 Medium, 3 Low), urgency (1 P0, 8 P1, 6 P2, 3 P3), pipeline origin/seen, primary cause, scope, and fix type. Rollups by urgency/importance/scope/cause. Read first for the repair plan: D01 (P0), then P1 cluster D08/D05/D10/D09/D04/D07/D02/D03.

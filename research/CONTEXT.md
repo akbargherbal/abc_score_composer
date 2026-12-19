@@ -560,7 +560,8 @@ the arrangement better than the model. This is worth testing, not assuming.
   done exits 0 in 0.07 s, writes status.json 372 B + RUN.md 440 B with the
   brief's assumed key/maqam/tempo; out.zip unchanged). ALL 18 ROWS DONE
   (2026-12-19). Evidence and repair notes: `research/NOTES_ARRANGEMENT_0.3.13.md`
-  (§1–§9). Next: owner's repair plan.
+  (§1–§10; §10 is the 18-defect classification table with importance,
+  urgency P0-P3, pipeline step, cause, scope). Next: owner's repair plan.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
