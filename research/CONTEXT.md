@@ -336,6 +336,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
 | `research/FACTS_0.3.15.md` | **Living facts register for v0.3.15** (started 2026-12-19): mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts D01–D06, the reference-vs-candidates measurement table, external library review, unconfirmed items, update rules and update log. Evidence base for the next repair plan. |
 | `research/FEEDBACK_0.3.15.md` | Intersection of the three models' `llm_feedback.md` (DeepSeek, Claude, Nemotron) and which claims were verified against the v0.3.15 tree. |
+| `main:datasets/177_abc_lyrics_dataset_enriched.pkl` | **On `main` since 2026-12-19** (commit `3adab8a`; docs in `main:datasets/README.md`): 177-row × 24-column pandas DataFrame of ABC scores, lyrics, section maps, style prompts, score measurements and word/line alignments. Reference/source material for mining examples; no runtime script reads it; not an agent template, gate or target. Next-session discussion. |
 | `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates, defect register D01-D20 (§10) and FINDINGS coverage (§11). Notes for the future plan, not a plan. |
 | `docs/PLAN_0.3.14.md` | Self-contained repair plan for 0.3.14 (docs-only, written 2026-12-19; does not refer to this branch; W0-W9, D01-D20, main AGENTS housekeeping). Not executed. |
 | `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
@@ -626,3 +627,11 @@ Headline facts from the 2026-12-19 measurements:
   blocking breath, or craft standard/reminders); how the craft standard and
   reference behavior are given without a template or gate; how the
   model/code/ear split becomes concrete; which library ideas to borrow.
+- New resource on `main` (2026-12-19, commit `3adab8a`):
+  `datasets/177_abc_lyrics_dataset_enriched.pkl` (177 rows × 24 columns,
+  pandas pickle) with ABC scores, lyrics, sections, style prompts, score
+  measurements and word/line alignment; documented in `datasets/README.md` and
+  linked from the main `README.md` and `docs/CONTEXT.md`. It is reference/source
+  material for mining examples in the next session; no runtime script reads it.
+  Use it for big-picture questions and as a sanity check after the agent
+  writes, never as an input/target/template for the agent.
