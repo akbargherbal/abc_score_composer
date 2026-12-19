@@ -198,5 +198,7 @@ gate, and no runtime script reads it.
 
 The design record and migration notes are archived beside the 0.2.x log:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
-`docs/archive/MIGRATION_NOTES.md`. The release plans are `docs/PLAN_0.3.14.md`
-and the archived earlier plans. Live decisions are in `docs/DECISIONS.md`.
+`docs/archive/MIGRATION_NOTES.md`. The current release plan is
+`docs/PLAN_0.3.16.md`; `docs/PLAN_0.3.14.md` records the 0.3.14/0.3.15
+repair, and earlier plans are archived. Live decisions are in
+`docs/DECISIONS.md`.

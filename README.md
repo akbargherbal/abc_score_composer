@@ -307,4 +307,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
 - `datasets/` — the 177-row enriched ABC + lyrics dataset; see
   `datasets/README.md`.
-- `docs/PLAN_0.3.14.md` — the design record for 0.3.14; 0.3.15 is the runtime allowlist hotfix.
+- `docs/PLAN_0.3.16.md` — the design record for 0.3.16; `docs/PLAN_0.3.14.md` records 0.3.14 and 0.3.15 is the runtime allowlist hotfix.
