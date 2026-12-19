@@ -22,7 +22,8 @@ direction, not a note template.
    300 (§4).
 
 Whole-walkthrough defect table with importance, urgency and pipeline position:
-**§10** (added 2026-12-19).
+**§10** (added 2026-12-19). Coverage check of that table against
+`research/redo_982e3dca/FINDINGS.md`: **§11** (added 2026-12-19).
 
 ---
 
@@ -340,20 +341,22 @@ Inventory for the repair plan; not a plan and not a gate.
 | D11 | Craft BELOW cannot fail `--strict`/package and triggers no composer revision: phrasing 0, variation 0.182, climax +1 st (target 2); 6 pass / 3 below | 15-16 | Policy/by design (charter; `SKILL.md`) | Process | Medium | P2 | policy discussion, not a taste gate; S |
 | D12 | FEEL/audit bands pass on mechanical shapes: instrument range 24 st is the band boundary met by the scale motif; 96 interlude notes from 2 identical interludes; under-vocal 29% under 60%; melisma 1.38 via turns; 8/8 FEEL | 15 | Tool/measure (`benchmark_profile`) | Tooling | Medium | P2 | band/profile review; S-M |
 | D13 | Brief style ledger mostly prose: 16/22 style rows adapted and unenforced; only 2/28 lines anchored (spine and sample); `meter` missing from `assumed` | 7 -> 11-15 | Interpreter/brief | Process | Medium | P2 | brief guidance; S |
-| D14 | `check-brief` blind spots: never reads `style.txt`/`input.txt`; trusts the brief ceiling 300 vs budget 275; `scheduled.where` checked as text only; no session log proves the gate ran (Nvidia Ultra brief missing fields still shipped) | 8 | Tool/gate (`paper.py`) | Process | Medium | P2 | gate checks; S |
+| D14 | `check-brief` blind spots and not enforced: never reads `style.txt`/`input.txt`; trusts the brief ceiling 300 vs budget 275; `scheduled.where` checked as text only; direct skill loop does not run it and `package_out.py` delivery never calls it, so no session log proves it ran (Nvidia Ultra brief missing fields still shipped) | 8 | Tool/gate (`paper.py`, package_out) | Process | Medium | P2 | gate checks + enforce before package; S |
 | D15 | `song_state.py verify` is presence-only: checks `song.abc`/`report.json` exist non-empty, zip readable, zip has `09_song.abc` and `12_report.json`; no `report.json` ok check, no hash compare with `15_trace.jsonl`, no folder-vs-zip compare; a tampered zip member still verified exit 0 | 17 (also 18) | Tool (`song_state.py`) | Tooling | Medium | P2 | hash + report check; S |
 | D16 | Overwrites hide history: `arrange.py apply` rewrites scan/budget/lyrics tags; `write_ins.py` overwrites `fill.json`; interpreter step-5/9 files absent; no session/token log (cost unmeasurable); `status.json`/`RUN.md` outside zip | 5/9/12/16 | Pipeline design | Process | Low | P3 | keep versions/logs; S |
 | D17 | Input edited before save: `---` separator added after the style line (`16_work/input.txt` 2908 B vs pinned 2904 B, sha differs); words unchanged (2508 B, 385 syllables); who inserted it is not visible | 1 -> 4 | Runner/process workaround | Process | Low | P3 | store owner paste verbatim, separator elsewhere; S |
 | D18 | Presentation/environment: runtime ABC has no `w:` words (by design; words only in validation copy), no audio/MIDI render, section comments collapse to `% verse` x3 and `% interlude` x2, `abc2midi` missing, inspector trims final rest bar (129 vs 130 bars), `done` needs step-2 `status.json` | 14-18 | Design/environment | Process | Low | P3 | labels/optional midi/notes; S |
+| D19 | No selection or feedback loop: each run is one pass with no reference comparison, shortlist or ear feedback; advisory craft rows do not trigger revision; model default fills the gaps | 11-15 (run design) | Policy/process (no revision/chooser) | Process | High | P2 | architecture/policy decision; M-L |
+| D20 | No rest mechanism: `author_fill.py` inserts no rests; breath/line-plan advice is off by default (`metrics.md` line 94); phrasing stays a report by charter | 11 -> 15 | Tool/process (`author_fill`, defaults) | Tooling | High | P1 | rest-insertion option + default-on breath advice; S-M |
 
 **Rollups**
 
 | View | Counts |
 |---|---|
-| By urgency | P0: 1 (D01) - P1: 8 (D02, D03, D04, D05, D07, D08, D09, D10) - P2: 6 (D06, D11, D12, D13, D14, D15) - P3: 3 (D16, D17, D18) |
-| By importance | Critical: 1 (D01) - High: 6 (D02, D04, D05, D06, D07, D08) - Medium: 8 (D03, D09, D10, D11, D12, D13, D14, D15) - Low: 3 (D16, D17, D18) |
-| By scope | Cascading: 2 (D01, D02) - Global: 3 (D04, D06, D07) - Local: 1 (D05) - Docs: 1 (D08) - Tooling: 4 (D09, D10, D12, D15) - Process: 7 (D03, D11, D13, D14, D16, D17, D18) |
-| By primary cause | Tool/schema/measure/gate: 8 (D01, D03, D07, D09, D10, D12, D14, D15) - Agent/composer/brief: 5 (D02, D04, D05, D06, D13) - Docs: 1 (D08) - Policy/process/pipeline/environment: 4 (D11, D16, D17, D18) |
+| By urgency | P0: 1 (D01) - P1: 9 (D02, D03, D04, D05, D07, D08, D09, D10, D20) - P2: 7 (D06, D11, D12, D13, D14, D15, D19) - P3: 3 (D16, D17, D18) |
+| By importance | Critical: 1 (D01) - High: 8 (D02, D04, D05, D06, D07, D08, D19, D20) - Medium: 8 (D03, D09, D10, D11, D12, D13, D14, D15) - Low: 3 (D16, D17, D18) |
+| By scope | Cascading: 2 (D01, D02) - Global: 3 (D04, D06, D07) - Local: 1 (D05) - Docs: 1 (D08) - Tooling: 5 (D09, D10, D12, D15, D20) - Process: 8 (D03, D11, D13, D14, D16, D17, D18, D19) |
+| By primary cause | Tool/schema/measure/gate: 9 (D01, D03, D07, D09, D10, D12, D14, D15, D20) - Agent/composer/brief: 5 (D02, D04, D05, D06, D13) - Docs: 1 (D08) - Policy/process/pipeline/environment: 5 (D11, D16, D17, D18, D19) |
 
 **Reading of the table for the plan**
 
@@ -367,3 +370,38 @@ Inventory for the repair plan; not a plan and not a gate.
 - Keep D11/D12 as reports, per `docs/ai_tools_principles.md`: do not convert
   craft/FEEL rows into taste gates; make their numbers honest instead.
 - P2/P3 items are mostly integrity and audit convenience (D15, D16, D17, D18).
+
+---
+
+## 11. Coverage check against FINDINGS.md (2026-12-19)
+
+Question from the owner: would fixing all D01-D20 close the obstacles named
+in `research/redo_982e3dca/FINDINGS.md`? Short answer: **no, not all of them.**
+The table removes mechanical causes and raises the floor; it cannot guarantee
+model judgment, add a feedback/ear loop by itself, or settle what is unknown
+about the reference and rendering.
+
+| FINDINGS.md obstacle | Defects that touch it | After all D01-D20 are fixed |
+|---|---|---|
+| **Breath** (short lines, no rest tool, advice off, phrasing report only) | D01/D02 give room; D20 adds rest mechanism/advice; D04 guidance; D11 remains report | **Partial.** Room and a rest option remove the structural block, but writing inner rests still depends on the agent; phrasing stays a report by charter. |
+| **Melodic memory and rhythm** (step dominance, few repeats, low rhythm variety, no feedback loop) | D04/D06 guidance; D10 measurement; D19 selection/feedback | **Partial.** Better guidance and an interval row help, and D19 opens a revision/selection path, but taste remains agent judgment and y is a direction, not a template. |
+| **Second voice** (`ins/1` two cells, cyclic expansion, same motif in both interludes) | D07 schema extension; D08 corrected examples; D19 feedback | **Necessary, not sufficient.** Capacity exists after D07/D08, but the agent can still choose to reuse one motif; D19 is only a path to catch it. |
+| **Style reach/memory** (Nvidia ledger lost before brief; direct loop skips check-brief; package ships incomplete brief) | D13 brief disclosure; D14 gate checks + package enforcement | **Only if D14 enforces check-brief in the direct loop/package.** It closes the Nvidia-type loss; DeepSeek already kept its ledger and met all targets, so it does not close DeepSeek's gap to y. |
+| **Words** | none (both kept 28/385; no defect here) | Already satisfied as text; word-setting quality and pronunciation still need a render and the owner's ear. |
+| **No step chooses a better candidate** (one-pass, no shortlist/reflect/revision) | **D19**, added by this check | **Not fixed by any earlier row**; this is an architecture/policy choice, not a local bug. Without some revision/selection hook the model default still decides. |
+| **Melisma target may steer ornament** (1.35 target met at 1.38; 127 quarter-beat notes vs 29 in y) | no defect row | **Open question for the owner's ear**, not a new target; fixing other rows does not address it. |
+| **Unknowns: render, pronunciation, timbre, mix; y's natural 2nd and mixed 2/4 likely SheetSage2 noise** | none | **No code fix can settle these**; they need a render and the owner's ear. |
+
+**Consequence for the repair plan**
+
+- Fixing all rows should clearly improve the floor: per-line room, honest
+  budget/ceiling, trustworthy `call_response`/leap reports, fewer octave slips,
+  a schema that can express a real second voice, corrected examples, and an
+  enforced brief/archive check.
+- It does not by itself produce a score like y. The remaining distance is
+  the agent's musical choices, the missing chooser/feedback loop (D19), the
+  breath-writing behavior (D20 only enables it), and the unjudged render /
+  reference ambiguity.
+- If the goal is "like y", add an owner-ear/render check and a lightweight
+  revision or shortlist step to the plan; otherwise expect a cleaner, more
+  controlled score, not a guaranteed reference-level one.

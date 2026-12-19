@@ -5,7 +5,7 @@ Plan: `research/PLAN_reference_error.md`
 Last updated: 2026-12-19 (walkthrough complete)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: workflow trace steps 1–18 (docs-only); walkthrough complete
-Next: owner writes the repair plan from `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§10) and the completed 18-row trace in `research/WORKFLOW_0.3.13.md`. Start with D01 (P0). Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
+Next: owner writes the repair plan from `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§11) and the completed 18-row trace in `research/WORKFLOW_0.3.13.md`. Start with D01 (P0). Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
 
 ## Workstreams
 
@@ -67,3 +67,5 @@ Step 17 verify delivery: validate rerun 0.44 s / 26.7 MB exit 0, report.json byt
 Step 18 finish: done requires status.json from step 2 (zip-restored folder exits 1 "missing status.json; run start first"); after rebuilding start/stage/attempt, done exits 0 in 0.07 s / 14.3 MB, writes status.json (372 B: state done, stage done, absolute out_zip, error null) and RUN.md (440 B: key Dm, maqam kurd, meter 4/4, tempo 108, assumed key/maqam/tempo lines). out.zip unchanged (45,744 B), status/RUN.md not in zip. All 18 trace rows done; walkthrough complete 2026-12-19. Next: owner repair plan from NOTES_ARRANGEMENT_0.3.13.md §1–§9.
 
 Defect classification added 2026-12-19: NOTES_ARRANGEMENT_0.3.13.md §10, 18 defects D01-D18 with importance (1 Critical, 6 High, 8 Medium, 3 Low), urgency (1 P0, 8 P1, 6 P2, 3 P3), pipeline origin/seen, primary cause, scope, and fix type. Rollups by urgency/importance/scope/cause. Read first for the repair plan: D01 (P0), then P1 cluster D08/D05/D10/D09/D04/D07/D02/D03.
+
+Coverage check added 2026-12-19: §11 maps FINDINGS.md obstacles to D01-D20. Added D19 (no selection/feedback loop, High/P2/Process) and D20 (no rest mechanism, High/P1/Tooling); D14 now notes package_out never runs check-brief. Counts now 20 defects: P0 1, P1 9, P2 7, P3 3; Critical 1, High 8, Medium 8, Low 3. Answer: fixing all raises the floor (room, reports, slips, schema, docs, gates) but does not guarantee a y-like score; remaining gaps are agent taste, feedback/selection (D19), breath-writing, and ear/render/reference unknowns. Next: owner repair plan.
