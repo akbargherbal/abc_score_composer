@@ -2,8 +2,9 @@
 > candidate packages with a reference from another poem and style
 > (Antara/Kurd, `kurd_982e3dca.abc`). Its comparison claims and causes are void.
 > See `research/compare_v0.3.13/RETRACTION.md` and
-> `research/PLAN_reference_error.md`. Kept as history; do not cite as
-> same-song evidence.
+> `research/PLAN_reference_error.md`. Archived 2026-12-19 in
+> `research/archive/retracted_compare_v0.3.13/`; kept as history, do not cite
+> as same-song evidence.
 
 # The qualitative ceiling of abc-score-writer 0.3.13
 
@@ -22,8 +23,8 @@ Inputs:
   (DeepSeek Flash 4.1 low thinking).
 - `y'` Nvidia — `research/compare_v0.3.13/samples/y-telda/nsuper_out.zip`
   (Nvidia Super VL).
-- Full per-candidate reports: `research/compare_v0.3.13/diff_deepseek.md` and
-  `research/compare_v0.3.13/diff_nvidia.md`.
+- Full per-candidate reports: `research/archive/retracted_compare_v0.3.13/diff_deepseek.md` and
+  `research/archive/retracted_compare_v0.3.13/diff_nvidia.md`.
 
 Caveat on `y`: it has only the ABC file, no lyrics, brief, or report. It can
 contain SheetSage2 mistakes. Exact notes, bar counts and odd holds are not the

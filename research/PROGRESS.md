@@ -2,10 +2,10 @@
 
 Branch: `research`
 Plan: `research/PLAN_reference_error.md`
-Last updated: 2026-12-19 (walkthrough complete)
+Last updated: 2026-12-19 (retracted files archived)
 Tests: 642 passed, 7 skipped, 33 subtests passed in 155.52 s (no code changes)
 Last finished: workflow trace steps 1–18 (docs-only); walkthrough complete
-Next: owner writes the repair plan from `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§11) and the completed 18-row trace in `research/WORKFLOW_0.3.13.md`. Start with D01 (P0). Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
+Next: owner writes the repair plan from `research/NOTES_ARRANGEMENT_0.3.13.md` (§1–§11) and the completed 18-row trace in `research/WORKFLOW_0.3.13.md`; before that the retracted comparison files were archived to `research/archive/retracted_compare_v0.3.13/`. Start with D01 (P0). Resume protocol: `git fetch`, read `research/PROGRESS.md`, `research/NOTES_ARRANGEMENT_0.3.13.md` and the trace summary.
 
 ## Workstreams
 
@@ -26,7 +26,7 @@ W3 note: owner delivered `/content/case_study/{ds_l_02,nultra_02}.zip`. Copied t
 
 W5 note: dated addendum added to `research/sessions/2026-12-18.md`; suite re-run `642 passed, 7 skipped, 33 subtests passed in 155.52 s`; W5 checkpoint tag pushed.
 
-Next-session record: owner set the next session to trace one matching package through `research/WORKFLOW_0.3.13.md` against `y`, using the matching case study `research/redo_982e3dca/` (not the retracted `CEILING_v0.3.13.md` / `compare_v0.3.13` reports), explaining in plain Arabic, judging with `abc-score-judge` where useful, and respecting `docs/ai_tools_principles.md`.
+Next-session record: owner set the next session to trace one matching package through `research/WORKFLOW_0.3.13.md` against `y`, using the matching case study `research/redo_982e3dca/` (not the retracted reports now archived under `research/archive/retracted_compare_v0.3.13/`), explaining in plain Arabic, judging with `abc-score-judge` where useful, and respecting `docs/ai_tools_principles.md`.
 
 Walkthrough note: steps 1–7 recorded in `research/WORKFLOW_0.3.13.md`; input adds `---` (words unchanged). State/spawn logs are not in out.zip delivery slots (artifact limit), and interpreter outputs exist with a passing DeepSeek brief. Step 4 saved the lyrics verbatim (2508 B, sha `f9195e58...`; style 396 B). Step 5 scan is fast (0.21 s) and accurate (28 lines / 385 syllables / 136 bars); the packaged scan is the composer's later re-scan. Step 6 room table is cheap (0.24 s): natural 206 s, card ceiling 275 s vs owner 300 s; at 108 BPM and 136 bars = 302 s, so brief uses 300 s limit and a shorter_line trade to 130 total bars / 110 sung bars (1.14 bps; 136 bars at 110 BPM = 297 s would fit without a trade). Step 7 brief (5,711 B) passes check-brief (0.14 s): 22 style rows (2 kept, 4 scheduled, 16 adapted, 0 dropped), 4 targets later all met in the matching report (melisma 1.382, chorus +5 st, call_response 1.0, ins_under_vocal 0.291), 2 anchor lines.
 
@@ -69,3 +69,5 @@ Step 18 finish: done requires status.json from step 2 (zip-restored folder exits
 Defect classification added 2026-12-19: NOTES_ARRANGEMENT_0.3.13.md §10, 18 defects D01-D18 with importance (1 Critical, 6 High, 8 Medium, 3 Low), urgency (1 P0, 8 P1, 6 P2, 3 P3), pipeline origin/seen, primary cause, scope, and fix type. Rollups by urgency/importance/scope/cause. Read first for the repair plan: D01 (P0), then P1 cluster D08/D05/D10/D09/D04/D07/D02/D03.
 
 Coverage check added 2026-12-19: §11 maps FINDINGS.md obstacles to D01-D20. Added D19 (no selection/feedback loop, High/P2/Process) and D20 (no rest mechanism, High/P1/Tooling); D14 now notes package_out never runs check-brief. Counts now 20 defects: P0 1, P1 9, P2 7, P3 3; Critical 1, High 8, Medium 8, Low 3. Answer: fixing all raises the floor (room, reports, slips, schema, docs, gates) but does not guarantee a y-like score; remaining gaps are agent taste, feedback/selection (D19), breath-writing, and ear/render/reference unknowns. Next: owner repair plan.
+
+Archive action (2026-12-19): owner asked to archive the retracted comparison files first. Moved via `git mv` to `research/archive/retracted_compare_v0.3.13/`: CEILING_v0.3.13.md, diff_deepseek.md, diff_nvidia.md (+ README). Valid reference y and Baghdad samples stay at `research/compare_v0.3.13/samples/`; RETRACTION.md updated; archive/retraction pointers updated in CONTEXT, PREP_0.3.14, FINDINGS, WORKFLOW_0.3.13, OPEN_QUESTIONS, PLAN_reference_error, session note, PROGRESS. This changes the earlier PLAN_reference_error decision "keep in place" (2026-12-18). Suite after archive (docs-only): 642 passed, 7 skipped, 33 subtests passed in 167.21 s. Next: owner repair plan.

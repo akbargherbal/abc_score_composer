@@ -11,7 +11,8 @@ Source of truth: `dist/abc-score-writer-0.3.13.zip` — `SKILL.md`,
 `research/compare_v0.3.13/samples/y-telda/` show the slots of the retracted run;
 the matching Antara/Kurd packages under `research/redo_982e3dca/samples/` show
 the matching delivery.
-The quality comparison `research/CEILING_v0.3.13.md` is **retracted**
+The quality comparison archived under
+`research/archive/retracted_compare_v0.3.13/` is **retracted**
 (2026-12-18: wrong-song reference); quality effects now use the matching redo
 in `research/redo_982e3dca/FINDINGS.md` and its two diff reports. Never cite
 the retracted ceiling.
@@ -209,7 +210,8 @@ For each step, the later discussion explains in plain language:
 **what the agent does**, **why the step is needed**, **how efficient it is**,
 and **how it affected the final quality** using the matching redo in
 `research/redo_982e3dca/FINDINGS.md` (available 2026-12-18). Do not use the
-retracted `research/CEILING_v0.3.13.md` (wrong-song reference).
+archived `research/archive/retracted_compare_v0.3.13/CEILING_v0.3.13.md`
+(wrong-song reference).
 
 **Next session:** trace the matching DeepSeek package
 `research/redo_982e3dca/samples/deepseek/out.zip` step by step (the stronger

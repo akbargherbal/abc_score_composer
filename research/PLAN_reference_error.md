@@ -1,7 +1,7 @@
 # Research plan — retract the wrong-reference study and redo it on the same song
 
 **Date:** 2026-12-18
-**Status:** W0–W5 done (2026-12-18). The two matched packages were supplied on 2026-12-18 (`DeepSeek low` and `Nvidia Ultra`; owner corrected Super -> Ultra); matching reports, `FINDINGS.md` and the closed-session addendum are published, suite `642 passed, 7 skipped, 33 subtests passed in 155.52 s`. Next is the owner's choice of discussion item.
+**Status:** W0–W5 done (2026-12-18). The two matched packages were supplied on 2026-12-18 (`DeepSeek low` and `Nvidia Ultra`; owner corrected Super -> Ultra); matching reports, `FINDINGS.md` and the closed-session addendum are published, suite `642 passed, 7 skipped, 33 subtests passed in 155.52 s`. Amended 2026-12-19: the three retracted files were archived at the owner's request under `research/archive/retracted_compare_v0.3.13/`. Next is the owner's choice of discussion item.
 **Branch:** `research`
 **Baseline tag:** `v0.3.13-rc3` (`8f3077c`); branch head at drafting `e305bb2`
 **Release tag:** none. This is a research record; it changes no skill, gate or
@@ -68,9 +68,9 @@ objects. The error is only in the pairing and the conclusions drawn from it.
 
 | File | Damage | Disposition |
 |---|---|---|
-| `research/compare_v0.3.13/diff_deepseek.md` | Compares Baghdad DeepSeek package with Antara reference; all "what y does / why the gap exists" claims are invalid | Keep as history; prepend a clear RETRACTED banner pointing to `RETRACTION.md` |
-| `research/compare_v0.3.13/diff_nvidia.md` | Same for Nvidia package | Same |
-| `research/CEILING_v0.3.13.md` | Restates the bad comparison as the v0.3.13 quality ceiling; its causes depend on `y` traits | Keep as history; prepend RETRACTED banner; do not cite as evidence |
+| `research/archive/retracted_compare_v0.3.13/diff_deepseek.md` | Compares Baghdad DeepSeek package with Antara reference; all "what y does / why the gap exists" claims are invalid | Archived 2026-12-19; RETRACTED banner points to `RETRACTION.md`; kept as history |
+| `research/archive/retracted_compare_v0.3.13/diff_nvidia.md` | Same for Nvidia package | Same |
+| `research/archive/retracted_compare_v0.3.13/CEILING_v0.3.13.md` | Restates the bad comparison as the v0.3.13 quality ceiling; its causes depend on `y` traits | Archived 2026-12-19; RETRACTED banner; do not cite as evidence |
 | `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc` | Valid file, mislabelled as the Baghdad reference | Keep; label as Antara/Kurd reference and reuse in the redo |
 | `research/compare_v0.3.13/samples/y-telda/*.zip` | Valid Baghdad packages, wrong comparator used | Keep as standalone Baghdad samples |
 | `research/sessions/2026-12-18.md` | Records the comparison, conclusions and next-session reading list as if valid | Add a dated correction section; do not rewrite the old log entry |
@@ -256,8 +256,11 @@ and the owner has a short Arabic summary of the result.
 2. **Judge identity guard:** add it to the research-only
    `.opencode/skills/abc-score-judge` now — recommended; it is not in the
    release skill.
-3. **Old files:** keep them in place with RETRACTED banners — recommended; do
-   not delete, do not rewrite history.
+3. **Old files (settled 2026-12-18; amended 2026-12-19):** keep them as
+   history with RETRACTED banners, do not delete, do not rewrite history. At
+   the owner's request on 2026-12-19 the three retracted files were moved to
+   `research/archive/retracted_compare_v0.3.13/`; the valid reference `y` and
+   Baghdad samples stay in `research/compare_v0.3.13/samples/`.
 
 ---
 

@@ -328,13 +328,13 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` | SWOT of the current v0.3.12 score-writing workflow, with three run packages under `docs/BUG_REPORTS/evidence/v0312_three_models/`. |
 | `research/sessions/` | Dated session notes; the latest is `2026-12-18.md`. |
 | `research/JUDGE_PROPOSAL.md` | Proposal for an ABC score judge skill (owner-only, read-only, post-score). The draft skill is `.opencode/skills/abc-score-judge/`. |
-| `research/CEILING_v0.3.13.md` | **RETRACTED 2026-12-18** qualitative summary: it compared Baghdad/Nahawand candidates with an Antara/Kurd reference. Kept as history; do not cite. See `research/compare_v0.3.13/RETRACTION.md`. |
+| `research/archive/retracted_compare_v0.3.13/` | **RETRACTED and archived 2026-12-19** comparison reports (`CEILING_v0.3.13.md`, `diff_deepseek.md`, `diff_nvidia.md`): compared Baghdad/Nahawand candidates with an Antara/Kurd reference. Kept as history; do not cite. See `research/compare_v0.3.13/RETRACTION.md`. |
 | `research/PLAN_reference_error.md` | Plan to bound the wrong-reference damage and redo the experiment on the matching Antara/Kurd words and style. |
 | `research/redo_982e3dca/` | Matching Antara/Kurd redo: input, source hashes, both verified packages, matching `diff_*.md` reports and `FINDINGS.md` (2026-12-18). |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
 | `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates. Notes for the future plan, not a plan. |
 | `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
-| `research/compare_v0.3.13/` | **RETRACTED comparison** (Baghdad candidates vs Antara/Kurd reference), its inputs and `RETRACTION.md`; kept as history. |
+| `research/compare_v0.3.13/` | Live retraction record (`RETRACTION.md`), the valid reference `y` (`samples/y/kurd_982e3dca.abc`) and the standalone Baghdad packages (`samples/y-telda/`); the retracted reports themselves moved to `research/archive/retracted_compare_v0.3.13/`. |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
 | `research/case_study/MEASUREMENTS.md` | The durable evidence sheet for `baghdad_score`. |
 | `research/case_study/baghdad_score_v0.3.7/` | The full v0.3.7 package (brief, shape, plan, intake, fill, score, craft, read-back, the agent's generators) and the next-session agenda in its `README.md`. |
@@ -431,8 +431,9 @@ the arrangement better than the model. This is worth testing, not assuming.
   desired SheetSage2 score `y` and two agent packages. They are kept in
   `research/compare_v0.3.13/samples/`. The judge skill gained a compare mode
   (differences plus causes). The reports
-  `research/compare_v0.3.13/diff_deepseek.md` and `diff_nvidia.md` and
-  `research/CEILING_v0.3.13.md` were later **retracted** (2026-12-18): `y`
+  `research/archive/retracted_compare_v0.3.13/diff_deepseek.md`,
+  `diff_nvidia.md` and `CEILING_v0.3.13.md` were later **retracted**
+  (2026-12-18) and archived (2026-12-19): `y`
   belongs to the Antara/Kurd poem (28 lines), while the packages were written
   for Baghdad/Nahawand; they are not a same-song comparison. See
   `research/compare_v0.3.13/RETRACTION.md` and
@@ -446,9 +447,9 @@ the arrangement better than the model. This is worth testing, not assuming.
 - Matching redo complete (2026-12-18): `research/PLAN_reference_error.md` was
   executed through W4. Read `research/redo_982e3dca/FINDINGS.md` and the two
   matching reports (`diff_deepseek.md`, `diff_nvidia.md`); the reference stays
-  at `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`. The old
-  `research/CEILING_v0.3.13.md` and `research/compare_v0.3.13/diff_*.md`
-  remain retracted and must not be cited as same-song evidence. The workflow
+  at `research/compare_v0.3.13/samples/y/kurd_982e3dca.abc`. The retracted
+  reports in `research/archive/retracted_compare_v0.3.13/` must not be cited
+  as same-song evidence. The workflow
   walkthrough and the 0.3.14 preparation note (`research/PREP_0.3.14.md`) now
   use the matching findings.
   Session closed 2026-12-18: all W0–W5 pushed, suite 642 passed / 7 skipped /
@@ -462,8 +463,8 @@ the arrangement better than the model. This is worth testing, not assuming.
   stronger matching package (DeepSeek by default; Nvidia Ultra available for
   comparison), explains each step in plain Arabic, wears the judge hat and
   uses `abc-score-judge` where useful, and keeps `docs/ai_tools_principles.md`
-  in view. The retracted `research/CEILING_v0.3.13.md` and
-  `research/compare_v0.3.13/diff_*.md` are not the case study.
+  in view. The archived reports in
+  `research/archive/retracted_compare_v0.3.13/` are not the case study.
 - Walkthrough progress (2026-12-18): tracing the matching DeepSeek package
   through `research/WORKFLOW_0.3.13.md`; row 1 done (input not byte-identical:
   packaged input adds `---`; words unchanged); rows 2–3 done indirectly from

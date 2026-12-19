@@ -17,9 +17,12 @@ The two candidate packages `samples/y-telda/ds_out.zip` and
 
 ## Retracted
 
-- `research/compare_v0.3.13/diff_deepseek.md`
-- `research/compare_v0.3.13/diff_nvidia.md`
-- `research/CEILING_v0.3.13.md`
+Archived 2026-12-19 at the owner's request (moved from their original paths;
+content otherwise unchanged):
+
+- `research/archive/retracted_compare_v0.3.13/diff_deepseek.md`
+- `research/archive/retracted_compare_v0.3.13/diff_nvidia.md`
+- `research/archive/retracted_compare_v0.3.13/CEILING_v0.3.13.md`
 
 Their `y` versus `y'` differences and "why the gap exists" causes compare two
 different songs. They are kept as history and must not be cited as same-song

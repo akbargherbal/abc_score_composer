@@ -116,9 +116,11 @@ the requested Kurd flat second and close on tonic; those are real strengths.
 - `y`'s natural second (E natural vs Kurd's flat second) and mixed 2/4 bars are
   likely SheetSage2 artifacts; the owner's ear on the source track settles
   whether the audio is truly Kurd or natural minor.
-- The old `CEILING_v0.3.13.md` and `compare_v0.3.13/diff_*.md` remain retracted
-  history. Live research pointers now use this file and the two matching
-  reports (`diff_deepseek.md`, `diff_nvidia.md`).
+- The old comparison reports (`CEILING_v0.3.13.md`, `diff_deepseek.md`,
+  `diff_nvidia.md`) are retracted history archived under
+  `research/archive/retracted_compare_v0.3.13/`. Live research pointers now
+  use this file and the two matching reports (`diff_deepseek.md`,
+  `diff_nvidia.md`).
 - Owner decision awaited: whether to continue the report agenda / 0.3.14
   discussion from these matching findings, and which lens (breath, memory,
   second voice, style plumbing, or selection) to take first. No change was

@@ -6,17 +6,17 @@ gate, test or release.
 Sources: `research/sessions/2026-12-18.md`,
 `research/redo_982e3dca/FINDINGS.md` and its two diff reports,
 `docs/ai_tools_principles.md`, and the current `SKILL.md` and scripts. Read
-`research/CONTEXT.md` first. The old `CEILING_v0.3.13.md` and
-`compare_v0.3.13/diff_*.md` are retracted wrong-song comparisons and are not
-sources here.
+`research/CONTEXT.md` first. The archived reports in
+`research/archive/retracted_compare_v0.3.13/` are retracted wrong-song
+comparisons and are not sources here.
 
 ---
 
 > **Matching redo complete (2026-12-18):** §1 below uses the matching
 > Antara/Kurd packages under `research/redo_982e3dca/` (DeepSeek and Nvidia
-> Ultra; owner correction, not Super). The old
-> `CEILING_v0.3.13.md` and `compare_v0.3.13/diff_*.md` stay retracted and are
-> not evidence. The charter checks and non-comparative code facts stand.
+> Ultra; owner correction, not Super). The archived reports in
+> `research/archive/retracted_compare_v0.3.13/` stay retracted and are not
+> evidence. The charter checks and non-comparative code facts stand.
 
 ## 1. What the matching v0.3.13 redo says is wrong
 
