@@ -36,6 +36,12 @@
   "fill_bytes": 6163,
   "fill_to_abc_ratio": 2.454,
   "ins_notes": 0,
+  "leap_report": {
+    "largest_leap_semitones": 0,
+    "leaps_ge_8_count": 0,
+    "locations": [],
+    "suspected_octave_count": 0
+  },
   "line_map": [
     {
       "bars": 4,

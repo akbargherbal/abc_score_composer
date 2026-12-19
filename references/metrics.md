@@ -145,7 +145,7 @@ default card shows none of them.
 | `vocal_span` | Distance between the lowest and highest sung pitch. | highest MIDI − lowest MIDI | max 24 | target_profile.bands.vocal_span_max | n=4; the liked 177 median is also 24. Verbose/JSON only; no order. |
 | `ins_active` | Share of all bars where the instrument sounds. | bars with an Ins note ÷ all bars | max 0.50 | target_profile.bands.ins_active_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `ins_under_vocal` | Share of **sung** bars where the instrument also plays. | bars with both vocal and Ins ÷ bars with vocal | max 0.23 | target_profile.bands.ins_under_vocal_max | n=4 SheetSage2 takes; verbose/JSON only. |
-| `call_response` | Share of vocal-silent bars where the instrument answers. | bars with Ins but no vocal ÷ vocal-silent bars | min 0.69 | target_profile.bands.call_response_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `call_response` | Share of real vocal rest spans inside sung bars answered by an instrument onset. | answered rest spans ÷ vocal rest spans | min 0.05 | target_profile.bands.call_response_min | n=4 SheetSage2 takes; verbose/JSON only; null when there are no spans. Silent-bar share stays separate in `silent_bar_answer_ratio`. |
 | `chord_distinct` | Size of the chord vocabulary. | distinct chord symbols | min 4.5 | target_profile.bands.chord_distinct_min | n=4 SheetSage2 takes; verbose/JSON only. |
 | `leap_ratio` | Share of vocal moves larger than a whole step. | leaps ÷ vocal moves | max 0.21 | target_profile.bands.leap_ratio_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.69 | target_profile.bands.step_ratio_max | n=22 rated fixtures; verbose/JSON only. |

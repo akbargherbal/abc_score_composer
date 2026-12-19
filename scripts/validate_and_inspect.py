@@ -34,6 +34,9 @@ from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, glossary_tests, load_thresholds,
     read_back_metrics, summarise,
 )
+from score_metrics import (  # noqa: E402
+    call_response, leap_report, observation_rows, repeated_line_similarity,
+)
 
 
 # Pitch classes relative to the tonic for a 12-tone approximation of each maqam.
@@ -618,12 +621,9 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
 
     bars_with_vocal = sum(1 for b in v_bars if bar_has_notes(b))
     bars_with_ins = sum(1 for b in i_bars if bar_has_notes(b))
-    vocal_silent = [b for b in v_bars if not bar_has_notes(b)]
-    call_num = 0
-    for bv, bi in zip(v_bars, i_bars):
-        if not bar_has_notes(bv) and bar_has_notes(bi):
-            call_num += 1
-    call_ratio = call_num / len(vocal_silent) if vocal_silent else None
+    cr = call_response(v_bars, i_bars)
+    call_ratio = cr["call_response"]
+    silent_bar_answer_ratio = cr["silent_bar_answer_ratio"]
     under_vocal = sum(1 for bv, bi in zip(v_bars, i_bars)
                       if bar_has_notes(bv) and bar_has_notes(bi))
     under_ratio = under_vocal / bars_with_vocal if bars_with_vocal else None
@@ -991,6 +991,53 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             return "high"
         return None
 
+    # Honest observation rows: report-only, never thresholds or gates.
+    song_dir = os.path.dirname(os.path.abspath(abc_path))
+    scan_doc = {}
+    scan_path = os.path.join(song_dir, "lyrics_scan.json")
+    if os.path.isfile(scan_path):
+        try:
+            scan_doc = load_json(scan_path) or {}
+        except Exception:
+            scan_doc = {}
+    fill_doc = {}
+    fill_path = os.path.join(song_dir, "fill.json")
+    if os.path.isfile(fill_path):
+        try:
+            fill_doc = load_json(fill_path) or {}
+        except Exception:
+            fill_doc = {}
+    ins_cells = set()
+    for rows in (fill_doc.get("fill") or {}).values():
+        for row in rows or []:
+            if isinstance(row, list) and len(row) > 1:
+                cell = str(row[1] or "").strip()
+                if cell and cell != "rest":
+                    ins_cells.add(cell)
+    inter_blocks = []
+    for sec in sections:
+        label = str(sec.get("label") or sec.get("id") or "").lower()
+        if not label.startswith("interlude"):
+            continue
+        start = int(sec.get("start_bar") or 1) - 1
+        seq = tuple(
+            tuple((ev.get("type"), float(ev.get("dur") or 0))
+                  for ev in (bar.get("events") or []))
+            for bar in i_bars[start:start + int(sec.get("bars") or 0)])
+        if seq:
+            inter_blocks.append(seq)
+    scan_lines = scan_doc.get("lines") if isinstance(scan_doc.get("lines"), list) else []
+    line_map_for_obs = ((comp_report or {}).get("line_map")
+                        if isinstance((comp_report or {}).get("line_map"), list)
+                        else [])
+    rep_pairs = repeated_line_similarity(v_bars, line_map_for_obs, scan_lines)
+    leap_doc = leap_report(v_bars, tonic_pc=hdr["key"].get("tonic_pc"),
+                           line_map=line_map_for_obs)
+    obs = observation_rows(
+        v_bars, i_bars, under_vocal_ratio=under_ratio,
+        repeated_line_pairs=rep_pairs,
+        second_voice_cells_used=len(ins_cells),
+        distinct_interlude_blocks=len(set(inter_blocks)))
     metrics = {
         "bars": total_bars,
         "tempo": hdr["Q"],
@@ -1012,6 +1059,18 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "vocal_active_ratio": bars_with_vocal / total_bars if total_bars else None,
         "ins_active_ratio": bars_with_ins / total_bars if total_bars else None,
         "call_response": call_ratio,
+        "silent_bar_answer_ratio": silent_bar_answer_ratio,
+        "call_response_spans": cr["spans"],
+        "leap_report": leap_doc,
+        "observations": obs,
+        "inner_rest_beats": obs["inner_rest_beats"],
+        "inner_rest_share": obs["inner_rest_share"],
+        "full_bar_vocal_rest_count": obs["full_bar_vocal_rest_count"],
+        "distinct_bar_rhythms": obs["distinct_bar_rhythms"],
+        "repeated_line_pairs": obs["repeated_line_pairs"],
+        "second_voice_cells_used": obs["second_voice_cells_used"],
+        "distinct_interlude_blocks": obs["distinct_interlude_blocks"],
+        "under_vocal_share": obs["under_vocal_share"],
         "ins_under_vocal": under_ratio,
         "chorus_lift": lift,
         "verse_median": round(verse_med, 2) if verse_med is not None else None,
@@ -1751,6 +1810,10 @@ def build_compact_report(m: dict, abc_path: str,
         "prosody": prosody,
         "waivers": waivers,
         "notes": notes,
+        "leap_report": metrics.get("leap_report"),
+        "observations": metrics.get("observations"),
+        "call_response": metrics.get("call_response"),
+        "silent_bar_answer_ratio": metrics.get("silent_bar_answer_ratio"),
         "package_slots": package_slots,
     }
 
@@ -1944,6 +2007,28 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
             print("SECTIONS " + " | ".join(
                 f"{s['label']} {s['bars']}b ({s['vocal_notes']}n, ins {s['ins_notes']})"
                 for s in m["sections"]))
+    leap = m.get("leap_report") or {}
+    if leap:
+        print(f"LEAPS largest {leap.get('largest_leap_semitones', 0)} st  "
+              f">=8 st {leap.get('leaps_ge_8_count', 0)}  "
+              f"suspected octave markers {leap.get('suspected_octave_count', 0)}")
+        for loc in (leap.get("locations") or [])[:6]:
+            print(f"  LEAP line {loc.get('line') or '-'} bar {loc.get('bar')} "
+                  f"{loc.get('from')} -> {loc.get('to')} "
+                  f"({loc.get('interval')} st"
+                  + (f", {loc.get('suspected_marker')}" if loc.get("suspected_marker") else "")
+                  + (" , cross-line" if loc.get("cross_line") else "") + ")")
+    obs = m.get("observations") or {}
+    if obs:
+        print("OBSERVATIONS inner-rest "
+              f"{obs.get('inner_rest_beats')} beats / "
+              f"{obs.get('inner_rest_share')} share  full-bar-rests "
+              f"{obs.get('full_bar_vocal_rest_count')}  bar-rhythms "
+              f"{obs.get('distinct_bar_rhythms')}  repeated-lines "
+              f"{len(obs.get('repeated_line_pairs') or [])}  ins-cells "
+              f"{obs.get('second_voice_cells_used')}  interlude-blocks "
+              f"{obs.get('distinct_interlude_blocks')}  under-vocal "
+              f"{obs.get('under_vocal_share')}")
     print(f"PHRASE longest {m['longest_vocal_run']['seconds']}s")
     if m.get("flag_locations"):
         print("LOCATIONS (full) " + " | ".join(

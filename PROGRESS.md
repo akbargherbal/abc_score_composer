@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.14`
 Plan: `docs/PLAN_0.3.14.md`
-Last updated: 2026-12-19   Tests: 656 passed, 7 skipped, 37 subtests passed (without `abc2midi`)
-Last: W4 second voice `ins/2` named cells, section rules, `vocal_gaps` alignment and fill history copy.
-Next: W5 honest measurement and audit.
+Last updated: 2026-12-19   Tests: 664 passed, 7 skipped, 37 subtests passed (without `abc2midi`)
+Last: W5 leap report, honest call-response, observation rows, audit reference-band wording.
+Next: W6 examples and documentation.
 
 The 0.3.13 page is `docs/archive/PROGRESS_0.3.13.md`.
 
@@ -15,7 +15,7 @@ The 0.3.13 page is `docs/archive/PROGRESS_0.3.13.md`.
 - [x] W2 brief gate: source words, style ledger, assumptions, duration; package runs it
 - [x] W3 breath guidance: default line card, explicit rests, model-written
 - [x] W4 second voice `ins/2`: named cells, section rules, `vocal_gaps`
-- [ ] W5 honest measurement: leap report, call-response, observation rows, audit labels
+- [x] W5 honest measurement: leap report, call-response, observation rows, audit labels
 - [ ] W6 examples and docs: correct or remove every example
 - [ ] W7 delivery integrity: verbatim input, history, verify hashes, section labels
 - [ ] W8 review pass: one plain note before packaging, no gate
