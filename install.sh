@@ -66,6 +66,7 @@ ALLOWLIST=(
   scripts/intake_lyrics.py
   scripts/line_plan.py
   scripts/lyric_duration.py
+  scripts/mirror.py
   scripts/novelty_check.py
   scripts/paper.py
   scripts/package_out.py
