@@ -32,6 +32,8 @@ def read(path):
 
 GOOD_PAGE = """# Judge: test song
 
+**Review mode:** self-review (same agent)
+
 **Verdict:** The line breathes and the second voice answers; the ear still
 needs to check the pronunciation.
 
@@ -60,6 +62,8 @@ needs to check the pronunciation.
 """
 
 WEAK_PAGE = """# Judge: weak song
+
+**Review mode:** self-review (same agent)
 
 **Verdict:** The score is valid but the vocal line walks by small steps and
 the chorus returns unchanged.
@@ -91,6 +95,8 @@ the chorus returns unchanged.
 
 NO_CARD_PAGE = """# Judge: song without a card record
 
+**Review mode:** self-review (same agent)
+
 **Verdict:** A clean short melody; card choices cannot be checked because the
 record is missing.
 
@@ -117,6 +123,8 @@ record is missing.
 """
 
 MISSING_OPTIONAL_PAGE = """# Judge: song with missing optional files
+
+**Review mode:** self-review (same agent)
 
 **Verdict:** The delivery still reads clearly; optional reports are absent.
 
@@ -154,6 +162,8 @@ def check_page(text):
     """The mechanical contract every judge page must satisfy."""
     lines = text.splitlines()
     assert lines and lines[0].startswith("# Judge: "), "missing title"
+    assert re.search(r"^\*\*Review mode:\*\* (independent|self-review \(same agent\))$",
+                     text, re.M), "missing or bad review mode"
     assert "**Verdict:**" in text, "missing verdict"
     headings = [line.strip() for line in lines if line.startswith("## ")]
     for required in ("## Compliance", "## Craft / generic tells",
@@ -238,6 +248,22 @@ def test_the_contract_rejects_each_judge_fault():
         pass
     else:
         raise AssertionError("four listening checks were accepted")
+    # missing or wrong review mode
+    bad = GOOD_PAGE.replace("**Review mode:** self-review (same agent)\n\n", "")
+    try:
+        check_page(bad)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("page without review mode was accepted")
+    bad = GOOD_PAGE.replace("**Review mode:** self-review (same agent)",
+                            "**Review mode:** unknown")
+    try:
+        check_page(bad)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("unknown review mode was accepted")
     # merged ear heading missing
     bad = GOOD_PAGE.replace("## Ear / render", "## Combined")
     try:
@@ -259,7 +285,8 @@ def test_instruction_pages_carry_the_judge_rules():
                    "16_work/craft_decisions.json", "five lenses",
                    "never goes", "composer", "Review alone is the default",
                    "Compare mode", "same-song reference", "identity",
-                   "direction", "not a template"):
+                   "direction", "not a template", "Review mode",
+                   "self-review", "malformed", "style_audit", "void"):
         assert phrase.lower() in ref.lower(), phrase
     for phrase in ("read-only", "judge.md", "beside `out.zip`", "outside",
                    "No overall score", "must fix", "Compliance",
@@ -267,7 +294,8 @@ def test_instruction_pages_carry_the_judge_rules():
                    "score fact", "likely ear", "needs ear",
                    "at most three listening checks", "choice or default?",
                    "16_work/craft_decisions.json", "composer",
-                   "reference file", "same-song reference"):
+                   "reference file", "same-song reference", "Review mode",
+                   "independent", "malformed", "style_audit", "void"):
         assert phrase.lower() in agent.lower(), phrase
 
 

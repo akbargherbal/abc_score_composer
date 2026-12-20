@@ -2,10 +2,10 @@
 name: abc-score-writer
 version: "0.3.16"
 description: >-
-  Compose a two-voice Arabic song from lyrics and style. The model chooses
-  form, melody, rhythm and second voice; Python counts, formats and checks
-  notation, maqam and abc2midi. Use for any song, melody or .abc request;
-  full review adds paper files. Not for SheetSage2 or audio.
+  Compose a two-voice Arabic song from lyrics. The model chooses form,
+  melody, rhythm and second voice; Python counts, formats and checks
+  notation, maqam, abc2midi. Use for any song, melody or .abc request; full
+  review adds paper. Not for SheetSage2 or audio.
 ---
 
 # ABC Score Writer
@@ -44,8 +44,7 @@ Every song lives in one folder. Run the steps in order.
    ```
 
    Use the owner's numbers; 2/4 at 72 BPM, 60–150 BPM is only an example.
-   `paper.py init <song-dir>` and `paper.py add brief` create/append optional
-   paper files (`references/paper.md`).
+   `paper.py init`/`add brief` create optional paper (`references/paper.md`).
    `brief.json`: `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
    (`min_seconds`, `max_seconds`, `ceiling_seconds`, `natural_seconds`,
    `bar_budget`), `spine`, `lines` (`id`, `role`, `text`), `targets`,
@@ -85,10 +84,10 @@ Every song lives in one folder. Run the steps in order.
 
    `apply` validates, re-tags `lyrics_working.txt`, checks words, scans and
    writes `form_plan.json`, `budget.json`, `intake.json`,
-   `blueprint_skeleton.json`, trade and tempo. Update `style_terms`/targets to
-   arranged names. Fallback: `intake_lyrics.py --in
-   <song-dir>/lyrics_working.txt -o <song-dir>/intake.json --skeleton
-   <song-dir>/blueprint_skeleton.json --default-form`.
+   `blueprint_skeleton.json`, trade and tempo. Update `style_terms`/targets.
+   Fallback: `intake_lyrics.py --in <song-dir>/lyrics_working.txt -o
+   <song-dir>/intake.json --skeleton <song-dir>/blueprint_skeleton.json
+   --default-form`.
 
 4. Write the melody and rhythm. `sketch_melody.py --song-dir <song-dir>`
    prints an options card only: degrees, syllable/bar boxes and prosody
@@ -158,7 +157,8 @@ Every song lives in one folder. Run the steps in order.
    `import`/`record --out` appends), then
    `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`
    and report its absolute path. After packaging (single-agent/claude.ai),
-   use `references/judge.md`; write `judge.md` beside `out.zip`.
+   use `references/judge.md`; write `judge.md` beside `out.zip` with
+   `**Review mode:** self-review (same agent)`. Never call it independent.
    Passing mechanics is not acceptance; never blocks delivery or done, never
    passed to composer.
 

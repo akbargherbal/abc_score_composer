@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.17`
 Plan: `docs/PLAN_0.3.17.md`
-Last updated: 2026-12-20   Tests: 745 passed, 7 skipped, 37 subtests passed (W5 full suite, without `abc2midi`)
-Last: W5 honest style claims and owner-facing numbers: `style_audit` in report, composer card hides thresholds, honest style docs, numbers marked mirrors
-Next: W6 judge mode honesty and read-only compare (V12; D8)
+Last updated: 2026-12-20   Tests: 748 passed, 7 skipped, 37 subtests passed (W6 full suite, without `abc2midi`)
+Last: W6 judge mode honesty and read-only compare: review mode line, `song_state judge --mode`, self-review label in single-agent SKILL, judge malformed/style audit/compare rules, template rebuilt
+Next: W7 release build, acceptance and three-model rerun (D9, D10)
 
 The prior v0.3.16 progress is in the release history.
 
@@ -16,5 +16,5 @@ The prior v0.3.16 progress is in the release history.
 - [x] W3 priced breath and prosody memory
 - [x] W4 short examples, accessible material and second-voice preview
 - [x] W5 honest style claims and owner-facing numbers
-- [ ] W6 judge mode honesty and read-only compare
+- [x] W6 judge mode honesty and read-only compare
 - [ ] W7 release build, acceptance and three-model rerun

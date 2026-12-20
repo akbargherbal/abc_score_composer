@@ -33,12 +33,28 @@ never writes instructions for the next run.
   file. Compare mode runs only when the owner supplies a same-song reference
   `y`; verify identity first.
 
+## Review mode
+
+Every page states its mode on the line after the title:
+
+- `**Review mode:** independent` only when a separate judge agent (the
+  multi-agent `song` flow) writes the page.
+- `**Review mode:** self-review (same agent)` when the composer agent writes
+  `judge.md` itself in a single-agent/claude.ai host. Never label that page
+  independent; call it a self-review in the text too.
+
+The separate judge is read-only and its notes never return to the composer.
+`status.json`/`RUN.md` record the mode with `song_state.py judge --mode` when
+the host can record it.
+
 ## Page shape
 
 Use these headings in this order; change bullet counts, not headings.
 
 ```markdown
 # Judge: <song>
+
+**Review mode:** independent | self-review (same agent)
 
 **Verdict:** <one or two plain sentences: what is worth hearing and the main
 weakness, in ear words>
@@ -82,11 +98,13 @@ separate under their own headings, never merged into one answer or number.
 Did the score follow the brief, the mechanical gates and the card answers?
 Quote what is there or state what is missing. Read `16_work/craft_decisions.json`
 when present. Report answered cards, unanswered cards and deliberate
-deviations with their written reasons. Never call a deliberate deviation a
-rule break. If the record is absent, say so; do not invent an answer. When
-`report.json` has `style_audit`, read it and quote any `kept` claim the score
-does not deliver (for example `kept_non_notatable`) beside the measured value;
-call it a mismatch in the report, never a rule break or gate.
+deviations with their written reasons. A missing record, malformed JSON,
+missing card or unanswered card is a Compliance item: say what is absent,
+never invent an answer, and never call it a rule break or gate. Never call a
+deliberate deviation with a written reason a rule break. When `report.json`
+has `style_audit`, read it and quote any `kept` claim the score does not
+deliver (for example `kept_non_notatable`) beside the measured value; call it
+a mismatch in the report, never a rule break or gate.
 
 ### Craft / generic tells
 
@@ -241,7 +259,8 @@ Review alone is the default; never assume a reference file exists and never
 require one. Compare mode runs only when the owner gives a same-song reference
 `y` beside the candidate `y'`, for example a SheetSage2 transcription of a good
 render from the same words. Write the same `judge.md` page and add the
-verification note and comparison block.
+verification note and comparison block. It is read-only: no comparison note
+feeds back to the composer or edits the package.
 
 ### Identity check first
 

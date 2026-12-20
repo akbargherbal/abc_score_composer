@@ -12,7 +12,7 @@ Commands:
     song_state.py attempt <song-dir> interpreter|composer
     song_state.py fail   <song-dir> --stage interpreter|composer --error "one line"
     song_state.py verify <song-dir> [--out-zip PATH]
-    song_state.py judge  <song-dir> [--outcome ok|failed|missing] [--path PATH] [--error "one line"]
+    song_state.py judge  <song-dir> [--outcome ok|failed|missing] [--path PATH] [--error "one line"] [--mode independent|self-review]
     song_state.py done   <song-dir> [--out-zip PATH]
     song_state.py run-md <song-dir>
     song_state.py show   <song-dir> [--json]
@@ -34,6 +34,7 @@ STATUS = "status.json"
 RUN_MD = "RUN.md"
 STAGES = ("interpreter", "composer")
 JUDGE_OUTCOMES = ("ok", "failed", "missing")
+JUDGE_MODES = ("independent", "self-review")
 DELIVERY = ("song.abc", "report.json")
 FULL_REVIEW = ("song.abc", "report.json", "record.json", "read_back.json",
                "plan.json", "craft.json")
@@ -164,12 +165,27 @@ def cmd_judge(args) -> int:
     elif args.path:
         path = os.path.abspath(args.path)
     error = one_line(args.error) if args.error else None
-    data["judge"] = {
+    mode = args.mode
+    if mode is None and outcome == "ok" and path and os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                first = f.read(2000).lower()
+            if "review mode" in first:
+                if "self-review" in first:
+                    mode = "self-review"
+                elif "independent" in first:
+                    mode = "independent"
+        except OSError:
+            pass
+    record = {
         "outcome": outcome,
         "path": path,
         "error": error,
         "at": now(),
     }
+    if mode is not None:
+        record["judge_mode"] = mode
+    data["judge"] = record
     save_status(d, data)
     if outcome == "ok":
         print(f"[run] judge: ok {path}")
@@ -355,6 +371,7 @@ def write_run_md(d: str, data: dict) -> str:
         f"- **Stage:** {data.get('stage', '')}",
         f"- **Output:** {out}",
         f"- **Judge:** {judge_line}",
+        f"- **Judge mode:** {judge.get('judge_mode') or '-'}",
         f"- **Key:** {params.get('key') or '-'}",
         f"- **Maqam:** {params.get('maqam') or '-'}",
         f"- **Meter:** {params.get('meter') or '-'}",
@@ -411,7 +428,10 @@ def cmd_show(args) -> int:
     judge = data.get("judge") or {}
     if judge:
         detail = judge.get("path") if judge.get("outcome") == "ok" else judge.get("error")
-        print(f"judge: {judge.get('outcome')}" + (f" {detail}" if detail else ""))
+        mode = judge.get("judge_mode")
+        print(f"judge: {judge.get('outcome')}"
+              + (f" {detail}" if detail else "")
+              + (f" ({mode})" if mode else ""))
     if data.get("error"):
         print(f"error: {data['error']}")
     return 0
@@ -457,6 +477,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--outcome", choices=JUDGE_OUTCOMES, default=None)
     p.add_argument("--path", default=None)
     p.add_argument("--error", default=None)
+    p.add_argument("--mode", choices=JUDGE_MODES, default=None,
+                   help="judge mode when known: independent or self-review")
     p.set_defaults(func=cmd_judge)
 
     p = sub.add_parser("done")

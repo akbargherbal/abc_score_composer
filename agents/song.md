@@ -103,14 +103,15 @@ make a song folder.
    and stop.
 7. After delivery checks pass, spawn the `judge` subagent with the absolute
    song folder and this sentence: "Read the finished package read-only and write
-   judge.md beside out.zip for the owner." End your turn and wait for the
-   background result. Do not poll. Then record the result:
+   judge.md beside out.zip for the owner, with **Review mode:** independent."
+   End your turn and wait for the background result. Do not poll. Then record
+   the result:
    - if `<song-dir>/judge.md` exists, run
-     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome ok --path <song-dir>/judge.md`;
+     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome ok --path <song-dir>/judge.md --mode independent`;
    - if the judge failed before writing the page, run
-     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome failed --error "<one line>"`;
+     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome failed --mode independent --error "<one line>"`;
    - if the judge returned without writing the page, run
-     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome missing`.
+     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome missing --mode independent`.
 
    A judge failure never undoes delivery: record it and continue.
    Never pass `judge.md` to the composer and never rerun composition because
