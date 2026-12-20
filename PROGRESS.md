@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.16`
 Plan: `docs/PLAN_0.3.16.md`
-Last updated: 2026-12-20   Tests: 723 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
-Last: W7 documentation, examples and contracts sweep: README, CONTEXT, ROLES, DECISIONS, inputs, metrics, paper, vocal_craft, arrangement, composer/interpreter and judge docs cleaned of stale defaults and contradictions; craft_decisions schema owned by inputs; cards, judge, one clock and observation rows documented; docs grep contract and inputs tests added.
-Next: W8 — release build, deterministic acceptance, owner three-model rerun, tag `v0.3.16`.
+Last updated: 2026-12-20   Tests: 725 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
+Last: W8 release build and deterministic acceptance: `VERSION`/`SKILL.md` 0.3.16, CHANGELOG entry, four artifacts rebuilt (template 0.3.16, runtime `.skill`, claude upload, source archive), `docs/archive/E2E_0.3.16.md` records the Antara acceptance (152 bars, 296.59 s, 28/385 words, 16/16 full-bar answers, craft decisions, judge.md beside out.zip not inside, tamper fails).
+Next: owner three-model Ajam rerun table in `docs/archive/E2E_0.3.16.md`, then tag `v0.3.16` and push.
 
 The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 
@@ -18,4 +18,4 @@ The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 - [x] W5 craft cards, decision record, written reasons, breath and second voice
 - [x] W6 independent judge and definition of done
 - [x] W7 documentation, examples and contracts sweep
-- [ ] W8 release build, deterministic acceptance, owner three-model rerun, tag `v0.3.16`
+- [ ] W8 release build + deterministic acceptance done; pending owner three-model rerun and tag `v0.3.16`

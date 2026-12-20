@@ -1,5 +1,94 @@
 # Changelog
 
+## 0.3.16
+
+**Honest mechanics, craft standards and an independent judge.** This release
+fixes the nine mechanical defects found in the v0.3.15 runs, makes the
+observations honest, adds short craft cards with a decision record, and puts a
+read-only judge page beside `out.zip` for the owner. No taste, similarity or
+corpus gate is added; there is no new numeric target. Passing mechanics is not
+acceptance.
+
+### Mechanical truth (M01-M09)
+
+- `save_lyrics.py` strips a `Lyrics:` heading from the style split; `paper.md`
+  keeps the `kept` row example valid and a test validates it.
+- `corpus_use.py init <song-dir>` writes the required `provenance.json` slot as
+  `[]`; the docs and error message agree that the slot is required and its
+  content is a receipt, never judged.
+- Budget failure names the sanctioned trade (widen range, explicit longer
+  ceiling, or priced shorter line) instead of forbidding all bar cuts.
+- `sketch_melody.py` and `write_ins.py` stop with `[missing_maqam]` instead of
+  silently using Kurd.
+- `arrange.py options` builds from the poem's own section and line map with
+  priced instrumental interludes (`--form all|poem|poem_interludes`), requires
+  a meter (2/4 is as normal as 4/4) and drops the fixed `epic_arc`/`plain`
+  presets.
+- `SKILL.md` names the step-local contract keys where the model needs them.
+- Melody durations never emit `:0`; the fill names the error early. One clock
+  is kept: the audit margin is 1.0 and named, the brief/complier/inspector/audit
+  comparisons use the same serialized `file_seconds`, and the examples use the
+  same 300 s limit and 2/4 at 72 BPM. `paper.py set-param` keeps the skeleton
+  meta in step.
+
+### Honest observations and no inverted targets
+
+- Call-response is split into separate `full_bar_answer_ratio` and
+  `in_bar_gap_answer_ratio` (with counts); the compact report adds a `behavior`
+  observation block (repeat/step/leap, notes per beat, median note length,
+  rests, bar rhythms, section medians and density).
+- The four style behavior keys (`melisma`, `chorus_lift`, `call_response`,
+  `ins_under_vocal`) are observation-only: no default number and no `below`
+  verdict. A supplied number is measured and printed as an observation.
+- Audit FEEL/reference bands are removed and replaced by `OBSERVATIONS (not
+  targets)` plain numbers; `benchmark_profile.json` keeps only a `legacy_note`;
+  stale target bands are trimmed. `validate_and_inspect.py` keeps the
+  reference bands as optional reviewer measurements only.
+
+### Craft cards and the decision record
+
+- Eight short cards in `assets/craft_cards.json` (breath and answer, second
+  voice as a character, each bar's rhythm, changed return, short syllable
+  values, pitch motion, small chorus lift, 2/4 meter/tempo choice) print with
+  `craft_cards.py show <id>` / `list`; `sketch_melody.py` prints the melody
+  cards. Each has a 2-4 bar behavior witness, a SheetSage2 caveat, what not to
+  copy and one question. Cards are expected craft standards, not gates or note
+  templates, and need no reference file at runtime.
+- The composer answers the cards or writes one departure reason in
+  `16_work/craft_decisions.json`; no tool gates a missing answer or deviation.
+  The independent judge reads the record and reports what is answered, missing
+  or deliberately departed.
+
+### Independent read-only judge
+
+- New `agents/judge.md` and `references/judge.md`: the judge reads the finished
+  package read-only and writes one page, `judge.md`, beside `out.zip` in the
+  song folder, outside the sealed zip. It never edits the score, package, tools
+  or source, never feeds the composer, and offers no overall score, stars,
+  grade, percentage, gate or target and no fix list.
+- The page keeps **Compliance**, **Craft / generic tells** and **Ear / render**
+  under separate headings; every finding cites a bar or line range and is
+  tagged `score fact`, `likely ear` or `needs ear`; thin evidence names
+  confidence; at most three listening checks each give a short range and one
+  yes/no question. Review alone is the default; compare mode runs only for a
+  verified same-song reference and treats it as a direction, not a template.
+- The `song` agent spawns the `judge` after verify and before `done`;
+  `song_state.py judge` records `ok`/`failed`/`missing` and the path in
+  `status.json` and `RUN.md`. Judge failure never blocks delivery or `done`;
+  `package_out.py` never archives `judge.md`, `verify` passes with or without
+  it, and the composer never reads it. Single-agent/claude.ai hosts follow
+  `references/judge.md` after packaging. The installer and release bundles
+  carry the judge agent and reference.
+
+### Release
+
+- `VERSION` and `SKILL.md` frontmatter are `0.3.16`; the runtime bundle
+  `.skill`, source archive `.zip`, claude.ai upload and template workspace are
+  rebuilt. Deterministic end-to-end acceptance is recorded in
+  `docs/archive/E2E_0.3.16.md`; the full suite is green twice without
+  `abc2midi`. No taste gate, no new numeric target and no change to the
+  report-only policy.
+
 ## 0.3.15
 
 **Runtime allowlist hotfix.** `scripts/score_metrics.py`, added in 0.3.14 for

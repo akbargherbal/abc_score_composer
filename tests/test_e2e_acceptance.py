@@ -14,6 +14,7 @@ import zipfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
+sys.path.insert(0, os.path.join(BASE, "tests"))
 ANTARA = os.path.join(BASE, "tests", "fixtures", "antara_lyrics.txt")
 STYLE = "Maqam Kurd, 4/4, 123 BPM, melismatic, call and response"
 
@@ -128,6 +129,18 @@ def build_pipeline(tmp):
              "--require-parameters", "--require-duration", "--require-style"])
     assert p.returncode == 0, p.stdout + p.stderr
 
+    # 0.3.16: both 2/4 and 4/4 options are accepted; meter is never silent.
+    options_seen = {}
+    for meter in ("2/4", "4/4"):
+        p = run([os.path.join(SCRIPTS, "arrange.py"), "options",
+                 "--song-dir", song, "--tempo-min", "90",
+                 "--tempo-max", "130", "--max-seconds", "300",
+                 "--meter", meter, "--form", "poem_interludes"])
+        assert p.returncode == 0, p.stdout + p.stderr
+        seen = load(os.path.join(song, "arrangement_options.json"))
+        assert seen["meter"] == meter, meter
+        assert seen["options"], meter
+        options_seen[meter] = len(seen["options"])
     p = run([os.path.join(SCRIPTS, "arrange.py"), "options",
              "--song-dir", song, "--tempo-min", "90", "--tempo-max", "130",
              "--max-seconds", "300"])
@@ -154,6 +167,32 @@ def build_pipeline(tmp):
     assert p.returncode == 0, p.stdout + p.stderr
     form = load(os.path.join(song, "form_plan.json"))
     assert 5 in set(form["line_bars"].values()), form["line_bars"]
+    p = run([os.path.join(SCRIPTS, "craft_cards.py"), "show",
+             "breath_and_answer", "second_voice_character",
+             "meter_tempo_choice", "small_chorus_lift"])
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert p.stdout.count("CRAFT CARD ") >= 4
+    p = run([os.path.join(SCRIPTS, "sketch_melody.py"),
+             "--song-dir", song])
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "CRAFT CARD breath_and_answer" in p.stdout
+    assert "CRAFT CARD second_voice_character" not in p.stdout
+    decisions = {
+        "answers": [
+            {"card": "breath_and_answer",
+             "question": "Where does the singer take one full-bar breath, and what short phrase answers it?",
+             "answer": "A rest inside the vocal cell leaves room for the short answer cell.",
+             "where": "verse sections; melody.json and ins.json"},
+            {"card": "meter_tempo_choice",
+             "question": "What meter and tempo does this poem ask for; why not the first menu row?",
+             "answer": "4/4 at 123 BPM fits the owner ceiling without a trade.",
+             "where": "arrangement.json"},
+        ],
+        "deviations": [
+            {"card": "bar_rhythm",
+             "reason": "the deterministic fixture repeats its cell so the strict acceptance stays stable"}],
+    }
+    dump(os.path.join(song, "16_work", "craft_decisions.json"), decisions)
     sk = load(os.path.join(song, "blueprint_skeleton.json"))
     skel_bars = {sec["id"]: sec.get("bars") or [] for sec in sk["sections"]}
     boxes = boxes_from_skeleton(sk)
@@ -245,12 +284,22 @@ def build_pipeline(tmp):
     assert report["syllables"]["score"] == 385
     assert "leap_report" in report and "observations" in report
     assert "vocal_gaps" not in report  # observation rows stay plain numbers
+    assert "behavior" in report and "call_response_breakdown" in report
+    breakdown = report["call_response_breakdown"]
+    for key in ("full_bar_rest_count", "full_bar_rest_answered",
+                "full_bar_answer_ratio", "in_bar_gap_count",
+                "in_bar_gap_answered", "in_bar_gap_answer_ratio"):
+        assert key in breakdown, key
+    assert breakdown["full_bar_rest_count"] > 0
+    assert breakdown["full_bar_rest_answered"] > 0
+    assert report["behavior"]["distinct_bar_rhythms"] >= 1
+    assert report["behavior"]["onsets_per_beat"] > 0
     p = run([os.path.join(SCRIPTS, "audit_score.py"),
              os.path.join(song, "song.abc"), "--max-seconds", "300",
              "--maqam", "kurd", "--brief", os.path.join(song, "brief.json")])
     assert p.returncode == 0, p.stdout + p.stderr
     assert "OBSERVATIONS (not targets)" in p.stdout
-    assert "behavior" in report and "call_response_breakdown" in report
+    assert "REFERENCE BANDS" not in p.stdout
     with open(os.path.join(song, "16_work", "revision.md"), "w",
               encoding="utf-8") as f:
         f.write("# Revision\n\nRead the compact report and audit observations. "
@@ -263,8 +312,25 @@ def build_pipeline(tmp):
         names = set(z.namelist())
     assert "16_work/ins.json" in names
     assert "16_work/revision.md" in names
+    assert "16_work/craft_decisions.json" in names
     assert "16_work/history/fill.before_ins.json" in names
+    assert "judge.md" not in names
+    assert "16_work/judge.md" not in names
     p = run([os.path.join(SCRIPTS, "song_state.py"), "start", song])
+    assert p.returncode == 0, p.stderr
+    p = run([os.path.join(SCRIPTS, "song_state.py"), "verify", song])
+    assert p.returncode == 0, p.stderr
+    # The read-only judge writes judge.md beside out.zip; it never enters it.
+    from test_judge_contract import GOOD_PAGE, check_page
+    check_page(GOOD_PAGE)
+    judge_page = os.path.join(song, "judge.md")
+    with open(judge_page, "w", encoding="utf-8") as f:
+        f.write(GOOD_PAGE)
+    with zipfile.ZipFile(os.path.join(song, "out.zip")) as z:
+        assert "judge.md" not in z.namelist()
+        assert "16_work/judge.md" not in z.namelist()
+    p = run([os.path.join(SCRIPTS, "song_state.py"), "judge", song,
+             "--outcome", "ok", "--path", judge_page])
     assert p.returncode == 0, p.stderr
     p = run([os.path.join(SCRIPTS, "song_state.py"), "verify", song])
     assert p.returncode == 0, p.stderr
@@ -288,21 +354,33 @@ def build_pipeline(tmp):
                       os.path.join(song, "song.abc"),
                       "--max-seconds", "300", "--maqam", "kurd", "--json"])
     audit_data = json.loads(audit_json.stdout)[0]
+    status = load(os.path.join(song, "status.json"))
     return {
         "bars": report["bars"],
         "seconds": report["duration"]["actual_seconds"],
         "file_seconds": report["duration"].get("file_seconds"),
         "lines": report["lines"]["score"],
         "syllables": report["syllables"]["score"],
+        "meter": report.get("meter") or brief["parameters"]["meter"],
+        "tempo": report.get("tempo") or brief["parameters"]["tempo"],
+        "options_2_4": options_seen["2/4"],
+        "options_4_4": options_seen["4/4"],
         "leap_report": report["leap_report"],
         "observations": report["observations"],
+        "behavior": report["behavior"],
+        "call_response_breakdown": breakdown,
+        "craft_decisions_in_zip": "16_work/craft_decisions.json" in names,
+        "judge_page_beside_zip": os.path.isfile(judge_page),
+        "judge_in_zip": "judge.md" in names,
+        "judge_status": status.get("judge"),
         "audit_seconds": audit_data.get("seconds"),
         "tampered_fails": True,
+        "done_state": status.get("state"),
         "song": song,
     }
 
 
-def test_deterministic_acceptance_0314():
+def test_deterministic_acceptance_0316():
     with tempfile.TemporaryDirectory() as tmp:
         got = build_pipeline(tmp)
         assert got["bars"] > 100
@@ -312,6 +390,16 @@ def test_deterministic_acceptance_0314():
         assert got["leap_report"]["largest_leap_semitones"] >= 0
         assert abs(float(got["audit_seconds"])
                    - float(got["file_seconds"])) <= 1.0
+        assert got["options_2_4"] > 0 and got["options_4_4"] > 0
+        assert got["meter"] == "4/4"
+        assert got["craft_decisions_in_zip"] is True
+        assert got["judge_page_beside_zip"] is True
+        assert got["judge_in_zip"] is False
+        assert got["judge_status"]["outcome"] == "ok"
+        assert got["done_state"] == "done"
+        assert got["call_response_breakdown"]["full_bar_rest_count"] > 0
+        assert got["call_response_breakdown"]["full_bar_rest_answered"] > 0
+        assert got["behavior"]["distinct_bar_rhythms"] >= 1
         assert got["tampered_fails"] is True
 
 

@@ -44,7 +44,9 @@ def test_skill_is_the_runtime_bundle():
     for name in (".opencode/agents/song.md",
                  ".opencode/agents/interpreter.md",
                  ".opencode/agents/composer.md",
+                 ".opencode/agents/judge.md",
                  ".opencode/skills/abc-score-writer/SKILL.md",
+                 ".opencode/skills/abc-score-writer/references/judge.md",
                  ".opencode/skills/abc-score-writer/scripts/paper.py",
                  ".opencode/skills/abc-score-writer/scripts/song_state.py"):
         assert name in got, name
@@ -61,7 +63,8 @@ def test_skill_is_the_runtime_bundle():
 def test_zip_is_the_source_archive():
     got = names(SOURCE)
     for name in ("README.md", "tests/test_paper.py", "docs/CONTEXT.md",
-                 "agents/song.md", "install.sh",
+                 "agents/song.md", "agents/judge.md",
+                 "references/judge.md", "install.sh",
                  "scaffolding/agents_usage.md"):
         assert PREFIX + name in got, name
     assert not any(name.startswith(PREFIX + ".git/") for name in got)
