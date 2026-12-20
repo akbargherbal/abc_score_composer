@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.3.20
+
+**The word mirror before packaging.** A report-only check that shows the
+composer what its own rhythm and melody choices did to its own words. It adds
+no gate, no threshold, no total and no numeric target; Python still cannot
+hear, and the owner's ear has the last word. `VERSION`, `SKILL.md` metadata
+and `assets/craft_thresholds.json` are `0.3.20`; the runtime bundle, claude.ai
+upload, source archive and template workspace are built from the final tree,
+and the full suite is green twice without `abc2midi`.
+
+- **Mirror script:** `scripts/mirror.py` compares the fill with its own words
+  and itself only (no reference score and no corpus number) and prints placed
+  observations with `where`, `saw` and one question (`ask`) about repeated
+  rhythms, common-rhythm share, heavy/light weights, word endings, rests inside
+  words, long lines with no breath and section register medians. It always
+  exits 0, tolerates missing or bad input and a broken pipe, prints no total,
+  pass/fail count or target, and is never read by `package_out.py` or `ok`.
+  `install.sh` and both runtime bundles include it.
+- **Dry-run mirror:** `author_fill.py --check` builds the fill in memory after
+  `[phrase review]` and prints `[mirror]` from it; a mirror failure prints
+  `[mirror] skipped (...)` and never changes the result or writes a file.
+- **Word ends on the melody card:** `sketch_melody.py` prints the syllables
+  after which each word ends (memory only, not a target), so the composer can
+  choose a held note or a rest at a word boundary.
+- **Skill and card truth:** `SKILL.md` step 2 asks for a musical reason for
+  `maqam`/`key`; step 4 says a box counts syllables and is not a rhythm, bars
+  take durations from their own words, a rest of 1-3 quarter beats may sit at
+  any word end and `rhythm_menu.py` is memory; step 6 runs `mirror.py` and
+  answers every item in `16_work/revision.md` (change the music or give a
+  reason, at most two rounds, never add notes to silence an item, empty list
+  is not proof). The `bar_rhythm` card asks where a word end holds or breathes;
+  the eight card ids are unchanged. `references/gates.md`,
+  `references/judge.md`, `references/package.md` and `agents/composer.md`
+  carry the same report-only truth.
+- **Synthetic tests:** `tests/test_mirror.py` checks repeated and varied bars,
+  a rest inside a word versus at a word end, no pass/fail total, CLI exit 0 on
+  missing or bad input, JSON output, word-end flags, the dry-run hook and the
+  sketch card, using synthetic data only.
+
 ## 0.3.19
 
 **Felt time, phrase review and second-voice character.** Pre-package help for

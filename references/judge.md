@@ -9,8 +9,9 @@ never writes instructions for the next run.
 ## Stance
 
 - **Read-only.** Read the finished package (`out.zip` or the song folder,
-  `report.json`, `16_work/craft_decisions.json`, `16_work/revision.md` (what the composer
-  answered to `mirror.py`: a change, or a reason to keep), `brief.json`,
+  `report.json`, `16_work/craft_decisions.json`, `16_work/revision.md` (what
+  the composer answered to `mirror.py`: a change, or a reason to keep),
+  `brief.json`,
   `arrangement.json`, `form_plan.json`, `melody.json`, `ins.json`, `fill.json`,
   `intake.json`, `lyrics_scan.json`, `song.abc`; full-review pages when
   present). Use existing reports or read-only counting tools. Never invent a

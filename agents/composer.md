@@ -118,8 +118,8 @@ or input.
    with the same `--skeleton`, `--melody` and `--intake`; read its report-only
    `[phrase review]` block (repeat/step/leap shares, step-walk lines and
    returning-line similarity) and `[mirror]` block (rhythm reuse, weights, word
-   ends, breaths and register by section) and fix named counts before writing. Then run
-   `author_fill.py --skeleton ... --melody ...
+   ends, breaths and register by section) and fix named counts before writing.
+   Then run `author_fill.py --skeleton ... --melody ...
    --intake ... --out fill.json`; it expands your cells, checks the count
    against sung pitch groups and bar sums, inserts no rest of its own, and
    writes `@line:a-b`. Run
@@ -164,9 +164,9 @@ or input.
    voice) instead of polishing a number; if you leave it alone, say why. Write
    the short plain note `16_work/revision.md` saying what you saw, what you
    changed in `melody.json` or `ins.json`, and what you left alone and why.
-   The note never blocks packaging and no report row is a gate. `style_audit` is a mirror for the
-   owner and judge; report honest `adapted`/`dropped` rows rather than marking
-   `kept` to pass the coverage gate.
+   The note never blocks packaging and no report row is a gate. `style_audit`
+   is a mirror for the owner and judge; report honest `adapted`/`dropped` rows
+   rather than marking `kept` to pass the coverage gate.
 8. **Package.** Run `corpus_use.py init <song-dir>` to write
    `provenance.json` (`[]` when nothing was reused; `import`/`record --out`
    appends receipts). Then run

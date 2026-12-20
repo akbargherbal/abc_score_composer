@@ -9,7 +9,7 @@ measure; they do not compose. A report is a question, not an order.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.19.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.20.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -50,7 +50,7 @@ value, marks it `assumed`, and records the reason in `assumptions`.
 ## The default loop
 
 ```text
-save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fill + second voice + compile -> report + audit -> package -> judge.md
+save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fill + mirror + second voice + compile -> report + audit + mirror review -> package -> judge.md
 ```
 
 1. **Words.** `save_lyrics.py` saves the owner's words verbatim, writes
@@ -342,7 +342,7 @@ uploaded to claude.ai; one is the record.
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.19.zip
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.20.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -357,4 +357,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
 - `datasets/` — the 177-row enriched ABC + lyrics dataset; see
   `datasets/README.md`.
-- `docs/PLAN_0.3.19_FEEL.md` — the design record for 0.3.19; `docs/PLAN_0.3.18.md` records 0.3.18, `docs/PLAN_0.3.17.md` records 0.3.17, `docs/PLAN_0.3.16.md` records 0.3.16 and `docs/PLAN_0.3.14.md` records 0.3.14/0.3.15.
+- `docs/PLAN_0.3.20.md` — the design record for 0.3.20; `docs/PLAN_0.3.19_FEEL.md` records 0.3.19, `docs/PLAN_0.3.18.md` records 0.3.18, `docs/PLAN_0.3.17.md` records 0.3.17, `docs/PLAN_0.3.16.md` records 0.3.16 and `docs/PLAN_0.3.14.md` records 0.3.14/0.3.15.

@@ -3,6 +3,22 @@
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
+## What 0.3.20 is
+
+0.3.20 adds a report-only word mirror before packaging without adding a gate or
+numeric target. `scripts/mirror.py` compares the fill with its own words and
+itself and prints placed observations with `where`, `saw` and one question
+about repeated rhythms, common-rhythm share, weights, word endings, rests
+inside words, long lines without breath and section register medians; it
+prints no total or target, always exits 0 and never blocks packaging.
+`author_fill.py --check` prints the same `[mirror]` section from the
+in-memory fill; `sketch_melody.py` prints word ends after syllables as memory
+only. `SKILL.md` and `agents/composer.md` tell the composer that a box counts
+syllables and is not a rhythm, that a rest of 1-3 quarter beats may sit at any
+word end, and that every mirror item is answered in `16_work/revision.md` by
+changing the music or giving a musical reason (at most two rounds). The plan
+is `docs/PLAN_0.3.20.md`.
+
 ## What 0.3.19 is
 
 0.3.19 adds pre-package help for air, hook memory and second-voice character
@@ -235,7 +251,8 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived beside the 0.2.x log:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.19_FEEL.md`; `docs/PLAN_0.3.18.md` records 0.3.18,
+`docs/PLAN_0.3.20.md`; `docs/PLAN_0.3.19_FEEL.md` records 0.3.19,
+`docs/PLAN_0.3.18.md` records 0.3.18,
 `docs/PLAN_0.3.17.md` records 0.3.17,
 `docs/PLAN_0.3.16.md` records 0.3.16,
 `docs/PLAN_0.3.14.md` records the 0.3.14/0.3.15 repair, and earlier plans are

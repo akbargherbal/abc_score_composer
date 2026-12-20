@@ -109,8 +109,10 @@ instrument bar, non-final peak), reopen the station that owns it; otherwise
 write a short plain note in `16_work/revision.md` (what it saw, what it
 changed, what it left alone and why). Rerun affected tools only for hard
 mechanical errors after the change; do not re-edit notes to raise a numeric
-row. The questions are optional reports and the note never blocks packaging;
-no report row is a repair order.
+row. Run `mirror.py` too and answer every item in `16_work/revision.md`
+(change the music or give a musical reason); the mirror is report-only and
+never blocks packaging. The questions are optional reports and the note never
+blocks packaging; no report row is a repair order.
 
 `--allow-craft` and `--require-craft` are accepted as no-ops for old callers
 and print one deprecation line. They do not change the result.
