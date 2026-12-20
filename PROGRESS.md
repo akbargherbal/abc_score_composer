@@ -1,19 +1,16 @@
-# abc-score-writer 0.3.19: progress
+# abc-score-writer 0.3.20: progress
 
-Branch: `release/0.3.19` (PR #1 from `feature/0.3.19-feel`, merged)
-Plan: `docs/PLAN_0.3.19_FEEL.md`
-Base: `origin/release/0.3.18` at `ef18b8a`; baseline tag `pre-0.3.19-feel`
-Last updated: 2026-12-20   Tests: full suite 778 passed, 7 skipped, 37 subtests passed without abc2midi twice on the code tree (274.16 s; 262.54 s); release targeted 81 passed, 2 skipped (0.3.19 artifacts, docs, live docs, SKILL contract)
-Last: 0.3.19 release version, metadata, docs and artifacts; PR #1 merged to `release/0.3.19`; tag `v0.3.19`
-Next: none (owner tag/verification complete)
+Branch: `release/0.3.20`
+Plan: `docs/PLAN_0.3.20.md`
+Base: `origin/main` at `de2c503`; baseline tag `pre-0.3.20`
+Last updated: 2026-12-20   Tests: baseline from 0.3.19 release clean; W1 targeted pending
+Last: W0 baseline and plan
+Next: W1 report-only mirror script and runtime allowlist
 
-## 0.3.19
+## 0.3.20
 
 - [x] W0 baseline and plan
-- [x] W1 arrangement air and answer bars
-- [x] W2 phrase review and hook guidance
-- [x] W3 second-voice elbow room
-- [x] W4 review block, cards and docs
-- [x] W4 fix: review totals, SKILL budget and artifact refresh
-- [x] W5 verification: full suite green twice without abc2midi
-- [x] Release 0.3.19: version bump, artifacts, merge to `release/0.3.19`, tag `v0.3.19`
+- [ ] W1 report-only mirror script and runtime allowlist
+- [ ] W2 mirror in the authoring loop (author_fill, sketch_melody, card)
+- [ ] W3 skill, docs and composer prompt
+- [ ] W4 release 0.3.20: version, changelog, artifacts, merge to `main`, tag `v0.3.20`
