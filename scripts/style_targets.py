@@ -3,9 +3,9 @@
 
 `references/style_targets.md` prints this table for the reader; this module is
 the source the validator and the intake copy use.  These four behavior keys
-are observation-only in 0.3.16: no default number is given and no met/below
-verdict is produced.  A style word is kept by naming its behavior key; it is
-never a reason to add notes or raise a number.
+are observation-only: no default number is given and no met/below verdict is
+produced.  A style word is kept by naming its behavior key; it is never a
+reason to add notes or raise a number.  Policy: `references/gates.md`.
 """
 
 from __future__ import annotations

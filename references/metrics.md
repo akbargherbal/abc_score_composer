@@ -19,6 +19,9 @@ Two files supply the numbers:
   comparison.
 - `assets/craft_thresholds.json` — the structural thresholds used by the
   advisory craft checks (line/bayt shape, breath, long notes, variety).
+- `assets/benchmark_profile.json` — the audit's HARD-row defaults (duration
+  margin and maqam fit). It is loaded by `audit_score.py`; it is not a gate or
+  a target list.
 
 Every reference comes from one transcriber (SheetSage2), so the distributions
 may be narrower than actual practice. `assets/corpus_profile.json` is context

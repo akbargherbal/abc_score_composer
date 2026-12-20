@@ -1,7 +1,7 @@
 {
-  "version": "0.2.22",
+  "version": "0.3.17",
   "status": "provisional",
-  "why": "Reference thresholds, not targets. The line/bayt and breath checks were calibrated on four hand-written scores (one singable, three with the reported aimless-scalar defect). The long-note and rhythm-variety bands repeat the four SheetSage2 LoRA takes in assets/target_profile.json. Everything here stays in the JSON and under --verbose; 0.2.22 prints none of it on the default card.",
+  "why": "Reference thresholds, not targets. The line/bayt and breath checks were calibrated on four hand-written scores (one singable, three with the reported aimless-scalar defect). The long-note and rhythm-variety bands repeat the four SheetSage2 LoRA takes in assets/target_profile.json. Everything here stays in the JSON and under --verbose; the default card prints none of it.",
   "calibration": {
     "long_note_share": {
       "excellent": 0.26,
@@ -65,16 +65,5 @@
   "variety": {
     "provisional": true,
     "calibration": "whole-song ratio calibrated on the four LoRA files; per-kind ratio remains provisional. Reference only, not a target."
-  },
-  "glossary": {
-    "status": "hard by default",
-    "why": "The five ear tests and the declared style targets can block a delivery. The interpreter may waive one test in the brief, with a reason. These are not corpus bands.",
-    "tests": [
-      "phrasing",
-      "tessitura",
-      "variation",
-      "counterpoint",
-      "climax"
-    ]
   }
 }
