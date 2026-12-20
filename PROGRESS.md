@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.18`
 Plan: `docs/PLAN_0.3.18.md`
-Last updated: 2026-12-20   Tests: 756 passed, 7 skipped, 37 subtests passed (W1 full suite, once without `abc2midi`)
-Last: W1 audit truth: shared `abc_common` parser, no chord phantom notes, stop bar trimmed before call-response, median chorus lift, unknown maqam exits 2; crafted example audit now honestly fails tonic row (ends on F)
-Next: W2 CLI docs, smoke tests and example note
+Last updated: 2026-12-20   Tests: targeted W2 45 passed; W1 full suite 756 passed, 7 skipped, 37 subtests passed (without `abc2midi`)
+Last: W2 CLI docs, smoke tests and example note: every `craft_cards.py init` example uses `--song-dir` (SKILL, README, composer agent); README explains bundled-example calibration warnings; smoke/doc scans added
+Next: W3 stale policy data and source-only references
 
 The prior v0.3.17 progress is in the release history.
 
@@ -12,7 +12,7 @@ The prior v0.3.17 progress is in the release history.
 
 - [x] W0 baseline and plan
 - [x] W1 audit truth
-- [ ] W2 CLI docs, smoke tests and example note
+- [x] W2 CLI docs, smoke tests and example note
 - [ ] W3 stale policy data and source-only references
 - [ ] W4 frontmatter compliance and description
 - [ ] W5 packaging zip exclusion and abc2midi path

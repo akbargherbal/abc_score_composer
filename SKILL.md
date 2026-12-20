@@ -58,7 +58,7 @@ Every song lives in one folder. Run the steps in order.
    `ceiling_seconds` is the one hard ceiling; a failed fit prints one `TRADE`
    card: widen range, longer ceiling, or priced lines.
 
-3. Get the computed form and tempo options, then choose. `arrange.py options`
+3. Get the form and tempo options, then choose. `arrange.py options`
    writes the fit table only; it picks no default form or tempo:
 
    ```bash
@@ -67,7 +67,7 @@ Every song lives in one folder. Run the steps in order.
      --max-seconds <owner-max-seconds>
    ```
 
-   Run `craft_cards.py init <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
+   Run `craft_cards.py init --song-dir <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
    `arrangement_options.json` lists `poem`, `poem_interludes` and
    `poem_breath` (one priced full-bar vocal rest per long verse/chorus). Write
@@ -93,8 +93,7 @@ Every song lives in one folder. Run the steps in order.
    prints an options card only: degrees, syllable/bar boxes and prosody
    weights (memory only, not a target), breath opportunities, one `melody/2`
    cell with rests, returned-line advice; writes no `melody.json`. Run
-   `craft_cards.py show bar_rhythm changed_return short_syllabic_values
-   pitch_motion`; answer in the record before writing. Optional raw material:
+   `craft_cards.py show bar_rhythm changed_return short_syllabic_values pitch_motion`; answer in the record before writing. Optional raw material:
    `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
    `sketch_melody.py --song-dir <song-dir> --seeds` (two labeled seeds; copy,
    bend or ignore). Write `melody.json`

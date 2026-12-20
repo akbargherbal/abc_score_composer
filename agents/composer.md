@@ -70,7 +70,7 @@ or input.
    integer `line_bars` is refused. If any line is below its scan floor add
    `"trade": {"kind": "shorter_line", "reason": "...", "line_bars": {...},
    "cost": {"beats_per_syllable": ...}}` naming each cut line and its cost.
-   Run `craft_cards.py init <song-dir>`, then `craft_cards.py show
+   Run `craft_cards.py init --song-dir <song-dir>`, then `craft_cards.py show
    meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
    `arrangement_options.json` also offers `poem_breath` (one priced full-bar

@@ -46,6 +46,13 @@ def is_repo_pointer(token):
     return token in ROOT_FILES or token.startswith(PREFIXES)
 
 
+def test_bundled_example_calibration_note_is_documented():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "assets/example_prompt.txt" in text
+    assert "400-800" in text
+    assert "expected, not errors" in text
+
+
 def test_no_retired_phrases_in_live_pages():
     problems = []
     for path in live_pages():

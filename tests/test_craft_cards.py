@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
@@ -57,6 +59,39 @@ def test_tool_prints_named_card_and_rejects_unknown():
     p = run([TOOL, "list"])
     assert p.returncode == 0
     assert "second_voice_character" in p.stdout
+
+
+def test_documented_craft_cards_init_uses_song_dir_flag():
+    files = [os.path.join(BASE, "SKILL.md"),
+             os.path.join(BASE, "README.md")]
+    for folder in ("references", "agents"):
+        files += [os.path.join(BASE, folder, f)
+                  for f in sorted(os.listdir(os.path.join(BASE, folder)))
+                  if f.endswith(".md")]
+    bad = []
+    for path in files:
+        text = open(path, encoding="utf-8").read()
+        flat = " ".join(text.split())
+        for match in re.finditer(r"craft_cards\.py init\s+([^`]+)", flat):
+            rest = match.group(1).strip()
+            if not rest.startswith("--song-dir"):
+                bad.append(f"{os.path.relpath(path, BASE)}: {match.group(0)}")
+    assert not bad, bad
+
+
+def test_craft_cards_init_requires_flag_and_writes_eight_cards():
+    with tempfile.TemporaryDirectory() as tmp:
+        p = run([TOOL, "init", tmp])
+        assert p.returncode == 2
+        assert "--song-dir" in p.stderr
+        p = run([TOOL, "init", "--song-dir", tmp])
+        assert p.returncode == 0, p.stderr
+        path = os.path.join(tmp, "16_work", "craft_decisions.json")
+        assert os.path.isfile(path)
+        with open(path, encoding="utf-8") as f:
+            record = json.load(f)
+        assert len(record["answers"]) == 8
+        assert record["deviations"] == []
 
 
 def test_sketch_prints_melody_cards_without_writing_melody():

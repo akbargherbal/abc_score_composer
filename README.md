@@ -20,6 +20,11 @@ measure; they do not compose. A report is a question, not an order.
 The output is the ABC score. `abc2midi` and the owner's synth are the next step;
 this release does not render audio.
 
+`assets/example_prompt.txt` is a short-form example (125 letters). It sits below
+the 400-800-letter calibration window, so `song_budget.py` prints an
+extrapolated-ceiling note and a tight beats-per-syllable note. Those warnings
+are expected, not errors.
+
 ## The run
 
 ```text
@@ -67,7 +72,7 @@ save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fil
    `form_plan.json`, `budget.json`, `intake.json` and `blueprint_skeleton.json`,
    and records the tempo and any shorter-line trade. `intake_lyrics.py
    --default-form` stays as the literal-tag fallback. Meter is required; 2/4 is
-   a normal choice as well as 4/4. Run `craft_cards.py init <song-dir>`, then
+   a normal choice as well as 4/4. Run `craft_cards.py init --song-dir <song-dir>`, then
    `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`
    and answer before writing. `arrangement_options.json` also offers
    `poem_breath` (one priced full-bar vocal rest per long verse/chorus).
@@ -178,7 +183,7 @@ python3 scripts/song_state.py start song
 python3 scripts/arrange.py options --song-dir song \
   --tempo-min 90 --tempo-max 110 --max-seconds 299
 # write song/arrangement.json from the options table, then:
-python3 scripts/craft_cards.py init song
+python3 scripts/craft_cards.py init --song-dir song
 python3 scripts/arrange.py apply --song-dir song --engine .
 python3 scripts/sketch_melody.py --song-dir song   # options card only
 # write song/melody.json (melody/2), then:
