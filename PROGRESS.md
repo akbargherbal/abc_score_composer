@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.18`
 Plan: `docs/PLAN_0.3.18.md`
-Last updated: 2026-12-20   Tests: targeted W5 34 passed; W1 full suite 756 passed, 7 skipped, 37 subtests passed (without `abc2midi`)
-Last: W5 packaging zip exclusion and abc2midi path: `package_out.py` skips any `*.zip` work files; `find_abc2midi` no longer has `/tmp/opencode`; docs/tests updated
-Next: W6 release 0.3.18
+Last updated: 2026-12-20   Tests: 766 passed, 7 skipped, 37 subtests passed, run twice without `abc2midi`
+Last: W6 release 0.3.18: `VERSION`/`SKILL.md` metadata/`craft_thresholds.json` 0.3.18, CHANGELOG/README/CONTEXT/DECISIONS sweep, four 0.3.18 artifacts built, suite green twice
+Next: tag `v0.3.18` and push; release complete
 
 The prior v0.3.17 progress is in the release history.
 
@@ -16,4 +16,4 @@ The prior v0.3.17 progress is in the release history.
 - [x] W3 stale policy data and source-only references
 - [x] W4 frontmatter compliance and description
 - [x] W5 packaging zip exclusion and abc2midi path
-- [ ] W6 release 0.3.18
+- [x] W6 release 0.3.18

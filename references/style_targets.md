@@ -14,7 +14,7 @@ section, or drops it with a reason and a replacement. The code table in
 | backing vocals / choir | — | — | — | two voices cannot carry it; schedule, adapt or drop it and say why |
 | microtonal | — | — | — | the score is 12-tone; adapt or drop it and say why |
 
-These four behavior keys are **observation-only** in 0.3.17: there is no default
+These four behavior keys are **observation-only** since 0.3.17: there is no default
 number and the report never marks them `below`. Every `style.txt` phrase needs
 one honest row; `adapted` or `dropped` with what is delivered is normal, and do
 not mark a word `kept` just to satisfy the coverage gate. Minimal honest rows:

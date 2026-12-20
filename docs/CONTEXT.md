@@ -3,29 +3,35 @@
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.17 is
+## What 0.3.18 is
 
-0.3.17 puts the contracts, dry runs, cards and short examples where the
-composer decides. `craft_cards.py init` creates the record with all eight empty
-cards, the cards are shown and answered before writing, and `package_out.py`
-checks only JSON syntax and list shape of an existing record. `author_fill.py
---check` validates `melody.json` counts and bar sums without writing;
-`sketch_melody.py` groups the scan's H/L prosody weights by bar box (memory
-only, never a target) and can print two labeled `major-like` seed phrases;
-`rhythm_menu.py` is named as optional raw material. `arrange.py options` adds
-`poem_breath` (one priced `tail_bars: 1` full-bar vocal rest per long
-verse/chorus); `write_ins.py --dry-run` previews second-voice placement.
-The owner maximum remains the one hard clock ceiling, tracked once in
-`budget.json` and copied to the brief, with the lyric window informational.
-`report.json` carries `style_audit` beside measured behavior and
-`style_audit_summary`; the composer card prints counts without threshold
-numbers. `arrange.py apply` stops with a named error when `--engine` is not
-the skill folder. Compile, validate and audit report both `bars` (musical,
-after trimming the native stop bar) and `file_bars` (written bars). Every
-`judge.md` states `**Review mode:** independent` or `self-review (same agent)`;
-`song_state.py judge --mode` records the mode when known. No taste gate, no
-new numeric target and no change to the report-only policy. The plan is
-`docs/PLAN_0.3.17.md`.
+0.3.18 makes the audit honest and cleans release drift without changing the
+music path. `audit_score.py` now uses the shared `abc_common` parser, so chord
+symbols are not counted as vocal notes and our bundled examples report 115 and
+116 vocal notes; the final stop bar is trimmed before call-response so rest
+counts and ratios match the compact report; chorus lift uses the report's
+median definition; unknown maqam names exit 2. Docs use
+`craft_cards.py init --song-dir`, `craft_thresholds.json` loses the superseded
+hard-gate glossary, and `references/corpus.md` marks maintenance files as
+source-only. `SKILL.md` carries `metadata.version` and a tighter description,
+passing the shared skill validator. `package_out.py` skips nested `.zip` work
+files and `find_abc2midi` has no VM-specific path. The plan is
+`docs/PLAN_0.3.18.md`.
+
+0.3.17's workflow remains: `craft_cards.py init` creates the record with all
+eight empty cards, the cards are shown and answered before writing, and
+`package_out.py` checks only JSON syntax and list shape of an existing record.
+`author_fill.py --check` validates `melody.json` counts and bar sums without
+writing; `sketch_melody.py` groups prosody weights by bar box (memory only)
+and can print two labeled seed phrases; `arrange.py options` offers
+`poem_breath` and `write_ins.py --dry-run` previews second-voice placement.
+The owner maximum remains the one hard clock ceiling in `budget.json`;
+`report.json` carries `style_audit`; compile, validate and audit report both
+`bars` (musical, after trimming the native stop bar) and `file_bars` (written
+bars). Every `judge.md` states its review mode; `song_state.py judge --mode`
+records it. Mechanical errors gate; craft cards, style rows, observations and
+the judge remain reports, never gates. No taste gate, no new numeric target
+and no change to the report-only policy.
 
 ## The two failures this skill is fixing
 
@@ -214,7 +220,8 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived beside the 0.2.x log:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.17.md`; `docs/PLAN_0.3.16.md` records 0.3.16,
+`docs/PLAN_0.3.18.md`; `docs/PLAN_0.3.17.md` records 0.3.17,
+`docs/PLAN_0.3.16.md` records 0.3.16,
 `docs/PLAN_0.3.14.md` records the 0.3.14/0.3.15 repair, and earlier plans are
 archived. Live decisions are in
 `docs/DECISIONS.md`.

@@ -154,7 +154,7 @@ Both are real and do different jobs:
 
 The melisma rate is total vocal notes ÷ total syllables. The four style
 behavior keys (`melisma`, `chorus_lift`, `call_response`, `ins_under_vocal`)
-are observation-only in 0.3.17: there is no default number and the report
+are observation-only since 0.3.17: there is no default number and the report
 never marks them `below`. A declared number is measured and printed as an
 observation. Do not add notes to raise a number; see `references/style_targets.md`.
 

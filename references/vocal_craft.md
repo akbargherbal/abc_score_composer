@@ -222,7 +222,7 @@ Everything else is a normal fill or skeleton edit. A hard error is never
 accepted away.
 
 
-## Craft cards and the decision record (0.3.17)
+## Craft cards and the decision record
 
 The short pattern cards live in `assets/craft_cards.json` and print with
 `craft_cards.py show <id>` (sketch_melody prints the melody cards; SKILL.md

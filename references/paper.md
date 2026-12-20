@@ -93,7 +93,7 @@ marked together, not one row each.
 
 - `kept` names a behavior key. A number in `targets` is optional: the four
   behavior keys (`melisma`, `chorus_lift`, `call_response`,
-  `ins_under_vocal`) are observation-only in 0.3.17, so a supplied number is
+  `ins_under_vocal`) are observation-only since 0.3.17, so a supplied number is
   measured and reported as an observation, never a pass/below verdict or a
   default. Example: `melismatic` is kept as `melisma`; the craft card and the
   score's actual motion are what the judge reads.

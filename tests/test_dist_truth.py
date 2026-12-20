@@ -78,6 +78,23 @@ def test_the_two_artifacts_are_not_identical():
     assert sha256(SKILL) != sha256(SOURCE)
 
 
+def test_source_archive_matches_the_tree():
+    with zipfile.ZipFile(SOURCE) as z:
+        drift = []
+        for name in z.namelist():
+            if name.endswith("/"):
+                continue
+            rel = name[len(PREFIX):]
+            path = os.path.join(BASE, rel)
+            if not os.path.isfile(path):
+                drift.append("missing: " + rel)
+                continue
+            with open(path, "rb") as f:
+                if z.read(name) != f.read():
+                    drift.append("differs: " + rel)
+    assert not drift, drift[:20]
+
+
 def test_docs_describe_two_jobs():
     with open(os.path.join(BASE, "README.md"), encoding="utf-8") as f:
         readme = f.read().lower()

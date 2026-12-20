@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.3.18
+
+**Audit truth and release hygiene.** This release makes the audit count what
+the compiler counts, fixes the broken `craft_cards.py init` examples and stale
+policy data, moves the skill version into `metadata` for the shared skill
+validator, and closes two small packaging leaks. No taste gate, no new numeric
+target, no schema change and no change to the report-only policy.
+
+### Audit truth
+
+- `audit_score.py` uses the shared `abc_common` parser instead of its private
+  regex scanner. Chord symbols no longer become vocal notes; the bundled
+  example reports 115 vocal notes (not 145), the craft example 116 (not 148),
+  and instrumental share is measured from real notes.
+- The final native stop bar is trimmed before the call-response metric, so
+  full-bar rest counts and answer ratios match the compact report. Chorus lift
+  uses the same median definition as the report.
+- Unknown `--maqam` values exit 2 with the valid maqam list instead of falling
+  back silently to Kurd. The audit remains report-only and never gates a
+  package.
+
+### Docs, data and packaging
+
+- Every `craft_cards.py init` example uses `--song-dir` (SKILL.md, README.md,
+  composer agent), with smoke and live-doc tests. README notes the bundled
+  short-form example's calibration warnings.
+- `assets/craft_thresholds.json` drops the superseded "hard by default"
+  glossary, its version follows the package, and `scripts/style_targets.py`
+  loses the old release-specific wording.
+- `references/corpus.md` marks `measure_targets.py` and the dedup candidate as
+  source-checkout-only; `benchmark_profile.json` is documented as the audit's
+  hard-row profile.
+- `SKILL.md` version lives under `metadata.version`; version readers,
+  `build_claude_skill.py` and tests follow it. The description states the
+  deliverable and trigger boundary without internal jargon. All artifacts pass
+  the shared skill frontmatter validator.
+- `package_out.py` skips any `.zip` work files left in the song folder;
+  `find_abc2midi` no longer carries the development VM path.
+- `VERSION` and `SKILL.md` metadata are `0.3.18`; the runtime bundle `.skill`,
+  source archive `.zip`, claude.ai upload and template workspace are rebuilt.
+  The full suite is green twice without `abc2midi`.
+
 ## 0.3.17
 
 **Decisions at the step, a priced breath, honest records.** This release moves
