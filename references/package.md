@@ -56,7 +56,7 @@ report, or wherever `--compact-out PATH` names it. It carries:
 
 - `skill_version`, `mode`, `source.sha256` and `source_sha256`;
 - mechanical `ok`, `errors`, `warnings`;
-- `duration`, `tempo`, `meter`, `bars` / `bar_count`;
+- `duration`, `tempo`, `meter`, `bars` / `bar_count`, `file_bars` (written bars including the native stop bar);
 - `lines` and `syllables` totals beside the scan totals, plus `line_totals`;
 - the real `word_table` rows and `word_table_summary`;
 - the five `craft` rows as `pass` / `below` (or `waived`);

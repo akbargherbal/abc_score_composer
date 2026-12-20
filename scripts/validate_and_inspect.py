@@ -1077,6 +1077,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
     metrics = {
         "behavior": behavior,
         "bars": total_bars,
+        "file_bars": total_bars + (1 if native_stop_bar else 0),
         "tempo": hdr["Q"],
         "meter": f"{hdr['M'][0]}/{hdr['M'][1]}",
         "key": hdr["K"].split()[0],
@@ -1765,6 +1766,7 @@ def build_compact_report(m: dict, abc_path: str,
         "tempo": metrics.get("tempo"),
         "meter": metrics.get("meter"),
         "bars": metrics.get("bars"),
+        "file_bars": metrics.get("file_bars"),
         "bar_count": metrics.get("bars"),
         "lines": {
             "score": score_lines,
@@ -1901,7 +1903,10 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
               f"{len(am.get('warnings', []))} warnings")
     else:
         print("abc2midi: NOT FOUND")
-    print(f"FORM {m['bars']} bars  {m['meter']}  {m['key']}  {m['tempo']} BPM  "
+    bars_txt = f"{m['bars']} bars"
+    if m.get("file_bars") is not None and m["file_bars"] != m["bars"]:
+        bars_txt += f" ({m['file_bars']} written)"
+    print(f"FORM {bars_txt}  {m['meter']}  {m['key']}  {m['tempo']} BPM  "
           f"| " + " ".join(f"{s['label']} {s['bars']}" for s in m["sections"]))
     pace = m.get("pace") or {}
     if reviewer and pace.get("syllables_per_second") is not None:

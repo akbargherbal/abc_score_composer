@@ -11,7 +11,7 @@ the song must take.
 | `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, `budget.json`, updated `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` (same per-line map in each; previous files copied under `16_work/history/before_arrange/`) |
 | `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | printed options card only; writes no `melody.json` |
 | model writes `melody.json` | card, blank boxes | `melody/2`: pitches, named rhythm cells, explicit rests |
-| `author_fill.py` | skeleton, `melody.json`, intake | exact vocal bar cells in `fill.json` |
+| `author_fill.py` | skeleton, `melody.json`, intake (optional `--check` dry run) | exact vocal bar cells in `fill.json`; `--check` writes nothing |
 | model writes `ins.json` | skeleton, brief | `ins/2`: named `cells`, rules per section, optional `vocal_gaps` |
 | `write_ins.py` | `ins.json`, skeleton, `fill.json`, brief | the `ins` cells of `fill.json`; previous fill copied to `16_work/history/fill.before_ins.json` |
 | `audit_score.py` | one or more `.abc` files and optional `--brief`/`--profile` | HARD rows and `OBSERVATIONS (not targets)` plain numbers; optional `--json` |
@@ -22,7 +22,7 @@ the song must take.
 python3 scripts/arrange.py options --song-dir song \
   --tempo-min 90 --tempo-max 110 --max-seconds 300
 # read song/arrangement_options.json; write song/arrangement.json yourself
-python3 scripts/arrange.py apply --song-dir song --engine .
+python3 scripts/arrange.py apply --song-dir song --engine <skill-folder>
 ```
 
 `options` builds every fitting combination from the poem's own section tags and
@@ -34,6 +34,8 @@ line. It includes at least one no-trade option whenever one fits the hard
 ceiling, writes no `arrangement.json` and selects no default. Use `--form` as
 a filter (`all` is the default, `poem` or `poem_interludes`). The owner
 maximum is the one hard ceiling; the lyric window is informational only.
+`--engine` is the skill folder containing `scripts/` (use `.` only when the
+current folder is that skill folder); a wrong path stops with one named error.
 
 The model writes `arrangement.json`. It may pick one option or write another
 valid section map and tempo inside the shown range. Every sung section needs
@@ -150,10 +152,15 @@ inserts none. The model writes `melody.json`:
   a multi-bar cell needs the same number of bars or a divisor of the line's bars.
 - `author_fill.py` checks the pitch count against the intake syllables, the
   duration count against each bar's sung groups, and every bar sum. It inserts
-  no rest, breath, ending or note length. A rest with no room fails naming the
-  line and bar and leaves `fill.json` untouched. A mismatch names the line, bar
-  and required count; fix your cell or line map and rerun. `--breath` and
-  line-plan application are legacy for `--legacy-lines` only.
+  no rest, breath, ending or note length. A melisma's duration is split into
+  equal quarter-beat units (remainder units go to earlier pitches; more pitches
+  than grid units fails). A cell may cover the line's bars or a divisor of
+  them. `author_fill.py --check` runs the same checks and prints one line per
+  line/bar without writing `fill.json`; run it before the real write. A rest
+  with no room fails naming the line and bar and leaves `fill.json` untouched.
+  A mismatch names the line, bar and required count; fix your cell or line map
+  and rerun. `--breath` and line-plan application are legacy for
+  `--legacy-lines` only.
 - Old `melody/1` files with `A`/`B`/`C` labels are refused; there is no silent
   conversion. The scan prosody card and `line_plan` remain advice, not hidden
   defaults.

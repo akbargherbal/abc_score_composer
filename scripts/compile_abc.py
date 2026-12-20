@@ -1573,6 +1573,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         duration["tempo"] = tempo
     more = {
         "bars": bar_cursor,
+        "file_bars": bar_cursor + native_stop_bars,
         "native": {
             "layout": "native",
             "stop_bars": native_stop_bars,
@@ -2175,7 +2176,10 @@ def main() -> int:
         print(dump_json(report, None, pretty=args.pretty))
     else:
         r = report
-        print(f"NOTATION OK  {args.out}  {r['bars']} bars  {r['meta']['key']} {r['meta']['meter']} "
+        bars_txt = f"{r['bars']} bars"
+        if r.get("file_bars") is not None and r["file_bars"] != r["bars"]:
+            bars_txt += f" ({r['file_bars']} written)"
+        print(f"NOTATION OK  {args.out}  {bars_txt}  {r['meta']['key']} {r['meta']['meter']} "
               f"L:{r['meta']['grid']}  {r['meta']['tempo']} BPM")
         print(f"vocal {r['vocal_notes']} notes / {r['syllables']} syl"
               + (f" ({r['melisma_rate']:.2f})" if r['melisma_rate'] else "")

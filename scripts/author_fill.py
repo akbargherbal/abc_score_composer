@@ -759,7 +759,11 @@ def main() -> int:
     ap.add_argument("--legacy-lines", "--lines", dest="legacy_lines",
                     default=None,
                     help="legacy JSON {line id: degree string} (voc only)")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", default=None,
+                    help="fill.json output path (not needed with --check)")
+    ap.add_argument("--check", action="store_true",
+                    help="dry run for melody/2: validate counts, bar sums and "
+                         "cells; write no file")
     ap.add_argument("--merge", default=None,
                     help="keep ins/ch/syl and meta from this Fill")
     ap.add_argument("--breath", action="store_true",
@@ -771,6 +775,10 @@ def main() -> int:
     ap.add_argument("--intake", default=None,
                     help="intake.json, required with --melody or --derive-syl")
     args = ap.parse_args()
+    if args.check and not args.melody:
+        print("[bad_fill] --check is for the melody/2 path; pass --melody and "
+              "--intake", file=sys.stderr)
+        return 2
     if args.melody and args.legacy_lines:
         print("[bad_fill] pass either --melody or --legacy-lines, not both",
               file=sys.stderr)
@@ -778,6 +786,10 @@ def main() -> int:
     if not args.melody and not args.legacy_lines:
         print("[bad_fill] pass --melody melody.json (or legacy "
               "--legacy-lines lines.json)", file=sys.stderr)
+        return 2
+    if not args.check and not args.out:
+        print("[bad_fill] --out is required unless --check is used",
+              file=sys.stderr)
         return 2
     if args.melody and args.breath:
         print("[bad_fill] --breath is legacy for --legacy-lines only; write "
@@ -814,6 +826,28 @@ def main() -> int:
         except FillError as exc:
             print(f"[bad_fill] {exc}", file=sys.stderr)
             return 2
+        if args.check:
+            total_syllables = 0
+            total_bars = 0
+            print("[check] melody/2 valid (no file written)")
+            for line_id, boxes, cells in prepared:
+                n_syl = len(normalized[line_id]["pitches"])
+                total_syllables += n_syl
+                total_bars += len(boxes)
+                cell_name = normalized[line_id]["rhythm"]
+                print(f"  {line_id}: {n_syl} syllable(s), {len(boxes)} bar(s), "
+                      f"cell {cell_name!r}")
+                for box, voc in zip(boxes, cells):
+                    units = split_units(voc)
+                    beats = sum((dur_of(unit) for unit in units), Fraction(0))
+                    where = f"{box['section']} bar {box['bar'] + 1}"
+                    print(f"    {where}: groups {len(box['indices'])} / "
+                          f"{len(box['indices'])}; beats "
+                          f"{fmt_beats(beats)} / {fmt_beats(box['beats'])}; "
+                          f"{voc}")
+            print(f"[check] {len(prepared)} line(s), {total_syllables} "
+                  f"syllable(s), {total_bars} bar box(es) OK")
+            return 0
         fill = load_merge(args.merge)
         for line_id, boxes, cells in prepared:
             for box, voc in zip(boxes, cells):

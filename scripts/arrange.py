@@ -476,6 +476,10 @@ def _record_tempo(brief, tempo, tempo_min, tempo_max, limit):
 
 def cmd_apply(a):
     sd, eng = a.song_dir, a.engine
+    if not os.path.isfile(os.path.join(eng, "scripts", "check_lyrics.py")):
+        sys.exit("[arrange] --engine must be the skill folder containing "
+                 "scripts/check_lyrics.py (or . when already there); got %r"
+                 % eng)
     spec = load_json(os.path.join(sd, "arrangement.json"))
     if not isinstance(spec, dict) or not spec.get("sections"):
         sys.exit("[arrange] missing or empty arrangement.json; write your "

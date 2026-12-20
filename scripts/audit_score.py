@@ -138,7 +138,8 @@ def parse(path):
             midi = 12 * (oc + 1) + BASE[letter] + alt
             vnotes[voice].append(
                 (section, bars[voice], midi, frac(m.group("len")) * L * 4))
-    return {"tempo": tempo, "key": key, "notes": vnotes, "bars": bars}
+    return {"tempo": tempo, "key": key, "notes": vnotes, "bars": bars,
+            "meter_beats": meter}
 
 
 def stats(path, maqam, max_s):
@@ -173,6 +174,14 @@ def stats(path, maqam, max_s):
     vb = {b for _, b, m, _ in sung}
     insb = {b for _, b, m, _ in ins if m is not None}
     total_bars = max(p["bars"]["Vocal"], p["bars"]["Ins"])
+    file_bars = total_bars
+    def _is_stop_bar(events, bar_no):
+        evs = [e for e in events if e[1] == bar_no]
+        return bool(evs) and all(e[2] is None for e in evs) and abs(
+            sum(e[3] for e in evs) - float(p.get("meter_beats") or 0)) < 1e-6
+    if total_bars and _is_stop_bar(voc, total_bars - 1) and _is_stop_bar(
+            ins, total_bars - 1):
+        total_bars -= 1
     sung_bars = len(vb)
     under = len(vb & insb) / max(1, sung_bars)
     cr = measure_call_response(bars_from_simple_events(voc),
@@ -194,6 +203,7 @@ def stats(path, maqam, max_s):
     return {
         "file": os.path.basename(path), "tempo": p["tempo"],
         "seconds": round(secs), "bars": total_bars,
+        "file_bars": file_bars,
         "vocal_notes": len(sung),
         "avg_note_beats": round(
             sum(d for *_, d in sung) / max(1, len(sung)), 2),
@@ -269,7 +279,10 @@ def main():
     hard_fail = any(not r[2] for rr in R for r in rr if r[0] == "HARD")
     print("\nOBSERVATIONS (not targets):")
     for k, s in enumerate(S):
-        print(f"  {s['file']}: {s['seconds']}s {s['bars']} bars  "
+        bars_txt = f"{s['bars']} bars"
+        if s.get("file_bars") is not None and s["file_bars"] != s["bars"]:
+            bars_txt += f" ({s['file_bars']} written)"
+        print(f"  {s['file']}: {s['seconds']}s {bars_txt}  "
               f"note/beats {s['avg_note_beats']}  "
               f"in-str {s['instr_bar_share']}%  "
               f"under-vocal {s['ins_under_vocal']}  "
