@@ -59,8 +59,11 @@ def listed_sets():
 def frontmatter(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    name = re.search(r"^name:\s*(\S+)\s*$", text, re.M)
-    version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', text, re.M)
+    front = re.match(r"---\n(.*?)\n---", text, re.S)
+    block = front.group(1) if front else ""
+    name = re.search(r"^name:\s*(\S+)\s*$", block, re.M)
+    version = re.search(
+        r'^\s+version:\s*"?([^"\s]+)"?\s*$', block, re.M)
     return (name.group(1) if name else None,
             version.group(1) if version else None)
 

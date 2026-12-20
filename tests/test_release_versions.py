@@ -15,8 +15,25 @@ class ReleaseVersionTest(unittest.TestCase):
         with open(os.path.join(BASE, "SKILL.md"), encoding="utf-8") as f:
             text = f.read()
         front = re.match(r"---\n(.*?)\n---", text, re.S).group(1)
-        got = re.search(r'^version:\s*"?([^"\n]+)"?\s*$', front, re.M).group(1).strip()
+        got = re.search(r'^\s+version:\s*"?([^"\n]+)"?\s*$', front,
+                        re.M).group(1).strip()
         self.assertEqual(got, version)
+
+    def test_frontmatter_uses_validator_allowed_keys(self):
+        with open(os.path.join(BASE, "SKILL.md"), encoding="utf-8") as f:
+            text = f.read()
+        front = re.match(r"---\n(.*?)\n---", text, re.S).group(1)
+        keys = {line.split(":", 1)[0] for line in front.splitlines()
+                if line and not line[0].isspace()}
+        allowed = {"name", "description", "license", "allowed-tools",
+                   "metadata", "compatibility", "disable-model-invocation"}
+        self.assertLessEqual(keys, allowed)
+        self.assertIn("metadata", keys)
+        self.assertNotIn("version", keys)
+        self.assertRegex(front, r'(?m)^metadata:\s*$')
+        self.assertRegex(front, r'(?m)^\s+version:\s*"?' + re.escape(
+            open(os.path.join(BASE, "VERSION"), encoding="utf-8").read()
+            .strip()))
 
 
     def test_craft_thresholds_version_matches_VERSION(self):

@@ -1,11 +1,12 @@
 ---
 name: abc-score-writer
-version: "0.3.17"
+metadata:
+  version: "0.3.17"
 description: >-
-  Compose a two-voice Arabic song from lyrics. The model chooses form,
-  melody, rhythm and second voice; Python counts, formats and checks
-  notation, maqam, abc2midi. Use for any song, melody or .abc request; full
-  review adds paper. Not for SheetSage2 or audio.
+  Compose a two-voice Arabic song from lyrics and deliver the ABC score,
+  validation report and zip package. Use when asked to write or package a
+  lyric-driven song, melody or .abc score. Not for SheetSage2 transcription
+  or audio.
 ---
 
 # ABC Score Writer

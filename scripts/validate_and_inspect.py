@@ -1643,10 +1643,24 @@ def _compact_skill_version() -> str:
                         "SKILL.md")
     try:
         with open(path, encoding="utf-8") as f:
-            for line in f:
-                hit = re.match(r'\s*version:\s*"?([^"\s]+)', line)
-                if hit:
-                    return hit.group(1)
+            text = f.read()
+        fm = re.match(r"---\n(.*?)\n---", text, re.S)
+        front = fm.group(1) if fm else ""
+        in_meta = False
+        for line in front.splitlines():
+            if re.match(r"^metadata:\s*$", line):
+                in_meta = True
+                continue
+            if in_meta:
+                if line and not line[0].isspace():
+                    in_meta = False
+                else:
+                    hit = re.match(r'\s+version:\s*"?([^"\s]+)', line)
+                    if hit:
+                        return hit.group(1)
+        hit = re.search(r'^version:\s*"?([^"\s]+)', front, re.M)
+        if hit:
+            return hit.group(1)
     except OSError:
         pass
     return "unknown"

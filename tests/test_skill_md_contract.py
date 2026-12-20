@@ -165,8 +165,10 @@ class SkillMdContractTests(unittest.TestCase):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
             version = f.read().strip()
         front = re.match(r"---\n(.*?)\n---", self.text, re.S).group(1)
-        got = re.search(r'^version:\s*"?([^"\n]+)"?\s*$', front, re.M).group(1)
+        got = re.search(r'^\s+version:\s*"?([^"\n]+)"?\s*$', front,
+                        re.M).group(1)
         self.assertEqual(got.strip(), version)
+        self.assertNotRegex(front, r'(?m)^version:')
 
 
 if __name__ == "__main__":

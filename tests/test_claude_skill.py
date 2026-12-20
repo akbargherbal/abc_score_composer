@@ -49,6 +49,9 @@ class ClaudeSkillTest(unittest.TestCase):
         self.assertLessEqual(len(desc), 200)
         self.assertNotIn("<", desc)
         self.assertNotIn(">", desc)
+        self.assertRegex(front, r'(?m)^metadata:\s*$')
+        self.assertRegex(front, r'(?m)^\s+version:\s*"' + re.escape(VERSION)
+                         + r'"\s*$')
 
     def test_no_agent_cards_or_opencode_state(self):
         self.assertFalse(any("/references/agents/" in n for n in self.names))

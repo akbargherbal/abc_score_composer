@@ -169,14 +169,28 @@ def sha256(path: str) -> str:
 
 
 def skill_version() -> str:
-    """The version in SKILL.md, which always sits beside scripts/."""
+    """The metadata.version in SKILL.md, which always sits beside scripts/."""
     path = os.path.join(os.path.dirname(SCRIPTS), "SKILL.md")
     try:
         with open(path, encoding="utf-8") as f:
-            for line in f:
-                hit = re.match(r"\s*version:\s*\"?([^\"\s]+)", line)
-                if hit:
-                    return hit.group(1)
+            text = f.read()
+        fm = re.match(r"---\n(.*?)\n---", text, re.S)
+        front = fm.group(1) if fm else ""
+        in_meta = False
+        for line in front.splitlines():
+            if re.match(r"^metadata:\s*$", line):
+                in_meta = True
+                continue
+            if in_meta:
+                if line and not line[0].isspace():
+                    in_meta = False
+                else:
+                    hit = re.match(r"\s+version:\s*\"?([^\"\s]+)", line)
+                    if hit:
+                        return hit.group(1)
+        hit = re.search(r'^version:\s*"?([^"\s]+)', front, re.M)
+        if hit:
+            return hit.group(1)
     except OSError:
         pass
     return "unknown"
