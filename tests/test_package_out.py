@@ -326,6 +326,21 @@ class DeliveryPackageTests(unittest.TestCase):
             self.assertIn("16_work/compose.py", p.stderr)
             self.assertFalse(os.path.exists(out))
 
+    def test_stale_zip_archives_are_not_packaged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_delivery_song(tmp)
+            write(os.path.join(song, "out2.zip"), "not a zip\n")
+            write(os.path.join(song, "OUT_SAVED.ZIP"), "not a zip\n")
+            os.makedirs(os.path.join(song, "16_work"), exist_ok=True)
+            write(os.path.join(song, "16_work", "old.zip"), "not a zip\n")
+            out = os.path.join(song, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with zipfile.ZipFile(out) as z:
+                names = z.namelist()
+                self.assertFalse(any(n.lower().endswith(".zip") for n in names),
+                                 names)
+
     def test_optional_craft_json_rides_in_slot_10_and_below_does_not_block(self):
         with tempfile.TemporaryDirectory() as tmp:
             song = make_delivery_song(tmp)

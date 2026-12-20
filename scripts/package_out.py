@@ -208,7 +208,8 @@ def work_files(song_dir: str, out: str, mode: str = "delivery") -> list[str]:
             path = os.path.join(root, name)
             rel = os.path.relpath(path, song_dir)
             if (rel in slots or rel in (TRACE, JUDGE_PAGE)
-                    or name.endswith(".tmp")):
+                    or name.endswith(".tmp")
+                    or name.lower().endswith(".zip")):
                 continue
             if mode != "full_review" and rel in PAPER_ONLY:
                 continue

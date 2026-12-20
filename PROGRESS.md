@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.18`
 Plan: `docs/PLAN_0.3.18.md`
-Last updated: 2026-12-20   Tests: targeted W4 66 passed, 1 skipped; W1 full suite 756 passed, 7 skipped, 37 subtests passed (without `abc2midi`)
-Last: W4 frontmatter compliance and description: `metadata.version` in `SKILL.md`; version readers/build_claude_skill/tests follow it; description tightened; `quick_validate.py` passes on the source skill
-Next: W5 packaging zip exclusion and abc2midi path
+Last updated: 2026-12-20   Tests: targeted W5 34 passed; W1 full suite 756 passed, 7 skipped, 37 subtests passed (without `abc2midi`)
+Last: W5 packaging zip exclusion and abc2midi path: `package_out.py` skips any `*.zip` work files; `find_abc2midi` no longer has `/tmp/opencode`; docs/tests updated
+Next: W6 release 0.3.18
 
 The prior v0.3.17 progress is in the release history.
 
@@ -15,5 +15,5 @@ The prior v0.3.17 progress is in the release history.
 - [x] W2 CLI docs, smoke tests and example note
 - [x] W3 stale policy data and source-only references
 - [x] W4 frontmatter compliance and description
-- [ ] W5 packaging zip exclusion and abc2midi path
+- [x] W5 packaging zip exclusion and abc2midi path
 - [ ] W6 release 0.3.18

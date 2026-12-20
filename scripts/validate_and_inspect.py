@@ -60,7 +60,6 @@ def find_abc2midi(explicit: str | None = None) -> str | None:
         os.environ.get("ABC2MIDI"),
         shutil.which("abc2midi"),
         os.path.expanduser("~/.local/bin/abc2midi"),
-        "/tmp/opencode/abcmidi/root/usr/bin/abc2midi",
         "/usr/bin/abc2midi",
         "/usr/local/bin/abc2midi",
     ]

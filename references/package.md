@@ -23,7 +23,10 @@ Optional in delivery: `song.report.json`, `craft.json`, `lines.json`,
 `16_work/craft_decisions.json`, history copies under `16_work/history/` and
 other helper files; they travel under `16_work/`. No new required slot was
 added for the model-written choices.
-Host session/token logs and `status.json`/`RUN.md` stay outside the zip. Delivery does not write or require `brief.md`,
+Host session/token logs and `status.json`/`RUN.md` stay outside the zip.
+Retry archives (any `*.zip` file left in the song folder) are not packed; keep
+retries in the folder or outside it, and only the target `-o` archive is
+written. Delivery does not write or require `brief.md`,
 `shape.json`, `shape.md`, `plan.json`, `record.json`, `record.md`,
 `read_back.json` or `read_back.md`; paper files that happen to sit in the
 folder are left out of a delivery zip. `audit_score.py` writes no file; its
