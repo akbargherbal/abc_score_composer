@@ -7,8 +7,8 @@ the song must take.
 | Tool | Input | Output |
 |---|---|---|
 | `arrange.py options` | `lyrics.txt`, `brief.json`, time limit | `arrangement_options.json`: fit table and options; no choice is made |
-| model writes `arrangement.json` | options table, brief, lyric lines | chosen form, tempo, per-line `line_bars` map per section and cues, optional shorter-line trade |
-| `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, `budget.json`, updated `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` (same per-line map in each; previous files copied under `16_work/history/before_arrange/`) |
+| model writes `arrangement.json` | options table, brief, lyric lines | chosen form, tempo, per-line `line_bars` map per section, optional `answer_bars` map and cues, optional shorter-line trade |
+| `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, `budget.json`, updated `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` (same per-line maps in each; previous files copied under `16_work/history/before_arrange/`) |
 | `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | printed options card only; writes no `melody.json` |
 | model writes `melody.json` | card, blank boxes | `melody/2`: pitches, named rhythm cells, explicit rests |
 | `author_fill.py` | skeleton, `melody.json`, intake (optional `--check` dry run) | exact vocal bar cells in `fill.json`; `--check` writes nothing |
@@ -29,21 +29,32 @@ python3 scripts/arrange.py apply --song-dir song --engine <skill-folder>
 line map (not a fixed preset or chorus recipe), with per-line `line_bars` maps
 and the actual seconds at each tempo. It writes `arrangement_options.json`
 with `poem_sections`, real line floors, candidate sections, total bars
-including instrumental interludes, the tempo table, and shorter-line prices per
-line. It includes at least one no-trade option whenever one fits the hard
-ceiling, writes no `arrangement.json` and selects no default. Use `--form` as
-a filter (`all` is the default, `poem`, `poem_interludes` or `poem_breath`).
-`poem_breath` keeps the poem's sections and adds one priced bar (`tail_bars:
-1`) after every verse/chorus section whose sung line bars sum to 8 or more;
-the extra bar is a full-bar vocal rest for the instrument to answer, and its
-cost is in `total_bars` and the tempo table. `breath_bars` in the option row
-names how many were added. `lead_bars`/`tail_bars` stay in `sections` and
+including instrumental interludes and answer bars, the tempo table, and
+shorter-line prices per line. It includes at least one no-trade option whenever
+one fits the hard ceiling, writes no `arrangement.json` and selects no default.
+Use `--form` as a filter (`all` is the default, `poem`, `poem_interludes` or
+`poem_breath`). `poem_breath` keeps the poem's sections and adds one priced bar
+(`tail_bars: 1`) after every verse/chorus section whose sung line bars sum to 8
+or more; the extra bar is a full-bar vocal rest for the instrument to answer,
+and its cost is in `total_bars` and the tempo table. `breath_bars` in the option
+row names how many were added. `lead_bars`/`tail_bars` stay in `sections` and
 become `instrumental_before`/`instrumental_after` in `form_plan.json` and the
 skeleton after `apply`. The composer may use the breathing bar, write explicit
 `r:<beats>` rests in a cell (for example `r:2` in 2/4, or a whole-bar `rest`),
 or choose another form and write one reason; no tool forces a rest.
-`--engine` is the skill folder containing `scripts/` (use `.` only when the
-current folder is that skill folder); a wrong path stops with one named error.
+
+For air **between lyric lines**, add `--air-policy couplet` or `--air-policy
+line` (default `none` keeps the old options unchanged). `couplet` adds one
+answer bar after every second line in a sung section and after the last line
+when the section has an odd line count; `line` adds one after every line.
+These options are named `<base>_air_<policy>` (for example
+`poem_air_couplet`). Each option row carries `air_policy`, `answer_bars`
+(total), `answer_gap_median_s`, `ceiling_use_pct` and a `ceiling_use_pct` on
+every tempo row. `answer_bars` counts as instrumental in `instrumental_bars`;
+`sung_bars` is still only the sum of `line_bars`. The row's seconds include the
+answer bars. `--engine` is the skill folder containing `scripts/` (use `.` only
+when the current folder is that skill folder); a wrong path stops with one
+named error.
 
 The model writes `arrangement.json`. It may pick one option or write another
 valid section map and tempo inside the shown range. Every sung section needs
@@ -81,7 +92,9 @@ literal-tag fallback.
     "cue": "single clean oud | close-mic'd, plate reverb, short decay"},
    {"kind": "chorus", "name": "Chorus 1", "id": "chorus_1",
     "lines": [9, 12],
-    "line_bars": {"chorus_1.L1": 4, "chorus_1.L2": 4},
+    "line_bars": {"chorus_1.L1": 4, "chorus_1.L2": 4,
+                  "chorus_1.L3": 4, "chorus_1.L4": 4},
+    "answer_bars": {"chorus_1.L2": 1, "chorus_1.L4": 1},
     "cue": "..."},
    {"kind": "interlude", "name": "Interlude 1", "id": "interlude_1",
     "bars": 4, "cue": "..."}]}
@@ -90,10 +103,20 @@ literal-tag fallback.
 - `lines` is a 1-based inclusive pair of sung lyric lines. Every lyric line
   must appear once, in order; `apply` refuses a gap or a reorder.
 - `line_bars` is an object keyed by line id, one positive integer per line in
-  the section, with exact coverage and no unknown ids. A value below the scan
-  floor needs the explicit `trade` with `line_bars` naming that line and its
-  cost; `apply` keeps the chosen bars, never clips them silently, and records
-  the exact bars and beats-per-syllable cost.
+  the section, with exact coverage and no unknown ids. It counts **sung bars
+  only**. A value below the scan floor needs the explicit `trade` with
+  `line_bars` naming that line and its cost; `apply` keeps the chosen bars,
+  never clips them silently, and records the exact bars and beats-per-syllable
+  cost.
+- `answer_bars` (optional) is an object keyed by a line id from the same
+  section, one positive integer per chosen line. Each value books that many
+  full-bar vocal rests immediately after the line; the skeleton bars are empty
+  (no `@line` reference), so `author_fill` writes vocal `rest` and
+  `write_ins` can fill them with an `on: "instrumental"` rule. Keys outside the
+  section, zero, negative, non-integer or non-object values are refused naming
+  the field. `section.bars = sum(line_bars) + sum(answer_bars) + lead_bars +
+  tail_bars`; `vocal_bars` is still only `sum(line_bars)`. The maps are copied
+  into `form_plan.json` (section and top level), scan, budget and skeleton.
 - `lead_bars` / `tail_bars` add instrumental bars to a sung section; `bars`
   sizes an instrumental section. The section `id` must match the scan's section
   key (for example `chorus_1.L1`), or `apply` names the mismatch.
@@ -110,9 +133,11 @@ the brief copies the same number and `paper.py check-brief` compares it with
 `budget.json` and refuses a higher number. The lyric-derived natural window is
 informational only, never a second ceiling. Instrumental bars count in the form
 total; no silent cut is allowed. `arrange.py apply` regenerates `budget.json`
-with the hard ceiling and the arranged `line_bars`, copies the same map into
-the scan, form plan, intake and skeleton, and records a shorter-line trade with
-the exact line bars, per-line costs and `cost.beats_per_syllable`.
+with the hard ceiling, the arranged `line_bars` and any `answer_bars`, copies
+the same maps into the scan, form plan, intake and skeleton, and records a
+shorter-line trade with the exact line bars, per-line costs and
+`cost.beats_per_syllable` (answer bars are not sung bars and do not change the
+trade cost).
 
 Before overwriting generated files, `apply` copies the previous versions that
 exist into `16_work/history/before_arrange/`. History files travel under

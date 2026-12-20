@@ -80,12 +80,20 @@ A line's box is the number of skeleton bars that carry its `@line` syllable
 references. Intake builds those bars from `form_plan.line_bars` (or the scan's
 `est_bars` for an old plan, or the accepted `shorter_line` trade's `line_bars`
 when `--default-form` or `arrange.py apply` builds the plan) and records the
-same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A line is
-shortened below its scan floor only by a recorded `duration.trade.kind ==
-"shorter_line"` with its exact `line_bars` and `cost.beats_per_syllable`; an
-unmatched short line is an error. There is no density waiver, and no line is
-shortened silently or for an answer bar. Reserving an answer bar on top of the
-scan budget waits for 0.4.0.
+same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A
+line is shortened below its scan floor only by a recorded
+`duration.trade.kind == "shorter_line"` with its exact `line_bars` and
+`cost.beats_per_syllable`; an unmatched short line is an error. There is no
+density waiver, and no line is shortened silently or for an answer bar.
+
+`answer_bars` is separate from `line_bars`: a sung section may map a line id to
+a positive number of full-bar vocal rests after that line (for example
+`{"verse_2.L2": 1}`). Intake inserts that many **empty** skeleton bars (no
+`@line` reference) immediately after the line's sung bars. Those bars do not
+count in `line_bars`; they are filled by an `on: "instrumental"` rule in
+`ins.json`, and `arrange.py options --air-policy couplet|line` prices them in
+advance. `form_plan.json` carries both maps at section level and at top level;
+scan, budget and skeleton copy them for inspection.
 
 `sketch_melody.py` shows per-line breath opportunities (word boundary, bar box
 and beats that fit), one current `melody/2` cell example with explicit rests,

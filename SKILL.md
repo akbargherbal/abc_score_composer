@@ -71,11 +71,14 @@ Every song lives in one folder. Run the steps in order.
    Run `craft_cards.py init --song-dir <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
    `arrangement_options.json` lists `poem`, `poem_interludes` and
-   `poem_breath` (one priced full-bar vocal rest per long verse/chorus). Write
-   `arrangement.json`: `sections` (`id`, `name`, `kind`,
-   `cue`, `lines` as `[first,last]` + `line_bars` map keyed by every line id,
-   or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`,
-   `max_seconds`. A line below its floor needs `"trade": {"kind":
+   `poem_breath` (one priced full-bar vocal rest per long verse/chorus); add
+   `--air-policy couplet` or `--air-policy line` to price full-bar
+   `answer_bars` after every couplet or every lyric line, with
+   `ceiling_use_pct` on each tempo row. Write `arrangement.json`: `sections`
+   (`id`, `name`, `kind`, `cue`, `lines` as `[first,last]` + `line_bars` map
+   keyed by every line id, optional `answer_bars` map for full-bar answers
+   after chosen lines, or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`,
+   `step`, `max_seconds`. A line below its floor needs `"trade": {"kind":
    "shorter_line", "reason": "...", "line_bars": {...}, "cost":
    {"beats_per_syllable": ...}}`; prefer no trade. Then run:
 
