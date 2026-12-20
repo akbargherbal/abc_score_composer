@@ -72,7 +72,7 @@ def test_example_blueprint_compiles_validates_and_passes_audit_hard_rows():
     assert p.returncode == 0, p.stdout + p.stderr
 
 
-def test_example_craft_compiles_validates_passes_craft_and_audit_hard():
+def test_example_craft_compiles_validates_passes_craft_and_audit_truth():
     abc, report = compile_asset("example_craft")
     p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
              "--report", report, "--strict"])
@@ -80,9 +80,12 @@ def test_example_craft_compiles_validates_passes_craft_and_audit_hard():
     assert "CRAFT 5 pass / 0 below / 0 waived" in p.stdout
     p = run([os.path.join(SCRIPTS, "audit_score.py"), abc,
              "--max-seconds", "299", "--maqam", "kurd"])
-    assert p.returncode == 0, p.stdout + p.stderr
+    # The audit no longer counts "Dm" chord roots on rest bars as vocal Ds;
+    # this example's final sung note is F, so the tonic HARD row fails.
+    assert p.returncode == 1, p.stdout + p.stderr
     assert "vocal stays in kurd" in p.stdout
-    assert "FAIL 93." not in p.stdout
+    assert "ends on the tonic" in p.stdout
+    assert "FAIL" in p.stdout
 
 
 def test_vocal_craft_gap_example_is_current_ins2_with_explicit_rest():

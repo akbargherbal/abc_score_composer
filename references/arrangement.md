@@ -239,7 +239,9 @@ python3 scripts/audit_score.py song/song.abc --max-seconds 300 \
 ```
 
 `audit_score.py` prints one column per score so a new score can sit beside a
-reference. The old benchmark bands came from a different song and are removed;
+reference. It reads `assets/benchmark_profile.json` for its HARD-row defaults
+(duration margin and maqam fit); those are report thresholds, not gates or
+targets. The old benchmark bands came from a different song and are removed;
 the asset keeps only a `legacy_note` saying they are not a verdict or target.
 `--profile` may override the HARD thresholds; `--json` prints the measurements.
 
