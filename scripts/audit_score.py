@@ -169,7 +169,7 @@ def stats(path, maqam, max_s):
     return {
         "file": os.path.basename(path), "tempo": p["tempo"],
         "seconds": round(secs), "bars": total_bars,
-        "file_bars": file_bars,
+        "file_bars": file_bars, "max_seconds": float(max_s),
         "vocal_notes": len(sung),
         "avg_note_beats": round(
             sum(d for *_, d in sung) / max(1, len(sung)), 2),
@@ -216,6 +216,37 @@ def rows(s, max_s, profile):
     return R
 
 
+def review_questions(s: dict) -> list[str]:
+    """Plain questions from the audit numbers; report only, never a gate."""
+    out = []
+    ceiling = s.get("max_seconds")
+    if ceiling and s.get("seconds") is not None:
+        pct = 100.0 * float(s["seconds"]) / float(ceiling)
+        if pct < 85.0:
+            out.append(
+                "Ceiling use is %.0f%% (%s s of %s s); where could more air, "
+                "intro/interlude or a longer final line go?"
+                % (pct, s["seconds"], ceiling))
+    lift = s.get("chorus_lift")
+    if lift is not None and abs(float(lift)) > 7.0:
+        out.append(
+            "Chorus lift is %+.1f st; is that a small register lift or a jump "
+            "to another tune?" % float(lift))
+    share = s.get("instr_bar_share")
+    if share is not None and float(share) < 15.0:
+        out.append(
+            "Instrument-only bars are %.1f%% of the score; does the second "
+            "voice have enough space and a composed feature?" % float(share))
+    if (s.get("full_bar_answer_ratio") or 0) >= 0.95 and \
+            (s.get("in_bar_gap_answer_ratio") or 0) >= 0.8:
+        out.append(
+            "Every gap is answered (full-bar %s, in-bar %s); is the instrument "
+            "varied or just filling every gap?"
+            % (s.get("full_bar_answer_ratio"),
+               s.get("in_bar_gap_answer_ratio")))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -233,6 +264,8 @@ def main():
               + ", ".join(sorted(SETS)), file=sys.stderr)
         return 2
     S = [stats(f, maqam, a.max_seconds) for f in a.abc]
+    for s in S:
+        s["review_questions"] = review_questions(s)
     if a.json:
         print(json.dumps(S, indent=1, default=str))
         return 0
@@ -261,6 +294,12 @@ def main():
               f"gap-answer {s['in_bar_gap_answer_ratio']}  "
               f"chorus-lift {s['chorus_lift']} st")
     print("These numbers are observations, not laws or a quality verdict.")
+    if any(s.get("review_questions") for s in S):
+        print("\nREVIEW (questions, not gates):")
+        for s in S:
+            for question in s.get("review_questions") or []:
+                prefix = f"{s['file']}: " if len(S) > 1 else ""
+                print(f"  {prefix}{question}")
     if a.brief and os.path.exists(a.brief):
         try:
             with open(a.brief, encoding="utf-8") as f:

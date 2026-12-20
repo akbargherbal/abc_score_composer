@@ -29,9 +29,9 @@
         }
       ],
       "source": "dataset row 4 track 5a30fe55-88d8-4939-86c0-b8ebfaa07f75, Ajam column, 2/4, Q:1/4=67, K:Dm note is transcription spelling unreliable",
-      "notice": "The sung phrase finishes, the singer takes a whole-bar breath, the instrument answers with a short four-note figure during the breath, then the singer returns and the instrument rests. Breath is real silence, not an echo in every tiny gap.",
+      "notice": "The sung phrase finishes, the singer takes a real breath, the instrument answers with a short figure during the rest, then the singer returns and the instrument rests. Breath is real silence, not an echo in every tiny gap. Think at two levels: a short breath at the end of a line, and a full-bar breath after a line or a section.",
       "not_copy": "Do not copy the notes, rhythm cell, K:Dm, or claim this proves Ajam. SheetSage2 transcription; behavior only.",
-      "question": "Where does the singer take one full-bar breath, and what short phrase answers it?",
+      "question": "Where does the singer take real breath — inside a line, after a line, and after a section — and what short phrase answers each full-bar rest?",
       "kind": "dataset"
     },
     {
@@ -61,9 +61,9 @@
         }
       ],
       "source": "dataset row 2 track 541050d9-0dde-4f90-a650-2352ab8a0b19, Ajam, 4/4, Q:1/4=75, K:Cm transcription spelling",
-      "notice": "The interlude is a four-bar instrument melody in its own right while the singer is silent. When the vocal returns at bar 40 the instrument plays briefly (e2z12z2) and then rests for bars 41-43; it is a voice with entries and exits, not a continuous bed.",
+      "notice": "The interlude is a four-bar instrument melody in its own right while the singer is silent. When the vocal returns at bar 40 the instrument plays briefly (e2z12z2) and then rests for bars 41-43; it is a voice with entries and exits, not a continuous bed. Give it a motif that develops, varied answers, at least one composed feature and deliberate silence; do not stamp one answer in every gap.",
       "not_copy": "Do not copy the notes, key spelling, or make the instrument play under every sung syllable. SheetSage2 transcription; behavior only.",
-      "question": "Is this line a character with its own melody, or a bed — and where do the voices not overlap, with one instrument phrase of three or more distinct pitches answering a vocal rest?",
+      "question": "Is this line a character with its own motif, varied answers and a composed feature, or a bed or answer machine — and where do the voices not overlap, with one instrument phrase of three or more distinct pitches answering a vocal rest?",
       "kind": "dataset"
     },
     {
@@ -219,9 +219,9 @@
         }
       ],
       "source": "verified reference y ajam_f9cb7bf5.abc verse/chorus opening; direction not template",
-      "notice": "The chorus sits a little higher and feels bigger through rhythm, texture and shape, not through an octave leap; density stays close to the verse. The dataset median lift is about 2 semitones (observation only, not a target).",
+      "notice": "The chorus sits a little higher and feels bigger through rhythm, texture and shape, not through an octave leap; density stays close to the verse. If the chorus sits much higher, check that it still feels like the same song. The dataset median lift is about 2 semitones (observation only, not a target).",
       "not_copy": "Do not copy notes or force an exact semitone number; this is a direction, not a template. SheetSage2 transcription; behavior only.",
-      "question": "How does the chorus feel bigger without an octave jump; what rhythm or texture carries the lift?",
+      "question": "How does the chorus feel bigger without an octave jump; what rhythm or texture carries the lift, and does a larger register change still feel like the same song?",
       "kind": "reference"
     },
     {
@@ -246,9 +246,9 @@
         }
       ],
       "source": "dataset row 38 track c35b1038-50c1-448e-80c0-7db40b0b8a8b, Ajam, 2/4, Q:1/4=72, K:Cm transcription spelling; SheetSage2 transcription",
-      "notice": "A 2/4 song can breathe, answer and vary its bars. The meter and tempo come from the poem and style; the first menu row is not a reason.",
+      "notice": "A 2/4 song can breathe, answer and vary its bars. The meter and tempo come from the poem and style; the first menu row is not a reason. Try the slowest fitting tempo first and compare: a heroic or stoic mood can come from weight and space, not speed.",
       "not_copy": "Do not copy notes or key spelling, and do not treat a dataset aggregate as a target. SheetSage2 transcription; behavior only.",
-      "question": "What meter and tempo does this poem ask for; why not the first menu row?",
+      "question": "What meter and tempo does this poem ask for; what does the slowest fitting tempo feel like, and why not the first menu row?",
       "kind": "dataset"
     }
   ]

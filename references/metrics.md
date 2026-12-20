@@ -105,9 +105,30 @@ scan's `prosody` summary, `leap_report`, `observations`, `behavior`
 (repeat/step/leap shares, notes per beat, median note length, rests, bar
 rhythms, under-vocal share, verse/chorus medians and density), and the
 `call_response_breakdown` (full-bar rest answers and in-bar gap answers
-separately), waivers/notes and the package slots. The full `song.report.json`
-and `craft.json` remain for verbose and full review. A `below` row is a report
-and never a gate.
+separately), a `review` block and `review_questions`, waivers/notes and the
+package slots. The full `song.report.json` and `craft.json` remain for verbose
+and full review. A `below` row is a report and never a gate.
+
+### Review block (report only)
+
+`review` carries mirror numbers for the composer, and `review_questions`
+turns them into plain questions (nothing changes `ok`, `--strict` or
+packaging):
+
+| Field | What it measures |
+|---|---|
+| `ceiling_use_pct` | `actual_seconds / ceiling_seconds` from the duration block; a question appears below 85%. |
+| `melodic.within_line` | repeat, step (`1-2 st`), leap (`>2 st`) and big-leap (`>=5 st`) counts inside each lyric line; lines are separate, unlike the whole-song `behavior` shares. |
+| `melodic.step_walk_lines` | lines with at least five notes, at least four moves, zero repeated notes, zero leaps of five semitones or more. |
+| `instrument` | active instrument bars, distinct bar strings, most repeated count/share, longest consecutive active run. |
+| `air` | full-bar gaps between consecutive sung line boxes: median, maximum and median in seconds (using the tempo and meter). |
+| `final` | last sung line id, bars/seconds, bars after it, the global vocal peak bar/midi and whether that peak is in the last line. |
+| `review_questions` | plain questions for ceiling use, line-gap air, returning-line similarity below `0.35`, step-walk lines, instrument repetition at `40%` or more, a vocal peak outside the last line, and dropped style rows (compact report only). |
+
+`audit_score.py` also appends a short `REVIEW (questions, not gates)` list
+(ceiling use, chorus lift above `7 st`, instrument-only bar share below `15%`,
+and answering every gap) to text output and `review_questions` to `--json`;
+its HARD rows and exit code do not change.
 
 ### Leap report and observation rows (report only)
 

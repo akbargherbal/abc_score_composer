@@ -111,6 +111,11 @@ Every song lives in one folder. Run the steps in order.
    `A`/`B`/`C` labels or default length, breath or ending. Dry-run counts
    without writing:
    `python3 <skill>/scripts/author_fill.py --skeleton <song-dir>/blueprint_skeleton.json --melody <song-dir>/melody.json --intake <song-dir>/intake.json --check`.
+   Read its report-only `[phrase review]` block: within-line repeat/step/leap
+   shares, `step-walk` lines, and similarity of returning lyric lines (keep the
+   head/hook, vary the tail). The phrase reminder asks for a short hook first,
+   some lines starting with a rest/pickup, a repeated pitch then a leap, and a
+   returning hook that stays recognizable.
 
 5. Fill, write the second voice, compile, inspect and audit:
 
@@ -155,10 +160,15 @@ Every song lives in one folder. Run the steps in order.
    observation bands (fix HARD; bands are advice, not laws).
 
 6. Review before packaging. Fix hard mechanical errors from compile and
-   `validate_and_inspect.py --strict`; write an optional plain
-   `16_work/revision.md` for musical choices. Do not re-edit notes to raise a
-   numeric row; craft and style rows are mirrors for the owner and judge.
-   Never blocks packaging; no report row is a gate.
+   `validate_and_inspect.py --strict`. Read the compact report's `review` block
+   and `review_questions` and the audit's `REVIEW (questions, not gates)` list:
+   ceiling use, line-gap air, returning-line similarity, step-walk lines,
+   instrument repetition, final-line peak, dropped style words. They are
+   questions, not gates: if one points to a real musical problem, reopen the
+   station that owns it; if you leave it alone, say why in an optional plain
+   `16_work/revision.md`. Do not re-edit notes just to raise a numeric row;
+   craft and style rows are mirrors for the owner and judge. Never blocks
+   packaging; no report row is a gate.
 
 7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
    `import`/`record --out` appends), then

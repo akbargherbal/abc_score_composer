@@ -74,10 +74,15 @@ or input.
    meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
    `arrangement_options.json` also offers `poem_breath` (one priced full-bar
-   vocal rest per long verse/chorus). Then run `arrange.py apply --song-dir
+   vocal rest per long verse/chorus); `--air-policy couplet` or
+   `--air-policy line` prices full-bar `answer_bars` after every couplet or
+   every line, with `ceiling_use_pct` on each tempo row. A sung section may
+   include `"answer_bars": {"line_id": 1, ...}` for full-bar answers after
+   chosen lyric lines. Then run `arrange.py apply --song-dir
    <song-dir> --engine <skill-folder>`. It
    validates your choice, re-tags only `lyrics_working.txt`, writes
-   `form_plan.json` with the same `line_bars` map, `budget.json`, `intake.json`
+   `form_plan.json` with the same `line_bars` and `answer_bars` maps (empty
+   skeleton bars after those lines), `budget.json`, `intake.json`
    and `blueprint_skeleton.json`, records the tempo and any shorter-line trade,
    and keeps the words checked. After it runs, update `brief.json` `style_terms`
    (`where`/`why`) and `targets` so scheduled/adapted rows name the arranged
@@ -102,43 +107,52 @@ or input.
    and per line one pitch per scanned syllable (a nested list is a melisma)
    plus its `rhythm` cell name. There are no A/B/C labels and no default note
    length, breath or ending; the scan `line_plan` is advice, not an automatic
-   rest source. Write a rest explicitly where the words need one. When a lyric
-   line returns, vary its register, rhythm, ending or second-voice answer.
+   rest source. Write a rest explicitly where the words need one. Start a
+   short hook before filling every line; repeat a pitch then leap where the
+   words need weight. When a lyric line returns, keep its head/hook
+   recognizable and vary the tail, ornament, cadence or second-voice answer.
 5. **Fill, write the second voice and compile.** Run `author_fill.py --check`
-   with the same `--skeleton`, `--melody` and `--intake`; fix named counts
-   before writing. Then run `author_fill.py --skeleton ... --melody ...
+   with the same `--skeleton`, `--melody` and `--intake`; read its report-only
+   `[phrase review]` block (repeat/step/leap shares, step-walk lines and
+   returning-line similarity) and fix named counts before writing. Then run
+   `author_fill.py --skeleton ... --melody ...
    --intake ... --out fill.json`; it expands your cells, checks the count
    against sung pitch groups and bar sums, inserts no rest of its own, and
    writes `@line:a-b`. Run
    `craft_cards.py show second_voice_character` and record its answer or one
    departure reason in `16_work/craft_decisions.json`. Write `ins.json` (`schema:
    "ins/2"`) for the second voice: a `cells` map of at least two named cells
-   (one or two bar strings; a short cell may be less than a bar only for a
+   (one to eight bar strings; a short cell may be less than a bar only for a
    real vocal gap), and one rule or rule list per skeleton section (`cell`,
    `on`, `density`, optional `rest_bars`). `on` is `all`, `instrumental`,
    `line_ends` (the whole last sung bar), `line_heads`, `none` or
    `vocal_gaps` (answers inside an explicit rest span in a sung vocal bar;
-   never over a sung syllable). There are no built-in patterns. Then run
-   `write_ins.py --song-dir <song-dir> --dry-run` to preview rule placement,
-   then `write_ins.py --song-dir <song-dir>`; it expands and checks the
-   instrument cells and saves the previous fill under `16_work/history/`. Then run
-   `compile_abc.py ... --strict`.
+   never over a sung syllable). A `vocal_gaps` rule may add `gap_min`/`gap_max`
+   beats to choose spans by length. There are no built-in patterns. Then run
+   `write_ins.py --song-dir <song-dir> --dry-run` to preview rule placement and
+   the instrument repetition summary, then `write_ins.py --song-dir <song-dir>`;
+   it expands and checks the instrument cells and saves the previous fill under
+   `16_work/history/`. Then run `compile_abc.py ... --strict`.
 6. **Inspect, audit and revise.** Run `validate_and_inspect.py song.abc
    --report song.report.json --validation song.validation.abc --strict` to
    write the compact `report.json` (including leap locations, observation rows,
-   `bars`/`file_bars` and `style_audit`). Run `audit_score.py song.abc --max-seconds ... --maqam ... --brief
-   brief.json`: fix any HARD row (duration, maqam, tonic); `OBSERVATIONS (not
-   targets)` rows are observations, not targets or repair orders. Fix every
+   `bars`/`file_bars`, `style_audit`, the `review` block and
+   `review_questions`). Run `audit_score.py song.abc --max-seconds ... --maqam
+   ... --brief brief.json`: fix any HARD row (duration, maqam, tonic); the
+   `OBSERVATIONS (not targets)` and `REVIEW (questions, not gates)` rows are
+   observations and questions, not targets or repair orders. Fix every
    mechanical error in `references/gates.md`; craft, behavior and style rows
    are reports. Do not re-edit notes to raise a numeric row. Recompile the
    smallest named bar or phrase for hard errors only.
-7. **Review before package.** Read the compact report and audit observations:
-   leaps and suspected octave slips, inner/full-bar rests, repeated lyric-line
-   pairs, second-voice cells and interlude blocks, honest `call_response`,
-   craft and style rows. Write an optional short plain note
+7. **Review before package.** Read the compact report and audit observations
+   and answer its `review_questions` in plain words: ceiling use, line-gap
+   air, returning-line similarity, step-walk lines, instrument repetition,
+   final-line peak, and dropped style words. These are questions, not gates:
+   if one points to a real musical problem, reopen the station that owns it
+   (arrangement, melody or second voice) instead of polishing a number; if
+   you leave it alone, say why. Write an optional short plain note
    `16_work/revision.md` saying what you saw, what you changed in `melody.json`
-   or `ins.json`, and what you left alone and why. Rerun affected tools for
-   hard errors only; do not chase a numeric row. The note never blocks packaging
+   or `ins.json`, and what you left alone and why. The note never blocks packaging
    and no report row is a gate. `style_audit` is a mirror for the
    owner and judge; report honest `adapted`/`dropped` rows rather than marking
    `kept` to pass the coverage gate.

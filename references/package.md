@@ -73,6 +73,9 @@ report, or wherever `--compact-out PATH` names it. It carries:
   median note length, rests, bar rhythms, verse/chorus medians and density),
   and `call_response_breakdown` (full-bar rest answers and in-bar gap answers
   separately);
+- `review` (ceiling use, within-line melodic counts, instrument repetition,
+  line-gap air and final-line peak) and `review_questions` (plain questions
+  for the composer; report only, never read by `package_out.py`);
 - `waivers`, `notes` and the required `package_slots`.
 
 The full `song.report.json` and `craft.json` remain available for verbose and
