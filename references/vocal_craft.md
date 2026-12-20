@@ -52,6 +52,31 @@ lengths.
 A short passage can be an interlude or a bridge; a section kind is not a
 quality judgement.
 
+## Examples (behavior, not templates)
+
+These short shapes are raw material for `melody/2` cells; copy, bend or ignore
+them. None is a required template, and none sets a bar count for the song.
+
+- **Rest and breath (2/4):** `"3/4 3/4 r:1/2 | 1 1"` — the first bar carries
+  the words and leaves a short breath at the end; a full-bar breath is `r:2`.
+- **Dotted value (2/4):** `"3/4 1/4 1/2 1/2 | 1/2 1/2 1"` — one syllable
+  longer, then two short ones; the bar still sums to two beats.
+- **Syncopation (2/4):** `"1/2 1 1/2 | 1/2 3/4 3/4"` — the long note crosses
+  the middle of the bar instead of landing only on the beat.
+- **Changed return (2/4):** chorus 1 `"1/2 1/2 1/2 1/2 | 1 1"`; chorus 2
+  `"1/2 1/2 1/2 1/2 | 3/4 1/4 1"` — recognizable, with a changed ending.
+- **Ajam phrase shape (4/4, 3 bars):**
+  `"1:1 1:1 2:1 3:1 | 4:1 4:1/2 3:1/2 2:1 r:1 | 1:1 2:1 1:2"` — speak on a
+  repeated note, rise, return through 2, close on 1. This is a direction from
+  transcription-level evidence (SheetSage2; maqam spelling unverified), not a
+  pitch list to copy, and it needs no reference file.
+
+`sketch_melody.py --song-dir <song-dir> --seeds` can print up to two
+`major-like` phrases from `assets/phrase_bank.json` with that same caveat.
+`rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` lists corpus
+bar rhythms that fit each sung bar's syllable count (2/4 and 4/4); it writes
+only the printed menu unless `-o` is given. Both are optional.
+
 ## Gates and measures
 
 The gate policy is in `references/gates.md`; the craft measures are in

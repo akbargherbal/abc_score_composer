@@ -488,6 +488,9 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--song-dir", required=True)
+    ap.add_argument("--dry-run", "--explain", dest="dry_run",
+                    action="store_true",
+                    help="print per-section/rule bar placement without writing")
     a = ap.parse_args()
     sd = a.song_dir
     sk_path = os.path.join(sd, "blueprint_skeleton.json")
@@ -514,6 +517,61 @@ def main():
                                  fill=fill)
     except (OSError, json.JSONDecodeError, KeyError, InsError) as exc:
         sys.exit("[ins] %s" % exc)
+
+    if a.dry_run:
+        meter_beats = bar_beats(parse_meter(meter))
+        fill_map = fill.get("fill") or {}
+        print("[dry-run] no file written")
+        for sec in sk.get("sections") or []:
+            sid = sec.get("id")
+            bars = sec.get("bars") or []
+            rows = fill_map.get(sid) or []
+            print(f"section {sid} ({len(bars)} bars)")
+            for ridx, rule in enumerate(section_rules(
+                    spec["sections"][sid], sid), 1):
+                on = rule["on"]
+                if on == "vocal_gaps":
+                    spans = vocal_gap_spans(rows, bars)
+                    blocks = {}
+                    for span in spans:
+                        blocks.setdefault(span[0] // 4, []).append(span)
+                    selected = []
+                    for key in sorted(blocks):
+                        selected.extend(blocks[key][:int(rule["density"])])
+                    chosen = []
+                    for bi, _start, _gap, _line in selected:
+                        if bi not in chosen:
+                            chosen.append(bi)
+                else:
+                    chosen = list(select_bars(rule, bars))
+                rest_bars = set(int(x) - 1 for x in (rule.get("rest_bars") or []))
+                labels = []
+                for bi in chosen:
+                    if bi in rest_bars:
+                        state = "rest-bar"
+                    else:
+                        text = str(rows[bi][0] if bi < len(rows) and rows[bi]
+                                   else "").strip()
+                        if not text or text == "rest":
+                            state = "vocal-silent"
+                        else:
+                            units = split_units(text)
+                            try:
+                                has_note = any(_unit_kind_dur(u)[0] == "note"
+                                               for u in units)
+                                has_rest = any(
+                                    _unit_kind_dur(u)[0] == "rest"
+                                    and _unit_kind_dur(u)[1] > 0 for u in units)
+                                state = ("vocal-silent" if not has_note else
+                                         "vocal-gap" if has_rest else
+                                         "under-vocal")
+                            except ValueError:
+                                state = "unparsed"
+                    labels.append(f"bar {bi + 1}:{state}")
+                print(f"  rule {ridx}: cell {rule['cell']!r} on {on!r} "
+                      f"density {rule['density']} -> "
+                      + (", ".join(labels) if labels else "no bars"))
+        return
 
     stats = {}
     for sec in sk.get("sections") or []:

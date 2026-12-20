@@ -5,8 +5,7 @@ description: >-
   Compose a two-voice Arabic song score from lyrics and style. The model
   chooses form, melody, rhythm and second voice; Python counts, formats and
   checks notation, maqam and abc2midi. Use for any score, melody, song or
-  .abc file; full review adds paper files. Not for SheetSage2 editing or
-  audio.
+  .abc file; full review adds paper files. Not for SheetSage2 or audio.
 ---
 
 # ABC Score Writer
@@ -55,7 +54,7 @@ Every song lives in one folder. Run the steps in order.
    observation-only; every row needs `where` or `why`), `assumed` +
    `assumptions` (`field`, `value`, `why`). Choose meter/tempo from poem and
    style (2/4 normal, 4/4 valid; use `meter`, never `metre`).
-   `ceiling_seconds` is the one hard ceiling. A failed fit prints one `TRADE`
+   `ceiling_seconds` is the one hard ceiling; a failed fit prints one `TRADE`
    card: widen range, longer ceiling, or priced lines.
 
 3. Get the computed form and tempo options, then choose. `arrange.py options`
@@ -94,7 +93,10 @@ Every song lives in one folder. Run the steps in order.
    weights (memory only, not a target), breath opportunities, one `melody/2`
    cell with rests, returned-line advice; writes no `melody.json`. Run
    `craft_cards.py show bar_rhythm changed_return short_syllabic_values
-   pitch_motion`; answer in the record before writing. Write `melody.json`
+   pitch_motion`; answer in the record before writing. Optional raw material:
+   `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json`, and
+   `sketch_melody.py --song-dir <song-dir> --seeds` for two labeled phrase
+   seeds (copy, bend or ignore; not templates). Write `melody.json`
    (`schema: "melody/2"`): `rhythm_cells` map name -> cell string (one
    duration per sung pitch group, `|` between bars, `r:<beats>` rest; every
    bar sums to meter); each bar makes its own rhythm where words allow; a
@@ -105,7 +107,6 @@ Every song lives in one folder. Run the steps in order.
    `A`/`B`/`C` labels or default length, breath or ending. Dry-run counts
    without writing:
    `python3 <skill>/scripts/author_fill.py --skeleton <song-dir>/blueprint_skeleton.json --melody <song-dir>/melody.json --intake <song-dir>/intake.json --check`.
-   Details: `references/arrangement.md` (Melody options).
 
 5. Fill, write the second voice, compile, inspect and audit:
 
@@ -124,8 +125,7 @@ Every song lives in one folder. Run the steps in order.
    Write `ins.json` (`schema: "ins/2"`): `cells` map of at least two named
    cells and `sections` rules per skeleton section (`cell`, `on`: `all`,
    `instrumental`, `line_ends`, `line_heads`, `none`, `vocal_gaps`; `density`
-   1–4; optional `rest_bars`). No built-ins or defaults. Field guide:
-   `references/arrangement.md` (Second voice). Run:
+   1–4; optional `rest_bars`). Run:
 
    ```bash
    python3 <skill>/scripts/write_ins.py --song-dir <song-dir>
@@ -148,8 +148,8 @@ Every song lives in one folder. Run the steps in order.
 
 6. Review before packaging. Read `report.json` and audit observations. Write
    an optional plain `16_work/revision.md`: what you saw, changed, left alone
-   and why. Rerun affected tools within three passes. It never blocks packaging
-   and no report row is a gate.
+   and why. Rerun affected tools within three passes. Never blocks packaging;
+   no report row is a gate.
 
 7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
    `import`/`record --out` appends), then
@@ -159,9 +159,7 @@ Every song lives in one folder. Run the steps in order.
 
 ## Worked half-line
 
-Line `verse_1.L1` owns two 2/4 bars. The scan prints:
-`verse_1.L1 free scans=false HHLHHL | cuts - | rhythm A,B,C fallback=free`.
-`melody.json` uses a named cell:
+`verse_1.L1` owns two 2/4 bars. `melody.json` uses a named cell:
 `{"schema":"melody/2","rhythm_cells":{"half_line":"3/4 3/4 1/2 | 3/4 3/4 1/2"},"lines":{"verse_1.L1":{"rhythm":"half_line","pitches":["1","2","b3","2","1","5-"]}}}`.
 `author_fill.py` writes:
 
@@ -169,7 +167,7 @@ Line `verse_1.L1` owns two 2/4 bars. The scan prints:
 
 Each bar sums to 2 beats. The prosody card reports weights, metre/foot cuts,
 free fallback and heavy syllables; it is a report, never a gate; never add
-notes to raise a melisma number. More: `references/vocal_craft.md`.
+notes to raise a melisma number. `references/vocal_craft.md`.
 
 ## Gates
 
@@ -196,7 +194,7 @@ Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
 - `source.json` owns saved words; `provenance.json` records reuse receipts;
   source material may be copied, adapted, recorded.
 - Stdlib only. `abc2midi` is optional: present gates notation; absent prints
-  `NOTATION not checked (abc2midi missing)`. Do not install packages.
+  `NOTATION not checked (abc2midi missing)`.
 
 **References:** `references/package.md` (slots), `references/arrangement.md`
 (form, melody, second voice, audit), `references/inputs.md`, `references/paper.md`,

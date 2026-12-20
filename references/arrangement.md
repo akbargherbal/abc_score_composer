@@ -171,7 +171,12 @@ inserts none. The model writes `melody.json`:
   `--legacy-lines` only.
 - Old `melody/1` files with `A`/`B`/`C` labels are refused; there is no silent
   conversion. The scan prosody card and `line_plan` remain advice, not hidden
-  defaults.
+  defaults. Optional raw material: `rhythm_menu.py --skeleton
+  <song-dir>/blueprint_skeleton.json` lists corpus bar rhythms matching each
+  bar's syllable count (copy, bend or ignore); `sketch_melody.py --song-dir
+  <song-dir> --seeds` prints up to two labeled `major-like` phrase seeds with
+  the transcription-level caveat. Neither changes `provenance.json`, which
+  stays a reuse receipt only when material is imported.
 
 ## Second voice: `ins.json`
 

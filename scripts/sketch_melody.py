@@ -61,6 +61,8 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--song-dir", required=True)
     ap.add_argument("--maqam", default=None)
+    ap.add_argument("--seeds", action="store_true",
+                    help="print up to two labeled major-like phrase seeds")
     a = ap.parse_args()
     sd = a.song_dir
     paths = {name: os.path.join(sd, name) for name in (
@@ -212,6 +214,25 @@ def main():
     else:
         print("  returned lines: when a lyric line returns, vary register, "
               "rhythm, ending or answer")
+    if a.seeds:
+        bank_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "assets", "phrase_bank.json")
+        try:
+            bank = json.load(open(bank_path, encoding="utf-8"))
+            seeds = [p for p in (bank.get("phrases") or [])
+                     if p.get("mode_hint") == "major-like"][:2]
+        except (OSError, json.JSONDecodeError):
+            seeds = []
+        if not seeds:
+            print("[seeds] no major-like phrase in the bank; ignore this line")
+        else:
+            print("[seeds] seed material; transcription-level, maqam unverified; "
+                  "adapt or ignore; not a template")
+            for row in seeds:
+                print("  seed %s (%s, source %s): %s"
+                      % (row.get("id", "?"), row.get("mode_hint", "?"),
+                         row.get("source_id", "?"), row.get("phrase", "")))
     print("Write melody.json with one pitch per syllable and one named rhythm "
           "cell per line; missing choices stop author_fill.py with a named "
           "fix.")
