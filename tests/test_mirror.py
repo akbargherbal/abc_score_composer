@@ -137,3 +137,74 @@ def test_word_final_flags_matches_words_and_syllables():
         False, True, True]
     # Unsafe map: syllables do not spell the words.
     assert mirror.word_final_flags("ab cd", ["a", "x", "c", "d"]) is None
+
+
+def _mini_song(tmp):
+    (tmp / "blueprint_skeleton.json").write_text(json.dumps({
+        "meta": {"key": "Dm", "meter": "2/4", "tempo": 80},
+        "sections": [{"id": "v", "kind": "verse", "bars": [
+            {"ch": "Dm", "syl": "@v.L1:1-4"},
+            {"ch": "Dm", "syl": "@v.L1:5-8"}]}]}), encoding="utf-8")
+    (tmp / "intake.json").write_text(json.dumps({
+        "lines": [{"id": "v.L1", "section": "v",
+                   "text": "ab cd ef gh",
+                   "syllables": list("abcdefgh")}]}), encoding="utf-8")
+    (tmp / "melody.json").write_text(json.dumps({
+        "schema": "melody/2",
+        "rhythm_cells": {"c": "1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2"},
+        "lines": {"v.L1": {"rhythm": "c", "pitches": ["1"] * 8}}}),
+        encoding="utf-8")
+
+
+def test_author_fill_check_prints_mirror_without_writing(tmp_path):
+    _mini_song(tmp_path)
+    p = subprocess.run([
+        sys.executable, os.path.join(SCRIPTS, "author_fill.py"),
+        "--skeleton", str(tmp_path / "blueprint_skeleton.json"),
+        "--melody", str(tmp_path / "melody.json"),
+        "--intake", str(tmp_path / "intake.json"), "--check"],
+        cwd=BASE, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "[mirror] report only" in p.stdout
+    assert not (tmp_path / "fill.json").exists()
+
+
+def test_sketch_melody_prints_word_ends_as_memory(tmp_path):
+    _mini_song(tmp_path)
+    (tmp_path / "brief.json").write_text(json.dumps({
+        "schema": "brief/1",
+        "parameters": {"key": "Dm", "maqam": "kurd",
+                       "meter": "2/4", "tempo": 80}}), encoding="utf-8")
+    (tmp_path / "lyrics_scan.json").write_text(
+        (tmp_path / "intake.json").read_text(encoding="utf-8"),
+        encoding="utf-8")
+    p = subprocess.run([
+        sys.executable, os.path.join(SCRIPTS, "sketch_melody.py"),
+        "--song-dir", str(tmp_path)],
+        cwd=BASE, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "word ends after syllable: 2, 4, 6" in p.stdout
+    assert "memory only, not a target" in p.stdout
+
+
+def test_sketch_melody_marks_only_word_boundaries(tmp_path):
+    _mini_song(tmp_path)
+    intake_data = json.loads((tmp_path / "intake.json").read_text(
+        encoding="utf-8"))
+    intake_data["lines"][0]["text"] = "abcd efgh"
+    (tmp_path / "intake.json").write_text(json.dumps(intake_data),
+                                          encoding="utf-8")
+    (tmp_path / "brief.json").write_text(json.dumps({
+        "schema": "brief/1",
+        "parameters": {"key": "Dm", "maqam": "kurd",
+                       "meter": "2/4", "tempo": 80}}), encoding="utf-8")
+    (tmp_path / "lyrics_scan.json").write_text(
+        (tmp_path / "intake.json").read_text(encoding="utf-8"),
+        encoding="utf-8")
+    p = subprocess.run([
+        sys.executable, os.path.join(SCRIPTS, "sketch_melody.py"),
+        "--song-dir", str(tmp_path)],
+        cwd=BASE, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "word ends after syllable: 4  (a held note" in p.stdout
+    assert "after syllable: 1" not in p.stdout

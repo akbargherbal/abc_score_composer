@@ -182,6 +182,15 @@ def main():
                 pos += int(count)
             print("      weights: %s  (memory only; not a target)"
                   % " | ".join(chunks))
+        try:
+            from mirror import word_final_flags
+            flags = word_final_flags(text, list(line.get("syllables") or []))
+        except Exception:
+            flags = None
+        if flags and any(flags[:-1]):
+            ends = [str(i + 1) for i, f in enumerate(flags[:-1]) if f]
+            print("      word ends after syllable: %s  (a held note or a rest "
+                  "can sit there; memory only, not a target)" % ", ".join(ends))
         item = plan_lines.get(lid) or {}
         breaths = item.get("inner_breaths") or []
         words = item.get("words") or []

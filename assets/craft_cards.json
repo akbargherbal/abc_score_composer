@@ -90,7 +90,7 @@
       "source": "dataset row 2 verse 1 bars 7-9; SheetSage2 transcription",
       "notice": "Three different rhythm patterns in three bars, including an inner rest in bar 8. The line moves; it is not one cell stamped four times.",
       "not_copy": "Do not copy the rhythm cells or treat the notes as exact. SheetSage2 transcription; behavior only.",
-      "question": "What rhythm does each bar make, and what changes in the bar that returns?",
+      "question": "What rhythm does each bar make from its own words, where does a word end hold or breathe, and what changes in the bar that returns?",
       "kind": "dataset"
     },
     {

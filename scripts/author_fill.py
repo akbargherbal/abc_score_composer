@@ -988,6 +988,16 @@ def main() -> int:
                           f"{voc}")
             print(f"[check] {len(prepared)} line(s), {total_syllables} "
                   f"syllable(s), {total_bars} bar box(es) OK")
+            try:  # report only: never changes the result of --check
+                import mirror
+                dry = load_merge(None)
+                for line_id, boxes, cells in prepared:
+                    for box, voc in zip(boxes, cells):
+                        put_row(dry, box["section"], box["bar"], voc,
+                                box["syl_ref"])
+                mirror.print_mirror(mirror.observe(dry, intake or {}))
+            except Exception as exc:
+                print(f"[mirror] skipped ({exc})")
             return 0
         fill = load_merge(args.merge)
         for line_id, boxes, cells in prepared:
