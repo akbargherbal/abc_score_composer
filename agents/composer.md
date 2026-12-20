@@ -70,6 +70,8 @@ or input.
    integer `line_bars` is refused. If any line is below its scan floor add
    `"trade": {"kind": "shorter_line", "reason": "...", "line_bars": {...},
    "cost": {"beats_per_syllable": ...}}` naming each cut line and its cost.
+   Run `craft_cards.py show meter_tempo_choice small_chorus_lift` and record
+   answers or one departure reason in `16_work/craft_decisions.json`.
    Then run `arrange.py apply --song-dir <song-dir> --engine <skill>`. It
    validates your choice, re-tags only `lyrics_working.txt`, writes
    `form_plan.json` with the same `line_bars` map, `budget.json`, `intake.json`
@@ -82,10 +84,13 @@ or input.
    count in a helper. Details: `references/arrangement.md`.
 4. **Write the melody.** `lyrics.txt` is saved; edit only
    `lyrics_working.txt` if layout changes. Run `sketch_melody.py --song-dir
-   <song-dir>` for the options card; it writes no `melody.json`. The card
-   shows breath opportunities by default (word boundary, bar and beats that
-   fit), one current `melody/2` cell with an explicit `r:<beats>` rest, and
-   returned-line advice. Write `melody.json` (`schema: "melody/2"`) yourself:
+   <song-dir>` for the options and craft cards; it writes no `melody.json`.
+   The card shows breath opportunities by default (word boundary, bar and
+   beats that fit), one current `melody/2` cell with an explicit `r:<beats>`
+   rest, returned-line advice and the melody craft cards. Answer the cards or
+   write one departure reason in `16_work/craft_decisions.json`; the cards are
+   expected standards, not gates or note templates. Write `melody.json`
+   (`schema: "melody/2"`) yourself:
    named `rhythm_cells` with explicit durations and `r:<beats>` rests/breaths,
    and per line one pitch per scanned syllable (a nested list is a melisma)
    plus its `rhythm` cell name. There are no A/B/C labels and no default note
@@ -95,7 +100,9 @@ or input.
 5. **Fill, write the second voice and compile.** Run `author_fill.py
    --skeleton ... --melody ... --intake ... --out fill.json`; it expands your
    cells, checks the count against sung pitch groups and bar sums, inserts no
-   rest of its own, and writes `@line:a-b`. Write `ins.json` (`schema:
+   rest of its own, and writes `@line:a-b`. Run
+   `craft_cards.py show second_voice_character` and record its answer or one
+   departure reason in `16_work/craft_decisions.json`. Write `ins.json` (`schema:
    "ins/2"`) for the second voice: a `cells` map of at least two named cells
    (one or two bar strings; a short cell may be less than a bar only for a
    real vocal gap), and one rule or rule list per skeleton section (`cell`,
@@ -110,11 +117,11 @@ or input.
    --report song.report.json --validation song.validation.abc --strict` to
    write the compact `report.json` (including leap locations and observation
    rows). Run `audit_score.py song.abc --max-seconds ... --maqam ... --brief
-   brief.json`: fix any HARD row (duration, maqam, tonic); reference-band rows
-   are observations, not targets or repair orders. Fix every mechanical error
-   in `references/gates.md`; craft and style rows are reports. Do not add notes
-   to raise a melisma number. Recompile the smallest named bar or phrase, up to
-   three passes.
+   brief.json`: fix any HARD row (duration, maqam, tonic); `OBSERVATIONS (not
+   targets)` rows are observations, not targets or repair orders. Fix every
+   mechanical error in `references/gates.md`; craft, behavior and style rows
+   are reports. Do not add notes to raise a melisma number. Recompile the
+   smallest named bar or phrase, up to three passes.
 7. **Review before package.** Read the compact report and audit observations:
    leaps and suspected octave slips, inner/full-bar rests, repeated lyric-line
    pairs, second-voice cells and interlude blocks, honest `call_response`,
@@ -123,8 +130,11 @@ or input.
    or `ins.json`, and what you left alone and why. If changed, rerun the
    affected tools within the three-pass limit. The note never blocks packaging
    and no report row is a gate.
-8. **Package.** Run `package_out.py --song-dir <song-dir> -o out.zip`. Report
-   the absolute `out.zip` path and the compact summary in one short paragraph.
+8. **Package.** Run `corpus_use.py init <song-dir>` to write
+   `provenance.json` (`[]` when nothing was reused; `import`/`record --out`
+   appends receipts). Then run
+   `package_out.py --song-dir <song-dir> -o out.zip`. Report the absolute
+   `out.zip` path and the compact summary in one short paragraph.
 
 ## Full review
 

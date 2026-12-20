@@ -14,7 +14,7 @@ the song must take.
 | `author_fill.py` | skeleton, `melody.json`, intake | exact vocal bar cells in `fill.json` |
 | model writes `ins.json` | skeleton, brief | `ins/2`: named `cells`, rules per section, optional `vocal_gaps` |
 | `write_ins.py` | `ins.json`, skeleton, `fill.json`, brief | the `ins` cells of `fill.json`; previous fill copied to `16_work/history/fill.before_ins.json` |
-| `audit_score.py` | one or more `.abc` files and `assets/benchmark_profile.json` | HARD rows and reference-band observations; optional `--json` and `--brief` |
+| `audit_score.py` | one or more `.abc` files and optional `--brief`/`--profile` | HARD rows and `OBSERVATIONS (not targets)` plain numbers; optional `--json` |
 
 ## Arrange: options then model choice
 
@@ -219,18 +219,18 @@ python3 scripts/audit_score.py song/song.abc --max-seconds 300 \
 ```
 
 `audit_score.py` prints one column per score so a new score can sit beside a
-reference. The old FEEL bands came from a different song and are removed; the
-asset keeps only a `legacy_note` saying they are not a verdict or target.
+reference. The old benchmark bands came from a different song and are removed;
+the asset keeps only a `legacy_note` saying they are not a verdict or target.
 `--profile` may override the HARD thresholds; `--json` prints the measurements.
 
-HARD rows describe the brief's core promises: duration under the owner
-maximum, vocal maqam fit (flat second present, natural second absent for
-Kurd/Bayati), and ending on the tonic. An `OBSERVATIONS (not targets)` block
-prints the duration, bars, average notes/beat, instrumental share, under-vocal
-share, full-bar answer ratio, in-bar gap answer ratio and chorus lift as plain
-numbers, with the warning that they are observations, not laws or a quality
-verdict. There is no success certificate such as "FEEL rows passed: N/N", no
-matched/unmatched band score, and no reference band blocks a score.
+HARD rows describe the brief's core promises: duration within the owner limit
+(the 1.0 s margin is named), vocal maqam fit (flat second present, natural
+second absent for Kurd/Bayati), and ending on the tonic. An `OBSERVATIONS (not
+targets)` block prints the duration, bars, average notes/beat, instrumental
+share, under-vocal share, full-bar answer ratio, in-bar gap answer ratio and
+chorus lift as plain numbers, with the warning that they are observations, not
+laws or a quality verdict. There is no pass certificate, no matched/unmatched
+band score, and no reference band blocks a score.
 
 The audit is a report tool. `package_out.py` does not read it; delivery still
 follows the mechanical gates in `references/gates.md`. Exit code 1 means any

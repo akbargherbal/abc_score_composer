@@ -205,15 +205,8 @@ points to the meter/tempo and chorus-lift cards before arrangement.json and to
 not gates or note templates: each gives a 2-4 bar behavioral witness, what to
 notice, what not to copy (SheetSage2 caveat), and one decision question.
 
-Write answers and departure reasons in `16_work/craft_decisions.json`:
-
-```json
-{"answers": [{"card": "breath_and_answer", "question": "...",
-              "answer": "...", "where": "verse_1 bar 4; melody.json"}],
- "deviations": [{"card": "bar_rhythm", "reason": "the poem repeats its cell on purpose"}]}
-```
-
-No tool gates a missing card answer or a deviation; the independent judge
-reads this record and reports what is answered, missing or deliberately
-departed. Dataset witnesses are behavior only, never proof of maqam, key,
-meter or exact pitch.
+Write answers and departure reasons in `16_work/craft_decisions.json`; the
+record shape is in `references/inputs.md` §6. No tool gates a missing card
+answer or a deviation; the independent judge reads this record and reports
+what is answered, missing or deliberately departed. Dataset witnesses are
+behavior only, never proof of maqam, key, meter or exact pitch.

@@ -150,14 +150,31 @@ Both are real and do different jobs:
 - `compile_abc.py ... --check` compiles the score in memory and reports every
   error. Use it before the full build.
 
-## 6. Melisma
+## 6. Behavior observations, cards and the decision record
 
-The melisma rate is total vocal notes ÷ total syllables. The rate counts every
-vocal note, so decoration raises it. Do not add decoration to reach a target
-the song does not support. Style targets are reports: a `below` row keeps its
-measured number and never blocks delivery. If the target can only be reached
-by decoration or padding, leave it below and explain it; see
-`references/gates.md`.
+The melisma rate is total vocal notes ÷ total syllables. The four style
+behavior keys (`melisma`, `chorus_lift`, `call_response`, `ins_under_vocal`)
+are observation-only in 0.3.16: there is no default number and the report
+never marks them `below`. A declared number is measured and printed as an
+observation. Do not add notes to raise a number; see `references/style_targets.md`.
+
+Craft cards are short behavior standards: eight cards in
+`assets/craft_cards.json` print with `craft_cards.py show <id>` (melody cards
+also print in `sketch_melody.py`). Each has a 2-4 bar witness, what to notice,
+what not to copy (SheetSage2 caveat) and one question. Answer the question or
+write one departure reason in `16_work/craft_decisions.json`, the optional
+work file:
+
+```json
+{"answers": [{"card": "breath_and_answer", "question": "...",
+              "answer": "...", "where": "verse_1 bar 4; melody.json"}],
+ "deviations": [{"card": "bar_rhythm",
+                 "reason": "the poem is a litany and repeats its cell on purpose"}]}
+```
+
+No tool gates a missing answer or a deviation; the read-only judge reads this
+record and reports what is answered, missing or deliberately departed. The
+cards and answers are expected craft standards, not gates or note templates.
 
 ## 7. Merged verses
 

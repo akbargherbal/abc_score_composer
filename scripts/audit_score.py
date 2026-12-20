@@ -5,13 +5,12 @@
                  [--brief brief.json] [--profile PATH] [--json]
 
 Prints one column per score so a new score can be set beside a reference.
-HARD rows (duration, maqam, tonic) describe the brief's core promises.
-REFERENCE BANDS rows are observations, never targets or a quality verdict:
-instrumental breathing room, a real lift into the chorus, an instrument that
-plays more than rests, a vocal that is not one long legato line.  Bands come
-from assets/benchmark_profile.json; read them as provisional reference
-observations, not laws (a tender ballad should fail some of them on purpose).
-The audit is a report tool; package_out.py does not read it.
+HARD rows (duration within the owner limit with a named 1.0 s margin, maqam
+fit, tonic) describe the brief's core promises.  The OBSERVATIONS (not targets)
+block prints plain numbers only: bars, notes/beat, instrumental share,
+under-vocal share, full-bar answer ratio, in-bar gap answer ratio and chorus
+lift.  There is no pass certificate and no reference-band verdict.  The audit
+is a report tool; package_out.py does not read it.
 """
 from __future__ import annotations
 

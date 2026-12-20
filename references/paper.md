@@ -39,7 +39,7 @@ paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
 paper.py check-brief <song-dir> [--require-parameters] [--require-duration]
                           [--allow-long REASON]
 paper.py render-brief <song-dir>
-paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
+paper.py set-param <song-dir> key=Dm maqam=kurd meter=2/4 tempo=80
 paper.py scan-lyrics <song-dir>
 
 paper.py render <song-dir>
@@ -58,7 +58,7 @@ writes all four pages.
 ```json
 {"schema": "brief/1",
  "spine": "a warrior cannot cry for his horse, so the song cries for him",
- "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
+ "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "2/4", "tempo": 72},
  "duration": {"min_seconds": 210, "max_seconds": 270,
               "ceiling_seconds": 300, "natural_seconds": 240,
               "bar_budget": 90},
@@ -78,11 +78,9 @@ writes all four pages.
    {"term": "operatic intro", "status": "dropped",
     "why": "the poem opens on a wound, not a stage",
     "replaced_by": "a bare oud bar"}],
- "targets": {"melisma": 1.4, "chorus_lift": 3, "ins_under_vocal": 0.5},
+ "targets": {},
  "waivers": [
-   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"},
-   {"kind": "target", "name": "chorus_lift",
-    "why": "the poem asks for a low refrain"}],
+   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"}],
  "style_decisions": [
    {"kept": "...", "dropped": "...", "why": "..."}]}
 ```
@@ -93,8 +91,12 @@ has a `status` of `kept`, `adapted`, `scheduled` or `dropped`. A row names one
 `term` or a `terms` list when several words share the same fate; the group is
 marked together, not one row each.
 
-- `kept` names a target and the number in `targets`. Example: `melismatic` is
-  kept as `melisma` 1.4.
+- `kept` names a behavior key. A number in `targets` is optional: the four
+  behavior keys (`melisma`, `chorus_lift`, `call_response`,
+  `ins_under_vocal`) are observation-only in 0.3.16, so a supplied number is
+  measured and reported as an observation, never a pass/below verdict or a
+  default. Example: `melismatic` is kept as `melisma`; the craft card and the
+  score's actual motion are what the judge reads.
 - `adapted` carries a `why`; it may also name a target. Example: `massive
   choir` becomes a two-voice answer line. Without a target, the reason must say
   what is delivered instead, because the score cannot measure the original

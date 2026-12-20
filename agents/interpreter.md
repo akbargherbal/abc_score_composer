@@ -87,7 +87,7 @@ yours; a faster tempo is chosen here, before the brief, never after.
 python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics.txt \
   -o <song-dir>/lyrics_scan.json
 python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
-  --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 4/4 \
+  --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 2/4 \
   --max-seconds 300 --tempo-min 90 --tempo-max 115 --step 1 \
   --out <song-dir>/budget.json
 ```
@@ -130,7 +130,7 @@ shape, with all four parameters and a duration block present:
 {
   "schema": "brief/1",
   "mode": "delivery",
-  "parameters": {"key": "Dm", "maqam": "kurd", "meter": "4/4", "tempo": 80},
+  "parameters": {"key": "Dm", "maqam": "kurd", "meter": "2/4", "tempo": 80},
   "duration": {"ceiling_seconds": 300, "natural_seconds": 240,
                "bar_budget": 90},
   "assumed": ["maqam"],
@@ -140,13 +140,14 @@ shape, with all four parameters and a duration block present:
   "lines": [{"id": "B1", "role": "spine", "text": "..."}],
   "spine": "one sentence the negotiation cannot spend",
   "style_terms": [
-    {"term": "melismatic", "status": "kept", "target": "melisma"},
+    {"term": "melismatic", "status": "kept", "target": "melisma",
+     "why": "the long vowels open into turns"},
     {"term": "tender", "status": "adapted", "target": "ins_under_vocal",
      "why": "the oud answers the voice instead of covering it"},
     {"term": "symphonic metal", "status": "scheduled", "where": "verse_2",
      "target": "ins_under_vocal", "why": "the band belongs to the battle"}
   ],
-  "targets": {"melisma": 1.4, "ins_under_vocal": 0.5},
+  "targets": {},
   "waivers": [{"kind": "test", "name": "tessitura",
                "why": "a qasida stays low"}],
   "style_decisions": [{"kept": "...", "dropped": "...", "why": "..."}]
@@ -177,7 +178,8 @@ Rules:
   Any anchored line id in `lines` or `spine` must exist in `lyrics_scan.json`.
 - `style_terms` is the ledger. Every style word ends `kept`, `adapted`,
   `scheduled` or `dropped`, and every row has a non-empty `where` or `why`.
-  `kept` names a target in `targets`; `adapted` names a reason and may name a
+  `kept` names a target key; for the four observation-only behavior keys a
+  number in `targets` is optional. `adapted` names a reason and may name a
   target (without one, the reason says what is delivered instead); `scheduled`
   names a real section id and a reason; `dropped` names the reason and what
   replaced it. Every comma-separated style phrase in `style.txt` must be named
@@ -185,12 +187,16 @@ Rules:
   phrase. A term never disappears. Keep words
   like belting, call and response, massive choir, epic, symphonic metal and
   electric oud in the ledger as `kept` targets or `scheduled` rows: the
-  composer reads this ledger when choosing the form from
-  `arrangement_options.json` (for example `epic_arc` over a plain verse).
+  composer reads this ledger when choosing the arrangement sections from
+  `arrangement_options.json` (for example scheduling the band in a named
+  section). The four behavior keys in `style_targets.md` are observation-only:
+  a `kept` row may name one without a number, and no target is required.
 - `spine` is one sentence: the thing the negotiation cannot spend. Everything
   else in the style is currency.
-- `targets` uses the keys and ranges in `references/style_targets.md`. A target
-  without a direction is not a target.
+- `targets` may be empty; it uses the keys and ranges in
+  `references/style_targets.md`. The four behavior keys are observation-only:
+  a supplied number is measured and printed as an observation, never a
+  pass/below verdict or a default.
 - `waivers` is an optional note for full review, naming a craft test or target
   the words cannot carry and the reason. Craft rows and targets are reports;
   no waiver is needed to package. A target waiver must name a target in

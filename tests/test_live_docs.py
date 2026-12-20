@@ -135,3 +135,65 @@ def test_review_pass_is_documented_as_optional_everywhere():
     composer = (ROOT / "agents" / "composer.md").read_text(encoding="utf-8")
     assert composer.count("16_work/revision.md") >= 1
     assert "never blocks packaging" in composer.lower()
+
+
+def test_0316_docs_remove_stale_defaults_and_name_the_new_tools():
+    pages = [ROOT / "README.md", ROOT / "SKILL.md",
+             ROOT / "docs" / "CONTEXT.md", ROOT / "docs" / "ROLES.md",
+             *sorted((ROOT / "agents").glob("*.md")),
+             *sorted((ROOT / "references").glob("*.md"))]
+    text = "\n".join(path.read_text(encoding="utf-8") for path in pages)
+    banned = [
+        '"targets": {"melisma": 1.4',
+        '"chorus_lift": 3',
+        '"ins_under_vocal": 0.5',
+        "call_response >= 0.5",
+        "chorus_lift >= 3",
+        "melisma >= 1.4",
+        "FEEL rows passed",
+        "REFERENCE BANDS",
+        "epic_arc",
+        '"meter": "4/4", "tempo"',
+    ]
+    problems = []
+    for phrase in banned:
+        if phrase in text:
+            problems.append(phrase)
+    assert not problems, "stale 0.3.15 docs/defaults: " + repr(problems)
+    gates = (ROOT / "references" / "gates.md").read_text(encoding="utf-8")
+    for phrase in ("Craft standards, judge advice and definition of done",
+                   "Passing mechanics is not acceptance",
+                   "never blocks `package_out.py`", "judge.md",
+                   "16_work/craft_decisions.json"):
+        assert phrase in gates, phrase
+    package = (ROOT / "references" / "package.md").read_text(encoding="utf-8")
+    assert "Judge page (outside the zip)" in package
+    assert "16_work/craft_decisions.json" in package
+    inputs = (ROOT / "references" / "inputs.md").read_text(encoding="utf-8")
+    for phrase in ("craft_decisions.json", '"answers"', '"deviations"',
+                   '"card"', '"reason"', "observation-only"):
+        assert phrase in inputs, phrase
+    metrics = (ROOT / "references" / "metrics.md").read_text(encoding="utf-8")
+    for phrase in ("full_bar_answer_ratio", "in_bar_gap_answer_ratio",
+                   "not a delivery gate", "not targets"):
+        assert phrase in metrics, phrase
+    vocal = (ROOT / "references" / "vocal_craft.md").read_text(encoding="utf-8")
+    assert "references/inputs.md" in vocal
+    context = (ROOT / "docs" / "CONTEXT.md").read_text(encoding="utf-8")
+    for phrase in ("What 0.3.16 is", "craft cards", "judge.md", "judge",
+                   "one hard clock ceiling", "OBSERVATIONS (not targets)",
+                   "docs/PLAN_0.3.16.md"):
+        assert phrase in context, phrase
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for phrase in ("craft cards", "judge.md", "references/judge.md",
+                   "OBSERVATIONS (not targets)", "four agents",
+                   "Passing mechanics is not acceptance"):
+        assert phrase in readme, phrase
+    roles = " ".join((ROOT / "docs" / "ROLES.md").read_text(
+        encoding="utf-8").split())
+    for phrase in ("Judge (subagent)", "judge.md", "never blocks delivery"):
+        assert phrase in roles, phrase
+    composer = (ROOT / "agents" / "composer.md").read_text(encoding="utf-8")
+    for phrase in ("16_work/craft_decisions.json", "corpus_use.py init",
+                   "Never read `judge.md`", "Passing mechanics is not acceptance"):
+        assert phrase in composer, phrase

@@ -120,8 +120,8 @@ beats/share, full-bar vocal rest count, distinct bar rhythms, repeated
 lyric-line pitch-pair similarity, second-voice cells used, distinct interlude
 blocks and under-vocal share, plus a compact `behavior` object with the same
 tone and breath measures. The audit prints HARD rows and an `OBSERVATIONS (not
-targets)` block; it prints no FEEL pass certificate and no foreign reference
-bands. Craft `below`, style observations, leaps, rests, full-bar answers and
+targets)` block; it prints no pass certificate and no reference-band score.
+Craft `below`, style observations, leaps, rests, full-bar answers and
 in-bar gap answers are observations: they never change `ok`, `--strict`,
 `verify` or packaging.
 
@@ -218,15 +218,17 @@ The pattern is the sequence of event types and durations in a sung bar:
 The ratio is distinct patterns ÷ sung bars. A copied chorus counts once, so a
 verbatim repeat neither raises nor lowers it. With fixed group counts the
 ceiling is **not** about 0.2: varying how each bar is split raises the ratio,
-and a run of copied bar templates lowers it. This is a pitch-blind description
-of the gate: it asks for at least 0.28 distinct patterns and for one cell that
-returns with a changed tail or pitch. Reuse is wanted in that one return and
-bounded everywhere else. A return is counted per cell, and a cell is two sung
-bars.
+and a run of copied bar templates lowers it. This is a pitch-blind craft
+observation: it reports the distinct-pattern share and whether one cell
+returns with a changed tail or pitch. It is a report, not a delivery gate;
+0.28 is a craft threshold, never a pass/fail gate. Reuse is wanted in that one
+return and bounded everywhere else. A return is counted per cell, and a cell
+is two sung bars.
 
-The plan's hook check is not this gate. It compares the last two vocal bars of
-each hook statement by rhythm only; a pitch-only change fails it. This gate
-accepts a changed tail or a different pitch sequence.
+The plan's hook check is separate. It compares the last two vocal bars of each
+hook statement by rhythm only; a pitch-only change fails its full-review check.
+The craft variation observation accepts a changed tail or a different pitch
+sequence.
 
 ## Mechanical gates and context
 

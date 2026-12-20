@@ -47,3 +47,19 @@ def test_fill_envelope_and_rest_bar_are_documented():
     page = text()
     for token in ('"motifs"', '"fill"', 'r:<beats>', 'syl: ""'):
         assert token in page, token
+
+
+def test_craft_card_decision_schema_lives_here():
+    page = text()
+    assert "## 6. Behavior observations, cards and the decision record" in page
+    for token in ("craft_decisions.json", '"answers"', '"deviations"',
+                  '"card"', '"question"', '"answer"', '"where"', '"reason"',
+                  "observation-only", "assets/craft_cards.json"):
+        assert token in page, token
+
+
+def test_no_stale_behavior_default_numbers_in_inputs():
+    page = text()
+    for stale in ('"melisma": 1.4', '"ins_under_vocal": 0.5',
+                  "call_response >= 0.5", "melisma >= 1.4"):
+        assert stale not in page, stale

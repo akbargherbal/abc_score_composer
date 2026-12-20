@@ -21,7 +21,8 @@ Required:
 Optional in delivery: `song.report.json`, `craft.json`, `lines.json`,
 `arrangement.json`, `arrangement_options.json`, `ins.json`, `16_work/revision.md`,
 `16_work/craft_decisions.json`, history copies under `16_work/history/` and
-other helper files; they travel under `16_work/`. No new required slot was added for the model-written choices.
+other helper files; they travel under `16_work/`. No new required slot was
+added for the model-written choices.
 Host session/token logs and `status.json`/`RUN.md` stay outside the zip. Delivery does not write or require `brief.md`,
 `shape.json`, `shape.md`, `plan.json`, `record.json`, `record.md`,
 `read_back.json` or `read_back.md`; paper files that happen to sit in the

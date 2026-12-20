@@ -81,8 +81,8 @@ In the unattended flow the interpreter saves the source lyrics with
 ## The song agent (primary)
 
 Owns one run: the folder, the handoff and the return files. It runs only the
-brief and delivery commands. It never composes or interprets. Card:
-`agents/song.md`.
+brief, delivery and judge-record commands. It never composes or interprets.
+Card: `agents/song.md`.
 
 ## Interpreter (subagent)
 
@@ -95,10 +95,11 @@ does not choose a form, a melody or a bar. Card: `agents/interpreter.md`.
 
 Reads the brief and writes the music: `arrangement.json` from
 `arrange.py options`, `melody.json` (`melody/2`) from the `sketch_melody.py`
-options card, `ins.json` (`ins/1`) for `write_ins.py`, `fill.json`, the score,
-`report.json`, the `audit_score.py` report and `out.zip`. In full review it also writes the shape, plan, record
-and read-back. It never reads `input.txt` or `style.txt`. Card:
-`agents/composer.md`.
+options card, `ins.json` (`ins/2`) for `write_ins.py`, `fill.json`, the score,
+`report.json`, the `audit_score.py` report and `out.zip`, plus card answers or
+departure reasons in `16_work/craft_decisions.json`. In full review it also
+writes the shape, plan, record and read-back. It never reads `input.txt`,
+`style.txt` or `judge.md`. Card: `agents/composer.md`.
 
 ## Judge (subagent)
 
@@ -122,14 +123,14 @@ delivery or `done`.
 
 ## Handoff
 
-| Handoff | From → to | Payload | The receiver must not read |
+| Handoff | From → to | Payload | The receiver must not |
 |---|---|---|---|
 | Start | owner → `song` | the raw paste | — |
 | Brief | `song` → `interpreter` | `song_dir`, `input.txt`, "owner is away" | — |
 | Brief back | `interpreter` → `song` | `lyrics.txt`, `source.json`, `style.txt`, `brief.json` | — |
 | Compose | `song` → `composer` | `song_dir`, "brief is final" | `input.txt`, `style.txt` |
 | Deliver | `composer` → `song` | `out.zip`, `song.abc`, `report.json` | — |
-| Judge | `song` → `judge` | `song_dir` (read-only) | score/package edits |
+| Judge | `song` → `judge` | `song_dir` (read-only) | edit score or package |
 | Judge back | `judge` → `song` | `judge.md` beside `out.zip` | — |
 | Return | `song` → owner | `status.json`, `RUN.md`, absolute `out.zip`, `judge.md` when present | — |
 
@@ -148,25 +149,27 @@ means a new run, not a stalled one.
 ## Return contract
 
 `status.json` says `running`, `done` or `failed`, the stage, the absolute
-`song_dir`, the absolute `out_zip` when finished, and one error line when
-failed. `RUN.md` is the human summary: the output path, the four parameters,
-any full-review pages, and what was assumed. The chat is not the return
-contract.
+`song_dir`, the absolute `out_zip` when finished, the judge outcome/path when
+recorded, and one error line when failed. `RUN.md` is the human summary: the
+output path, judge line, the four parameters, any full-review pages, and what
+was assumed. The chat is not the return contract.
 
 ## Folder contract
 
 - One song, one folder.
 - Fixed names; tools never guess a path.
-- JSON is for tools, Markdown is for the owner only in full review.
+- JSON is for tools; the owner-facing Markdown pages appear in full review,
+  and `judge.md` is the one-page owner review beside `out.zip`.
 - The archive keeps the pipeline order: default slots plus `15_trace.jsonl`
-  and `16_work/`; the slot lists are in `references/package.md`.
+  and `16_work/`; `judge.md` stays outside the zip. The slot lists are in
+  `references/package.md`.
 - No generated output inside a source folder. Songs live in `songs/` in a
   workspace, never inside the skill repository.
 
 ## Future roles
 
-Two more roles fit additively. They read the same folder and add a page; they
-do not change the live contracts.
+One more role fits additively. It reads the same folder and adds a page; it
+does not change the live contracts.
 
 **Critic (now the judge).** The read-only `judge` subagent is the first
 version of this role: it reads the finished package and writes `judge.md` with
@@ -178,4 +181,5 @@ interpreters and composers, then collects the archives. It writes only the
 assignment and the summary; each song still has one interpreter and one
 composer.
 
-Both roles are additive: a missing critic or manager never blocks the loop.
+The manager is additive: a missing manager never blocks the loop, and the
+judge never gates delivery.
