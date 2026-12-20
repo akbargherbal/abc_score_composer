@@ -94,9 +94,12 @@ or input.
    `lyrics_working.txt` if layout changes. Run `sketch_melody.py --song-dir
    <song-dir>` for the options and craft cards; it writes no `melody.json`.
    The card shows breath opportunities by default (word boundary, bar and
-   beats that fit), prosody H/L weights by bar box (memory only, not a target),
-   one current `melody/2` cell with an explicit `r:<beats>` rest, returned-line
-   advice and the melody craft cards. Answer the cards in
+   beats that fit), prosody H/L weights and word ends by bar box (memory only,
+   not a target), one current `melody/2` cell with an explicit `r:<beats>`
+   rest, returned-line advice and the melody craft cards. A box counts
+   syllables; it is not a rhythm. Write each bar's durations from its own
+   words: stressed syllables and word endings may take more time, and a rest of
+   1-3 quarter beats may sit at any word end. Answer the cards in
    `16_work/craft_decisions.json` before writing; they are expected standards,
    not gates or note templates. Optional raw material:
    `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
@@ -114,7 +117,8 @@ or input.
 5. **Fill, write the second voice and compile.** Run `author_fill.py --check`
    with the same `--skeleton`, `--melody` and `--intake`; read its report-only
    `[phrase review]` block (repeat/step/leap shares, step-walk lines and
-   returning-line similarity) and fix named counts before writing. Then run
+   returning-line similarity) and `[mirror]` block (rhythm reuse, weights, word
+   ends, breaths and register by section) and fix named counts before writing. Then run
    `author_fill.py --skeleton ... --melody ...
    --intake ... --out fill.json`; it expands your cells, checks the count
    against sung pitch groups and bar sums, inserts no rest of its own, and
@@ -144,16 +148,23 @@ or input.
    mechanical error in `references/gates.md`; craft, behavior and style rows
    are reports. Do not re-edit notes to raise a numeric row. Recompile the
    smallest named bar or phrase for hard errors only.
-7. **Review before package.** Read the compact report and audit observations
-   and answer its `review_questions` in plain words: ceiling use, line-gap
-   air, returning-line similarity, step-walk lines, instrument repetition,
-   final-line peak, and dropped style words. These are questions, not gates:
-   if one points to a real musical problem, reopen the station that owns it
-   (arrangement, melody or second voice) instead of polishing a number; if
-   you leave it alone, say why. Write an optional short plain note
-   `16_work/revision.md` saying what you saw, what you changed in `melody.json`
-   or `ins.json`, and what you left alone and why. The note never blocks packaging
-   and no report row is a gate. `style_audit` is a mirror for the
+7. **Review before package.** Run
+   `python3 <skill>/scripts/mirror.py --song-dir <song-dir>`. It lists what the
+   fill does to the words, with section and bar or line and syllable, and one
+   question each. Answer every item in `16_work/revision.md`: change the music
+   (reopen step 4 or 5, at most two rounds) or give a musical reason to keep
+   it. It prints no total and no target; never add notes or move a duration
+   only to make an item disappear. It cannot hear, so an empty list means
+   nothing was found on the points it looks at, not that the song is good. Read
+   the compact report and audit observations and answer its `review_questions`
+   in plain words: ceiling use, line-gap air, returning-line similarity,
+   step-walk lines, instrument repetition, final-line peak, and dropped style
+   words. These are questions, not gates: if one points to a real musical
+   problem, reopen the station that owns it (arrangement, melody or second
+   voice) instead of polishing a number; if you leave it alone, say why. Write
+   the short plain note `16_work/revision.md` saying what you saw, what you
+   changed in `melody.json` or `ins.json`, and what you left alone and why.
+   The note never blocks packaging and no report row is a gate. `style_audit` is a mirror for the
    owner and judge; report honest `adapted`/`dropped` rows rather than marking
    `kept` to pass the coverage gate.
 8. **Package.** Run `corpus_use.py init <song-dir>` to write

@@ -17,6 +17,9 @@ Python counts, expands and packages. Never hand-write ABC or edit `song.abc`.
 Roles: the model chooses and explains the music; Python counts, budgets,
 formats and checks; the independent judge reports to the owner after
 packaging. Craft cards are expected standards, not gates or templates.
+`mirror.py` shows the composer what its own choices did to the words, before
+packaging; it has no target and blocks nothing. Python cannot hear: a score
+can pass every check and still sound stamped from a grid.
 
 <!-- environment:start -->
 The `song` agent owns the unattended run; this is the composer’s loop at
@@ -52,7 +55,8 @@ Every song lives in one folder. Run in order.
    `style_terms` rows (`term`/`terms`, `status` kept/adapted/scheduled/dropped,
    `target`, `where`, `why`, `replaced_by`; name every `style.txt` phrase
    honestly, never mark `kept` to pass a gate), `assumed` + `assumptions`
-   (`field`, `value`, `why`). Choose meter/tempo from poem and style (2/4 normal,
+   (`field`, `value`, `why`; give `maqam`/`key` a musical reason from the
+   poem and the style, not a default). Choose meter/tempo from poem and style (2/4 normal,
    4/4 valid; use `meter`, never `metre`).
    `ceiling_seconds` is the one hard ceiling; a failed fit prints one `TRADE`
    card: widen range, longer ceiling, or priced lines.
@@ -88,9 +92,13 @@ Every song lives in one folder. Run in order.
    Fallback: `intake_lyrics.py ... --default-form` (literal-tag form).
 
 4. Write the melody and rhythm. `sketch_melody.py --song-dir <song-dir>`
-   prints an options card only (degrees, boxes, prosody weights as memory
-   only, breath opportunities, a cell example, returned-line advice); writes
-   no `melody.json`. Run
+   prints an options card only (degrees, boxes, prosody weights and word ends
+   as memory only, breath opportunities, a cell example, returned-line
+   advice); writes no `melody.json`. A box counts syllables; it is not a
+   rhythm. Write each bar's durations from its own words: stressed syllables
+   and word endings may take more time, and a rest of 1-3 quarter beats may
+   sit at any word end. `rhythm_menu.py` lists corpus shapes by syllable
+   count; that is a memory of what others did, not an answer. Run
    `craft_cards.py show bar_rhythm changed_return short_syllabic_values pitch_motion`; answer in the record before writing. Optional raw material:
    `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
    `sketch_melody.py --song-dir <song-dir> --seeds` (copy, bend or ignore).
@@ -105,7 +113,8 @@ Every song lives in one folder. Run in order.
    default length, breath or ending. Dry-run counts without writing:
    `python3 <skill>/scripts/author_fill.py --skeleton <song-dir>/blueprint_skeleton.json --melody <song-dir>/melody.json --intake <song-dir>/intake.json --check`.
    Read its report-only `[phrase review]` (step-walk lines, returning-line
-   similarity); keep the hook recognizable and vary its tail.
+   similarity) and `[mirror]` (rhythm reuse, weights, word ends, breaths,
+   register by section); keep the hook recognizable and vary its tail.
 
 5. Fill, write the second voice, compile, inspect and audit:
 
@@ -147,12 +156,19 @@ Every song lives in one folder. Run in order.
    observations (fix HARD; the rest is advice).
 
 6. Review before packaging. Fix hard mechanical errors from compile and
-   `validate_and_inspect.py --strict`. Read `review_questions` in the compact
-   report and audit; they are questions, not gates — reopen the owning station
-   for a real problem or say why in an optional plain
-   `16_work/revision.md`. Do not re-edit notes to raise a numeric row; craft
-   and style rows are mirrors for the owner and judge. Never blocks packaging;
-   no report row is a gate.
+   `validate_and_inspect.py --strict`. Run
+   `python3 <skill>/scripts/mirror.py --song-dir <song-dir>`. It lists what
+   the fill does to the words, with section and bar or line and syllable, and
+   one question each. Answer every item in `16_work/revision.md`: change the
+   music (reopen step 4 or 5, at most two rounds) or give a musical reason to
+   keep it. It prints no total and no target; never add notes or move a
+   duration only to make an item disappear. It cannot hear, so an empty list
+   means nothing was found on the points it looks at, not that the song is
+   good. Read `review_questions` in the compact report and audit; they are
+   questions, not gates — reopen the owning station for a real problem or say
+   why in `16_work/revision.md`. Do not re-edit notes to raise a numeric row;
+   craft and style rows are mirrors for the owner and judge. Never blocks
+   packaging; no report row is a gate.
 
 7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
    `import`/`record --out` appends), then
@@ -179,7 +195,8 @@ melisma number. `references/vocal_craft.md`.
 
 Mechanical facts block delivery: fix the source, then rerun the tool. Craft
 rows, style observations, behavior rows, prosody and reference bands are
-reports; `below` never blocks `--strict` or packaging. Gate list: `references/gates.md`.
+reports; `below` never blocks `--strict` or packaging, and neither does
+`mirror.py`. Gate list: `references/gates.md`.
 
 ## Full review
 

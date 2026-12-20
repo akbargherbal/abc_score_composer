@@ -140,3 +140,14 @@ refuses malformed JSON; missing answers or cards are left to the judge.
 (`check_lyrics`, `check_brief`, `report`), every slot's size and sha256, and
 every `16_work/` file. `16_work/` holds every other agent-written file that is
 not a slot, including history snapshots under `16_work/history/`.
+
+## 0.3.20
+
+- Added `scripts/mirror.py` (report only) and its `[mirror]` section in
+  `author_fill.py --check`. The composer answers it in `16_work/revision.md`;
+  `package_out.py` carries that file like any other `16_work/` file and never
+  reads it for a gate.
+- `sketch_melody.py` prints the syllables after which a word ends.
+- SKILL.md steps 2, 4 and 6 say that a box counts syllables and is not a
+  rhythm, that a rest may sit at a word end, and that a key/maqam needs a
+  musical reason.

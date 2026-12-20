@@ -208,3 +208,21 @@ def test_sketch_melody_marks_only_word_boundaries(tmp_path):
     assert p.returncode == 0, p.stdout + p.stderr
     assert "word ends after syllable: 4  (a held note" in p.stdout
     assert "after syllable: 1" not in p.stdout
+
+
+def test_skill_and_docs_call_the_mirror_report_only():
+    skill = open(os.path.join(BASE, "SKILL.md"), encoding="utf-8").read()
+    assert "scripts/mirror.py" in skill
+    assert "no total and no target" in skill
+    assert "neither does\n`mirror.py`" in skill or "neither does `mirror.py`" in skill
+    gates = open(os.path.join(BASE, "references", "gates.md"),
+                 encoding="utf-8").read()
+    assert "`mirror.py` output and `16_work/revision.md`" in gates
+    assert "never read\n  by `package_out.py`" in gates
+    judge = open(os.path.join(BASE, "references", "judge.md"),
+                 encoding="utf-8").read()
+    assert "`16_work/revision.md`" in judge
+    composer = open(os.path.join(BASE, "agents", "composer.md"),
+                    encoding="utf-8").read()
+    assert "mirror.py --song-dir" in composer
+    assert "no total and no target" in composer

@@ -67,6 +67,10 @@ and never block a package:
   `REVIEW (questions, not gates)` list: ceiling use, line-gap air,
   returning-line similarity, step-walk lines, instrument repetition,
   final-line peak and dropped style rows;
+- `mirror.py` output and `16_work/revision.md`: observations about rhythm reuse,
+  weights, word ends, breaths and register by section, each with a place and
+  one question. No total, no target, always exit 0, never in `ok`, never read
+  by `package_out.py`;
 - prosody weights, metre match and rhythm settings;
 - waivers. A recorded waiver is shown as a note; a missing waiver is never a
   failure;
