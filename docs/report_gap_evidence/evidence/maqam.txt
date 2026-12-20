@@ -1,0 +1,6 @@
+REF K:Dm bpm 72 vocal notes 582 range 62 84
+  pitch class shares: {'C': 0.046, 'C#': 0.027, 'D': 0.189, 'E': 0.201, 'F': 0.163, 'G': 0.143, 'A': 0.12, 'Bb': 0.11}
+  top3 share: 0.553
+AI_AGENT K:Bb bpm 96 vocal notes 470 range 46 74
+  pitch class shares: {'C': 0.266, 'D': 0.245, 'Eb': 0.079, 'F': 0.157, 'G': 0.043, 'A': 0.023, 'Bb': 0.187}
+  top3 share: 0.698

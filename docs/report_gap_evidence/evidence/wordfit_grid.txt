@@ -1,0 +1,10 @@
+
+== run_grid/fill.json: 0/4 word-fit checks pass
+  FAIL weight_ratio        1.048   >= 1.15
+  FAIL word_end_ratio      0.941   >= 1.15
+  FAIL lines_with_breath   0.0     >= 0.15
+  FAIL breath_at_word_end  0.0     >= 0.8
+    -> heavy syllables are not longer than light ones: give the stressed syllable of each word more time
+    -> word endings get no more time than word middles: let the last syllable of a word breathe
+    -> no line breathes inside itself: put a short rest at a word boundary (for example at the caesura)
+    -> rests fall inside words: move each breath to a word boundary

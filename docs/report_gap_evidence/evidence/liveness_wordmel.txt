@@ -1,0 +1,17 @@
+
+== run_wordmel/song.abc: 5/10 checks pass
+  ok   bar_rhythm_distinct   0.384   >= 0.3
+  ok   bar_rhythm_top3       0.14    <= 0.3
+  ok   phrase_starts_long    0.232   <= 0.35
+  ok   phrase_ends_long      0.188   <= 0.35
+  FAIL phrase_peak_mid       0.42    >= 0.5
+  ok   repeated_6gram        0.009   <= 0.15
+  FAIL register_arc          0       >= 2
+  FAIL top3_pitchclass       0.929   <= 0.64
+  FAIL ins_distinct          0.074   >= 0.5
+  FAIL ins_top_bar_share     0.315   <= 0.15
+    -> phrases do not arch: let the peak fall inside the phrase and the end settle
+    -> the song ends no higher than it began: build the register toward the last chorus or verse
+    -> three pitches carry most of the tune: use more of the scale, especially the upper degrees
+    -> the second voice repeats the same bars: write answers that follow the vocal gaps
+    -> one second-voice bar dominates: vary the accompaniment cell

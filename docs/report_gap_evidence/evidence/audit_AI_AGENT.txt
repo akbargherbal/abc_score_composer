@@ -1,0 +1,13 @@
+                                                    AI_AGENT_SCORE.abc        
+HARD  duration <= owner limit                       PASS 245 s of 300.0 s     
+HARD  vocal stays in ajam (flat 2nd present, no natuPASS 100.0% in set, b2 0  
+HARD  ends on the tonic                             PASS                      
+
+OBSERVATIONS (not targets):
+  AI_AGENT_SCORE.abc: 245s 195 bars (196 written)  note/beats 0.71  in-str 11.8%  under-vocal 0.32  full-bar-answer 1.0  gap-answer 0.9545  chorus-lift 7.0 st
+These numbers are observations, not laws or a quality verdict.
+
+REVIEW (questions, not gates):
+  Ceiling use is 82% (245 s of 300.0 s); where could more air, intro/interlude or a longer final line go?
+  Instrument-only bars are 11.8% of the score; does the second voice have enough space and a composed feature?
+  Every gap is answered (full-bar 1.0, in-bar 0.9545); is the instrument varied or just filling every gap?

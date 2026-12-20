@@ -1,0 +1,6 @@
+
+== run_wordmel/fill.json: 4/4 word-fit checks pass
+  ok   weight_ratio        1.354   >= 1.15
+  ok   word_end_ratio      1.362   >= 1.15
+  ok   lines_with_breath   0.955   >= 0.15
+  ok   breath_at_word_end  1.0     >= 0.8

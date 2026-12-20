@@ -1,0 +1,22 @@
+
+== run_grid/song.abc: 0/10 checks pass
+  FAIL bar_rhythm_distinct   0.041   >= 0.3
+  FAIL bar_rhythm_top3       0.849   <= 0.3
+  FAIL phrase_starts_long    1.0     <= 0.35
+  FAIL phrase_ends_long      1.0     <= 0.35
+  FAIL phrase_peak_mid       0.0     >= 0.5
+  FAIL repeated_6gram        0.758   <= 0.15
+  FAIL register_arc          0.0     >= 2
+  FAIL top3_pitchclass       0.923   <= 0.64
+  FAIL ins_distinct          0.074   >= 0.5
+  FAIL ins_top_bar_share     0.315   <= 0.15
+    -> few bars have their own rhythm: write each bar's durations from its own words instead of reusing one cell
+    -> three rhythm templates cover too many bars: vary the cells across lines
+    -> most phrases open on a held note: open on the words' own stress, with short notes
+    -> most phrases close on a held note: close some on a quick turn or a repeated tone
+    -> phrases do not arch: let the peak fall inside the phrase and the end settle
+    -> melodic fragments repeat across lines: keep the hook, change the rest per line
+    -> the song ends no higher than it began: build the register toward the last chorus or verse
+    -> three pitches carry most of the tune: use more of the scale, especially the upper degrees
+    -> the second voice repeats the same bars: write answers that follow the vocal gaps
+    -> one second-voice bar dominates: vary the accompaniment cell

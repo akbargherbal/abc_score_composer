@@ -1,0 +1,19 @@
+
+== run_wordvar/song.abc: 3/10 checks pass
+  FAIL bar_rhythm_distinct   0.169   >= 0.3
+  FAIL bar_rhythm_top3       0.419   <= 0.3
+  ok   phrase_starts_long    0.037   <= 0.35
+  ok   phrase_ends_long      0.185   <= 0.35
+  FAIL phrase_peak_mid       0.333   >= 0.5
+  ok   repeated_6gram        0.026   <= 0.15
+  FAIL register_arc          0.0     >= 2
+  FAIL top3_pitchclass       0.924   <= 0.64
+  FAIL ins_distinct          0.074   >= 0.5
+  FAIL ins_top_bar_share     0.315   <= 0.15
+    -> few bars have their own rhythm: write each bar's durations from its own words instead of reusing one cell
+    -> three rhythm templates cover too many bars: vary the cells across lines
+    -> phrases do not arch: let the peak fall inside the phrase and the end settle
+    -> the song ends no higher than it began: build the register toward the last chorus or verse
+    -> three pitches carry most of the tune: use more of the scale, especially the upper degrees
+    -> the second voice repeats the same bars: write answers that follow the vocal gaps
+    -> one second-voice bar dominates: vary the accompaniment cell

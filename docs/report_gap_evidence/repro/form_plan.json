@@ -1,0 +1,115 @@
+{
+  "schema": "form_plan/1",
+  "sections": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "kind": "intro",
+      "source": "intro",
+      "bars": 8,
+      "vocal_bars": 8
+    },
+    {
+      "id": "verse_1",
+      "name": "Verse 1",
+      "kind": "verse",
+      "source": "verse_1",
+      "bars": 8,
+      "vocal_bars": 8
+    },
+    {
+      "id": "chorus",
+      "name": "Chorus",
+      "kind": "chorus",
+      "source": "chorus",
+      "bars": 16,
+      "vocal_bars": 16
+    },
+    {
+      "id": "verse_2",
+      "name": "Verse 2",
+      "kind": "verse",
+      "source": "verse_2",
+      "bars": 38,
+      "vocal_bars": 38
+    },
+    {
+      "id": "verse_3",
+      "name": "Verse 3",
+      "kind": "verse",
+      "source": "verse_3",
+      "bars": 40,
+      "vocal_bars": 40
+    },
+    {
+      "id": "chorus_2",
+      "name": "Chorus",
+      "kind": "chorus",
+      "source": "chorus_2",
+      "bars": 16,
+      "vocal_bars": 16
+    },
+    {
+      "id": "verse_4",
+      "name": "Verse 4",
+      "kind": "verse",
+      "source": "verse_4",
+      "bars": 38,
+      "vocal_bars": 38
+    },
+    {
+      "id": "outro",
+      "name": "Outro",
+      "kind": "outro",
+      "source": "outro",
+      "bars": 8,
+      "vocal_bars": 8
+    }
+  ],
+  "line_bars": {
+    "intro.L1": 4,
+    "intro.L2": 4,
+    "verse_1.L1": 4,
+    "verse_1.L2": 4,
+    "chorus.L1": 4,
+    "chorus.L2": 4,
+    "chorus.L3": 4,
+    "chorus.L4": 4,
+    "verse_2.L1": 4,
+    "verse_2.L2": 2,
+    "verse_2.L3": 4,
+    "verse_2.L4": 4,
+    "verse_2.L5": 4,
+    "verse_2.L6": 4,
+    "verse_2.L7": 4,
+    "verse_2.L8": 4,
+    "verse_2.L9": 4,
+    "verse_2.L10": 4,
+    "verse_3.L1": 4,
+    "verse_3.L2": 4,
+    "verse_3.L3": 4,
+    "verse_3.L4": 4,
+    "verse_3.L5": 4,
+    "verse_3.L6": 4,
+    "verse_3.L7": 4,
+    "verse_3.L8": 4,
+    "verse_3.L9": 4,
+    "verse_3.L10": 4,
+    "chorus_2.L1": 4,
+    "chorus_2.L2": 4,
+    "chorus_2.L3": 4,
+    "chorus_2.L4": 4,
+    "verse_4.L1": 4,
+    "verse_4.L2": 4,
+    "verse_4.L3": 4,
+    "verse_4.L4": 4,
+    "verse_4.L5": 2,
+    "verse_4.L6": 4,
+    "verse_4.L7": 4,
+    "verse_4.L8": 4,
+    "verse_4.L9": 4,
+    "verse_4.L10": 4,
+    "outro.L1": 4,
+    "outro.L2": 4
+  }
+}

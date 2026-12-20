@@ -1,0 +1,12 @@
+
+== run_full/song.abc: 10/10 checks pass
+  ok   bar_rhythm_distinct   0.384   >= 0.3
+  ok   bar_rhythm_top3       0.14    <= 0.3
+  ok   phrase_starts_long    0.232   <= 0.35
+  ok   phrase_ends_long      0.188   <= 0.35
+  ok   phrase_peak_mid       0.812   >= 0.5
+  ok   repeated_6gram        0.0     <= 0.15
+  ok   register_arc          5       >= 2
+  ok   top3_pitchclass       0.614   <= 0.64
+  ok   ins_distinct          0.893   >= 0.5
+  ok   ins_top_bar_share     0.036   <= 0.15

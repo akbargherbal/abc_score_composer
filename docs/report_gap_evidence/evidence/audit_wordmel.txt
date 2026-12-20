@@ -1,0 +1,12 @@
+                                                    song.abc                  
+HARD  duration <= owner limit                       PASS 216 s of 300.0 s     
+HARD  vocal stays in ajam (flat 2nd present, no natuPASS 100.0% in set, b2 0  
+HARD  ends on the tonic                             PASS                      
+
+OBSERVATIONS (not targets):
+  song.abc: 216s 172 bars (173 written)  note/beats 0.68  in-str 0.0%  under-vocal 0.31  full-bar-answer None  gap-answer 0.037  chorus-lift 0.0 st
+These numbers are observations, not laws or a quality verdict.
+
+REVIEW (questions, not gates):
+  Ceiling use is 72% (216 s of 300.0 s); where could more air, intro/interlude or a longer final line go?
+  Instrument-only bars are 0.0% of the score; does the second voice have enough space and a composed feature?

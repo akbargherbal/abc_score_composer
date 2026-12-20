@@ -1,0 +1,9 @@
+{"schema":"brief/1","mode":"delivery",
+ "parameters":{"key":"Bb","maqam":"ajam","meter":"2/4","tempo":96},
+ "duration":{"max_seconds":300,"ceiling_seconds":300,"natural_seconds":206},
+ "assumed":["key","maqam","meter","tempo"],
+ "assumptions":[],
+ "lines":[],"spine":"",
+ "style_terms":[{"term":"melismatic","status":"kept","target":"melisma"},
+                {"term":"call and response","status":"kept","target":"call_response"}],
+ "targets":{"melisma":1.2,"call_response":0.5},"style_decisions":[]}

@@ -1,0 +1,14 @@
+NOTATION OK 172 bars 2/4 Bb 96 BPM | abc2midi not checked
+NOTATION not checked (abc2midi missing)
+VOCAL range Bb4-A5 (11 st)
+DURATION 215.0 s vs owner ceiling 300 s OK (lyric reference window 240-305 s, informational)
+CRAFT phrasing      BELOW  no full-bar vocal rest in verse_1, chorus, verse_2, verse_3, chorus_2, verse_4
+CRAFT tessitura     PASS   chorus +0.0 st; first to last +5.0 st
+CRAFT variation     PASS   0.40 distinct bars; 4 cadence types; 218 returning cell(s), 206 with a changed tail
+CRAFT counterpoint  PASS   7 eligible section(s) checked; all carry a 3-pitch phrase
+CRAFT climax        BELOW  bar 73, 81 MIDI, +2 st over the next bar
+CRAFT 3 pass / 2 below / 0 waived
+REVIEW (questions, not gates)
+  Ceiling use is 72% (215.0 s of 300 s); where could more air, intro/interlude or a longer final line go?
+  Median full-bar gap between lyric lines is 0 bar(s); is there a full-bar instrumental answer between lines?
+  The highest vocal note is at bar 73, not in the last line outro.L2 (bars 169-172); should the final vocal line carry the climax?

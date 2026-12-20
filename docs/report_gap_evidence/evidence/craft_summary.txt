@@ -1,0 +1,30 @@
+grid: CRAFT phrasing      BELOW  no full-bar vocal rest in verse_1, chorus, verse_2, verse_3, chorus_2, verse_4
+grid: CRAFT tessitura     BELOW  chorus +0.0 st; first to last +0.0 st
+grid: CRAFT variation     BELOW  0.04 distinct bars; 1 cadence types; 2820 returning cell(s), 1453 with a changed tail
+grid: CRAFT counterpoint  PASS   7 eligible section(s) checked; all carry a 3-pitch phrase
+grid: CRAFT climax        BELOW  bar 2, 74 MIDI, +2 st over the next bar
+grid: CRAFT 1 pass / 4 below / 0 waived
+word: CRAFT phrasing      BELOW  no full-bar vocal rest in verse_1, chorus, verse_2, verse_3, chorus_2, verse_4
+word: CRAFT tessitura     BELOW  chorus +0.0 st; first to last +0.0 st
+word: CRAFT variation     BELOW  0.12 distinct bars; 1 cadence types; 1423 returning cell(s), 1206 with a changed tail
+word: CRAFT counterpoint  PASS   7 eligible section(s) checked; all carry a 3-pitch phrase
+word: CRAFT climax        BELOW  bar 2, 74 MIDI, +2 st over the next bar
+word: CRAFT 1 pass / 4 below / 0 waived
+wordvar: CRAFT phrasing      BELOW  no full-bar vocal rest in verse_1, chorus, verse_2, verse_3, chorus_2, verse_4
+wordvar: CRAFT tessitura     BELOW  chorus +0.0 st; first to last +0.0 st
+wordvar: CRAFT variation     BELOW  0.19 distinct bars; 1 cadence types; 838 returning cell(s), 777 with a changed tail
+wordvar: CRAFT counterpoint  PASS   7 eligible section(s) checked; all carry a 3-pitch phrase
+wordvar: CRAFT climax        BELOW  bar 2, 74 MIDI, +2 st over the next bar
+wordvar: CRAFT 1 pass / 4 below / 0 waived
+wordmel: CRAFT phrasing      BELOW  no full-bar vocal rest in verse_1, chorus, verse_2, verse_3, chorus_2, verse_4
+wordmel: CRAFT tessitura     BELOW  chorus +0.0 st; first to last +0.0 st
+wordmel: CRAFT variation     PASS   0.40 distinct bars; 4 cadence types; 217 returning cell(s), 206 with a changed tail
+wordmel: CRAFT counterpoint  PASS   7 eligible section(s) checked; all carry a 3-pitch phrase
+wordmel: CRAFT climax        BELOW  bar 2, 74 MIDI, +2 st over the next bar
+wordmel: CRAFT 2 pass / 3 below / 0 waived
+full: CRAFT phrasing      BELOW  no full-bar vocal rest in verse_1, chorus, verse_2, verse_3, chorus_2, verse_4
+full: CRAFT tessitura     PASS   chorus +0.0 st; first to last +5.0 st
+full: CRAFT variation     PASS   0.40 distinct bars; 4 cadence types; 218 returning cell(s), 206 with a changed tail
+full: CRAFT counterpoint  PASS   7 eligible section(s) checked; all carry a 3-pitch phrase
+full: CRAFT climax        BELOW  bar 73, 81 MIDI, +2 st over the next bar
+full: CRAFT 3 pass / 2 below / 0 waived
