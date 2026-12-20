@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.3.19
+
+**Felt time, phrase review and second-voice character.** Pre-package help for
+air between lyric lines, returning hooks and instrument repetition. No new
+gate, no threshold change, no report becoming a gate. `VERSION` and
+`SKILL.md` metadata are `0.3.19`; the runtime bundle, claude.ai upload, source
+archive and template workspace are built from the final tree and the full
+suite is green twice without `abc2midi`.
+
+- **Arrangement air:** sung sections accept optional `answer_bars` (full-bar
+  vocal rests after chosen lyric lines). `arrange.py apply` counts them
+  separately from `line_bars` and copies them through `form_plan`, scan, budget
+  and skeleton; `intake` inserts empty bars after those lines so `write_ins`
+  can answer them with `on: "instrumental"`. `arrange options --air-policy
+  couplet|line` prices answer bars and adds `ceiling_use_pct` to every tempo
+  row; default `none` keeps the old options.
+- **Phrase review:** `author_fill.py --check` prints a report-only
+  `[phrase review]` block with within-line repeat/step/leap shares, step-walk
+  lines, and pitch similarity of lines whose lyric text repeats (pairs below
+  0.35 get "keep the hook, vary the tail"). Exit status is unchanged.
+- **Second voice:** `ins/2` cells may hold up to eight bars; `vocal_gaps`
+  rules accept `gap_min`/`gap_max` beats to choose gaps by length; `write_ins`
+  ends real and `--dry-run` runs with an instrument repetition summary (active
+  bars, distinct bar strings, most repeated share, longest active run).
+- **Review questions:** `validate_and_inspect.py` adds a `review` block and
+  `review_questions` to the compact report and default card; `audit_score.py`
+  prints `REVIEW (questions, not gates)` and adds `review_questions` to
+  `--json`. They cover ceiling use, line-gap air, returning-line similarity,
+  step-walk lines, instrument repetition, final-line peak and dropped style
+  rows. `package_out.py` still does not read them.
+- **Cards and docs:** the eight existing craft cards now ask for line-level
+  breath, trying the slowest fitting tempo, keeping the hook head and varying
+  the tail, and giving the second voice a developing motif and a composed
+  feature. Docs, README, SKILL and composer prompt follow the new fields;
+  `VERSION` and `SKILL.md` metadata are `0.3.19`; the four `0.3.19` artifacts
+  are built from the final tree so the source archive matches it.
+
 ## 0.3.18
 
 **Audit truth and release hygiene.** This release makes the audit count what

@@ -9,7 +9,7 @@ measure; they do not compose. A report is a question, not an order.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.18.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.19.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -76,6 +76,12 @@ save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fil
    `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`
    and answer before writing. `arrangement_options.json` also offers
    `poem_breath` (one priced full-bar vocal rest per long verse/chorus).
+   `arrange.py options --air-policy couplet` or `line` prices full-bar
+   `answer_bars` after every couplet or every line with `ceiling_use_pct` on
+   each tempo row; a sung section may carry
+   `"answer_bars": {"line_id": 1, ...}` for full-bar answers after chosen
+   lines. Those bars are empty in the skeleton and are filled by
+   `on: "instrumental"` rules.
 4. **Melody and rhythm.** `sketch_melody.py` prints an options card with the
    melody craft cards, breath opportunities, bar boxes and prosody weights (memory
    only, never a target) and writes no melody file. Optional raw material:
@@ -86,16 +92,22 @@ save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fil
    `rhythm_cells` with explicit note lengths and rests/breaths, and a cell name
    per line. Old `melody/1` `A`/`B`/`C` labels are refused; no breath or note
    length is inserted by the tool. Run `author_fill.py --check` before writing
-   `fill.json`. Vary a returned line's register, rhythm, ending or answer.
+   `fill.json`; it prints a report-only `[phrase review]` block (within-line
+   repeat/step/leap shares, `step-walk` lines, and pitch similarity of
+   returning lyric lines). Write a short hook first; when a line returns, keep
+   its head recognizable and vary its tail, ornament or cadence.
 5. **Fill, second voice, compile and report.** `author_fill.py` expands the
    named cells and checks counts and bar sums. Before `ins.json`, run
    `craft_cards.py show second_voice_character` and record its answer. The
    model writes `ins.json`
-   (`schema: "ins/2"`: a `cells` map of at least two named cells and section
-   rules, including `vocal_gaps` answers inside real singing rests);
-   `write_ins.py --dry-run` previews rule placement without writing; then
-   `write_ins.py` expands the second voice, checks maqam, bar sums or gap fit,
-   the final outro rest and saves the previous fill in `16_work/history/`.
+   (`schema: "ins/2"`: a `cells` map of at least two named cells, each one to
+   eight bars, and section rules, including `vocal_gaps` answers inside real
+   singing rests with optional `gap_min`/`gap_max` beats);
+   `write_ins.py --dry-run` previews rule placement and the instrument
+   repetition summary (active bars, distinct bar strings, most repeated share)
+   without writing; then `write_ins.py` expands the second voice, checks maqam,
+   bar sums or gap fit, the final outro rest and saves the previous fill in
+   `16_work/history/`.
    There are no built-in patterns. `compile_abc.py --strict` writes `song.abc`
    and its validation copy; `validate_and_inspect.py` writes the compact
    `report.json` with mechanical status, totals, real words, craft rows,
@@ -105,9 +117,13 @@ save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fil
    HARD rows and `OBSERVATIONS (not targets)` plain numbers (no pass
    certificate; no reference-band verdict). Craft cards, craft rows, targets,
    leaps, rests and observations are reports/advice, never gates.
-6. **Review, then package.** Fix only hard mechanical errors; read the compact
-   report and audit observations and write an optional plain note in
-   `16_work/revision.md` for musical choices. Do not re-edit notes to raise a
+6. **Review, then package.** Fix only hard mechanical errors. Read the compact
+   report's `review` block and `review_questions` and the audit's
+   `REVIEW (questions, not gates)` list: ceiling use, line-gap air, returning-line
+   similarity, step-walk lines, instrument repetition, final-line peak and
+   dropped style words. They are questions, not gates: reopen the station that
+   owns a real musical problem, or say in an optional plain
+   `16_work/revision.md` why you left it alone. Do not re-edit notes to raise a
    numeric row; the composer card shows counts without threshold numbers, and
    craft/style rows are mirrors for the owner and judge. It never blocks
    packaging. `package_out.py` runs the brief gate, wraps the default slots and
@@ -326,7 +342,7 @@ uploaded to claude.ai; one is the record.
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.18.zip
+python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.19.zip
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -341,4 +357,4 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
 - `datasets/` — the 177-row enriched ABC + lyrics dataset; see
   `datasets/README.md`.
-- `docs/PLAN_0.3.18.md` — the design record for 0.3.18; `docs/PLAN_0.3.17.md` records 0.3.17, `docs/PLAN_0.3.16.md` records 0.3.16 and `docs/PLAN_0.3.14.md` records 0.3.14/0.3.15.
+- `docs/PLAN_0.3.19_FEEL.md` — the design record for 0.3.19; `docs/PLAN_0.3.18.md` records 0.3.18, `docs/PLAN_0.3.17.md` records 0.3.17, `docs/PLAN_0.3.16.md` records 0.3.16 and `docs/PLAN_0.3.14.md` records 0.3.14/0.3.15.

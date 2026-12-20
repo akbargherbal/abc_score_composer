@@ -311,11 +311,20 @@ def est_bars_for(syllables: int, tempo: int | None = None, role: str | None = No
     return WIDE_LINE_BARS if wide else BARS_PER_PHRASE
 
 
+def _answer_bar_count(sec: dict) -> int:
+    """Full-bar answer bars booked after lyric lines inside a section."""
+    ab = sec.get("answer_bars")
+    if not isinstance(ab, dict):
+        return 0
+    return sum(max(0, int(v or 0)) for v in ab.values())
+
+
 def _section_total_bars(sec: dict) -> int:
     """Bars a section contributes, including its instrumental head/tail."""
     return (int(sec.get("est_bars") or 0)
             + int(sec.get("instrumental_before") or 0)
-            + int(sec.get("instrumental_after") or 0))
+            + int(sec.get("instrumental_after") or 0)
+            + _answer_bar_count(sec))
 
 
 def _skeleton_bar_count(skeleton: dict) -> int:
@@ -366,6 +375,9 @@ def _sync_followers(followers: dict[str, list[dict]],
             sec["est_bars"] = int(src.get("est_bars") or 0)
             sec["instrumental_before"] = int(src.get("instrumental_before") or 0)
             sec["instrumental_after"] = int(src.get("instrumental_after") or 0)
+            if isinstance(src.get("answer_bars"), dict):
+                sec["answer_bars"] = json.loads(
+                    json.dumps(src["answer_bars"], ensure_ascii=False))
 
 
 def _refresh_section_bars(sections: list[dict], line_by_id: dict) -> None:
@@ -737,6 +749,7 @@ def build_plan_sections(out: dict, plan: dict,
     plan_line_bars = plan.get("line_bars") or {}
     out_line_bars: dict[str, int] = {}
     out["line_bars"] = out_line_bars
+    out_answer_bars: dict[str, int] = {}
     source_sections = out.get("sections") or []
     by_name = {s["key"]: s for s in source_sections}
     built: dict[str, dict] = {}
@@ -757,11 +770,21 @@ def build_plan_sections(out: dict, plan: dict,
         before += max(0, int(p.get("pickup") or 0))
         after = max(0, int(p.get("instrumental_after") or 0))
         plan_vocal = max(0, int(p.get("vocal_bars") or 0))
+        raw_answers = p.get("answer_bars")
+        answer_map: dict[str, int] = {}
+        if isinstance(raw_answers, dict) and recs:
+            known = {r["id"] for r in recs}
+            for lid, count in raw_answers.items():
+                if (lid in known and isinstance(count, int)
+                        and not isinstance(count, bool) and count > 0):
+                    answer_map[lid] = count
+        answer_total = sum(answer_map.values())
         if total_bars <= 0:
-            vocal_bars = plan_vocal or max(4, sum(r["est_bars"] for r in recs))
-            total_bars = before + after + vocal_bars
+            vocal_bars = plan_vocal or max(
+                4, sum(r["est_bars"] for r in recs) + answer_total)
+            total_bars = before + after + answer_total + vocal_bars
         else:
-            vocal_bars = max(0, total_bars - before - after)
+            vocal_bars = max(0, total_bars - before - after - answer_total)
 
         # Each line owns its plan `line_bars` budget, or its scan `est_bars`
         # for an older plan.  The exchange rate is bars, not syllable share.
@@ -875,6 +898,11 @@ def build_plan_sections(out: dict, plan: dict,
             for rng in bar_syllable_ranges(rec["id"], rec["count"], nbars,
                                            reserve):
                 bars.append({"syl": rng})
+            answers = answer_map.get(rec["id"], 0)
+            for _ in range(answers):
+                bars.append({})
+            if answers:
+                out_answer_bars[rec["id"]] = answers
         while len(bars) < total_bars:
             bars.append({})
         # A plan may ask for one bar in a different meter (the reference has a
@@ -889,6 +917,8 @@ def build_plan_sections(out: dict, plan: dict,
                 bars[at]["meter"] = p["metric_break"]["meter"]
 
         entry = {"id": sid, "kind": kind, "bars": bars}
+        if answer_map:
+            entry["answer_bars"] = dict(answer_map)
         if p.get("cues"):
             entry["cues"] = p["cues"]
         if (p.get("copy_from") and sid not in recompose
@@ -931,6 +961,8 @@ def build_plan_sections(out: dict, plan: dict,
                     bars[i] = copied
         sections.append(entry)
         built[sid] = entry
+    if out_answer_bars:
+        out["answer_bars"] = out_answer_bars
     return sections
 
 

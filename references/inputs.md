@@ -80,12 +80,20 @@ A line's box is the number of skeleton bars that carry its `@line` syllable
 references. Intake builds those bars from `form_plan.line_bars` (or the scan's
 `est_bars` for an old plan, or the accepted `shorter_line` trade's `line_bars`
 when `--default-form` or `arrange.py apply` builds the plan) and records the
-same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A line is
-shortened below its scan floor only by a recorded `duration.trade.kind ==
-"shorter_line"` with its exact `line_bars` and `cost.beats_per_syllable`; an
-unmatched short line is an error. There is no density waiver, and no line is
-shortened silently or for an answer bar. Reserving an answer bar on top of the
-scan budget waits for 0.4.0.
+same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A
+line is shortened below its scan floor only by a recorded
+`duration.trade.kind == "shorter_line"` with its exact `line_bars` and
+`cost.beats_per_syllable`; an unmatched short line is an error. There is no
+density waiver, and no line is shortened silently or for an answer bar.
+
+`answer_bars` is separate from `line_bars`: a sung section may map a line id to
+a positive number of full-bar vocal rests after that line (for example
+`{"verse_2.L2": 1}`). Intake inserts that many **empty** skeleton bars (no
+`@line` reference) immediately after the line's sung bars. Those bars do not
+count in `line_bars`; they are filled by an `on: "instrumental"` rule in
+`ins.json`, and `arrange.py options --air-policy couplet|line` prices them in
+advance. `form_plan.json` carries both maps at section level and at top level;
+scan, budget and skeleton copy them for inspection.
 
 `sketch_melody.py` shows per-line breath opportunities (word boundary, bar box
 and beats that fit), one current `melody/2` cell example with explicit rests,
@@ -103,7 +111,14 @@ or breath:
 ```
 
 Run `author_fill.py --skeleton blueprint_skeleton.json --melody melody.json
---intake intake.json --out fill.json`. It checks the pitch count against the
+--intake intake.json --out fill.json`. With `--check`, the same command first
+prints a `[phrase review]` block (report only): within-line repeated-note,
+step and leap shares, up to ten lines flagged as `step-walk` (at least five
+notes, no repeated note and no leap of five semitones or more), and the pitch
+similarity of every pair of lines whose lyric text repeats. A returning pair
+below `0.35` is flagged as `return changed too far; keep the hook, vary the
+tail`. These flags never change the exit code; `--check` still succeeds when
+the cell counts and bar sums are valid. It checks the pitch count against the
 intake syllables, the duration count against each bar's sung groups, and every
 bar sum before writing; it fills the skeleton's per-line bars with exact
 `degree:beats` cells and writes `@line:a-b` ranges for every bar. It inserts no
@@ -126,10 +141,12 @@ in the rhythm cell where the line should breathe or end; `author_fill.py`
 checks they fit the bar. A rest with no room fails naming the line and bar, and
 leaves the previous fill untouched. `--breath` and `line_plan` application
 remain legacy only for the `--legacy-lines` override. The second voice is
-`ins.json` (`schema: ins/2`): named `cells` map (at least two) and section
-rules; see `references/arrangement.md`. `line_ends` means the whole last sung
-bar; `vocal_gaps` answers inside a real explicit rest span and never over a
-sung syllable.
+`ins.json` (`schema: ins/2`): named `cells` map (at least two), each cell one
+to eight bars, and section rules; see `references/arrangement.md`. `line_ends`
+means the whole last sung bar; `vocal_gaps` answers inside a real explicit rest
+span and never over a sung syllable, with optional `gap_min`/`gap_max` beats
+to select spans by length. `write_ins.py` ends with an instrument repetition
+summary on both a real run and `--dry-run`.
 
 ## 4. Key, octave and range
 

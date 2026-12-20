@@ -1411,6 +1411,18 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         v_bars, comp_report,
         (craft.get("thresholds") or {}).get("breath_rest_min", 0.5),
         metrics["repeat_ratio"], metrics["leap_ratio"])
+    line_map_review = ((comp_report or {}).get("line_map")
+                       if isinstance((comp_report or {}).get("line_map"), list)
+                       else [])
+    review = {
+        "melodic": melodic_review(v_bars, line_map_review),
+        "instrument": instrument_review(i_bars),
+        "air": air_review(line_map_review, hdr, total_bars),
+        "final": final_line_review(v_bars, line_map_review, hdr, total_bars),
+    }
+    metrics["review"] = review
+    metrics["review_questions"] = feel_review_questions(
+        review, obs["repeated_line_pairs"], metrics.get("duration"))
     metrics["errors"] = errors
     metrics["warnings"] = warnings
     metrics["flags"] = flags
@@ -1616,6 +1628,14 @@ def plan_card_lines(m: dict) -> list[str]:
     return [f"PLAN {row.get('test')} {row.get('detail')}" for row in rows]
 
 
+def review_card_lines(m: dict) -> list[str]:
+    """Report-only questions from the review block; never a gate."""
+    questions = [str(q) for q in (m.get("review_questions") or []) if str(q).strip()]
+    if not questions:
+        return []
+    return ["REVIEW (questions, not gates)"] + [f"  {q}" for q in questions]
+
+
 def _safe_json(path: str | None, default=None):
     if not path or not os.path.isfile(path):
         return default
@@ -1730,6 +1750,232 @@ def _style_audit(brief: dict, metrics: dict, score_syllables) -> tuple[list, str
     return out, summary
 
 
+def _bar_seconds(hdr: dict) -> float:
+    num, den = hdr.get("M") or (4, 4)
+    beats = float(num) * 4.0 / max(1, float(den))
+    return beats * 60.0 / max(1.0, float(hdr.get("Q") or 90))
+
+
+def _note_midis(bar: dict) -> list[int]:
+    return [int(ev["midi"]) for ev in (bar.get("events") or [])
+            if ev.get("type") == "note" and ev.get("midi") is not None]
+
+
+def melodic_review(v_bars: list[dict], line_map: list[dict] | None) -> dict:
+    """Within-line repeat/step/leap counts and step-walk lines (report only)."""
+    rows = []
+    totals = {"moves": 0, "repeats": 0, "steps": 0, "leaps": 0,
+              "big_leaps": 0, "max_leap": 0}
+    for rec in line_map or []:
+        if not isinstance(rec, dict):
+            continue
+        try:
+            start = int(rec.get("start_bar") or 1) - 1
+            end = int(rec.get("end_bar") or start + 1)
+        except (TypeError, ValueError):
+            continue
+        midis = [m for bar in v_bars[start:end] for m in _note_midis(bar)]
+        diffs = [abs(b - a) for a, b in zip(midis, midis[1:])]
+        repeated = sum(1 for d in diffs if d == 0)
+        steps = sum(1 for d in diffs if 0 < d <= 2)
+        leaps = sum(1 for d in diffs if d > 2)
+        big = sum(1 for d in diffs if d >= 5)
+        max_leap = max(diffs) if diffs else 0
+        row = {
+            "line": rec.get("line") or rec.get("id"),
+            "notes": len(midis),
+            "moves": len(diffs),
+            "repeats": repeated,
+            "steps": steps,
+            "leaps": leaps,
+            "big_leaps": big,
+            "max_leap": max_leap,
+            "repeat_ratio": round(repeated / len(diffs), 3) if diffs else None,
+            "step_ratio": round(steps / len(diffs), 3) if diffs else None,
+            "leap_ratio": round(leaps / len(diffs), 3) if diffs else None,
+        }
+        rows.append(row)
+        for key in ("moves", "repeats", "steps", "leaps", "big_leaps"):
+            totals[key] += row[key]
+        totals["max_leap"] = max(totals["max_leap"], row["max_leap"])
+    moves = totals["moves"]
+    walk = [row["line"] for row in rows
+            if row["notes"] >= 5 and row["moves"] >= 4
+            and row["repeats"] == 0 and row["big_leaps"] == 0
+            and row["max_leap"] < 5]
+    return {
+        "within_line": {
+            "lines": len(rows),
+            "moves": moves,
+            "repeats": totals["repeats"],
+            "steps": totals["steps"],
+            "leaps": totals["leaps"],
+            "big_leaps": totals["big_leaps"],
+            "max_leap": totals["max_leap"],
+            "repeat_ratio": round(totals["repeats"] / moves, 3) if moves else None,
+            "step_ratio": round(totals["steps"] / moves, 3) if moves else None,
+            "leap_ratio": round(totals["leaps"] / moves, 3) if moves else None,
+        },
+        "lines": rows,
+        "step_walk_lines": walk,
+        "step_walk_count": len(walk),
+    }
+
+
+def instrument_review(i_bars: list[dict]) -> dict:
+    """Active instrument bars, distinct bar strings and repetition share."""
+    active = 0
+    counts: Counter = Counter()
+    longest = run = 0
+    for bar in i_bars:
+        notes = _note_midis(bar)
+        if not notes:
+            run = 0
+            continue
+        active += 1
+        run += 1
+        longest = max(longest, run)
+        sig = tuple((int(ev["midi"]), round(float(ev.get("dur") or 0), 6))
+                    for ev in (bar.get("events") or [])
+                    if ev.get("type") == "note" and ev.get("midi") is not None)
+        counts[sig] += 1
+    top = max(counts.values()) if counts else 0
+    return {
+        "active_bars": active,
+        "distinct_bars": len(counts),
+        "most_repeated_count": top,
+        "most_repeated_share": round(top / active, 3) if active else 0.0,
+        "longest_active_run": longest,
+    }
+
+
+def air_review(line_map: list[dict] | None, hdr: dict, total_bars: int) -> dict:
+    """Full-bar gaps between consecutive sung line boxes (report only)."""
+    rows = []
+    for rec in line_map or []:
+        if not isinstance(rec, dict):
+            continue
+        try:
+            rows.append((int(rec.get("start_bar") or 0),
+                         int(rec.get("end_bar") or 0),
+                         str(rec.get("line") or rec.get("id") or "")))
+        except (TypeError, ValueError):
+            continue
+    rows.sort()
+    gaps = [max(0, b[0] - a[1] - 1) for a, b in zip(rows, rows[1:])]
+    bar_s = _bar_seconds(hdr)
+    return {
+        "line_count": len(rows),
+        "gap_count": len(gaps),
+        "gaps_bars": gaps,
+        "median_line_gap_bars": (round(median(gaps), 2) if gaps else None),
+        "max_line_gap_bars": max(gaps) if gaps else None,
+        "median_line_gap_s": (round(median(gaps) * bar_s, 2) if gaps else None),
+        "total_bars": int(total_bars),
+    }
+
+
+def final_line_review(v_bars: list[dict], line_map: list[dict] | None,
+                      hdr: dict, total_bars: int) -> dict:
+    """Where the last sung line sits, its span, and whether it holds the peak."""
+    rows = [rec for rec in (line_map or []) if isinstance(rec, dict)]
+    if not rows:
+        return {}
+    last = rows[-1]
+    try:
+        start = int(last.get("start_bar") or 1) - 1
+        end = int(last.get("end_bar") or start + 1)
+    except (TypeError, ValueError):
+        return {}
+    bar_s = _bar_seconds(hdr)
+    peak_midi, peak_bar = None, None
+    for bi, bar in enumerate(v_bars):
+        for midi in _note_midis(bar):
+            if peak_midi is None or midi > peak_midi:
+                peak_midi, peak_bar = midi, bi + 1
+    last_midis = [m for bar in v_bars[start:end] for m in _note_midis(bar)]
+    in_last = (peak_bar is not None and start + 1 <= peak_bar <= end)
+    return {
+        "line": last.get("line") or last.get("id"),
+        "start_bar": start + 1,
+        "end_bar": end,
+        "bars": max(0, end - start),
+        "seconds": round(max(0, end - start) * bar_s, 2),
+        "trailing_bars_after": max(0, int(total_bars) - end),
+        "global_peak_bar": peak_bar,
+        "global_peak_midi": peak_midi,
+        "last_line_peak_midi": max(last_midis) if last_midis else None,
+        "peak_in_last_line": in_last,
+    }
+
+
+def feel_review_questions(review: dict, repeated_pairs: list[dict] | None,
+                          duration: dict | None, style_audit: list[dict] | None = None) -> list[str]:
+    """Turn the review numbers into report-only questions for the composer."""
+    out: list[str] = []
+    dur = duration if isinstance(duration, dict) else {}
+    actual = dur.get("actual_seconds")
+    if actual is None:
+        actual = dur.get("file_seconds")
+    ceiling = dur.get("ceiling_seconds")
+    if actual is not None and ceiling:
+        pct = 100.0 * float(actual) / float(ceiling)
+        review.setdefault("ceiling", {})
+        review["ceiling"].update({
+            "actual_seconds": round(float(actual), 2),
+            "ceiling_seconds": ceiling,
+            "ceiling_use_pct": round(pct, 1),
+        })
+        if pct < 85.0:
+            out.append(
+                "Ceiling use is %.0f%% (%.1f s of %s s); where could more air, "
+                "intro/interlude or a longer final line go?"
+                % (pct, float(actual), ceiling))
+    air = review.get("air") or {}
+    median_gap = air.get("median_line_gap_bars")
+    if median_gap is not None and median_gap < 1:
+        out.append(
+            "Median full-bar gap between lyric lines is %s bar(s); is there "
+            "a full-bar instrumental answer between lines?" % median_gap)
+    low = [p for p in (repeated_pairs or [])
+           if isinstance(p, dict) and p.get("similarity") is not None
+           and p["similarity"] < 0.35]
+    if low:
+        sample = ", ".join("%s -> %s" % tuple(p.get("lines") or ["?", "?"])
+                           for p in low[:3])
+        out.append(
+            "Returning line similarity is low (%s); keep the hook "
+            "recognizable and vary the tail or ornament?" % sample)
+    mel = review.get("melodic") or {}
+    if mel.get("step_walk_count"):
+        sample = ", ".join(mel.get("step_walk_lines")[:4])
+        out.append(
+            "%d line(s) have no repeated note or leap >=5 st (e.g. %s); is "
+            "that a speech-like choice or a scale walk?"
+            % (mel["step_walk_count"], sample))
+    inst = review.get("instrument") or {}
+    if inst.get("active_bars") and inst.get("most_repeated_share", 0) >= 0.4:
+        out.append(
+            "%.0f%% of active instrument bars repeat one bar; does the second "
+            "voice have a motif that develops and a longer feature?"
+            % (100.0 * inst["most_repeated_share"]))
+    fin = review.get("final") or {}
+    if fin and fin.get("peak_in_last_line") is False:
+        out.append(
+            "The highest vocal note is at bar %s, not in the last line %s "
+            "(bars %s-%s); should the final vocal line carry the climax?"
+            % (fin.get("global_peak_bar"), fin.get("line"),
+               fin.get("start_bar"), fin.get("end_bar")))
+    if style_audit:
+        dropped = [row for row in style_audit
+                   if row.get("status") == "dropped"]
+        if dropped:
+            out.append(
+                "%d style row(s) are dropped from the score; what do the "
+                "render or arrangement supply for them?" % len(dropped))
+    return out
+
+
 def build_compact_report(m: dict, abc_path: str,
                          report_path: str | None = None) -> dict:
     """The one-page delivery report: mechanical facts, totals and reports."""
@@ -1802,6 +2048,10 @@ def build_compact_report(m: dict, abc_path: str,
 
     style_audit, style_audit_summary = _style_audit(
         brief, metrics, score_syllables)
+    review = json.loads(json.dumps(m.get("review") or {}))
+    review_questions = feel_review_questions(
+        review, (m.get("observations") or {}).get("repeated_line_pairs"),
+        m.get("duration"), style_audit) if review else []
     prosody = scan.get("prosody") or intake.get("prosody") or {}
     comp_meta = comp.get("meta") if isinstance(comp.get("meta"), dict) else {}
     waivers = []
@@ -1889,6 +2139,8 @@ def build_compact_report(m: dict, abc_path: str,
         "observations": metrics.get("observations"),
         "behavior": metrics.get("behavior"),
         "call_response_breakdown": metrics.get("call_response_breakdown"),
+        "review": review or None,
+        "review_questions": review_questions,
         "full_bar_rest_count": metrics.get("full_bar_rest_count"),
         "full_bar_rest_answered": metrics.get("full_bar_rest_answered"),
         "full_bar_answer_ratio": metrics.get("full_bar_answer_ratio"),
@@ -1947,6 +2199,8 @@ def print_compact(m: dict, path: str) -> None:
             print(line)
         for line in plan_card_lines(m):
             print(line)
+        for line in review_card_lines(m):
+            print(line)
         return
     print(f"FILE {path}")
     if am.get("available") and (am.get("errors") or am.get("warnings")):
@@ -1971,6 +2225,8 @@ def print_compact(m: dict, path: str) -> None:
     for line in waived_target_lines(m):
         print(line)
     for line in plan_card_lines(m):
+        print(line)
+    for line in review_card_lines(m):
         print(line)
 
 

@@ -77,6 +77,23 @@ them. None is a required template, and none sets a bar count for the song.
 bar rhythms that fit each sung bar's syllable count (2/4 and 4/4); it writes
 only the printed menu unless `-o` is given. Both are optional.
 
+### Phrase review: hook first, then vary the tail
+
+The melody mirror is `author_fill.py --check`. It prints `[phrase review]`
+after validating the cells (report only, exit 0):
+
+- within-line moves: repeated note, step and leap shares, plus big leaps;
+- `step-walk` lines: at least five notes, no repeated note and no leap of five
+  semitones or more;
+- returning lyric pairs: positional pitch similarity, with pairs below `0.35`
+  flagged `return changed too far; keep the hook, vary the tail`.
+
+Write the small hook before filling every line. A short shape with a repeated
+note, a deliberate jump and a clear landing is easier to remember than a long
+walk through the scale. When a lyric line returns, keep its opening/head
+recognizable and change the tail, ornament or cadence. A different tune for
+the returning stanza breaks the memory point as surely as a photocopy.
+
 ## Gates and measures
 
 The gate policy is in `references/gates.md`; the craft measures are in
@@ -167,7 +184,15 @@ With the vocal cell `5:.5 b6:.5 r:1` in a 2/4 bar, `vocal_gaps` places the
 half-bar `answer` cell only inside the explicit one-beat rest span, pads the
 instrument bar with rests so it sums to 2 beats, and never writes a note over
 a sung syllable. If the cell is longer than the gap, `write_ins.py` stops and
-names the section, line, bar, gap beats and cell beats.
+names the section, line, bar, gap beats and cell beats. Add `gap_min` or
+`gap_max` (beats) to a `vocal_gaps` rule to skip gaps outside that range; a
+section with no eligible span fails naming the bounds.
+
+A cell can hold up to eight bars: `{"cell": "feature", "on": "all",
+"density": 4}` on an 8-bar interlude plays that whole phrase once instead of
+looping a two-bar cell. `write_ins.py` prints an instrument summary at the end
+(active bars, distinct bar strings, most repeated share, longest active run);
+use it to see a repeated answer before compiling.
 
 The inspector reports full-bar rest answers and in-bar gap answers separately
 (`full_bar_answer_ratio`, `in_bar_gap_answer_ratio`) plus `ins_under_vocal`;

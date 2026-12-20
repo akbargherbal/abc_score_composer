@@ -63,6 +63,10 @@ and never block a package:
   comparison, variety, pace and target edits;
 - leap locations, suspected octave markers, rest/rhythm/repeated-line
   observations, full-bar rest answers and in-bar gap answers;
+- the compact report's `review` block and `review_questions` and the audit's
+  `REVIEW (questions, not gates)` list: ceiling use, line-gap air,
+  returning-line similarity, step-walk lines, instrument repetition,
+  final-line peak and dropped style rows;
 - prosody weights, metre match and rhythm settings;
 - waivers. A recorded waiver is shown as a note; a missing waiver is never a
   failure;
@@ -93,11 +97,16 @@ zip. The slot lists live in `references/package.md`.
 
 ## One optional review pass
 
-After compile, validate and audit, the composer may read the compact report and
-audit observations and write a short plain note in `16_work/revision.md`
-(what it saw, what it changed, what it left alone and why). Rerun affected tools
-only for hard mechanical errors; do not re-edit notes to raise a numeric row.
-The note is optional and never blocks packaging; no report row is a repair order.
+After compile, validate and audit, the composer should read the compact
+report's `review` block / `review_questions` and the audit's
+`REVIEW (questions, not gates)` list and answer them in plain words. If a
+question points to a real musical problem (no air, lost hook, repeated
+instrument bar, non-final peak), reopen the station that owns it; otherwise
+write a short plain note in `16_work/revision.md` (what it saw, what it
+changed, what it left alone and why). Rerun affected tools only for hard
+mechanical errors after the change; do not re-edit notes to raise a numeric
+row. The questions are optional reports and the note never blocks packaging;
+no report row is a repair order.
 
 `--allow-craft` and `--require-craft` are accepted as no-ops for old callers
 and print one deprecation line. They do not change the result.

@@ -35,22 +35,29 @@ Schema::
       }
     }
 
-A cell is one or two bar strings (list or ``|``-separated).  For full-bar
-placement every bar must sum to the meter's bar length.  A short cell may be
-shorter than one bar only when used with ``on: "vocal_gaps"``: it is placed
-inside an explicit rest span in a sung vocal bar, never over a sung syllable.
-Degree tokens use the engine notation (``1``, ``b3``, ``5-``); rest tokens are
-``r:beats``.  ``on`` modes are ``all``, ``instrumental``, ``line_ends``,
-``line_heads``, ``none`` and ``vocal_gaps``.  ``line_ends`` means the whole
-last sung bar (not just a rest inside it).  Density 1-4 limits eligible bars
-in each four-bar block for ``all``/``instrumental``, consecutive line-edge
-bars for ``line_ends``/``line_heads``, or gap spans per four-bar block for
-``vocal_gaps``.  Optional ``rest_bars`` are 1-based bar numbers inside that
-section to leave as full-bar rests.
+A cell is one to eight bar strings (list or ``|``-separated).  For full-bar
+placement every bar must sum to the meter's bar length.  An 8-bar cell with
+``on: "all"`` and density 4 fills an 8-bar interlude as one through-composed
+phrase.  A short cell may be shorter than one bar only when used with
+``on: "vocal_gaps"``: it is placed inside an explicit rest span in a sung
+vocal bar, never over a sung syllable.  Degree tokens use the engine notation
+(``1``, ``b3``, ``5-``); rest tokens are ``r:beats``.  ``on`` modes are
+``all``, ``instrumental``, ``line_ends``, ``line_heads``, ``none`` and
+``vocal_gaps``.  ``line_ends`` means the whole last sung bar (not just a rest
+inside it).  Density 1-4 limits eligible bars in each four-bar block for
+``all``/``instrumental``, consecutive line-edge bars for
+``line_ends``/``line_heads``, or gap spans per four-bar block for
+``vocal_gaps``.  A ``vocal_gaps`` rule may add ``gap_min`` and/or ``gap_max``
+(positive beats) to choose only spans in that length range; smaller or larger
+gaps are skipped before density selection.  Optional ``rest_bars`` are 1-based
+bar numbers inside that section to leave as full-bar rests.
 
 Run after ``author_fill.py`` and before ``compile_abc.py``.  Idempotent.
 Before overwriting ``fill.json`` the previous fill is copied to
-``16_work/history/fill.before_ins.json``.
+``16_work/history/fill.before_ins.json``.  Both a real run and ``--dry-run``
+end with an instrument summary: active bars, distinct bar strings, the share
+of active bars using the most repeated bar string, and the longest run of
+consecutive active bars.
 """
 from __future__ import annotations
 
@@ -143,13 +150,14 @@ def parse_cell(value, name, maqam, meter_beats):
             raw_bars.extend(item.split("|"))
     else:
         raise InsError(
-            "cell %r must be one or two bar strings (list or '|'-separated)" % name)
+            "cell %r must be one to eight bar strings (list or '|'-separated)"
+            % name)
     bars = [b.strip() for b in raw_bars]
     if not bars or any(not b for b in bars):
         raise InsError("cell %r has an empty bar" % name)
-    if len(bars) > 2:
+    if len(bars) > 8:
         raise InsError(
-            "cell %r has %d bars; a cell is one or two bar strings"
+            "cell %r has %d bars; a cell may have at most eight bar strings"
             % (name, len(bars)))
     allowed = set(MAQAM.get(maqam, []))
     out = []
@@ -303,6 +311,100 @@ def vocal_gap_spans(rows, bars):
     return spans
 
 
+def _gap_bound(rule: dict, key: str, sid: str):
+    value = rule.get(key)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise InsError(
+            "section %r %s must be a positive number of beats" % (sid, key))
+    try:
+        beats = Fraction(str(value))
+    except (ValueError, ZeroDivisionError):
+        raise InsError(
+            "section %r %s must be a positive number of beats" % (sid, key))
+    if beats <= 0:
+        raise InsError(
+            "section %r %s must be a positive number of beats" % (sid, key))
+    return beats
+
+
+def eligible_gap_spans(rows, bars, rule: dict, sid: str):
+    """Rest spans inside sung bars, filtered by optional gap_min/gap_max."""
+    spans = vocal_gap_spans(rows, bars)
+    lo = _gap_bound(rule, "gap_min", sid)
+    hi = _gap_bound(rule, "gap_max", sid)
+    if lo is not None and hi is not None and lo > hi:
+        raise InsError(
+            "section %r gap_min %s is greater than gap_max %s"
+            % (sid, fmt_beats(lo), fmt_beats(hi)))
+    if lo is None and hi is None:
+        return spans
+    return [span for span in spans
+            if (lo is None or span[2] >= lo) and (hi is None or span[2] <= hi)]
+
+
+def select_gap_spans(rows, bars, rule: dict, sid: str):
+    """Pick up to density eligible gap spans from each four-bar block."""
+    spans = eligible_gap_spans(rows, bars, rule, sid)
+    bounds = []
+    if rule.get("gap_min") is not None:
+        bounds.append("gap_min %s" % rule["gap_min"])
+    if rule.get("gap_max") is not None:
+        bounds.append("gap_max %s" % rule["gap_max"])
+    if not spans:
+        tail = (" matching " + " ".join(bounds)) if bounds else ""
+        raise InsError(
+            "section %r has no explicit vocal rest spans inside sung bars for "
+            "on 'vocal_gaps'%s; write r:<beats> rests in the melody cell, "
+            "widen gap_min/gap_max, or choose another 'on' mode" % (sid, tail))
+    blocks: dict[int, list] = {}
+    for span in spans:
+        blocks.setdefault(span[0] // 4, []).append(span)
+    selected = []
+    for key in sorted(blocks):
+        selected.extend(blocks[key][:int(rule["density"])])
+    return selected
+
+
+def instrument_summary(ins_by_section: dict) -> dict:
+    """Report-only repetition summary over non-rest instrument bar strings."""
+    active = []
+    for _sid, bars in ins_by_section.items():
+        active.extend(str(bar).strip() for bar in bars if str(bar).strip() != "rest")
+    counts: dict[str, int] = {}
+    for text in active:
+        counts[text] = counts.get(text, 0) + 1
+    top = max(counts.values()) if counts else 0
+    top_text = max(counts, key=counts.get) if counts else None
+    longest = run = 0
+    for _sid, bars in ins_by_section.items():
+        run = 0
+        for bar in bars:
+            if str(bar).strip() == "rest":
+                run = 0
+            else:
+                run += 1
+                longest = max(longest, run)
+    return {
+        "active_bars": len(active),
+        "distinct_bars": len(counts),
+        "most_repeated_count": top,
+        "most_repeated_share": round(top / len(active), 3) if active else 0.0,
+        "most_repeated_bar": top_text,
+        "longest_active_run": longest,
+    }
+
+
+def print_instrument_summary(summary: dict, prefix: str = "[ins]") -> None:
+    print("%s instrument summary: %d active bar(s), %d distinct bar string(s), "
+          "most repeated %d (%.0f%%), longest active run %d bar(s)"
+          % (prefix, summary["active_bars"], summary["distinct_bars"],
+             summary["most_repeated_count"],
+             100.0 * summary["most_repeated_share"],
+             summary["longest_active_run"]))
+
+
 def validate_spec(spec, sk, maqam, meter_beats, fill=None):
     if not isinstance(spec, dict):
         raise InsError("ins.json must be a JSON object")
@@ -357,11 +459,12 @@ def validate_spec(spec, sk, maqam, meter_beats, fill=None):
         ins = ["rest"] * n
         rows = fill_map.get(sid) or []
         for rule in section_rules(smap[sid], sid):
-            unknown = sorted(set(rule) - {"cell", "on", "density", "rest_bars"})
+            unknown = sorted(set(rule) - {
+                "cell", "on", "density", "rest_bars", "gap_min", "gap_max"})
             if unknown:
                 raise InsError(
                     "section %r rule has unknown key(s): %s; accepted keys: "
-                    "cell, on, density, rest_bars"
+                    "cell, on, density, rest_bars, gap_min, gap_max"
                     % (sid, ", ".join(unknown)))
             if "cell" not in rule:
                 raise InsError("section %r rule is missing 'cell'" % sid)
@@ -380,6 +483,13 @@ def validate_spec(spec, sk, maqam, meter_beats, fill=None):
                 raise InsError(
                     "section %r density must be an integer 1-4" % sid)
             on = rule["on"]
+            if rule.get("gap_min") is not None or rule.get("gap_max") is not None:
+                if on != "vocal_gaps":
+                    raise InsError(
+                        "section %r gap_min/gap_max are only accepted with "
+                        "on 'vocal_gaps'" % sid)
+                _gap_bound(rule, "gap_min", sid)
+                _gap_bound(rule, "gap_max", sid)
             if on == "vocal_gaps":
                 names = cells[rule["cell"]]
                 totals = cell_totals[rule["cell"]]
@@ -392,20 +502,8 @@ def validate_spec(spec, sk, maqam, meter_beats, fill=None):
                     raise InsError(
                         "section %r fill has %d rows but skeleton has %d bars"
                         % (sid, len(rows), n))
-                spans = vocal_gap_spans(rows, bars)
-                if not spans:
-                    raise InsError(
-                        "section %r has no explicit vocal rest spans inside "
-                        "sung bars for on 'vocal_gaps'; write r:<beats> rests "
-                        "in the sung melody cells or choose another 'on' mode"
-                        % sid)
                 cell_beats = totals[0]
-                blocks = {}
-                for span in spans:
-                    blocks.setdefault(span[0] // 4, []).append(span)
-                selected = []
-                for key in sorted(blocks):
-                    selected.extend(blocks[key][:int(rule["density"])])
+                selected = select_gap_spans(rows, bars, rule, sid)
                 used_bars = set()
                 for bi, start, gap_beats, line_id in selected:
                     if bi in used_bars:
@@ -531,13 +629,7 @@ def main():
                     spec["sections"][sid], sid), 1):
                 on = rule["on"]
                 if on == "vocal_gaps":
-                    spans = vocal_gap_spans(rows, bars)
-                    blocks = {}
-                    for span in spans:
-                        blocks.setdefault(span[0] // 4, []).append(span)
-                    selected = []
-                    for key in sorted(blocks):
-                        selected.extend(blocks[key][:int(rule["density"])])
+                    selected = select_gap_spans(rows, bars, rule, sid)
                     chosen = []
                     for bi, _start, _gap, _line in selected:
                         if bi not in chosen:
@@ -571,6 +663,7 @@ def main():
                 print(f"  rule {ridx}: cell {rule['cell']!r} on {on!r} "
                       f"density {rule['density']} -> "
                       + (", ".join(labels) if labels else "no bars"))
+        print_instrument_summary(instrument_summary(resolved), "[dry-run]")
         return
 
     stats = {}
@@ -597,6 +690,7 @@ def main():
               ensure_ascii=False, indent=1)
     print("[ins] wrote instrument bars: " + ", ".join(
         "%s %d/%d" % (k, v, len(fill["fill"][k])) for k, v in stats.items()))
+    print_instrument_summary(instrument_summary(resolved))
 
 
 if __name__ == "__main__":
