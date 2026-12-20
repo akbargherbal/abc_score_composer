@@ -158,6 +158,12 @@ are observation-only in 0.3.17: there is no default number and the report
 never marks them `below`. A declared number is measured and printed as an
 observation. Do not add notes to raise a number; see `references/style_targets.md`.
 
+Every `style.txt` phrase needs one honest row in `style_terms`; use
+`adapted` with `why` or `dropped` with `why` and `replaced_by` when the score
+does not deliver the word literally, and never mark `kept` to pass the gate.
+After the score, `report.json` `style_audit` places each row beside measured
+behavior; see `references/style_targets.md`.
+
 Craft cards are short behavior standards: eight cards in
 `assets/craft_cards.json` print with `craft_cards.py show <id>` (melody cards
 also print in `sketch_melody.py`). Each has a 2-4 bar witness, what to notice,

@@ -83,7 +83,10 @@ Did the score follow the brief, the mechanical gates and the card answers?
 Quote what is there or state what is missing. Read `16_work/craft_decisions.json`
 when present. Report answered cards, unanswered cards and deliberate
 deviations with their written reasons. Never call a deliberate deviation a
-rule break. If the record is absent, say so; do not invent an answer.
+rule break. If the record is absent, say so; do not invent an answer. When
+`report.json` has `style_audit`, read it and quote any `kept` claim the score
+does not deliver (for example `kept_non_notatable`) beside the measured value;
+call it a mismatch in the report, never a rule break or gate.
 
 ### Craft / generic tells
 

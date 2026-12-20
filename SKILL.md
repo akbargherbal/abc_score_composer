@@ -2,10 +2,10 @@
 name: abc-score-writer
 version: "0.3.16"
 description: >-
-  Compose a two-voice Arabic song score from lyrics and style. The model
-  chooses form, melody, rhythm and second voice; Python counts, formats and
-  checks notation, maqam and abc2midi. Use for any score, melody, song or
-  .abc file; full review adds paper files. Not for SheetSage2 or audio.
+  Compose a two-voice Arabic song from lyrics and style. The model chooses
+  form, melody, rhythm and second voice; Python counts, formats and checks
+  notation, maqam and abc2midi. Use for any song, melody or .abc request;
+  full review adds paper files. Not for SheetSage2 or audio.
 ---
 
 # ABC Score Writer
@@ -44,16 +44,18 @@ Every song lives in one folder. Run the steps in order.
    ```
 
    Use the owner's numbers; 2/4 at 72 BPM, 60–150 BPM is only an example.
-   `paper.py init <song-dir>` and `paper.py add brief --role <role> --text
-   <line>` create/append optional paper files (`references/paper.md`).
+   `paper.py init <song-dir>` and `paper.py add brief` create/append optional
+   paper files (`references/paper.md`).
    `brief.json`: `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
    (`min_seconds`, `max_seconds`, `ceiling_seconds`, `natural_seconds`,
    `bar_budget`), `spine`, `lines` (`id`, `role`, `text`), `targets`,
    `style_terms` rows (`term`/`terms`, `status` kept/adapted/scheduled/dropped,
    `target`, `where`, `why`, `replaced_by`; four behavior keys are
-   observation-only; every row needs `where` or `why`), `assumed` +
-   `assumptions` (`field`, `value`, `why`). Choose meter/tempo from poem and
-   style (2/4 normal, 4/4 valid; use `meter`, never `metre`).
+   observation-only; every row needs `where` or `why`; name every `style.txt`
+   phrase honestly, adapting or dropping with what is delivered instead of
+   marking `kept` to pass a gate), `assumed` + `assumptions` (`field`,
+   `value`, `why`). Choose meter/tempo from poem and style (2/4 normal, 4/4
+   valid; use `meter`, never `metre`).
    `ceiling_seconds` is the one hard ceiling; a failed fit prints one `TRADE`
    card: widen range, longer ceiling, or priced lines.
 
@@ -69,8 +71,8 @@ Every song lives in one folder. Run the steps in order.
    Run `craft_cards.py init <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
    `arrangement_options.json` lists `poem`, `poem_interludes` and
-   `poem_breath` (one priced full-bar vocal rest after 8+ sung bars of each
-   verse/chorus). Write `arrangement.json`: `sections` (`id`, `name`, `kind`,
+   `poem_breath` (one priced full-bar vocal rest per long verse/chorus). Write
+   `arrangement.json`: `sections` (`id`, `name`, `kind`,
    `cue`, `lines` as `[first,last]` + `line_bars` map keyed by every line id,
    or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`,
    `max_seconds`. A line below its floor needs `"trade": {"kind":
@@ -84,7 +86,7 @@ Every song lives in one folder. Run the steps in order.
    `apply` validates, re-tags `lyrics_working.txt`, checks words, scans and
    writes `form_plan.json`, `budget.json`, `intake.json`,
    `blueprint_skeleton.json`, trade and tempo. Update `style_terms`/targets to
-   arranged section names. Fallback: `intake_lyrics.py --in
+   arranged names. Fallback: `intake_lyrics.py --in
    <song-dir>/lyrics_working.txt -o <song-dir>/intake.json --skeleton
    <song-dir>/blueprint_skeleton.json --default-form`.
 
@@ -94,9 +96,9 @@ Every song lives in one folder. Run the steps in order.
    cell with rests, returned-line advice; writes no `melody.json`. Run
    `craft_cards.py show bar_rhythm changed_return short_syllabic_values
    pitch_motion`; answer in the record before writing. Optional raw material:
-   `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json`, and
-   `sketch_melody.py --song-dir <song-dir> --seeds` for two labeled phrase
-   seeds (copy, bend or ignore; not templates). Write `melody.json`
+   `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
+   `sketch_melody.py --song-dir <song-dir> --seeds` (two labeled seeds; copy,
+   bend or ignore). Write `melody.json`
    (`schema: "melody/2"`): `rhythm_cells` map name -> cell string (one
    duration per sung pitch group, `|` between bars, `r:<beats>` rest; every
    bar sums to meter); each bar makes its own rhythm where words allow; a
@@ -141,21 +143,24 @@ Every song lives in one folder. Run the steps in order.
      --max-seconds 300 --maqam <maqam> --brief <song-dir>/brief.json
    ```
 
-   `write_ins.py` checks maqam, bar sums and final outro rest. 
+   `write_ins.py` checks maqam, bar sums and final outro rest.
    `validate_and_inspect.py` writes compact `report.json` (leaps, observations,
-   `bars` and `file_bars`); `audit_score.py` prints HARD rows and observation
-   bands (fix HARD; bands are advice, not laws).
+   `bars`, `file_bars`, `style_audit`); `audit_score.py` prints HARD rows and
+   observation bands (fix HARD; bands are advice, not laws).
 
-6. Review before packaging. Read `report.json` and audit observations. Write
-   an optional plain `16_work/revision.md`: what you saw, changed, left alone
-   and why. Rerun affected tools within three passes. Never blocks packaging;
-   no report row is a gate.
+6. Review before packaging. Fix hard mechanical errors from compile and
+   `validate_and_inspect.py --strict`; write an optional plain
+   `16_work/revision.md` for musical choices. Do not re-edit notes to raise a
+   numeric row; craft and style rows are mirrors for the owner and judge.
+   Never blocks packaging; no report row is a gate.
 
 7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
    `import`/`record --out` appends), then
    `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`
-   and report its absolute path. Slots: `references/package.md`. After
-   packaging (single-agent/claude.ai), follow `references/judge.md` and write `judge.md` beside `out.zip`; read-only owner advice, never blocks delivery or done, never passed to composer. Passing mechanics is not acceptance.
+   and report its absolute path. After packaging (single-agent/claude.ai),
+   use `references/judge.md`; write `judge.md` beside `out.zip`.
+   Passing mechanics is not acceptance; never blocks delivery or done, never
+   passed to composer.
 
 ## Worked half-line
 

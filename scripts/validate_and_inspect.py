@@ -1574,7 +1574,7 @@ def write_craft(path: str, m: dict) -> None:
         f.write("\n")
 
 
-def craft_card_lines(m: dict) -> list[str]:
+def craft_card_lines(m: dict, composer: bool = False) -> list[str]:
     """The craft block that follows the notation headline."""
     craft = m.get("craft") or {}
     if not craft.get("checked"):
@@ -1583,7 +1583,10 @@ def craft_card_lines(m: dict) -> list[str]:
     for row in craft.get("tests") or []:
         label = str(row.get("test"))
         status = str(row.get("status", "")).upper()
-        out.append(f"CRAFT {label:<13} {status:<6} {row.get('detail', '')}")
+        detail = str(row.get("detail", ""))
+        if composer:
+            detail = re.sub(r"\s*\(target[^)]*\)", "", detail)
+        out.append(f"CRAFT {label:<13} {status:<6} {detail}")
     summary = craft.get("summary") or {}
     out.append("CRAFT "
                f"{summary.get('pass', 0)} pass / "
@@ -1647,6 +1650,71 @@ def _compact_skill_version() -> str:
     except OSError:
         pass
     return "unknown"
+
+
+STYLE_NON_NOTATABLE = ("massive choir", "microtonal", "backing vocals",
+                        "choir", "symphonic metal", "electric oud",
+                        "rhythm guitar")
+
+
+def _style_audit(brief: dict, metrics: dict, score_syllables) -> tuple[list, str]:
+    """Put each style row beside the measured behavior fields (report only)."""
+    mel = metrics.get("melisma") or {}
+    if isinstance(mel, dict):
+        rate = mel.get("rate")
+        m_notes = mel.get("notes")
+        m_syl = mel.get("syllables")
+    else:
+        rate, m_notes, m_syl = mel, None, None
+    if rate is None and score_syllables:
+        vnotes = metrics.get("vocal_notes")
+        if vnotes is not None:
+            rate = round(float(vnotes) / float(score_syllables), 3)
+            m_notes, m_syl = vnotes, score_syllables
+    cr = metrics.get("call_response_breakdown") or {}
+    measured = {
+        "melisma_rate": rate,
+        "melisma_notes": m_notes,
+        "melisma_syllables": m_syl,
+        "chorus_lift": metrics.get("chorus_lift"),
+        "call_response": {
+            "full_bar_answer_ratio": cr.get("full_bar_answer_ratio",
+                                            metrics.get("full_bar_answer_ratio")),
+            "in_bar_gap_answer_ratio": cr.get("in_bar_gap_answer_ratio",
+                                              metrics.get("in_bar_gap_answer_ratio")),
+        },
+        "ins_under_vocal": metrics.get("ins_under_vocal",
+                                       metrics.get("under_vocal_share")),
+    }
+    declared = brief.get("targets") if isinstance(brief.get("targets"), dict) else {}
+    out = []
+    kept = notes = 0
+    for row in brief.get("style_terms") or []:
+        if not isinstance(row, dict):
+            continue
+        names = row.get("terms") if isinstance(row.get("terms"), list) else []
+        if isinstance(row.get("term"), str):
+            names = list(names) + [row.get("term")]
+        names = [str(n) for n in names if isinstance(n, str) and n.strip()]
+        status = str(row.get("status") or "")
+        target = row.get("target")
+        item = {
+            "terms": names,
+            "status": status,
+            "declared_target": target,
+            "declared_value": declared.get(target) if target else None,
+            "measured": json.loads(json.dumps(measured)),
+        }
+        if status == "kept":
+            kept += 1
+            low = " ".join(names).lower()
+            if any(word in low for word in STYLE_NON_NOTATABLE):
+                item["claim_note"] = "kept_non_notatable"
+                notes += 1
+        out.append(item)
+    summary = (f"{len(out)} style row(s); {kept} kept; "
+               f"{notes} claim note(s)")
+    return out, summary
 
 
 def build_compact_report(m: dict, abc_path: str,
@@ -1719,6 +1787,8 @@ def build_compact_report(m: dict, abc_path: str,
         scan_syllables_total = sum(
             len(row.get("syllables") or []) for row in scan_lines)
 
+    style_audit, style_audit_summary = _style_audit(
+        brief, metrics, score_syllables)
     prosody = scan.get("prosody") or intake.get("prosody") or {}
     comp_meta = comp.get("meta") if isinstance(comp.get("meta"), dict) else {}
     waivers = []
@@ -1797,6 +1867,8 @@ def build_compact_report(m: dict, abc_path: str,
         "craft_summary": summarise(craft_rows) if craft_rows else {
             "pass": 0, "below": 0, "waived": 0},
         "targets": target_rows,
+        "style_audit": style_audit,
+        "style_audit_summary": style_audit_summary,
         "prosody": prosody,
         "waivers": waivers,
         "notes": notes,
@@ -1856,7 +1928,7 @@ def print_compact(m: dict, path: str) -> None:
             print(dur)
         for item in proven:
             print(item)
-        for line in craft_card_lines(m):
+        for line in craft_card_lines(m, composer=True):
             print(line)
         for line in waived_target_lines(m):
             print(line)
@@ -1881,7 +1953,7 @@ def print_compact(m: dict, path: str) -> None:
         print(rng)
     for item in proven:
         print(item)
-    for line in craft_card_lines(m):
+    for line in craft_card_lines(m, composer=True):
         print(line)
     for line in waived_target_lines(m):
         print(line)
@@ -1979,7 +2051,7 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
                   f"line-lengths {cm.get('line_lengths')}  "
                   f"breath-misses {cm.get('breath_misses')}")
             print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]) if craft.get("flags") else "CRAFT OK")
-        for line in craft_card_lines(m):
+        for line in craft_card_lines(m, composer=True):
             print(line)
         var = m.get("variety") or {}
         if var:

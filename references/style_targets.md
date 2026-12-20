@@ -14,8 +14,22 @@ section, or drops it with a reason and a replacement. The code table in
 | backing vocals / choir | — | — | — | two voices cannot carry it; schedule, adapt or drop it and say why |
 | microtonal | — | — | — | the score is 12-tone; adapt or drop it and say why |
 
-These four behavior keys are **observation-only** in 0.3.16: there is no default
-number and the report never marks them `below`. A `kept` row may name a
+These four behavior keys are **observation-only** in 0.3.17: there is no default
+number and the report never marks them `below`. Every `style.txt` phrase needs
+one honest row; `adapted` or `dropped` with what is delivered is normal, and do
+not mark a word `kept` just to satisfy the coverage gate. Minimal honest rows:
+
+```json
+{"term": "massive choir", "status": "dropped",
+ "why": "two voices cannot carry a choir", "replaced_by": "instrument answer line"}
+{"term": "melismatic", "status": "adapted", "target": "melisma",
+ "why": "short turns on line endings carry the ornament"}
+```
+
+After the score, `report.json` carries `style_audit`: each row beside the
+measured `melisma_rate`, `chorus_lift`, `call_response` ratios and
+`ins_under_vocal`, with `claim_note: "kept_non_notatable"` for a kept word the
+score cannot represent. It is a mirror for the judge and owner, not a gate. A `kept` row may name a
 behavior key without a number in `targets`; if a number is supplied it is still
 measured and reported as an observation. The model is never asked to add notes
 to raise a target. `check-brief` rejects an unknown key, a value outside the

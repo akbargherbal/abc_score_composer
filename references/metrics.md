@@ -94,7 +94,10 @@ The default intake does not build or print the full card.
 the skill version, source sha256, mechanical `ok`/`errors`, duration and tempo,
 bar count, line and syllable totals beside the scan, the real `word_table`,
 the five craft rows as `pass`/`below`, declared style targets as observation
-rows (no default target or `below` verdict on the four behavior keys), the
+rows (no default target or `below` verdict on the four behavior keys),
+`style_audit`/`style_audit_summary` (each style row beside measured behavior
+values, with a `kept_non_notatable` note when a kept word cannot be represented;
+report only), the
 scan's `prosody` summary, `leap_report`, `observations`, `behavior`
 (repeat/step/leap shares, notes per beat, median note length, rests, bar
 rhythms, under-vocal share, verse/chorus medians and density), and the
@@ -188,6 +191,11 @@ default card shows none of them.
 | `tempo_table` | Every tempo in the requested range at `bars_needed` with its cost. | bars, seconds, fit, syllables/bar, beats/syllable, recommended | — | derived | The slowest fitting tempo is marked recommended; it never changes the words or the ceiling. |
 
 ## Structural thresholds
+
+These thresholds are **owner/judge reference mirrors**, not composer writing
+goals. The default composer card prints plain measured counts and words without
+the threshold numbers; the JSON report keeps the detailed rows for the owner
+and judge. Do not re-edit notes to raise a measured row.
 
 | Threshold | What it measures | Formula | Band | Source | Note |
 |---|---|---|---|---|---|

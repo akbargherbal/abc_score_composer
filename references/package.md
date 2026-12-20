@@ -61,7 +61,8 @@ report, or wherever `--compact-out PATH` names it. It carries:
 - the real `word_table` rows and `word_table_summary`;
 - the five `craft` rows as `pass` / `below` (or `waived`);
 - declared style targets as observation rows (the four behavior keys have no
-  default target and no `below` verdict);
+  default target and no `below` verdict), plus `style_audit` and
+  `style_audit_summary` beside measured behavior (report only);
 - the scan's `prosody` summary;
 - `leap_report` (leaps, suspected octave markers, locations), `observations`
   (rests, bar rhythms, repeated-line pairs, second-voice cells, interlude
