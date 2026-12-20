@@ -23,8 +23,13 @@ def load_cards(path: str = CARDS) -> dict:
     return data
 
 
+def _when(card: dict) -> str:
+    when = str(card.get("when") or "writing").strip()
+    return when if when.startswith("before ") else "before " + when
+
+
 def render(card: dict) -> str:
-    out = [f"CRAFT CARD {card['id']} — {card['name']} (before {card.get('when', 'writing')})"]
+    out = [f"CRAFT CARD {card['id']} — {card['name']} ({_when(card)})"]
     for row in card.get("witness") or []:
         label = f" [{row['label']}]" if row.get("label") else ""
         out.append(f"  bar {row.get('bar', '?')}{label}: vocal {row.get('vocal', '-')} | ins {row.get('ins', '-')}")
@@ -40,13 +45,35 @@ def main(argv=None) -> int:
     p_show = sub.add_parser("show", help="print named card(s)")
     p_show.add_argument("ids", nargs="+")
     p_list = sub.add_parser("list", help="list card ids and names")
+    p_init = sub.add_parser("init", help="create the empty decision record")
+    p_init.add_argument("--song-dir", required=True)
     a = ap.parse_args(argv)
     data = load_cards()
     by_id = {c["id"]: c for c in data["cards"]}
     if a.cmd == "list":
         for c in data["cards"]:
-            print(f"{c['id']}: {c['name']} (before {c.get('when', 'writing')})")
+            print(f"{c['id']}: {c['name']} ({_when(c)})")
         print("Craft cards are expected standards; write one reason if you depart.")
+        return 0
+    if a.cmd == "init":
+        work = os.path.join(a.song_dir, "16_work")
+        path = os.path.join(work, "craft_decisions.json")
+        if os.path.exists(path):
+            print(path)
+            return 0
+        os.makedirs(work, exist_ok=True)
+        record = {
+            "answers": [
+                {"card": c["id"], "question": c.get("question", ""),
+                 "answer": "", "where": ""}
+                for c in data["cards"]
+            ],
+            "deviations": [],
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(record, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(path)
         return 0
     for cid in a.ids:
         if cid not in by_id:

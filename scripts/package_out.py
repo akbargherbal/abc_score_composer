@@ -303,6 +303,25 @@ def report_reason(song_dir: str) -> str | None:
     return None
 
 
+
+def craft_record_reason(song_dir: str) -> str | None:
+    """Parse a present craft_decisions.json; never gate answers or reasons."""
+    path = os.path.join(song_dir, "16_work", "craft_decisions.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        return (f"[craft_record] package_out: bad "
+                f"16_work/craft_decisions.json: {exc}")
+    if (not isinstance(data, dict) or not isinstance(data.get("answers"), list)
+            or not isinstance(data.get("deviations"), list)):
+        return ("[craft_record] package_out: "
+                "16_work/craft_decisions.json must be an object with list "
+                "'answers' and list 'deviations'")
+    return None
+
 def craft_reason(song_dir: str, allow: str | None) -> str | None:
     """Craft rows are reports in 0.3.11; they never block a package."""
     return None
@@ -342,6 +361,9 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             raise SystemExit(reason)
     # --allow-craft and --require-craft are retained as accepted no-ops for
     # old callers.  Craft results are measured and reported, never gates.
+    reason = craft_record_reason(song_dir)
+    if reason:
+        raise SystemExit(reason)
 
     provenance = os.path.join(song_dir, "provenance.json")
     if not os.path.isfile(provenance):

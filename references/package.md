@@ -125,7 +125,9 @@ and never blocks delivery. Passing mechanics is not acceptance.
 
 `--allow-craft` and `--require-craft` are accepted no-ops for old callers and
 print one deprecation line. Craft rows and style targets are reports; a
-`below` row never blocks a package.
+`below` row never blocks a package. When `16_work/craft_decisions.json`
+exists, packaging checks only JSON syntax and list `answers`/`deviations` and
+refuses malformed JSON; missing answers or cards are left to the judge.
 
 `15_trace.jsonl` records the mode, skill version, input hashes, gate results
 (`check_lyrics`, `check_brief`, `report`), every slot's size and sha256, and

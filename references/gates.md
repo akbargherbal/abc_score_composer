@@ -42,8 +42,10 @@ A tashkeel-only difference names the word but exits 0.
 ## Craft standards, judge advice and definition of done
 
 Mechanical gates block delivery. Craft cards (`assets/craft_cards.json`) are
-expected standards: the composer writes an answer or one departure reason in
-`16_work/craft_decisions.json`, but no tool gates a card answer or deviation.
+expected standards: the composer reads and answers the cards before writing,
+then records an answer or one departure reason in
+`16_work/craft_decisions.json`. `package_out.py` checks only JSON syntax and
+list shape of an existing record, never a missing answer or a reason.
 The judge page `judge.md` is read-only owner advice written after packaging,
 beside `out.zip` and outside the sealed zip; it offers no numeric score, grade
 or target, is never passed to the composer, and never blocks `package_out.py`,

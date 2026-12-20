@@ -161,9 +161,11 @@ observation. Do not add notes to raise a number; see `references/style_targets.m
 Craft cards are short behavior standards: eight cards in
 `assets/craft_cards.json` print with `craft_cards.py show <id>` (melody cards
 also print in `sketch_melody.py`). Each has a 2-4 bar witness, what to notice,
-what not to copy (SheetSage2 caveat) and one question. Answer the question or
-write one departure reason in `16_work/craft_decisions.json`, the optional
-work file:
+what not to copy (SheetSage2 caveat) and one question. `craft_cards.py init
+--song-dir <dir>` creates the record with all eight empty answer slots;
+read and answer the cards before writing the file they shape. Answer the
+question or write one departure reason in `16_work/craft_decisions.json`, the
+expected work file:
 
 ```json
 {"answers": [{"card": "breath_and_answer", "question": "...",
@@ -172,9 +174,12 @@ work file:
                  "reason": "the poem is a litany and repeats its cell on purpose"}]}
 ```
 
-No tool gates a missing answer or a deviation; the read-only judge reads this
-record and reports what is answered, missing or deliberately departed. The
-cards and answers are expected craft standards, not gates or note templates.
+No tool gates a missing answer or a deviation. When the file exists,
+`package_out.py` checks only that it is valid JSON with list `answers` and
+list `deviations`; it never demands an answer or judges a reason. The
+read-only judge reads the record and reports what is answered, missing or
+deliberately departed. The cards and answers are expected craft standards, not
+gates or note templates.
 
 ## 7. Merged verses
 
