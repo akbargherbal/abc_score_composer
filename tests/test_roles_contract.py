@@ -16,6 +16,8 @@ ROOT_DIR = "song-workspace/"
 COMPOSER = os.path.join(ROOT, "agents", "composer.md")
 INTERPRETER = os.path.join(ROOT, "agents", "interpreter.md")
 SONG = os.path.join(ROOT, "agents", "song.md")
+JUDGE = os.path.join(ROOT, "agents", "judge.md")
+ROLES_DOC = os.path.join(ROOT, "docs", "ROLES.md")
 ORDER = ["**Brief.**", "**Scan and budget.**",
          "**Arrange and build the skeleton.**", "**Write the melody.**",
          "**Fill, write the second voice and compile.**",
@@ -34,6 +36,8 @@ def test_template_zip_exists():
     assert ROOT_DIR + ".opencode/agents/song.md" in names, names
     assert ROOT_DIR + ".opencode/agents/composer.md" in names, names
     assert ROOT_DIR + ".opencode/agents/interpreter.md" in names, names
+    assert ROOT_DIR + ".opencode/agents/judge.md" in names, names
+    assert ROOT_DIR + ".opencode/skills/abc-score-writer/references/judge.md" in names
 
 
 def test_composer_keeps_the_default_loop_order():
@@ -95,3 +99,46 @@ def test_song_body_is_the_run_not_the_music():
     assert "status.json" in text
     assert "run.md" in text
     assert "do not compose" in text
+
+
+def test_composer_review_is_before_package_and_not_a_gate():
+    text = read(COMPOSER)
+    low = text.lower()
+    review = text.find("16_work/revision.md")
+    package = text.find("**Package.**")
+    assert review >= 0 and package > review
+    assert "never blocks packaging" in low
+    assert "no report row is a gate" in low
+    assert "required repair" not in low
+
+
+def test_judge_runs_after_verify_and_before_done():
+    text = read(SONG)
+    low = text.lower()
+    verify = low.find("song_state.py verify")
+    judge = low.find("spawn the `judge`")
+    done = low.find("song_state.py done")
+    assert verify >= 0 and judge > verify and done > judge
+    assert "judge.md" in text
+    assert "judge failure never undoes delivery" in text.lower()
+    assert "never pass `judge.md` to the composer" in text.lower()
+    assert "judge" in read(ROLES_DOC).lower()
+    assert "judge.md" in read(ROLES_DOC)
+
+
+def test_composer_never_reads_the_judge_page():
+    low = read(COMPOSER).lower()
+    assert "never read `judge.md`" in low
+    assert "passing mechanics is not acceptance" in low
+    assert "judge.md" in low
+
+
+def test_judge_card_is_read_only_owner_advice():
+    text = read(JUDGE)
+    low = text.lower()
+    for phrase in ("read-only", "judge.md", "beside `out.zip`",
+                   "compliance", "craft / generic tells", "ear / render",
+                   "score fact", "likely ear", "needs ear",
+                   "at most three listening checks", "choice or default",
+                   "no overall score", "never goes back to the composer"):
+        assert phrase in low, phrase

@@ -224,7 +224,7 @@ def package_zip_bytes(root: str) -> int:
     root = os.path.abspath(root)
     skip_dirs = {".git", "dist", "docs", "skills", "__pycache__", ".pytest_cache",
                  ".opencode", "node_modules", ".venv", "local_workspace",
-                 "sessions", "runs"}
+                 "sessions", "runs", "datasets"}
     tmp = tempfile.mkdtemp(prefix="abc_pkg_")
     try:
         zpath = os.path.join(tmp, "package.zip")

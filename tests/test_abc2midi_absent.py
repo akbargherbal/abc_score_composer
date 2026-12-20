@@ -38,6 +38,11 @@ def test_the_card_prints_the_not_checked_line():
     assert "abc2midi not checked" in p.stdout
 
 
+def test_no_development_vm_path_is_hardcoded():
+    source = open(INSPECT, encoding="utf-8").read()
+    assert "/tmp/opencode/abcmidi" not in source
+
+
 def test_a_present_binary_that_reports_an_error_is_still_hard(tmp_path):
     fake = tmp_path / "abc2midi"
     fake.write_text("#!/bin/sh\necho 'Error: bar 3 has the wrong length'\n",

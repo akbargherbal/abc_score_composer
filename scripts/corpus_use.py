@@ -8,6 +8,7 @@ writes a provenance receipt.  It never warns about similarity and never blocks a
 score.
 
 Usage:
+    python3 corpus_use.py init SONG_DIR
     python3 corpus_use.py list [--mode MODE] [--beats N] [--cadence C]
     python3 corpus_use.py show P001
     python3 corpus_use.py import P001 --line verse_1.L1 \
@@ -130,6 +131,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="phrase_bank.json (default: ../assets/phrase_bank.json)")
     sub = ap.add_subparsers(dest="command", required=True)
 
+    p_init = sub.add_parser("init", help="create an empty provenance.json list")
+    p_init.add_argument("song_dir")
+
     p_list = sub.add_parser("list", help="list shipped source phrases")
     p_list.add_argument("--mode", default=None)
     p_list.add_argument("--beats", type=int, default=None)
@@ -158,6 +162,17 @@ def main(argv: list[str] | None = None) -> int:
     p_record.add_argument("--out", default=None)
 
     args = ap.parse_args(argv)
+    if args.command == "init":
+        path = os.path.join(args.song_dir, "provenance.json")
+        if os.path.isfile(path):
+            if not isinstance(load_ledger(path), list):
+                raise SystemExit("[bad_provenance] provenance.json must be a list")
+            print(f"  provenance exists -> {path}")
+            return 0
+        os.makedirs(args.song_dir, exist_ok=True)
+        write_ledger(path, [])
+        return 0
+
     bank = load_bank(args.bank)
     phrases = bank.get("phrases") or []
 

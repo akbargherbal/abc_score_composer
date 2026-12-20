@@ -12,6 +12,7 @@ Commands:
     song_state.py attempt <song-dir> interpreter|composer
     song_state.py fail   <song-dir> --stage interpreter|composer --error "one line"
     song_state.py verify <song-dir> [--out-zip PATH]
+    song_state.py judge  <song-dir> [--outcome ok|failed|missing] [--path PATH] [--error "one line"] [--mode independent|self-review]
     song_state.py done   <song-dir> [--out-zip PATH]
     song_state.py run-md <song-dir>
     song_state.py show   <song-dir> [--json]
@@ -22,6 +23,7 @@ Stdlib only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -31,13 +33,16 @@ from datetime import datetime, timezone
 STATUS = "status.json"
 RUN_MD = "RUN.md"
 STAGES = ("interpreter", "composer")
+JUDGE_OUTCOMES = ("ok", "failed", "missing")
+JUDGE_MODES = ("independent", "self-review")
 DELIVERY = ("song.abc", "report.json")
-FULL_REVIEW = ("song.abc", "record.json", "read_back.json", "plan.json",
-               "craft.json")
+FULL_REVIEW = ("song.abc", "report.json", "record.json", "read_back.json",
+               "plan.json", "craft.json")
 SONG_SLOT = "09_song.abc"
 PLAN_SLOT = "04_plan.json"
 CRAFT_SLOT = "10_craft.json"
 REPORT_SLOT = "12_report.json"
+TRACE_SLOT = "15_trace.jsonl"
 
 
 def now() -> str:
@@ -103,6 +108,7 @@ def cmd_start(args) -> int:
         "interpreter_session": None,
         "composer_session": None,
         "out_zip": None,
+        "judge": None,
         "error": None,
         "attempts": {"interpreter": 0, "composer": 0},
     }
@@ -144,6 +150,51 @@ def cmd_attempt(args) -> int:
     return 0
 
 
+def cmd_judge(args) -> int:
+    """Record the post-package judge page outcome; never a delivery gate."""
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    outcome = args.outcome
+    if outcome is None:
+        page = os.path.join(d, "judge.md")
+        outcome = "ok" if os.path.isfile(page) and os.path.getsize(page) > 0 \
+            else "missing"
+    path = None
+    if outcome == "ok":
+        path = os.path.abspath(args.path or os.path.join(d, "judge.md"))
+    elif args.path:
+        path = os.path.abspath(args.path)
+    error = one_line(args.error) if args.error else None
+    mode = args.mode
+    if mode is None and outcome == "ok" and path and os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                first = f.read(2000).lower()
+            if "review mode" in first:
+                if "self-review" in first:
+                    mode = "self-review"
+                elif "independent" in first:
+                    mode = "independent"
+        except OSError:
+            pass
+    record = {
+        "outcome": outcome,
+        "path": path,
+        "error": error,
+        "at": now(),
+    }
+    if mode is not None:
+        record["judge_mode"] = mode
+    data["judge"] = record
+    save_status(d, data)
+    if outcome == "ok":
+        print(f"[run] judge: ok {path}")
+    else:
+        detail = f": {error}" if error else ""
+        print(f"[run] judge: {outcome}{detail}")
+    return 0
+
+
 def cmd_fail(args) -> int:
     if args.stage not in STAGES:
         return fail(f"stage must be one of: {', '.join(STAGES)}")
@@ -177,23 +228,90 @@ def delivery_problems(d: str, out_zip: str | None) -> list[str]:
         path = os.path.join(d, name)
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
             problems.append(f"missing {name}")
+    report_path = os.path.join(d, "report.json")
+    if os.path.isfile(report_path) and os.path.getsize(report_path) > 0:
+        try:
+            with open(report_path, encoding="utf-8") as f:
+                report_doc = json.load(f)
+        except (OSError, json.JSONDecodeError) as exc:
+            problems.append(f"bad report.json: {exc}")
+            report_doc = None
+        if isinstance(report_doc, dict):
+            if report_doc.get("ok") is False:
+                detail = "; ".join(str(x) for x in
+                                   (report_doc.get("errors") or [])[:2])
+                problems.append("report.json says not ok"
+                                + (f": {detail}" if detail else ""))
+            elif report_doc.get("errors"):
+                detail = "; ".join(str(x) for x in report_doc["errors"][:2])
+                problems.append(f"report.json has errors: {detail}")
     out = os.path.abspath(out_zip) if out_zip else os.path.join(d, "out.zip")
     if not os.path.isfile(out) or os.path.getsize(out) == 0:
         problems.append(f"missing {os.path.basename(out)}")
         return problems
     try:
-        with zipfile.ZipFile(out) as z:
-            names = z.namelist()
+        z = zipfile.ZipFile(out)
     except zipfile.BadZipFile as exc:
         problems.append(f"bad {os.path.basename(out)}: {exc}")
         return problems
-    if SONG_SLOT not in names:
-        problems.append(f"{os.path.basename(out)} has no {SONG_SLOT}")
-    slots = ((PLAN_SLOT, CRAFT_SLOT) if mode == "full_review"
-             else (REPORT_SLOT,))
-    for slot in slots:
-        if slot not in names:
-            problems.append(f"{os.path.basename(out)} has no {slot}")
+    with z:
+        names = z.namelist()
+        name_set = set(names)
+        if SONG_SLOT not in name_set:
+            problems.append(f"{os.path.basename(out)} has no {SONG_SLOT}")
+        slots = ((PLAN_SLOT, CRAFT_SLOT, REPORT_SLOT)
+                 if mode == "full_review" else (REPORT_SLOT,))
+        for slot in slots:
+            if slot not in name_set:
+                problems.append(f"{os.path.basename(out)} has no {slot}")
+        # Compare packed score and report with the folder copies.
+        for arc, folder_name in ((SONG_SLOT, "song.abc"),
+                                 (REPORT_SLOT, "report.json")):
+            folder_path = os.path.join(d, folder_name)
+            if arc in name_set and os.path.isfile(folder_path):
+                if z.read(arc) != open(folder_path, "rb").read():
+                    problems.append(f"{arc} differs from {folder_name}")
+        # Re-hash every archive member against the trace manifest.
+        if TRACE_SLOT not in name_set:
+            problems.append(f"{os.path.basename(out)} has no {TRACE_SLOT}")
+        else:
+            entries = []
+            try:
+                raw = z.read(TRACE_SLOT).decode("utf-8")
+                for line in raw.splitlines():
+                    if line.strip():
+                        row = json.loads(line)
+                        if isinstance(row, dict):
+                            entries.append(row)
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                problems.append(f"bad {TRACE_SLOT}: {exc}")
+                entries = []
+            manifest = {}
+            for row in entries:
+                arc = row.get("file")
+                if isinstance(arc, str) and arc and row.get("sha256"):
+                    manifest[arc] = row
+            if not manifest:
+                problems.append(f"{TRACE_SLOT} has no file manifest")
+            for arc, row in manifest.items():
+                if arc not in name_set:
+                    problems.append(
+                        f"{TRACE_SLOT} names missing member {arc}")
+                    continue
+                data = z.read(arc)
+                if hashlib.sha256(data).hexdigest() != row.get("sha256"):
+                    problems.append(
+                        f"{arc} sha256 does not match {TRACE_SLOT}")
+                size = row.get("bytes")
+                if isinstance(size, int) and not isinstance(size, bool):
+                    if len(data) != size:
+                        problems.append(
+                            f"{arc} bytes does not match {TRACE_SLOT}")
+            for member in names:
+                if member == TRACE_SLOT:
+                    continue
+                if member not in manifest:
+                    problems.append(f"{member} is not in {TRACE_SLOT}")
     # Craft results are reports, not a delivery gate.
     return problems
 
@@ -238,12 +356,22 @@ def write_run_md(d: str, data: dict) -> str:
                                "read_back.md")
              if os.path.isfile(os.path.join(d, name))]
     out = data.get("out_zip") or "-"
+    judge = data.get("judge") or {}
+    if judge.get("outcome") == "ok":
+        judge_line = judge.get("path") or "ok"
+    elif judge.get("outcome"):
+        detail = f": {judge['error']}" if judge.get("error") else ""
+        judge_line = f"{judge['outcome']}{detail}"
+    else:
+        judge_line = "-"
     lines = [
         "# Run",
         "",
         f"- **State:** {data.get('state', '')}",
         f"- **Stage:** {data.get('stage', '')}",
         f"- **Output:** {out}",
+        f"- **Judge:** {judge_line}",
+        f"- **Judge mode:** {judge.get('judge_mode') or '-'}",
         f"- **Key:** {params.get('key') or '-'}",
         f"- **Maqam:** {params.get('maqam') or '-'}",
         f"- **Meter:** {params.get('meter') or '-'}",
@@ -297,6 +425,13 @@ def cmd_show(args) -> int:
     print(f"state: {data.get('state')}  stage: {data.get('stage')}")
     print(f"song_dir: {data.get('song_dir')}")
     print(f"out_zip: {data.get('out_zip') or '-'}")
+    judge = data.get("judge") or {}
+    if judge:
+        detail = judge.get("path") if judge.get("outcome") == "ok" else judge.get("error")
+        mode = judge.get("judge_mode")
+        print(f"judge: {judge.get('outcome')}"
+              + (f" {detail}" if detail else "")
+              + (f" ({mode})" if mode else ""))
     if data.get("error"):
         print(f"error: {data['error']}")
     return 0
@@ -336,6 +471,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("song_dir")
     p.add_argument("--out-zip", default=None)
     p.set_defaults(func=cmd_verify)
+
+    p = sub.add_parser("judge")
+    p.add_argument("song_dir")
+    p.add_argument("--outcome", choices=JUDGE_OUTCOMES, default=None)
+    p.add_argument("--path", default=None)
+    p.add_argument("--error", default=None)
+    p.add_argument("--mode", choices=JUDGE_MODES, default=None,
+                   help="judge mode when known: independent or self-review")
+    p.set_defaults(func=cmd_judge)
 
     p = sub.add_parser("done")
     p.add_argument("song_dir")

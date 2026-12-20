@@ -1,27 +1,19 @@
-# abc-score-writer 0.3.13: progress
+# abc-score-writer 0.3.19: progress
 
-Branch: `release/0.3.13`
-Plan: `docs/PLAN_0.3.13.md`
-Last updated: 2026-12-17   Tests: 642 passed, 7 skipped, 33 subtests passed, run twice (without `abc2midi`)
-Last: W4 docs, version 0.3.13, evidence, release artifacts built; deterministic suite green twice.
-Next: owner runs the same poem on Claude / DeepSeek / Nvidia independently; then tag `v0.3.13`.
+Branch: `release/0.3.19` (PR #1 from `feature/0.3.19-feel`, merged)
+Plan: `docs/PLAN_0.3.19_FEEL.md`
+Base: `origin/release/0.3.18` at `ef18b8a`; baseline tag `pre-0.3.19-feel`
+Last updated: 2026-12-20   Tests: full suite 778 passed, 7 skipped, 37 subtests passed without abc2midi twice on the code tree (274.16 s; 262.54 s); release targeted 81 passed, 2 skipped (0.3.19 artifacts, docs, live docs, SKILL contract)
+Last: 0.3.19 release version, metadata, docs and artifacts; PR #1 merged to `release/0.3.19`; tag `v0.3.19`
+Next: none (owner tag/verification complete)
 
-The 0.3.12 page is `docs/archive/PROGRESS_0.3.12.md`.
+## 0.3.19
 
-## 0.3.13 — return the creative choices
-
-- [x] W0 baseline: branch, `pre-0.3.13`, plan/progress
-- [x] W1 second voice: model writes `ins.json`, tool expands and checks
-- [x] W2 form and tempo: options table, model writes arrangement, apply checks
-- [x] W3 rhythm and melody: named cells, explicit breaths, options card
-- [x] W4 docs, version 0.3.13, build, deterministic suite (live three-model acceptance owner-run; final tag pending)
-
-## Why this release exists
-
-v0.3.12 produces valid scores cheaply, but the scripts also make most musical
-choices: fixed form and tempo trade, fixed second-voice patterns, rhythm
-templates and a pre-filled melody draft. Three different models produced almost
-the same song. This release keeps the counting and checking tools and returns
-small creative choices to the model, with no hidden defaults and no similarity
-gate. See `docs/BUG_REPORTS/SWOT_0.3.12_workflow.md` and
-`docs/PLAN_0.3.13.md`.
+- [x] W0 baseline and plan
+- [x] W1 arrangement air and answer bars
+- [x] W2 phrase review and hook guidance
+- [x] W3 second-voice elbow room
+- [x] W4 review block, cards and docs
+- [x] W4 fix: review totals, SKILL budget and artifact refresh
+- [x] W5 verification: full suite green twice without abc2midi
+- [x] Release 0.3.19: version bump, artifacts, merge to `release/0.3.19`, tag `v0.3.19`

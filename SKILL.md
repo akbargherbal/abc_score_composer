@@ -1,20 +1,22 @@
 ---
 name: abc-score-writer
-version: "0.3.13"
+metadata:
+  version: "0.3.19"
 description: >-
-  Compose a complete two-voice Arabic song score from a lyrics-and-style
-  brief. The model writes the small creative choices (form, melody, rhythm,
-  second voice); deterministic Python tools handle counts, bar sums, notation,
-  maqam spelling and abc2midi validation. Use when the owner asks for a score,
-  melody, song or .abc file. Full review adds paper artifacts on request. Do
-  NOT use for editing an existing SheetSage2 transcription or audio rendering.
+  Compose a two-voice Arabic song from lyrics and deliver the ABC score,
+  validation report and zip package. Use when asked to write or package a
+  lyric-driven song, melody or .abc score. Not for SheetSage2 transcription
+  or audio.
 ---
 
 # ABC Score Writer
 
-Compose one sung bayt at a time, not a scale walked up and down. You write
-the small choices; Python owns counts, expansion and packaging. Never
-hand-write ABC or edit `song.abc`.
+Compose one sung bayt at a time, not a scale walked up and down. You choose;
+Python counts, expands and packages. Never hand-write ABC or edit `song.abc`.
+
+Roles: the model chooses and explains the music; Python counts, budgets,
+formats and checks; the independent judge reports to the owner after
+packaging. Craft cards are expected standards, not gates or templates.
 
 <!-- environment:start -->
 The `song` agent owns the unattended run; this is the composer’s loop at
@@ -24,11 +26,11 @@ The `song` agent owns the unattended run; this is the composer’s loop at
 
 ## Default loop
 
-Every song lives in one folder. Run the steps in order.
+Every song lives in one folder. Run in order.
 
-1. Save the source words verbatim with the working copy:
+1. Save the source words verbatim:
    `python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt`.
-   Never retype `lyrics.txt`; edit `lyrics_working.txt` only.
+   Never retype `lyrics.txt`.
 
 2. Scan the working words, check the room table, write `brief.json`:
 
@@ -36,64 +38,74 @@ Every song lives in one folder. Run the steps in order.
    python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics_working.txt \
      -o <song-dir>/lyrics_scan.json
    python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
-     --scan <song-dir>/lyrics_scan.json --tempo 104 --meter 4/4 \
-     --tempo-min 90 --tempo-max 115 --step 1 \
+     --scan <song-dir>/lyrics_scan.json --tempo <owner-tempo> \
+     --meter <owner-meter> --max-seconds <owner-max-seconds> \
+     --tempo-min <owner-min> --tempo-max <owner-max> --step 1 \
      --out <song-dir>/budget.json
    ```
 
-   `brief.json` has `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
-   and the style ledger. The key is `meter`, never `metre`. Use `min_seconds`/
-   `max_seconds` only for an owner length; `ceiling_seconds` is the maximum. A
-   failed fit prints one `TRADE` card: widen range, longer ceiling, or priced
-   shorter lines.
+   Use the owner's numbers; 2/4 at 72 BPM, 60–150 BPM is an example.
+   `paper.py init`/`add brief` create optional paper.
+   `brief.json`: `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
+   (`min_seconds`, `max_seconds`, `ceiling_seconds`, `natural_seconds`,
+   `bar_budget`), `spine`, `lines` (`id`, `role`, `text`), `targets`,
+   `style_terms` rows (`term`/`terms`, `status` kept/adapted/scheduled/dropped,
+   `target`, `where`, `why`, `replaced_by`; name every `style.txt` phrase
+   honestly, never mark `kept` to pass a gate), `assumed` + `assumptions`
+   (`field`, `value`, `why`). Choose meter/tempo from poem and style (2/4 normal,
+   4/4 valid; use `meter`, never `metre`).
+   `ceiling_seconds` is the one hard ceiling; a failed fit prints one `TRADE`
+   card: widen range, longer ceiling, or priced lines.
 
-3. Get the computed form and tempo options, then choose. `arrange.py options`
-   prints and writes the fit table only; it picks no default form or tempo:
+3. Get the form and tempo options, then choose. `arrange.py options`
+   writes the fit table only; it picks no default form or tempo:
 
    ```bash
    python3 <skill>/scripts/arrange.py options --song-dir <song-dir> \
-     --tempo-min 90 --tempo-max 115 --max-seconds 299
+     --tempo-min <owner-min> --tempo-max <owner-max> \
+     --max-seconds <owner-max-seconds>
    ```
 
-   Read `arrangement_options.json` (candidate sections, line bars/floors,
-   fitting tempos and shorter-line prices), then write `arrangement.json`:
-   `sections` (with `id`, `name`, `kind`, `cue`, `lines`+`line_bars` or `bars`),
-   `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`, `max_seconds`. For any
-   `line_bars` below the floor add `"trade": {"kind": "shorter_line",
-   "reason": "..."}`. Then run:
+   Run `craft_cards.py init --song-dir <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
+   `16_work/craft_decisions.json` before writing or give one departure reason.
+   `arrangement_options.json` lists `poem`, `poem_interludes` and
+   `poem_breath` (one priced full-bar vocal rest per long verse/chorus);
+   `--air-policy couplet|line` prices full-bar `answer_bars` after lines.
+   Write `arrangement.json`: `sections` (`id`, `name`, `kind`, `cue`, `lines`
+   as `[first,last]` + `line_bars` map keyed by every line id, optional
+   `answer_bars` map, or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`,
+   `step`, `max_seconds`. A line below its floor needs `"trade": {"kind":
+   "shorter_line", "reason": "...", "line_bars": {...}, "cost":
+   {"beats_per_syllable": ...}}`; prefer no trade. Then run:
 
    ```bash
-   python3 <skill>/scripts/arrange.py apply --song-dir <song-dir> --engine <skill>
+   python3 <skill>/scripts/arrange.py apply --song-dir <song-dir> --engine <skill-folder>
    ```
 
-   `apply` validates your choice, re-tags `lyrics_working.txt`, checks words,
-   scans and writes `form_plan.json`, `budget.json`, `intake.json` and
-   `blueprint_skeleton.json`, recording tempo/trade and updating the brief.
-   Bad fields stop with the field named. Update `style_terms` and targets to
-   name the arranged sections. `intake_lyrics.py --in
-   <song-dir>/lyrics_working.txt -o <song-dir>/intake.json --skeleton
-   <song-dir>/blueprint_skeleton.json --default-form --brief <song-dir>/brief.json`
-   is the literal-tag fallback.
+   `apply` validates, re-tags `lyrics_working.txt`, writes `form_plan.json`,
+   `budget.json`, `intake.json`, `blueprint_skeleton.json`, trade and tempo;
+   update `style_terms`/targets.
+   Fallback: `intake_lyrics.py ... --default-form` (literal-tag form).
 
 4. Write the melody and rhythm. `sketch_melody.py --song-dir <song-dir>`
-   prints an options card only (degrees, syllable counts/bar boxes, cell
-   format, register/cadence choices); it writes no `melody.json`. Write
-   `melody.json` (`schema: "melody/2"`): named `rhythm_cells` with explicit
-   durations and rests/breaths, and one pitch per scanned syllable per line (a
-   nested list is a melisma):
-
-   ```json
-   {"schema": "melody/2",
-    "rhythm_cells": {"verse_a": "3/4 3/4 1/2 | 3/4 3/4 1/2"},
-    "lines": {
-      "verse_1.L1": {"rhythm": "verse_a",
-        "pitches": ["1", "2", "b3", "2", "1", "5-"]}}}
-   ```
-
-   A cell gives one duration per sung pitch group, `|` between bars, and
-   `r:<beats>` for an explicit rest. A one-bar cell repeats when it fits. No
-   `A`/`B`/`C` labels, no default length, breath or ending; a mismatch names
-   the line and bar.
+   prints an options card only (degrees, boxes, prosody weights as memory
+   only, breath opportunities, a cell example, returned-line advice); writes
+   no `melody.json`. Run
+   `craft_cards.py show bar_rhythm changed_return short_syllabic_values pitch_motion`; answer in the record before writing. Optional raw material:
+   `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
+   `sketch_melody.py --song-dir <song-dir> --seeds` (copy, bend or ignore).
+   Write `melody.json`
+   (`schema: "melody/2"`): `rhythm_cells` map name -> cell string (one
+   duration per sung pitch group, `|` between bars, `r:<beats>` rest; every
+   bar sums to meter); each bar makes its own rhythm where words allow; a
+   returned line changes something; a cell covers the line's bars or a divisor
+   of them; `lines` map line id -> `{"rhythm": cell_name, "pitches": [...]}`
+   with one pitch per scanned syllable (nested list = melisma; duration splits
+   equally in quarter-beat units, remainder first). No `A`/`B`/`C` labels or
+   default length, breath or ending. Dry-run counts without writing:
+   `python3 <skill>/scripts/author_fill.py --skeleton <song-dir>/blueprint_skeleton.json --melody <song-dir>/melody.json --intake <song-dir>/intake.json --check`.
+   Read its report-only `[phrase review]` (step-walk lines, returning-line
+   similarity); keep the hook recognizable and vary its tail.
 
 5. Fill, write the second voice, compile, inspect and audit:
 
@@ -104,13 +116,16 @@ Every song lives in one folder. Run the steps in order.
      --out <song-dir>/fill.json
    ```
 
-   `author_fill.py` expands your cells, checks duration counts against sung
-   pitch groups and every bar sum, inserts no rest, and writes `@line:a-b`.
+   `author_fill.py` expands cells, checks counts and sums, inserts no rest,
+   and writes `@line:a-b`.
 
-   Write `ins.json` (`schema: "ins/1"`) for the second voice: `motif`,
-   `answer`, and one rule per skeleton section (`cell`, `on`, `density`,
-   optional `rest_bars`; `on` is `all`, `instrumental`, `line_ends`,
-   `line_heads` or `none`). No built-in patterns and no default. Run:
+   Run `craft_cards.py show second_voice_character`; answer in
+   `16_work/craft_decisions.json` before writing or give one departure reason.
+   Write `ins.json` (`schema: "ins/2"`): `cells` map (at least two, one to eight
+   bars each) and `sections` rules (`cell`, `on`: `all`, `instrumental`,
+   `line_ends`, `line_heads`, `none`, `vocal_gaps`; `density` 1–4; optional
+   `rest_bars`; `gap_min`/`gap_max` only for `vocal_gaps`). Run
+   `write_ins.py --dry-run` first (placement and repetition summary). Run:
 
    ```bash
    python3 <skill>/scripts/write_ins.py --song-dir <song-dir>
@@ -123,73 +138,71 @@ Every song lives in one folder. Run the steps in order.
      --report <song-dir>/song.report.json \
      --validation <song-dir>/song.validation.abc --strict
    python3 <skill>/scripts/audit_score.py <song-dir>/song.abc \
-     --max-seconds 299 --maqam <maqam> --brief <song-dir>/brief.json
+     --max-seconds 300 --maqam <maqam> --brief <song-dir>/brief.json
    ```
 
-   `write_ins.py` expands `ins.json`, checks maqam, bar sums and the final
-   outro rest, and writes only the `ins` cells. Missing/invalid creative fields
-   stop with the section/bar named; fill your file, never ask the owner.
-   `validate_and_inspect.py` writes compact `report.json`; `audit_score.py`
-   prints HARD/FEEL rows from `assets/benchmark_profile.json` (fix HARD; FEEL
-   is advice). `song.report.json` and `craft.json` stay for full review.
+   `write_ins.py` checks maqam, bar sums and final outro rest.
+   `validate_and_inspect.py` writes compact `report.json` (leaps, observations,
+   `bars`, `file_bars`, `style_audit`); `audit_score.py` prints HARD rows and
+   observations (fix HARD; the rest is advice).
 
-6. Package and report the absolute path:
-   `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`.
+6. Review before packaging. Fix hard mechanical errors from compile and
+   `validate_and_inspect.py --strict`. Read `review_questions` in the compact
+   report and audit; they are questions, not gates — reopen the owning station
+   for a real problem or say why in an optional plain
+   `16_work/revision.md`. Do not re-edit notes to raise a numeric row; craft
+   and style rows are mirrors for the owner and judge. Never blocks packaging;
+   no report row is a gate.
 
-   Delivery packages only the default slots and compact `report.json`; no
-   owner pages or formal plan. Slots: `references/package.md`.
+7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
+   `import`/`record --out` appends), then
+   `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`
+   and report its absolute path. After packaging (single-agent/claude.ai),
+   use `references/judge.md`; write `judge.md` beside `out.zip` with
+   `**Review mode:** self-review (same agent)`. Never call it independent.
+   Passing mechanics is not acceptance; never blocks delivery or done, never
+   passed to composer.
 
 ## Worked half-line
 
-Line `verse_1.L1` owns two 2/4 bars. The scan prints:
-`verse_1.L1 free scans=false HHLHHL | cuts - | rhythm A,B,C fallback=free`.
-
-`melody.json` uses a named cell:
+`verse_1.L1` owns two 2/4 bars. `melody.json` uses a named cell:
 `{"schema":"melody/2","rhythm_cells":{"half_line":"3/4 3/4 1/2 | 3/4 3/4 1/2"},"lines":{"verse_1.L1":{"rhythm":"half_line","pitches":["1","2","b3","2","1","5-"]}}}`.
 `author_fill.py` writes:
 
-```json
-{"fill": {"verse_1": [
-  ["1:3/4 2:3/4 b3:1/2", "rest", null, "@verse_1.L1:1-3"],
-  ["2:3/4 1:3/4 5-:1/2", "rest", null, "@verse_1.L1:4-6"]]}}
-```
+`{"fill":{"verse_1":[["1:3/4 2:3/4 b3:1/2","rest",null,"@verse_1.L1:1-3"],["2:3/4 1:3/4 5-:1/2","rest",null,"@verse_1.L1:4-6"]]}}`
 
-Each bar sums to 2 beats. The prosody card reports weights, metre/foot cuts or
-free fallback, and A/B/C settings; it is a report, never a gate. Use it to see
-foot cuts and heavy syllables; never add notes to raise a melisma number.
-More: `references/vocal_craft.md`.
+Each bar sums to 2 beats. Prosody reports weights, free fallback and
+heavy syllables; it is a report, never a gate; never add notes to raise a
+melisma number. `references/vocal_craft.md`.
 
 ## Gates
 
 Mechanical facts block delivery: fix the source, then rerun the tool. Craft
-rows, style targets, prosody and reference bands are reports; `below` never blocks `--strict` or packaging. One gate list: `references/gates.md`.
+rows, style observations, behavior rows, prosody and reference bands are
+reports; `below` never blocks `--strict` or packaging. Gate list: `references/gates.md`.
 
 ## Full review
 
 Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
-`package_out.py`. It adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
+`package_out.py`; adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
 `record.json`/`record.md`, `read_back.json`/`read_back.md`, `craft.json`,
-`song.report.json`, runs `paper.py check`, and accepts `paper.py form-plan`,
-`plan`, `render` (all optional). Schemas: `references/inputs.md`,
-`references/paper.md`, `references/blueprint_schema.md`; measures:
-`references/metrics.md`.
+`song.report.json`, runs `paper.py check`, accepts `paper.py form-plan`,
+`plan`, `render`. Schemas/measures: `references/inputs.md`, `references/paper.md`,
+`references/blueprint_schema.md`, `references/metrics.md`.
 
 ## Ground rules
 
-- You write form/tempo, pitches, named rhythm cells and rests, and the
-  second-voice motif/map. Tools count, expand, format and check; missing
-  creative fields stop with a named fix.
-- The brief owns parameters; form plan owns form. Never edit `song.abc`.
-- `write_ins.py` expands `ins.json`; the second voice must play. Audit is a
-  report, not a gate. Similarity is never a target or a gate.
-- `source.json` owns saved words; `provenance.json` owns reuse receipts. The
-  corpus is source material: copy, adapt and record reuse.
-- Stdlib only. `abc2midi` is optional: when present it gates notation; when
-  absent the card says `NOTATION not checked (abc2midi missing)`. Do not
-  install packages; a local host that wants the check follows the README.
+- You write form/tempo, pitches, named rhythm cells, rests and the second-voice
+  map; tools count, expand, format and check. Missing fields stop named.
+- Brief owns parameters, form plan owns form; never edit `song.abc`.
+- `write_ins.py` expands `ins.json`; the second voice must play. Audit and
+  similarity are reports, not gates.
+- `source.json` owns saved words; `provenance.json` records reuse receipts;
+  source material may be copied, adapted, recorded.
+- Stdlib only. `abc2midi` is optional: present gates notation; absent prints
+  `NOTATION not checked (abc2midi missing)`.
 
-**References:** `references/package.md` (slots), `references/arrangement.md`
-(form, melody, second voice, audit), `references/inputs.md` (values),
-`references/paper.md` (full review), `references/vocal_craft.md` (setting),
-`references/metrics.md` (measures), `references/blueprint_schema.md` (fill),
-`references/maqam.md` (degrees), `references/corpus.md` (reuse).
+**References:** `references/package.md`, `references/arrangement.md`,
+`references/inputs.md`, `references/paper.md`, `references/vocal_craft.md`,
+`references/metrics.md`, `references/blueprint_schema.md`, `references/maqam.md`,
+`references/corpus.md`.

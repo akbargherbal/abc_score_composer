@@ -36,7 +36,10 @@ The four files are thin evidence, so every band is wide, provisional, and named
 with its source. Section-dependent values (verse/chorus medians, chorus peak
 and density, section lengths, contour overlap) come from the one labelled
 `goldfish_sectioned.abc` and are marked `n=1` / `one_file`. They are not a
-four-file distribution. Regenerate with:
+four-file distribution. This shipped skill is the runtime folder; the
+regeneration script `scripts/measure_targets.py` lives only in the source
+archive/source checkout (a maintenance tool, not a runtime file). From that
+checkout, maintainers can regenerate with:
 
 ```bash
 python3 scripts/measure_targets.py --abc-dir <folder> --lyrics <words.txt> \
@@ -54,8 +57,9 @@ fingerprint banks, keeping 599 songs (596 with a usable vocal). The percentile
 bands are essentially unchanged: the largest shift is 3.6% of the full-corpus
 IQR, below the 10% adoption threshold. `assets/corpus_profile.json` is
 therefore unchanged and still describes the full 670-file set. The deduped
-candidate is shipped only as `assets/corpus_profile.dedup.candidate.json` for
-inspection; do not swap it in without recording the change.
+candidate lives only in the source archive/source checkout as
+`assets/corpus_profile.dedup.candidate.json` for maintainer inspection; it is
+not a runtime file. Do not swap it in without recording the change.
 
 - Files: 670; used for vocal stats: 644; empty vocal: 26; empty Ins: 1.
 - Non-dominant-meter bars: 1228; isolated 1-2 bar meter runs: 1126. The latter are the likely beat-tracking slips the brief says to ignore; the rest are intentional section changes (usually 2/4).

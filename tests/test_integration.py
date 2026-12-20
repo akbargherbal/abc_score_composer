@@ -280,12 +280,14 @@ class AssetTests(unittest.TestCase):
         # gone.  0.2.22 adds the native-format error on the forced failure
         # (the mutation breaks the paired-group bar count). 0.3.6 adds the
         # variation return detail and the abc2midi missing line.  0.3.7 says
-        # "returning cell(s)" and "eligible section(s)".
-        self.assertEqual(data["card_ok_words"], 93)
+        # "returning cell(s)" and "eligible section(s)".  0.3.17 removes the
+        # threshold/target parentheticals from the composer card.  0.3.19 adds
+        # the report-only REVIEW (questions, not gates) block after the card.
+        self.assertEqual(data["card_ok_words"], 150)
         if binary:
-            self.assertEqual(data["card_fail_words"], 137)
+            self.assertEqual(data["card_fail_words"], 194)
         else:
-            self.assertEqual(data["card_fail_words"], 117)
+            self.assertEqual(data["card_fail_words"], 174)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

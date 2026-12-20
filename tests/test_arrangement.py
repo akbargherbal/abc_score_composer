@@ -52,23 +52,31 @@ def make_song(tmp, lyrics_path, *, style_epic=True, max_seconds=299):
     os.makedirs(song)
     with open(lyrics_path, encoding="utf-8") as f:
         words = f.read()
-    paste = ("Maqam Kurd, 4/4, 90-110 BPM, melismatic, call and response, "
-             "big chorus, epic\n\n---\n\n" + words)
+    style_line = ("Maqam Kurd, 4/4, 90-110 BPM, melismatic, call and response, "
+                  "big chorus, epic" if style_epic
+                  else "Maqam Kurd, 4/4, 90-110 BPM, melismatic")
+    paste = (style_line + "\n\n---\n\n" + words)
     with open(os.path.join(song, "input.txt"), "w", encoding="utf-8") as f:
         f.write(paste)
     with open(os.path.join(song, "style.txt"), "w", encoding="utf-8") as f:
         f.write(paste.split("\n---", 1)[0])
     p = run([SAVE, song, "--from", os.path.join(song, "input.txt")])
     assert p.returncode == 0, p.stdout + p.stderr
-    terms = ([{"term": "melismatic", "status": "kept", "target": "melisma"},
-              {"term": "belting", "status": "kept", "target": "chorus_lift"},
+    terms = ([{"term": "melismatic", "status": "kept", "target": "melisma",
+               "why": "the style asks for melisma"},
+              {"term": "belting", "status": "kept", "target": "chorus_lift",
+               "why": "the chorus lifts"},
               {"term": "call and response", "status": "kept",
-               "target": "call_response"},
+               "target": "call_response",
+               "why": "the second voice answers"},
+              {"term": "big chorus", "status": "adapted",
+               "why": "the chorus sections repeat and lift"},
               {"terms": ["massive choir", "electric oud", "epic"],
-               "status": "scheduled", "where": "chorus_3",
+               "status": "scheduled", "where": "verse_1",
                "why": "the arranged form schedules the choir and oud"}]
              if style_epic else
-             [{"term": "melismatic", "status": "kept", "target": "melisma"}])
+             [{"term": "melismatic", "status": "kept", "target": "melisma",
+               "why": "the style asks for melisma"}])
     targets = ({"melisma": 1.2, "chorus_lift": 3, "call_response": 0.5}
                if style_epic else {"melisma": 1.2})
     brief = {
@@ -95,24 +103,34 @@ def make_song(tmp, lyrics_path, *, style_epic=True, max_seconds=299):
     return song
 
 
-def write_arrangement_choice(song, preset=None, total_bars=None, tempo=None,
-                             mutate=None):
+def write_arrangement_choice(song, form=None, design=None, total_bars=None,
+                             tempo=None, mutate=None, mode=None):
     """Write a model-style arrangement.json from the computed options table."""
     opts = load(os.path.join(song, "arrangement_options.json"))
     option = None
+    candidates = []
     for cand in opts["options"]:
-        if preset and cand["preset"] != preset:
+        if form and cand.get("form") != form:
+            continue
+        if design and cand.get("design") != design:
             continue
         if total_bars is not None and cand["total_bars"] != total_bars:
             continue
-        option = cand
-        break
-    assert option is not None, (preset, total_bars)
+        if mode and cand.get("mode") != mode:
+            continue
+        candidates.append(cand)
+    if candidates and not (form or design or total_bars or mode):
+        preferred = [c for c in candidates if not c.get("requires_trade")]
+        option = preferred[0] if preferred else candidates[0]
+    elif candidates:
+        option = candidates[0]
+    assert option is not None, (form, design, total_bars, mode)
     spec = {
         "schema": "arrangement/1",
-        "preset": option["preset"],
+        "form": option["form"],
         "meter": opts["meter"],
-        "tempo": int(tempo or option["slowest_fit_bpm"]),
+        "tempo": int(tempo or min(option["slowest_fit_bpm"] + 2,
+                                  opts["tempo_max"])),
         "tempo_min": opts["tempo_min"],
         "tempo_max": opts["tempo_max"],
         "step": opts["step"],
@@ -120,11 +138,11 @@ def write_arrangement_choice(song, preset=None, total_bars=None, tempo=None,
         "sections": json.loads(json.dumps(option["sections"])),
         "note": "Model choice from arrangement_options.json.",
     }
-    if option.get("shorter_line"):
-        spec["trade"] = {
-            "kind": "shorter_line",
-            "reason": "fixture model chooses the leaner arrangement under the limit",
-        }
+    if option.get("requires_trade"):
+        trade = json.loads(json.dumps(option["shorter_line"]["trade"]))
+        trade["reason"] = ("fixture model chooses the leaner arrangement "
+                           "under the limit")
+        spec["trade"] = trade
     if mutate:
         mutate(spec)
     dump(os.path.join(song, "arrangement.json"), spec)
@@ -216,26 +234,32 @@ def write_melody_fixture(song):
 
 
 def write_ins_fixture(song):
-    """A small model-written ins/1 object used by the no-LLM pipeline tests."""
+    """A small model-written ins/2 object used by the no-LLM pipeline tests."""
     sk = load(os.path.join(song, "blueprint_skeleton.json"))
     sections = {}
+    n_inter = 0
     for sec in sk["sections"]:
         sid = sec["id"]
         bars = sec.get("bars") or []
         rules = [{"cell": "motif", "on": "instrumental", "density": 4},
                  {"cell": "answer", "on": "line_ends", "density": 1}]
         if sec.get("kind") == "interlude":
-            rules = [{"cell": "motif", "on": "all", "density": 4}]
+            n_inter += 1
+            rules = [{"cell": "motif" if n_inter == 1 else "turn",
+                      "on": "all", "density": 4}]
         if sec.get("kind") == "outro" and bars:
             rules[-1] = dict(rules[-1], rest_bars=[len(bars)])
         sections[sid] = rules
     dump(os.path.join(song, "ins.json"), {
-        "schema": "ins/1",
-        "motif": [
-            "1:.5 b2:.5 b3:.5 4:.5 5:.5 b6:.5 b7:.5 1+:.5",
-            "1+:.5 b7:.5 b6:.5 5:.5 4:.5 b3:.5 b2:.5 1-:.5",
-        ],
-        "answer": ["b3:1 4:.5 5:.5 b3:1 1:1"],
+        "schema": "ins/2",
+        "cells": {
+            "motif": [
+                "1:.5 b2:.5 b3:.5 4:.5 5:.5 b6:.5 b7:.5 1+:.5",
+                "1+:.5 b7:.5 b6:.5 5:.5 4:.5 b3:.5 b2:.5 1-:.5",
+            ],
+            "answer": ["b3:1 4:.5 5:.5 b3:1 1:1"],
+            "turn": ["5:1 b6:1 5:.5 4:.5 4:1"],
+        },
         "sections": sections,
     })
 
@@ -252,48 +276,69 @@ class ArrangeOptionsTests(unittest.TestCase):
             self.assertEqual(opts["schema"], "arrangement_options/1")
             self.assertEqual(opts["lines"], 28)
             self.assertTrue(opts["line_floors"])
-            epic = [o for o in opts["options"] if o["preset"] == "epic_arc"]
-            plain = [o for o in opts["options"] if o["preset"] == "plain"]
-            self.assertTrue(epic)
-            self.assertTrue(plain)
-            rich = next(o for o in epic if o["total_bars"] == 126)
-            self.assertEqual(rich["slowest_fit_bpm"], 104)
-            self.assertTrue(rich["shorter_line"])
-            self.assertLess(
-                rich["shorter_line"]["cost"]["beats_per_syllable"], 2)
-            kinds = [s["kind"] for s in rich["sections"]]
-            self.assertEqual(kinds.count("chorus"), 3)
-            self.assertEqual(kinds.count("interlude"), 2)
-            used = []
-            for s in rich["sections"]:
-                if s.get("lines"):
-                    used += list(range(s["lines"][0], s["lines"][1] + 1))
-            self.assertEqual(used, list(range(1, 29)))
-            plain_used = []
-            for s in plain[0]["sections"]:
-                if s.get("lines"):
-                    plain_used += list(range(s["lines"][0],
-                                             s["lines"][1] + 1))
-            self.assertEqual(plain_used, list(range(1, 29)))
+            self.assertEqual([s["id"] for s in opts["poem_sections"]],
+                             ["intro", "verse_1", "verse_2", "verse_3", "outro"])
+            raw = " ".join(o["form"] for o in opts["options"])
+            self.assertNotIn("epic_arc", raw)
+            self.assertNotIn("plain", raw)
+            no_trade = [o for o in opts["options"]
+                        if not o["requires_trade"]]
+            self.assertTrue(no_trade)
+            fit = no_trade[0]
+            self.assertEqual(fit["total_bars"], 136)
+            self.assertEqual(fit["slowest_fit_bpm"], 110)
+            self.assertEqual(fit["sung_bars"], 136)
+            self.assertEqual(fit["instrumental_bars"], 0)
+            self.assertIn("tempo_table", fit)
+            self.assertTrue(all("seconds" in row
+                                for row in fit["tempo_table"]))
+            for sec in fit["sections"]:
+                if sec.get("lines"):
+                    self.assertIsInstance(sec["line_bars"], dict)
+                    self.assertEqual(len(sec["line_bars"]),
+                                     sec["lines"][1] - sec["lines"][0] + 1)
+            trade = next(o for o in opts["options"]
+                         if o["requires_trade"] and o["form"] == "poem")
+            self.assertTrue(trade["shorter_line"]["required"])
+            self.assertTrue(trade["shorter_line"]["lines"])
+            self.assertLess(trade["shorter_line"]["cost"]
+                            ["beats_per_syllable"], 2)
+            self.assertTrue(all("beats_per_syllable" in row
+                                for row in trade["shorter_line"]["lines"]))
+            instrumented = [o for o in opts["options"]
+                            if o["instrumental_bars"] > 0]
+            self.assertTrue(instrumented)
+            self.assertTrue(any(s["kind"] == "interlude"
+                                for s in instrumented[0]["sections"]))
+            for option in opts["options"]:
+                used = []
+                for s in option["sections"]:
+                    if s.get("lines"):
+                        used += list(range(s["lines"][0],
+                                           s["lines"][1] + 1))
+                self.assertEqual(used, list(range(1, 29)), option["form"])
 
-    def test_options_respects_preset_filter_and_short_lyrics(self):
+    def test_options_respects_form_filter_and_short_lyrics(self):
         lines = ["قلبي قلبي قلبي قلبي قلبي ي"] * 5
         for count in (1, 3, 5):
-            for preset in ("plain", "epic_arc"):
+            for form in ("poem", "poem_interludes"):
                 with tempfile.TemporaryDirectory() as tmp:
                     path = os.path.join(tmp, "lyrics.txt")
                     with open(path, "w", encoding="utf-8") as f:
                         f.write("\n".join(lines[:count]) + "\n")
                     song = make_song(tmp, path,
-                                     style_epic=(preset == "epic_arc"))
-                    p = options_for(song, "--preset", preset)
+                                     style_epic=(form == "poem_interludes"))
+                    p = options_for(song, "--form", form)
                     self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
                     opts = load(os.path.join(song,
                                              "arrangement_options.json"))
                     self.assertTrue(opts["options"])
-                    self.assertTrue(all(o["preset"] == preset
+                    self.assertTrue(all(o["form"] == form
                                         for o in opts["options"]))
-                    write_arrangement_choice(song, preset=preset)
+                    if form == "poem_interludes":
+                        self.assertTrue(any(o["instrumental_bars"] > 0
+                                            for o in opts["options"]))
+                    write_arrangement_choice(song, form=form)
                     spec = load(os.path.join(song, "arrangement.json"))
                     used = []
                     for s in spec["sections"]:
@@ -301,49 +346,94 @@ class ArrangeOptionsTests(unittest.TestCase):
                             used += list(range(s["lines"][0],
                                                s["lines"][1] + 1))
                     self.assertEqual(used, list(range(1, count + 1)),
-                                     (count, preset))
+                                     (count, form))
+
+    def test_options_accepts_2_4_and_requires_a_meter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp, ANTARA)
+            p = run([ARRANGE, "options", "--song-dir", song,
+                     "--tempo-min", "60", "--tempo-max", "120",
+                     "--max-seconds", "300", "--meter", "2/4"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            opts = load(os.path.join(song, "arrangement_options.json"))
+            self.assertEqual(opts["meter"], "2/4")
+            row = opts["options"][0]
+            tempo = row["tempo_table"][0]
+            expected = row["total_bars"] * 2 * 60.0 / tempo["tempo"]
+            self.assertAlmostEqual(tempo["seconds"], round(expected, 1), places=1)
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp, ANTARA)
+            brief = load(os.path.join(song, "brief.json"))
+            brief["parameters"].pop("meter")
+            dump(os.path.join(song, "brief.json"), brief)
+            p = options_for(song)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("meter", p.stderr)
 
 
 class ArrangeApplyTests(unittest.TestCase):
-    def test_apply_retags_words_keeps_words_and_records_the_trade(self):
+    def test_apply_retags_words_keeps_words_and_carries_per_line_map(self):
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp, ANTARA)
             suggest_and_apply(song)
             brief = load(os.path.join(song, "brief.json"))
-            self.assertEqual(brief["parameters"]["tempo"], 104)
+            self.assertEqual(brief["parameters"]["tempo"], 110)
             self.assertIn("tempo", brief["assumed"])
-            self.assertTrue(any(a.get("field") == "tempo"
-                                and "104" in json.dumps(a)
-                                for a in brief["assumptions"]))
-            trade = brief["duration"]["trade"]
-            self.assertEqual(trade["kind"], "shorter_line")
-            self.assertEqual(trade["accepted_by"], "assumption")
-            self.assertEqual(trade["new"], "98 sung bars")
-            self.assertAlmostEqual(
-                trade["cost"]["beats_per_syllable"], 1.02, places=2)
             self.assertEqual(brief["duration"]["max_seconds"], 299)
             self.assertEqual(brief["duration"]["ceiling_seconds"], 299)
+            self.assertNotIn("trade", brief["duration"])
+            form = load(os.path.join(song, "form_plan.json"))
+            self.assertEqual(sum(form["line_bars"].values()), 136)
+            self.assertTrue(all(isinstance(s.get("line_bars"), dict)
+                                for s in form["sections"] if s.get("lines")))
             with open(os.path.join(song, "lyrics_working.txt"),
                       encoding="utf-8") as f:
                 working = f.read()
-            self.assertIn("[Chorus 1 |", working)
-            self.assertIn("[Interlude 1 |", working)
+            self.assertIn("[Verse 1 |", working)
+            self.assertNotIn("[Interlude 1 |", working)
             p = run([PAPER, "check-brief", song, "--require-parameters",
                      "--require-duration", "--require-style"])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertTrue(os.path.isfile(os.path.join(song, "budget.json")))
             budget = load(os.path.join(song, "budget.json"))
             self.assertEqual(budget["schema"], "budget/1")
-            self.assertEqual(budget["tempo"], 104)
-            form = load(os.path.join(song, "form_plan.json"))
-            self.assertEqual(len(form["sections"]), 9)
-            self.assertEqual(
-                sum(1 for s in form["sections"] if s["kind"] == "chorus"), 3)
-            self.assertEqual(
-                sum(1 for s in form["sections"] if s["kind"] == "interlude"), 2)
+            self.assertEqual(budget["tempo"], 110)
+            self.assertEqual(budget["line_bars"], form["line_bars"])
+            scan = load(os.path.join(song, "lyrics_scan.json"))
+            self.assertEqual(scan["line_bars"], form["line_bars"])
+            intake = load(os.path.join(song, "intake.json"))
+            self.assertEqual(intake["line_bars"], form["line_bars"])
             skeleton = load(os.path.join(song, "blueprint_skeleton.json"))
+            self.assertEqual(skeleton["line_bars"], form["line_bars"])
             self.assertEqual(sum(len(s["bars"]) for s in skeleton["sections"]
-                                 if not s.get("same_as")), 126)
+                                 if not s.get("same_as")), 136)
+            hist = os.path.join(song, "16_work", "history",
+                                "before_arrange")
+            self.assertTrue(os.path.isfile(
+                os.path.join(hist, "brief.json")))
+            self.assertTrue(os.path.isfile(
+                os.path.join(hist, "lyrics_working.txt")))
+
+    def test_apply_records_an_explicit_shorter_line_trade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp, ANTARA)
+            p = options_for(song)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            write_arrangement_choice(song, form="poem", mode="trade")
+            p = run([ARRANGE, "apply", "--song-dir", song, "--engine", BASE])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            brief = load(os.path.join(song, "brief.json"))
+            trade = brief["duration"]["trade"]
+            self.assertEqual(trade["kind"], "shorter_line")
+            self.assertEqual(trade["accepted_by"], "assumption")
+            self.assertTrue(trade["line_bars"])
+            self.assertTrue(trade["line_costs"])
+            self.assertTrue(all("beats_per_syllable" in row["cost"]
+                                for row in trade["line_costs"]))
+            self.assertGreater(trade["cost"]["beats_per_syllable"], 0)
+            p = run([PAPER, "check-brief", song, "--require-parameters",
+                     "--require-duration", "--require-style"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
 
 
 class ArrangeApplyValidationTests(unittest.TestCase):
@@ -373,17 +463,33 @@ class ArrangeApplyValidationTests(unittest.TestCase):
                    "outside the arrangement's own range")
             reject(lambda s: s.pop("tempo_min"),
                    "missing 'tempo_min'")
-            reject(lambda s: s["sections"][0].pop("line_bars")
-                   if s["sections"][0].get("lines")
-                   else s["sections"][1].pop("line_bars"),
+            def first_sung(spec):
+                return next(sec for sec in spec["sections"]
+                            if sec.get("lines"))
+
+            reject(lambda s: first_sung(s).update({"line_bars": 4}),
+                   "not one integer per section")
+            reject(lambda s: first_sung(s).pop("line_bars"),
                    "missing 'line_bars'")
+            reject(lambda s: first_sung(s)["line_bars"].pop(
+                next(iter(first_sung(s)["line_bars"]))),
+                "must name every line in the section once")
+            reject(lambda s: first_sung(s)["line_bars"].update(
+                {"nope.L9": 4}),
+                "must name every line in the section once")
             reject(lambda s: s.update({
                 "sections": [
                     dict(s["sections"][0],
                          lines=[2, 3])] + s["sections"][1:]}),
                 "use every lyric line once")
-            reject(lambda s: s.pop("trade"),
-                   "below the scan floor")
+
+            def cut_one(spec):
+                sec = first_sung(spec)
+                lid = next(iter(sec["line_bars"]))
+                sec["line_bars"][lid] = 1
+                spec.pop("trade", None)
+
+            reject(cut_one, "below the scan floor")
 
     def test_model_can_choose_a_non_default_option(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -391,19 +497,25 @@ class ArrangeApplyValidationTests(unittest.TestCase):
             p = options_for(song)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             opts = load(os.path.join(song, "arrangement_options.json"))
-            epic = [o for o in opts["options"] if o["preset"] == "epic_arc"]
-            # Pick the leanest epic option, not the richest first row.
-            chosen = epic[-1]
-            self.assertNotEqual(chosen["total_bars"], epic[0]["total_bars"])
-            write_arrangement_choice(song, preset="epic_arc",
+            no_trade = [o for o in opts["options"]
+                        if not o["requires_trade"]]
+            chosen = no_trade[0]
+            self.assertTrue(any(o["total_bars"] != chosen["total_bars"]
+                                for o in opts["options"]))
+            write_arrangement_choice(song, form=chosen["form"],
                                      total_bars=chosen["total_bars"],
-                                     tempo=chosen["slowest_fit_bpm"])
+                                     tempo=chosen["slowest_fit_bpm"],
+                                     mode="no_trade")
             spec = load(os.path.join(song, "arrangement.json"))
-            spec["sections"][0]["name"] = "Cold Open"
-            spec["sections"][0]["id"] = "cold_open"
-            spec["sections"][0]["cue"] = "model-chosen opening cue"
-            spec["trade"] = {"kind": "shorter_line",
-                             "reason": "the model chose shorter lines for this poem"}
+            old_sec = spec["sections"][0]
+            old_id = old_sec["id"]
+            old_sec["name"] = "Cold Open"
+            old_sec["id"] = "cold_open"
+            old_sec["cue"] = "model-chosen opening cue"
+            old_sec["line_bars"] = {
+                lid.replace(old_id + ".", "cold_open.", 1): bars
+                for lid, bars in old_sec["line_bars"].items()
+            }
             dump(os.path.join(song, "arrangement.json"), spec)
             with open(os.path.join(song, "lyrics.txt"), encoding="utf-8") as f:
                 source_words = f.read()
@@ -417,8 +529,7 @@ class ArrangeApplyValidationTests(unittest.TestCase):
             self.assertEqual(form["sections"][0]["name"], "Cold Open")
             self.assertEqual(form["sections"][0]["source"], "cold_open")
             brief = load(os.path.join(song, "brief.json"))
-            self.assertEqual(brief["duration"]["trade"]["reason"],
-                             "the model chose shorter lines for this poem")
+            self.assertNotIn("trade", brief["duration"])
             with open(os.path.join(song, "lyrics.txt"), encoding="utf-8") as f:
                 self.assertEqual(f.read(), source_words)
             with open(os.path.join(song, "lyrics_working.txt"),
@@ -434,7 +545,12 @@ class ArrangementPipelineTests(unittest.TestCase):
     def test_no_llm_pipeline_reaches_the_reference_feel_profile(self):
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp, REVIEW)
-            suggest_and_apply(song)
+            p = options_for(song)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            write_arrangement_choice(song, form="poem_interludes",
+                                     design="four", mode="trade", tempo=100)
+            p = run([ARRANGE, "apply", "--song-dir", song, "--engine", BASE])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             p = run([SKETCH, "--song-dir", song])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertFalse(os.path.exists(os.path.join(song, "melody.json")))
@@ -491,12 +607,15 @@ class ArrangementPipelineTests(unittest.TestCase):
                      "--max-seconds", "299", "--maqam", "kurd",
                      "--brief", os.path.join(song, "brief.json")])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            self.assertIn("song.abc 8/8", p.stdout)
+            self.assertIn("song.abc", p.stdout)
             audit = json.loads(run([AUDIT, os.path.join(song, "song.abc"),
                                     "--json", "--maqam", "kurd"]).stdout)
             self.assertEqual(audit[0]["in_maqam"], 100.0)
-            self.assertEqual(audit[0]["n_chorus"], 3)
-            self.assertEqual(audit[0]["n_interlude"], 2)
+            plan = load(os.path.join(song, "form_plan.json"))
+            kinds = [sec["kind"] for sec in plan["sections"]]
+            self.assertEqual(audit[0]["n_chorus"], kinds.count("chorus"))
+            self.assertEqual(audit[0]["n_interlude"], kinds.count("interlude"))
+            self.assertGreater(kinds.count("interlude"), 0)
             dump(os.path.join(song, "provenance.json"), [])
             p = run([PACKAGE, "--song-dir", song, "-o",
                      os.path.join(song, "out.zip")])
@@ -511,14 +630,18 @@ class ArrangementPipelineTests(unittest.TestCase):
                          "16_work/arrangement_options.json",
                          "16_work/ins.json"):
                 self.assertIn(slot, names)
+            self.assertIn("16_work/history/before_arrange/brief.json",
+                          names)
+            self.assertIn("16_work/history/fill.before_ins.json",
+                          names)
 
 
 class AuditTests(unittest.TestCase):
     def test_profile_asset_and_override(self):
         profile = load(PROFILE)
         self.assertEqual(profile["schema"], "benchmark_profile/1")
-        self.assertIn("feel", profile)
-        self.assertIn("chorus_lift_min_st", profile["feel"])
+        self.assertNotIn("feel", profile)
+        self.assertIn("legacy_note", profile)
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp, REVIEW)
             suggest_and_apply(song)
@@ -538,13 +661,14 @@ class AuditTests(unittest.TestCase):
                      "-o", os.path.join(song, "song.abc")])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             strict = load(PROFILE)
-            strict["feel"]["chorus_lift_min_st"] = 99
+            strict["hard"]["duration_margin"] = 1.0
             custom = os.path.join(tmp, "profile.json")
             dump(custom, strict)
             p = run([AUDIT, os.path.join(song, "song.abc"), "--profile",
                      custom, "--maqam", "kurd"])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            self.assertNotIn("8/8", p.stdout)
+            self.assertNotIn("FEEL", p.stdout)
+            self.assertIn("OBSERVATIONS (not targets)", p.stdout)
 
     def test_hard_fail_checks_every_file_and_brief_warns_dropped(self):
         with tempfile.TemporaryDirectory() as tmp:

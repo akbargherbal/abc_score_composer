@@ -34,6 +34,9 @@ from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, glossary_tests, load_thresholds,
     read_back_metrics, summarise,
 )
+from score_metrics import (  # noqa: E402
+    call_response, leap_report, observation_rows, repeated_line_similarity,
+)
 
 
 # Pitch classes relative to the tonic for a 12-tone approximation of each maqam.
@@ -57,7 +60,6 @@ def find_abc2midi(explicit: str | None = None) -> str | None:
         os.environ.get("ABC2MIDI"),
         shutil.which("abc2midi"),
         os.path.expanduser("~/.local/bin/abc2midi"),
-        "/tmp/opencode/abcmidi/root/usr/bin/abc2midi",
         "/usr/bin/abc2midi",
         "/usr/local/bin/abc2midi",
     ]
@@ -618,12 +620,9 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
 
     bars_with_vocal = sum(1 for b in v_bars if bar_has_notes(b))
     bars_with_ins = sum(1 for b in i_bars if bar_has_notes(b))
-    vocal_silent = [b for b in v_bars if not bar_has_notes(b)]
-    call_num = 0
-    for bv, bi in zip(v_bars, i_bars):
-        if not bar_has_notes(bv) and bar_has_notes(bi):
-            call_num += 1
-    call_ratio = call_num / len(vocal_silent) if vocal_silent else None
+    cr = call_response(v_bars, i_bars)
+    gap_answer_ratio = cr["in_bar_gap_answer_ratio"]
+    full_bar_answer_ratio = cr["full_bar_answer_ratio"]
     under_vocal = sum(1 for bv, bi in zip(v_bars, i_bars)
                       if bar_has_notes(bv) and bar_has_notes(bi))
     under_ratio = under_vocal / bars_with_vocal if bars_with_vocal else None
@@ -896,67 +895,63 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             + advice
         )
 
-    # Lyric duration cap (arabmaqamrock): 0.371 s per Arabic letter is a
-    # maximum, not an exact length.  A shorter score is fine; only an overrun
-    # beyond the 10% phrase tolerance is flagged.  A bare ABC has no cap.
+    # The owner maximum (ceiling_seconds) is the one hard clock ceiling.
+    # The lyric-derived window is an informational reference only.
     duration = None
     duration_flags: list[str] = []
     if comp_report and comp_report.get("duration"):
         duration = dict(comp_report["duration"])
+        actual_s = float(total_beats) * 60.0 / max(1, hdr["Q"])
         cap_s = float(duration.get("cap_seconds") or 0)
-        max_s = duration.get("max_seconds")
-        min_s = duration.get("min_seconds")
-        win = duration.get("window")
-        if not isinstance(win, dict):
-            win = {}
-        if max_s is None:
-            # The form-plan route stores the reference under duration.window;
-            # use it instead of falling back to the legacy 0.371 s/letter cap.
-            max_s = win.get("max_s")
-        if min_s is None:
-            min_s = win.get("min_s")
-        if cap_s > 0:
-            actual_s = float(total_beats) * 60.0 / max(1, hdr["Q"])
-            deviation = actual_s / cap_s - 1.0
-            if max_s is not None and min_s is not None:
-                # 0.2.15 window: both ends are decisive; there is no 10%
-                # slack.  The message names the two things the composer can
-                # still change without touching a lyric line.
-                max_s, min_s = float(max_s), float(min_s)
-                ok = min_s <= actual_s <= max_s
-                duration.update({
-                    "actual_seconds": round(actual_s, 2),
-                    "actual_minutes": round(actual_s / 60.0, 2),
-                    "deviation": round(deviation, 3),
-                    "min_seconds": min_s,
-                    "max_seconds": max_s,
-                    "window": True,
-                    "ok": ok,
-                })
-                if actual_s > max_s:
-                    duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is above "
-                        f"the reference window {min_s:.0f}-{max_s:.0f} s; the "
-                        f"form and tempo are yours")
-                elif actual_s < min_s:
-                    duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) is below "
-                        f"the reference window {min_s:.0f}-{max_s:.0f} s; the "
-                        f"form and tempo are yours")
-            else:
-                duration.update({
-                    "actual_seconds": round(actual_s, 2),
-                    "actual_minutes": round(actual_s / 60.0, 2),
-                    "deviation": round(deviation, 3),
-                    "ok": deviation <= 0.10,
-                })
-                if not duration["ok"]:
-                    duration_flags.append(
-                        f"{actual_s:.0f} s ({actual_s / 60.0:.1f} min) exceeds "
-                        f"lyric cap {cap_s:.0f} s ({deviation:+.0%}); trim the "
-                        f"form, not the tempo"
-                    )
-
+        ceiling = duration.get("ceiling_seconds")
+        ref = duration.get("reference_window")
+        if not isinstance(ref, dict):
+            win = duration.get("window")
+            if isinstance(win, dict) and win:
+                ref = {
+                    "min_seconds": win.get("min_s", duration.get("min_seconds")),
+                    "max_seconds": win.get("max_s", duration.get("max_seconds")),
+                    "role": "informational_reference",
+                }
+            elif (duration.get("min_seconds") is not None
+                  and duration.get("max_seconds") is not None):
+                ref = {
+                    "min_seconds": duration.get("min_seconds"),
+                    "max_seconds": duration.get("max_seconds"),
+                    "role": "informational_reference",
+                }
+        if ref:
+            ref.setdefault("role", "informational_reference")
+            ref.setdefault("note", "lyric-derived reference only, not a ceiling")
+        deviation = (actual_s / cap_s - 1.0) if cap_s > 0 else 0.0
+        update = {
+            "actual_seconds": round(actual_s, 2),
+            "actual_minutes": round(actual_s / 60.0, 2),
+            "deviation": round(deviation, 3),
+            "ok": True,
+        }
+        if ref:
+            update["reference_window"] = ref
+        if isinstance(ceiling, int) and not isinstance(ceiling, bool):
+            reason = str(duration.get("allow_long") or "").strip()
+            trade = duration.get("trade")
+            if (not reason and isinstance(trade, dict)
+                    and trade.get("kind") == "longer_ceiling"):
+                reason = str(trade.get("reason") or "").strip()
+            # The clock is the serialized score length (compile file_seconds,
+            # including the final stop bar), not the trimmed musical length.
+            clock_s = float(duration.get("file_seconds") or actual_s)
+            over = clock_s > ceiling + 1e-9
+            update.update({
+                "ceiling_seconds": ceiling,
+                "window": False,
+                "ok": (not over) or bool(reason),
+            })
+            if over and not reason:
+                duration_flags.append(
+                    f"{clock_s:.0f} s ({clock_s / 60.0:.1f} min) is above "
+                    f"the owner ceiling {ceiling} s")
+        duration.update(update)
     # If the file has no compiler report, a modal key still tells us the
     # intended family.  Dphr is the ABC spelling of the Kurd/Phrygian scale.
     if not maqam:
@@ -998,8 +993,90 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             return "high"
         return None
 
+    # Honest observation rows: report-only, never thresholds or gates.
+    song_dir = os.path.dirname(os.path.abspath(abc_path))
+    scan_doc = {}
+    scan_path = os.path.join(song_dir, "lyrics_scan.json")
+    if os.path.isfile(scan_path):
+        try:
+            scan_doc = load_json(scan_path) or {}
+        except Exception:
+            scan_doc = {}
+    fill_doc = {}
+    fill_path = os.path.join(song_dir, "fill.json")
+    if os.path.isfile(fill_path):
+        try:
+            fill_doc = load_json(fill_path) or {}
+        except Exception:
+            fill_doc = {}
+    ins_cells = set()
+    for rows in (fill_doc.get("fill") or {}).values():
+        for row in rows or []:
+            if isinstance(row, list) and len(row) > 1:
+                cell = str(row[1] or "").strip()
+                if cell and cell != "rest":
+                    ins_cells.add(cell)
+    inter_blocks = []
+    for sec in sections:
+        label = str(sec.get("label") or sec.get("id") or "").lower()
+        if not label.startswith("interlude"):
+            continue
+        start = int(sec.get("start_bar") or 1) - 1
+        seq = tuple(
+            tuple((ev.get("type"), float(ev.get("dur") or 0))
+                  for ev in (bar.get("events") or []))
+            for bar in i_bars[start:start + int(sec.get("bars") or 0)])
+        if seq:
+            inter_blocks.append(seq)
+    scan_lines = scan_doc.get("lines") if isinstance(scan_doc.get("lines"), list) else []
+    line_map_for_obs = ((comp_report or {}).get("line_map")
+                        if isinstance((comp_report or {}).get("line_map"), list)
+                        else [])
+    rep_pairs = repeated_line_similarity(v_bars, line_map_for_obs, scan_lines)
+    leap_doc = leap_report(v_bars, tonic_pc=hdr["key"].get("tonic_pc"),
+                           line_map=line_map_for_obs)
+    obs = observation_rows(
+        v_bars, i_bars, under_vocal_ratio=under_ratio,
+        repeated_line_pairs=rep_pairs,
+        second_voice_cells_used=len(ins_cells),
+        distinct_interlude_blocks=len(set(inter_blocks)))
+    note_durs = [float(ev.get("dur") or 0) for ev in v_notes]
+    median_note_beats = (round(median(note_durs), 3) if note_durs else None)
+    median_note_seconds = (round(median(note_durs) * 60.0 / max(1, hdr["Q"]), 3)
+                           if note_durs else None)
+    behavior = {
+        "repeat_ratio": round(reps / moves, 3),
+        "step_ratio": round(steps / moves, 3),
+        "leap_ratio": round(leaps / moves, 3),
+        "onsets_per_beat": round(onset, 3),
+        "median_vocal_note_beats": median_note_beats,
+        "median_vocal_note_seconds": median_note_seconds,
+        "full_bar_vocal_rest_count": obs["full_bar_vocal_rest_count"],
+        "inner_rest_beats": obs["inner_rest_beats"],
+        "instrument_under_vocal_share": (round(under_ratio, 3)
+                                         if under_ratio is not None else None),
+        "instrument_active_share": (round(bars_with_ins / total_bars, 3)
+                                    if total_bars else None),
+        "distinct_bar_rhythms": obs["distinct_bar_rhythms"],
+        "longest_vocal_run_seconds": run["seconds"],
+        "verse_median": round(verse_med, 2) if verse_med is not None else None,
+        "chorus_median": round(chorus_med, 2) if chorus_med is not None else None,
+        "chorus_lift": lift,
+        "verse_density": (round(verse_density, 3)
+                          if verse_density is not None else None),
+        "chorus_density": (round(chorus_density, 3)
+                           if chorus_density is not None else None),
+        "full_bar_rest_count": cr["full_bar_rest_count"],
+        "full_bar_rest_answered": cr["full_bar_rest_answered"],
+        "full_bar_answer_ratio": cr["full_bar_answer_ratio"],
+        "in_bar_gap_count": cr["in_bar_gap_count"],
+        "in_bar_gap_answered": cr["in_bar_gap_answered"],
+        "in_bar_gap_answer_ratio": cr["in_bar_gap_answer_ratio"],
+    }
     metrics = {
+        "behavior": behavior,
         "bars": total_bars,
+        "file_bars": total_bars + (1 if native_stop_bar else 0),
         "tempo": hdr["Q"],
         "meter": f"{hdr['M'][0]}/{hdr['M'][1]}",
         "key": hdr["K"].split()[0],
@@ -1018,7 +1095,24 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "bars_with_ins": bars_with_ins,
         "vocal_active_ratio": bars_with_vocal / total_bars if total_bars else None,
         "ins_active_ratio": bars_with_ins / total_bars if total_bars else None,
-        "call_response": call_ratio,
+        "call_response_breakdown": cr,
+        "in_bar_gap_count": cr["in_bar_gap_count"],
+        "in_bar_gap_answered": cr["in_bar_gap_answered"],
+        "in_bar_gap_answer_ratio": gap_answer_ratio,
+        "full_bar_rest_count": cr["full_bar_rest_count"],
+        "full_bar_rest_answered": cr["full_bar_rest_answered"],
+        "full_bar_answer_ratio": full_bar_answer_ratio,
+        "call_response_spans": cr["spans"],
+        "leap_report": leap_doc,
+        "observations": obs,
+        "inner_rest_beats": obs["inner_rest_beats"],
+        "inner_rest_share": obs["inner_rest_share"],
+        "full_bar_vocal_rest_count": obs["full_bar_vocal_rest_count"],
+        "distinct_bar_rhythms": obs["distinct_bar_rhythms"],
+        "repeated_line_pairs": obs["repeated_line_pairs"],
+        "second_voice_cells_used": obs["second_voice_cells_used"],
+        "distinct_interlude_blocks": obs["distinct_interlude_blocks"],
+        "under_vocal_share": obs["under_vocal_share"],
         "ins_under_vocal": under_ratio,
         "chorus_lift": lift,
         "verse_median": round(verse_med, 2) if verse_med is not None else None,
@@ -1062,7 +1156,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "rest_ratio": band("rest_ratio"),
         "vocal_active_ratio": band("vocal_active_bars"),
         "ins_active_ratio": band("ins_active_bars"),
-        "call_response": band("ins_in_vocal_gaps"),
         "chorus_lift": band("chorus_lift_semitones"),
         "chord_changes_per_bar": band("chord_changes_per_bar"),
     }
@@ -1073,7 +1166,7 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         ("onsets_per_beat", onset), ("rest_ratio", rest_ratio),
         ("vocal_active_ratio", metrics["vocal_active_ratio"]),
         ("ins_active_ratio", metrics["ins_active_ratio"]),
-        ("call_response", call_ratio), ("chorus_lift", lift),
+        ("chorus_lift", lift),
         ("chord_changes_per_bar", chord_changes),
     ):
         side = outside(value, bands.get(key))
@@ -1141,7 +1234,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                 tbands.get("ins_active_max"))
         compare("ins_under_vocal", metrics["ins_under_vocal"],
                 tbands.get("ins_under_vocal_max"))
-        compare("call_response", call_ratio, tbands.get("call_response_min"))
         compare("chords", metrics["chord_distinct"],
                 tbands.get("chord_distinct_min"))
         whole = ((variety.get("metrics") or {})
@@ -1204,44 +1296,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             metrics["target_deltas"].append(msg)
 
     if targets:
-        if "melisma" in targets and melisma:
-            ok = melisma["rate"] >= targets["melisma"]
-            metrics["targets"]["melisma_ok"] = ok
-            if not ok:
-                record_target(
-                    "melisma",
-                    f"melisma {melisma['rate']:.2f} < target {targets['melisma']}",
-                    value=f"{melisma['rate']:.2f}",
-                    goal=f"{targets['melisma']:g}")
-        if "chorus_lift" in targets and lift is not None:
-            ok = lift >= targets["chorus_lift"]
-            metrics["targets"]["chorus_lift_ok"] = ok
-            if not ok:
-                record_target(
-                    "chorus_lift",
-                    f"chorus lift {lift:+.0f} < target {targets['chorus_lift']}",
-                    value=f"{lift:+.0f} st",
-                    goal=f"{targets['chorus_lift']:g} st")
-        if "call_response" in targets and call_ratio is not None:
-            ok = call_ratio >= targets["call_response"]
-            metrics["targets"]["call_response_ok"] = ok
-            if not ok:
-                record_target(
-                    "call_response",
-                    f"call-response {call_ratio:.2f} < target {targets['call_response']}",
-                    value=f"{call_ratio:.2f}",
-                    goal=f"{targets['call_response']:g}")
-        if "ins_under_vocal" in targets and under_ratio is not None:
-            ok = under_ratio <= targets["ins_under_vocal"]
-            metrics["targets"]["ins_under_vocal_ok"] = ok
-            if not ok:
-                record_target(
-                    "ins_under_vocal",
-                    f"ins-under-vocal share {under_ratio:.2f} > target "
-                    f"{targets['ins_under_vocal']} (share of sung bars where "
-                    f"the instrument also plays; vocal-forward mix)",
-                    value=f"{under_ratio:.2f}",
-                    goal=f"<= {targets['ins_under_vocal']:g}")
         if "vocal_span" in targets:
             ok = span <= targets["vocal_span"]
             metrics["targets"]["vocal_span_ok"] = ok
@@ -1285,20 +1339,6 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         diags.append(f"vocal span {span} st is wide; bring the extreme into the same singer's range")
     if run["seconds"] > 12:
         diags.append(f"longest vocal run {run['seconds']}s (information)")
-    if call_ratio is not None and call_ratio < 0.5:
-        diags.append(f"Ins answers only {call_ratio:.0%} of vocal gaps; add gap riffs")
-    if bars_with_vocal and under_ratio == 0:
-        diags.append("Ins never sounds under the vocal; add a sustained root or muted riff in some vocal bars")
-    if lift is not None and lift <= 0:
-        # A flat median is fine when the chorus lifts by peak or density (the
-        # target's final chorus reaches D6 and is denser than the verse).
-        peak_lift = (verse_peak is not None and chorus_peak is not None
-                     and chorus_peak > verse_peak)
-        dense = (verse_density is not None and chorus_density is not None
-                 and chorus_density > verse_density)
-        if not (peak_lift or dense):
-            diags.append("chorus is not above the verse; lift the chorus register "
-                         "by peak, tessitura or density")
     if maqam_fit is not None and maqam_fit < 0.8:
         diags.append(f"maqam fit {maqam_fit:.0%} for {maqam}; expected pitch classes "
                      f"{maqam_expected} from the tonic (0-11)")
@@ -1371,6 +1411,18 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         v_bars, comp_report,
         (craft.get("thresholds") or {}).get("breath_rest_min", 0.5),
         metrics["repeat_ratio"], metrics["leap_ratio"])
+    line_map_review = ((comp_report or {}).get("line_map")
+                       if isinstance((comp_report or {}).get("line_map"), list)
+                       else [])
+    review = {
+        "melodic": melodic_review(v_bars, line_map_review),
+        "instrument": instrument_review(i_bars),
+        "air": air_review(line_map_review, hdr, total_bars),
+        "final": final_line_review(v_bars, line_map_review, hdr, total_bars),
+    }
+    metrics["review"] = review
+    metrics["review_questions"] = feel_review_questions(
+        review, obs["repeated_line_pairs"], metrics.get("duration"))
     metrics["errors"] = errors
     metrics["warnings"] = warnings
     metrics["flags"] = flags
@@ -1490,24 +1542,28 @@ def range_line(m: dict) -> str | None:
 
 
 def duration_line(m: dict) -> str | None:
-    """The lyric-window result, always on the default card when known."""
+    """The duration result, always on the default card when known."""
     flags = m.get("duration_flags") or []
     if flags:
-        return ("DURATION note: " + "; ".join(flags[:2])
-                + " (reference window; the ceiling is checked by compile_abc.py)")
+        return ("DURATION note: " + "; ".join(flags[:2]))
     duration = m.get("duration") or {}
     if duration.get("actual_seconds") is None:
         return None
     actual = duration["actual_seconds"]
-    if (duration.get("window") is True
-            and duration.get("min_seconds") is not None
-            and duration.get("max_seconds") is not None):
-        return (f"DURATION {actual} s vs lyric window "
-                f"{duration.get('min_seconds')}-{duration.get('max_seconds')} s OK")
+    ref = duration.get("reference_window") or {}
+    ref_txt = ""
+    if (ref.get("min_seconds") is not None
+            and ref.get("max_seconds") is not None):
+        ref_txt = (f" (lyric reference window "
+                   f"{ref.get('min_seconds')}-{ref.get('max_seconds')} s, "
+                   "informational)")
+    ceiling = duration.get("ceiling_seconds")
+    if isinstance(ceiling, int) and not isinstance(ceiling, bool):
+        return f"DURATION {actual} s vs owner ceiling {ceiling} s OK{ref_txt}"
     if duration.get("cap_seconds") is not None:
         return (f"DURATION {actual} s vs lyric cap "
-                f"{duration.get('cap_seconds')} s OK")
-    return f"DURATION {actual} s OK"
+                f"{duration.get('cap_seconds')} s OK{ref_txt}")
+    return f"DURATION {actual} s OK{ref_txt}"
 
 
 def write_craft(path: str, m: dict) -> None:
@@ -1529,7 +1585,7 @@ def write_craft(path: str, m: dict) -> None:
         f.write("\n")
 
 
-def craft_card_lines(m: dict) -> list[str]:
+def craft_card_lines(m: dict, composer: bool = False) -> list[str]:
     """The craft block that follows the notation headline."""
     craft = m.get("craft") or {}
     if not craft.get("checked"):
@@ -1538,7 +1594,10 @@ def craft_card_lines(m: dict) -> list[str]:
     for row in craft.get("tests") or []:
         label = str(row.get("test"))
         status = str(row.get("status", "")).upper()
-        out.append(f"CRAFT {label:<13} {status:<6} {row.get('detail', '')}")
+        detail = str(row.get("detail", ""))
+        if composer:
+            detail = re.sub(r"\s*\(target[^)]*\)", "", detail)
+        out.append(f"CRAFT {label:<13} {status:<6} {detail}")
     summary = craft.get("summary") or {}
     out.append("CRAFT "
                f"{summary.get('pass', 0)} pass / "
@@ -1569,6 +1628,14 @@ def plan_card_lines(m: dict) -> list[str]:
     return [f"PLAN {row.get('test')} {row.get('detail')}" for row in rows]
 
 
+def review_card_lines(m: dict) -> list[str]:
+    """Report-only questions from the review block; never a gate."""
+    questions = [str(q) for q in (m.get("review_questions") or []) if str(q).strip()]
+    if not questions:
+        return []
+    return ["REVIEW (questions, not gates)"] + [f"  {q}" for q in questions]
+
+
 def _safe_json(path: str | None, default=None):
     if not path or not os.path.isfile(path):
         return default
@@ -1595,13 +1662,318 @@ def _compact_skill_version() -> str:
                         "SKILL.md")
     try:
         with open(path, encoding="utf-8") as f:
-            for line in f:
-                hit = re.match(r'\s*version:\s*"?([^"\s]+)', line)
-                if hit:
-                    return hit.group(1)
+            text = f.read()
+        fm = re.match(r"---\n(.*?)\n---", text, re.S)
+        front = fm.group(1) if fm else ""
+        in_meta = False
+        for line in front.splitlines():
+            if re.match(r"^metadata:\s*$", line):
+                in_meta = True
+                continue
+            if in_meta:
+                if line and not line[0].isspace():
+                    in_meta = False
+                else:
+                    hit = re.match(r'\s+version:\s*"?([^"\s]+)', line)
+                    if hit:
+                        return hit.group(1)
+        hit = re.search(r'^version:\s*"?([^"\s]+)', front, re.M)
+        if hit:
+            return hit.group(1)
     except OSError:
         pass
     return "unknown"
+
+
+STYLE_NON_NOTATABLE = ("massive choir", "microtonal", "backing vocals",
+                        "choir", "symphonic metal", "electric oud",
+                        "rhythm guitar")
+
+
+def _style_audit(brief: dict, metrics: dict, score_syllables) -> tuple[list, str]:
+    """Put each style row beside the measured behavior fields (report only)."""
+    mel = metrics.get("melisma") or {}
+    if isinstance(mel, dict):
+        rate = mel.get("rate")
+        m_notes = mel.get("notes")
+        m_syl = mel.get("syllables")
+    else:
+        rate, m_notes, m_syl = mel, None, None
+    if rate is None and score_syllables:
+        vnotes = metrics.get("vocal_notes")
+        if vnotes is not None:
+            rate = round(float(vnotes) / float(score_syllables), 3)
+            m_notes, m_syl = vnotes, score_syllables
+    cr = metrics.get("call_response_breakdown") or {}
+    measured = {
+        "melisma_rate": rate,
+        "melisma_notes": m_notes,
+        "melisma_syllables": m_syl,
+        "chorus_lift": metrics.get("chorus_lift"),
+        "call_response": {
+            "full_bar_answer_ratio": cr.get("full_bar_answer_ratio",
+                                            metrics.get("full_bar_answer_ratio")),
+            "in_bar_gap_answer_ratio": cr.get("in_bar_gap_answer_ratio",
+                                              metrics.get("in_bar_gap_answer_ratio")),
+        },
+        "ins_under_vocal": metrics.get("ins_under_vocal",
+                                       metrics.get("under_vocal_share")),
+    }
+    declared = brief.get("targets") if isinstance(brief.get("targets"), dict) else {}
+    out = []
+    kept = notes = 0
+    for row in brief.get("style_terms") or []:
+        if not isinstance(row, dict):
+            continue
+        names = row.get("terms") if isinstance(row.get("terms"), list) else []
+        if isinstance(row.get("term"), str):
+            names = list(names) + [row.get("term")]
+        names = [str(n) for n in names if isinstance(n, str) and n.strip()]
+        status = str(row.get("status") or "")
+        target = row.get("target")
+        item = {
+            "terms": names,
+            "status": status,
+            "declared_target": target,
+            "declared_value": declared.get(target) if target else None,
+            "measured": json.loads(json.dumps(measured)),
+        }
+        if status == "kept":
+            kept += 1
+            low = " ".join(names).lower()
+            if any(word in low for word in STYLE_NON_NOTATABLE):
+                item["claim_note"] = "kept_non_notatable"
+                notes += 1
+        out.append(item)
+    summary = (f"{len(out)} style row(s); {kept} kept; "
+               f"{notes} claim note(s)")
+    return out, summary
+
+
+def _bar_seconds(hdr: dict) -> float:
+    num, den = hdr.get("M") or (4, 4)
+    beats = float(num) * 4.0 / max(1, float(den))
+    return beats * 60.0 / max(1.0, float(hdr.get("Q") or 90))
+
+
+def _note_midis(bar: dict) -> list[int]:
+    return [int(ev["midi"]) for ev in (bar.get("events") or [])
+            if ev.get("type") == "note" and ev.get("midi") is not None]
+
+
+def melodic_review(v_bars: list[dict], line_map: list[dict] | None) -> dict:
+    """Within-line repeat/step/leap counts and step-walk lines (report only)."""
+    rows = []
+    totals = {"moves": 0, "repeats": 0, "steps": 0, "leaps": 0,
+              "big_leaps": 0, "max_leap": 0}
+    for rec in line_map or []:
+        if not isinstance(rec, dict):
+            continue
+        try:
+            start = int(rec.get("start_bar") or 1) - 1
+            end = int(rec.get("end_bar") or start + 1)
+        except (TypeError, ValueError):
+            continue
+        midis = [m for bar in v_bars[start:end] for m in _note_midis(bar)]
+        diffs = [abs(b - a) for a, b in zip(midis, midis[1:])]
+        repeated = sum(1 for d in diffs if d == 0)
+        steps = sum(1 for d in diffs if 0 < d <= 2)
+        leaps = sum(1 for d in diffs if d > 2)
+        big = sum(1 for d in diffs if d >= 5)
+        max_leap = max(diffs) if diffs else 0
+        row = {
+            "line": rec.get("line") or rec.get("id"),
+            "notes": len(midis),
+            "moves": len(diffs),
+            "repeats": repeated,
+            "steps": steps,
+            "leaps": leaps,
+            "big_leaps": big,
+            "max_leap": max_leap,
+            "repeat_ratio": round(repeated / len(diffs), 3) if diffs else None,
+            "step_ratio": round(steps / len(diffs), 3) if diffs else None,
+            "leap_ratio": round(leaps / len(diffs), 3) if diffs else None,
+        }
+        rows.append(row)
+        for key in ("moves", "repeats", "steps", "leaps", "big_leaps"):
+            totals[key] += row[key]
+        totals["max_leap"] = max(totals["max_leap"], row["max_leap"])
+    moves = totals["moves"]
+    walk = [row["line"] for row in rows
+            if row["notes"] >= 5 and row["moves"] >= 4
+            and row["repeats"] == 0 and row["big_leaps"] == 0
+            and row["max_leap"] < 5]
+    return {
+        "within_line": {
+            "lines": len(rows),
+            "moves": moves,
+            "repeats": totals["repeats"],
+            "steps": totals["steps"],
+            "leaps": totals["leaps"],
+            "big_leaps": totals["big_leaps"],
+            "max_leap": totals["max_leap"],
+            "repeat_ratio": round(totals["repeats"] / moves, 3) if moves else None,
+            "step_ratio": round(totals["steps"] / moves, 3) if moves else None,
+            "leap_ratio": round(totals["leaps"] / moves, 3) if moves else None,
+        },
+        "lines": rows,
+        "step_walk_lines": walk,
+        "step_walk_count": len(walk),
+    }
+
+
+def instrument_review(i_bars: list[dict]) -> dict:
+    """Active instrument bars, distinct bar strings and repetition share."""
+    active = 0
+    counts: Counter = Counter()
+    longest = run = 0
+    for bar in i_bars:
+        notes = _note_midis(bar)
+        if not notes:
+            run = 0
+            continue
+        active += 1
+        run += 1
+        longest = max(longest, run)
+        sig = tuple((int(ev["midi"]), round(float(ev.get("dur") or 0), 6))
+                    for ev in (bar.get("events") or [])
+                    if ev.get("type") == "note" and ev.get("midi") is not None)
+        counts[sig] += 1
+    top = max(counts.values()) if counts else 0
+    return {
+        "active_bars": active,
+        "distinct_bars": len(counts),
+        "most_repeated_count": top,
+        "most_repeated_share": round(top / active, 3) if active else 0.0,
+        "longest_active_run": longest,
+    }
+
+
+def air_review(line_map: list[dict] | None, hdr: dict, total_bars: int) -> dict:
+    """Full-bar gaps between consecutive sung line boxes (report only)."""
+    rows = []
+    for rec in line_map or []:
+        if not isinstance(rec, dict):
+            continue
+        try:
+            rows.append((int(rec.get("start_bar") or 0),
+                         int(rec.get("end_bar") or 0),
+                         str(rec.get("line") or rec.get("id") or "")))
+        except (TypeError, ValueError):
+            continue
+    rows.sort()
+    gaps = [max(0, b[0] - a[1] - 1) for a, b in zip(rows, rows[1:])]
+    bar_s = _bar_seconds(hdr)
+    return {
+        "line_count": len(rows),
+        "gap_count": len(gaps),
+        "gaps_bars": gaps,
+        "median_line_gap_bars": (round(median(gaps), 2) if gaps else None),
+        "max_line_gap_bars": max(gaps) if gaps else None,
+        "median_line_gap_s": (round(median(gaps) * bar_s, 2) if gaps else None),
+        "total_bars": int(total_bars),
+    }
+
+
+def final_line_review(v_bars: list[dict], line_map: list[dict] | None,
+                      hdr: dict, total_bars: int) -> dict:
+    """Where the last sung line sits, its span, and whether it holds the peak."""
+    rows = [rec for rec in (line_map or []) if isinstance(rec, dict)]
+    if not rows:
+        return {}
+    last = rows[-1]
+    try:
+        start = int(last.get("start_bar") or 1) - 1
+        end = int(last.get("end_bar") or start + 1)
+    except (TypeError, ValueError):
+        return {}
+    bar_s = _bar_seconds(hdr)
+    peak_midi, peak_bar = None, None
+    for bi, bar in enumerate(v_bars):
+        for midi in _note_midis(bar):
+            if peak_midi is None or midi > peak_midi:
+                peak_midi, peak_bar = midi, bi + 1
+    last_midis = [m for bar in v_bars[start:end] for m in _note_midis(bar)]
+    in_last = (peak_bar is not None and start + 1 <= peak_bar <= end)
+    return {
+        "line": last.get("line") or last.get("id"),
+        "start_bar": start + 1,
+        "end_bar": end,
+        "bars": max(0, end - start),
+        "seconds": round(max(0, end - start) * bar_s, 2),
+        "trailing_bars_after": max(0, int(total_bars) - end),
+        "global_peak_bar": peak_bar,
+        "global_peak_midi": peak_midi,
+        "last_line_peak_midi": max(last_midis) if last_midis else None,
+        "peak_in_last_line": in_last,
+    }
+
+
+def feel_review_questions(review: dict, repeated_pairs: list[dict] | None,
+                          duration: dict | None, style_audit: list[dict] | None = None) -> list[str]:
+    """Turn the review numbers into report-only questions for the composer."""
+    out: list[str] = []
+    dur = duration if isinstance(duration, dict) else {}
+    actual = dur.get("actual_seconds")
+    if actual is None:
+        actual = dur.get("file_seconds")
+    ceiling = dur.get("ceiling_seconds")
+    if actual is not None and ceiling:
+        pct = 100.0 * float(actual) / float(ceiling)
+        review.setdefault("ceiling", {})
+        review["ceiling"].update({
+            "actual_seconds": round(float(actual), 2),
+            "ceiling_seconds": ceiling,
+            "ceiling_use_pct": round(pct, 1),
+        })
+        if pct < 85.0:
+            out.append(
+                "Ceiling use is %.0f%% (%.1f s of %s s); where could more air, "
+                "intro/interlude or a longer final line go?"
+                % (pct, float(actual), ceiling))
+    air = review.get("air") or {}
+    median_gap = air.get("median_line_gap_bars")
+    if median_gap is not None and median_gap < 1:
+        out.append(
+            "Median full-bar gap between lyric lines is %s bar(s); is there "
+            "a full-bar instrumental answer between lines?" % median_gap)
+    low = [p for p in (repeated_pairs or [])
+           if isinstance(p, dict) and p.get("similarity") is not None
+           and p["similarity"] < 0.35]
+    if low:
+        sample = ", ".join("%s -> %s" % tuple(p.get("lines") or ["?", "?"])
+                           for p in low[:3])
+        out.append(
+            "Returning line similarity is low (%s); keep the hook "
+            "recognizable and vary the tail or ornament?" % sample)
+    mel = review.get("melodic") or {}
+    if mel.get("step_walk_count"):
+        sample = ", ".join(mel.get("step_walk_lines")[:4])
+        out.append(
+            "%d line(s) have no repeated note or leap >=5 st (e.g. %s); is "
+            "that a speech-like choice or a scale walk?"
+            % (mel["step_walk_count"], sample))
+    inst = review.get("instrument") or {}
+    if inst.get("active_bars") and inst.get("most_repeated_share", 0) >= 0.4:
+        out.append(
+            "%.0f%% of active instrument bars repeat one bar; does the second "
+            "voice have a motif that develops and a longer feature?"
+            % (100.0 * inst["most_repeated_share"]))
+    fin = review.get("final") or {}
+    if fin and fin.get("peak_in_last_line") is False:
+        out.append(
+            "The highest vocal note is at bar %s, not in the last line %s "
+            "(bars %s-%s); should the final vocal line carry the climax?"
+            % (fin.get("global_peak_bar"), fin.get("line"),
+               fin.get("start_bar"), fin.get("end_bar")))
+    if style_audit:
+        dropped = [row for row in style_audit
+                   if row.get("status") == "dropped"]
+        if dropped:
+            out.append(
+                "%d style row(s) are dropped from the score; what do the "
+                "render or arrangement supply for them?" % len(dropped))
+    return out
 
 
 def build_compact_report(m: dict, abc_path: str,
@@ -1674,6 +2046,12 @@ def build_compact_report(m: dict, abc_path: str,
         scan_syllables_total = sum(
             len(row.get("syllables") or []) for row in scan_lines)
 
+    style_audit, style_audit_summary = _style_audit(
+        brief, metrics, score_syllables)
+    review = json.loads(json.dumps(m.get("review") or {}))
+    review_questions = feel_review_questions(
+        review, (m.get("observations") or {}).get("repeated_line_pairs"),
+        m.get("duration"), style_audit) if review else []
     prosody = scan.get("prosody") or intake.get("prosody") or {}
     comp_meta = comp.get("meta") if isinstance(comp.get("meta"), dict) else {}
     waivers = []
@@ -1721,6 +2099,7 @@ def build_compact_report(m: dict, abc_path: str,
         "tempo": metrics.get("tempo"),
         "meter": metrics.get("meter"),
         "bars": metrics.get("bars"),
+        "file_bars": metrics.get("file_bars"),
         "bar_count": metrics.get("bars"),
         "lines": {
             "score": score_lines,
@@ -1751,9 +2130,23 @@ def build_compact_report(m: dict, abc_path: str,
         "craft_summary": summarise(craft_rows) if craft_rows else {
             "pass": 0, "below": 0, "waived": 0},
         "targets": target_rows,
+        "style_audit": style_audit,
+        "style_audit_summary": style_audit_summary,
         "prosody": prosody,
         "waivers": waivers,
         "notes": notes,
+        "leap_report": metrics.get("leap_report"),
+        "observations": metrics.get("observations"),
+        "behavior": metrics.get("behavior"),
+        "call_response_breakdown": metrics.get("call_response_breakdown"),
+        "review": review or None,
+        "review_questions": review_questions,
+        "full_bar_rest_count": metrics.get("full_bar_rest_count"),
+        "full_bar_rest_answered": metrics.get("full_bar_rest_answered"),
+        "full_bar_answer_ratio": metrics.get("full_bar_answer_ratio"),
+        "in_bar_gap_count": metrics.get("in_bar_gap_count"),
+        "in_bar_gap_answered": metrics.get("in_bar_gap_answered"),
+        "in_bar_gap_answer_ratio": metrics.get("in_bar_gap_answer_ratio"),
         "package_slots": package_slots,
     }
 
@@ -1800,11 +2193,13 @@ def print_compact(m: dict, path: str) -> None:
             print(dur)
         for item in proven:
             print(item)
-        for line in craft_card_lines(m):
+        for line in craft_card_lines(m, composer=True):
             print(line)
         for line in waived_target_lines(m):
             print(line)
         for line in plan_card_lines(m):
+            print(line)
+        for line in review_card_lines(m):
             print(line)
         return
     print(f"FILE {path}")
@@ -1825,11 +2220,13 @@ def print_compact(m: dict, path: str) -> None:
         print(rng)
     for item in proven:
         print(item)
-    for line in craft_card_lines(m):
+    for line in craft_card_lines(m, composer=True):
         print(line)
     for line in waived_target_lines(m):
         print(line)
     for line in plan_card_lines(m):
+        print(line)
+    for line in review_card_lines(m):
         print(line)
 
 
@@ -1847,7 +2244,10 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
               f"{len(am.get('warnings', []))} warnings")
     else:
         print("abc2midi: NOT FOUND")
-    print(f"FORM {m['bars']} bars  {m['meter']}  {m['key']}  {m['tempo']} BPM  "
+    bars_txt = f"{m['bars']} bars"
+    if m.get("file_bars") is not None and m["file_bars"] != m["bars"]:
+        bars_txt += f" ({m['file_bars']} written)"
+    print(f"FORM {bars_txt}  {m['meter']}  {m['key']}  {m['tempo']} BPM  "
           f"| " + " ".join(f"{s['label']} {s['bars']}" for s in m["sections"]))
     pace = m.get("pace") or {}
     if reviewer and pace.get("syllables_per_second") is not None:
@@ -1860,21 +2260,22 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
               f"(syllables from {pace['source']}){band_text}")
     duration = m.get("duration") or {}
     if duration.get("actual_seconds") is not None:
-        dev = float(duration.get("deviation") or 0)
-        dev_text = f"{abs(dev):.0%} under" if dev < 0 else f"{dev:+.0%} over"
-        if (duration.get("window") is True
-                and duration.get("min_seconds") is not None
-                and duration.get("max_seconds") is not None):
+        ref = duration.get("reference_window") or {}
+        ref_txt = ""
+        if (ref.get("min_seconds") is not None
+                and ref.get("max_seconds") is not None):
+            ref_txt = (f"; lyric reference window "
+                       f"{ref.get('min_seconds')}-{ref.get('max_seconds')} s "
+                       "(informational, not a ceiling)")
+        ceiling = duration.get("ceiling_seconds")
+        if isinstance(ceiling, int) and not isinstance(ceiling, bool):
             print(f"DURATION {duration['actual_seconds']} s "
-                  f"({duration['actual_minutes']} min) vs lyric window "
-                  f"{duration.get('min_seconds')}-{duration.get('max_seconds')} s "
-                  f"(cap {duration.get('cap_seconds')} s), {dev_text}")
+                  f"({duration['actual_minutes']} min) vs owner ceiling "
+                  f"{ceiling} s{ref_txt}")
         else:
             print(f"DURATION {duration['actual_seconds']} s "
-                  f"({duration['actual_minutes']} min) vs lyric cap "
-                  f"{duration.get('cap_seconds')} s "
-                  f"({duration.get('cap_minutes')} min), {dev_text}; "
-                  f"p95 {duration.get('p95_seconds')} s")
+                  f"({duration['actual_minutes']} min) "
+                  f"(cap {duration.get('cap_seconds')} s){ref_txt}")
     rng = m["range"]
     rest_sung = m.get("rest_ratio_sung")
     rest_sung_txt = f"{rest_sung:.2f}" if rest_sung is not None else "n/a"
@@ -1898,17 +2299,15 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
             print(f"REGISTER verse {m.get('verse_median')}  chorus {m.get('chorus_median')}  "
                   f"lift {m['chorus_lift']:+.0f} st  "
                   f"(p50 {cb.get('p50', '?')}, p90 {cb.get('p90', '?')})")
-        if m.get("call_response") is not None:
-            print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
-                  f"under-vocal {(m.get('ins_under_vocal') or 0):.2f}  "
-                  f"call-response {m['call_response']:.2f}")
-        else:
-            print(f"INS active {m['bars_with_ins']}/{m['bars']} bars")
+        bd = m.get("call_response_breakdown") or {}
+        print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
+              f"under-vocal {(m.get('ins_under_vocal') or 0):.2f}  "
+              f"full-bar-answer {bd.get('full_bar_answer_ratio')}  "
+              f"gap-answer {bd.get('in_bar_gap_answer_ratio')}")
         mel = m.get("melisma")
         if mel:
-            tgt = m.get("targets", {}).get("melisma")
             print(f"MELISMA {mel['rate']:.2f} notes/syl ({mel.get('notes')} notes / "
-                  f"{mel.get('syllables')} syl)" + (f"  target {tgt} {'OK' if mel['rate'] >= tgt else 'LOW'}" if tgt else ""))
+                  f"{mel.get('syllables')} syl) [observation]")
         if m["sections"]:
             print("SECTIONS " + " | ".join(
                 f"{s['label']} {s['bars']}b med {s['median']} ({s['vocal_notes']}n, ins {s['ins_notes']})"
@@ -1921,7 +2320,7 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
                   f"line-lengths {cm.get('line_lengths')}  "
                   f"breath-misses {cm.get('breath_misses')}")
             print("CRAFT FLAGS " + "; ".join(craft["flags"][:8]) if craft.get("flags") else "CRAFT OK")
-        for line in craft_card_lines(m):
+        for line in craft_card_lines(m, composer=True):
             print(line)
         var = m.get("variety") or {}
         if var:
@@ -1941,11 +2340,49 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
         if m.get("band_flags"):
             print("BAND (info) " + "; ".join(m["band_flags"][:10]))
     else:
-        print(f"INS active {m['bars_with_ins']}/{m['bars']} bars")
+        bd = m.get("call_response_breakdown") or {}
+        print(f"INS active {m['bars_with_ins']}/{m['bars']} bars  "
+              f"full-bar-answer {bd.get('full_bar_answer_ratio')}  "
+              f"gap-answer {bd.get('in_bar_gap_answer_ratio')}")
         if m["sections"]:
             print("SECTIONS " + " | ".join(
                 f"{s['label']} {s['bars']}b ({s['vocal_notes']}n, ins {s['ins_notes']})"
                 for s in m["sections"]))
+    leap = m.get("leap_report") or {}
+    if leap:
+        print(f"LEAPS largest {leap.get('largest_leap_semitones', 0)} st  "
+              f">=8 st {leap.get('leaps_ge_8_count', 0)}  "
+              f"suspected octave markers {leap.get('suspected_octave_count', 0)}")
+        for loc in (leap.get("locations") or [])[:6]:
+            print(f"  LEAP line {loc.get('line') or '-'} bar {loc.get('bar')} "
+                  f"{loc.get('from')} -> {loc.get('to')} "
+                  f"({loc.get('interval')} st"
+                  + (f", {loc.get('suspected_marker')}" if loc.get("suspected_marker") else "")
+                  + (" , cross-line" if loc.get("cross_line") else "") + ")")
+    obs = m.get("observations") or {}
+    if obs:
+        print("OBSERVATIONS inner-rest "
+              f"{obs.get('inner_rest_beats')} beats / "
+              f"{obs.get('inner_rest_share')} share  full-bar-rests "
+              f"{obs.get('full_bar_vocal_rest_count')}  bar-rhythms "
+              f"{obs.get('distinct_bar_rhythms')}  repeated-lines "
+              f"{len(obs.get('repeated_line_pairs') or [])}  ins-cells "
+              f"{obs.get('second_voice_cells_used')}  interlude-blocks "
+              f"{obs.get('distinct_interlude_blocks')}  under-vocal "
+              f"{obs.get('under_vocal_share')}")
+    beh = m.get("behavior") or {}
+    if beh:
+        print("BEHAVIOR repeat {repeat_ratio} step {step_ratio} leap {leap_ratio} "
+              "onsets/beat {onsets_per_beat} median-note {median_vocal_note_beats}b/"
+              "{median_vocal_note_seconds}s rests {full_bar_vocal_rest_count} "
+              "bar-rhythms {distinct_bar_rhythms} under-vocal "
+              "{instrument_under_vocal_share} chorus-lift {chorus_lift}".format(
+                  **{k: beh.get(k) for k in (
+                      "repeat_ratio", "step_ratio", "leap_ratio",
+                      "onsets_per_beat", "median_vocal_note_beats",
+                      "median_vocal_note_seconds", "full_bar_vocal_rest_count",
+                      "distinct_bar_rhythms", "instrument_under_vocal_share",
+                      "chorus_lift")}))
     print(f"PHRASE longest {m['longest_vocal_run']['seconds']}s")
     if m.get("flag_locations"):
         print("LOCATIONS (full) " + " | ".join(

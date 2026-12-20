@@ -21,16 +21,68 @@ import re
 import sys
 
 SEP_RE = re.compile(r"^\s*---\s*$")
+HEADER_RE = re.compile(r"^\s*\[([^\]|]+?)(?:\s*\|\s*([^\]]*))?\]\s*$")
+SECTION_WORDS = (
+    "lyrics", "verse", "chorus", "intro", "outro", "bridge", "pre-chorus",
+    "prechorus", "interlude", "hook", "refrain", "coda", "tag", "break",
+    "instrumental",
+)
+
+
+def _is_section_header(line: str) -> tuple[bool, bool]:
+    """Return (recognized, drop_line).  ``[Lyrics]`` is a delimiter heading."""
+    m = HEADER_RE.match(line.strip())
+    if not m:
+        return False, False
+    name = m.group(1).strip().lower()
+    recognized = any(name == word or name.startswith(word + " ")
+                     or name.startswith(word + "-")
+                     or name.startswith(word + "_")
+                     or (word == "verse" and name.startswith("verse")
+                         and (len(name) == 5 or name[5].isdigit()))
+                     or (word == "chorus" and name.startswith("chorus")
+                         and (len(name) == 6 or name[6].isdigit()))
+                     for word in SECTION_WORDS)
+    if not recognized:
+        return False, False
+    return True, name == "lyrics"
+
+
+def _strip_lyrics_heading(style: str) -> str:
+    """Drop a standalone ``Lyrics:`` delimiter line from the style part."""
+    kept = []
+    for line in style.splitlines(keepends=True):
+        if line.strip().lower() in ("lyrics", "lyrics:"):
+            continue
+        kept.append(line)
+    return "".join(kept)
 
 
 def split_paste(text: str) -> tuple[str, str] | None:
-    """Return (style, lyrics) at the single --- separator, or None."""
+    """Return (style, lyrics) at one --- or the first clear section header.
+
+    Ambiguous input returns None and the caller writes nothing.
+    """
     lines = text.splitlines(keepends=True)
     hits = [i for i, line in enumerate(lines) if SEP_RE.match(line)]
-    if len(hits) != 1:
+    if len(hits) == 1:
+        i = hits[0]
+        return _strip_lyrics_heading("".join(lines[:i])), "".join(lines[i + 1:])
+    if len(hits) > 1:
         return None
-    i = hits[0]
-    return "".join(lines[:i]), "".join(lines[i + 1:])
+    headers = []
+    for i, line in enumerate(lines):
+        ok, drop = _is_section_header(line)
+        if ok:
+            headers.append((i, drop))
+    if not headers:
+        return None
+    # A recognised header inside the first non-empty line with no style
+    # before it is still a lyrics-only paste (style empty).
+    i, drop = headers[0]
+    style = _strip_lyrics_heading("".join(lines[:i]))
+    lyric_lines = lines[i + 1:] if drop else lines[i:]
+    return style, "".join(lyric_lines)
 
 
 def write_verbatim(song_dir: str, lyric_text: str, source_label: str) -> dict:
@@ -91,9 +143,9 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         split = split_paste(paste)
         if split is None:
-            print("[lyrics] cannot find one clear --- separator between style "
-                  "and lyrics; pass --lyrics-file PATH or --text TEXT. No "
-                  "lyrics.txt was written.", file=sys.stderr)
+            print("[lyrics] cannot find one clear --- separator or section "
+                  "header between style and lyrics; pass --lyrics-file PATH "
+                  "or --text TEXT. No lyrics.txt was written.", file=sys.stderr)
             return 2
         style, text = split
         label = args.from_file

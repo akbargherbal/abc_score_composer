@@ -1,5 +1,5 @@
 {
-  "abc_bytes": 2511,
+  "abc_bytes": 2515,
   "alignment": {
     "bars_with_syl": 123,
     "lines_total": 26,
@@ -33,9 +33,16 @@
     "trimmed": 0
   },
   "errors": [],
+  "file_bars": 133,
   "fill_bytes": 6163,
-  "fill_to_abc_ratio": 2.454,
+  "fill_to_abc_ratio": 2.45,
   "ins_notes": 0,
+  "leap_report": {
+    "largest_leap_semitones": 0,
+    "leaps_ge_8_count": 0,
+    "locations": [],
+    "suspected_octave_count": 0
+  },
   "line_map": [
     {
       "bars": 4,

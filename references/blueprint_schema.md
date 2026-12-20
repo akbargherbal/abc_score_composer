@@ -28,7 +28,7 @@ the form. Chord symbols are optional and unused.
 | `flag_exceptions` | A declared trait the owner accepts: `[{"flag":"<verbose flag>","reason":"why"}]`. Prints `ACCEPTED` in the JSON/verbose card; never hides a hard error. |
 | `allow_1_32` | Opt in to `L:1/32` for sub-1/16 values outside a melisma. |
 | `breath_beats` | Explicit trailing breath, honoured as written; no room gives a non-blocking `breath_space` note and leaves notes unchanged. |
-| `provenance` | Optional list of source-use receipts. The compiler copies it to the report; `package_out.py` reads the same list from `provenance.json` in slot 14. It never blocks a score. |
+| `provenance` | Source-use receipts (`provenance.json` is a required delivery slot; create it with `corpus_use.py init <song-dir>` as `[]` when nothing was reused, and `import`/`record --out` appends receipts). The compiler copies it to the report; content is never judged and never blocks a score, only the slot must exist. |
 
 Provenance entries are receipts, not verdicts:
 
@@ -205,11 +205,17 @@ section named exactly the same gets `same_as` with a new `syl` list. Fill
   ceiling and the slowest fitting tempo or instruction to widen the range.
   A recorded `longer_ceiling` trade (or legacy `allow_long`) allows it; a
   matching `shorter_line` trade sets `line_bars` and bars.
+- `answer_bars` (optional map `line_id -> positive bars`) books full-bar vocal
+  rests after chosen lyric lines inside the section. Intake inserts that many
+  empty bars (no `syl`) immediately after the line's sung bars; `write_ins`
+  fills them with an `on: "instrumental"` rule. `vocal_bars` still counts sung
+  bars only; section `bars = sum(line_bars) + sum(answer_bars) + before +
+  after`.
 - `instrumental_before`, `instrumental_after`, `pickup` carry no `syl`/vocal
   notes. `pickup` is a leading instrumental bar, not a vocal anacrusis.
-  `vocal_bars` is used when `bars` is omitted, else the vocal span is
-  `bars - before - after`. Intake allocates each line by its `line_bars`
-  budget, not by syllable share.
+  `vocal_bars` is used when `bars` is omitted, else the sung span is
+  `bars - before - after - sum(answer_bars)`. Intake allocates each line by its
+  `line_bars` budget, not by syllable share.
 - `copy_from` copies earlier bars with `from`/`take`; at `tag_from_bar` the
   copied bars wrap the source and are rewritten explicitly.
 - `meter_changes` is a list of `{bar, meter}`; `metric_break` does the same for

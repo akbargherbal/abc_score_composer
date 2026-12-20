@@ -27,6 +27,7 @@ Delivery slots::
     14_provenance.json
     15_trace.jsonl
     16_work/...              every other agent-written file
+    judge.md                 one-page owner review, beside out.zip, never in the zip
 
 Full review also requires the owner pages and paper artifacts::
 
@@ -111,6 +112,7 @@ PAPER_ONLY = {
 }
 
 TRACE = "trace.jsonl"
+JUDGE_PAGE = "judge.md"
 WORK_PREFIX = "16_work/"
 
 
@@ -167,14 +169,28 @@ def sha256(path: str) -> str:
 
 
 def skill_version() -> str:
-    """The version in SKILL.md, which always sits beside scripts/."""
+    """The metadata.version in SKILL.md, which always sits beside scripts/."""
     path = os.path.join(os.path.dirname(SCRIPTS), "SKILL.md")
     try:
         with open(path, encoding="utf-8") as f:
-            for line in f:
-                hit = re.match(r"\s*version:\s*\"?([^\"\s]+)", line)
-                if hit:
-                    return hit.group(1)
+            text = f.read()
+        fm = re.match(r"---\n(.*?)\n---", text, re.S)
+        front = fm.group(1) if fm else ""
+        in_meta = False
+        for line in front.splitlines():
+            if re.match(r"^metadata:\s*$", line):
+                in_meta = True
+                continue
+            if in_meta:
+                if line and not line[0].isspace():
+                    in_meta = False
+                else:
+                    hit = re.match(r"\s+version:\s*\"?([^\"\s]+)", line)
+                    if hit:
+                        return hit.group(1)
+        hit = re.search(r'^version:\s*"?([^"\s]+)', front, re.M)
+        if hit:
+            return hit.group(1)
     except OSError:
         pass
     return "unknown"
@@ -191,7 +207,9 @@ def work_files(song_dir: str, out: str, mode: str = "delivery") -> list[str]:
         for name in sorted(files):
             path = os.path.join(root, name)
             rel = os.path.relpath(path, song_dir)
-            if rel in slots or rel == TRACE or name.endswith(".tmp"):
+            if (rel in slots or rel in (TRACE, JUDGE_PAGE)
+                    or name.endswith(".tmp")
+                    or name.lower().endswith(".zip")):
                 continue
             if mode != "full_review" and rel in PAPER_ONLY:
                 continue
@@ -218,7 +236,8 @@ def provenance_is_ledger(path: str) -> bool:
         return False
 
 
-def write_trace(song_dir: str, out: str, mode: str = "delivery") -> str:
+def write_trace(song_dir: str, out: str, mode: str = "delivery",
+                gates: dict | None = None) -> str:
     """Write trace.jsonl: the run record the zip carries."""
     path = os.path.join(song_dir, TRACE)
     inputs = {}
@@ -234,6 +253,7 @@ def write_trace(song_dir: str, out: str, mode: str = "delivery") -> str:
         "at": datetime.now(timezone.utc).replace(microsecond=0)
               .isoformat().replace("+00:00", "Z"),
         "inputs": inputs,
+        "gates": gates or {},
     }]
     for prefix, name, _arc, _required in slots_for(mode):
         candidate = os.path.join(song_dir, name)
@@ -298,6 +318,25 @@ def report_reason(song_dir: str) -> str | None:
     return None
 
 
+
+def craft_record_reason(song_dir: str) -> str | None:
+    """Parse a present craft_decisions.json; never gate answers or reasons."""
+    path = os.path.join(song_dir, "16_work", "craft_decisions.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        return (f"[craft_record] package_out: bad "
+                f"16_work/craft_decisions.json: {exc}")
+    if (not isinstance(data, dict) or not isinstance(data.get("answers"), list)
+            or not isinstance(data.get("deviations"), list)):
+        return ("[craft_record] package_out: "
+                "16_work/craft_decisions.json must be an object with list "
+                "'answers' and list 'deviations'")
+    return None
+
 def craft_reason(song_dir: str, allow: str | None) -> str | None:
     """Craft rows are reports in 0.3.11; they never block a package."""
     return None
@@ -308,12 +347,22 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
     """Write ``out`` and return the archive member names in order."""
     mode = mode_of(song_dir, full_review=full_review)
     missing = missing_files(song_dir, mode)
+    if "provenance.json" in missing:
+        raise SystemExit(
+            "[missing_file] package_out: missing provenance.json; run "
+            "`python3 <skill>/scripts/corpus_use.py init <song-dir>` to write "
+            "[] when nothing was reused, or record receipts with corpus_use.py")
     if missing:
         raise SystemExit("[missing_file] package_out: cannot build out.zip; "
                          "missing " + ", ".join(missing))
 
     reason = gate([sys.executable, os.path.join(SCRIPTS, "check_lyrics.py"),
                    song_dir])
+    if reason:
+        raise SystemExit(reason)
+    reason = gate([sys.executable, os.path.join(SCRIPTS, "paper.py"),
+                   "check-brief", song_dir, "--require-parameters",
+                   "--require-duration", "--require-style"])
     if reason:
         raise SystemExit(reason)
     if mode == "full_review":
@@ -327,14 +376,23 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             raise SystemExit(reason)
     # --allow-craft and --require-craft are retained as accepted no-ops for
     # old callers.  Craft results are measured and reported, never gates.
+    reason = craft_record_reason(song_dir)
+    if reason:
+        raise SystemExit(reason)
 
     provenance = os.path.join(song_dir, "provenance.json")
+    if not os.path.isfile(provenance):
+        raise SystemExit(
+            "[missing_file] package_out: missing provenance.json; run "
+            "`python3 <skill>/scripts/corpus_use.py init <song-dir>` to write "
+            "[] when nothing was reused, or record receipts with corpus_use.py")
     if not provenance_is_ledger(provenance):
         raise SystemExit(
             "[empty_provenance] package_out: provenance.json must be a list; "
-            "write [] when nothing was reused, or the entries from "
-            "corpus_use.py")
-    trace = write_trace(song_dir, out, mode)
+            "run `python3 <skill>/scripts/corpus_use.py init <song-dir>` to "
+            "write [] when nothing was reused, or add entries from corpus_use.py")
+    gates = {"check_lyrics": True, "check_brief": True, "report": True}
+    trace = write_trace(song_dir, out, mode, gates=gates)
 
     members = []
     tmp = out + ".tmp"

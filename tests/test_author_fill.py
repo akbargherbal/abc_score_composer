@@ -18,7 +18,8 @@ FILL = os.path.join(ASSETS, "example_fill.json")
 INTAKE = os.path.join(ASSETS, "example_intake.json")
 sys.path.insert(0, SCRIPTS)
 
-from author_fill import derive_line_syl, sung_groups  # noqa: E402
+from author_fill import derive_line_syl, sung_groups, _degree_token_dur, FillError  # noqa: E402
+from fractions import Fraction
 
 
 def run(args):
@@ -442,6 +443,20 @@ class AuthorFillTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         rows = load(out)["fill"]["v"]
         self.assertTrue(all("r:" not in row[0] for row in rows))
+
+
+def test_melisma_pitches_never_get_zero_duration():
+    token = _degree_token_dur(["1", "2"], Fraction(1, 2), "verse_1.L1: bar 1")
+    assert ":0" not in token and token == "(1:1/4 2:1/4)"
+    error = None
+    try:
+        _degree_token_dur(["1", "2", "3"], Fraction(1, 2), "verse_1.L1: bar 1")
+    except FillError as exc:
+        error = str(exc)
+    assert error is not None
+    assert "verse_1.L1: bar 1" in error
+    assert ":0" not in error
+    assert "melisma has 3 pitches" in error
 
 
 if __name__ == "__main__":

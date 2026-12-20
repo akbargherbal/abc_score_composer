@@ -31,15 +31,16 @@ the ``voc`` cells for the supplied lines.  ``--derive-syl`` counts the sung
 groups the agent actually wrote in each bar and rewrites the bar's ``syl``
 range from them; the line's total must equal the intake syllable count, so the
 compiler's ``syl_mismatch`` gate still has the last word.  When ``--intake``
-carries a ``line_plan``, the helper consumes it: an inner breath becomes a
-rest at the planned syllable boundary (keeping a written rest there, otherwise
-inserting up to ``max_beats``), and a ``rest:<b>`` ending reserves at least
-``b`` trailing rest beats in the line's last bar.  A planned rest with no room
-is an error naming the line and bar; it is never dropped.  ``hold`` and
-``run`` endings add no forced rest.  ``--breath`` stays legacy and is not the
-normal path.  A note that crosses a bar line is an error naming the bar; a bar
-that carries two lyric lines is out of scope for v1 and points to hand-written
-rows.
+only with legacy ``--legacy-lines``: when ``--intake`` carries a
+``line_plan``, that legacy path consumes it (an inner breath becomes a rest at
+the planned syllable boundary, keeping a written rest there, otherwise
+inserting up to ``max_beats``; a ``rest:<b>`` ending reserves trailing rest
+beats).  The default ``--melody`` path ignores the line plan and never inserts
+a rest, breath or ending: only explicit ``r:<beats>`` cells become rests.
+``--breath`` is legacy for ``--legacy-lines`` only.  A planned rest with no
+room in legacy mode is an error naming the line and bar.  A note that crosses
+a bar line is an error naming the bar; a bar that carries two lyric lines is
+out of scope for v1 and points to hand-written rows.
 """
 
 from __future__ import annotations
@@ -51,8 +52,10 @@ import os
 import re
 import sys
 from fractions import Fraction
+from itertools import combinations
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abc_common import degree_to_midi, parse_key  # noqa: E402
 from compile_abc import bar_beats, parse_meter  # noqa: E402
 
 LINE_RE = re.compile(r"@([^:\s]+):")
@@ -490,31 +493,189 @@ def line_weights(line_id: str, intake_line: dict, intake: dict,
     return [False] * expected
 
 
+def _line_midis(entry: dict, key_info: dict) -> list[int]:
+    """Flatten one line's pitch groups to MIDI, or [] if a degree is bad."""
+    out: list[int] = []
+    for group in entry.get("pitches") or []:
+        for degree in group:
+            try:
+                midi, _letter, _norm = degree_to_midi(degree, key_info)
+            except Exception:
+                return []
+            out.append(int(midi))
+    return out
+
+
+def _line_intervals(midis: list[int]) -> dict:
+    diffs = [abs(b - a) for a, b in zip(midis, midis[1:])]
+    repeated = sum(1 for d in diffs if d == 0)
+    steps = sum(1 for d in diffs if 0 < d <= 2)
+    leaps = sum(1 for d in diffs if d > 2)
+    big = sum(1 for d in diffs if d >= 5)
+    return {
+        "moves": len(diffs),
+        "repeats": repeated,
+        "steps": steps,
+        "leaps": leaps,
+        "big_leaps": big,
+        "max_leap": max(diffs) if diffs else 0,
+        "repeat_ratio": round(repeated / len(diffs), 3) if diffs else None,
+        "step_ratio": round(steps / len(diffs), 3) if diffs else None,
+        "leap_ratio": round(leaps / len(diffs), 3) if diffs else None,
+    }
+
+
+def phrase_review(normalized: dict, order: list[str], skeleton: dict,
+                  intake_lines: dict) -> dict:
+    """Within-line interval counts and repeated-text pitch similarity.
+
+    Report only: the caller prints it for ``--check`` and never fails a
+    mechanically valid melody because of it.
+    """
+    key_raw = str((skeleton.get("meta") or {}).get("key") or "Dm")
+    try:
+        key_info = parse_key(key_raw)
+    except Exception:
+        key_info = parse_key("Dm")
+    rows = []
+    totals = {"moves": 0, "repeats": 0, "steps": 0, "leaps": 0,
+              "big_leaps": 0, "max_leap": 0}
+    for lid in order:
+        entry = normalized[lid]
+        midis = _line_midis(entry, key_info)
+        stats = _line_intervals(midis)
+        rows.append({
+            "line": lid,
+            "notes": len(midis),
+            "syllables": len(entry.get("pitches") or []),
+            "melisma_notes": len(midis) - len(entry.get("pitches") or []),
+            **stats,
+        })
+        for key in ("moves", "repeats", "steps", "leaps", "big_leaps"):
+            totals[key] += stats[key]
+        totals["max_leap"] = max(totals["max_leap"], stats["max_leap"])
+    moves = totals["moves"]
+    within = {
+        "lines": len(rows),
+        "moves": moves,
+        "repeats": totals["repeats"],
+        "steps": totals["steps"],
+        "leaps": totals["leaps"],
+        "big_leaps": totals["big_leaps"],
+        "max_leap": totals["max_leap"],
+        "repeat_ratio": round(totals["repeats"] / moves, 3) if moves else None,
+        "step_ratio": round(totals["steps"] / moves, 3) if moves else None,
+        "leap_ratio": round(totals["leaps"] / moves, 3) if moves else None,
+    }
+    walk = [row for row in rows
+            if row["notes"] >= 5 and row["moves"] >= 4
+            and row["repeats"] == 0 and row["big_leaps"] == 0
+            and row["max_leap"] < 5]
+    text_groups: dict[str, list[str]] = {}
+    for lid in order:
+        text = re.sub(r"\s+", " ", str(
+            (intake_lines.get(lid) or {}).get("text") or "")).strip()
+        if text:
+            text_groups.setdefault(text, []).append(lid)
+    pairs = []
+    for _text, ids in text_groups.items():
+        if len(ids) < 2:
+            continue
+        for a, b in combinations(ids, 2):
+            ma = _line_midis(normalized[a], key_info)
+            mb = _line_midis(normalized[b], key_info)
+            same = sum(1 for x, y in zip(ma, mb) if x == y)
+            sim = (round(same / max(1, max(len(ma), len(mb))), 3)
+                   if (ma or mb) else None)
+            pairs.append({
+                "lines": [a, b],
+                "notes": [len(ma), len(mb)],
+                "similarity": sim,
+                "low": sim is not None and sim < 0.35,
+            })
+    return {
+        "within_line": within,
+        "lines": rows,
+        "step_walk_lines": [row["line"] for row in walk],
+        "walk_details": walk,
+        "return_pairs": pairs,
+        "low_similarity_pairs": [p for p in pairs if p["low"]],
+    }
+
+
+def print_phrase_review(review: dict) -> None:
+    """Print the report-only phrase mirror used by ``author_fill --check``."""
+    w = review.get("within_line") or {}
+    def pct(value):
+        return "n/a" if value is None else f"{value * 100:.1f}%"
+    print("[phrase review] %d line(s), %s within-line move(s): repeat %s  "
+          "step %s  leap>2 %s  big>=5 %d  max %d st"
+          % (w.get("lines", 0), w.get("moves", 0), pct(w.get("repeat_ratio")),
+             pct(w.get("step_ratio")), pct(w.get("leap_ratio")),
+             w.get("big_leaps", 0), w.get("max_leap", 0)))
+    walks = review.get("walk_details") or []
+    for row in walks[:10]:
+        print("  step-walk %s: %d notes, repeat 0%%, max leap %d st - "
+              "no repeated note or leap >=5 st (report only)"
+              % (row["line"], row["notes"], row["max_leap"]))
+    if len(walks) > 10:
+        print("  step-walk ... %d more line(s)" % (len(walks) - 10))
+    for pair in review.get("return_pairs") or []:
+        sim = pair.get("similarity")
+        tail = (" - return changed too far; keep the hook, vary the tail"
+                if pair.get("low") else "")
+        print("  return %s -> %s: similarity %s (notes %d/%d)%s"
+              % (pair["lines"][0], pair["lines"][1],
+                 "n/a" if sim is None else f"{sim:.2f}",
+                 pair["notes"][0], pair["notes"][1], tail))
+
+
 def _format_beats(value: Fraction) -> str:
     return fmt_beats(value)
 
 
-def _degree_token_dur(degrees: list[str], dur: Fraction) -> str:
-    """Render one syllable's pitches with durations summing to ``dur`` beats."""
+def _degree_token_dur(degrees: list[str], dur: Fraction,
+                      where: str = "") -> str:
+    """Render one syllable's pitches with positive durations summing to ``dur``."""
     n = len(degrees)
     if n == 1:
+        if dur <= 0:
+            raise FillError(f"{where}: melisma duration must be positive")
         return f"{degrees[0]}:{_format_beats(dur)}"
     q = dur * 4
     if q.denominator == 1:
         units = int(q)
+        if units < n:
+            raise FillError(
+                f"{where}: melisma has {n} pitches in {_format_beats(dur)} "
+                f"beats; the grid holds {units} quarter-beat unit(s), so "
+                "every pitch needs a positive duration. Lengthen the cell "
+                "duration or reduce the pitches on this syllable")
         base, rem = divmod(units, n)
         parts = []
         for j, degree in enumerate(degrees):
             u = base + (1 if j < rem else 0)
+            if u <= 0:
+                raise FillError(
+                    f"{where}: melisma pitch {j + 1} would get zero duration")
             parts.append(f"{degree}:{_format_beats(Fraction(u, 4))}")
         return "(" + " ".join(parts) + ")"
     chunk = (dur / n).limit_denominator(64)
+    if chunk <= 0:
+        raise FillError(
+            f"{where}: melisma has {n} pitches in {_format_beats(dur)} "
+            "beats; split duration is below the grid")
     parts = []
     left = dur
     for j, degree in enumerate(degrees):
         d = chunk if j < n - 1 else left
+        if d <= 0:
+            raise FillError(
+                f"{where}: melisma pitch {j + 1} would get zero duration")
         left -= d
         parts.append(f"{degree}:{_format_beats(d)}")
+    if left != 0:
+        raise FillError(f"{where}: melisma duration split did not sum to the cell")
     return "(" + " ".join(parts) + ")"
 
 
@@ -570,10 +731,13 @@ def melody_cells(line_id: str, entry: dict, cells: dict,
                 "for this line's bar")
         total = sum((d for _, d in tokens), Fraction(0))
         if total != box["beats"]:
+            rest_note = ("; a written rest does not fit in this bar"
+                         if total > box["beats"]
+                         and any(k == "rest" for k, _d in tokens) else "")
             raise FillError(
                 f"{where}: rhythm cell {cell_name!r} sums to "
                 f"{_format_beats(total)} beats, bar needs "
-                f"{_format_beats(box['beats'])}")
+                f"{_format_beats(box['beats'])}{rest_note}")
         pieces = []
         pitch_pos = 0
         for kind, dur in tokens:
@@ -582,7 +746,7 @@ def melody_cells(line_id: str, entry: dict, cells: dict,
             else:
                 idx = indices[pitch_pos]
                 pitch_pos += 1
-                pieces.append(_degree_token_dur(pitches[idx - 1], dur))
+                pieces.append(_degree_token_dur(pitches[idx - 1], dur, where))
         out_cells.append(" ".join(pieces) if pieces else "rest")
     return out_cells
 
@@ -734,18 +898,26 @@ def main() -> int:
     ap.add_argument("--legacy-lines", "--lines", dest="legacy_lines",
                     default=None,
                     help="legacy JSON {line id: degree string} (voc only)")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", default=None,
+                    help="fill.json output path (not needed with --check)")
+    ap.add_argument("--check", action="store_true",
+                    help="dry run for melody/2: validate counts, bar sums and "
+                         "cells; write no file")
     ap.add_argument("--merge", default=None,
                     help="keep ins/ch/syl and meta from this Fill")
     ap.add_argument("--breath", action="store_true",
-                    help="legacy: reserve the compiler's trailing breath per "
-                         "line; the compiler inserts planned line ends")
+                    help="legacy for --legacy-lines only: reserve the "
+                         "compiler's trailing breath per line")
     ap.add_argument("--derive-syl", action="store_true",
                     help="rewrite each supplied bar's syl range from the sung "
                          "groups actually written (needs --intake)")
     ap.add_argument("--intake", default=None,
                     help="intake.json, required with --melody or --derive-syl")
     args = ap.parse_args()
+    if args.check and not args.melody:
+        print("[bad_fill] --check is for the melody/2 path; pass --melody and "
+              "--intake", file=sys.stderr)
+        return 2
     if args.melody and args.legacy_lines:
         print("[bad_fill] pass either --melody or --legacy-lines, not both",
               file=sys.stderr)
@@ -753,6 +925,14 @@ def main() -> int:
     if not args.melody and not args.legacy_lines:
         print("[bad_fill] pass --melody melody.json (or legacy "
               "--legacy-lines lines.json)", file=sys.stderr)
+        return 2
+    if not args.check and not args.out:
+        print("[bad_fill] --out is required unless --check is used",
+              file=sys.stderr)
+        return 2
+    if args.melody and args.breath:
+        print("[bad_fill] --breath is legacy for --legacy-lines only; write "
+              "explicit r:<beats> in the melody/2 cell", file=sys.stderr)
         return 2
     if args.melody and not args.intake:
         print("[bad_fill] --melody needs --intake", file=sys.stderr)
@@ -785,6 +965,30 @@ def main() -> int:
         except FillError as exc:
             print(f"[bad_fill] {exc}", file=sys.stderr)
             return 2
+        if args.check:
+            total_syllables = 0
+            total_bars = 0
+            print("[check] melody/2 valid (no file written)")
+            print_phrase_review(phrase_review(
+                normalized, order, skeleton, intake_lines))
+            for line_id, boxes, cells in prepared:
+                n_syl = len(normalized[line_id]["pitches"])
+                total_syllables += n_syl
+                total_bars += len(boxes)
+                cell_name = normalized[line_id]["rhythm"]
+                print(f"  {line_id}: {n_syl} syllable(s), {len(boxes)} bar(s), "
+                      f"cell {cell_name!r}")
+                for box, voc in zip(boxes, cells):
+                    units = split_units(voc)
+                    beats = sum((dur_of(unit) for unit in units), Fraction(0))
+                    where = f"{box['section']} bar {box['bar'] + 1}"
+                    print(f"    {where}: groups {len(box['indices'])} / "
+                          f"{len(box['indices'])}; beats "
+                          f"{fmt_beats(beats)} / {fmt_beats(box['beats'])}; "
+                          f"{voc}")
+            print(f"[check] {len(prepared)} line(s), {total_syllables} "
+                  f"syllable(s), {total_bars} bar box(es) OK")
+            return 0
         fill = load_merge(args.merge)
         for line_id, boxes, cells in prepared:
             for box, voc in zip(boxes, cells):

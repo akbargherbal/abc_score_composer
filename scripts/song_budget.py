@@ -23,7 +23,7 @@ Usage:
 
 The room table always holds the scan's bars_needed.  The clock is paid by
 tempo, never by cutting a line's bars.  If no tempo in the range fits, widen
-the range and record why; do not cut the words.
+the range and record why; never cut the words silently.
 """
 
 from __future__ import annotations
@@ -117,13 +117,18 @@ def tempo_table(scan: dict, ceiling_seconds: float, meter: str,
 def build(text: str, tempo: float, meter: str,
           quantile: float = DEFAULT_CAP_QUANTILE,
           scan: dict | None = None, tempo_min: float = 90,
-          tempo_max: float = 115, step: float = 1) -> dict:
-    """Return the budget for one lyric text.  Pure: it writes nothing."""
+          tempo_max: float = 115, step: float = 1,
+          max_seconds: float = 300) -> dict:
+    """Return the budget for one lyric text.  Pure: it writes nothing.
+
+    ``max_seconds`` is the owner's one hard clock ceiling.  The lyric-derived
+    window is stored as an informational reference only.
+    """
     letters = arabic_letters(text)
     status = window_status(letters)
     win = window(letters, quantile)
     natural = cap_seconds(letters)
-    ceiling = int(win["max_s"])
+    ceiling = int(round(float(max_seconds)))
     bars = bars_for_seconds(ceiling, tempo, meter)
     tokens, heavy = weights(text)
     syllables = len(tokens)
@@ -144,14 +149,24 @@ def build(text: str, tempo: float, meter: str,
         "seconds_per_letter": NATURAL_SECONDS_PER_LETTER,
         "natural_seconds": int(round(natural)),
         "ceiling_seconds": ceiling,
+        "max_seconds": ceiling,
+        "ceiling_source": "owner_maximum",
+        "reference_window": {
+            "min_seconds": round(float(win["min_s"]), 1),
+            "max_seconds": round(float(win["max_s"]), 1),
+            "cap_seconds": round(float(win["cap_s"]), 1),
+            "role": "informational_reference",
+            "note": "lyric-derived reference only, not a ceiling",
+        },
         "bar_budget": bars,
         "bars_per_phrase": BARS_PER_PHRASE,
         "syllables": syllables,
         "heavy_syllables": sum(1 for value in heavy if value),
         "syllables_per_bar": (round(syllables / bars, 2) if bars else None),
         "warnings": warnings,
-        "source": ("lyric_duration: natural cap 0.371 s/letter; "
-                   "ceiling = p95 fit minus five seconds"),
+        "source": ("owner maximum is the one hard clock ceiling; "
+                   "natural cap 0.371 s/letter and lyric window are "
+                   "informational references"),
     }
     if scan is not None:
         bars_needed = scan_bars(scan)
@@ -178,10 +193,16 @@ def build(text: str, tempo: float, meter: str,
 
 
 def print_card(budget: dict, out: str | None) -> None:
+    ref = budget.get("reference_window") or {}
+    ref_txt = ""
+    if ref.get("max_seconds") is not None:
+        ref_txt = (f"; lyric reference window "
+                   f"{ref.get('min_seconds')}-{ref.get('max_seconds')} s "
+                   "(informational, not a ceiling)")
     print(f"[budget] {budget['letters']} letters -> "
           f"natural {round(budget['natural_seconds'])} s "
-          f"({clock(budget['natural_seconds'])}) -> "
-          f"ceiling {budget['ceiling_seconds']} s "
+          f"({clock(budget['natural_seconds'])}){ref_txt}; "
+          f"owner ceiling {budget['ceiling_seconds']} s "
           f"({clock(budget['ceiling_seconds'])})")
     print(f"[budget] {budget['bar_budget']} bars at "
           f"{tempo_text(budget['tempo'])} BPM in {budget['meter']}, "
@@ -219,10 +240,13 @@ def print_card(budget: dict, out: str | None) -> None:
                       f"faster than the slowest fitting tempo {rec} BPM")
         else:
             print(f"[budget] no tempo in {tempo_text(lo)}-{tempo_text(hi)} "
-                  f"fits the {budget['ceiling_seconds']} s ceiling at "
+                  f"fits the {budget['ceiling_seconds']} s owner ceiling at "
                   f"{budget['bars_needed']} bars.")
-            print("[budget] widen the tempo range with a recorded reason; "
-                  "do not cut bars to fit the ceiling.")
+            print("[budget] no tempo in range fits: widen the tempo range, "
+                  "accept an explicitly priced shorter_line trade naming "
+                  "each cut line and cost, or raise the ceiling only with "
+                  "the owner's approval; never silently cut bars or delete "
+                  "a breath.")
     if out:
         print(f"[budget] wrote {out}")
 
@@ -307,6 +331,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="tempo step in the room table (default: 1)")
     ap.add_argument("--tempo", required=True, type=float,
                     help="the brief's tempo in BPM")
+    ap.add_argument("--max-seconds", type=int, default=300,
+                    help="owner maximum in seconds, the one hard ceiling "
+                         "(default: 300)")
     ap.add_argument("--meter", required=True,
                     help="the brief's meter, e.g. 4/4")
     ap.add_argument("--quantile", type=float, default=DEFAULT_CAP_QUANTILE,
@@ -332,6 +359,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[bad_range] tempo-min {args.tempo_min:g} is above "
               f"tempo-max {args.tempo_max:g}", file=sys.stderr)
         return 2
+    if not 30 <= args.max_seconds <= 1800:
+        print(f"[bad_ceiling] max-seconds {args.max_seconds} must be in "
+              "30..1800", file=sys.stderr)
+        return 2
     scan = None
     if args.scan:
         if not os.path.isfile(args.scan):
@@ -346,7 +377,8 @@ def main(argv: list[str] | None = None) -> int:
     text = read_text(args.lyrics)
     budget = build(text, args.tempo, args.meter, float(args.quantile),
                    scan=scan, tempo_min=float(args.tempo_min),
-                   tempo_max=float(args.tempo_max), step=float(args.step))
+                   tempo_max=float(args.tempo_max), step=float(args.step),
+                   max_seconds=float(args.max_seconds))
     if not budget["letters"]:
         print("[bad_lyrics] no Arabic letters in "
               f"{args.lyrics}", file=sys.stderr)

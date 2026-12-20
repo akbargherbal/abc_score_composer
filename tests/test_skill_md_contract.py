@@ -61,7 +61,7 @@ class SkillMdContractTests(unittest.TestCase):
         self.assertIn("report.json", self.text)
 
     def test_default_melody_and_prosody_are_named(self):
-        for phrase in ("melody/2", "verse_1.l1", "rhythm_cells", "ins/1",
+        for phrase in ("melody/2", "verse_1.l1", "rhythm_cells", "ins/2",
                        "prosody", "free fallback", "heavy syllables",
                        "melisma number"):
             self.assertIn(phrase, self.lower, phrase)
@@ -85,6 +85,18 @@ class SkillMdContractTests(unittest.TestCase):
         self.assertIn("Every song lives in one folder", self.text)
         self.assertIn("arrangement_options.json", self.text)
         self.assertNotIn("shape.json", self.text.split("## Full review")[0])
+
+    def test_review_note_sits_before_package_and_is_optional(self):
+        text = self.text
+        review = text.find("16_work/revision.md")
+        package = text.find("package_out.py --song-dir")
+        self.assertGreaterEqual(review, 0)
+        self.assertGreater(package, review)
+        low = text.lower()
+        for phrase in ("optional", "never blocks", "no report row is a gate"):
+            self.assertIn(phrase, low)
+        for bad in ("required repair", "must raise"):
+            self.assertNotIn(bad, low)
 
     def test_corpus_is_visible_and_reusable(self):
         self.assertIn("corpus", self.lower)
@@ -122,12 +134,41 @@ class SkillMdContractTests(unittest.TestCase):
                        "3-plus-1", "change the bar count"):
             self.assertNotIn(phrase, self.text, phrase)
 
+
+    def test_step_local_contract_keys_are_named(self):
+        for phrase in ("min_seconds", "bar_budget", "style_terms", "where",
+                       "assumptions", "line_bars", "shorter_line",
+                       "beats_per_syllable", "rhythm_cells", "pitches",
+                       "sections", "density", "rest_bars", "vocal_gaps"):
+            self.assertIn(phrase, self.text, phrase)
+
+    def test_step_local_contracts_are_not_only_at_the_end(self):
+        loop = self.text.split("## Worked half-line", 1)[0]
+        for phrase in ("style_terms` rows", "shorter_line", "rhythm_cells",
+                       "rest_bars"):
+            self.assertIn(phrase, loop, phrase)
+
+    def test_role_line_and_craft_cards_are_named(self):
+        for phrase in ("Roles:", "the model chooses", "counts, budgets",
+                       "independent judge", "Craft cards", "craft_decisions.json",
+                       "craft_cards.py show meter_tempo_choice",
+                       "craft_cards.py show second_voice_character"):
+            self.assertIn(phrase, self.text, phrase)
+
+    def test_judge_pointer_and_definition_of_done(self):
+        for phrase in ("references/judge.md", "judge.md",
+                       "Passing mechanics is not acceptance",
+                       "never blocks delivery or done"):
+            self.assertIn(phrase, self.text, phrase)
+
     def test_frontmatter_matches_VERSION(self):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
             version = f.read().strip()
         front = re.match(r"---\n(.*?)\n---", self.text, re.S).group(1)
-        got = re.search(r'^version:\s*"?([^"\n]+)"?\s*$', front, re.M).group(1)
+        got = re.search(r'^\s+version:\s*"?([^"\n]+)"?\s*$', front,
+                        re.M).group(1)
         self.assertEqual(got.strip(), version)
+        self.assertNotRegex(front, r'(?m)^version:')
 
 
 if __name__ == "__main__":

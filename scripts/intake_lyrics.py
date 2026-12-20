@@ -239,7 +239,10 @@ def parse_style(block: str, profile: dict | None,
     target_defaults = (target or {}).get("defaults") or {}
     if style["tempo_hint"] is not None:
         style["tempo_default"] = int(style["tempo_hint"])
-    style["meter_default"] = target_defaults.get("meter") or "4/4"
+    meter_match = re.search(r"\b(\d+)/(\d+)\b", raw)
+    style["meter_default"] = (
+        meter_match.group(0) if meter_match
+        else (target_defaults.get("meter") or "2/4"))
     return style
 
 
@@ -308,11 +311,20 @@ def est_bars_for(syllables: int, tempo: int | None = None, role: str | None = No
     return WIDE_LINE_BARS if wide else BARS_PER_PHRASE
 
 
+def _answer_bar_count(sec: dict) -> int:
+    """Full-bar answer bars booked after lyric lines inside a section."""
+    ab = sec.get("answer_bars")
+    if not isinstance(ab, dict):
+        return 0
+    return sum(max(0, int(v or 0)) for v in ab.values())
+
+
 def _section_total_bars(sec: dict) -> int:
     """Bars a section contributes, including its instrumental head/tail."""
     return (int(sec.get("est_bars") or 0)
             + int(sec.get("instrumental_before") or 0)
-            + int(sec.get("instrumental_after") or 0))
+            + int(sec.get("instrumental_after") or 0)
+            + _answer_bar_count(sec))
 
 
 def _skeleton_bar_count(skeleton: dict) -> int:
@@ -363,6 +375,9 @@ def _sync_followers(followers: dict[str, list[dict]],
             sec["est_bars"] = int(src.get("est_bars") or 0)
             sec["instrumental_before"] = int(src.get("instrumental_before") or 0)
             sec["instrumental_after"] = int(src.get("instrumental_after") or 0)
+            if isinstance(src.get("answer_bars"), dict):
+                sec["answer_bars"] = json.loads(
+                    json.dumps(src["answer_bars"], ensure_ascii=False))
 
 
 def _refresh_section_bars(sections: list[dict], line_by_id: dict) -> None:
@@ -734,6 +749,7 @@ def build_plan_sections(out: dict, plan: dict,
     plan_line_bars = plan.get("line_bars") or {}
     out_line_bars: dict[str, int] = {}
     out["line_bars"] = out_line_bars
+    out_answer_bars: dict[str, int] = {}
     source_sections = out.get("sections") or []
     by_name = {s["key"]: s for s in source_sections}
     built: dict[str, dict] = {}
@@ -754,11 +770,21 @@ def build_plan_sections(out: dict, plan: dict,
         before += max(0, int(p.get("pickup") or 0))
         after = max(0, int(p.get("instrumental_after") or 0))
         plan_vocal = max(0, int(p.get("vocal_bars") or 0))
+        raw_answers = p.get("answer_bars")
+        answer_map: dict[str, int] = {}
+        if isinstance(raw_answers, dict) and recs:
+            known = {r["id"] for r in recs}
+            for lid, count in raw_answers.items():
+                if (lid in known and isinstance(count, int)
+                        and not isinstance(count, bool) and count > 0):
+                    answer_map[lid] = count
+        answer_total = sum(answer_map.values())
         if total_bars <= 0:
-            vocal_bars = plan_vocal or max(4, sum(r["est_bars"] for r in recs))
-            total_bars = before + after + vocal_bars
+            vocal_bars = plan_vocal or max(
+                4, sum(r["est_bars"] for r in recs) + answer_total)
+            total_bars = before + after + answer_total + vocal_bars
         else:
-            vocal_bars = max(0, total_bars - before - after)
+            vocal_bars = max(0, total_bars - before - after - answer_total)
 
         # Each line owns its plan `line_bars` budget, or its scan `est_bars`
         # for an older plan.  The exchange rate is bars, not syllable share.
@@ -872,6 +898,11 @@ def build_plan_sections(out: dict, plan: dict,
             for rng in bar_syllable_ranges(rec["id"], rec["count"], nbars,
                                            reserve):
                 bars.append({"syl": rng})
+            answers = answer_map.get(rec["id"], 0)
+            for _ in range(answers):
+                bars.append({})
+            if answers:
+                out_answer_bars[rec["id"]] = answers
         while len(bars) < total_bars:
             bars.append({})
         # A plan may ask for one bar in a different meter (the reference has a
@@ -886,6 +917,8 @@ def build_plan_sections(out: dict, plan: dict,
                 bars[at]["meter"] = p["metric_break"]["meter"]
 
         entry = {"id": sid, "kind": kind, "bars": bars}
+        if answer_map:
+            entry["answer_bars"] = dict(answer_map)
         if p.get("cues"):
             entry["cues"] = p["cues"]
         if (p.get("copy_from") and sid not in recompose
@@ -928,6 +961,8 @@ def build_plan_sections(out: dict, plan: dict,
                     bars[i] = copied
         sections.append(entry)
         built[sid] = entry
+    if out_answer_bars:
+        out["answer_bars"] = out_answer_bars
     return sections
 
 
@@ -948,7 +983,7 @@ def build_skeleton(out: dict, form_plan: dict,
     meta = {
         "key": key,
         "maqam": (style.get("maqam") or "").lower() or None,
-        "meter": style.get("meter_default") or "4/4",
+        "meter": style.get("meter_default") or "2/4",
         "tempo": tempo_value if tempo_value is not None else PLACEHOLDER_TEMPO,
         "vocal_octave": 0,
         "targets": dict(targets or {}),
@@ -983,7 +1018,7 @@ def style_from_params(params: dict) -> dict:
         "mood_tags": [],
         "vocal_forward": False,
         "tempo_default": tempo_value,
-        "meter_default": str(params.get("meter") or "4/4"),
+        "meter_default": str(params.get("meter") or "2/4"),
         "suggested_key": str(params.get("key") or "Dm"),
         "tempo_placeholder": tempo_value is None,
     }
@@ -1166,7 +1201,7 @@ def scan_mode(args) -> int:
     params = brief.get("parameters") or {}
     style = style_from_params(params)
     tempo = int(style.get("tempo_default") or PLACEHOLDER_TEMPO)
-    meter = style.get("meter_default") or "4/4"
+    meter = style.get("meter_default") or "2/4"
 
     sections, line_records = read_lyrics(text, tempo)
     letters_total = sum(int(r.get("letters") or 0) for r in line_records)
@@ -1517,23 +1552,27 @@ def main() -> int:
     assign_roles(sections, line_records, tempo, wide_grid)
 
     # The score length is reported, not enforced: the form plan owns the form.
-    meter_text = style.get("meter_default") or "4/4"
+    meter_text = style.get("meter_default") or "2/4"
     bars_before = sum(_section_total_bars(s) for s in sections)
     win_status = window_status(letters_total)
     win = window(letters_total)
     budget = duration_budget(letters_total, tempo, meter_text)
+    budget["reference_window"] = {
+        "min_seconds": win["min_s"],
+        "max_seconds": win["max_s"],
+        "cap_seconds": win["cap_s"],
+        "role": "informational_reference",
+        "note": "lyric-derived reference only, not a ceiling",
+    }
     if letters_total and win_status != "legacy":
-        # The window is a reference band, not a gate: the plan owns the form.
-        # Report the window next to the plan's bar total so the composer can
-        # see both numbers without either one trimming the score.
+        # The lyric window is an informational reference, not a gate: the
+        # owner maximum in the brief's ceiling is the only hard clock ceiling.
         budget.update({
             "cap_seconds": win["cap_s"],
             "cap_minutes": round(win["cap_s"] / 60.0, 2),
             "cap_bars": bars_for_seconds(win["cap_s"], tempo, meter_text),
             "p95_seconds": win["raw_s"],
             "p95_bars": bars_for_seconds(win["raw_s"], tempo, meter_text),
-            "max_seconds": win["max_s"],
-            "min_seconds": win["min_s"],
         })
     fit = {"bars_before": bars_before, "cap_bars": budget["cap_bars"],
            "trimmed": 0}
@@ -1663,11 +1702,16 @@ def main() -> int:
         over = round(max(0.0, skeleton_seconds - ceiling), 1)
         budget.update({
             "ceiling_seconds": ceiling,
+            "max_seconds": ceiling,
+            "ceiling_source": "owner_maximum",
             "skeleton_seconds": round(skeleton_seconds, 1),
             "over": over,
             "over_bars": (bars_for_seconds(over, tempo, meter_text)
                           if over else 0),
         })
+        for key in ("min_seconds", "max_seconds"):
+            if isinstance(brief_duration.get(key), int):
+                budget[key] = brief_duration[key]
         reason = brief_duration.get("allow_long")
         if isinstance(reason, str) and reason.strip():
             budget["allow_long"] = reason.strip()
@@ -1706,7 +1750,8 @@ def main() -> int:
         print(f"NOTICE {budget['notice']}")
     if win_status != "legacy":
         print(f"WINDOW {win['min_s']}-{win['max_s']} s "
-              f"(cap {win['cap_s']} s, p95 raw {win['raw_s']} s)")
+              f"(reference only, not a ceiling; cap {win['cap_s']} s, "
+              f"p95 raw {win['raw_s']} s)")
     if budget.get("ceiling_seconds") is not None:
         tail = "fits"
         if budget.get("over"):

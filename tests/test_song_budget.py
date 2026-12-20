@@ -43,7 +43,7 @@ class BudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "budget.json")
             p = run(["--lyrics", LYRICS, "--tempo", "74", "--meter", "2/4",
-                     "--out", out])
+                     "--max-seconds", "300", "--out", out])
             self.assertEqual(p.returncode, 0, p.stderr)
             data = read(out)
             letters = arabic_letters(open(LYRICS, encoding="utf-8").read())
@@ -51,7 +51,14 @@ class BudgetTests(unittest.TestCase):
             self.assertEqual(data["letters"], letters)
             self.assertEqual(data["natural_seconds"],
                              round(cap_seconds(letters)))
-            self.assertEqual(data["ceiling_seconds"], window(letters)["max_s"])
+            self.assertEqual(data["ceiling_seconds"], 300)
+            self.assertEqual(data["max_seconds"], 300)
+            self.assertEqual(data["ceiling_source"], "owner_maximum")
+            self.assertEqual(
+                data["reference_window"]["max_seconds"],
+                window(letters)["max_s"])
+            self.assertEqual(
+                data["reference_window"]["role"], "informational_reference")
             self.assertEqual(
                 data["bar_budget"],
                 bars_for_seconds(data["ceiling_seconds"], 74, "2/4"))
@@ -66,9 +73,9 @@ class BudgetTests(unittest.TestCase):
             slow = os.path.join(tmp, "slow.json")
             fast = os.path.join(tmp, "fast.json")
             run(["--lyrics", LYRICS, "--tempo", "69", "--meter", "4/4",
-                 "--out", slow])
+                 "--max-seconds", "300", "--out", slow])
             run(["--lyrics", LYRICS, "--tempo", "92", "--meter", "4/4",
-                 "--out", fast])
+                 "--max-seconds", "300", "--out", fast])
             a, b = read(slow), read(fast)
             self.assertNotEqual(a["bar_budget"], b["bar_budget"])
             for key in ("letters", "natural_seconds", "ceiling_seconds",
@@ -87,7 +94,7 @@ class BudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "budget.json")
             p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
-                     "--tempo", "109", "--meter", "4/4",
+                     "--tempo", "109", "--meter", "4/4", "--max-seconds", "265",
                      "--tempo-min", "104", "--tempo-max", "115",
                      "--step", "1", "--out", out])
             self.assertEqual(p.returncode, 0, p.stderr)
@@ -112,7 +119,7 @@ class BudgetTests(unittest.TestCase):
 
     def test_a_chosen_tempo_that_does_not_fit_exits_two_and_names_the_fit(self):
         p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
-                 "--tempo", "104", "--meter", "4/4",
+                 "--tempo", "104", "--meter", "4/4", "--max-seconds", "265",
                  "--tempo-min", "104", "--tempo-max", "115", "--step", "1"])
         self.assertEqual(p.returncode, 2)
         self.assertIn("The slowest fitting tempo in range is 109 BPM",
@@ -121,7 +128,7 @@ class BudgetTests(unittest.TestCase):
 
     def test_a_faster_fitting_tempo_is_noted_against_the_recommendation(self):
         p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
-                 "--tempo", "112", "--meter", "4/4",
+                 "--tempo", "112", "--meter", "4/4", "--max-seconds", "265",
                  "--tempo-min", "104", "--tempo-max", "115", "--step", "1"])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("chosen 112 BPM is faster than the slowest fitting "
@@ -172,7 +179,7 @@ class BudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "budget.json")
             p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
-                     "--tempo", "110", "--meter", "4/4",
+                     "--tempo", "110", "--meter", "4/4", "--max-seconds", "265",
                      "--tempo-min", "104", "--tempo-max", "115", "--out", out])
             self.assertEqual(p.returncode, 0, p.stderr)
             data = read(out)
@@ -193,7 +200,7 @@ class BudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "budget.json")
             p = run(["--lyrics", BAGHDAD_LYRICS, "--scan", BAGHDAD_SCAN,
-                     "--tempo", "92", "--meter", "4/4",
+                     "--tempo", "92", "--meter", "4/4", "--max-seconds", "265",
                      "--tempo-min", "85", "--tempo-max", "95", "--step", "1",
                      "--quantile", "0.95", "--out", out])
             self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
@@ -209,14 +216,17 @@ class BudgetTests(unittest.TestCase):
             self.assertIn("shorter lines", p.stdout)
             self.assertIn("beats per syllable", p.stdout)
             self.assertNotIn("density waiver", p.stdout + p.stderr)
-            self.assertIn("no tempo in 85-95 fits the 265 s ceiling at "
+            self.assertIn("no tempo in 85-95 fits the 265 s owner ceiling at "
                           "120 bars", p.stdout)
+            self.assertIn("priced shorter_line trade", p.stdout)
+            self.assertIn("never silently cut bars or delete a breath", p.stdout)
+            self.assertNotIn("do not cut bars", p.stdout)
 
     def test_the_baghdad_reproduction_at_0975_recommends_105_bpm(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "budget.json")
             p = run(["--lyrics", BAGHDAD_LYRICS, "--scan", BAGHDAD_SCAN,
-                     "--tempo", "105", "--meter", "4/4",
+                     "--tempo", "105", "--meter", "4/4", "--max-seconds", "275",
                      "--tempo-min", "100", "--tempo-max", "110", "--step", "1",
                      "--quantile", "0.975", "--out", out])
             self.assertEqual(p.returncode, 0, p.stderr)

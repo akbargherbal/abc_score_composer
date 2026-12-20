@@ -105,7 +105,7 @@ class FormPlanRequiredTests(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stderr)
             meta = load(skel)["meta"]
             self.assertEqual(meta["key"], "Dm")
-            self.assertEqual(meta["meter"], "4/4")
+            self.assertEqual(meta["meter"], "2/4")
             self.assertEqual(meta["tempo"], 80)
             self.assertNotIn("maqam", meta)
             self.assertTrue(meta["tempo_placeholder"])

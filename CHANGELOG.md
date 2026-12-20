@@ -1,5 +1,336 @@
 # Changelog
 
+## 0.3.19
+
+**Felt time, phrase review and second-voice character.** Pre-package help for
+air between lyric lines, returning hooks and instrument repetition. No new
+gate, no threshold change, no report becoming a gate. `VERSION` and
+`SKILL.md` metadata are `0.3.19`; the runtime bundle, claude.ai upload, source
+archive and template workspace are built from the final tree and the full
+suite is green twice without `abc2midi`.
+
+- **Arrangement air:** sung sections accept optional `answer_bars` (full-bar
+  vocal rests after chosen lyric lines). `arrange.py apply` counts them
+  separately from `line_bars` and copies them through `form_plan`, scan, budget
+  and skeleton; `intake` inserts empty bars after those lines so `write_ins`
+  can answer them with `on: "instrumental"`. `arrange options --air-policy
+  couplet|line` prices answer bars and adds `ceiling_use_pct` to every tempo
+  row; default `none` keeps the old options.
+- **Phrase review:** `author_fill.py --check` prints a report-only
+  `[phrase review]` block with within-line repeat/step/leap shares, step-walk
+  lines, and pitch similarity of lines whose lyric text repeats (pairs below
+  0.35 get "keep the hook, vary the tail"). Exit status is unchanged.
+- **Second voice:** `ins/2` cells may hold up to eight bars; `vocal_gaps`
+  rules accept `gap_min`/`gap_max` beats to choose gaps by length; `write_ins`
+  ends real and `--dry-run` runs with an instrument repetition summary (active
+  bars, distinct bar strings, most repeated share, longest active run).
+- **Review questions:** `validate_and_inspect.py` adds a `review` block and
+  `review_questions` to the compact report and default card; `audit_score.py`
+  prints `REVIEW (questions, not gates)` and adds `review_questions` to
+  `--json`. They cover ceiling use, line-gap air, returning-line similarity,
+  step-walk lines, instrument repetition, final-line peak and dropped style
+  rows. `package_out.py` still does not read them.
+- **Cards and docs:** the eight existing craft cards now ask for line-level
+  breath, trying the slowest fitting tempo, keeping the hook head and varying
+  the tail, and giving the second voice a developing motif and a composed
+  feature. Docs, README, SKILL and composer prompt follow the new fields;
+  `VERSION` and `SKILL.md` metadata are `0.3.19`; the four `0.3.19` artifacts
+  are built from the final tree so the source archive matches it.
+
+## 0.3.18
+
+**Audit truth and release hygiene.** This release makes the audit count what
+the compiler counts, fixes the broken `craft_cards.py init` examples and stale
+policy data, moves the skill version into `metadata` for the shared skill
+validator, and closes two small packaging leaks. No taste gate, no new numeric
+target, no schema change and no change to the report-only policy.
+
+### Audit truth
+
+- `audit_score.py` uses the shared `abc_common` parser instead of its private
+  regex scanner. Chord symbols no longer become vocal notes; the bundled
+  example reports 115 vocal notes (not 145), the craft example 116 (not 148),
+  and instrumental share is measured from real notes.
+- The final native stop bar is trimmed before the call-response metric, so
+  full-bar rest counts and answer ratios match the compact report. Chorus lift
+  uses the same median definition as the report.
+- Unknown `--maqam` values exit 2 with the valid maqam list instead of falling
+  back silently to Kurd. The audit remains report-only and never gates a
+  package.
+
+### Docs, data and packaging
+
+- Every `craft_cards.py init` example uses `--song-dir` (SKILL.md, README.md,
+  composer agent), with smoke and live-doc tests. README notes the bundled
+  short-form example's calibration warnings.
+- `assets/craft_thresholds.json` drops the superseded "hard by default"
+  glossary, its version follows the package, and `scripts/style_targets.py`
+  loses the old release-specific wording.
+- `references/corpus.md` marks `measure_targets.py` and the dedup candidate as
+  source-checkout-only; `benchmark_profile.json` is documented as the audit's
+  hard-row profile.
+- `SKILL.md` version lives under `metadata.version`; version readers,
+  `build_claude_skill.py` and tests follow it. The description states the
+  deliverable and trigger boundary without internal jargon. All artifacts pass
+  the shared skill frontmatter validator.
+- `package_out.py` skips any `.zip` work files left in the song folder;
+  `find_abc2midi` no longer carries the development VM path.
+- `VERSION` and `SKILL.md` metadata are `0.3.18`; the runtime bundle `.skill`,
+  source archive `.zip`, claude.ai upload and template workspace are rebuilt.
+  The full suite is green twice without `abc2midi`.
+
+## 0.3.17
+
+**Decisions at the step, a priced breath, honest records.** This release moves
+the contracts, dry-run checks, cards and short examples to the moment of
+decision, prices a full-bar vocal rest in the form choice, makes the craft
+record and style claims honest mirrors for the judge, and labels a self-written
+judge page as a self-review. No taste gate, no new numeric target and no change
+to the report-only policy; passing mechanics is not acceptance.
+
+### Contracts, dry runs and counting truth
+
+- `author_fill.py --check` validates `melody.json` counts, bar sums, cells and
+  rest fit and writes no file; documents the melisma equal-split and cell-bar
+  rules. Step commands use owner placeholders instead of fixed tempo ranges.
+- `--engine` is the skill folder containing `scripts/`; `arrange.py apply`
+  stops with one named error on a wrong path.
+- Compile, validate and audit report both `bars` and `file_bars`; the compact
+  report carries both. `craft_cards.py` labels print one `before`, not two.
+
+### Cards, record, breath and examples
+
+- `craft_cards.py init --song-dir` creates all eight empty card slots; the
+  breath card is shown before arrangement, melody cards before `melody.json`
+  and `second_voice_character` before `ins.json`. `package_out.py` checks only
+  JSON syntax and list shape of an existing `16_work/craft_decisions.json`;
+  missing answers and reasons are never gates.
+- `arrange.py options --form poem_breath` prices one `tail_bars: 1` full-bar
+  vocal rest per long verse/chorus and shows `breath_bars`; `tail_bars` reaches
+  the form plan and skeleton. The composer may use it, write `r:<beats>`, or
+  choose another form with a written reason.
+- `sketch_melody.py` groups H/L prosody weights by bar box (memory only, no
+  score or target), `--seeds` prints up to two labeled `major-like` phrases
+  with the transcription caveat, and `rhythm_menu.py` is named at the melody
+  step. `references/vocal_craft.md` adds short behavior examples (rest,
+  dotted value, syncopation, changed return, Ajam phrase shape).
+- `write_ins.py --dry-run` prints per-section rule placement and whether each
+  bar is vocal-silent or a vocal gap, writing nothing.
+
+### Honest style mirror and owner-facing numbers
+
+- `report.json` adds `style_audit` (each `style_terms` row beside measured
+  `melisma_rate`, `chorus_lift`, `call_response` ratios and `ins_under_vocal`,
+  with `claim_note: "kept_non_notatable"` for a kept word two voices cannot
+  carry) and `style_audit_summary`. `check-brief --require-style` still covers
+  every `style.txt` phrase; honest `adapted`/`dropped` rows are documented as
+  normal and never a reason to mark `kept`.
+- The default composer card prints measured counts without threshold/target
+  parentheticals; JSON keeps the detailed rows. Metrics thresholds are marked
+  owner/judge mirrors, not composer writing goals, and the SKILL review step
+  removes the three-pass number chase.
+
+### Judge mode and compare honesty
+
+- Every `judge.md` states `**Review mode:** independent` (separate judge
+  subagent) or `self-review (same agent)` (single-agent/claude.ai host); the
+  single-agent SKILL never calls its page independent.
+- `song_state.py judge --mode independent|self-review` (or inferred from an
+  existing page) records `judge_mode` in `status.json` and `RUN.md`; missing or
+  failed judge pages still never block delivery or `done`. The `song` agent
+  passes `--mode independent` when it spawns the judge.
+- The judge reads `style_audit` and `16_work/craft_decisions.json`: missing,
+  malformed, unanswered or deliberately departed items are Compliance
+  observations, never rule breaks or gates; compare mode still requires a
+  verified same-song reference and says the comparison is void otherwise.
+
+### Release
+
+- `VERSION` and `SKILL.md` frontmatter are `0.3.17`; the runtime bundle
+  `.skill`, source archive `.zip`, claude.ai upload and template workspace are
+  rebuilt. Deterministic acceptance is in `docs/archive/E2E_0.3.17.md`; the
+  full suite is green twice without `abc2midi`. No taste gate, no new numeric
+  target and no change to the report-only policy.
+
+## 0.3.16
+
+**Honest mechanics, craft standards and an independent judge.** This release
+fixes the nine mechanical defects found in the v0.3.15 runs, makes the
+observations honest, adds short craft cards with a decision record, and puts a
+read-only judge page beside `out.zip` for the owner. No taste, similarity or
+corpus gate is added; there is no new numeric target. Passing mechanics is not
+acceptance.
+
+### Mechanical truth (M01-M09)
+
+- `save_lyrics.py` strips a `Lyrics:` heading from the style split; `paper.md`
+  keeps the `kept` row example valid and a test validates it.
+- `corpus_use.py init <song-dir>` writes the required `provenance.json` slot as
+  `[]`; the docs and error message agree that the slot is required and its
+  content is a receipt, never judged.
+- Budget failure names the sanctioned trade (widen range, explicit longer
+  ceiling, or priced shorter line) instead of forbidding all bar cuts.
+- `sketch_melody.py` and `write_ins.py` stop with `[missing_maqam]` instead of
+  silently using Kurd.
+- `arrange.py options` builds from the poem's own section and line map with
+  priced instrumental interludes (`--form all|poem|poem_interludes`), requires
+  a meter (2/4 is as normal as 4/4) and drops the fixed `epic_arc`/`plain`
+  presets.
+- `SKILL.md` names the step-local contract keys where the model needs them.
+- Melody durations never emit `:0`; the fill names the error early. One clock
+  is kept: the audit margin is 1.0 and named, the brief/complier/inspector/audit
+  comparisons use the same serialized `file_seconds`, and the examples use the
+  same 300 s limit and 2/4 at 72 BPM. `paper.py set-param` keeps the skeleton
+  meta in step.
+
+### Honest observations and no inverted targets
+
+- Call-response is split into separate `full_bar_answer_ratio` and
+  `in_bar_gap_answer_ratio` (with counts); the compact report adds a `behavior`
+  observation block (repeat/step/leap, notes per beat, median note length,
+  rests, bar rhythms, section medians and density).
+- The four style behavior keys (`melisma`, `chorus_lift`, `call_response`,
+  `ins_under_vocal`) are observation-only: no default number and no `below`
+  verdict. A supplied number is measured and printed as an observation.
+- Audit FEEL/reference bands are removed and replaced by `OBSERVATIONS (not
+  targets)` plain numbers; `benchmark_profile.json` keeps only a `legacy_note`;
+  stale target bands are trimmed. `validate_and_inspect.py` keeps the
+  reference bands as optional reviewer measurements only.
+
+### Craft cards and the decision record
+
+- Eight short cards in `assets/craft_cards.json` (breath and answer, second
+  voice as a character, each bar's rhythm, changed return, short syllable
+  values, pitch motion, small chorus lift, 2/4 meter/tempo choice) print with
+  `craft_cards.py show <id>` / `list`; `sketch_melody.py` prints the melody
+  cards. Each has a 2-4 bar behavior witness, a SheetSage2 caveat, what not to
+  copy and one question. Cards are expected craft standards, not gates or note
+  templates, and need no reference file at runtime.
+- The composer answers the cards or writes one departure reason in
+  `16_work/craft_decisions.json`; no tool gates a missing answer or deviation.
+  The independent judge reads the record and reports what is answered, missing
+  or deliberately departed. The installer and release bundles carry both
+  `scripts/craft_cards.py` and `assets/craft_cards.json`, so the cards tool
+  and `sketch_melody.py` work in an installed skill.
+
+### Independent read-only judge
+
+- New `agents/judge.md` and `references/judge.md`: the judge reads the finished
+  package read-only and writes one page, `judge.md`, beside `out.zip` in the
+  song folder, outside the sealed zip. It never edits the score, package, tools
+  or source, never feeds the composer, and offers no overall score, stars,
+  grade, percentage, gate or target and no fix list.
+- The page keeps **Compliance**, **Craft / generic tells** and **Ear / render**
+  under separate headings; every finding cites a bar or line range and is
+  tagged `score fact`, `likely ear` or `needs ear`; thin evidence names
+  confidence; at most three listening checks each give a short range and one
+  yes/no question. Review alone is the default; compare mode runs only for a
+  verified same-song reference and treats it as a direction, not a template.
+- The `song` agent spawns the `judge` after verify and before `done`;
+  `song_state.py judge` records `ok`/`failed`/`missing` and the path in
+  `status.json` and `RUN.md`. Judge failure never blocks delivery or `done`;
+  `package_out.py` never archives `judge.md`, `verify` passes with or without
+  it, and the composer never reads it. Single-agent/claude.ai hosts follow
+  `references/judge.md` after packaging. The installer and release bundles
+  carry the judge agent and reference.
+
+### Release
+
+- `VERSION` and `SKILL.md` frontmatter are `0.3.16`; the runtime bundle
+  `.skill`, source archive `.zip`, claude.ai upload and template workspace are
+  rebuilt. Deterministic end-to-end acceptance is recorded in
+  `docs/archive/E2E_0.3.16.md`; the full suite is green twice without
+  `abc2midi`. No taste gate, no new numeric target and no change to the
+  report-only policy.
+
+## 0.3.15
+
+**Runtime allowlist hotfix.** `scripts/score_metrics.py`, added in 0.3.14 for
+honest leap/call-response observations, was missing from the installer
+allowlist. Installed skills and the claude.ai upload therefore omitted it, and
+compile, validate, audit and craft failed with `ModuleNotFoundError`.
+
+- Added `scripts/score_metrics.py` to `install.sh`.
+- Added a guard test that every local import of an allowlisted runtime script
+  is itself in the allowlist, plus an explicit installed-file test.
+- Rebuilt the runtime bundle `.skill`, source archive `.zip`, claude.ai upload
+  and template workspace for `0.3.15`. No behaviour, gate, target or threshold
+  changed.
+
+## 0.3.14
+
+**Repair the v0.3.13 workflow gaps.** This release removes mechanical
+blockages, misleading reports and missing cues found in the matching v0.3.13
+runs, while keeping words, counts, bar sums and packaging honest and keeping
+taste out of code gates. No taste, similarity or corpus gate is added.
+
+### Form, clock and brief integrity
+
+- **Per-line `line_bars`.** `arrangement.json` maps every line id in each
+  sung section to its own bar count; a section-wide integer is refused.
+  `arrange.py options` shows real line floors, instrumental bars, a tempo
+  table and priced shorter-line trades, with at least one no-trade option when
+  the ceiling allows one. `apply` carries the same map into the scan, budget,
+  form plan, intake and skeleton and keeps history copies under
+  `16_work/history/before_arrange/`.
+- **One hard clock ceiling.** The owner maximum (`song_budget.py
+  --max-seconds`, default 300 s) is stored once in `budget.json` and copied to
+  the brief. `check-brief` refuses a higher brief ceiling; the lyric-derived
+  window is an informational reference only. Compiler and inspector read the
+  same ceiling.
+- **Brief gate always runs.** `check-brief` checks its own source style text
+  against the ledger (every source phrase named, `where`/`why`, scheduled
+  sections in the form plan, anchored line ids in the scan, assumptions and
+  ordered duration numbers). `package_out.py` runs the gate for delivery and
+  full review and records gate results in `15_trace.jsonl`.
+
+### Melody breath guidance and `ins/2`
+
+- `sketch_melody.py` shows breath opportunities by default (word boundary,
+  bar box and beats that fit), one current `melody/2` cell with an explicit
+  rest, and returned-line advice. Rests remain model-written `r:<beats>`;
+  `author_fill.py` inserts none, and a rest with no room fails naming the
+  line and bar without touching the previous fill.
+- `ins.json` is now `ins/2`: a `cells` map of at least two named cells and
+  section rules with `all`, `instrumental`, `line_ends` (the whole last sung
+  bar), `line_heads`, `none` or `vocal_gaps`. `vocal_gaps` answers only inside
+  real explicit vocal rest spans and never over a sung syllable. Old `ins/1`
+  is refused with a migration message; the previous fill is copied to
+  `16_work/history/fill.before_ins.json`.
+
+### Honest measurement, examples and delivery
+
+- `validate_and_inspect.py` and the compiler report expose a leap report
+  (`largest_leap_semitones`, `leaps_ge_8_count`, locations and suspected
+  `b7<->1` / `b2- -> 1` octave markers), honest `call_response` over real
+  vocal rest spans with separate `silent_bar_answer_ratio`, and observation
+  rows (rests, bar rhythms, repeated-line pitch pairs, second-voice cells,
+  interlude blocks, under-vocal share). They never change `ok`/`--strict`.
+- `audit_score.py` prints HARD rows and `REFERENCE BANDS (observation, not
+  target)` with matched/unmatched bands and no pass certificate; bands are
+  provisional observations, not laws.
+- Kept examples (`assets/example_*`, `assets/example_craft_*`) were corrected
+  to pass strict compile/validate, audit HARD rows and the advertised craft
+  rows; stale `ins/1` and integer `line_bars` examples are removed.
+- `input.txt` is verbatim and never edited; `save_lyrics.py` splits a raw
+  paste at one `---` or a recognised section header and stops if ambiguous.
+  Runtime ABC comments keep exact section ids (`% verse_1`, `% interlude_1`).
+  `song_state.py verify`/`done` re-hash every zip member against
+  `15_trace.jsonl`, compare packed score/report copies with the folder and
+  refuse a failed report.
+- The default loop adds one optional composer review pass writing a plain
+  `16_work/revision.md` before packaging; it reruns affected tools within
+  three passes and never gates or requires a number to rise.
+
+### Release
+
+- `VERSION` and `SKILL.md` frontmatter are `0.3.14`; the four artifacts
+  (runtime bundle `.skill`, source archive `.zip`, claude.ai upload and
+  template workspace) are rebuilt. Deterministic acceptance on the 28-line /
+  385-syllable Antara fixture is recorded in `docs/archive/E2E_0.3.14.md`;
+  the full suite is green twice without `abc2midi`. The report-only policy
+  and the no-new-gate rule are unchanged.
+
 ## 0.3.13
 
 **Return the creative choices.** v0.3.12 made valid scores cheaply, but the

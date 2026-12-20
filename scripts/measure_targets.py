@@ -33,6 +33,7 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import parse_abc  # noqa: E402
+from score_metrics import call_response as measure_call_response  # noqa: E402
 from craft_checks import (  # noqa: E402
     analyse_variety, load_thresholds, rhythm_variety_ratio,
 )
@@ -238,10 +239,7 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
     ins_under = sum(1 for bv, bi in zip(v_bars, i_bars)
                     if any(ev["type"] == "note" for ev in bv["events"])
                     and any(ev["type"] == "note" for ev in bi["events"]))
-    vocal_silent = len(v_bars) - bars_with_vocal
-    call_num = sum(1 for bv, bi in zip(v_bars, i_bars)
-                   if not any(ev["type"] == "note" for ev in bv["events"])
-                   and any(ev["type"] == "note" for ev in bi["events"]))
+    cr = measure_call_response(v_bars, i_bars)
     chord_seq = [bar["chords"][0] for bar in v_bars if bar.get("chords")]
     chord_changes = (sum(1 for a, b in zip(chord_seq, chord_seq[1:]) if a != b)
                      / len(v_bars)) if v_bars else None
@@ -272,8 +270,12 @@ def measure_abc(path: str, lyrics: dict | None) -> dict:
         "ins_active_ratio": round(bars_with_ins / len(v_bars), 3) if v_bars else None,
         "ins_under_vocal": (round(ins_under / bars_with_vocal, 3)
                             if bars_with_vocal else None),
-        "call_response": (round(call_num / vocal_silent, 3)
-                          if vocal_silent else None),
+        "in_bar_gap_count": cr["in_bar_gap_count"],
+        "in_bar_gap_answered": cr["in_bar_gap_answered"],
+        "in_bar_gap_answer_ratio": cr["in_bar_gap_answer_ratio"],
+        "full_bar_rest_count": cr["full_bar_rest_count"],
+        "full_bar_rest_answered": cr["full_bar_rest_answered"],
+        "full_bar_answer_ratio": cr["full_bar_answer_ratio"],
         "chord_symbols": sorted(set(chord_seq)),
         "chord_vocabulary": list(dict.fromkeys(chord_seq)),
         "chord_distinct": len(set(chord_seq)),
@@ -363,7 +365,8 @@ def build_profile(rows: list[dict], lyrics: dict | None,
         "onsets_per_beat",
         "ins_active_ratio",
         "ins_under_vocal",
-        "call_response",
+        "in_bar_gap_answer_ratio",
+        "full_bar_answer_ratio",
         "chord_distinct",
         "chord_changes_per_bar",
     ):
@@ -471,14 +474,6 @@ def build_profile(rows: list[dict], lyrics: dict | None,
             "ins_active_ratio", 1.15, 0.30,
             "Four-file maximum widened 15%; a higher share means the "
             "instrument never stops."),
-        "ins_under_vocal_max": band_max(
-            "ins_under_vocal", 1.25, 0.20,
-            "Four-file maximum widened 25%; a vocal-forward mix keeps the "
-            "instrument out of most sung bars."),
-        "call_response_min": band_min(
-            "call_response", 0.90, 0.70,
-            "Four-file minimum lowered 10%; the instrument should answer vocal "
-            "gaps."),
         "chord_distinct_min": band_min(
             "chord_distinct", 0.75, 6,
             "Four-file minimum lowered 25%; the target uses a small but real "
@@ -511,6 +506,10 @@ def build_profile(rows: list[dict], lyrics: dict | None,
         "schema": "target_profile/2",
         "version": "0.2.6",
         "status": "provisional",
+        "observation_note": ("Band values are optional reference observations, not targets. "
+                             "In 0.3.16 call_response is reported as separate full-bar "
+                             "answer and in-bar gap answer ratios; no call_response or "
+                             "ins_under_vocal band is used."),
         "why": "Calibrated on the owner's four SheetSage2 LoRA transcriptions, "
                "not on the all-style lyric-less corpus.  The corpus still sets "
                "generic structural statistics; the target profile sets range, "

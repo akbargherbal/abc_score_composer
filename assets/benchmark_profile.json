@@ -2,20 +2,11 @@
   "schema": "benchmark_profile/1",
   "source": "reference kurd_982e3dca.abc and the v0.3.12 arrangement study",
   "hard": {
-    "duration_margin": 0.995,
+    "duration_margin": 1.0,
     "maqam_min_pct": 98.0,
     "flat2_min_pct": 4.0,
     "natural2_max_pct": 2.0
   },
-  "feel": {
-    "chorus_lift_min_st": 3.0,
-    "interludes_min": 2,
-    "instrumental_share_pct": [12.0, 40.0],
-    "avg_vocal_note_beats_max": 0.8,
-    "instrument_range_min_semitones": 24,
-    "instrument_pitch_classes_min": 6,
-    "interlude_instrument_notes_min": 40,
-    "instrument_under_vocal_max_pct": 60.0
-  },
-  "notes": "Read as targets for the style asked for, not laws. A tender ballad may fail several FEEL rows on purpose."
+  "notes": "Reference observations only, not targets, gates or a quality verdict. Bands are provisional; a tender ballad may fail several rows on purpose.",
+  "legacy_note": "The former FEEL bands came from kurd_982e3dca.abc and the v0.3.12 study, not from the desired Ajam reference; they are removed and are not a verdict or a target."
 }

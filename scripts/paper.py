@@ -252,7 +252,7 @@ def render_brief(brief):
         natural = duration.get("natural_seconds")
         if isinstance(ceiling, int):
             line = (f"- **Ceiling:** {_clock(ceiling)} ({ceiling} s) "
-                    "from the lyric")
+                    "owner maximum")
             if isinstance(natural, int):
                 line += f"; natural pace {_clock(natural)}"
             out.append(line)
@@ -607,8 +607,7 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
                 and reason is None and longer_reason is None):
             raise BriefError(
                 f"duration.max_seconds {duration['max_seconds']} s is above "
-                f"the lyric ceiling {ceiling} s: the words cannot carry that "
-                "long. Add words to the lyric, lower max_seconds, or record "
+                f"the owner ceiling {ceiling} s: lower max_seconds or record "
                 "why with check-brief --allow-long \"reason\"")
 
     spine = brief.get("spine")
@@ -677,7 +676,8 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
                 raise BriefError(
                     f"style_terms[{index}] ({label}): {target!r} is not a "
                     "target key")
-            if status == "kept" and target not in targets:
+            if (status == "kept" and target not in targets
+                    and (TARGETS.get(target) or {}).get("direction") != "observation"):
                 raise BriefError(
                     f"style_terms[{index}] ({label}): kept {target} has no "
                     f"number in targets.{target}")
@@ -704,6 +704,9 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
                 raise BriefError(
                     f"style_terms[{index}] ({label}): dropped needs "
                     "replaced_by")
+        if not (_is_text(row.get("where")) or _is_text(row.get("why"))):
+            raise BriefError(
+                f"style_terms[{index}] ({label}): needs a non-empty where or why")
 
     waivers = brief.get("waivers", [])
     if not isinstance(waivers, list):
@@ -830,6 +833,175 @@ def validate_brief(brief, require_parameters=False, require_duration=False,
     return None
 
 
+def _norm_phrase(text):
+    import unicodedata
+    import re as _re
+    value = unicodedata.normalize("NFKD", str(text or ""))
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    value = value.casefold()
+    value = _re.sub(r"[^\w\s-]+", " ", value)
+    value = value.replace("-", " ").replace("_", " ")
+    return _re.sub(r"\s+", " ", value).strip()
+
+
+def _style_source_text(song_dir):
+    for name in ("style.txt",):
+        path = os.path.join(song_dir, name)
+        if os.path.isfile(path):
+            try:
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    return f.read()
+            except OSError:
+                return ""
+    path = os.path.join(song_dir, "input.txt")
+    if os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+            return text.split("\n---", 1)[0]
+        except OSError:
+            return ""
+    return ""
+
+
+def _source_style_phrases(text):
+    import re as _re
+    phrases = []
+    for chunk in _re.split(r"[,\n;]+", text or ""):
+        raw = chunk.strip()
+        if not raw:
+            continue
+        low = _norm_phrase(raw)
+        if not low:
+            continue
+        # Parameter declarations (maqam, key, meter, tempo/BPM) belong to the
+        # parameters block, not the style-word ledger.
+        if (low.startswith("maqam ") or low in ("maqam", "key", "meter",
+                                                 "metre", "tempo")
+                or low.startswith("key ") or low.startswith("meter ")
+                or low.startswith("metre ") or low.startswith("tempo ")
+                or "bpm" in low
+                or _re.fullmatch(r"\d+\s+\d+", low)
+                or _re.fullmatch(r"\d+\s+\d+\s+bpm", low)):
+            continue
+        phrases.append((raw, low))
+    return phrases
+
+
+def _validate_style_source(song_dir, brief, require_style=False):
+    style_text = _style_source_text(song_dir)
+    terms = brief.get("style_terms")
+    if not _is_text(style_text):
+        return
+    if not isinstance(terms, list) or not terms:
+        raise BriefError(
+            "style.txt has style text but style_terms is empty; add a kept, "
+            "adapted, scheduled or dropped row for every style phrase")
+    ledger = []
+    for row in terms:
+        if not isinstance(row, dict):
+            continue
+        names = row.get("terms") if isinstance(row.get("terms"), list) else []
+        if _is_text(row.get("term")):
+            names = list(names) + [row.get("term")]
+        for name in names:
+            if _is_text(name):
+                ledger.append(_norm_phrase(name))
+    for raw, low in _source_style_phrases(style_text):
+        if not any(t and (low == t or low in t or t in low)
+                   for t in ledger):
+            raise BriefError(
+                f"style phrase {raw!r} from style.txt has no ledger row; "
+                "add it as kept, adapted, scheduled or dropped")
+
+
+def _form_section_ids(song_dir, brief):
+    form_path = os.path.join(song_dir, "form_plan.json")
+    doc = None
+    if os.path.isfile(form_path):
+        try:
+            doc = load(form_path)
+        except (SystemExit, OSError, json.JSONDecodeError):
+            doc = None
+    if doc is None:
+        doc = brief.get("form") or brief.get("sections")
+    ids = set()
+    if isinstance(doc, dict):
+        sections = doc.get("sections")
+        if isinstance(sections, list):
+            for sec in sections:
+                if isinstance(sec, dict) and _is_text(sec.get("id")):
+                    ids.add(str(sec["id"]))
+                if isinstance(sec, dict) and _is_text(sec.get("source")):
+                    ids.add(str(sec["source"]))
+    elif isinstance(doc, list):
+        for sec in doc:
+            if isinstance(sec, dict) and _is_text(sec.get("id")):
+                ids.add(str(sec["id"]))
+    return ids
+
+
+def _validate_scheduled_sections(song_dir, brief):
+    ids = _form_section_ids(song_dir, brief)
+    if not ids:
+        return
+    for index, row in enumerate(brief.get("style_terms") or [], 1):
+        if not isinstance(row, dict) or row.get("status") != "scheduled":
+            continue
+        where = row.get("where")
+        if not _is_text(where):
+            continue
+        norm_where = _norm_phrase(where)
+        known = {_norm_phrase(x) for x in ids}
+        if not any(k and k in norm_where for k in known):
+            names = row.get("terms") or [row.get("term")]
+            label = ", ".join(str(x) for x in names if x)
+            raise BriefError(
+                f"style_terms[{index}] ({label}): scheduled section "
+                f"{where!r} is not in form_plan.json (known: "
+                + ", ".join(sorted(ids)) + ")")
+
+
+def _validate_anchored_lines(song_dir, brief):
+    scan_path = os.path.join(song_dir, "lyrics_scan.json")
+    if not os.path.isfile(scan_path):
+        return
+    try:
+        scan = load(scan_path)
+    except (SystemExit, OSError, json.JSONDecodeError):
+        return
+    ids = {str(row.get("id")) for row in (scan.get("lines") or [])
+           if isinstance(row, dict) and row.get("id")}
+    if not ids:
+        return
+    import re as _re
+    found = []
+
+    def walk(value, explicit=False):
+        if isinstance(value, str):
+            for hit in _re.findall(r"\b[A-Za-z0-9_-]+\.L\d+\b", value):
+                found.append(hit)
+            if explicit and value.strip() and not _re.findall(
+                    r"\b[A-Za-z0-9_-]+\.L\d+\b", value):
+                found.append(value.strip())
+        elif isinstance(value, list):
+            for item in value:
+                walk(item, explicit)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                walk(item, explicit or key in (
+                    "anchor", "anchors", "line_id", "scan_line", "scan_id"))
+
+    walk(brief.get("spine"))
+    walk(brief.get("lines") or [])
+    walk(brief.get("anchors"))
+    unknown = sorted({x for x in found if x not in ids})
+    if unknown:
+        raise BriefError(
+            "anchored line id(s) not in lyrics_scan.json: "
+            + ", ".join(unknown))
+
+
 def cmd_check_brief(args):
     d = song_dir(args)
     try:
@@ -871,6 +1043,9 @@ def cmd_check_brief(args):
         validate_brief(brief, require_parameters=args.require_parameters,
                        require_duration=args.require_duration,
                        require_style=args.require_style)
+        _validate_style_source(d, brief, require_style=args.require_style)
+        _validate_scheduled_sections(d, brief)
+        _validate_anchored_lines(d, brief)
     except BriefError as exc:
         print(f"[brief] {exc}", file=sys.stderr)
         return 1
@@ -878,6 +1053,34 @@ def cmd_check_brief(args):
     params = brief.get("parameters") or {}
     duration = brief.get("duration") if isinstance(
         brief.get("duration"), dict) else {}
+    budget_path = os.path.join(d, "budget.json")
+    if os.path.exists(budget_path):
+        try:
+            budget_doc = load(budget_path)
+        except (SystemExit, OSError, json.JSONDecodeError) as exc:
+            print(f"[brief] bad budget.json: {exc}", file=sys.stderr)
+            return 1
+        budget_ceiling = (budget_doc.get("ceiling_seconds")
+                          if isinstance(budget_doc, dict) else None)
+        brief_ceiling = duration.get("ceiling_seconds")
+        if (isinstance(budget_ceiling, int)
+                and not isinstance(budget_ceiling, bool)):
+            if (not isinstance(brief_ceiling, int)
+                    or isinstance(brief_ceiling, bool)
+                    or brief_ceiling != budget_ceiling):
+                print(
+                    f"[brief] duration.ceiling_seconds {brief_ceiling!r} does "
+                    f"not match the budget ceiling {budget_ceiling} s; copy "
+                    "the ceiling from budget.json (or rerun song_budget.py "
+                    "with the owner maximum)", file=sys.stderr)
+                return 1
+            high = duration.get("max_seconds")
+            if (isinstance(high, int) and not isinstance(high, bool)
+                    and high > budget_ceiling):
+                print(
+                    f"[brief] duration.max_seconds {high} s is above the "
+                    f"budget ceiling {budget_ceiling} s", file=sys.stderr)
+                return 1
     trade = duration.get("trade")
     allow_long = str(duration.get("allow_long") or "").strip()
     if allow_long:
@@ -986,6 +1189,17 @@ def cmd_set_param(args):
                 raise SystemExit("[paper] tempo must be an integer")
         params[key] = value.strip() if isinstance(value, str) else value
     save(path, brief)
+    # Keep the already-built skeleton in step with the four parameters too.
+    skel_path = os.path.join(d, "blueprint_skeleton.json")
+    if os.path.isfile(skel_path):
+        skel = load(skel_path, {})
+        if isinstance(skel, dict):
+            meta = skel.setdefault("meta", {})
+            if isinstance(meta, dict):
+                for key in PARAM_KEYS:
+                    if key in params:
+                        meta[key] = params[key]
+                save(skel_path, skel)
     print("[paper] set " + ", ".join(args.pairs))
     return 0
 
@@ -1704,6 +1918,34 @@ def cmd_form_plan(args):
     params = brief.get("parameters") or {}
     duration = brief.get("duration") if isinstance(
         brief.get("duration"), dict) else {}
+    budget_path = os.path.join(d, "budget.json")
+    if os.path.exists(budget_path):
+        try:
+            budget_doc = load(budget_path)
+        except (SystemExit, OSError, json.JSONDecodeError) as exc:
+            print(f"[brief] bad budget.json: {exc}", file=sys.stderr)
+            return 1
+        budget_ceiling = (budget_doc.get("ceiling_seconds")
+                          if isinstance(budget_doc, dict) else None)
+        brief_ceiling = duration.get("ceiling_seconds")
+        if (isinstance(budget_ceiling, int)
+                and not isinstance(budget_ceiling, bool)):
+            if (not isinstance(brief_ceiling, int)
+                    or isinstance(brief_ceiling, bool)
+                    or brief_ceiling != budget_ceiling):
+                print(
+                    f"[brief] duration.ceiling_seconds {brief_ceiling!r} does "
+                    f"not match the budget ceiling {budget_ceiling} s; copy "
+                    "the ceiling from budget.json (or rerun song_budget.py "
+                    "with the owner maximum)", file=sys.stderr)
+                return 1
+            high = duration.get("max_seconds")
+            if (isinstance(high, int) and not isinstance(high, bool)
+                    and high > budget_ceiling):
+                print(
+                    f"[brief] duration.max_seconds {high} s is above the "
+                    f"budget ceiling {budget_ceiling} s", file=sys.stderr)
+                return 1
     trade = duration.get("trade")
     shorter_trade = (trade if isinstance(trade, dict)
                      and trade.get("kind") == "shorter_line" else None)

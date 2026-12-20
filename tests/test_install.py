@@ -59,8 +59,11 @@ def listed_sets():
 def frontmatter(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    name = re.search(r"^name:\s*(\S+)\s*$", text, re.M)
-    version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', text, re.M)
+    front = re.match(r"---\n(.*?)\n---", text, re.S)
+    block = front.group(1) if front else ""
+    name = re.search(r"^name:\s*(\S+)\s*$", block, re.M)
+    version = re.search(
+        r'^\s+version:\s*"?([^"\s]+)"?\s*$', block, re.M)
     return (name.group(1) if name else None,
             version.group(1) if version else None)
 
@@ -81,7 +84,7 @@ class InstallTests(unittest.TestCase):
             self.assertIn(dest, p.stdout)
             self.assertIn("skill ID: " + SKILL_ID, p.stdout)
             agents = os.path.join(tmp, ".opencode", "agents")
-            for name in ("song.md", "interpreter.md", "composer.md"):
+            for name in ("song.md", "interpreter.md", "composer.md", "judge.md"):
                 self.assertTrue(os.path.isfile(os.path.join(agents, name)), name)
 
     def test_missing_project_is_created(self):
@@ -131,7 +134,7 @@ class InstallTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             listed, agents = listed_sets()
             self.assertGreater(len(listed), 20)
-            self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md"])
+            self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md", "judge.md"])
             dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
             p = run_install("--project", tmp)
             self.assertEqual(p.returncode, 0, p.stderr)
@@ -196,6 +199,43 @@ class InstallTests(unittest.TestCase):
             dest = os.path.join(home, ".claude", "skills", SKILL_ID)
             self.assertTrue(os.path.isfile(os.path.join(dest, "SKILL.md")))
 
+    def test_installed_craft_cards_asset_and_tool_work(self):
+        listed, _agents = listed_sets()
+        self.assertIn("assets/craft_cards.json", listed)
+        self.assertIn("scripts/craft_cards.py", listed)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = run_install("--project", tmp)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
+            tool = os.path.join(dest, "scripts", "craft_cards.py")
+            self.assertTrue(os.path.isfile(os.path.join(dest, "assets",
+                                                        "craft_cards.json")))
+            listed_cards = subprocess.run(
+                [sys.executable, tool, "list"], cwd=BASE,
+                capture_output=True, text=True)
+            self.assertEqual(listed_cards.returncode, 0,
+                             listed_cards.stdout + listed_cards.stderr)
+            self.assertIn("breath_and_answer", listed_cards.stdout)
+            shown = subprocess.run(
+                [sys.executable, tool, "show", "breath_and_answer"],
+                cwd=BASE, capture_output=True, text=True)
+            self.assertEqual(shown.returncode, 0,
+                             shown.stdout + shown.stderr)
+            self.assertIn("CRAFT CARD breath_and_answer", shown.stdout)
+
+    def test_judge_reference_is_a_runtime_file(self):
+        listed, agents = listed_sets()
+        self.assertIn("references/judge.md", listed)
+        self.assertIn("judge.md", agents)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = run_install("--project", tmp)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
+            self.assertTrue(os.path.isfile(os.path.join(dest, "references",
+                                                        "judge.md")))
+            self.assertTrue(os.path.isfile(os.path.join(tmp, ".opencode",
+                                                        "agents", "judge.md")))
+
     def test_deployed_smoke(self):
         if not shutil.which("abc2midi") and not os.environ.get("ABC2MIDI"):
             self.skipTest("abc2midi is not installed")
@@ -212,3 +252,63 @@ class InstallTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RuntimeImportClosureTests(unittest.TestCase):
+    def test_every_local_import_of_a_runtime_script_is_in_the_allowlist(self):
+        import ast
+        listed, _agents = listed_sets()
+        allow_scripts = {os.path.basename(path) for path in listed
+                         if path.startswith("scripts/")}
+        all_scripts = {name for name in os.listdir(os.path.join(BASE, "scripts"))
+                       if name.endswith(".py")}
+        missing = {}
+        for name in sorted(allow_scripts):
+            path = os.path.join(BASE, "scripts", name)
+            with open(path, encoding="utf-8") as f:
+                tree = ast.parse(f.read(), filename=path)
+            for node in ast.walk(tree):
+                modules = []
+                if isinstance(node, ast.Import):
+                    modules = [alias.name.split(".")[0]
+                               for alias in node.names]
+                elif (isinstance(node, ast.ImportFrom) and node.level == 0
+                      and node.module):
+                    modules = [node.module.split(".")[0]]
+                for module in modules:
+                    local = module + ".py"
+                    if local in all_scripts and local not in allow_scripts:
+                        missing.setdefault(name, set()).add(local)
+        self.assertEqual(missing, {})
+
+    def test_every_asset_used_by_a_runtime_script_is_allowlisted(self):
+        listed, _agents = listed_sets()
+        allow_assets = {path for path in listed if path.startswith("assets/")}
+        missing = set()
+        for rel in listed:
+            if not rel.startswith("scripts/") or not rel.endswith(".py"):
+                continue
+            text = open(os.path.join(BASE, rel), encoding="utf-8").read()
+            for match in re.finditer(
+                    r'["\']assets/([A-Za-z0-9_.\-]+)["\']', text):
+                name = match.group(1)
+                if os.path.isfile(os.path.join(BASE, "assets", name)):
+                    if "assets/" + name not in allow_assets:
+                        missing.add((rel, "assets/" + name))
+            for match in re.finditer(
+                    r'join\(\s*BASE\s*,\s*["\']assets["\']\s*,\s*'
+                    r'["\']([A-Za-z0-9_.\-]+)["\']\s*\)', text):
+                name = match.group(1)
+                if os.path.isfile(os.path.join(BASE, "assets", name)):
+                    if "assets/" + name not in allow_assets:
+                        missing.add((rel, "assets/" + name))
+        self.assertEqual(sorted(missing), [])
+
+    def test_score_metrics_is_installed_for_every_runtime_script(self):
+        listed, _agents = listed_sets()
+        self.assertIn("scripts/score_metrics.py", listed)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(run_install("--project", tmp).returncode, 0)
+            path = os.path.join(tmp, ".opencode", "skills", SKILL_ID,
+                                "scripts", "score_metrics.py")
+            self.assertTrue(os.path.isfile(path))

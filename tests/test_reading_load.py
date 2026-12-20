@@ -19,7 +19,8 @@ def test_skill_is_at_most_12000_chars():
     text = read_skill()
     assert len(text) <= 12_000
     # Recorded default bytes for this release; the hard cap above is the test.
-    assert len(text.encode("utf-8")) < 9_000
+    # 0.3.16 W2 adds the step-local contract keys; hard cap stays 12,000 chars.
+    assert len(text.encode("utf-8")) < 10_500
 
 
 def test_no_reference_is_mandatory_before_the_first_note():

@@ -88,6 +88,7 @@ def test_scaffold_fill_is_in_both_bundles(bundles):
 
 
 def test_the_claude_upload_has_no_project_scaffold(bundles):
+    assert "references/judge.md" in bundles["claude"]
     assert "AGENTS.md" not in bundles["claude"]
     assert not any(name.startswith("scaffolding/") for name in bundles["claude"])
 

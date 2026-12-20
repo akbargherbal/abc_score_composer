@@ -44,7 +44,9 @@ def test_skill_is_the_runtime_bundle():
     for name in (".opencode/agents/song.md",
                  ".opencode/agents/interpreter.md",
                  ".opencode/agents/composer.md",
+                 ".opencode/agents/judge.md",
                  ".opencode/skills/abc-score-writer/SKILL.md",
+                 ".opencode/skills/abc-score-writer/references/judge.md",
                  ".opencode/skills/abc-score-writer/scripts/paper.py",
                  ".opencode/skills/abc-score-writer/scripts/song_state.py"):
         assert name in got, name
@@ -61,7 +63,8 @@ def test_skill_is_the_runtime_bundle():
 def test_zip_is_the_source_archive():
     got = names(SOURCE)
     for name in ("README.md", "tests/test_paper.py", "docs/CONTEXT.md",
-                 "agents/song.md", "install.sh",
+                 "agents/song.md", "agents/judge.md",
+                 "references/judge.md", "install.sh",
                  "scaffolding/agents_usage.md"):
         assert PREFIX + name in got, name
     assert not any(name.startswith(PREFIX + ".git/") for name in got)
@@ -73,6 +76,23 @@ def test_zip_is_the_source_archive():
 def test_the_two_artifacts_are_not_identical():
     assert os.path.getsize(SKILL) != os.path.getsize(SOURCE)
     assert sha256(SKILL) != sha256(SOURCE)
+
+
+def test_source_archive_matches_the_tree():
+    with zipfile.ZipFile(SOURCE) as z:
+        drift = []
+        for name in z.namelist():
+            if name.endswith("/"):
+                continue
+            rel = name[len(PREFIX):]
+            path = os.path.join(BASE, rel)
+            if not os.path.isfile(path):
+                drift.append("missing: " + rel)
+                continue
+            with open(path, "rb") as f:
+                if z.read(name) != f.read():
+                    drift.append("differs: " + rel)
+    assert not drift, drift[:20]
 
 
 def test_docs_describe_two_jobs():

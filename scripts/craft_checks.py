@@ -16,6 +16,7 @@ from __future__ import annotations
 import os
 import statistics
 
+
 DEFAULTS = {
     "long_note_seconds": 1.0,
     "long_note_share_max": 0.10,
@@ -1118,23 +1119,19 @@ def glossary_tests(v_bars: list[dict], i_bars: list[dict],
     if sung:
         under = sum(1 for bv, bi in zip(v_bars, i_bars)
                     if _bar_has_notes(bv) and _bar_has_notes(bi)) / len(sung)
-    silent = [b for b in v_bars if not _bar_has_notes(b)]
-    call = None
-    if silent:
-        call = sum(1 for bv, bi in zip(v_bars, i_bars)
-                   if not _bar_has_notes(bv) and _bar_has_notes(bi)) / len(silent)
     measured = {
         "melisma": mel,
         "chorus_lift": lift,
-        "call_response": call,
         "ins_under_vocal": under,
     }
     directions = {
-        "melisma": "min", "chorus_lift": "min",
-        "call_response": "min", "ins_under_vocal": "max",
+        "melisma": "min", "chorus_lift": "min", "ins_under_vocal": "max",
     }
+    from style_targets import TARGETS as _STYLE_TARGETS
     for key, target in declared.items():
         if key not in measured:
+            continue
+        if (_STYLE_TARGETS.get(key) or {}).get("direction") == "observation":
             continue
         value = measured[key]
         if value is None:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the three installed OpenCode agent files.
+"""Validate the four installed OpenCode agent files.
 
 Usage:
     python3 tests/check_agents.py /path/to/.opencode/agents
@@ -19,6 +19,7 @@ EXPECTED = {
     "song.md": "primary",
     "interpreter.md": "subagent",
     "composer.md": "subagent",
+    "judge.md": "subagent",
 }
 
 

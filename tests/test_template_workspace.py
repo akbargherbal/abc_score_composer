@@ -13,7 +13,7 @@ with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
 ZIP = os.path.join(BASE, "docs", "templates",
                    f"abc-song-template-{VERSION}.zip")
 ROOT = "song-workspace/"
-AGENTS = ("song.md", "interpreter.md", "composer.md")
+AGENTS = ("song.md", "interpreter.md", "composer.md", "judge.md")
 
 
 def read(name: str) -> bytes:
@@ -26,7 +26,7 @@ def test_opencode_json_sets_song_as_default():
     assert data["default_agent"] == "song"
 
 
-def test_the_three_agents_match_the_source():
+def test_the_four_agents_match_the_source():
     for name in AGENTS:
         with open(os.path.join(BASE, "agents", name), "rb") as f:
             assert read(".opencode/agents/" + name) == f.read(), name

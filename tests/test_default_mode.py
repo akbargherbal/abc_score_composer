@@ -140,12 +140,54 @@ class CompactReportTests(unittest.TestCase):
             statuses = {row["test"]: row["status"]
                         for row in data["craft"]}
             self.assertIn("below", statuses.values())
-            self.assertTrue(data["targets"])
-            self.assertTrue(all(row["status"] in ("met", "below", "waived")
-                                for row in data["targets"]))
-            self.assertTrue(any(row["status"] == "below"
-                                for row in data["targets"]))
+            self.assertEqual(data["targets"], [])
+            self.assertIn("behavior", data)
+            self.assertIn("call_response_breakdown", data)
+
+
+def test_missing_maqam_is_named_not_silently_kurd(tmp_path):
+    song = tmp_path / "song"
+    song.mkdir()
+    (song / "brief.json").write_text('{"parameters": {"meter": "4/4"}}', encoding="utf-8")
+    for name in ("lyrics_scan.json", "blueprint_skeleton.json", "form_plan.json",
+                 "fill.json", "ins.json"):
+        (song / name).write_text("{}", encoding="utf-8")
+    p = run([os.path.join(SCRIPTS, "sketch_melody.py"), "--song-dir", str(song)])
+    assert p.returncode != 0
+    assert "[missing_maqam]" in p.stderr
+    assert "kurd" not in p.stdout.lower()
+    p = run([os.path.join(SCRIPTS, "write_ins.py"), "--song-dir", str(song)])
+    assert p.returncode != 0
+    assert "[missing_maqam]" in p.stderr
 
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def test_package_works_with_and_without_review_note_and_craft_below():
+    import zipfile
+    sys.path.insert(0, os.path.join(BASE, "tests"))
+    from test_package_out import make_delivery_song
+    with tempfile.TemporaryDirectory() as tmp:
+        song = make_delivery_song(tmp)
+        # A craft-below report and a visible leap warning do not block package.
+        dump(os.path.join(song, "craft.json"), {
+            "schema": "craft/1", "checked": True,
+            "tests": [{"test": "variation", "status": "below",
+                       "detail": "low variation"}],
+            "summary": {"pass": 0, "below": 1, "waived": 0}})
+        out = os.path.join(tmp, "out1.zip")
+        p = run([os.path.join(SCRIPTS, "package_out.py"),
+                 "--song-dir", song, "-o", out])
+        assert p.returncode == 0, p.stderr
+        note = os.path.join(song, "16_work", "revision.md")
+        os.makedirs(os.path.dirname(note), exist_ok=True)
+        with open(note, "w", encoding="utf-8") as f:
+            f.write("# Revision\n\nLeft the ending alone; the rest reads well.\n")
+        out2 = os.path.join(tmp, "out2.zip")
+        p = run([os.path.join(SCRIPTS, "package_out.py"),
+                 "--song-dir", song, "-o", out2])
+        assert p.returncode == 0, p.stderr
+        with zipfile.ZipFile(out2) as z:
+            assert "16_work/revision.md" in z.namelist()

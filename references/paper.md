@@ -39,7 +39,7 @@ paper.py add readback --question stop --text "voice stops at bar 48" --bar 48
 paper.py check-brief <song-dir> [--require-parameters] [--require-duration]
                           [--allow-long REASON]
 paper.py render-brief <song-dir>
-paper.py set-param <song-dir> key=Dm maqam=kurd meter=4/4 tempo=80
+paper.py set-param <song-dir> key=Dm maqam=kurd meter=2/4 tempo=80
 paper.py scan-lyrics <song-dir>
 
 paper.py render <song-dir>
@@ -58,7 +58,7 @@ writes all four pages.
 ```json
 {"schema": "brief/1",
  "spine": "a warrior cannot cry for his horse, so the song cries for him",
- "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "4/4", "tempo": 72},
+ "parameters": {"key": "Dm", "maqam": "hijaz", "meter": "2/4", "tempo": 72},
  "duration": {"min_seconds": 210, "max_seconds": 270,
               "ceiling_seconds": 300, "natural_seconds": 240,
               "bar_budget": 90},
@@ -70,18 +70,17 @@ writes all four pages.
    {"id": "B1", "role": "spine", "text": "..."},
    {"id": "B2", "role": "example", "text": "...", "checkable": "..."}],
  "style_terms": [
-   {"term": "melismatic", "status": "kept", "target": "melisma"},
+   {"term": "melismatic", "status": "kept", "target": "melisma",
+    "why": "the long vowels open into turns"},
    {"terms": ["massive choir", "symphonic metal"], "status": "adapted",
     "target": "call_response",
     "why": "two voices cannot carry a choir; the answer line does"},
    {"term": "operatic intro", "status": "dropped",
     "why": "the poem opens on a wound, not a stage",
     "replaced_by": "a bare oud bar"}],
- "targets": {"melisma": 1.4, "chorus_lift": 3, "ins_under_vocal": 0.5},
+ "targets": {},
  "waivers": [
-   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"},
-   {"kind": "target", "name": "chorus_lift",
-    "why": "the poem asks for a low refrain"}],
+   {"kind": "test", "name": "tessitura", "why": "a qasida stays low"}],
  "style_decisions": [
    {"kept": "...", "dropped": "...", "why": "..."}]}
 ```
@@ -92,8 +91,12 @@ has a `status` of `kept`, `adapted`, `scheduled` or `dropped`. A row names one
 `term` or a `terms` list when several words share the same fate; the group is
 marked together, not one row each.
 
-- `kept` names a target and the number in `targets`. Example: `melismatic` is
-  kept as `melisma` 1.4.
+- `kept` names a behavior key. A number in `targets` is optional: the four
+  behavior keys (`melisma`, `chorus_lift`, `call_response`,
+  `ins_under_vocal`) are observation-only since 0.3.17, so a supplied number is
+  measured and reported as an observation, never a pass/below verdict or a
+  default. Example: `melismatic` is kept as `melisma`; the craft card and the
+  score's actual motion are what the judge reads.
 - `adapted` carries a `why`; it may also name a target. Example: `massive
   choir` becomes a two-voice answer line. Without a target, the reason must say
   what is delivered instead, because the score cannot measure the original
@@ -122,9 +125,11 @@ renumbers.
 
 `duration` is the interpreter's time block for the finished song, in seconds.
 It is optional so an older brief still loads, but a live run writes it. The
-numbers come from `scripts/song_budget.py`: `min_seconds` and `max_seconds` are
-written only when the owner gave a length; do not invent them. `ceiling_seconds`
-is what the words can carry, `natural_seconds` is the lyric at the measured
+numbers come from `scripts/song_budget.py --max-seconds <owner max>`: the owner
+maximum is the one hard `ceiling_seconds`, copied to `max_seconds`; the
+lyric-derived natural window is an informational reference, never a second
+ceiling. `min_seconds` and `max_seconds` are written only when the owner gave a
+length; do not invent them. `natural_seconds` is the lyric at the measured
 pace, and `bar_budget` is the bars at the brief's tempo and meter.
 `budget.json` always carries the scan's `bars_needed`, `recommended_tempo`,
 `chosen_tempo_fits` and the `tempo_table`: one row per tempo with bars,
@@ -164,10 +169,19 @@ reason. `check-brief --require-parameters` makes all four mandatory.
   bounds fails range checks;
 - `ceiling_seconds` is required and is an integer from 30 to 1800;
   `natural_seconds`, when present, is an integer from 1 to 1800; `bar_budget`,
-  when present, is a positive integer;
-- `max_seconds` must not exceed `ceiling_seconds`. A `longer_ceiling` trade
-  with a non-empty `reason` lifts that rule; `check-brief --allow-long REASON`
-  writes both `allow_long` and the matching `longer_ceiling` trade;
+  when present, is a positive integer; `min_seconds < max_seconds <=
+  ceiling_seconds` when present;
+- when `budget.json` exists, `ceiling_seconds` must match its
+  `ceiling_seconds` and `max_seconds` must not exceed it; a higher number is
+  refused by name;
+- every `style_terms` row needs a `where` or `why`; when `style.txt` (or the
+  style part of `input.txt`) has text, `style_terms` is non-empty and every
+  comma-separated style phrase is named by a ledger row after normalisation;
+  `scheduled` `where` names an existing `form_plan.json` section id (or the
+  brief's form map before the form is applied); anchored line ids in `lines`
+  or `spine` exist in `lyrics_scan.json`;
+- every field in `assumed` has a matching `assumptions` entry with the same
+  value and a reason, including `meter` when assumed;
 - `duration.trade` has `kind` (`widen_tempo`, `longer_ceiling` or
   `shorter_line`), a non-empty `reason`, and `accepted_by` (`owner` or
   `assumption`), with `old` and `new` describing the change. A `shorter_line`

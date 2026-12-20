@@ -1,19 +1,11 @@
 {
   "bands": {
-    "call_response_min": {
-      "min": 0.69,
-      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
-    },
     "chord_distinct_min": {
       "min": 4.5,
       "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "ins_active_max": {
       "max": 0.5,
-      "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
-    },
-    "ins_under_vocal_max": {
-      "max": 0.23,
       "why": "n=4 SheetSage2 LoRA takes of one poem. Reference only, not a target; JSON/--verbose only."
     },
     "leap_ratio_max": {
@@ -103,7 +95,6 @@
   "files": [
     {
       "bars": 132,
-      "call_response": 0.769,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.432,
       "chord_distinct": 8,
@@ -133,6 +124,12 @@
       "chorus_peak": null,
       "contour_overlap": null,
       "file": "goldfish_lora_2-4_74bpm.abc",
+      "full_bar_answer_ratio": 0.7692,
+      "full_bar_rest_answered": 10,
+      "full_bar_rest_count": 13,
+      "in_bar_gap_answer_ratio": 0.3793,
+      "in_bar_gap_answered": 22,
+      "in_bar_gap_count": 58,
       "included_in_profile": true,
       "ins_active_ratio": 0.242,
       "ins_under_vocal": 0.185,
@@ -168,7 +165,6 @@
     },
     {
       "bars": 163,
-      "call_response": 0.791,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.429,
       "chord_distinct": 6,
@@ -194,6 +190,12 @@
       "chorus_peak": null,
       "contour_overlap": null,
       "file": "hog_lora_2-4_75bpm.abc",
+      "full_bar_answer_ratio": 0.7907,
+      "full_bar_rest_answered": 34,
+      "full_bar_rest_count": 43,
+      "in_bar_gap_answer_ratio": 0.3273,
+      "in_bar_gap_answered": 18,
+      "in_bar_gap_count": 55,
       "included_in_profile": true,
       "ins_active_ratio": 0.319,
       "ins_under_vocal": 0.15,
@@ -229,7 +231,6 @@
     },
     {
       "bars": 92,
-      "call_response": 0.879,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.815,
       "chord_distinct": 7,
@@ -257,6 +258,12 @@
       "chorus_peak": null,
       "contour_overlap": null,
       "file": "shellfish_lora_4-4_77bpm.abc",
+      "full_bar_answer_ratio": 0.8788,
+      "full_bar_rest_answered": 29,
+      "full_bar_rest_count": 33,
+      "in_bar_gap_answer_ratio": 0.3235,
+      "in_bar_gap_answered": 11,
+      "in_bar_gap_count": 34,
       "included_in_profile": true,
       "ins_active_ratio": 0.435,
       "ins_under_vocal": 0.186,
@@ -292,7 +299,6 @@
     },
     {
       "bars": 142,
-      "call_response": 0.783,
       "ceiling_seconds": 285,
       "chord_changes_per_bar": 0.451,
       "chord_distinct": 7,
@@ -320,6 +326,12 @@
       "chorus_peak": null,
       "contour_overlap": null,
       "file": "vulture_lora_2-4_70bpm.abc",
+      "full_bar_answer_ratio": 0.7826,
+      "full_bar_rest_answered": 18,
+      "full_bar_rest_count": 23,
+      "in_bar_gap_answer_ratio": 0.0615,
+      "in_bar_gap_answered": 4,
+      "in_bar_gap_count": 65,
       "included_in_profile": true,
       "ins_active_ratio": 0.155,
       "ins_under_vocal": 0.034,
@@ -361,18 +373,6 @@
     "syllables": 399
   },
   "metrics": {
-    "call_response": {
-      "max": 0.879,
-      "median": 0.787,
-      "min": 0.769,
-      "n": 4,
-      "values": {
-        "goldfish_lora_2-4_74bpm.abc": 0.769,
-        "hog_lora_2-4_75bpm.abc": 0.791,
-        "shellfish_lora_4-4_77bpm.abc": 0.879,
-        "vulture_lora_2-4_70bpm.abc": 0.783
-      }
-    },
     "chord_changes_per_bar": {
       "max": 0.815,
       "median": 0.442,
@@ -470,6 +470,30 @@
         "hog_lora_2-4_75bpm.abc": null,
         "shellfish_lora_4-4_77bpm.abc": null,
         "vulture_lora_2-4_70bpm.abc": null
+      }
+    },
+    "full_bar_answer_ratio": {
+      "max": 0.879,
+      "median": 0.787,
+      "min": 0.769,
+      "n": 4,
+      "values": {
+        "goldfish_lora_2-4_74bpm.abc": 0.7692,
+        "hog_lora_2-4_75bpm.abc": 0.7907,
+        "shellfish_lora_4-4_77bpm.abc": 0.8788,
+        "vulture_lora_2-4_70bpm.abc": 0.7826
+      }
+    },
+    "in_bar_gap_answer_ratio": {
+      "max": 0.379,
+      "median": 0.325,
+      "min": 0.061,
+      "n": 4,
+      "values": {
+        "goldfish_lora_2-4_74bpm.abc": 0.3793,
+        "hog_lora_2-4_75bpm.abc": 0.3273,
+        "shellfish_lora_4-4_77bpm.abc": 0.3235,
+        "vulture_lora_2-4_70bpm.abc": 0.0615
       }
     },
     "ins_active_ratio": {
@@ -816,5 +840,6 @@
   ],
   "status": "provisional",
   "version": "0.2.6",
-  "why": "Reference statistics, not targets. Measured on the owner's SheetSage2 transcriptions and the 177 liked reference scores; one transcriber, so distributions may be narrow. 0.2.19 keeps every number in the JSON and under --verbose and prints none of them on the default card."
+  "why": "Reference statistics, not targets. Measured on the owner's SheetSage2 transcriptions and the 177 liked reference scores; one transcriber, so distributions may be narrow. 0.2.19 keeps every number in the JSON and under --verbose and prints none of them on the default card.",
+  "observation_note": "Band values are optional reference observations, not targets. In 0.3.16 call_response is reported as separate full-bar answer and in-bar gap answer ratios; no call_response or ins_under_vocal band is used."
 }

@@ -8,6 +8,7 @@ the installer does not copy is dead at the moment the owner uses it.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -54,3 +55,25 @@ def test_scripts_named_in_skill_are_installed():
     for token in pointers(text):
         if token.startswith("scripts/"):
             assert os.path.isfile(os.path.join(BASE, token)), token
+
+
+def test_runtime_docs_name_only_installed_scripts():
+    dest = installed_skill()
+    files = [os.path.join(BASE, "SKILL.md")]
+    for folder in ("references", "agents"):
+        files += [os.path.join(BASE, folder, f)
+                  for f in sorted(os.listdir(os.path.join(BASE, folder)))
+                  if f.endswith(".md")]
+    missing = []
+    for path in files:
+        text = open(path, encoding="utf-8").read()
+        for match in re.finditer(r"scripts/([A-Za-z0-9_]+\.py)", text):
+            name = match.group(1)
+            if os.path.isfile(os.path.join(dest, "scripts", name)):
+                continue
+            context = text[max(0, match.start() - 220):
+                           match.end() + 220].lower()
+            if "source archive" in context or "source checkout" in context:
+                continue
+            missing.append((os.path.relpath(path, BASE), name))
+    assert not missing, missing

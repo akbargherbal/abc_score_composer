@@ -19,6 +19,9 @@ Two files supply the numbers:
   comparison.
 - `assets/craft_thresholds.json` — the structural thresholds used by the
   advisory craft checks (line/bayt shape, breath, long notes, variety).
+- `assets/benchmark_profile.json` — the audit's HARD-row defaults (duration
+  margin and maqam fit). It is loaded by `audit_score.py`; it is not a gate or
+  a target list.
 
 Every reference comes from one transcriber (SheetSage2), so the distributions
 may be narrower than actual practice. `assets/corpus_profile.json` is context
@@ -42,33 +45,25 @@ compiler report records `native.stop_bars`, `native.file_bars` and
 `native.file_seconds`; `bars` and `predicted_seconds` stay the musical values.
 The file may therefore be one bar longer than the measured score.
 
-## Duration window, ceiling and the gate
+## Duration: one hard ceiling and an informational window
 
-From 0.2.15 a lyric with 400–800 Arabic letters is sized by the p95 fit, not
-the old 0.371 s/letter ceiling. `cap` is `111.1 + 0.3126 × N` rounded to ten
-seconds; `max` is five seconds under the cap; `min` is 80% of the cap rounded
-down to ten seconds. N = 553 gives 283.97 → cap 280 s, max 275 s, min 220 s.
-328–399 and 801–829 use the same window with a thin-data notice; outside
-328–829 the legacy 0.371 s/letter cap is kept; the composer sets the tempo.
+The owner maximum is the one hard clock ceiling. `song_budget.py
+--max-seconds N` (default 300 s) stores it once in `budget.json` as
+`ceiling_seconds` and `max_seconds`; the brief copies the same numbers and
+`paper.py check-brief` compares with `budget.json` and refuses a higher number.
+`compile_abc.py` fails `duration_over` when the finished file is longer than
+the brief ceiling; the inspector reads the same number. The lyric-derived
+natural window (`reference_window` in `budget.json` and intake) is stamped
+`informational_reference` and is never a second ceiling or a warning band.
 
-`song_budget.py` prints that chain as one card: letters → natural seconds →
-`max` as the ceiling → bars at the brief's tempo and meter. The interpreter
-copies the numbers into `brief.json`. The window's `min` is a note, not a
-floor; a shorter song is normal.
+The tempo table fits against the hard ceiling. The way past a conflict is a
+recorded trade: widen the tempo range, accept an explicitly longer ceiling
+with a reason, or accept an explicitly shorter line (`shorter_line`) with its
+per-line `line_bars` and beats-per-syllable cost. Never cut a line silently
+below its scan floor. The song may be shorter; the maximum is not a target.
 
-`max` is the one hard length number. `paper.py check-brief` recomputes fit
-from the scan and rejects a `duration.max_seconds` above `ceiling_seconds`;
-`compile_abc.py` fails `duration_over` when the finished file is longer and
-names the extra seconds. The way past the ceiling is a recorded trade: widen
-the tempo range, accept a longer ceiling (`longer_ceiling`) with a reason, or
-accept an explicitly shorter line (`shorter_line`) with its bars and
-beats-per-syllable cost. Never cut a line silently below its scan floor.
-
-The window itself stays a reference. Intake may suggest 4-bar instrumental
-blocks (intro and outro first, then interludes) to reach it; the composer
-decides the form. There is no non-vocal share cap and no automatic tempo walk.
-A tempo in the brief is used as given; otherwise the skeleton carries a neutral
-placeholder and the composer sets `meta.tempo`.
+The lyric window's arithmetic (p95 fit rounded to ten seconds; max five seconds
+under it) remains documentation of the reference calculation only:
 
 | Metric | What it measures | Formula | Band | Source | Note |
 |---|---|---|---|---|---|
@@ -84,24 +79,78 @@ placeholder and the composer sets `meta.tempo`.
 ## Line card (optional)
 
 `--line-plan plan` prints a `LINE PLAN` card and writes `line_plan` into
-`intake.json`. It is advice, not a hidden default: the `melody/2` path does
-not insert its inner breaths or endings, and the model writes explicit rests in
-its rhythm cells; `compile_abc.py` reports which planned rests are present or
-missing. The legacy `--legacy-lines` override still applies the plan. Its
-defaults are measured on the four favourites, not validated targets: starts
-with a rest 18–23%, inner rest 21–40%, ends with a rest 11–20%; at line level,
-ends in rest or hold 41%, repeat 0.38, leap 0.09. It never enters `ok`,
-`--strict` or the fix-me list. The default intake does not build or print it.
+`intake.json`. `sketch_melody.py` shows the inner-breath opportunities by
+default on its melody card: word boundary, bar box and beats that fit. It is
+advice, not a hidden default: the `melody/2` path does not insert its inner
+breaths or endings, and the model writes explicit `r:<beats>` rests in its
+rhythm cells; `compile_abc.py` reports which planned rests are present or
+missing. The legacy `--legacy-lines` override still applies the plan.
+`--breath` is legacy for `--legacy-lines` only. Its defaults are measured on
+the four favourites, not validated targets: starts with a rest 18–23%, inner
+rest 21–40%, ends with a rest 11–20%; at line level, ends in rest or hold 41%,
+repeat 0.38, leap 0.09. It never enters `ok`, `--strict` or the fix-me list.
+The default intake does not build or print the full card.
 
 ## Compact report (delivery)
 
 `validate_and_inspect.py` writes `report.json` (or `--compact-out PATH`) with
 the skill version, source sha256, mechanical `ok`/`errors`, duration and tempo,
 bar count, line and syllable totals beside the scan, the real `word_table`,
-the five craft rows as `pass`/`below`, declared style targets as `met`/`below`,
-the scan's `prosody` summary, waivers/notes and the package slots. The full
-`song.report.json` and `craft.json` remain for verbose and full review. A
-`below` row is a report and never a gate.
+the five craft rows as `pass`/`below`, declared style targets as observation
+rows (no default target or `below` verdict on the four behavior keys),
+`style_audit`/`style_audit_summary` (each style row beside measured behavior
+values, with a `kept_non_notatable` note when a kept word cannot be represented;
+report only), the
+scan's `prosody` summary, `leap_report`, `observations`, `behavior`
+(repeat/step/leap shares, notes per beat, median note length, rests, bar
+rhythms, under-vocal share, verse/chorus medians and density), and the
+`call_response_breakdown` (full-bar rest answers and in-bar gap answers
+separately), a `review` block and `review_questions`, waivers/notes and the
+package slots. The full `song.report.json` and `craft.json` remain for verbose
+and full review. A `below` row is a report and never a gate.
+
+### Review block (report only)
+
+`review` carries mirror numbers for the composer, and `review_questions`
+turns them into plain questions (nothing changes `ok`, `--strict` or
+packaging):
+
+| Field | What it measures |
+|---|---|
+| `ceiling_use_pct` | `actual_seconds / ceiling_seconds` from the duration block; a question appears below 85%. |
+| `melodic.within_line` | repeat, step (`1-2 st`), leap (`>2 st`) and big-leap (`>=5 st`) counts inside each lyric line; lines are separate, unlike the whole-song `behavior` shares. |
+| `melodic.step_walk_lines` | lines with at least five notes, at least four moves, zero repeated notes, zero leaps of five semitones or more. |
+| `instrument` | active instrument bars, distinct bar strings, most repeated count/share, longest consecutive active run. |
+| `air` | full-bar gaps between consecutive sung line boxes: median, maximum and median in seconds (using the tempo and meter). |
+| `final` | last sung line id, bars/seconds, bars after it, the global vocal peak bar/midi and whether that peak is in the last line. |
+| `review_questions` | plain questions for ceiling use, line-gap air, returning-line similarity below `0.35`, step-walk lines, instrument repetition at `40%` or more, a vocal peak outside the last line, and dropped style rows (compact report only). |
+
+`audit_score.py` also appends a short `REVIEW (questions, not gates)` list
+(ceiling use, chorus lift above `7 st`, instrument-only bar share below `15%`,
+and answering every gap) to text output and `review_questions` to `--json`;
+its HARD rows and exit code do not change.
+
+### Leap report and observation rows (report only)
+
+`validate_and_inspect.py` and the compiler report measure vocal intervals
+without changing `ok`/`--strict`:
+
+| Field | What it measures |
+|---|---|
+| `largest_leap_semitones` | largest vocal move above a whole step, 0 when stepwise |
+| `leaps_ge_8_count` | vocal moves of 8 semitones or more |
+| `suspected_octave_count` | leaps whose pitch classes match `b7<->1` (10 st) or `b2- -> 1` (11 st), likely missing or extra octave markers |
+| `locations[]` | `line`, `bar`, `from`, `to`, `interval`, `direction`, `cross_line`, `suspected_marker`; computed across the whole line and line changes |
+
+The compact report also carries observation rows, all report-only: inner rest
+beats/share, full-bar vocal rest count, distinct bar rhythms, repeated
+lyric-line pitch-pair similarity, second-voice cells used, distinct interlude
+blocks and under-vocal share, plus a compact `behavior` object with the same
+tone and breath measures. The audit prints HARD rows and an `OBSERVATIONS (not
+targets)` block; it prints no pass certificate and no reference-band score.
+Craft `below`, style observations, leaps, rests, full-bar answers and
+in-bar gap answers are observations: they never change `ok`, `--strict`,
+`verify` or packaging.
 
 ## Prosody card (report only)
 
@@ -144,8 +193,9 @@ default card shows none of them.
 | `syllables_per_second` | How fast syllables pass in the sung span. | syllables ÷ sung span seconds | min 1.51 / max 2.51 | target_profile.bands.syllables_per_second | n=4 SheetSage2 takes; verbose/JSON only. |
 | `vocal_span` | Distance between the lowest and highest sung pitch. | highest MIDI − lowest MIDI | max 24 | target_profile.bands.vocal_span_max | n=4; the liked 177 median is also 24. Verbose/JSON only; no order. |
 | `ins_active` | Share of all bars where the instrument sounds. | bars with an Ins note ÷ all bars | max 0.50 | target_profile.bands.ins_active_max | n=4 SheetSage2 takes; verbose/JSON only. |
-| `ins_under_vocal` | Share of **sung** bars where the instrument also plays. | bars with both vocal and Ins ÷ bars with vocal | max 0.23 | target_profile.bands.ins_under_vocal_max | n=4 SheetSage2 takes; verbose/JSON only. |
-| `call_response` | Share of vocal-silent bars where the instrument answers. | bars with Ins but no vocal ÷ vocal-silent bars | min 0.69 | target_profile.bands.call_response_min | n=4 SheetSage2 takes; verbose/JSON only. |
+| `ins_under_vocal` | Share of **sung** bars where the instrument also plays. | bars with both vocal and Ins ÷ bars with vocal | — | derived observation | Report-only; no default maximum or band. |
+| `full_bar_answer_ratio` | Share of full-bar vocal rests answered by the instrument. | answered full-bar rests ÷ full-bar vocal rests | — | derived observation | Null when there are no full-bar rests; reported separately from in-bar gaps. |
+| `in_bar_gap_answer_ratio` | Share of in-bar vocal rest spans with an instrument onset inside. | answered gap spans ÷ gap spans | — | derived observation | Null when there are no gap spans; never hidden by full-bar answers. |
 | `chord_distinct` | Size of the chord vocabulary. | distinct chord symbols | min 4.5 | target_profile.bands.chord_distinct_min | n=4 SheetSage2 takes; verbose/JSON only. |
 | `leap_ratio` | Share of vocal moves larger than a whole step. | leaps ÷ vocal moves | max 0.21 | target_profile.bands.leap_ratio_max | n=4 SheetSage2 takes; verbose/JSON only. |
 | `step_ratio` | Share of vocal moves of a whole step or less. | steps ÷ vocal moves | max 0.69 | target_profile.bands.step_ratio_max | n=22 rated fixtures; verbose/JSON only. |
@@ -157,7 +207,7 @@ default card shows none of them.
 | `rhythm_variety` | How many different bar rhythms the song uses. | distinct `(type, duration)` bar patterns ÷ sung bars | min 0.28 | target_profile.bands.rhythm_variety_min | n=4 SheetSage2 takes; verbose/JSON only. |
 | `seconds_per_syllable` | How much time each sung syllable gets. | total seconds ÷ lyric syllables | — | derived | Above the natural 0.371 s/letter pace, the words are being held. |
 | `syllables_per_sung_bar` | How dense the vocal line is. | lyric syllables ÷ bars that carry a vocal note | — | derived | A report; the corpus vocabulary is optional material, never a target. |
-| `ceiling_seconds` | The length the lyric can carry. | p95 window `max` for the letter count | — | derived | `measure_targets.py` prints it beside the score and shows the difference. |
+| `ceiling_seconds` | The owner maximum, the one hard clock ceiling. | `song_budget.py --max-seconds` copied to the brief | — | derived | The lyric `reference_window` is informational only. |
 | `bars_needed` | Bars the lyric's form needs. | sum of `lyrics_scan.json` line `est_bars` | — | derived | The tempo table holds these bars while it moves the tempo. |
 | `beats_per_syllable` | Room a syllable has at a tempo. | bars × beats per bar ÷ scan syllables | — | derived | The honest melisma room; higher means more space. |
 | `recommended_tempo` | The slowest tempo in the range that fits the ceiling at `bars_needed`. | first fitting `tempo_table` row | — | derived | The clock is paid by tempo, never by cutting bars; null means widen the range with a recorded reason. |
@@ -165,6 +215,11 @@ default card shows none of them.
 | `tempo_table` | Every tempo in the requested range at `bars_needed` with its cost. | bars, seconds, fit, syllables/bar, beats/syllable, recommended | — | derived | The slowest fitting tempo is marked recommended; it never changes the words or the ceiling. |
 
 ## Structural thresholds
+
+These thresholds are **owner/judge reference mirrors**, not composer writing
+goals. The default composer card prints plain measured counts and words without
+the threshold numbers; the JSON report keeps the detailed rows for the owner
+and judge. Do not re-edit notes to raise a measured row.
 
 | Threshold | What it measures | Formula | Band | Source | Note |
 |---|---|---|---|---|---|
@@ -195,23 +250,26 @@ The pattern is the sequence of event types and durations in a sung bar:
 The ratio is distinct patterns ÷ sung bars. A copied chorus counts once, so a
 verbatim repeat neither raises nor lowers it. With fixed group counts the
 ceiling is **not** about 0.2: varying how each bar is split raises the ratio,
-and a run of copied bar templates lowers it. This is a pitch-blind description
-of the gate: it asks for at least 0.28 distinct patterns and for one cell that
-returns with a changed tail or pitch. Reuse is wanted in that one return and
-bounded everywhere else. A return is counted per cell, and a cell is two sung
-bars.
+and a run of copied bar templates lowers it. This is a pitch-blind craft
+observation: it reports the distinct-pattern share and whether one cell
+returns with a changed tail or pitch. It is a report, not a delivery gate;
+0.28 is a craft threshold, never a pass/fail gate. Reuse is wanted in that one
+return and bounded everywhere else. A return is counted per cell, and a cell
+is two sung bars.
 
-The plan's hook check is not this gate. It compares the last two vocal bars of
-each hook statement by rhythm only; a pitch-only change fails it. This gate
-accepts a changed tail or a different pitch sequence.
+The plan's hook check is separate. It compares the last two vocal bars of each
+hook statement by rhythm only; a pitch-only change fails its full-review check.
+The craft variation observation accepts a changed tail or a different pitch
+sequence.
 
 ## Mechanical gates and context
 
-Mechanical gates are listed once in `references/gates.md`. The lyric window is
-a reference; only its `max`, carried in the brief as `ceiling_seconds`, is a
-gate via `compile_abc.py`'s `duration_over`.
+Mechanical gates are listed once in `references/gates.md`. The owner maximum
+carried in the brief as `ceiling_seconds` is the one hard clock gate via
+`compile_abc.py`'s `duration_over`; the lyric reference window is never a
+second ceiling.
 
-Craft tests, style targets, `TARGET edited`, target edits and waivers are
+Craft tests, style observations, `TARGET edited`, target edits and waivers are
 reports. They never change `ok` or `--strict` and never block a package. A
 `below` row stays in the JSON and card with its measured number and detail.
 A declared trait may be listed in `meta.flag_exceptions` with a reason; the

@@ -27,20 +27,12 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+from statistics import median
 
-PRESETS = {
-    # share of bayts (couplets) per block, in order. Instrumental blocks are
-    # written as ("I", kind, bars).  The shares are a starting point, not law.
-    "epic_arc": [
-        ("S", "intro", 1), ("S", "verse", 3), ("S", "chorus", 2),
-        ("I", "interlude", 8), ("S", "verse", 3), ("S", "chorus", 2),
-        ("I", "interlude", 8), ("S", "chorus", 3), ("I", "outro", 4),
-    ],
-    "plain": [("S", "intro", 1), ("S", "verse", 99), ("I", "outro", 4)],
-}
 CUES = {
     "intro": "single clean oud | close-mic'd, plate reverb, short decay",
     "verse": "deep baritone vocals | clean electric guitar",
@@ -122,80 +114,98 @@ def total_bars(blocks):
     for b in blocks:
         n += int(b.get("lead_bars") or 0) + int(b.get("tail_bars") or 0)
         if b.get("lines"):
-            a, z = b["lines"]
-            n += (int(z) - int(a) + 1) * int(b.get("line_bars", 3))
+            lb = b.get("line_bars")
+            if isinstance(lb, dict):
+                n += sum(int(v) for v in lb.values())
+            else:
+                a, z = b["lines"]
+                n += (int(z) - int(a) + 1) * int(lb or 3)
+            ab = b.get("answer_bars")
+            if isinstance(ab, dict):
+                n += sum(int(v) for v in ab.values())
         else:
             n += int(b.get("bars") or 0)
     return n
 
 
-def _line_counts(nlines, preset):
-    """Lines per S block in plan order.  Every line is used when possible."""
-    plan = PRESETS[preset]
-    s_blocks = [(kind, weight) for k, kind, weight in plan if k == "S"]
-    if nlines <= 0:
-        return [0] * len(s_blocks)
-    intro = min(2, nlines)
-    rest = nlines - intro
-    counts = [intro] + [0] * (len(s_blocks) - 1)
-    others = list(range(1, len(s_blocks)))
-    if rest <= 0:
-        return counts
-    if preset == "plain":
-        counts[1] = rest
-        return counts
-    if rest < len(others):
-        for i in others[:rest]:
-            counts[i] = 1
-        return counts
-    weights = [s_blocks[i][1] for i in others]
-    total_weight = sum(weights) or 1
-    for i, weight in zip(others, weights):
-        counts[i] = max(1, round(rest * weight / total_weight))
-    counts[others[-1]] += rest - sum(counts[i] for i in others)
-    # Guard against a rounding overshoot on tiny inputs.
-    while counts[others[-1]] < 1 and any(counts[i] > 1 for i in others):
-        for i in others:
-            if counts[i] > 1:
-                counts[i] -= 1
-                counts[others[-1]] += 1
-                break
-    return counts
-
-
-def build_blocks(nlines, preset, chorus_bars, verse_bars, interlude_bars, lead):
-    plan = PRESETS[preset]
-    counts = _line_counts(nlines, preset)
-    blocks, cursor, ci, seen = [], 1, 0, {}
-    for k, kind, weight in plan:
-        if k == "I":
-            blk = {"kind": kind,
-                   "bars": interlude_bars if kind == "interlude" else weight}
-        else:
-            count = counts[ci]
-            ci += 1
-            if count <= 0:
-                continue
-            z = cursor + count - 1
-            blk = {"kind": kind, "lines": [cursor, z],
-                   "line_bars": chorus_bars if kind == "chorus" else verse_bars}
-            if kind == "intro":
-                blk["lead_bars"] = lead
-            cursor = z + 1
-        seen[kind] = seen.get(kind, 0) + 1
-        blk["n"] = seen[kind]
-        blocks.append(blk)
-    # An instrumental interlude with no sung section on either side adds
-    # little to a very short lyric; keep the plan honest by leaving it only
-    # when there is at least one chorus or verse around it.
+def _with_answer_bars(blocks, policy):
+    """Return a copy with answer_bars maps for every sung section."""
+    if policy not in ("couplet", "line"):
+        return blocks
+    out = []
     for blk in blocks:
-        total = sum(1 for b in blocks if b["kind"] == blk["kind"])
-        name = NAMES[blk["kind"]] + (f" {blk['n']}" if total > 1 else "")
-        blk["name"] = name
-        blk["id"] = re.sub(r"\W+", "_", name.lower()).strip("_")
-        blk["cue"] = CUES[blk["kind"]]
-        del blk["n"]
-    return blocks
+        item = json.loads(json.dumps(blk))
+        if item.get("lines"):
+            lids = list((item.get("line_bars") or {}).keys())
+            answers = {}
+            for idx, lid in enumerate(lids, 1):
+                if policy == "line" or idx % 2 == 0 or idx == len(lids):
+                    answers[lid] = 1
+            if answers:
+                item["answer_bars"] = answers
+        out.append(item)
+    return out
+
+
+def _section_kind(sec_id: str, sec_name: str) -> str:
+    """Map a lyric tag to a section kind without inventing a new poem shape."""
+    low = f"{sec_id} {sec_name}".lower()
+    if "intro" in low:
+        return "intro"
+    if "outro" in low or "coda" in low:
+        return "outro"
+    if any(word in low for word in ("chorus", "refrain", "hook")):
+        return "chorus"
+    if "bridge" in low:
+        return "bridge"
+    if any(word in low for word in ("interlude", "instrumental")):
+        return "interlude"
+    return "verse"
+
+
+def _poem_blocks(scan_lines: list[dict]) -> list[dict]:
+    """Build sung sections from the scan's own section and line map."""
+    groups: list[dict] = []
+    for index, line in enumerate(scan_lines, 1):
+        sec_id = str(line.get("section") or "section")
+        sec_name = str(line.get("section_name") or sec_id)
+        if not groups or groups[-1]["id"] != sec_id:
+            groups.append({
+                "id": sec_id,
+                "name": sec_name,
+                "kind": _section_kind(sec_id, sec_name),
+                "lines": [index, index],
+                "cue": CUES.get(_section_kind(sec_id, sec_name), ""),
+            })
+        else:
+            groups[-1]["lines"][1] = index
+    return groups
+
+
+def _with_interludes(sections: list[dict], bars: int) -> list[dict]:
+    """Keep every poem section in order and add priced instrumental gaps."""
+    out: list[dict] = []
+    used = {str(sec.get("id")) for sec in sections}
+    counter = 0
+
+    def add_interlude() -> None:
+        nonlocal counter
+        counter += 1
+        while f"interlude_{counter}" in used:
+            counter += 1
+        sid = f"interlude_{counter}"
+        used.add(sid)
+        name = "Interlude" if len(sections) <= 1 else f"Interlude {counter}"
+        out.append({"id": sid, "name": name, "kind": "interlude",
+                    "bars": int(bars), "cue": CUES["interlude"]})
+
+    if len(sections) == 1:
+        add_interlude()
+    for i, sec in enumerate(sections):
+        out.append(json.loads(json.dumps(sec)))
+        if i < len(sections) - 1:
+            add_interlude()
+    return out
 
 
 def _option_scan(sd):
@@ -218,6 +228,87 @@ def _option_scan(sd):
     return scan
 
 
+def _blocks_with_line_bars(blocks, scan_lines, desired_by_kind, mode):
+    """Return a copy of the blocks with a per-line line_bars map.
+
+    mode ``no_trade`` keeps every line at or above its scan floor by taking
+    max(desired, floor).  mode ``trade`` uses the desired count, so any line
+    with floor > desired is an explicit shorter_line cut.
+    """
+    floors = {l["id"]: int(l.get("est_bars") or 0) for l in scan_lines}
+    out = []
+    for blk in blocks:
+        item = json.loads(json.dumps(blk))
+        if item.get("lines"):
+            a, z = item["lines"]
+            desired = int(desired_by_kind.get(
+                item.get("kind"), desired_by_kind.get("verse", 4)))
+            line_bars = {}
+            for idx in range(int(a) - 1, int(z)):
+                row = scan_lines[idx]
+                lid = row["id"]
+                floor = floors.get(lid, 0)
+                line_bars[lid] = (max(desired, floor)
+                                  if mode == "no_trade" else desired)
+            item["line_bars"] = line_bars
+            item["_syllables"] = {
+                row["id"]: len(row.get("syllables") or [])
+                for row in scan_lines[int(a) - 1:int(z)]
+            }
+            item["_floors"] = {
+                row["id"]: floors.get(row["id"], 0)
+                for row in scan_lines[int(a) - 1:int(z)]
+            }
+        out.append(item)
+    return out
+
+
+def _strip_internal(sections):
+    clean = []
+    for sec in sections:
+        item = {k: v for k, v in sec.items() if not k.startswith("_")}
+        clean.append(item)
+    return clean
+
+
+def _tempo_rows(total, beats, tempo_min, tempo_max, step, max_seconds,
+                margin=1.0):
+    rows = []
+    for tempo in range(int(tempo_min), int(tempo_max) + 1, int(step)):
+        seconds = total * beats * 60.0 / tempo
+        rows.append({
+            "tempo": tempo,
+            "seconds": round(seconds, 1),
+            "fits": seconds <= float(max_seconds) * margin + 1e-9,
+            "ceiling_use_pct": round(100.0 * seconds / max(1e-9, float(max_seconds)), 1),
+        })
+    return rows
+
+
+def _line_costs(sections, beats, syllable_map):
+    costs = []
+    for sec in sections:
+        if not sec.get("lines"):
+            continue
+        for lid, bars in (sec.get("line_bars") or {}).items():
+            floor = int((sec.get("_floors") or {}).get(lid, bars))
+            syll = int((sec.get("_syllables") or {}).get(lid, 0) or 0)
+            shorter = max(1, int(bars) - 1) if int(bars) > 1 else int(bars)
+            per = (round(int(bars) * beats / syll, 2) if syll else None)
+            cut_per = (round(shorter * beats / syll, 2) if syll else None)
+            costs.append({
+                "line": lid,
+                "section": sec["id"],
+                "floor_bars": floor,
+                "line_bars": int(bars),
+                "shorter_bars": shorter,
+                "syllables": syll,
+                "beats_per_syllable": per,
+                "shorter_beats_per_syllable": cut_per,
+            })
+    return costs
+
+
 def cmd_options(a):
     sd = a.song_dir
     lines = lyric_lines(os.path.join(sd, "lyrics.txt"))
@@ -227,78 +318,169 @@ def cmd_options(a):
     brief = load_json(os.path.join(sd, "brief.json"), {}) or {}
     params = brief.get("parameters") or {}
     duration = brief.get("duration") if isinstance(brief.get("duration"), dict) else {}
-    meter = a.meter or params.get("meter") or "4/4"
+    meter = a.meter or params.get("meter")
+    if not meter:
+        sys.exit("[arrange] brief.json parameters.meter is missing; choose a "
+                 "meter (for example 2/4 or 4/4) before running options")
     max_seconds = a.max_seconds
     if max_seconds is None:
-        max_seconds = duration.get("max_seconds") or duration.get("ceiling_seconds") or 299
+        max_seconds = (duration.get("ceiling_seconds")
+                       or duration.get("max_seconds") or 300)
     scan = _option_scan(sd)
     scan_lines = scan.get("lines") or []
+    if len(scan_lines) != n:
+        sys.exit("[arrange] scan has %d lines but lyrics has %d"
+                 % (len(scan_lines), n))
     floors = {l["id"]: int(l.get("est_bars") or 0) for l in scan_lines}
     syl_total = sum(len(l.get("syllables") or []) for l in scan_lines)
-    presets = list(PRESETS) if a.preset == "all" else [a.preset]
+    beats = beats_per_bar(meter)
+    poem = _poem_blocks(scan_lines)
+    forms = [("poem", poem)]
+    if a.form in ("all", "poem_interludes"):
+        forms.append(("poem_interludes", _with_interludes(poem, 4)))
+    if a.form in ("all", "poem_breath"):
+        forms.append(("poem_breath", json.loads(json.dumps(poem))))
+    if a.form == "poem_interludes":
+        forms = [("poem_interludes", _with_interludes(poem, 4))]
+    if a.form == "poem_breath":
+        forms = [("poem_breath", json.loads(json.dumps(poem)))]
+    air_policy = getattr(a, "air_policy", "none") or "none"
+    if air_policy not in ("none", "couplet", "line"):
+        sys.exit("[arrange] --air-policy must be none, couplet or line")
+    if air_policy != "none":
+        forms = [(f"{name}_air_{air_policy}", blocks)
+                 for name, blocks in forms]
     options = []
-    for preset in presets:
-        # Richest plan first; all fitting plans are listed, none is selected.
-        for cb, vb, ib, lead in ((4, 3, 8, 8), (4, 3, 6, 8), (4, 3, 4, 8),
-                                  (3, 3, 4, 4), (3, 3, 4, 2)):
-            blocks = build_blocks(n, preset, cb, vb, ib, lead)
-            if not blocks:
-                continue
-            bars = total_bars(blocks)
-            beats = beats_per_bar(meter)
-            slowest = None
-            secs = None
-            for tempo in range(int(a.tempo_min), int(a.tempo_max) + 1, int(a.step)):
-                trial = bars * beats * 60 / tempo
-                if trial <= float(max_seconds) * a.margin:
-                    slowest = tempo
-                    secs = trial
-                    break
-            if slowest is None:
-                continue
-            # Price the option's own per-line bars when they sit below the scan floor.
-            line_bars, floors_used, cursor = {}, [], 0
-            for b in blocks:
-                if not b.get("lines"):
+    seen = set()
+    for form_name, base_blocks in forms:
+        if not base_blocks:
+            continue
+        combos = [
+            ("floor", "no_trade", {"verse": 4, "chorus": 4, "intro": 4,
+                                   "outro": 4, "bridge": 4}),
+            ("four", "trade", {"verse": 4, "chorus": 4, "intro": 4,
+                                "outro": 4, "bridge": 4}),
+            ("three", "trade", {"verse": 3, "chorus": 3, "intro": 3,
+                                  "outro": 3, "bridge": 3}),
+        ]
+        for design, mode, desired in combos:
+            sections = _blocks_with_line_bars(base_blocks, scan_lines,
+                                              desired, mode)
+            if air_policy != "none":
+                sections = _with_answer_bars(sections, air_policy)
+            breath_count = 0
+            if form_name.startswith("poem_breath"):
+                for sec in sections:
+                    if (sec.get("lines")
+                            and sec.get("kind") in ("verse", "chorus")):
+                        sung = sum(int(v) for v in
+                                   (sec.get("line_bars") or {}).values())
+                        if sung >= 8:
+                            sec["tail_bars"] = int(sec.get("tail_bars") or 0) + 1
+                            breath_count += 1
+            if mode == "trade":
+                cut = any(
+                    bars < int((sec.get("_floors") or {}).get(lid, bars))
+                    for sec in sections if sec.get("lines")
+                    for lid, bars in (sec.get("line_bars") or {}).items())
+                if not cut:
                     continue
-                a0, z0 = b["lines"]
-                count = z0 - a0 + 1
-                mine = scan_lines[cursor:cursor + count]
-                cursor += count
-                for line in mine:
-                    lid = line["id"]
-                    floor = int(line.get("est_bars") or 0)
-                    lb = min(int(b.get("line_bars", 3)), floor)
-                    line_bars[lid] = lb
-                    if lb < floor:
-                        floors_used.append({"line": lid, "floor_bars": floor,
-                                            "line_bars": lb})
-            sung_bars = sum(line_bars.values())
-            trade = None
-            if floors_used:
-                trade = {
-                    "lines": floors_used,
-                    "sung_bars": sung_bars,
-                    "scan_floor_bars": sum(int(l.get("est_bars") or 0)
-                                           for l in scan_lines),
-                    "cost": {"beats_per_syllable":
-                             round(sung_bars * beats / max(1, syl_total), 2)},
+            key = json.dumps(_strip_internal(sections), sort_keys=True)
+            if key in seen:
+                continue
+            bars = total_bars(sections)
+            tempo_rows = _tempo_rows(bars, beats, a.tempo_min, a.tempo_max,
+                                     a.step, max_seconds, a.margin)
+            fitting = [r for r in tempo_rows if r["fits"]]
+            if not fitting:
+                continue
+            seen.add(key)
+            slowest = fitting[0]
+            sung_bars = sum(
+                sum(int(v) for v in (sec.get("line_bars") or {}).values())
+                for sec in sections if sec.get("lines"))
+            answer_values = [
+                int(v) for sec in sections if sec.get("lines")
+                for v in (sec.get("answer_bars") or {}).values()]
+            answer_bar_count = sum(answer_values)
+            instrument_bars = bars - sung_bars
+            bar_seconds = beats * 60.0 / max(1, int(slowest["tempo"]))
+            answer_gap_median_s = (round(median(answer_values) * bar_seconds, 2)
+                                   if answer_values else 0.0)
+            line_costs = _line_costs(sections, beats, {})
+            if mode == "trade":
+                cut_lines = [row for row in line_costs
+                             if row["line_bars"] < row["floor_bars"]]
+                trade_cost = (round(sung_bars * beats / max(1, syl_total), 2)
+                              if syl_total else None)
+                ready = {
+                    "kind": "shorter_line",
+                    "line_bars": {
+                        lid: int(bars2)
+                        for sec in sections if sec.get("lines")
+                        for lid, bars2 in (sec.get("line_bars") or {}).items()
+                    },
+                    "cost": {"beats_per_syllable": trade_cost},
+                    "line_costs": cut_lines,
                 }
+                shorter = {
+                    "required": True,
+                    "lines": cut_lines,
+                    "sung_bars": sung_bars,
+                    "scan_floor_bars": sum(floors.get(l["id"], 0)
+                                           for l in scan_lines),
+                    "cost": {"beats_per_syllable": trade_cost},
+                    "trade": ready,
+                }
+            else:
+                price_rows = []
+                for row in line_costs:
+                    floor = int(row["floor_bars"])
+                    if floor <= 1:
+                        continue
+                    shorter_bars = floor - 1
+                    syll = int(row.get("syllables") or 0)
+                    price_rows.append({
+                        "line": row["line"],
+                        "section": row["section"],
+                        "floor_bars": floor,
+                        "shorter_bars": shorter_bars,
+                        "syllables": syll,
+                        "beats_per_syllable": (
+                            round(shorter_bars * beats / syll, 2)
+                            if syll else None),
+                    })
+                shorter = {"required": False, "line_costs": price_rows}
             options.append({
-                "preset": preset,
-                "knobs": {"chorus_bars": cb, "verse_bars": vb,
-                          "interlude_bars": ib, "lead_bars": lead},
+                "form": form_name,
+                "design": design,
+                "mode": mode,
+                "requires_trade": mode == "trade",
                 "total_bars": bars,
-                "slowest_fit_bpm": slowest,
+                "sung_bars": sung_bars,
+                "answer_bars": answer_bar_count,
+                "instrumental_bars": instrument_bars,
+                "breath_bars": breath_count,
+                "air_policy": air_policy,
+                "answer_gap_median_s": answer_gap_median_s,
+                "slowest_fit_bpm": int(slowest["tempo"]),
                 "tempo_max_bpm": int(a.tempo_max),
-                "seconds_at_slowest": round(secs, 1),
-                "sections": blocks,
-                "shorter_line": trade,
+                "seconds_at_slowest": round(float(slowest["seconds"]), 1),
+                "ceiling_use_pct": slowest.get("ceiling_use_pct"),
+                "tempo_table": tempo_rows,
+                "sections": _strip_internal(sections),
+                "line_floors": {
+                    lid: int((sec.get("_floors") or {}).get(lid, 0))
+                    for sec in sections if sec.get("lines")
+                    for lid in (sec.get("line_bars") or {})
+                },
+                "shorter_line": shorter,
             })
     if not options:
         sys.exit("[arrange] nothing fits %s s at %s-%s BPM; widen the range, "
                  "raise the ceiling, or price shorter lines"
                  % (max_seconds, a.tempo_min, a.tempo_max))
+    no_trade_fit = any(not o["requires_trade"] for o in options)
     spec = {
         "schema": "arrangement_options/1",
         "meter": meter,
@@ -307,25 +489,34 @@ def cmd_options(a):
         "margin": float(a.margin),
         "lines": n,
         "line_floors": floors,
+        "poem_sections": [
+            {"id": sec["id"], "name": sec["name"], "kind": sec["kind"],
+             "lines": sec["lines"]} for sec in poem],
         "options": options,
-        "note": "Computed fit table only; no choice is made here. Write "
-                "arrangement.json with sections, meter, tempo, tempo_min, "
-                "tempo_max, step and max_seconds. If any line_bars is below "
-                "line_floors, include \"trade\": {\"kind\": \"shorter_line\", "
-                "\"reason\": \"...\"} so the shorter lines are explicit.",
+        "note": "Computed fit table only; no choice is made here. Sections "
+                "come from the poem's own tags and line map. Write "
+                "arrangement.json with per-line line_bars maps (and optional "
+                "answer_bars maps of full-bar instrumental answers after "
+                "chosen lines) inside each sung section, meter, tempo, "
+                "tempo_min, tempo_max, step and max_seconds. A line below its "
+                "scan floor needs a recorded shorter_line trade naming the "
+                "line and its cost.",
     }
     out = os.path.join(sd, "arrangement_options.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(spec, f, ensure_ascii=False, indent=1)
     print("[arrange] %d lines; %d fitting option(s) written to %s (no default "
-          "choice)" % (n, len(options), out))
+          "choice; no-trade fit: %s)" % (n, len(options), out,
+                                         "yes" if no_trade_fit else "no"))
     for opt in options:
-        print("  %-8s tempo>=%d bars=%d %.0fs trade=%s sections=%s"
-              % (opt["preset"], opt["slowest_fit_bpm"], opt["total_bars"],
-                 opt["seconds_at_slowest"], "yes" if opt["shorter_line"] else "no",
-                 ",".join("%s:%s" % (s["kind"],
-                                     s.get("bars") or "%s-%s" % tuple(s["lines"]))
-                          for s in opt["sections"])))
+        print("  %-22s %-5s %-9s tempo>=%d bars=%d sung=%d ans=%d inst=%d "
+              "breaths=%d %.0fs use=%s%% trade=%s"
+              % (opt["form"], opt["design"], opt["mode"],
+                 opt["slowest_fit_bpm"], opt["total_bars"], opt["sung_bars"],
+                 opt.get("answer_bars", 0), opt["instrumental_bars"],
+                 opt.get("breath_bars", 0), opt["seconds_at_slowest"],
+                 opt.get("ceiling_use_pct", "?"),
+                 "yes" if opt["requires_trade"] else "no"))
 
 
 def _record_tempo(brief, tempo, tempo_min, tempo_max, limit):
@@ -348,6 +539,10 @@ def _record_tempo(brief, tempo, tempo_min, tempo_max, limit):
 
 def cmd_apply(a):
     sd, eng = a.song_dir, a.engine
+    if not os.path.isfile(os.path.join(eng, "scripts", "check_lyrics.py")):
+        sys.exit("[arrange] --engine must be the skill folder containing "
+                 "scripts/check_lyrics.py (or . when already there); got %r"
+                 % eng)
     spec = load_json(os.path.join(sd, "arrangement.json"))
     if not isinstance(spec, dict) or not spec.get("sections"):
         sys.exit("[arrange] missing or empty arrangement.json; write your "
@@ -373,6 +568,10 @@ def cmd_apply(a):
     blocks = spec["sections"]
     if not isinstance(blocks, list):
         sys.exit("[arrange] arrangement.json sections must be a list")
+    if len(lines) == 0:
+        sys.exit("[arrange] no sung lines in lyrics.txt")
+    pre_seen = {}
+    expected_line_bars = {}
     for i, b in enumerate(blocks):
         if not isinstance(b, dict):
             sys.exit("[arrange] section %d must be an object" % (i + 1))
@@ -383,9 +582,48 @@ def cmd_apply(a):
             if not (isinstance(b["lines"], list) and len(b["lines"]) == 2):
                 sys.exit("[arrange] section %r lines must be [first, last]"
                          % b["id"])
-            if b.get("line_bars") is None:
+            lb = b.get("line_bars")
+            if isinstance(lb, (int, float)) and not isinstance(lb, bool):
+                sys.exit("[arrange] section %r line_bars must be an object "
+                         "mapping each line id to its bar count, not one "
+                         "integer per section" % b["id"])
+            if not isinstance(lb, dict):
                 sys.exit("[arrange] section %r is missing 'line_bars'; write "
-                         "one explicit count" % b["id"])
+                         "a map keyed by line id" % b["id"])
+            a0, z0 = int(b["lines"][0]), int(b["lines"][1])
+            count = z0 - a0 + 1
+            want = {f"{b['id']}.L{k}": None for k in range(1, count + 1)}
+            if set(lb) != set(want):
+                missing = sorted(set(want) - set(lb))
+                unknown = sorted(set(lb) - set(want))
+                sys.exit("[arrange] section %r line_bars must name every "
+                         "line in the section once; missing=%s unknown=%s"
+                         % (b["id"], missing or "-", unknown or "-"))
+            for lid, bars in lb.items():
+                if (not isinstance(bars, int) or isinstance(bars, bool)
+                        or bars <= 0):
+                    sys.exit("[arrange] section %r line_bars[%s] must be a "
+                             "positive integer" % (b["id"], lid))
+                if lid in pre_seen:
+                    sys.exit("[arrange] line id %r appears twice in line_bars"
+                             % lid)
+                pre_seen[lid] = int(bars)
+            expected_line_bars.update({k: int(v) for k, v in lb.items()})
+            ab = b.get("answer_bars")
+            if ab is not None:
+                if not isinstance(ab, dict):
+                    sys.exit("[arrange] section %r answer_bars must be an "
+                             "object mapping a line id to a positive integer"
+                             % b["id"])
+                unknown = sorted(set(ab) - set(want))
+                if unknown:
+                    sys.exit("[arrange] section %r answer_bars names unknown "
+                             "line(s): %s" % (b["id"], ", ".join(unknown)))
+                for lid, count in ab.items():
+                    if (not isinstance(count, int) or isinstance(count, bool)
+                            or count <= 0):
+                        sys.exit("[arrange] section %r answer_bars[%s] must "
+                                 "be a positive integer" % (b["id"], lid))
         elif b.get("bars") is None:
             sys.exit("[arrange] section %r is missing 'bars'" % b["id"])
         if b.get("cue") is None:
@@ -397,6 +635,15 @@ def cmd_apply(a):
     if used != list(range(1, len(lines) + 1)):
         sys.exit("[arrange] the sections must use every lyric line once, in "
                  "order; got %s of %d" % (used[:6], len(lines)))
+    # Preserve the previous generated versions before overwriting them.
+    history_dir = os.path.join(sd, "16_work", "history", "before_arrange")
+    os.makedirs(history_dir, exist_ok=True)
+    for name in ("lyrics_working.txt", "lyrics_scan.json", "form_plan.json",
+                 "budget.json", "intake.json", "blueprint_skeleton.json",
+                 "brief.json"):
+        src = os.path.join(sd, name)
+        if os.path.isfile(src):
+            shutil.copyfile(src, os.path.join(history_dir, name))
     # 1. Re-tag the working copy: words, order and punctuation stay as saved.
     out = []
     for b in blocks:
@@ -420,8 +667,9 @@ def cmd_apply(a):
     bylines = {l["id"]: l for l in scan["lines"]}
     meter = str(spec["meter"])
     beats = beats_per_bar(meter)
-    # 2. Per-line bars; never above the scan floor (the trade could not price it).
-    line_bars, k, sections, syl_total, sung_bars = {}, 0, [], 0, 0
+    # 2. Per-line bars from the explicit maps; never clip silently.
+    line_bars, answer_bars, k, sections, syl_total, sung_bars = {}, {}, 0, [], 0, 0
+    answer_bar_total = 0
     for b in blocks:
         if b.get("lines"):
             n = int(b["lines"][1]) - int(b["lines"][0]) + 1
@@ -430,21 +678,31 @@ def cmd_apply(a):
             if not all(i.startswith(b["id"] + ".") for i in mine):
                 sys.exit("[arrange] section %s does not match scan ids %s; "
                          "rename the section" % (b["id"], mine[:2]))
+            lb_map = b["line_bars"]
+            if set(lb_map) != set(mine):
+                sys.exit("[arrange] section %r line_bars must name the "
+                         "scanned line ids exactly: %s"
+                         % (b["id"], sorted(mine)))
+            ab_map = b.get("answer_bars") or {}
             for i in mine:
-                lb = int(b["line_bars"])
-                if lb <= 0:
-                    sys.exit("[arrange] section %r line_bars must be positive"
-                             % b["id"])
-                floor = int(bylines[i]["est_bars"])
-                line_bars[i] = min(lb, floor)
+                lb = int(lb_map[i])
+                line_bars[i] = lb
                 syl_total += len(bylines[i]["syllables"])
-                sung_bars += line_bars[i]
+                sung_bars += lb
+                if i in ab_map:
+                    answer_bars[i] = int(ab_map[i])
             vocal = sum(line_bars[i] for i in mine)
+            answers_here = sum(int(ab_map[i]) for i in mine if i in ab_map)
+            answer_bar_total += answers_here
             e = {"id": b["id"], "name": b["name"], "kind": b["kind"],
                  "source": b["id"],
-                 "bars": vocal + int(b.get("lead_bars") or 0)
+                 "line_bars": {i: line_bars[i] for i in mine},
+                 "bars": vocal + answers_here + int(b.get("lead_bars") or 0)
                  + int(b.get("tail_bars") or 0),
                  "vocal_bars": vocal}
+            if answers_here:
+                e["answer_bars"] = {i: int(ab_map[i]) for i in mine
+                                    if i in ab_map}
             if b.get("lead_bars"):
                 e["instrumental_before"] = int(b["lead_bars"])
             if b.get("tail_bars"):
@@ -457,22 +715,68 @@ def cmd_apply(a):
         sys.exit("[arrange] %d scan lines but sections use %d" % (len(ids), k))
     bars = sum(s["bars"] for s in sections)
     secs = bars * beats * 60 / tempo
-    if secs > limit:
+    if secs > limit + 1e-9:
         sys.exit("[arrange] %d bars = %.0f s at %d BPM, over the %s s limit"
                  % (bars, secs, tempo, limit))
-    trade_spec = spec.get("trade")
     cut = {i: v for i, v in line_bars.items()
            if v < int(bylines[i]["est_bars"])}
-    if cut and not (isinstance(trade_spec, dict)
-                    and trade_spec.get("kind") == "shorter_line"
-                    and str(trade_spec.get("reason") or "").strip()):
-        sys.exit("[arrange] shorter line(s) %s are below the scan floor; add "
-                 "\"trade\": {\"kind\": \"shorter_line\", \"reason\": "
-                 "\"...\"} to arrangement.json or raise line_bars"
-                 % ", ".join(sorted(cut)))
+    trade_spec = spec.get("trade")
+    cost = (round(sung_bars * beats / max(1, syl_total), 2)
+            if syl_total else None)
+    if cut:
+        if not (isinstance(trade_spec, dict)
+                and trade_spec.get("kind") == "shorter_line"
+                and str(trade_spec.get("reason") or "").strip()):
+            sys.exit("[arrange] shorter line(s) %s are below the scan floor; "
+                     "add \"trade\": {\"kind\": \"shorter_line\", "
+                     "\"reason\": \"...\", \"line_bars\": {...}, "
+                     "\"cost\": {\"beats_per_syllable\": ...}} to "
+                     "arrangement.json or raise line_bars"
+                     % ", ".join(sorted(cut)))
+        tlb = trade_spec.get("line_bars")
+        if not isinstance(tlb, dict):
+            sys.exit("[arrange] the shorter_line trade must include "
+                     "line_bars naming each cut line and its bar count")
+        for lid, chosen in cut.items():
+            if lid not in tlb or int(tlb.get(lid) or 0) != chosen:
+                sys.exit("[arrange] the shorter_line trade must name line %s "
+                         "with line_bars %s" % (lid, chosen))
+        tcost = trade_spec.get("cost")
+        given = (tcost.get("beats_per_syllable")
+                 if isinstance(tcost, dict) else None)
+        if (not isinstance(given, (int, float)) or isinstance(given, bool)
+                or given <= 0):
+            sys.exit("[arrange] the shorter_line trade needs "
+                     "cost.beats_per_syllable")
+        if cost is not None and abs(float(given) - cost) > 0.011:
+            sys.exit("[arrange] shorter_line cost %.2f beats per syllable "
+                     "does not match the line map cost %.2f"
+                     % (float(given), cost))
+    line_costs = []
+    if cut:
+        for lid in sorted(cut):
+            syll = len(bylines[lid]["syllables"])
+            line_costs.append({
+                "line": lid,
+                "floor_bars": int(bylines[lid]["est_bars"]),
+                "line_bars": line_bars[lid],
+                "syllables": syll,
+                "cost": {"beats_per_syllable": (
+                    round(line_bars[lid] * beats / syll, 2)
+                    if syll else None)},
+            })
+    form_plan = {"schema": "form_plan/1", "sections": sections,
+                 "line_bars": line_bars}
+    if answer_bars:
+        form_plan["answer_bars"] = answer_bars
     with open(os.path.join(sd, "form_plan.json"), "w", encoding="utf-8") as f:
-        json.dump({"schema": "form_plan/1", "sections": sections,
-                   "line_bars": line_bars}, f, ensure_ascii=False, indent=1)
+        json.dump(form_plan, f, ensure_ascii=False, indent=1)
+    # Carry the same per-line map into the scan record too.
+    scan["line_bars"] = line_bars
+    if answer_bars:
+        scan["answer_bars"] = answer_bars
+    with open(os.path.join(sd, "lyrics_scan.json"), "w", encoding="utf-8") as f:
+        json.dump(scan, f, ensure_ascii=False, indent=1)
     # 3. Brief: tempo, limit, and the recorded shorter-line trade.
     bp = os.path.join(sd, "brief.json")
     brief = load_json(bp)
@@ -499,26 +803,35 @@ def cmd_apply(a):
             "reason": str(trade_spec.get("reason")),
             "old": "%d bars" % full, "new": "%d sung bars" % sung_bars,
             "line_bars": line_bars,
-            "cost": {"beats_per_syllable":
-                     round(sung_bars * beats / max(1, syl_total), 2)},
+            "line_costs": line_costs,
+            "cost": {"beats_per_syllable": cost},
         }
     else:
         d.pop("trade", None)
     with open(bp, "w", encoding="utf-8") as f:
         json.dump(brief, f, ensure_ascii=False, indent=1)
     # 4. Keep the room-table record present even on a folder started after the
-    # interpreter step.  The unarranged lyric floor may conflict; the recorded
-    # shorter_line trade is the choice, so exit 2 from song_budget is expected.
+    # interpreter step.  The floor may conflict; the recorded shorter_line
+    # trade is the choice, so exit 2 from song_budget is expected.
     budget_out = os.path.join(sd, "budget.json")
     bcmd = [sys.executable, f"{eng}/scripts/song_budget.py",
             "--lyrics", f"{sd}/lyrics.txt", "--scan", f"{sd}/lyrics_scan.json",
             "--tempo", str(tempo), "--meter", meter,
             "--tempo-min", str(tempo_min),
             "--tempo-max", str(tempo_max),
-            "--step", str(int(spec.get("step") or 1)), "--out", budget_out]
+            "--step", str(int(spec.get("step") or 1)),
+            "--max-seconds", str(limit), "--out", budget_out]
     brc, bmsg = run(bcmd)
     if brc not in (0, 2) or not os.path.isfile(budget_out):
         sys.exit("[arrange] song_budget failed: " + bmsg.strip()[-500:])
+    budget = load_json(budget_out, {})
+    if isinstance(budget, dict):
+        budget["line_bars"] = line_bars
+        if answer_bars:
+            budget["answer_bars"] = answer_bars
+        with open(budget_out, "w", encoding="utf-8") as f:
+            json.dump(budget, f, ensure_ascii=False, indent=2)
+            f.write("\n")
     if brc == 2:
         print("[arrange] budget card: the lyric floor does not fit the limit at "
               "%s BPM; the recorded shorter_line trade is the choice" % tempo)
@@ -531,10 +844,21 @@ def cmd_apply(a):
     print("\n".join(msg.splitlines()[:9]))
     if rc:
         sys.exit(rc)
-    print("[arrange] %d bars, %.0f s at %d BPM; %d sung bars, %d instrumental "
-          "bars (%.0f%%)" % (bars, secs, tempo, sung_bars, bars - sung_bars,
-                             100 * (bars - sung_bars) / max(1, bars)))
-
+    # Carry the same per-line map into the skeleton record.
+    skel_path = os.path.join(sd, "blueprint_skeleton.json")
+    skel = load_json(skel_path)
+    if isinstance(skel, dict):
+        skel["line_bars"] = line_bars
+        if answer_bars:
+            skel["answer_bars"] = answer_bars
+        with open(skel_path, "w", encoding="utf-8") as f:
+            json.dump(skel, f, ensure_ascii=False, separators=(",", ":"))
+            f.write("\n")
+    other_inst = bars - sung_bars - answer_bar_total
+    print("[arrange] %d bars, %.0f s at %d BPM; %d sung bars, %d answer bars, "
+          "%d other instrumental bars (%.0f%% instrumental total)"
+          % (bars, secs, tempo, sung_bars, answer_bar_total, other_inst,
+             100 * (bars - sung_bars) / max(1, bars)))
 
 def main():
     ap = argparse.ArgumentParser(
@@ -547,10 +871,16 @@ def main():
     s.add_argument("--step", type=int, default=1)
     s.add_argument("--max-seconds", type=int, default=None)
     s.add_argument("--meter", default=None)
-    s.add_argument("--preset", default="all",
-                   choices=("all",) + tuple(PRESETS))
-    s.add_argument("--margin", type=float, default=0.98,
-                   help="share of the limit the options table may use")
+    s.add_argument("--form", default="all",
+                   choices=("all", "poem", "poem_interludes",
+                            "poem_breath"))
+    s.add_argument("--air-policy", default="none",
+                   choices=("none", "couplet", "line"),
+                   help="add one full-bar answer after every couplet or every "
+                        "line in each sung section (default: none)")
+    s.add_argument("--margin", type=float, default=1.0,
+                   help="share of the hard ceiling the options may use "
+                        "(default 1.0, the owner maximum)")
     s.set_defaults(fn=cmd_options)
     p = sub.add_parser("apply")
     p.add_argument("--song-dir", required=True)

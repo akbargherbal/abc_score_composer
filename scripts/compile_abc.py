@@ -33,6 +33,7 @@ from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, load_thresholds,
 )
 from lyric_duration import bars_for_seconds  # noqa: E402
+from score_metrics import leap_report  # noqa: E402
 
 CHORD_QUALITIES = [
     "", "m", "maj7", "m7", "7", "6", "m6", "m7b5", "dim", "aug", "sus2",
@@ -1197,7 +1198,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     for sec in compiled_sections:
         sec_meter = sec["meter"]
         sec_beats = bar_beats(sec_meter)
-        marker = f"% {str(sec['kind']).strip().lower()}"
+        marker = f"% {sec['id']}"
         body_lines.append(marker)
         validation_lines.append(marker)
         change = sec_meter != current_meter
@@ -1572,6 +1573,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         duration["tempo"] = tempo
     more = {
         "bars": bar_cursor,
+        "file_bars": bar_cursor + native_stop_bars,
         "native": {
             "layout": "native",
             "stop_bars": native_stop_bars,
@@ -1605,6 +1607,25 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     if plan_report is not None:
         more["line_plan"] = plan_report
     report.update(more)
+    flat_v_bars = [
+        {"events": [
+            {"type": ev["type"], "midi": ev.get("midi"),
+             "dur": float(ev["dur"])} for ev in bar["voc"]]}
+        for sec in compiled_sections for bar in sec["bars"]]
+    leap = leap_report(flat_v_bars,
+                       tonic_pc=key_info.get("tonic_pc"),
+                       line_map=line_report if isinstance(line_report, list)
+                       else None)
+    report["leap_report"] = leap
+    if leap.get("leaps_ge_8_count"):
+        report["warnings"].append({
+            "code": "leap_report",
+            "msg": (f"vocal leaps >=8 st: {leap['leaps_ge_8_count']} "
+                    f"(largest {leap['largest_leap_semitones']} st, "
+                    f"suspected octave markers "
+                    f"{leap['suspected_octave_count']}); see leap_report"),
+            "leap_report": leap,
+        })
     if plan_report is not None and plan_all_present:
         report["line_plan_applied"] = True
     # Provenance is a receipt, not a gate: copy it through unchanged.
@@ -2155,7 +2176,10 @@ def main() -> int:
         print(dump_json(report, None, pretty=args.pretty))
     else:
         r = report
-        print(f"NOTATION OK  {args.out}  {r['bars']} bars  {r['meta']['key']} {r['meta']['meter']} "
+        bars_txt = f"{r['bars']} bars"
+        if r.get("file_bars") is not None and r["file_bars"] != r["bars"]:
+            bars_txt += f" ({r['file_bars']} written)"
+        print(f"NOTATION OK  {args.out}  {bars_txt}  {r['meta']['key']} {r['meta']['meter']} "
               f"L:{r['meta']['grid']}  {r['meta']['tempo']} BPM")
         print(f"vocal {r['vocal_notes']} notes / {r['syllables']} syl"
               + (f" ({r['melisma_rate']:.2f})" if r['melisma_rate'] else "")

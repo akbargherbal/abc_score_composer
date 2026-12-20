@@ -89,7 +89,11 @@ def upload_frontmatter(raw: str) -> str:
     """Keep what claude.ai accepts; move the version under metadata."""
     name = _front_value(raw, "name")
     description = _front_value(raw, "description")
-    version_line = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', raw, re.M)
+    version_match = re.search(
+        r'^[ \t]+version:\s*"?([^"\s]+)"?\s*$', raw, re.M)
+    if not version_match:
+        version_match = re.search(
+            r'^version:\s*"?([^"\s]+)"?\s*$', raw, re.M)
     if not name or not description:
         raise SystemExit("[claude] SKILL.md needs name and description")
     # The upload shows one short line.  Use the first sentence of the repo
@@ -100,8 +104,8 @@ def upload_frontmatter(raw: str) -> str:
         short = short[:197].rstrip() + "..."
     lines = [f"name: {name.strip()}",
              f"description: {short}"]
-    if version_line:
-        lines += ["metadata:", f"  version: \"{version_line.group(1)}\""]
+    if version_match:
+        lines += ["metadata:", f"  version: \"{version_match.group(1)}\""]
     return "\n".join(lines)
 
 

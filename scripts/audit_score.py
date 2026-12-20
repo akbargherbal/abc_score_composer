@@ -5,68 +5,42 @@
                  [--brief brief.json] [--profile PATH] [--json]
 
 Prints one column per score so a new score can be set beside a reference.
-HARD rows (duration, maqam, tonic) describe the brief's core promises; FEEL
-rows describe the things listeners notice and score generators tend to
-flatten: instrumental breathing room, a real lift into the chorus, an
-instrument that plays more than rests, a vocal that is not one long legato
-line.  Bands come from assets/benchmark_profile.json; read them as targets for
-the style asked for, not as laws (a tender ballad should fail some of them on
-purpose).  The audit is a report tool; package_out.py does not read it.
+HARD rows (duration within the owner limit with a named 1.0 s margin, maqam
+fit, tonic) describe the brief's core promises.  The OBSERVATIONS (not targets)
+block prints plain numbers only: bars, notes/beat, instrumental share,
+under-vocal share, full-bar answer ratio, in-bar gap answer ratio and chorus
+lift.  There is no pass certificate and no reference-band verdict.  The audit
+is a report tool; package_out.py does not read it.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import re
 import sys
+from statistics import median
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abc_common import parse_abc  # noqa: E402
+from score_metrics import (  # noqa: E402
+    bars_from_simple_events, call_response as measure_call_response,
+)
 
 SETS = {  # pitch classes above the tonic
     "kurd": {0, 1, 3, 5, 7, 8, 10}, "bayati": {0, 1, 3, 5, 7, 8, 10},
     "nahawand": {0, 2, 3, 5, 7, 8, 10}, "hijaz": {0, 1, 4, 5, 7, 8, 10},
     "rast": {0, 2, 4, 5, 7, 9, 10}, "ajam": {0, 2, 4, 5, 7, 9, 11},
     "saba": {0, 1, 3, 4, 6, 8, 10}, "huzam": {0, 1, 4, 5, 7, 8, 11}}
-SIGNATURE = {
-    "Dm": {"B": -1}, "Gm": {"B": -1, "E": -1}, "Am": {},
-    "Em": {"F": 1}, "Cm": {"B": -1, "E": -1, "A": -1},
-    "Bm": {"F": 1, "C": 1}, "Fm": {"B": -1, "E": -1, "A": -1, "D": -1},
-    "C": {}, "F": {"B": -1}, "Bb": {"B": -1, "E": -1},
-}
-BASE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-NOTE = re.compile(
-    r"(?P<m>M:(\d+)/(\d+))|(?P<acc>[_^=]*)(?P<n>[A-Ga-g])(?P<o>[,']*)"
-    r"(?P<len>\d*(?:/\d+|/)?)|(?P<z>[zZ])(?P<zl>\d*(?:/\d+|/)?)|(?P<bar>\|)")
 
 DEFAULT_PROFILE = {
     "schema": "benchmark_profile/1",
     "hard": {
-        "duration_margin": 0.995,
+        "duration_margin": 1.0,
         "maqam_min_pct": 98.0,
         "flat2_min_pct": 4.0,
         "natural2_max_pct": 2.0,
     },
-    "feel": {
-        "chorus_lift_min_st": 3.0,
-        "interludes_min": 2,
-        "instrumental_share_pct": [12.0, 40.0],
-        "avg_vocal_note_beats_max": 0.8,
-        "instrument_range_min_semitones": 24,
-        "instrument_pitch_classes_min": 6,
-        "interlude_instrument_notes_min": 40,
-        "instrument_under_vocal_max_pct": 60.0,
-    },
 }
-
-
-def frac(s):
-    if not s:
-        return 1.0
-    if s == "/":
-        return 0.5
-    if "/" in s:
-        a, b = s.split("/")
-        return (float(a) if a else 1) / (float(b) if b else 2)
-    return float(s)
 
 
 def load_profile(path=None):
@@ -81,116 +55,121 @@ def load_profile(path=None):
     elif path:
         raise SystemExit(f"[audit] missing profile {path}")
     out = {"schema": DEFAULT_PROFILE["schema"],
-           "hard": dict(DEFAULT_PROFILE["hard"]),
-           "feel": dict(DEFAULT_PROFILE["feel"])}
-    for group in ("hard", "feel"):
-        out[group].update(profile.get(group) or {})
+           "hard": dict(DEFAULT_PROFILE["hard"])}
+    out["hard"].update(profile.get("hard") or {})
     return out
 
 
 def parse(path):
-    text = open(path, encoding="utf-8").read().replace("\r", "")
-    tempo, key, L, meter = 100, "Dm", 1 / 16, 4.0
-    voice, section = None, "?"
-    bars = {"Vocal": 0, "Ins": 0}
+    """Use the shared parser; chords never become vocal notes."""
+    parsed = parse_abc(path)
+    hdr = parsed["header"]
+    voices = parsed.get("voices") or {}
+    order = parsed.get("order") or list(voices)
+    vocal_name = "Vocal" if "Vocal" in voices else (order[0] if order else None)
+    ins_name = "Ins" if "Ins" in voices else (order[1] if len(order) > 1 else None)
     vnotes = {"Vocal": [], "Ins": []}
-    accs = {}
-    for raw in text.split("\n"):
-        line = raw.strip()
-        if not line:
-            continue
-        if line.startswith("%"):
-            section = line[1:].strip().split()[0]
-            continue
-        if line.startswith("Q:"):
-            tempo = int(re.search(r"=(\d+)", line).group(1))
-            continue
-        if line.startswith("K:"):
-            key = line[2:].strip().split()[0]
-            continue
-        if line.startswith("L:"):
-            a, b = line[2:].split("/")
-            L = int(a) / int(b)
-            continue
-        if line.startswith("V:"):
-            voice = line[2:].split()[0]
-            continue
-        if re.match(r"^[A-Za-z]:", line) and not line.startswith("M:"):
-            continue
-        sig = SIGNATURE.get(key, {})
-        accs = {}
-        for m in NOTE.finditer(line):
-            if m.group("m"):
-                meter = int(m.group(2)) * 4 / int(m.group(3))
-                continue
-            if m.group("bar"):
-                accs = {}
-                bars[voice] += 1
-                continue
-            if m.group("z"):
-                d = frac(m.group("zl")) * L * 4
-                if m.group("z") == "Z":
-                    k = int(m.group("zl") or 1)
-                    d = k * meter
-                    bars[voice] += k - 1  # the bar line after Z adds the last
-                vnotes[voice].append((section, bars[voice], None, d))
-                continue
-            n = m.group("n")
-            letter = n.upper()
-            oc = (4 + (0 if n.isupper() else 1)
-                  + m.group("o").count("'") - m.group("o").count(","))
-            key_ = (letter, oc)
-            if m.group("acc"):
-                accs[key_] = m.group("acc").count("^") - m.group("acc").count("_")
-            alt = accs.get(key_, sig.get(letter, 0))
-            midi = 12 * (oc + 1) + BASE[letter] + alt
-            vnotes[voice].append(
-                (section, bars[voice], midi, frac(m.group("len")) * L * 4))
-    return {"tempo": tempo, "key": key, "notes": vnotes, "bars": bars}
+    bars = {"Vocal": 0, "Ins": 0}
+    bar_streams = {"Vocal": [], "Ins": []}
+    for role, name in (("Vocal", vocal_name), ("Ins", ins_name)):
+        vb = voices.get(name, []) if name else []
+        bars[role] = len(vb)
+        bar_streams[role] = vb
+        for bi, bar in enumerate(vb):
+            section = bar.get("section") or "?"
+            for ev in bar.get("events") or []:
+                if ev.get("type") == "note":
+                    vnotes[role].append(
+                        (section, bi, ev.get("midi"), float(ev.get("dur") or 0)))
+                elif ev.get("type") == "rest":
+                    vnotes[role].append(
+                        (section, bi, None, float(ev.get("dur") or 0)))
+    m_num, m_den = hdr.get("M") or (4, 4)
+    meter_beats = float(m_num) * 4.0 / float(m_den)
+    return {
+        "tempo": hdr.get("Q") or 90,
+        "key": str(hdr.get("K") or "Dm").split()[0],
+        "key_info": hdr.get("key") or {},
+        "notes": vnotes,
+        "bars": bars,
+        "bar_streams": bar_streams,
+        "meter_beats": meter_beats,
+    }
+
+
+def _full_rest_stream(bar_stream):
+    if not bar_stream:
+        return False
+    last = bar_stream[-1]
+    events = last.get("events") or []
+    if not events or any(ev.get("type") == "note" for ev in events):
+        return False
+    total = sum(float(ev.get("dur") or 0) for ev in events)
+    beats = float(last.get("beats") or 0)
+    return beats > 0 and abs(total - beats) < 1e-6
 
 
 def stats(path, maqam, max_s):
     p = parse(path)
-    tonic = BASE[p["key"][0]] + (-1 if p["key"][1:2] == "b" else 0)
-    voc, ins = p["notes"]["Vocal"], p["notes"]["Ins"]
-    beats = sum(d for *_, d in voc) or sum(d for *_, d in ins)
-    secs = beats * 60 / p["tempo"]
+    tonic = int(p["key_info"].get("tonic_pc", 0))
+    voc_all, ins_all = p["notes"]["Vocal"], p["notes"]["Ins"]
+    # Duration is the serialized file length, including the native stop bar.
+    beats = sum(d for *_, d in voc_all) or sum(d for *_, d in ins_all)
+    secs = beats * 60.0 / max(1, p["tempo"])
+    vb_streams = p.get("bar_streams") or {"Vocal": [], "Ins": []}
+    total_bars = max(p["bars"]["Vocal"], p["bars"]["Ins"])
+    file_bars = total_bars
+    if (_full_rest_stream(vb_streams.get("Vocal"))
+            and _full_rest_stream(vb_streams.get("Ins"))):
+        total_bars = max(0, total_bars - 1)
+    voc = [e for e in voc_all if e[1] < total_bars]
+    ins = [e for e in ins_all if e[1] < total_bars]
     sung = [(s, b, m, d) for s, b, m, d in voc if m is not None]
     pcs = [(m - tonic) % 12 for _, _, m, _ in sung]
-    allowed = SETS.get(maqam, SETS["kurd"])
+    if maqam not in SETS:
+        raise ValueError(f"unknown maqam {maqam!r}")
+    allowed = SETS[maqam]
     in_set = sum(1 for x in pcs if x in allowed) / max(1, len(pcs))
     flat2 = sum(1 for x in pcs if x == 1) / max(1, len(pcs))
     nat2 = sum(1 for x in pcs if x == 2) / max(1, len(pcs))
-    sections = {}
-    for s, _b, m, _d in sung:
-        sections.setdefault(s, []).append(m)
 
-    def mean(kind):
-        v = [m for s, ms in sections.items() if s == kind for m in ms]
-        return sum(v) / len(v) if v else None
+    def kind_of(name):
+        low = str(name or "").lower()
+        for kind in ("verse", "chorus", "intro", "outro", "interlude",
+                     "bridge", "pre-chorus"):
+            if low == kind or low.startswith(kind + "_") or low.startswith(kind + " "):
+                return kind
+        return low
 
-    mv, mc = mean("verse"), mean("chorus")
+    def median_of(kind):
+        vals = [m for s, _b, m, _d in sung if kind_of(s) == kind]
+        return median(vals) if vals else None
+
+    mv, mc = median_of("verse"), median_of("chorus")
     vb = {b for _, b, m, _ in sung}
     insb = {b for _, b, m, _ in ins if m is not None}
-    total_bars = max(p["bars"]["Vocal"], p["bars"]["Ins"])
     sung_bars = len(vb)
     under = len(vb & insb) / max(1, sung_bars)
+    cr = measure_call_response(bars_from_simple_events(voc),
+                               bars_from_simple_events(ins))
     ipc = {(m - tonic) % 12 for _, _, m, _ in ins if m is not None}
     imidi = [m for _, _, m, _ in ins if m is not None]
     inter_ins = sum(1 for s, _b, m, _d in ins
-                    if s == "interlude" and m is not None)
+                    if kind_of(s) == "interlude" and m is not None)
     nsec = {k: 0 for k in ("chorus", "interlude", "verse")}
     order = []
     for s, *_ in voc:
         if not order or order[-1] != s:
             order.append(s)
     for s in order:
-        if s in nsec:
-            nsec[s] += 1
+        kind = kind_of(s)
+        if kind in nsec:
+            nsec[kind] += 1
     last = sung[-1][2] if sung else None
     return {
         "file": os.path.basename(path), "tempo": p["tempo"],
         "seconds": round(secs), "bars": total_bars,
+        "file_bars": file_bars, "max_seconds": float(max_s),
         "vocal_notes": len(sung),
         "avg_note_beats": round(
             sum(d for *_, d in sung) / max(1, len(sung)), 2),
@@ -207,15 +186,20 @@ def stats(path, maqam, max_s):
         "ins_pcs": len(ipc), "ins_under_vocal": round(under, 2),
         "interlude_ins_notes": inter_ins,
         "ends_on_tonic": last is not None and (last - tonic) % 12 == 0,
+        "in_bar_gap_count": cr["in_bar_gap_count"],
+        "in_bar_gap_answered": cr["in_bar_gap_answered"],
+        "in_bar_gap_answer_ratio": cr["in_bar_gap_answer_ratio"],
+        "full_bar_rest_count": cr["full_bar_rest_count"],
+        "full_bar_rest_answered": cr["full_bar_rest_answered"],
+        "full_bar_answer_ratio": cr["full_bar_answer_ratio"],
         "_maqam": maqam,
     }
 
 
 def rows(s, max_s, profile):
     hard = profile["hard"]
-    feel = profile["feel"]
     R = []
-    R.append(("HARD", "duration <= limit (with margin)",
+    R.append(("HARD", "duration <= owner limit",
               s["seconds"] <= max_s * float(hard["duration_margin"]),
               "%d s of %s s" % (s["seconds"], max_s)))
     maqam = s["_maqam"]
@@ -229,42 +213,38 @@ def rows(s, max_s, profile):
               ok_mode, "%.1f%% in set, b2 %.1f%%, nat2 %.1f%%"
               % (s["in_maqam"], s["flat2_pct"], s["natural2_pct"])))
     R.append(("HARD", "ends on the tonic", s["ends_on_tonic"], ""))
-    lift_min = float(feel["chorus_lift_min_st"])
-    R.append(("FEEL", "has a chorus that lifts >= %g st" % lift_min,
-              (s["chorus_lift"] or 0) >= lift_min,
-              "lift %s st, %d chorus section(s)"
-              % (s["chorus_lift"], s["n_chorus"])))
-    interludes_min = int(feel["interludes_min"])
-    R.append(("FEEL", ">= %d instrumental interludes" % interludes_min,
-              s["n_interlude"] >= interludes_min,
-              "%d interlude(s)" % s["n_interlude"]))
-    share = feel["instrumental_share_pct"]
-    lo, hi = float(share[0]), float(share[1])
-    R.append(("FEEL", "instrumental share %g-%g%%" % (lo, hi),
-              lo <= s["instr_bar_share"] <= hi,
-              "%.0f%% of bars" % s["instr_bar_share"]))
-    note_max = float(feel["avg_vocal_note_beats_max"])
-    R.append(("FEEL", "vocal moves (avg note <= %g beat)" % note_max,
-              s["avg_note_beats"] <= note_max,
-              "%.2f beats" % s["avg_note_beats"]))
-    range_min = int(feel["instrument_range_min_semitones"])
-    R.append(("FEEL", "instrument range >= %d st" % range_min,
-              bool(s["ins_range"])
-              and s["ins_range"][1] - s["ins_range"][0] >= range_min,
-              "%s" % (s["ins_range"],)))
-    pcs_min = int(feel["instrument_pitch_classes_min"])
-    R.append(("FEEL", "instrument uses >= %d scale tones" % pcs_min,
-              s["ins_pcs"] >= pcs_min,
-              "%d pitch classes" % s["ins_pcs"]))
-    notes_min = int(feel["interlude_instrument_notes_min"])
-    R.append(("FEEL", "instrument plays in the interludes (>= %d notes)"
-              % notes_min, s["interlude_ins_notes"] >= notes_min,
-              "%d notes" % s["interlude_ins_notes"]))
-    under_max = float(feel["instrument_under_vocal_max_pct"])
-    R.append(("FEEL", "instrument under vocal <= %g%%" % under_max,
-              s["ins_under_vocal"] * 100 <= under_max,
-              "%.0f%%" % (100 * s["ins_under_vocal"])))
     return R
+
+
+def review_questions(s: dict) -> list[str]:
+    """Plain questions from the audit numbers; report only, never a gate."""
+    out = []
+    ceiling = s.get("max_seconds")
+    if ceiling and s.get("seconds") is not None:
+        pct = 100.0 * float(s["seconds"]) / float(ceiling)
+        if pct < 85.0:
+            out.append(
+                "Ceiling use is %.0f%% (%s s of %s s); where could more air, "
+                "intro/interlude or a longer final line go?"
+                % (pct, s["seconds"], ceiling))
+    lift = s.get("chorus_lift")
+    if lift is not None and abs(float(lift)) > 7.0:
+        out.append(
+            "Chorus lift is %+.1f st; is that a small register lift or a jump "
+            "to another tune?" % float(lift))
+    share = s.get("instr_bar_share")
+    if share is not None and float(share) < 15.0:
+        out.append(
+            "Instrument-only bars are %.1f%% of the score; does the second "
+            "voice have enough space and a composed feature?" % float(share))
+    if (s.get("full_bar_answer_ratio") or 0) >= 0.95 and \
+            (s.get("in_bar_gap_answer_ratio") or 0) >= 0.8:
+        out.append(
+            "Every gap is answered (full-bar %s, in-bar %s); is the instrument "
+            "varied or just filling every gap?"
+            % (s.get("full_bar_answer_ratio"),
+               s.get("in_bar_gap_answer_ratio")))
+    return out
 
 
 def main():
@@ -278,7 +258,14 @@ def main():
     ap.add_argument("--profile", default=None)
     a = ap.parse_args()
     profile = load_profile(a.profile)
-    S = [stats(f, a.maqam.lower(), a.max_seconds) for f in a.abc]
+    maqam = a.maqam.lower()
+    if maqam not in SETS:
+        print(f"[audit] unknown maqam {a.maqam!r}; known: "
+              + ", ".join(sorted(SETS)), file=sys.stderr)
+        return 2
+    S = [stats(f, maqam, a.max_seconds) for f in a.abc]
+    for s in S:
+        s["review_questions"] = review_questions(s)
     if a.json:
         print(json.dumps(S, indent=1, default=str))
         return 0
@@ -286,17 +273,33 @@ def main():
     w = 26
     print("%-52s" % "" + "".join("%-*s" % (w, s["file"][:w - 2]) for s in S))
     for i in range(len(R[0])):
-        line = "%-5s %-46s" % (R[0][i][0], R[0][i][1][:46])
+        kind = R[0][i][0]
+        label = "REF" if kind == "FEEL" else kind
+        line = "%-5s %-46s" % (label, R[0][i][1][:46])
         for r in R:
             line += "%-*s" % (
                 w, ("PASS " if r[i][2] else "FAIL ") + r[i][3][:w - 7])
         print(line)
     hard_fail = any(not r[2] for rr in R for r in rr if r[0] == "HARD")
-    feel = [sum(1 for r in rr if r[0] == "FEEL" and r[2]) for rr in R]
-    total = sum(1 for r in R[0] if r[0] == "FEEL")
-    print("\nFEEL rows passed: " + ", ".join(
-        "%s %d/%d" % (S[k]["file"][:18], feel[k], total)
-        for k in range(len(S))))
+    print("\nOBSERVATIONS (not targets):")
+    for k, s in enumerate(S):
+        bars_txt = f"{s['bars']} bars"
+        if s.get("file_bars") is not None and s["file_bars"] != s["bars"]:
+            bars_txt += f" ({s['file_bars']} written)"
+        print(f"  {s['file']}: {s['seconds']}s {bars_txt}  "
+              f"note/beats {s['avg_note_beats']}  "
+              f"in-str {s['instr_bar_share']}%  "
+              f"under-vocal {s['ins_under_vocal']}  "
+              f"full-bar-answer {s['full_bar_answer_ratio']}  "
+              f"gap-answer {s['in_bar_gap_answer_ratio']}  "
+              f"chorus-lift {s['chorus_lift']} st")
+    print("These numbers are observations, not laws or a quality verdict.")
+    if any(s.get("review_questions") for s in S):
+        print("\nREVIEW (questions, not gates):")
+        for s in S:
+            for question in s.get("review_questions") or []:
+                prefix = f"{s['file']}: " if len(S) > 1 else ""
+                print(f"  {prefix}{question}")
     if a.brief and os.path.exists(a.brief):
         try:
             with open(a.brief, encoding="utf-8") as f:

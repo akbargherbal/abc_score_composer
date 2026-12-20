@@ -80,17 +80,28 @@ A line's box is the number of skeleton bars that carry its `@line` syllable
 references. Intake builds those bars from `form_plan.line_bars` (or the scan's
 `est_bars` for an old plan, or the accepted `shorter_line` trade's `line_bars`
 when `--default-form` or `arrange.py apply` builds the plan) and records the
-same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A line is
-shortened below its scan floor only by a recorded `duration.trade.kind ==
-"shorter_line"` with its exact `line_bars` and `cost.beats_per_syllable`; an
-unmatched short line is an error. There is no density waiver, and no line is
-shortened silently or for an answer bar. Reserving an answer bar on top of the
-scan budget waits for 0.4.0.
+same count in `intake.json` under `line_bars`; a 5-bar line stays five bars. A
+line is shortened below its scan floor only by a recorded
+`duration.trade.kind == "shorter_line"` with its exact `line_bars` and
+`cost.beats_per_syllable`; an unmatched short line is an error. There is no
+density waiver, and no line is shortened silently or for an answer bar.
 
-Write `melody.json` (`schema: melody/2`) with named `rhythm_cells` and one
-pitch per scanned syllable per line. A nested list is one syllable with a
-melisma. A cell gives one duration per sung pitch group, `|` between bars, and
-`r:<beats>` for an explicit rest or breath:
+`answer_bars` is separate from `line_bars`: a sung section may map a line id to
+a positive number of full-bar vocal rests after that line (for example
+`{"verse_2.L2": 1}`). Intake inserts that many **empty** skeleton bars (no
+`@line` reference) immediately after the line's sung bars. Those bars do not
+count in `line_bars`; they are filled by an `on: "instrumental"` rule in
+`ins.json`, and `arrange.py options --air-policy couplet|line` prices them in
+advance. `form_plan.json` carries both maps at section level and at top level;
+scan, budget and skeleton copy them for inspection.
+
+`sketch_melody.py` shows per-line breath opportunities (word boundary, bar box
+and beats that fit), one current `melody/2` cell example with explicit rests,
+and returned-line advice; it writes no file. Write `melody.json` (`schema:
+melody/2`) with named `rhythm_cells` and one pitch per scanned syllable per
+line. A nested list is one syllable with a melisma. A cell gives one duration
+per sung pitch group, `|` between bars, and `r:<beats>` for an explicit rest
+or breath:
 
 ```json
 {"schema":"melody/2",
@@ -100,7 +111,14 @@ melisma. A cell gives one duration per sung pitch group, `|` between bars, and
 ```
 
 Run `author_fill.py --skeleton blueprint_skeleton.json --melody melody.json
---intake intake.json --out fill.json`. It checks the pitch count against the
+--intake intake.json --out fill.json`. With `--check`, the same command first
+prints a `[phrase review]` block (report only): within-line repeated-note,
+step and leap shares, up to ten lines flagged as `step-walk` (at least five
+notes, no repeated note and no leap of five semitones or more), and the pitch
+similarity of every pair of lines whose lyric text repeats. A returning pair
+below `0.35` is flagged as `return changed too far; keep the hook, vary the
+tail`. These flags never change the exit code; `--check` still succeeds when
+the cell counts and bar sums are valid. It checks the pitch count against the
 intake syllables, the duration count against each bar's sung groups, and every
 bar sum before writing; it fills the skeleton's per-line bars with exact
 `degree:beats` cells and writes `@line:a-b` ranges for every bar. It inserts no
@@ -121,8 +139,14 @@ report says `line_map: false`.
 insert a planned inner breath or ending rest. Write explicit `r:<beats>` rests
 in the rhythm cell where the line should breathe or end; `author_fill.py`
 checks they fit the bar. A rest with no room fails naming the line and bar, and
-no fill is written. `--breath` and `line_plan` application remain legacy only
-for the `--legacy-lines` override.
+leaves the previous fill untouched. `--breath` and `line_plan` application
+remain legacy only for the `--legacy-lines` override. The second voice is
+`ins.json` (`schema: ins/2`): named `cells` map (at least two), each cell one
+to eight bars, and section rules; see `references/arrangement.md`. `line_ends`
+means the whole last sung bar; `vocal_gaps` answers inside a real explicit rest
+span and never over a sung syllable, with optional `gap_min`/`gap_max` beats
+to select spans by length. `write_ins.py` ends with an instrument repetition
+summary on both a real run and `--dry-run`.
 
 ## 4. Key, octave and range
 
@@ -143,14 +167,44 @@ Both are real and do different jobs:
 - `compile_abc.py ... --check` compiles the score in memory and reports every
   error. Use it before the full build.
 
-## 6. Melisma
+## 6. Behavior observations, cards and the decision record
 
-The melisma rate is total vocal notes ÷ total syllables. The rate counts every
-vocal note, so decoration raises it. Do not add decoration to reach a target
-the song does not support. Style targets are reports: a `below` row keeps its
-measured number and never blocks delivery. If the target can only be reached
-by decoration or padding, leave it below and explain it; see
-`references/gates.md`.
+The melisma rate is total vocal notes ÷ total syllables. The four style
+behavior keys (`melisma`, `chorus_lift`, `call_response`, `ins_under_vocal`)
+are observation-only since 0.3.17: there is no default number and the report
+never marks them `below`. A declared number is measured and printed as an
+observation. Do not add notes to raise a number; see `references/style_targets.md`.
+
+Every `style.txt` phrase needs one honest row in `style_terms`; use
+`adapted` with `why` or `dropped` with `why` and `replaced_by` when the score
+does not deliver the word literally, and never mark `kept` to pass the gate.
+After the score, `report.json` `style_audit` places each row beside measured
+behavior; see `references/style_targets.md`.
+
+Craft cards are short behavior standards: eight cards in
+`assets/craft_cards.json` print with `craft_cards.py show <id>` (melody cards
+also print in `sketch_melody.py`). Each has a 2-4 bar witness, what to notice,
+what not to copy (SheetSage2 caveat) and one question. `craft_cards.py init
+--song-dir <dir>` creates the record with all eight empty answer slots;
+read and answer the cards before writing the file they shape. Answer the
+question or write one departure reason in `16_work/craft_decisions.json`, the
+expected work file:
+
+```json
+{"answers": [{"card": "breath_and_answer", "question": "...",
+              "answer": "...", "where": "verse_1 bar 4; melody.json"}],
+ "deviations": [{"card": "bar_rhythm",
+                 "reason": "the poem is a litany and repeats its cell on purpose"}]}
+```
+
+No tool gates a missing answer or a deviation. When the file exists,
+`package_out.py` checks only that it is valid JSON with list `answers` and
+list `deviations`; it never demands an answer or judges a reason. The
+read-only judge reads the record and reports what is answered, missing or
+deliberately departed. `breath_and_answer` is shown before `arrangement.json` with the form cards;
+it is not repeated in `sketch_melody.py`, and `arrange.py options --form
+poem_breath` prices one full-bar vocal rest per long verse/chorus. The cards
+and answers are expected craft standards, not gates or note templates.
 
 ## 7. Merged verses
 
@@ -160,7 +214,7 @@ rest for each verse.
 
 ## 8. The plan is optional full review
 
-`plan.json` belongs to full review, not the default delivery loop. When full
+`plan.json` belongs to full review, not the default review loop. When full
 review uses it, write the plan before `melody.json`; `paper.py check
 --require-plan` checks that every section and line appears. Agreement between
 the plan and the measured score is a consistency check of the full-review
