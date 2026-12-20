@@ -196,6 +196,30 @@ class InstallTests(unittest.TestCase):
             dest = os.path.join(home, ".claude", "skills", SKILL_ID)
             self.assertTrue(os.path.isfile(os.path.join(dest, "SKILL.md")))
 
+    def test_installed_craft_cards_asset_and_tool_work(self):
+        listed, _agents = listed_sets()
+        self.assertIn("assets/craft_cards.json", listed)
+        self.assertIn("scripts/craft_cards.py", listed)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = run_install("--project", tmp)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
+            tool = os.path.join(dest, "scripts", "craft_cards.py")
+            self.assertTrue(os.path.isfile(os.path.join(dest, "assets",
+                                                        "craft_cards.json")))
+            listed_cards = subprocess.run(
+                [sys.executable, tool, "list"], cwd=BASE,
+                capture_output=True, text=True)
+            self.assertEqual(listed_cards.returncode, 0,
+                             listed_cards.stdout + listed_cards.stderr)
+            self.assertIn("breath_and_answer", listed_cards.stdout)
+            shown = subprocess.run(
+                [sys.executable, tool, "show", "breath_and_answer"],
+                cwd=BASE, capture_output=True, text=True)
+            self.assertEqual(shown.returncode, 0,
+                             shown.stdout + shown.stderr)
+            self.assertIn("CRAFT CARD breath_and_answer", shown.stdout)
+
     def test_judge_reference_is_a_runtime_file(self):
         listed, agents = listed_sets()
         self.assertIn("references/judge.md", listed)
@@ -253,6 +277,29 @@ class RuntimeImportClosureTests(unittest.TestCase):
                     if local in all_scripts and local not in allow_scripts:
                         missing.setdefault(name, set()).add(local)
         self.assertEqual(missing, {})
+
+    def test_every_asset_used_by_a_runtime_script_is_allowlisted(self):
+        listed, _agents = listed_sets()
+        allow_assets = {path for path in listed if path.startswith("assets/")}
+        missing = set()
+        for rel in listed:
+            if not rel.startswith("scripts/") or not rel.endswith(".py"):
+                continue
+            text = open(os.path.join(BASE, rel), encoding="utf-8").read()
+            for match in re.finditer(
+                    r'["\']assets/([A-Za-z0-9_.\-]+)["\']', text):
+                name = match.group(1)
+                if os.path.isfile(os.path.join(BASE, "assets", name)):
+                    if "assets/" + name not in allow_assets:
+                        missing.add((rel, "assets/" + name))
+            for match in re.finditer(
+                    r'join\(\s*BASE\s*,\s*["\']assets["\']\s*,\s*'
+                    r'["\']([A-Za-z0-9_.\-]+)["\']\s*\)', text):
+                name = match.group(1)
+                if os.path.isfile(os.path.join(BASE, "assets", name)):
+                    if "assets/" + name not in allow_assets:
+                        missing.add((rel, "assets/" + name))
+        self.assertEqual(sorted(missing), [])
 
     def test_score_metrics_is_installed_for_every_runtime_script(self):
         listed, _agents = listed_sets()

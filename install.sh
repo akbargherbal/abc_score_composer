@@ -32,6 +32,7 @@ ALLOWLIST=(
   references/style_targets.md
   references/arrangement.md
   assets/benchmark_profile.json
+  assets/craft_cards.json
   assets/craft_thresholds.json
   assets/target_profile.json
   assets/line_plan_profile.json

@@ -57,7 +57,9 @@ acceptance.
 - The composer answers the cards or writes one departure reason in
   `16_work/craft_decisions.json`; no tool gates a missing answer or deviation.
   The independent judge reads the record and reports what is answered, missing
-  or deliberately departed.
+  or deliberately departed. The installer and release bundles carry both
+  `scripts/craft_cards.py` and `assets/craft_cards.json`, so the cards tool
+  and `sketch_melody.py` work in an installed skill.
 
 ### Independent read-only judge
 
