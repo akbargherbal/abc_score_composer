@@ -1,8 +1,12 @@
 # Implementation Plan — 0.3.19: felt time, phrase review and second-voice character
 
 **Date:** 2026-12-20
-**Status:** plan approved for execution; no code, skill, gate or test change has
-been made from this plan yet.
+**Status:** executed and released. **Owner release decision (post-review):**
+merge on release `0.3.19`; `VERSION`, `SKILL.md` metadata and
+`assets/craft_thresholds.json` are `0.3.19`; the four `0.3.19` artifacts are
+built from the final tree and tag `v0.3.19` is created after the PR merge.
+This final decision supersedes the earlier D7 wording about staying on
+`0.3.18`.
 **Base:** `origin/release/0.3.18` at `ef18b8a` (`v0.3.18`). Branch
 `feature/0.3.19-feel` from that baseline; baseline tag
 `pre-0.3.19-feel`.

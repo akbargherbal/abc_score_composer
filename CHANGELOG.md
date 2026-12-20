@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.3.19
 
 **Felt time, phrase review and second-voice character.** Pre-package help for
 air between lyric lines, returning hooks and instrument repetition. No new
-gate, no threshold change, no report becoming a gate.
+gate, no threshold change, no report becoming a gate. `VERSION` and
+`SKILL.md` metadata are `0.3.19`; the runtime bundle, claude.ai upload, source
+archive and template workspace are built from the final tree and the full
+suite is green twice without `abc2midi`.
 
 - **Arrangement air:** sung sections accept optional `answer_bars` (full-bar
   vocal rests after chosen lyric lines). `arrange.py apply` counts them
@@ -31,8 +34,8 @@ gate, no threshold change, no report becoming a gate.
   breath, trying the slowest fitting tempo, keeping the hook head and varying
   the tail, and giving the second voice a developing motif and a composed
   feature. Docs, README, SKILL and composer prompt follow the new fields;
-  `VERSION` stays `0.3.18` and the four `0.3.18` artifacts are rebuilt from the
-  final tree so the source archive matches it.
+  `VERSION` and `SKILL.md` metadata are `0.3.19`; the four `0.3.19` artifacts
+  are built from the final tree so the source archive matches it.
 
 ## 0.3.18
 

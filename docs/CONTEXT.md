@@ -3,6 +3,21 @@
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
+## What 0.3.19 is
+
+0.3.19 adds pre-package help for air, hook memory and second-voice character
+without adding a gate or numeric target. `arrangement.json` sung sections may
+book `answer_bars` after chosen lines; `arrange.py options --air-policy
+couplet|line` prices them and adds `ceiling_use_pct` to each tempo row.
+`author_fill.py --check` prints a report-only `[phrase review]` (within-line
+repeat/step/leap shares, step-walk lines, returning-line similarity).
+`ins/2` cells may hold up to eight bars and `vocal_gaps` accepts
+`gap_min`/`gap_max`; `write_ins.py` prints an instrument repetition summary.
+The compact report and default card add a `review` block and
+`review_questions`; `audit_score.py` prints `REVIEW (questions, not gates)`.
+`package_out.py` does not read them, and all craft/style rows stay reports.
+The plan is `docs/PLAN_0.3.19_FEEL.md`.
+
 ## What 0.3.18 is
 
 0.3.18 makes the audit honest and cleans release drift without changing the
@@ -220,7 +235,8 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived beside the 0.2.x log:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.18.md`; `docs/PLAN_0.3.17.md` records 0.3.17,
+`docs/PLAN_0.3.19_FEEL.md`; `docs/PLAN_0.3.18.md` records 0.3.18,
+`docs/PLAN_0.3.17.md` records 0.3.17,
 `docs/PLAN_0.3.16.md` records 0.3.16,
 `docs/PLAN_0.3.14.md` records the 0.3.14/0.3.15 repair, and earlier plans are
 archived. Live decisions are in
