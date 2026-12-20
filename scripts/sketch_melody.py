@@ -109,6 +109,9 @@ def main():
           '"lines":{"line_id":{"rhythm":"my_cell","pitches":["1","b3"]}}}')
     print("cell example: one current melody/2 cell with an explicit rest "
           "(r:<beats>); the model decides whether a rest belongs there")
+    print("phrase reminder: write a short hook first; let some lines start "
+          "with a rest/pickup; repeat a pitch then leap; keep a returning "
+          "hook's head and vary its tail/cadence (report only, not a target)")
     print("register/cadence options: verse can sit low, chorus can lift; "
           "sadr lines may end open (%s), ajuz lines may close on 1; "
           "your ear decides"
@@ -209,11 +212,12 @@ def main():
                 if len(ids) > 1]
     if repeated:
         for _norm, ids in repeated:
-            print("  returned line: %s - vary its register, rhythm, ending "
-                  "or second-voice answer" % ", ".join(ids))
+            print("  returned line: %s - keep the head/hook recognizable; "
+                  "vary its tail, ornament, cadence or second-voice answer"
+                  % ", ".join(ids))
     else:
-        print("  returned lines: when a lyric line returns, vary register, "
-              "rhythm, ending or answer")
+        print("  returned lines: when a lyric line returns, keep its head/hook "
+              "recognizable and vary the tail, ornament, cadence or answer")
     if a.seeds:
         bank_path = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

@@ -52,8 +52,10 @@ import os
 import re
 import sys
 from fractions import Fraction
+from itertools import combinations
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abc_common import degree_to_midi, parse_key  # noqa: E402
 from compile_abc import bar_beats, parse_meter  # noqa: E402
 
 LINE_RE = re.compile(r"@([^:\s]+):")
@@ -491,6 +493,142 @@ def line_weights(line_id: str, intake_line: dict, intake: dict,
     return [False] * expected
 
 
+def _line_midis(entry: dict, key_info: dict) -> list[int]:
+    """Flatten one line's pitch groups to MIDI, or [] if a degree is bad."""
+    out: list[int] = []
+    for group in entry.get("pitches") or []:
+        for degree in group:
+            try:
+                midi, _letter, _norm = degree_to_midi(degree, key_info)
+            except Exception:
+                return []
+            out.append(int(midi))
+    return out
+
+
+def _line_intervals(midis: list[int]) -> dict:
+    diffs = [abs(b - a) for a, b in zip(midis, midis[1:])]
+    repeated = sum(1 for d in diffs if d == 0)
+    steps = sum(1 for d in diffs if 0 < d <= 2)
+    leaps = sum(1 for d in diffs if d > 2)
+    big = sum(1 for d in diffs if d >= 5)
+    return {
+        "moves": len(diffs),
+        "repeats": repeated,
+        "steps": steps,
+        "leaps": leaps,
+        "big_leaps": big,
+        "max_leap": max(diffs) if diffs else 0,
+        "repeat_ratio": round(repeated / len(diffs), 3) if diffs else None,
+        "step_ratio": round(steps / len(diffs), 3) if diffs else None,
+        "leap_ratio": round(leaps / len(diffs), 3) if diffs else None,
+    }
+
+
+def phrase_review(normalized: dict, order: list[str], skeleton: dict,
+                  intake_lines: dict) -> dict:
+    """Within-line interval counts and repeated-text pitch similarity.
+
+    Report only: the caller prints it for ``--check`` and never fails a
+    mechanically valid melody because of it.
+    """
+    key_raw = str((skeleton.get("meta") or {}).get("key") or "Dm")
+    try:
+        key_info = parse_key(key_raw)
+    except Exception:
+        key_info = parse_key("Dm")
+    rows = []
+    totals = {"moves": 0, "repeats": 0, "steps": 0, "leaps": 0,
+              "big_leaps": 0, "max_leap": 0}
+    for lid in order:
+        entry = normalized[lid]
+        midis = _line_midis(entry, key_info)
+        stats = _line_intervals(midis)
+        rows.append({
+            "line": lid,
+            "notes": len(midis),
+            "syllables": len(entry.get("pitches") or []),
+            "melisma_notes": len(midis) - len(entry.get("pitches") or []),
+            **stats,
+        })
+        for key in totals:
+            totals[key] += stats[key]
+    moves = totals["moves"]
+    within = {
+        "lines": len(rows),
+        "moves": moves,
+        "repeats": totals["repeats"],
+        "steps": totals["steps"],
+        "leaps": totals["leaps"],
+        "big_leaps": totals["big_leaps"],
+        "max_leap": totals["max_leap"],
+        "repeat_ratio": round(totals["repeats"] / moves, 3) if moves else None,
+        "step_ratio": round(totals["steps"] / moves, 3) if moves else None,
+        "leap_ratio": round(totals["leaps"] / moves, 3) if moves else None,
+    }
+    walk = [row for row in rows
+            if row["notes"] >= 5 and row["moves"] >= 4
+            and row["repeats"] == 0 and row["big_leaps"] == 0
+            and row["max_leap"] < 5]
+    text_groups: dict[str, list[str]] = {}
+    for lid in order:
+        text = re.sub(r"\s+", " ", str(
+            (intake_lines.get(lid) or {}).get("text") or "")).strip()
+        if text:
+            text_groups.setdefault(text, []).append(lid)
+    pairs = []
+    for _text, ids in text_groups.items():
+        if len(ids) < 2:
+            continue
+        for a, b in combinations(ids, 2):
+            ma = _line_midis(normalized[a], key_info)
+            mb = _line_midis(normalized[b], key_info)
+            same = sum(1 for x, y in zip(ma, mb) if x == y)
+            sim = (round(same / max(1, max(len(ma), len(mb))), 3)
+                   if (ma or mb) else None)
+            pairs.append({
+                "lines": [a, b],
+                "notes": [len(ma), len(mb)],
+                "similarity": sim,
+                "low": sim is not None and sim < 0.35,
+            })
+    return {
+        "within_line": within,
+        "lines": rows,
+        "step_walk_lines": [row["line"] for row in walk],
+        "walk_details": walk,
+        "return_pairs": pairs,
+        "low_similarity_pairs": [p for p in pairs if p["low"]],
+    }
+
+
+def print_phrase_review(review: dict) -> None:
+    """Print the report-only phrase mirror used by ``author_fill --check``."""
+    w = review.get("within_line") or {}
+    def pct(value):
+        return "n/a" if value is None else f"{value * 100:.1f}%"
+    print("[phrase review] %d line(s), %s within-line move(s): repeat %s  "
+          "step %s  leap>2 %s  big>=5 %d  max %d st"
+          % (w.get("lines", 0), w.get("moves", 0), pct(w.get("repeat_ratio")),
+             pct(w.get("step_ratio")), pct(w.get("leap_ratio")),
+             w.get("big_leaps", 0), w.get("max_leap", 0)))
+    walks = review.get("walk_details") or []
+    for row in walks[:10]:
+        print("  step-walk %s: %d notes, repeat 0%%, max leap %d st - "
+              "no repeated note or leap >=5 st (report only)"
+              % (row["line"], row["notes"], row["max_leap"]))
+    if len(walks) > 10:
+        print("  step-walk ... %d more line(s)" % (len(walks) - 10))
+    for pair in review.get("return_pairs") or []:
+        sim = pair.get("similarity")
+        tail = (" - return changed too far; keep the hook, vary the tail"
+                if pair.get("low") else "")
+        print("  return %s -> %s: similarity %s (notes %d/%d)%s"
+              % (pair["lines"][0], pair["lines"][1],
+                 "n/a" if sim is None else f"{sim:.2f}",
+                 pair["notes"][0], pair["notes"][1], tail))
+
+
 def _format_beats(value: Fraction) -> str:
     return fmt_beats(value)
 
@@ -830,6 +968,8 @@ def main() -> int:
             total_syllables = 0
             total_bars = 0
             print("[check] melody/2 valid (no file written)")
+            print_phrase_review(phrase_review(
+                normalized, order, skeleton, intake_lines))
             for line_id, boxes, cells in prepared:
                 n_syl = len(normalized[line_id]["pitches"])
                 total_syllables += n_syl

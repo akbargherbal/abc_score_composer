@@ -124,9 +124,9 @@
         }
       ],
       "source": "dataset row 2 chorus 1 bars 27/30 vs chorus 2 bars 49/52; SheetSage2 transcription",
-      "notice": "The chorus is recognizable when it comes back, but the rhythm and ending changed: a note lengthens, a syllable shifts. It is a return, not a photocopy.",
+      "notice": "The chorus is recognizable when it comes back, but the rhythm, ornament or ending changed: a note lengthens, a syllable shifts, the tail opens up. Keep the head/hook recognizable and change the tail, ornament, cadence or ending; do not write a different tune for the returning stanza.",
       "not_copy": "Do not copy the notes or rhythm cells. SheetSage2 transcription; behavior only.",
-      "question": "Which phrase returns, and what changed in the return? The listener should recognize it came from before, not hear a copy.",
+      "question": "Which phrase returns, what stays recognizable in its head, and what changes in its tail, ornament or cadence? The listener should recognize it came from before, not hear a copy or a different tune.",
       "kind": "dataset"
     },
     {
@@ -151,7 +151,7 @@
         }
       ],
       "source": "dataset row 2 verse 1 bars 7-9; SheetSage2 transcription; note length is a behavioral observation, not a pitch authority",
-      "notice": "Short values carry the syllables and keep the line moving; a held block on every word makes the voice heavy. The dataset median vocal note is about 0.26 s, and the reference-style motion is about 1.85 notes per second; these are observations, not targets.",
+      "notice": "Short values carry the syllables and keep the line moving; a held block on every word makes the voice heavy. Use quarter-beat or half-beat values where the words move, and save longer values for a deliberate cadence. The dataset median vocal note is about 0.26 s, and the reference-style motion is about 1.85 notes per second; these are observations, not targets.",
       "not_copy": "Do not copy the notes or chase a notes-per-second number; never add notes to raise a melisma count. SheetSage2 transcription; behavior only.",
       "question": "Which syllables get short values, and where is the motion rather than a held block?",
       "kind": "dataset"
@@ -183,7 +183,7 @@
         }
       ],
       "source": "verified reference y ajam_f9cb7bf5.abc, verse opening; direction not template, key spelling/ending may be transcription noise",
-      "notice": "Repeated A is followed by a leap to D, then a held note and a rest answered by the instrument. The line does not only walk step by step.",
+      "notice": "Repeated A is followed by a leap to D, then a held note and a rest answered by the instrument. Speak on a pitch, repeat it for emphasis, then jump; a line that only walks by steps has no rhetorical punch. The line does not only walk step by step.",
       "not_copy": "Do not copy the notes, key spelling or meter artifacts; this is a direction, not a template. SheetSage2 transcription; behavior only.",
       "question": "Where does the line speak on a pitch, repeat it, or jump instead of only walking the scale?",
       "kind": "reference"

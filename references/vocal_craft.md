@@ -77,6 +77,23 @@ them. None is a required template, and none sets a bar count for the song.
 bar rhythms that fit each sung bar's syllable count (2/4 and 4/4); it writes
 only the printed menu unless `-o` is given. Both are optional.
 
+### Phrase review: hook first, then vary the tail
+
+The melody mirror is `author_fill.py --check`. It prints `[phrase review]`
+after validating the cells (report only, exit 0):
+
+- within-line moves: repeated note, step and leap shares, plus big leaps;
+- `step-walk` lines: at least five notes, no repeated note and no leap of five
+  semitones or more;
+- returning lyric pairs: positional pitch similarity, with pairs below `0.35`
+  flagged `return changed too far; keep the hook, vary the tail`.
+
+Write the small hook before filling every line. A short shape with a repeated
+note, a deliberate jump and a clear landing is easier to remember than a long
+walk through the scale. When a lyric line returns, keep its opening/head
+recognizable and change the tail, ornament or cadence. A different tune for
+the returning stanza breaks the memory point as surely as a photocopy.
+
 ## Gates and measures
 
 The gate policy is in `references/gates.md`; the craft measures are in
