@@ -189,7 +189,9 @@ inserts none. The model writes `melody.json`:
   equal quarter-beat units (remainder units go to earlier pitches; more pitches
   than grid units fails). A cell may cover the line's bars or a divisor of
   them. `author_fill.py --check` runs the same checks and prints one line per
-  line/bar without writing `fill.json`; run it before the real write. A rest
+  line/bar without writing `fill.json`, after a report-only `[phrase review]`
+  block (within-line repeat/step/leap shares, step-walk lines, and pitch
+  similarity for returning lyric lines); run it before the real write. A rest
   with no room fails naming the line and bar and leaves `fill.json` untouched.
   A mismatch names the line, bar and required count; fix your cell or line map
   and rerun. `--breath` and line-plan application are legacy for
@@ -226,11 +228,13 @@ Write `ins.json` (`schema: "ins/2"`) after `author_fill.py`:
              "rest_bars": [12]}}}
 ```
 
-- `cells` is a map of at least two named cells; each cell is one or two bar
-  strings of `degree:beats` tokens (or `r:<beats>` rests). For full-bar
+- `cells` is a map of at least two named cells; each cell is **one to eight
+  bar strings** of `degree:beats` tokens (or `r:<beats>` rests). For full-bar
   placement every bar must sum to the meter's bar length and every degree must
-  be in the brief's maqam. A short cell may sum to less than one bar only when
-  used with `on: "vocal_gaps"`.
+  be in the brief's maqam. An 8-bar cell with `on: "all"` and density 4 fills
+  an 8-bar interlude as one through-composed phrase; a ninth bar is refused
+  naming the eight-bar limit. A short cell may sum to less than one bar only
+  when used with `on: "vocal_gaps"`.
 - `sections` needs one entry for every skeleton section id. An entry is a rule
   or a non-empty list of rules. Each rule needs `cell` (a name from `cells`),
   `on`, and `density` (1-4: eligible bars in each four-bar block for
@@ -241,20 +245,27 @@ Write `ins.json` (`schema: "ins/2"`) after `author_fill.py`:
   the rest inside it. `vocal_gaps` reads the vocal column of `fill.json`, finds
   explicit rest spans inside sung bars, and places the short cell only inside
   one span with padding rests so the instrument bar sums; it never places an
-  instrument note over a sung syllable. A cell longer than the gap fails naming
-  section, line, bar, gap beats and cell beats; a section with no sung-bar rest
-  span fails naming the remedy (write explicit `r:<beats>` rests in the melody
-  cell or choose another `on` mode).
+  instrument note over a sung syllable. A `vocal_gaps` rule may add `gap_min`
+  and/or `gap_max` in positive beats: spans outside that range are skipped
+  before density selection, so a 1-beat cell can answer a 1-beat gap while a
+  0.5-beat gap stays silent or takes a shorter cell. Bounds on another `on`
+  mode are refused. A cell longer than the chosen gap fails naming section,
+  line, bar, gap beats and cell beats; a section with no eligible sung-bar rest
+  span fails naming the remedy (write explicit `r:<beats>` rests, widen the
+  bounds, or choose another `on` mode).
 - Old `ins/1` files are refused with one migration message naming `cells` and
   `ins/2`.
 - `write_ins.py` expands the cells into the selected bars, checks maqam
   degrees, full-bar sums or gap fit, every section covered and the final outro
   rest bar, then copies the previous fill to
   `16_work/history/fill.before_ins.json` and writes only the `ins` cells of
-  `fill.json`. It has no built-in pattern library and picks no default. A
-  missing file/section, unknown cell/key/mode, bad degree, bad sum, too-long
-  gap cell, non-rest final outro bar exits non-zero naming the section/bar and
-  writes nothing. It is idempotent.
+  `fill.json`. It prints an instrument summary at the end (active bars,
+  distinct bar strings, most repeated share, longest active run); `--dry-run`
+  prints the same summary after the placement lines, without writing. It has
+  no built-in pattern library and picks no default. A missing
+  file/section, unknown cell/key/mode, bad degree, bad sum, too-long gap cell,
+  non-rest final outro bar exits non-zero naming the section/bar and writes
+  nothing. It is idempotent.
 
 ## Audit
 

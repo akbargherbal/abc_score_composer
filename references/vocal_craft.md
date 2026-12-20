@@ -184,7 +184,15 @@ With the vocal cell `5:.5 b6:.5 r:1` in a 2/4 bar, `vocal_gaps` places the
 half-bar `answer` cell only inside the explicit one-beat rest span, pads the
 instrument bar with rests so it sums to 2 beats, and never writes a note over
 a sung syllable. If the cell is longer than the gap, `write_ins.py` stops and
-names the section, line, bar, gap beats and cell beats.
+names the section, line, bar, gap beats and cell beats. Add `gap_min` or
+`gap_max` (beats) to a `vocal_gaps` rule to skip gaps outside that range; a
+section with no eligible span fails naming the bounds.
+
+A cell can hold up to eight bars: `{"cell": "feature", "on": "all",
+"density": 4}` on an 8-bar interlude plays that whole phrase once instead of
+looping a two-bar cell. `write_ins.py` prints an instrument summary at the end
+(active bars, distinct bar strings, most repeated share, longest active run);
+use it to see a repeated answer before compiling.
 
 The inspector reports full-bar rest answers and in-bar gap answers separately
 (`full_bar_answer_ratio`, `in_bar_gap_answer_ratio`) plus `ins_under_vocal`;

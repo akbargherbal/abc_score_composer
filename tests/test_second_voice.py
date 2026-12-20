@@ -302,5 +302,130 @@ class SecondVoiceTests(unittest.TestCase):
                 self.assertEqual(before, after, label)
 
 
+    def test_eight_bar_cell_fills_an_interlude_and_nine_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            sk = load(os.path.join(song, "blueprint_skeleton.json"))
+            sk["sections"].insert(1, {
+                "id": "interlude_1", "kind": "interlude",
+                "bars": [{"meter": "4/4"} for _ in range(8)]})
+            dump(os.path.join(song, "blueprint_skeleton.json"), sk)
+            fill = load(os.path.join(song, "fill.json"))
+            fill["fill"]["interlude_1"] = [
+                ["rest", "rest", None, ""] for _ in range(8)]
+            dump(os.path.join(song, "fill.json"), fill)
+            long_cell = [
+                "1:1 b2:1 b3:1 4:1", "5:1 4:1 b3:1 b2:1",
+                "1:1 b2:1 b3:1 4:1", "5:1 4:1 b3:1 b2:1",
+                "b3:1 4:1 5:1 b6:1", "b7:1 b6:1 5:1 4:1",
+                "b3:1 b2:1 1:1 b2:1", "1:1 b2:1 b3:1 1:1",
+            ]
+            sections = {
+                "intro": [{"cell": "motif", "on": "all", "density": 4}],
+                "interlude_1": [{"cell": "long", "on": "all", "density": 4}],
+                "verse_1": [{"cell": "answer", "on": "line_ends", "density": 1}],
+                "outro": [{"cell": "motif", "on": "all", "density": 4,
+                           "rest_bars": [2]}],
+            }
+            write_spec(song, cells={"motif": MOTIF, "answer": ANSWER,
+                                    "long": long_cell},
+                       sections=sections)
+            p = run([WRITE_INS, "--song-dir", song])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            got = load(os.path.join(song, "fill.json"))["fill"]["interlude_1"]
+            self.assertEqual([row[1] for row in got], long_cell)
+            # A ninth bar is refused with a named limit and writes nothing.
+            spec = write_spec(song, cells={"motif": MOTIF, "answer": ANSWER,
+                                           "long": long_cell + [long_cell[0]]},
+                              sections=sections)
+            before = open(os.path.join(song, "fill.json"),
+                          encoding="utf-8").read()
+            p = run([WRITE_INS, "--song-dir", song])
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("at most eight", p.stderr)
+            self.assertIn("long", p.stderr)
+            self.assertEqual(open(os.path.join(song, "fill.json"),
+                                  encoding="utf-8").read(), before)
+
+    def test_vocal_gaps_gap_min_and_gap_max_choose_by_length(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            fill = load(os.path.join(song, "fill.json"))
+            # bar 1: one-beat note then a 3-beat gap; bar 2: 3-beat note,
+            # then a 1-beat gap.
+            fill["fill"]["verse_1"] = [
+                ["1:1 r:3", "rest", None, "@verse_1.L1:1-2"],
+                ["1:3 r:1", "rest", None, "@verse_1.L1:3-4"],
+            ]
+            dump(os.path.join(song, "fill.json"), fill)
+            two_beat = ["5:1 b6:.5 5:.5"]
+            sections = {
+                "intro": [{"cell": "motif", "on": "all", "density": 4}],
+                "verse_1": [{"cell": "two", "on": "vocal_gaps", "density": 2,
+                             "gap_min": 2}],
+                "outro": [{"cell": "motif", "on": "all", "density": 4,
+                           "rest_bars": [2]}],
+            }
+            write_spec(song, cells={"motif": MOTIF, "turn": TURN,
+                                    "two": two_beat},
+                       sections=sections)
+            p = run([WRITE_INS, "--song-dir", song])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            got = load(os.path.join(song, "fill.json"))["fill"]["verse_1"]
+            self.assertEqual(got[0][1], "r:1 " + two_beat[0] + " r:1")
+            self.assertEqual(got[1][1], "rest")
+            # gap_max keeps only the one-beat gap and the one-beat cell fits.
+            sections["verse_1"] = [{"cell": "short", "on": "vocal_gaps",
+                                    "density": 2, "gap_max": 1}]
+            write_spec(song, cells={"motif": MOTIF, "turn": TURN,
+                                    "two": two_beat,
+                                    "short": ["5:.5 b6:.5"]},
+                       sections=sections)
+            p = run([WRITE_INS, "--song-dir", song])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            got = load(os.path.join(song, "fill.json"))["fill"]["verse_1"]
+            self.assertEqual(got[0][1], "rest")
+            self.assertEqual(got[1][1], "r:3 5:.5 b6:.5")
+            # No gap in range is a named error and writes nothing.
+            sections["verse_1"] = [{"cell": "short", "on": "vocal_gaps",
+                                    "density": 2, "gap_min": 4}]
+            write_spec(song, cells={"motif": MOTIF, "turn": TURN,
+                                    "two": two_beat,
+                                    "short": ["5:.5 b6:.5"]},
+                       sections=sections)
+            before = open(os.path.join(song, "fill.json"),
+                          encoding="utf-8").read()
+            p = run([WRITE_INS, "--song-dir", song])
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("verse_1", p.stderr)
+            self.assertIn("gap_min 4", p.stderr)
+            self.assertEqual(open(os.path.join(song, "fill.json"),
+                                  encoding="utf-8").read(), before)
+            # gap_min/gap_max are only for vocal_gaps.
+            sections["verse_1"] = [{"cell": "short", "on": "all",
+                                    "density": 1, "gap_min": 1}]
+            write_spec(song, cells={"motif": MOTIF, "turn": TURN,
+                                    "short": ["5:.5 b6:.5"]},
+                       sections=sections)
+            p = run([WRITE_INS, "--song-dir", song])
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("only accepted with on 'vocal_gaps'", p.stderr)
+
+    def test_write_ins_prints_an_instrument_repetition_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_song(tmp)
+            write_spec(song)
+            p = run([WRITE_INS, "--song-dir", song, "--dry-run"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn("[dry-run] instrument summary: 4 active bar(s), "
+                          "3 distinct bar string(s)", p.stdout)
+            self.assertIn("longest active run 2 bar(s)", p.stdout)
+            p = run([WRITE_INS, "--song-dir", song])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn("[ins] instrument summary: 4 active bar(s), "
+                          "3 distinct bar string(s)", p.stdout)
+            self.assertIn("most repeated 2 (50%)", p.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

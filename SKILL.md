@@ -127,9 +127,13 @@ Every song lives in one folder. Run the steps in order.
    Run `craft_cards.py show second_voice_character`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
    Write `ins.json` (`schema: "ins/2"`): `cells` map of at least two named
-   cells and `sections` rules per skeleton section (`cell`, `on`: `all`,
-   `instrumental`, `line_ends`, `line_heads`, `none`, `vocal_gaps`; `density`
-   1–4; optional `rest_bars`). Run:
+   cells (each one to eight bars) and `sections` rules per skeleton section
+   (`cell`, `on`: `all`, `instrumental`, `line_ends`, `line_heads`, `none`,
+   `vocal_gaps`; `density` 1–4; optional `rest_bars`; for `vocal_gaps`,
+   optional `gap_min`/`gap_max` beats to choose gaps by length). Run
+   `write_ins.py --dry-run` first to see placement and the instrument
+   repetition summary (active bars, distinct bar strings, most repeated
+   share). Run:
 
    ```bash
    python3 <skill>/scripts/write_ins.py --song-dir <song-dir>

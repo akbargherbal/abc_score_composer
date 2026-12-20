@@ -141,10 +141,12 @@ in the rhythm cell where the line should breathe or end; `author_fill.py`
 checks they fit the bar. A rest with no room fails naming the line and bar, and
 leaves the previous fill untouched. `--breath` and `line_plan` application
 remain legacy only for the `--legacy-lines` override. The second voice is
-`ins.json` (`schema: ins/2`): named `cells` map (at least two) and section
-rules; see `references/arrangement.md`. `line_ends` means the whole last sung
-bar; `vocal_gaps` answers inside a real explicit rest span and never over a
-sung syllable.
+`ins.json` (`schema: ins/2`): named `cells` map (at least two), each cell one
+to eight bars, and section rules; see `references/arrangement.md`. `line_ends`
+means the whole last sung bar; `vocal_gaps` answers inside a real explicit rest
+span and never over a sung syllable, with optional `gap_min`/`gap_max` beats
+to select spans by length. `write_ins.py` ends with an instrument repetition
+summary on both a real run and `--dry-run`.
 
 ## 4. Key, octave and range
 
