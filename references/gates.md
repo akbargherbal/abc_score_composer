@@ -95,9 +95,9 @@ zip. The slot lists live in `references/package.md`.
 
 After compile, validate and audit, the composer may read the compact report and
 audit observations and write a short plain note in `16_work/revision.md`
-(what it saw, what it changed, what it left alone and why), then rerun affected
-tools within the three-pass limit. The note is optional and never blocks packaging;
-no report row is a repair order.
+(what it saw, what it changed, what it left alone and why). Rerun affected tools
+only for hard mechanical errors; do not re-edit notes to raise a numeric row.
+The note is optional and never blocks packaging; no report row is a repair order.
 
 `--allow-craft` and `--require-craft` are accepted as no-ops for old callers
 and print one deprecation line. They do not change the result.

@@ -108,8 +108,10 @@ folder, `report.json`, `16_work/craft_decisions.json` and the brief/choices as
 needed. Writes one short Markdown page, `judge.md`, beside `out.zip` and outside
 the sealed zip, with separate **Compliance**, **Craft / generic tells** and
 **Ear / render** sections, bar/line references and `score fact` / `likely ear` /
-`needs ear` tags, and at most three listening checks. It offers no overall
-score, grade, gate or target and no composer note. Card: `agents/judge.md`;
+`needs ear` tags, at most three listening checks, and states its `**Review mode:** independent`
+when the separate subagent writes it (single-agent hosts write
+`self-review (same agent)`). It offers no overall score, grade, gate or target
+and no composer note. Card: `agents/judge.md`;
 rules: `references/judge.md`. A missing or failed judge page never blocks
 delivery or `done`.
 

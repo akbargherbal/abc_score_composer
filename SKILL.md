@@ -1,6 +1,6 @@
 ---
 name: abc-score-writer
-version: "0.3.16"
+version: "0.3.17"
 description: >-
   Compose a two-voice Arabic song from lyrics. The model chooses form,
   melody, rhythm and second voice; Python counts, formats and checks

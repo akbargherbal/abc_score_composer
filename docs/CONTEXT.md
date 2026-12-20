@@ -3,41 +3,29 @@
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.16 is
+## What 0.3.17 is
 
-The tools count, expand, format and check; the model writes the small creative
-choices; the independent read-only judge writes one owner page after
-packaging. The default delivery loop goes from the saved lyrics to `out.zip`
-using one compact `report.json`: `arrange.py options` computes the fit table
-from the poem's own section and line map and the model writes
-`arrangement.json` (form, tempo, per-line `line_bars` maps, trade) for
-`arrange.py apply`; meter is required and 2/4 is as normal as 4/4; the owner
-maximum is the one hard clock ceiling, tracked once in `budget.json` and copied
-to the brief, with the lyric window informational. `sketch_melody.py` prints
-melody options and the short craft cards; `arrange.py options` and
-`SKILL.md` point to the meter/tempo, chorus-lift and second-voice cards. The
-model writes `melody.json` (`melody/2` pitches, named rhythm cells, explicit
-rests) and `ins.json` (`ins/2` named cells, section rules and `vocal_gaps`
-answers) for `write_ins.py`, and records card answers or departure reasons in
-`16_work/craft_decisions.json`; cards are expected craft standards, not gates
-or templates. `check-brief` checks the source style ledger, schedule and
-anchors mechanically and `package_out.py` always runs it. `audit_score.py`
-reports HARD rows and an `OBSERVATIONS (not targets)` block with no pass
-certificate; the four style behavior keys are observation-only, with no
-default number and no `below` verdict. Mechanical repairs cover verbatim words
-and `Lyrics:` tags, `paper.md` row recovery, `corpus_use.py init`, one clock
-including the 1.0 s audit margin, named missing-maqam and budget messages,
-fixed menu construction and step-local contract keys. The independent judge
-runs automatically after verify, writes `judge.md` beside `out.zip` and never
-inside the zip, and never blocks delivery or `done`; it has no numeric score,
-grade, gate or target, and its Compliance, Craft and Ear sections stay
-separate. Delivery integrity is mechanical: verbatim `input.txt`, history
-copies under `16_work/history/`, section ids kept in runtime ABC comments, and
-`song_state.py verify` re-hashes every zip member and report. One optional
-plain composer review note (`16_work/revision.md`) sits before packaging. The
-full-review paper artifacts remain opt-in. There are no default targets, no
-default chords, no hidden creative defaults and no taste, similarity or corpus
-gate. The plan is `docs/PLAN_0.3.16.md`.
+0.3.17 puts the contracts, dry runs, cards and short examples where the
+composer decides. `craft_cards.py init` creates the record with all eight empty
+cards, the cards are shown and answered before writing, and `package_out.py`
+checks only JSON syntax and list shape of an existing record. `author_fill.py
+--check` validates `melody.json` counts and bar sums without writing;
+`sketch_melody.py` groups the scan's H/L prosody weights by bar box (memory
+only, never a target) and can print two labeled `major-like` seed phrases;
+`rhythm_menu.py` is named as optional raw material. `arrange.py options` adds
+`poem_breath` (one priced `tail_bars: 1` full-bar vocal rest per long
+verse/chorus); `write_ins.py --dry-run` previews second-voice placement.
+The owner maximum remains the one hard clock ceiling, tracked once in
+`budget.json` and copied to the brief, with the lyric window informational.
+`report.json` carries `style_audit` beside measured behavior and
+`style_audit_summary`; the composer card prints counts without threshold
+numbers. `arrange.py apply` stops with a named error when `--engine` is not
+the skill folder. Compile, validate and audit report both `bars` (musical,
+after trimming the native stop bar) and `file_bars` (written bars). Every
+`judge.md` states `**Review mode:** independent` or `self-review (same agent)`;
+`song_state.py judge --mode` records the mode when known. No taste gate, no
+new numeric target and no change to the report-only policy. The plan is
+`docs/PLAN_0.3.17.md`.
 
 ## The two failures this skill is fixing
 
@@ -96,12 +84,14 @@ the model writes `arrangement.json`; `arrange.py apply` validates it and builds
 `form_plan.json`, `budget.json`, `intake.json` and `blueprint_skeleton.json`
 with the same map and history snapshots (with `--default-form` as the
 literal-tag fallback). `sketch_melody.py` prints melody cards pointing to
-`assets/craft_cards.json` and writes no file; the model writes `melody.json`
+`assets/craft_cards.json`, breath opportunities and prosody weights (memory
+only) and writes no file; the model writes `melody.json`
 (`melody/2`: pitches, named rhythm cells, explicit rests) and records card
-answers or departure reasons in `16_work/craft_decisions.json`. `author_fill.py`
-expands and checks it; the model writes `ins.json` (`ins/2`: named cells,
-section rules, `vocal_gaps`); `write_ins.py` expands and checks the second
-voice and saves the previous fill under `16_work/history/`; the compiler and
+answers or departure reasons in `16_work/craft_decisions.json`. `author_fill.py --check`
+validates it without writing, then `author_fill.py` expands it; the model writes
+`ins.json` (`ins/2`: named cells, section rules, `vocal_gaps`);
+`write_ins.py --dry-run` previews placement, then `write_ins.py` expands and
+checks the second voice and saves the previous fill under `16_work/history/`; the compiler and
 inspector write `song.abc`, its validation copy and the compact `report.json`
 with leap locations, `behavior` and observation rows; the audit prints HARD
 rows and `OBSERVATIONS (not targets)` plain numbers (the full-bar and in-bar
@@ -224,6 +214,7 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived beside the 0.2.x log:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.16.md`; `docs/PLAN_0.3.14.md` records the 0.3.14/0.3.15
-repair, and earlier plans are archived. Live decisions are in
+`docs/PLAN_0.3.17.md`; `docs/PLAN_0.3.16.md` records 0.3.16,
+`docs/PLAN_0.3.14.md` records the 0.3.14/0.3.15 repair, and earlier plans are
+archived. Live decisions are in
 `docs/DECISIONS.md`.

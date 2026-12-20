@@ -202,8 +202,9 @@ treat `TARGET edited`, `DURATION` and the rest as reports for the review.
 After compile, validate and audit, the composer may read the compact report and
 these observations and write an optional plain `16_work/revision.md`: what it
 saw, what it changed in `melody.json` or `ins.json`, and what it left alone and
-why. It reruns affected tools within the three-pass limit; the note never
-blocks packaging and no report row is a required repair.
+why. It reruns affected tools only for hard mechanical errors, never to raise
+a numeric row; the note never blocks packaging and no report row is a required
+repair.
 
 ## Sanctioned overrides
 
@@ -221,7 +222,7 @@ Everything else is a normal fill or skeleton edit. A hard error is never
 accepted away.
 
 
-## Craft cards and the decision record (0.3.16)
+## Craft cards and the decision record (0.3.17)
 
 The short pattern cards live in `assets/craft_cards.json` and print with
 `craft_cards.py show <id>` (sketch_melody prints the melody cards; SKILL.md

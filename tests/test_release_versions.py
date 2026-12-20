@@ -29,5 +29,16 @@ class ReleaseVersionTest(unittest.TestCase):
             self.assertIn(phrase, low, phrase)
 
 
+    def test_0317_changelog_names_the_change_and_policy(self):
+        with open(os.path.join(BASE, "CHANGELOG.md"), encoding="utf-8") as f:
+            text = f.read()
+        entry = text.split("## 0.3.17", 1)[1].split("\n## ", 1)[0]
+        low = " ".join(entry.lower().split())
+        for phrase in ("dry run", "craft record", "poem_breath", "prosody",
+                       "style_audit", "self-review", "no new numeric target",
+                       "no taste", "runtime bundle", "source archive"):
+            self.assertIn(phrase, low, phrase)
+
+
 if __name__ == "__main__":
     unittest.main()

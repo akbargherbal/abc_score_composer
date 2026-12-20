@@ -167,6 +167,12 @@ def build_pipeline(tmp):
     assert p.returncode == 0, p.stdout + p.stderr
     form = load(os.path.join(song, "form_plan.json"))
     assert 5 in set(form["line_bars"].values()), form["line_bars"]
+    p = run([os.path.join(SCRIPTS, "craft_cards.py"), "init",
+             "--song-dir", song])
+    assert p.returncode == 0, p.stdout + p.stderr
+    cards_record = load(os.path.join(song, "16_work",
+                                     "craft_decisions.json"))
+    assert len(cards_record["answers"]) == 8
     p = run([os.path.join(SCRIPTS, "craft_cards.py"), "show",
              "breath_and_answer", "second_voice_character",
              "meter_tempo_choice", "small_chorus_lift"])
@@ -179,6 +185,11 @@ def build_pipeline(tmp):
     assert "CRAFT CARD breath_and_answer" not in p.stdout
     assert "CRAFT CARD bar_rhythm" in p.stdout
     assert "CRAFT CARD second_voice_character" not in p.stdout
+    assert "weights:" in p.stdout and "memory only; not a target" in p.stdout
+    p = run([os.path.join(SCRIPTS, "sketch_melody.py"),
+             "--song-dir", song, "--seeds"])
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "not a template" in p.stdout
     decisions = {
         "answers": [
             {"card": "breath_and_answer",
@@ -226,6 +237,13 @@ def build_pipeline(tmp):
     p = run([os.path.join(SCRIPTS, "author_fill.py"),
              "--skeleton", os.path.join(song, "blueprint_skeleton.json"),
              "--melody", os.path.join(song, "melody.json"),
+             "--intake", os.path.join(song, "intake.json"), "--check"])
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "no file written" in p.stdout
+    assert not os.path.exists(os.path.join(song, "fill.json"))
+    p = run([os.path.join(SCRIPTS, "author_fill.py"),
+             "--skeleton", os.path.join(song, "blueprint_skeleton.json"),
+             "--melody", os.path.join(song, "melody.json"),
              "--intake", os.path.join(song, "intake.json"),
              "--out", os.path.join(song, "fill.json")])
     assert p.returncode == 0, p.stdout + p.stderr
@@ -262,6 +280,12 @@ def build_pipeline(tmp):
         },
         "sections": ins_sections,
     })
+    before_ins = open(os.path.join(song, "fill.json"), encoding="utf-8").read()
+    p = run([os.path.join(SCRIPTS, "write_ins.py"), "--song-dir", song,
+             "--dry-run"])
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "[dry-run] no file written" in p.stdout
+    assert open(os.path.join(song, "fill.json"), encoding="utf-8").read() == before_ins
     p = run([os.path.join(SCRIPTS, "write_ins.py"), "--song-dir", song])
     assert p.returncode == 0, p.stdout + p.stderr
     p = run([os.path.join(SCRIPTS, "compile_abc.py"),
@@ -359,6 +383,9 @@ def build_pipeline(tmp):
     status = load(os.path.join(song, "status.json"))
     return {
         "bars": report["bars"],
+        "file_bars": report.get("file_bars"),
+        "style_audit_rows": len(report.get("style_audit") or []),
+        "judge_mode": status.get("judge", {}).get("judge_mode"),
         "seconds": report["duration"]["actual_seconds"],
         "file_seconds": report["duration"].get("file_seconds"),
         "lines": report["lines"]["score"],
@@ -402,6 +429,21 @@ def test_deterministic_acceptance_0316():
         assert got["call_response_breakdown"]["full_bar_rest_count"] > 0
         assert got["call_response_breakdown"]["full_bar_rest_answered"] > 0
         assert got["behavior"]["distinct_bar_rhythms"] >= 1
+        assert got["tampered_fails"] is True
+
+
+def test_deterministic_acceptance_0317():
+    with tempfile.TemporaryDirectory() as tmp:
+        got = build_pipeline(tmp)
+        assert got["bars"] > 100
+        assert got["file_bars"] == got["bars"] + 1
+        assert got["style_audit_rows"] >= 1
+        assert got["lines"] == 28 and got["syllables"] == 385
+        assert got["seconds"] <= 300
+        assert got["judge_status"]["outcome"] == "ok"
+        assert got["judge_mode"] == "self-review"
+        assert got["done_state"] == "done"
+        assert got["judge_in_zip"] is False
         assert got["tampered_fails"] is True
 
 

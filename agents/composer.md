@@ -70,9 +70,12 @@ or input.
    integer `line_bars` is refused. If any line is below its scan floor add
    `"trade": {"kind": "shorter_line", "reason": "...", "line_bars": {...},
    "cost": {"beats_per_syllable": ...}}` naming each cut line and its cost.
-   Run `craft_cards.py show meter_tempo_choice small_chorus_lift` and record
-   answers or one departure reason in `16_work/craft_decisions.json`.
-   Then run `arrange.py apply --song-dir <song-dir> --engine <skill>`. It
+   Run `craft_cards.py init <song-dir>`, then `craft_cards.py show
+   meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
+   `16_work/craft_decisions.json` before writing or give one departure reason.
+   `arrangement_options.json` also offers `poem_breath` (one priced full-bar
+   vocal rest per long verse/chorus). Then run `arrange.py apply --song-dir
+   <song-dir> --engine <skill-folder>`. It
    validates your choice, re-tags only `lyrics_working.txt`, writes
    `form_plan.json` with the same `line_bars` map, `budget.json`, `intake.json`
    and `blueprint_skeleton.json`, records the tempo and any shorter-line trade,
@@ -86,10 +89,14 @@ or input.
    `lyrics_working.txt` if layout changes. Run `sketch_melody.py --song-dir
    <song-dir>` for the options and craft cards; it writes no `melody.json`.
    The card shows breath opportunities by default (word boundary, bar and
-   beats that fit), one current `melody/2` cell with an explicit `r:<beats>`
-   rest, returned-line advice and the melody craft cards. Answer the cards or
-   write one departure reason in `16_work/craft_decisions.json`; the cards are
-   expected standards, not gates or note templates. Write `melody.json`
+   beats that fit), prosody H/L weights by bar box (memory only, not a target),
+   one current `melody/2` cell with an explicit `r:<beats>` rest, returned-line
+   advice and the melody craft cards. Answer the cards in
+   `16_work/craft_decisions.json` before writing; they are expected standards,
+   not gates or note templates. Optional raw material:
+   `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
+   `sketch_melody.py --song-dir <song-dir> --seeds` (copy, bend or ignore).
+   Write `melody.json`
    (`schema: "melody/2"`) yourself:
    named `rhythm_cells` with explicit durations and `r:<beats>` rests/breaths,
    and per line one pitch per scanned syllable (a nested list is a melisma)
@@ -97,10 +104,12 @@ or input.
    length, breath or ending; the scan `line_plan` is advice, not an automatic
    rest source. Write a rest explicitly where the words need one. When a lyric
    line returns, vary its register, rhythm, ending or second-voice answer.
-5. **Fill, write the second voice and compile.** Run `author_fill.py
-   --skeleton ... --melody ... --intake ... --out fill.json`; it expands your
-   cells, checks the count against sung pitch groups and bar sums, inserts no
-   rest of its own, and writes `@line:a-b`. Run
+5. **Fill, write the second voice and compile.** Run `author_fill.py --check`
+   with the same `--skeleton`, `--melody` and `--intake`; fix named counts
+   before writing. Then run `author_fill.py --skeleton ... --melody ...
+   --intake ... --out fill.json`; it expands your cells, checks the count
+   against sung pitch groups and bar sums, inserts no rest of its own, and
+   writes `@line:a-b`. Run
    `craft_cards.py show second_voice_character` and record its answer or one
    departure reason in `16_work/craft_decisions.json`. Write `ins.json` (`schema:
    "ins/2"`) for the second voice: a `cells` map of at least two named cells
@@ -110,26 +119,29 @@ or input.
    `line_ends` (the whole last sung bar), `line_heads`, `none` or
    `vocal_gaps` (answers inside an explicit rest span in a sung vocal bar;
    never over a sung syllable). There are no built-in patterns. Then run
-   `write_ins.py --song-dir <song-dir>`; it expands and checks the instrument
-   cells and saves the previous fill under `16_work/history/`. Then run
+   `write_ins.py --song-dir <song-dir> --dry-run` to preview rule placement,
+   then `write_ins.py --song-dir <song-dir>`; it expands and checks the
+   instrument cells and saves the previous fill under `16_work/history/`. Then run
    `compile_abc.py ... --strict`.
 6. **Inspect, audit and revise.** Run `validate_and_inspect.py song.abc
    --report song.report.json --validation song.validation.abc --strict` to
-   write the compact `report.json` (including leap locations and observation
-   rows). Run `audit_score.py song.abc --max-seconds ... --maqam ... --brief
+   write the compact `report.json` (including leap locations, observation rows,
+   `bars`/`file_bars` and `style_audit`). Run `audit_score.py song.abc --max-seconds ... --maqam ... --brief
    brief.json`: fix any HARD row (duration, maqam, tonic); `OBSERVATIONS (not
    targets)` rows are observations, not targets or repair orders. Fix every
    mechanical error in `references/gates.md`; craft, behavior and style rows
-   are reports. Do not add notes to raise a melisma number. Recompile the
-   smallest named bar or phrase, up to three passes.
+   are reports. Do not re-edit notes to raise a numeric row. Recompile the
+   smallest named bar or phrase for hard errors only.
 7. **Review before package.** Read the compact report and audit observations:
    leaps and suspected octave slips, inner/full-bar rests, repeated lyric-line
    pairs, second-voice cells and interlude blocks, honest `call_response`,
    craft and style rows. Write an optional short plain note
    `16_work/revision.md` saying what you saw, what you changed in `melody.json`
-   or `ins.json`, and what you left alone and why. If changed, rerun the
-   affected tools within the three-pass limit. The note never blocks packaging
-   and no report row is a gate.
+   or `ins.json`, and what you left alone and why. Rerun affected tools for
+   hard errors only; do not chase a numeric row. The note never blocks packaging
+   and no report row is a gate. `style_audit` is a mirror for the
+   owner and judge; report honest `adapted`/`dropped` rows rather than marking
+   `kept` to pass the coverage gate.
 8. **Package.** Run `corpus_use.py init <song-dir>` to write
    `provenance.json` (`[]` when nothing was reused; `import`/`record --out`
    appends receipts). Then run

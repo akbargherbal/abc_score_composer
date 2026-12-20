@@ -1,5 +1,78 @@
 # Changelog
 
+## 0.3.17
+
+**Decisions at the step, a priced breath, honest records.** This release moves
+the contracts, dry-run checks, cards and short examples to the moment of
+decision, prices a full-bar vocal rest in the form choice, makes the craft
+record and style claims honest mirrors for the judge, and labels a self-written
+judge page as a self-review. No taste gate, no new numeric target and no change
+to the report-only policy; passing mechanics is not acceptance.
+
+### Contracts, dry runs and counting truth
+
+- `author_fill.py --check` validates `melody.json` counts, bar sums, cells and
+  rest fit and writes no file; documents the melisma equal-split and cell-bar
+  rules. Step commands use owner placeholders instead of fixed tempo ranges.
+- `--engine` is the skill folder containing `scripts/`; `arrange.py apply`
+  stops with one named error on a wrong path.
+- Compile, validate and audit report both `bars` and `file_bars`; the compact
+  report carries both. `craft_cards.py` labels print one `before`, not two.
+
+### Cards, record, breath and examples
+
+- `craft_cards.py init --song-dir` creates all eight empty card slots; the
+  breath card is shown before arrangement, melody cards before `melody.json`
+  and `second_voice_character` before `ins.json`. `package_out.py` checks only
+  JSON syntax and list shape of an existing `16_work/craft_decisions.json`;
+  missing answers and reasons are never gates.
+- `arrange.py options --form poem_breath` prices one `tail_bars: 1` full-bar
+  vocal rest per long verse/chorus and shows `breath_bars`; `tail_bars` reaches
+  the form plan and skeleton. The composer may use it, write `r:<beats>`, or
+  choose another form with a written reason.
+- `sketch_melody.py` groups H/L prosody weights by bar box (memory only, no
+  score or target), `--seeds` prints up to two labeled `major-like` phrases
+  with the transcription caveat, and `rhythm_menu.py` is named at the melody
+  step. `references/vocal_craft.md` adds short behavior examples (rest,
+  dotted value, syncopation, changed return, Ajam phrase shape).
+- `write_ins.py --dry-run` prints per-section rule placement and whether each
+  bar is vocal-silent or a vocal gap, writing nothing.
+
+### Honest style mirror and owner-facing numbers
+
+- `report.json` adds `style_audit` (each `style_terms` row beside measured
+  `melisma_rate`, `chorus_lift`, `call_response` ratios and `ins_under_vocal`,
+  with `claim_note: "kept_non_notatable"` for a kept word two voices cannot
+  carry) and `style_audit_summary`. `check-brief --require-style` still covers
+  every `style.txt` phrase; honest `adapted`/`dropped` rows are documented as
+  normal and never a reason to mark `kept`.
+- The default composer card prints measured counts without threshold/target
+  parentheticals; JSON keeps the detailed rows. Metrics thresholds are marked
+  owner/judge mirrors, not composer writing goals, and the SKILL review step
+  removes the three-pass number chase.
+
+### Judge mode and compare honesty
+
+- Every `judge.md` states `**Review mode:** independent` (separate judge
+  subagent) or `self-review (same agent)` (single-agent/claude.ai host); the
+  single-agent SKILL never calls its page independent.
+- `song_state.py judge --mode independent|self-review` (or inferred from an
+  existing page) records `judge_mode` in `status.json` and `RUN.md`; missing or
+  failed judge pages still never block delivery or `done`. The `song` agent
+  passes `--mode independent` when it spawns the judge.
+- The judge reads `style_audit` and `16_work/craft_decisions.json`: missing,
+  malformed, unanswered or deliberately departed items are Compliance
+  observations, never rule breaks or gates; compare mode still requires a
+  verified same-song reference and says the comparison is void otherwise.
+
+### Release
+
+- `VERSION` and `SKILL.md` frontmatter are `0.3.17`; the runtime bundle
+  `.skill`, source archive `.zip`, claude.ai upload and template workspace are
+  rebuilt. Deterministic acceptance is in `docs/archive/E2E_0.3.17.md`; the
+  full suite is green twice without `abc2midi`. No taste gate, no new numeric
+  target and no change to the report-only policy.
+
 ## 0.3.16
 
 **Honest mechanics, craft standards and an independent judge.** This release
