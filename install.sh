@@ -59,6 +59,7 @@ ALLOWLIST=(
   scripts/build_rhythm_vocab.py
   scripts/compile_abc.py
   scripts/corpus_use.py
+  scripts/craft_cards.py
   scripts/craft_checks.py
   scripts/intake_lyrics.py
   scripts/line_plan.py

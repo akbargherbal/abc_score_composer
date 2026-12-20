@@ -16,6 +16,10 @@ Compose one sung bayt at a time, not a scale walked up and down. You write
 the small choices; Python owns counts, expansion and packaging. Never
 hand-write ABC or edit `song.abc`.
 
+Roles: the model chooses and explains the music; Python counts, budgets,
+formats and checks; the independent judge reports to the owner after
+packaging. Craft cards are expected standards, not gates or templates.
+
 <!-- environment:start -->
 The `song` agent owns the unattended run; this is the composer’s loop at
 `.opencode/skills/abc-score-writer`. Run scripts as
@@ -62,7 +66,9 @@ Every song lives in one folder. Run the steps in order.
      --tempo-min 90 --tempo-max 115 --max-seconds 300
    ```
 
-   Read `arrangement_options.json` (poem sections, per-line floors, tempos,
+   Run `craft_cards.py show meter_tempo_choice small_chorus_lift`; answer in
+   `16_work/craft_decisions.json` or write one departure reason. Read
+   `arrangement_options.json` (poem sections, per-line floors, tempos,
    prices), then write `arrangement.json`: `sections` (`id`, `name`, `kind`,
    `cue`, `lines` as `[first,last]` + `line_bars` map keyed by every line id,
    or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`,
@@ -88,7 +94,8 @@ Every song lives in one folder. Run the steps in order.
    advice; it writes no `melody.json`. Write `melody.json` (`schema:
    "melody/2"`): `rhythm_cells` map name -> cell string (one duration per sung
    pitch group, `|` between bars, `r:<beats>` rest; every bar sums to the
-   meter; a one-bar cell repeats when it fits); `lines` map line id ->
+   meter); each bar makes its own rhythm where the words allow and a returned
+   line changes something; `lines` map line id ->
    `{"rhythm": cell_name, "pitches": [...]}` with one pitch per scanned
    syllable (nested list = melisma). No `A`/`B`/`C` labels or default length,
    breath or ending. Vary a returned line’s register, rhythm, ending or answer.
@@ -105,7 +112,9 @@ Every song lives in one folder. Run the steps in order.
    `author_fill.py` expands your cells, checks duration counts against sung
    pitch groups and every bar sum, inserts no rest, and writes `@line:a-b`.
 
-   Write `ins.json` (`schema: "ins/2"`): `cells` map of at least two named
+   Run `craft_cards.py show second_voice_character`; answer in
+   `16_work/craft_decisions.json` or write one departure reason. Write
+   `ins.json` (`schema: "ins/2"`): `cells` map of at least two named
    cells (cell string or bar strings) and `sections` rules per skeleton
    section (`cell`, `on`: `all`, `instrumental`, `line_ends`, `line_heads`,
    `none`, `vocal_gaps`; `density` 1–4; optional `rest_bars` list). No

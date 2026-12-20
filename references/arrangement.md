@@ -144,8 +144,10 @@ inserts none. The model writes `melody.json`:
 
 - A cell is a bar-separated list of durations. Each duration is one sung pitch
   group, including a melisma group; `r:<beats>` is an explicit rest or breath.
-- A one-bar cell repeats across the line when it fits every bar; a multi-bar
-  cell needs the same number of bars or a divisor of the line's bars.
+- Each bar makes its own rhythm where the words allow; a returned phrase
+  changes something so the listener recognizes it without hearing a copy (a
+  deliberate repeat needs a written reason in `16_work/craft_decisions.json`);
+  a multi-bar cell needs the same number of bars or a divisor of the line's bars.
 - `author_fill.py` checks the pitch count against the intake syllables, the
   duration count against each bar's sung groups, and every bar sum. It inserts
   no rest, breath, ending or note length. A rest with no room fails naming the

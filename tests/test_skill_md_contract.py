@@ -148,6 +148,13 @@ class SkillMdContractTests(unittest.TestCase):
                        "rest_bars"):
             self.assertIn(phrase, loop, phrase)
 
+    def test_role_line_and_craft_cards_are_named(self):
+        for phrase in ("Roles:", "the model chooses", "counts, budgets",
+                       "independent judge", "Craft cards", "craft_decisions.json",
+                       "craft_cards.py show meter_tempo_choice",
+                       "craft_cards.py show second_voice_character"):
+            self.assertIn(phrase, self.text, phrase)
+
     def test_frontmatter_matches_VERSION(self):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
             version = f.read().strip()

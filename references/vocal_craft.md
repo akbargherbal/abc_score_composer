@@ -194,3 +194,26 @@ overrides inside it:
 
 Everything else is a normal fill or skeleton edit. A hard error is never
 accepted away.
+
+
+## Craft cards and the decision record (0.3.16)
+
+The short pattern cards live in `assets/craft_cards.json` and print with
+`craft_cards.py show <id>` (sketch_melody prints the melody cards; SKILL.md
+points to the meter/tempo and chorus-lift cards before arrangement.json and to
+`second_voice_character` before ins.json). Cards are expected craft standards,
+not gates or note templates: each gives a 2-4 bar behavioral witness, what to
+notice, what not to copy (SheetSage2 caveat), and one decision question.
+
+Write answers and departure reasons in `16_work/craft_decisions.json`:
+
+```json
+{"answers": [{"card": "breath_and_answer", "question": "...",
+              "answer": "...", "where": "verse_1 bar 4; melody.json"}],
+ "deviations": [{"card": "bar_rhythm", "reason": "the poem repeats its cell on purpose"}]}
+```
+
+No tool gates a missing card answer or a deviation; the independent judge
+reads this record and reports what is answered, missing or deliberately
+departed. Dataset witnesses are behavior only, never proof of maqam, key,
+meter or exact pitch.

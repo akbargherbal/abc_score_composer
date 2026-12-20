@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.16`
 Plan: `docs/PLAN_0.3.16.md`
-Last updated: 2026-12-19   Tests: 696 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
-Last: W4 honest observations and no inverted targets: call-response split into full-bar/in-bar ratios, behavior observation block in compact/verbose output, style behavior keys observation-only (no defaults/below), audit FEEL/reference bands removed, target_profile bands trimmed, 2/4 accepted and meter required in arrange.
-Next: W5 — craft cards, decision record, written reasons, breath and second voice.
+Last updated: 2026-12-20   Tests: 700 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
+Last: W5 craft cards and decision record: eight short cards in `assets/craft_cards.json` with SheetSage2 caveat and one question, `craft_cards.py show/list`, sketch_melody prints melody cards, SKILL role line and decision-record pointers, vocal_craft/arrangement wording, tests added.
+Next: W6 — independent judge and definition of done.
 
 The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 
@@ -15,7 +15,7 @@ The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 - [x] W2 tool truth: budget message, no silent maqam, real menu, contracts (M04, M06, M07, M08)
 - [x] W3 melody durations and one clock: M03, M09, key check
 - [x] W4 honest observations and no inverted targets: Q01, Q02, Q04, Q06, Q07, Q08, Q10
-- [ ] W5 craft cards, decision record, written reasons, breath and second voice
+- [x] W5 craft cards, decision record, written reasons, breath and second voice
 - [ ] W6 independent judge and definition of done
 - [ ] W7 documentation, examples and contracts sweep
 - [ ] W8 release build, deterministic acceptance, owner three-model rerun, tag `v0.3.16`

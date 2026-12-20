@@ -84,11 +84,24 @@ def main():
     boxes = line_boxes(skeleton)
     print("[melody] options only: no melody.json written. Write schema "
           "melody/2 yourself.")
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import craft_cards
+        by_id = {c["id"]: c for c in craft_cards.load_cards()["cards"]}
+        for cid in ("breath_and_answer", "bar_rhythm", "changed_return",
+                    "short_syllabic_values", "pitch_motion"):
+            if cid in by_id:
+                print(craft_cards.render(by_id[cid]))
+        print("Craft cards are expected standards; write answers or one "
+              "departure reason in 16_work/craft_decisions.json.")
+    except Exception as exc:
+        print(f"[melody] craft cards unavailable: {exc}")
     print("maqam %s: degrees %s (use + or - for higher/lower octave)"
           % (maqam, " ".join(MAQAM[maqam])))
     print("rhythm cell: durations for each sung pitch group, "
           "'|' between bars, r:<beats> for an explicit rest/breath; "
-          "a one-bar cell repeats across the line when it fits every bar")
+          "each bar makes its own rhythm where the words allow; a returned "
+          "line changes something (a repeat needs a written reason)")
     print('shape: {"schema":"melody/2","rhythm_cells":{'
           '"my_cell":"1 1/2 r:1/2 1 | 1 1/2 1/2 1"},'
           '"lines":{"line_id":{"rhythm":"my_cell","pitches":["1","b3"]}}}')
