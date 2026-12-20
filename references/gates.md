@@ -39,6 +39,16 @@ with the saved source. Tags, punctuation, line breaks and whitespace are free.
 The word sequence is not. A moved, added, dropped or changed word exits 1.
 A tashkeel-only difference names the word but exits 0.
 
+## Craft standards, judge advice and definition of done
+
+Mechanical gates block delivery. Craft cards (`assets/craft_cards.json`) are
+expected standards: the composer writes an answer or one departure reason in
+`16_work/craft_decisions.json`, but no tool gates a card answer or deviation.
+The judge page `judge.md` is read-only owner advice written after packaging,
+beside `out.zip` and outside the sealed zip; it offers no numeric score, grade
+or target, is never passed to the composer, and never blocks `package_out.py`,
+`verify` or `done`. Passing mechanics is not acceptance.
+
 ## Reports, not gates
 
 These are measured and printed. They never change `ok`, never fail `--strict`,
@@ -53,7 +63,9 @@ and never block a package:
   observations, full-bar rest answers and in-bar gap answers;
 - prosody weights, metre match and rhythm settings;
 - waivers. A recorded waiver is shown as a note; a missing waiver is never a
-  failure.
+  failure;
+- the judge page and card answers/deviations. They are owner-facing advice and
+  never change the package, `verify` or `done`.
 
 Craft rows use `pass` / `below` and keep their measured value and detail. A
 `below` row prints a number and a reason, never a repair order. The numbers

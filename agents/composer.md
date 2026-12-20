@@ -46,7 +46,9 @@ Read only the song folder and the installed skill. `brief.json` gives key,
 maqam, meter, tempo and the duration range; its `lines` say what the words must
 carry. Read `SKILL.md` for the default loop and `references/arrangement.md`
 when arranging, sketching or auditing. Never read `input.txt`, `style.txt`,
-`SEED` lines, p50s, target bands or the reviewer view.
+`SEED` lines, p50s, target bands or the reviewer view. Never read `judge.md`;
+the judge page is written for the owner after packaging, not a composer target
+or input.
 
 ## The default loop
 
@@ -150,4 +152,7 @@ parameters; the form plan owns form. The model composes; the tools measure.
 ## Hard gates
 
 Fix every gate named in `references/gates.md`. A report is a question, not an
-order. Do not invent a target. Do not hand-write ABC.
+order. Do not invent a target. Do not hand-write ABC. Mechanical gates block;
+craft cards are expected standards with an answer or written reason in
+`16_work/craft_decisions.json`, not gates. Passing mechanics is not acceptance.
+Craft rows, observations and the judge page are reports, never gates.

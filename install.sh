@@ -6,8 +6,8 @@
 # never reach a user's project.  The destination directory name is the skill
 # ID, so it is always "abc-score-writer".
 #
-# The three agents live beside the skill:
-#   .opencode/agents/{song,interpreter,composer}.md
+# The four agents live beside the skill:
+#   .opencode/agents/{song,interpreter,composer,judge}.md
 # They are copied one file at a time.  The installer never removes the agents
 # folder; other agents may live there.
 set -euo pipefail
@@ -28,6 +28,7 @@ ALLOWLIST=(
   references/package.md
   references/paper.md
   references/gates.md
+  references/judge.md
   references/style_targets.md
   references/arrangement.md
   assets/benchmark_profile.json
@@ -82,6 +83,7 @@ AGENT_FILES=(
   song.md
   interpreter.md
   composer.md
+  judge.md
 )
 
 AGENTS_BEGIN='<!-- abc-score-writer:begin (managed by install.sh; edits inside are replaced) -->'
@@ -146,10 +148,10 @@ Usage:
   --claude        Use the Claude Code skills folder instead of OpenCode's.
                   Agent files are OpenCode-only; this prints a warning.  The
                   claude.ai website uses the -claude.skill upload, not this.
-  --force         Replace a non-empty skill destination and overwrite the three
+  --force         Replace a non-empty skill destination and overwrite the four
                   named agent files.  Other agents are never removed.
   --smoke         Run the deployed-folder smoke check after copying, then
-                  validate the three agent files.
+                  validate the four agent files.
   --list          Print the skill files and the agent files, and copy nothing.
 EOF
 }

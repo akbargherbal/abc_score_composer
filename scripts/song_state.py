@@ -12,6 +12,7 @@ Commands:
     song_state.py attempt <song-dir> interpreter|composer
     song_state.py fail   <song-dir> --stage interpreter|composer --error "one line"
     song_state.py verify <song-dir> [--out-zip PATH]
+    song_state.py judge  <song-dir> [--outcome ok|failed|missing] [--path PATH] [--error "one line"]
     song_state.py done   <song-dir> [--out-zip PATH]
     song_state.py run-md <song-dir>
     song_state.py show   <song-dir> [--json]
@@ -32,6 +33,7 @@ from datetime import datetime, timezone
 STATUS = "status.json"
 RUN_MD = "RUN.md"
 STAGES = ("interpreter", "composer")
+JUDGE_OUTCOMES = ("ok", "failed", "missing")
 DELIVERY = ("song.abc", "report.json")
 FULL_REVIEW = ("song.abc", "report.json", "record.json", "read_back.json",
                "plan.json", "craft.json")
@@ -105,6 +107,7 @@ def cmd_start(args) -> int:
         "interpreter_session": None,
         "composer_session": None,
         "out_zip": None,
+        "judge": None,
         "error": None,
         "attempts": {"interpreter": 0, "composer": 0},
     }
@@ -143,6 +146,36 @@ def cmd_attempt(args) -> int:
     attempts[args.role] = int(attempts.get(args.role) or 0) + 1
     save_status(d, data)
     print(f"[run] attempts.{args.role}: {attempts[args.role]}")
+    return 0
+
+
+def cmd_judge(args) -> int:
+    """Record the post-package judge page outcome; never a delivery gate."""
+    d = song_dir(args.song_dir)
+    data = load_status(d)
+    outcome = args.outcome
+    if outcome is None:
+        page = os.path.join(d, "judge.md")
+        outcome = "ok" if os.path.isfile(page) and os.path.getsize(page) > 0 \
+            else "missing"
+    path = None
+    if outcome == "ok":
+        path = os.path.abspath(args.path or os.path.join(d, "judge.md"))
+    elif args.path:
+        path = os.path.abspath(args.path)
+    error = one_line(args.error) if args.error else None
+    data["judge"] = {
+        "outcome": outcome,
+        "path": path,
+        "error": error,
+        "at": now(),
+    }
+    save_status(d, data)
+    if outcome == "ok":
+        print(f"[run] judge: ok {path}")
+    else:
+        detail = f": {error}" if error else ""
+        print(f"[run] judge: {outcome}{detail}")
     return 0
 
 
@@ -307,12 +340,21 @@ def write_run_md(d: str, data: dict) -> str:
                                "read_back.md")
              if os.path.isfile(os.path.join(d, name))]
     out = data.get("out_zip") or "-"
+    judge = data.get("judge") or {}
+    if judge.get("outcome") == "ok":
+        judge_line = judge.get("path") or "ok"
+    elif judge.get("outcome"):
+        detail = f": {judge['error']}" if judge.get("error") else ""
+        judge_line = f"{judge['outcome']}{detail}"
+    else:
+        judge_line = "-"
     lines = [
         "# Run",
         "",
         f"- **State:** {data.get('state', '')}",
         f"- **Stage:** {data.get('stage', '')}",
         f"- **Output:** {out}",
+        f"- **Judge:** {judge_line}",
         f"- **Key:** {params.get('key') or '-'}",
         f"- **Maqam:** {params.get('maqam') or '-'}",
         f"- **Meter:** {params.get('meter') or '-'}",
@@ -366,6 +408,10 @@ def cmd_show(args) -> int:
     print(f"state: {data.get('state')}  stage: {data.get('stage')}")
     print(f"song_dir: {data.get('song_dir')}")
     print(f"out_zip: {data.get('out_zip') or '-'}")
+    judge = data.get("judge") or {}
+    if judge:
+        detail = judge.get("path") if judge.get("outcome") == "ok" else judge.get("error")
+        print(f"judge: {judge.get('outcome')}" + (f" {detail}" if detail else ""))
     if data.get("error"):
         print(f"error: {data['error']}")
     return 0
@@ -405,6 +451,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("song_dir")
     p.add_argument("--out-zip", default=None)
     p.set_defaults(func=cmd_verify)
+
+    p = sub.add_parser("judge")
+    p.add_argument("song_dir")
+    p.add_argument("--outcome", choices=JUDGE_OUTCOMES, default=None)
+    p.add_argument("--path", default=None)
+    p.add_argument("--error", default=None)
+    p.set_defaults(func=cmd_judge)
 
     p = sub.add_parser("done")
     p.add_argument("song_dir")

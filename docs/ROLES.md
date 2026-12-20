@@ -7,8 +7,9 @@ its commands. No role owns the whole song alone.
 
 - **`song`** is a **primary** agent. It owns the run, the folder and the
   handoff. It never composes.
-- **`interpreter`** and **`composer`** are **subagents**. The `song` agent
-  launches them with the `subagent` tool and receives their report.
+- **`interpreter`**, **`composer`** and **`judge`** are **subagents**. The
+  `song` agent launches them with the `subagent` tool and receives their
+  report.
 - A subagent runs in a fresh child session. The parent passes paths, not file
   contents, so each child reads only its own material.
 
@@ -20,8 +21,9 @@ owner pastes lyrics + style into a session whose default agent is song
   -> interpreter saves source lyrics, scans, runs the budget card and writes brief.json
   -> song runs check-brief --require-parameters --require-duration --require-style
   -> composer builds the default score and out.zip
-  -> song validates, verifies, writes status.json done and RUN.md
-  -> owner opens out.zip
+  -> song validates and verifies; judge writes judge.md beside out.zip
+  -> song records the judge outcome, writes status.json done and RUN.md
+  -> owner opens out.zip (and judge.md when present)
 ```
 
 Full review adds the paper pages and `--full-review`; the default run has no
@@ -31,8 +33,10 @@ No agent reads another agent's private material:
 
 - `song` reads the owner's message and the validation output.
 - `interpreter` reads `input.txt`; it writes the brief.
-- `composer` reads `brief.json` and `lyrics.txt`; it never reads `input.txt` or
-  `style.txt`.
+- `composer` reads `brief.json` and `lyrics.txt`; it never reads `input.txt`,
+  `style.txt` or `judge.md`.
+- `judge` reads the finished package read-only and writes only `judge.md`
+  beside `out.zip`; it never edits the score, package or tools.
 - `song` never composes, `interpreter` never composes, `composer` never
   interprets.
 
@@ -64,6 +68,7 @@ song.abc                   the compiled score                    compiler writes
 song.validation.abc        validation copy with w: words         compiler writes
 report.json                the one compact delivery report       inspector writes
 provenance.json            source material that was reused       composer writes
+judge.md                   one-page read-only owner review       judge writes (beside out.zip, never in zip)
 ```
 
 Full review adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
@@ -95,6 +100,18 @@ options card, `ins.json` (`ins/1`) for `write_ins.py`, `fill.json`, the score,
 and read-back. It never reads `input.txt` or `style.txt`. Card:
 `agents/composer.md`.
 
+## Judge (subagent)
+
+Reads the finished package read-only after packaging: `out.zip` or the song
+folder, `report.json`, `16_work/craft_decisions.json` and the brief/choices as
+needed. Writes one short Markdown page, `judge.md`, beside `out.zip` and outside
+the sealed zip, with separate **Compliance**, **Craft / generic tells** and
+**Ear / render** sections, bar/line references and `score fact` / `likely ear` /
+`needs ear` tags, and at most three listening checks. It offers no overall
+score, grade, gate or target and no composer note. Card: `agents/judge.md`;
+rules: `references/judge.md`. A missing or failed judge page never blocks
+delivery or `done`.
+
 ## The default form step
 
 `arrange.py options` computes the table; the composer writes
@@ -112,7 +129,9 @@ and read-back. It never reads `input.txt` or `style.txt`. Card:
 | Brief back | `interpreter` → `song` | `lyrics.txt`, `source.json`, `style.txt`, `brief.json` | — |
 | Compose | `song` → `composer` | `song_dir`, "brief is final" | `input.txt`, `style.txt` |
 | Deliver | `composer` → `song` | `out.zip`, `song.abc`, `report.json` | — |
-| Return | `song` → owner | `status.json`, `RUN.md`, absolute `out.zip` | — |
+| Judge | `song` → `judge` | `song_dir` (read-only) | score/package edits |
+| Judge back | `judge` → `song` | `judge.md` beside `out.zip` | — |
+| Return | `song` → owner | `status.json`, `RUN.md`, absolute `out.zip`, `judge.md` when present | — |
 
 ## Unattended rule
 
@@ -149,9 +168,10 @@ contract.
 Two more roles fit additively. They read the same folder and add a page; they
 do not change the live contracts.
 
-**Critic.** Reads `song.abc`, `song.report.json`, `shape.json` and
-`record.json` (full review). Writes a critique page with bar references. It
-does not edit the score and does not decide the form.
+**Critic (now the judge).** The read-only `judge` subagent is the first
+version of this role: it reads the finished package and writes `judge.md` with
+bar references for the owner. It does not edit the score, decide the form, or
+feed the composer. A future multi-song critic could add full-review readings.
 
 **Manager.** Reads several song folders and one brief set. Fans work out to
 interpreters and composers, then collects the archives. It writes only the

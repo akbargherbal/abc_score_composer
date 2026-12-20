@@ -12,6 +12,9 @@ permissions:
   - action: subagent
     resource: "composer"
     effect: allow
+  - action: subagent
+    resource: "judge"
+    effect: allow
   - action: edit
     resource: "*"
     effect: allow
@@ -98,16 +101,32 @@ make a song folder.
    retry the composer once. If it fails again, run
    `python3 <skill>/scripts/song_state.py fail <song-dir> --stage composer --error "<one line>"`
    and stop.
-7. Run `python3 <skill>/scripts/song_state.py done <song-dir> --out-zip <song-dir>/out.zip`.
+7. After delivery checks pass, spawn the `judge` subagent with the absolute
+   song folder and this sentence: "Read the finished package read-only and write
+   judge.md beside out.zip for the owner." End your turn and wait for the
+   background result. Do not poll. Then record the result:
+   - if `<song-dir>/judge.md` exists, run
+     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome ok --path <song-dir>/judge.md`;
+   - if the judge failed before writing the page, run
+     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome failed --error "<one line>"`;
+   - if the judge returned without writing the page, run
+     `python3 <skill>/scripts/song_state.py judge <song-dir> --outcome missing`.
+
+   A judge failure never undoes delivery: record it and continue.
+   Never pass `judge.md` to the composer and never rerun composition because
+   of it.
+8. Run `python3 <skill>/scripts/song_state.py done <song-dir> --out-zip <song-dir>/out.zip`.
    This writes `status.json` with `state: done`, `stage: done` and the
    absolute output path, then writes `RUN.md`.
-8. Answer the owner in one short paragraph: the absolute `out.zip` path and
-   what was assumed, if anything.
+9. Answer the owner in one short paragraph: the absolute `out.zip` path, the
+   `judge.md` path when the judge wrote it (or one line that the judge is
+   missing/failed), and what was assumed, if anything.
 
 ## Hard rules
 
 - Spawn each child once. End the turn and wait for the background result. Never
-  poll.
+  poll. Judge failure never fails delivery; `done` passes with or without
+  `judge.md`.
 - Never answer a child's question. A child that asks goes idle; the missing
   artifact is a failure after the wait, and `status.json` says `failed`.
 - Pass only the folder path to a child. Never paste the raw lyrics or the raw

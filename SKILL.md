@@ -151,7 +151,10 @@ Every song lives in one folder. Run the steps in order.
    `import`/`record --out` appends), then
    `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`
    and report its absolute path. Default slots and compact `report.json`;
-   slots: `references/package.md`.
+   slots: `references/package.md`. After packaging (single-agent/claude.ai),
+   follow `references/judge.md` and write `judge.md` beside `out.zip`; read-only
+   owner advice, never blocks delivery or done, never passed to composer.
+   Passing mechanics is not acceptance.
 
 ## Worked half-line
 

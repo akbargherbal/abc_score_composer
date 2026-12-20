@@ -241,3 +241,60 @@ def test_show_reports_the_stage():
         assert p.returncode == 0
         assert "running" in p.stdout
         assert "interpreter" in p.stdout
+
+
+def test_judge_ok_path_is_recorded_beside_out_zip():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        out = make_delivery(tmp)
+        assert run("verify", tmp).returncode == 0
+        page = os.path.join(tmp, "judge.md")
+        with open(page, "w", encoding="utf-8") as f:
+            f.write("# Judge: song\n")
+        p = run("judge", tmp, "--outcome", "ok", "--path", page)
+        assert p.returncode == 0, p.stderr
+        data = load(tmp)
+        assert data["judge"]["outcome"] == "ok"
+        assert data["judge"]["path"] == os.path.abspath(page)
+        run_md = open(os.path.join(tmp, "RUN.md"), encoding="utf-8").read()
+        assert "**Judge:** " + os.path.abspath(page) in run_md
+        p = run("done", tmp, "--out-zip", out)
+        assert p.returncode == 0, p.stderr
+        assert load(tmp)["state"] == "done"
+
+
+def test_judge_failure_is_recorded_and_delivery_still_finishes():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        out = make_delivery(tmp)
+        assert run("verify", tmp).returncode == 0
+        p = run("judge", tmp, "--outcome", "failed",
+                "--error", "judge timed out")
+        assert p.returncode == 0, p.stderr
+        data = load(tmp)
+        assert data["judge"]["outcome"] == "failed"
+        assert data["judge"]["error"] == "judge timed out"
+        assert "judge timed out" in open(os.path.join(tmp, "RUN.md"),
+                                          encoding="utf-8").read()
+        p = run("done", tmp, "--out-zip", out)
+        assert p.returncode == 0, p.stderr
+        assert load(tmp)["state"] == "done"
+
+
+def test_done_passes_with_no_judge_page_or_judge_record():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        out = make_delivery(tmp)
+        assert run("verify", tmp).returncode == 0
+        assert run("done", tmp, "--out-zip", out).returncode == 0
+        assert load(tmp)["judge"] is None
+
+
+def test_judge_missing_outcome_is_recorded_without_blocking():
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run("start", tmp).returncode == 0
+        out = make_delivery(tmp)
+        p = run("judge", tmp, "--outcome", "missing")
+        assert p.returncode == 0, p.stderr
+        assert load(tmp)["judge"]["outcome"] == "missing"
+        assert run("done", tmp, "--out-zip", out).returncode == 0

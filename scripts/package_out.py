@@ -27,6 +27,7 @@ Delivery slots::
     14_provenance.json
     15_trace.jsonl
     16_work/...              every other agent-written file
+    judge.md                 one-page owner review, beside out.zip, never in the zip
 
 Full review also requires the owner pages and paper artifacts::
 
@@ -111,6 +112,7 @@ PAPER_ONLY = {
 }
 
 TRACE = "trace.jsonl"
+JUDGE_PAGE = "judge.md"
 WORK_PREFIX = "16_work/"
 
 
@@ -191,7 +193,8 @@ def work_files(song_dir: str, out: str, mode: str = "delivery") -> list[str]:
         for name in sorted(files):
             path = os.path.join(root, name)
             rel = os.path.relpath(path, song_dir)
-            if rel in slots or rel == TRACE or name.endswith(".tmp"):
+            if (rel in slots or rel in (TRACE, JUDGE_PAGE)
+                    or name.endswith(".tmp")):
                 continue
             if mode != "full_review" and rel in PAPER_ONLY:
                 continue

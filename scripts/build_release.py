@@ -4,9 +4,9 @@
 Four artifacts, one build:
 
     docs/templates/abc-song-template-<version>.zip
-        A ready workspace: opencode.json, the three agents and the skill.
+        A ready workspace: opencode.json, the four agents and the skill.
     dist/abc-score-writer-<version>.skill
-        The runtime bundle: the skill and the three agents.
+        The runtime bundle: the skill and the four agents.
     dist/abc-score-writer-<version>-claude.skill
         The claude.ai upload: the same runtime allowlist plus its overlay.
     dist/abc-score-writer-<version>.zip
@@ -31,7 +31,7 @@ import zipfile
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTALL = os.path.join(BASE, "install.sh")
 SKILL_ID = "abc-score-writer"
-AGENTS = ("song.md", "interpreter.md", "composer.md")
+AGENTS = ("song.md", "interpreter.md", "composer.md", "judge.md")
 
 EXCLUDE_DIRS = {".git", "dist", ".opencode", "__pycache__", ".pytest_cache",
                 "songs", "sessions", ".venv", "node_modules"}

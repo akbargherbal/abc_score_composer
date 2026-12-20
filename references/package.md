@@ -20,8 +20,8 @@ Required:
 
 Optional in delivery: `song.report.json`, `craft.json`, `lines.json`,
 `arrangement.json`, `arrangement_options.json`, `ins.json`, `16_work/revision.md`,
-history copies under `16_work/history/` and other helper files; they travel
-under `16_work/`. No new required slot was added for the model-written choices.
+`16_work/craft_decisions.json`, history copies under `16_work/history/` and
+other helper files; they travel under `16_work/`. No new required slot was added for the model-written choices.
 Host session/token logs and `status.json`/`RUN.md` stay outside the zip. Delivery does not write or require `brief.md`,
 `shape.json`, `shape.md`, `plan.json`, `record.json`, `record.md`,
 `read_back.json` or `read_back.md`; paper files that happen to sit in the
@@ -108,6 +108,19 @@ match its manifest entry in `15_trace.jsonl` (bytes and sha256), the packed
 `report.json` must have `ok` true with no errors. A tampered package fails and
 names the member. Craft and reference rows remain reports and never fail
 verify.
+
+## Judge page (outside the zip)
+
+After packaging, the `song` agent spawns the read-only `judge` subagent (or a
+single-agent/claude.ai host follows the `SKILL.md` step and reads
+`references/judge.md`). The judge writes one page, `judge.md`, beside
+`out.zip` in the song folder. It is never a slot and never a zip member:
+`package_out.py` leaves `judge.md` out, and `song_state.py verify` and `done`
+pass with or without it. The judge reads `report.json`,
+`16_work/craft_decisions.json` and the package files, never edits the score,
+package, tools or source, and never feeds notes back to the composer. A judge
+failure is recorded in `status.json`/`RUN.md` (`judge: failed` or `missing`)
+and never blocks delivery. Passing mechanics is not acceptance.
 
 `--allow-craft` and `--require-craft` are accepted no-ops for old callers and
 print one deprecation line. Craft rows and style targets are reports; a

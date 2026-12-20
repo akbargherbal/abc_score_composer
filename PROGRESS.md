@@ -2,9 +2,9 @@
 
 Branch: `release/0.3.16`
 Plan: `docs/PLAN_0.3.16.md`
-Last updated: 2026-12-20   Tests: 700 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
-Last: W5 craft cards and decision record: eight short cards in `assets/craft_cards.json` with SheetSage2 caveat and one question, `craft_cards.py show/list`, sketch_melody prints melody cards, SKILL role line and decision-record pointers, vocal_craft/arrangement wording, tests added.
-Next: W6 — independent judge and definition of done.
+Last updated: 2026-12-20   Tests: 720 passed, 7 skipped, 37 subtests passed, run twice (without `abc2midi`)
+Last: W6 independent judge and definition of done: read-only `judge` subagent and `references/judge.md` page contract, automatic judge after verify in song flow, `song_state.py judge` records ok/failed/missing without gating delivery or `done`, `judge.md` stays outside zip, doc definitions of done updated, tests added.
+Next: W7 — documentation, examples and contracts sweep.
 
 The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 
@@ -16,6 +16,6 @@ The 0.3.15 page is `docs/archive/PROGRESS_0.3.15.md`.
 - [x] W3 melody durations and one clock: M03, M09, key check
 - [x] W4 honest observations and no inverted targets: Q01, Q02, Q04, Q06, Q07, Q08, Q10
 - [x] W5 craft cards, decision record, written reasons, breath and second voice
-- [ ] W6 independent judge and definition of done
+- [x] W6 independent judge and definition of done
 - [ ] W7 documentation, examples and contracts sweep
 - [ ] W8 release build, deterministic acceptance, owner three-model rerun, tag `v0.3.16`

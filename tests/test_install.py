@@ -81,7 +81,7 @@ class InstallTests(unittest.TestCase):
             self.assertIn(dest, p.stdout)
             self.assertIn("skill ID: " + SKILL_ID, p.stdout)
             agents = os.path.join(tmp, ".opencode", "agents")
-            for name in ("song.md", "interpreter.md", "composer.md"):
+            for name in ("song.md", "interpreter.md", "composer.md", "judge.md"):
                 self.assertTrue(os.path.isfile(os.path.join(agents, name)), name)
 
     def test_missing_project_is_created(self):
@@ -131,7 +131,7 @@ class InstallTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             listed, agents = listed_sets()
             self.assertGreater(len(listed), 20)
-            self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md"])
+            self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md", "judge.md"])
             dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
             p = run_install("--project", tmp)
             self.assertEqual(p.returncode, 0, p.stderr)
@@ -195,6 +195,19 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stderr)
             dest = os.path.join(home, ".claude", "skills", SKILL_ID)
             self.assertTrue(os.path.isfile(os.path.join(dest, "SKILL.md")))
+
+    def test_judge_reference_is_a_runtime_file(self):
+        listed, agents = listed_sets()
+        self.assertIn("references/judge.md", listed)
+        self.assertIn("judge.md", agents)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = run_install("--project", tmp)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
+            self.assertTrue(os.path.isfile(os.path.join(dest, "references",
+                                                        "judge.md")))
+            self.assertTrue(os.path.isfile(os.path.join(tmp, ".opencode",
+                                                        "agents", "judge.md")))
 
     def test_deployed_smoke(self):
         if not shutil.which("abc2midi") and not os.environ.get("ABC2MIDI"):

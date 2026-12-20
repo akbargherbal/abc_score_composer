@@ -348,6 +348,21 @@ class DeliveryPackageTests(unittest.TestCase):
             self.assertLess(names.index("09_song.abc"),
                             names.index("10_craft.json"))
 
+    def test_judge_page_stays_beside_out_zip_and_never_rides_inside(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            song = make_delivery_song(tmp)
+            write(os.path.join(song, "judge.md"), "# Judge: song\n")
+            out = os.path.join(tmp, "out.zip")
+            p = run(song, out)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with zipfile.ZipFile(out) as z:
+                names = z.namelist()
+                trace = z.read("15_trace.jsonl").decode("utf-8")
+            self.assertNotIn("judge.md", names)
+            self.assertNotIn("16_work/judge.md", names)
+            self.assertNotIn("judge.md", trace)
+            self.assertTrue(os.path.isfile(os.path.join(song, "judge.md")))
+
     def test_missing_brief_fails_by_name(self):
         with tempfile.TemporaryDirectory() as tmp:
             song = make_delivery_song(tmp)

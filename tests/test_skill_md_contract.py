@@ -155,6 +155,12 @@ class SkillMdContractTests(unittest.TestCase):
                        "craft_cards.py show second_voice_character"):
             self.assertIn(phrase, self.text, phrase)
 
+    def test_judge_pointer_and_definition_of_done(self):
+        for phrase in ("references/judge.md", "judge.md",
+                       "Passing mechanics is not acceptance",
+                       "never blocks delivery or done"):
+            self.assertIn(phrase, self.text, phrase)
+
     def test_frontmatter_matches_VERSION(self):
         with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
             version = f.read().strip()

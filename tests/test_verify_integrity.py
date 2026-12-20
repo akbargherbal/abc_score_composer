@@ -98,3 +98,15 @@ def test_failed_report_ok_fails_verify_and_done():
         p = state("verify", song)
         assert p.returncode == 1
         assert "report.json says not ok" in p.stderr
+
+
+def test_judge_page_beside_out_zip_never_fails_verify_or_done():
+    with tempfile.TemporaryDirectory() as tmp:
+        song, out = package(tmp)
+        assert state("start", song).returncode == 0
+        with open(os.path.join(song, "judge.md"), "w", encoding="utf-8") as f:
+            f.write("# Judge: song\n")
+        p = state("verify", song)
+        assert p.returncode == 0, p.stderr
+        p = state("done", song, "--out-zip", out)
+        assert p.returncode == 0, p.stderr
