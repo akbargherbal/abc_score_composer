@@ -345,6 +345,7 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `main:datasets/177_abc_lyrics_dataset_enriched.pkl` | **On `main` since 2026-12-19** (commit `3adab8a`; docs in `main:datasets/README.md`): 177-row × 24-column pandas DataFrame of ABC scores, lyrics, section maps, style prompts, score measurements and word/line alignments. Reference/source material for mining examples; no runtime script reads it; not an agent template, gate or target. Next-session discussion. |
 | `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates, defect register D01-D20 (§10) and FINDINGS coverage (§11). Notes for the future plan, not a plan. |
 | `docs/PLAN_0.3.14.md` | Self-contained repair plan for 0.3.14 (docs-only, written 2026-12-19; does not refer to this branch; W0-W9, D01-D20, main AGENTS housekeeping). Not executed. |
+| `docs/PLAN_0.3.17.md` | **Repair plan for 0.3.17** (docs-only, written 2026-12-20, plan not implemented): based on the v0.3.16 run; D1–D10, W0–W7, housekeeping in §5. Contracts/dry run at the step, cards before writing, priced breath, prosody memory, short examples/second-voice preview, style truth mirror, judge mode honesty, release/rerun. |
 | `research/WORKFLOW_0.3.13.md` | Baseline trace of the v0.3.13 default workflow (steps 1–18, file origins, walkthrough log). A later session continues the step-by-step review from its first `pending` row. |
 | `research/compare_v0.3.13/` | Live retraction record (`RETRACTION.md`), the valid reference `y` (`samples/y/kurd_982e3dca.abc`) and the standalone Baghdad packages (`samples/y-telda/`); the retracted reports themselves moved to `research/archive/retracted_compare_v0.3.13/`. |
 | `docs/BUG_REPORTS/bug_report_0.3.10_line_box.md` (on `main`) | The line-box bug report: evidence from the v0.3.7 package, the cascade, reproduction, and fix direction for v0.3.10. Its evidence files sit beside it under `docs/BUG_REPORTS/evidence/baghdad_score_v0.3.7/`. |
@@ -707,3 +708,9 @@ Headline facts from 2026-12-20:
   and judge pages are post-hoc self-reviews with no reference or audio.
 - Reference `y` artifacts are unchanged: 68% Ajam fit, `Dm` spelling,
   off-tonic ending and SheetSage2 block shapes are not gaps or targets.
+- Repair plan for the next release: **`docs/PLAN_0.3.17.md`** (D1–D10,
+  W0–W7; plan only, no implementation). It moves contracts, dry-run checks,
+  cards, a priced breath option, prosody weights, short examples and
+  second-voice preview to the decision steps; adds a post-score style truth
+  mirror; labels single-agent judge pages as self-review; and keeps all
+  musical choices outside hard gates.
