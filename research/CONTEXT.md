@@ -35,8 +35,10 @@ change. On **2026-12-17** the branch merged `main` at **0.3.12**; on **2026-12-1
 `release/0.3.13` was merged into `main` and `main` into the branch; the skill
 and code were 0.3.13 at that merge, while the research files are unchanged
 apart from the judge work below. On 2026-12-19 `main` reached **0.3.15**; the
-research checkout's `VERSION` still says 0.3.13 until main is merged. See §13
-for the v0.3.15 facts.
+research checkout's `VERSION` still says 0.3.13 until main is merged.
+`origin/release/0.3.16` exists at `f9c088c` and the first v0.3.16 run was
+recorded on 2026-12-20. See §13 for v0.3.15 and §14 for the latest v0.3.16
+facts.
 
 ---
 
@@ -334,9 +336,12 @@ the arrangement better than the model. This is worth testing, not assuming.
 | `research/PLAN_reference_error.md` | Plan to bound the wrong-reference damage and redo the experiment on the matching Antara/Kurd words and style. |
 | `research/redo_982e3dca/` | Matching Antara/Kurd redo: input, source hashes, both verified packages, matching `diff_*.md` reports and `FINDINGS.md` (2026-12-18). |
 | `research/PREP_0.3.14.md` | Preparation note for the 0.3.14 quality plan: evidence, charter check, candidate workstreams and open decisions. Not a plan. |
-| `research/FACTS_0.3.15.md` | **Living facts register for v0.3.15** (started 2026-12-19): mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts D01–D06, the reference-vs-candidates measurement table, external library review, unconfirmed items, update rules and update log. Evidence base for the next repair plan. |
-| `research/v0315_output/` | **v0.3.15 evidence packages** (saved 2026-12-19): DeepSeek, Claude and Nemotron zips, plus `REFERENCE/ajam_f9cb7bf5.abc` and `.txt`. See its `README.md`. |
+| `research/FACTS_0.3.15.md` | **Facts register for v0.3.15** (started 2026-12-19): mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts D01–D06, the reference-vs-candidates measurement table, external library review, unconfirmed items, update rules and update log. Evidence base for the 0.3.16 plan. |
+| `research/v0315_output/` | **v0.3.15 evidence packages** (saved 2026-12-19): DeepSeek, Claude and Nemotron zips, plus `REFERENCE/ajam_f9cb7bf5.abc` and `.txt`. The reference is reused unchanged for v0.3.16. See its `README.md`. |
 | `research/FEEDBACK_0.3.15.md` | Intersection of the three models' `llm_feedback.md` (DeepSeek, Claude, Nemotron) and which claims were verified against the v0.3.15 tree. |
+| `research/FACTS_0.3.16.md` | **Measurement record for the first v0.3.16 run** (started 2026-12-20): validator/audit tables against the same reference, package facts, changes from v0.3.15, causes with v0.3.16 source pointers, update log. |
+| `research/v0316_output/` | **v0.3.16 evidence packages** (saved 2026-12-20): Claude, DeepSeek and Nemotron zips, `README.md` with hashes and same-song check, and compare reports `diff_claude.md`, `diff_ds.md`, `diff_nsuper.md` against the v0.3.15 reference. |
+| `research/FEEDBACK_0.3.16.md` | Intersection of the three v0.3.16 `llm_feedback.md` files: 3/3, 2/3, verified package friction, claims checked with a caveat, and charter conflicts. |
 | `main:datasets/177_abc_lyrics_dataset_enriched.pkl` | **On `main` since 2026-12-19** (commit `3adab8a`; docs in `main:datasets/README.md`): 177-row × 24-column pandas DataFrame of ABC scores, lyrics, section maps, style prompts, score measurements and word/line alignments. Reference/source material for mining examples; no runtime script reads it; not an agent template, gate or target. Next-session discussion. |
 | `research/NOTES_ARRANGEMENT_0.3.13.md` | Notes on the first decisive step (step 10 form/tempo): uniform per-section `line_bars` as the root cause, unused budget bars, quality cost, repair candidates, defect register D01-D20 (§10) and FINDINGS coverage (§11). Notes for the future plan, not a plan. |
 | `docs/PLAN_0.3.14.md` | Self-contained repair plan for 0.3.14 (docs-only, written 2026-12-19; does not refer to this branch; W0-W9, D01-D20, main AGENTS housekeeping). Not executed. |
@@ -579,24 +584,32 @@ the arrangement better than the model. This is worth testing, not assuming.
   defects in `research/FACTS_0.3.15.md` and the feedback intersection in
   `research/FEEDBACK_0.3.15.md`. Main is at **0.3.15**; the research checkout
   `VERSION` still says 0.3.13 until main is merged.
+- The 2026-12-20 v0.3.16 session saved the three v0.3.16 packages in
+  `research/v0316_output/` and compared them against the same reference
+  (`research/v0315_output/REFERENCE/ajam_f9cb7bf5.abc`). Measurements and
+  causes are in `research/FACTS_0.3.16.md`, the feedback intersection in
+  `research/FEEDBACK_0.3.16.md`, and compare-mode judge pages in
+  `research/v0316_output/diff_*.md`. `origin/release/0.3.16` is at `f9c088c`;
+  main is still at 0.3.15.
 - The branch's own commits do not change the skill, the gates, or a release.
   It is a research record. The skill in the tree comes from merges of `main`
   (currently 0.3.13), plus the research-only judge skill draft.
 
 ---
 
-## 13. Current v0.3.15 facts (read before continuing)
+## 13. v0.3.15 facts (prior run)
 
-The latest assessment is **`research/FACTS_0.3.15.md`**. It is a living register:
+The v0.3.15 assessment is **`research/FACTS_0.3.15.md`**; the later v0.3.16
+run is in §14. `FACTS_0.3.15.md` is a living register:
 mechanical defects M01–M09, quality defects Q01–Q10, agreed design facts
 D01–D06, §7 dataset example method (SheetSage2 caveat, pattern card, first
 breath-and-answer witness), §8 witness candidates W1–W7 mapped to the three
 agents' shortfalls, and §9 owner decisions for the 0.3.16 plan, each with
 evidence (`file:line`, package fields,
-measured numbers against the Ajam reference) and a status. It is the evidence
-base for the next repair plan, not the plan. Update it in place; do not open a new file for the
-same release. `research/FEEDBACK_0.3.15.md` holds the three-model feedback
-intersection and the claims that were rejected.
+measured numbers against the Ajam reference) and a status. It was the evidence
+base for the 0.3.16 plan, not the plan. Update it in place; do not open a new
+file for the same release. `research/FEEDBACK_0.3.15.md` holds the three-model
+feedback intersection and the claims that were rejected.
 
 Headline facts from the 2026-12-19 measurements:
 
@@ -652,3 +665,45 @@ Headline facts from the 2026-12-19 measurements:
   distinct rhythms 0.54, chorus lift 2 st; pitch is transcription-level,
   rhythm/second-voice/breath behavior is the usable evidence. Packages now
   saved in `research/v0315_output/`.
+
+---
+
+## 14. v0.3.16 first run facts (read before continuing)
+
+The latest measurement record is **`research/FACTS_0.3.16.md`**. The packages
+are in `research/v0316_output/` (`README.md` has outer/inner hashes and the
+same-song check), the feedback intersection in
+`research/FEEDBACK_0.3.16.md`, and compare reports in
+`research/v0316_output/diff_claude.md`, `diff_ds.md`, `diff_nsuper.md`.
+Baseline skill `origin/release/0.3.16` (`f9c088c`); the reference is still
+`research/v0315_output/REFERENCE/ajam_f9cb7bf5.abc` (sha256 `70e3475c...`),
+unchanged from v0.3.15. This is a record, not a plan; it proposes no gate,
+target or release change.
+
+Headline facts from 2026-12-20:
+
+- Identity: all three runs use the same 44-line Ajam qasida (429 syllables,
+  429/429 matched, `ok: true`, 100% Ajam, tonic close). DeepSeek's and
+  Nemotron's `input.txt` files are byte-identical to the reference `.txt`;
+  Claude's `input.txt` equals its `00_lyrics.txt` (`a8eab53e...`, same as the
+  v0.3.15 Claude package) and matches the reference after stripping tashkeel.
+- Validator table (reference / DeepSeek / Claude / Nemotron): meter·tempo
+  2/4·72 / 2/4·100 / 4/4·110 / 2/4·96; bars 174 / 209 / 134 / 204 (audit is
+  one higher: 175 / 210 / 135 / 205, because the validator trims the final
+  double-rest stop bar); repeat·step·leap .381·.498·.121 / .100·.792·.108 /
+  .110·.688·.202 / .164·.741·.096; distinct bar rhythms 76 / 10 / 41 / 7;
+  full-bar rests 39 / 21 / 0 / 28; longest run 10.83 / 42.6 / 58.36 / 9.38 s;
+  under-vocal .089 / .436 / .776 / .244; chorus lift +2 / +6 / +7 / +1.
+- The new structure landed but the musical gap remains: two models chose 2/4,
+  DeepSeek built 3 interludes (2 distinct blocks), Nemotron 7 identical 4-bar
+  interludes, Claude none; all three still have `phrasing` below and no
+  full-bar breath inside a sung section; all `provenance.json` are `[]`; all
+  `09_song.abc` have no `w:` lines (words only in the validation copy).
+- Contracts, prosody and the style ledger remain the friction (see
+  `FEEDBACK_0.3.16.md`): no `melody.json` pre-check (all three wrote
+  generators), 43/44 lines scan `free` and H/L weights are not linked to
+  rhythm, cards are answered post-hoc, `scripts/package_out.py:329-333`
+  forces the style ledger (rows claim sounds the two-voice score cannot back),
+  and judge pages are post-hoc self-reviews with no reference or audio.
+- Reference `y` artifacts are unchanged: 68% Ajam fit, `Dm` spelling,
+  off-tonic ending and SheetSage2 block shapes are not gaps or targets.
