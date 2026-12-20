@@ -7,7 +7,9 @@ been made from this plan yet.
 `feature/0.3.19-feel` from that baseline; baseline tag
 `pre-0.3.19-feel`.
 **Release tag:** `v0.3.19` planned after owner review and merge; this PR does
-not create the release tag or rebuild `dist/` artifacts.
+not create the release tag. The existing `0.3.18` artifacts are rebuilt from
+the final feature tree because the suite's source-archive truth test compares
+them with the tree (`VERSION` itself stays `0.3.18`).
 **One sentence:** make room for air before the melody is written, show melodic
 and instrument repetition while the composer can still change it, and turn the
 existing post-score observations into review questions without adding a new
@@ -107,8 +109,10 @@ giving the instrument a motif that develops.
    tempo test, keep the hook and vary the tail, instrument character; docs and
    SKILL loop mention the new fields and the review step. No new craft card is
    added, so `craft_cards.py init` still writes eight slots.
-7. **Release metadata stays untouched.** No VERSION bump, no dist rebuild, no
-   release tag in this PR; CHANGELOG gets an `Unreleased` section.
+7. **Release version stays 0.3.18; artifacts are refreshed.** No VERSION bump
+   and no release tag in this PR; CHANGELOG gets an `Unreleased` section. The
+   four `dist/`/template artifacts are rebuilt from the final tree so
+   `test_dist_truth.py` and `test_template_workspace.py` stay green.
 
 ---
 
@@ -183,10 +187,14 @@ composed feature and deliberate silence. Docs and SKILL describe
 review step as report-only. No new card id, no threshold value changes, no
 card count change.
 
-**D7. No release build in this PR.** `VERSION` and `SKILL.md` stay `0.3.18`.
-`CHANGELOG.md` gets a short `Unreleased` entry. `dist/` is not rebuilt and
-`v0.3.19` is not tagged; the owner can cut the release after review. The PR
-targets `release/0.3.18`.
+**D7. No version bump or release tag; rebuild the existing artifacts.**
+`VERSION` and `SKILL.md` stay `0.3.18`. `CHANGELOG.md` gets a short
+`Unreleased` entry. `v0.3.19` is not tagged; the owner can cut the release
+after review. Because `test_dist_truth.py` checks that the `0.3.18` source
+archive equals the tree and `test_template_workspace.py` checks its four
+agents, the four artifacts in `dist/` and `docs/templates/` are rebuilt from
+the final tree in the verification commit. The PR targets
+`release/0.3.18`.
 
 ---
 
@@ -354,7 +362,8 @@ length-aware gap answer are expressible without breaking old specs.
   packaging, no gate); README examples; metrics/gates/package wording; an
   `Unreleased` CHANGELOG entry. Fix any old wording that says craft rows are
   the whole review or that a 2-bar cell is the maximum.
-- No `VERSION`, `SKILL.md` version, `dist/`, or release tag change.
+- No `VERSION`, `SKILL.md` version, or release tag change; the artifacts are
+  rebuilt later in the verification commit (D7).
 
 **Tests:** new `tests/test_feel_review.py` plus audit assertions:
 - a fixture score with low ceiling use, a low-similarity returning line, a
@@ -377,10 +386,11 @@ no gate changed. **Checkpoint:** C4 `feel-rc4`.
 
 ### Final verification
 
-Run the full suite twice without `abc2midi` (if the second run is not possible
-in the session, record that explicitly in `PROGRESS.md` and the PR body). Open
-one PR against `release/0.3.18` with the plan, the commits and the verification
-commands. Do not tag `v0.3.19` or rebuild `dist/`.
+Run the full suite without `abc2midi`, fix any failures, then rebuild the four
+artifacts from the tree (D7) so the source archive matches. Run the full suite
+twice without `abc2midi` after the rebuild. Open one PR against
+`release/0.3.18` with the plan, the commits and the verification commands. Do
+not tag `v0.3.19`.
 
 ---
 
@@ -475,8 +485,9 @@ Final verification needs all of them.
   plus existing rules is the first step, and explicit placement can follow.
 - Removing or renaming `poem_breath`; it stays as the section-level special
   case. Air-policy options are additive.
-- Changing `VERSION`, `SKILL.md` metadata version, `dist/` artifacts or
-  creating `v0.3.19`.
+- Changing `VERSION`, `SKILL.md` metadata version or creating `v0.3.19`. The
+  existing `0.3.18` artifacts are rebuilt only to keep source-archive truth
+  green (D7).
 - Adding a new craft card id or changing `craft_cards.py init` from eight to
   nine cards.
 - Making any craft row, style row, review question or audit observation a
@@ -510,5 +521,6 @@ Final verification needs all of them.
 - [ ] Docs, SKILL, README and CHANGELOG read clean with no contradiction;
       targeted tests pass; full suite result is recorded in `PROGRESS.md` and
       the PR body.
-- [ ] One PR is open against `release/0.3.18`; no release tag or `dist/`
-      rebuild.
+- [ ] The four `0.3.18` artifacts are rebuilt from the final tree and the full
+      suite is green twice without `abc2midi`; one PR is open against
+      `release/0.3.18`; no release tag `v0.3.19` is created.

@@ -60,6 +60,7 @@ def test_review_helpers_flag_the_expected_four_questions():
     mel = vi.melodic_review(v_bars, line_map)
     assert mel["step_walk_lines"] == ["L2"]
     assert mel["within_line"]["moves"] > 0
+    assert mel["within_line"]["max_leap"] == 7
 
     i_bars = [note_bar([60, 62, 64, 65]), note_bar([60, 62, 64, 65]),
               note_bar([]), note_bar([65, 64, 62, 60])]

@@ -26,7 +26,7 @@ The `song` agent owns the unattended run; this is the composer’s loop at
 
 ## Default loop
 
-Every song lives in one folder. Run the steps in order.
+Every song lives in one folder. Run in order.
 
 1. Save the source words verbatim:
    `python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt`.
@@ -44,18 +44,16 @@ Every song lives in one folder. Run the steps in order.
      --out <song-dir>/budget.json
    ```
 
-   Use the owner's numbers; 2/4 at 72 BPM, 60–150 BPM is only an example.
-   `paper.py init`/`add brief` create optional paper (`references/paper.md`).
+   Use the owner's numbers; 2/4 at 72 BPM, 60–150 BPM is an example.
+   `paper.py init`/`add brief` create optional paper.
    `brief.json`: `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
    (`min_seconds`, `max_seconds`, `ceiling_seconds`, `natural_seconds`,
    `bar_budget`), `spine`, `lines` (`id`, `role`, `text`), `targets`,
    `style_terms` rows (`term`/`terms`, `status` kept/adapted/scheduled/dropped,
-   `target`, `where`, `why`, `replaced_by`; four behavior keys are
-   observation-only; every row needs `where` or `why`; name every `style.txt`
-   phrase honestly, adapting or dropping with what is delivered instead of
-   marking `kept` to pass a gate), `assumed` + `assumptions` (`field`,
-   `value`, `why`). Choose meter/tempo from poem and style (2/4 normal, 4/4
-   valid; use `meter`, never `metre`).
+   `target`, `where`, `why`, `replaced_by`; name every `style.txt` phrase
+   honestly, never mark `kept` to pass a gate), `assumed` + `assumptions`
+   (`field`, `value`, `why`). Choose meter/tempo from poem and style (2/4 normal,
+   4/4 valid; use `meter`, never `metre`).
    `ceiling_seconds` is the one hard ceiling; a failed fit prints one `TRADE`
    card: widen range, longer ceiling, or priced lines.
 
@@ -71,13 +69,11 @@ Every song lives in one folder. Run the steps in order.
    Run `craft_cards.py init --song-dir <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
    `arrangement_options.json` lists `poem`, `poem_interludes` and
-   `poem_breath` (one priced full-bar vocal rest per long verse/chorus); add
-   `--air-policy couplet` or `--air-policy line` to price full-bar
-   `answer_bars` after every couplet or every lyric line, with
-   `ceiling_use_pct` on each tempo row. Write `arrangement.json`: `sections`
-   (`id`, `name`, `kind`, `cue`, `lines` as `[first,last]` + `line_bars` map
-   keyed by every line id, optional `answer_bars` map for full-bar answers
-   after chosen lines, or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`,
+   `poem_breath` (one priced full-bar vocal rest per long verse/chorus);
+   `--air-policy couplet|line` prices full-bar `answer_bars` after lines.
+   Write `arrangement.json`: `sections` (`id`, `name`, `kind`, `cue`, `lines`
+   as `[first,last]` + `line_bars` map keyed by every line id, optional
+   `answer_bars` map, or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`,
    `step`, `max_seconds`. A line below its floor needs `"trade": {"kind":
    "shorter_line", "reason": "...", "line_bars": {...}, "cost":
    {"beats_per_syllable": ...}}`; prefer no trade. Then run:
@@ -86,36 +82,30 @@ Every song lives in one folder. Run the steps in order.
    python3 <skill>/scripts/arrange.py apply --song-dir <song-dir> --engine <skill-folder>
    ```
 
-   `apply` validates, re-tags `lyrics_working.txt`, checks words, scans and
-   writes `form_plan.json`, `budget.json`, `intake.json`,
-   `blueprint_skeleton.json`, trade and tempo. Update `style_terms`/targets.
-   Fallback: `intake_lyrics.py --in <song-dir>/lyrics_working.txt -o
-   <song-dir>/intake.json --skeleton <song-dir>/blueprint_skeleton.json
-   --default-form`.
+   `apply` validates, re-tags `lyrics_working.txt`, writes `form_plan.json`,
+   `budget.json`, `intake.json`, `blueprint_skeleton.json`, trade and tempo;
+   update `style_terms`/targets.
+   Fallback: `intake_lyrics.py ... --default-form` (literal-tag form).
 
 4. Write the melody and rhythm. `sketch_melody.py --song-dir <song-dir>`
-   prints an options card only: degrees, syllable/bar boxes and prosody
-   weights (memory only, not a target), breath opportunities, one `melody/2`
-   cell with rests, returned-line advice; writes no `melody.json`. Run
+   prints an options card only (degrees, boxes, prosody weights as memory
+   only, breath opportunities, a cell example, returned-line advice); writes
+   no `melody.json`. Run
    `craft_cards.py show bar_rhythm changed_return short_syllabic_values pitch_motion`; answer in the record before writing. Optional raw material:
    `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
-   `sketch_melody.py --song-dir <song-dir> --seeds` (two labeled seeds; copy,
-   bend or ignore). Write `melody.json`
+   `sketch_melody.py --song-dir <song-dir> --seeds` (copy, bend or ignore).
+   Write `melody.json`
    (`schema: "melody/2"`): `rhythm_cells` map name -> cell string (one
    duration per sung pitch group, `|` between bars, `r:<beats>` rest; every
    bar sums to meter); each bar makes its own rhythm where words allow; a
    returned line changes something; a cell covers the line's bars or a divisor
    of them; `lines` map line id -> `{"rhythm": cell_name, "pitches": [...]}`
-   with one pitch per scanned syllable (nested list = melisma; its duration
-   splits into equal quarter-beat units, remainder to earlier pitches). No
-   `A`/`B`/`C` labels or default length, breath or ending. Dry-run counts
-   without writing:
+   with one pitch per scanned syllable (nested list = melisma; duration splits
+   equally in quarter-beat units, remainder first). No `A`/`B`/`C` labels or
+   default length, breath or ending. Dry-run counts without writing:
    `python3 <skill>/scripts/author_fill.py --skeleton <song-dir>/blueprint_skeleton.json --melody <song-dir>/melody.json --intake <song-dir>/intake.json --check`.
-   Read its report-only `[phrase review]` block: within-line repeat/step/leap
-   shares, `step-walk` lines, and similarity of returning lyric lines (keep the
-   head/hook, vary the tail). The phrase reminder asks for a short hook first,
-   some lines starting with a rest/pickup, a repeated pitch then a leap, and a
-   returning hook that stays recognizable.
+   Read its report-only `[phrase review]` (step-walk lines, returning-line
+   similarity); keep the hook recognizable and vary its tail.
 
 5. Fill, write the second voice, compile, inspect and audit:
 
@@ -126,19 +116,16 @@ Every song lives in one folder. Run the steps in order.
      --out <song-dir>/fill.json
    ```
 
-   `author_fill.py` expands cells, checks counts and bar sums, inserts no rest,
+   `author_fill.py` expands cells, checks counts and sums, inserts no rest,
    and writes `@line:a-b`.
 
    Run `craft_cards.py show second_voice_character`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
-   Write `ins.json` (`schema: "ins/2"`): `cells` map of at least two named
-   cells (each one to eight bars) and `sections` rules per skeleton section
-   (`cell`, `on`: `all`, `instrumental`, `line_ends`, `line_heads`, `none`,
-   `vocal_gaps`; `density` 1–4; optional `rest_bars`; for `vocal_gaps`,
-   optional `gap_min`/`gap_max` beats to choose gaps by length). Run
-   `write_ins.py --dry-run` first to see placement and the instrument
-   repetition summary (active bars, distinct bar strings, most repeated
-   share). Run:
+   Write `ins.json` (`schema: "ins/2"`): `cells` map (at least two, one to eight
+   bars each) and `sections` rules (`cell`, `on`: `all`, `instrumental`,
+   `line_ends`, `line_heads`, `none`, `vocal_gaps`; `density` 1–4; optional
+   `rest_bars`; `gap_min`/`gap_max` only for `vocal_gaps`). Run
+   `write_ins.py --dry-run` first (placement and repetition summary). Run:
 
    ```bash
    python3 <skill>/scripts/write_ins.py --song-dir <song-dir>
@@ -157,18 +144,15 @@ Every song lives in one folder. Run the steps in order.
    `write_ins.py` checks maqam, bar sums and final outro rest.
    `validate_and_inspect.py` writes compact `report.json` (leaps, observations,
    `bars`, `file_bars`, `style_audit`); `audit_score.py` prints HARD rows and
-   observation bands (fix HARD; bands are advice, not laws).
+   observations (fix HARD; the rest is advice).
 
 6. Review before packaging. Fix hard mechanical errors from compile and
-   `validate_and_inspect.py --strict`. Read the compact report's `review` block
-   and `review_questions` and the audit's `REVIEW (questions, not gates)` list:
-   ceiling use, line-gap air, returning-line similarity, step-walk lines,
-   instrument repetition, final-line peak, dropped style words. They are
-   questions, not gates: if one points to a real musical problem, reopen the
-   station that owns it; if you leave it alone, say why in an optional plain
-   `16_work/revision.md`. Do not re-edit notes just to raise a numeric row;
-   craft and style rows are mirrors for the owner and judge. Never blocks
-   packaging; no report row is a gate.
+   `validate_and_inspect.py --strict`. Read `review_questions` in the compact
+   report and audit; they are questions, not gates — reopen the owning station
+   for a real problem or say why in an optional plain
+   `16_work/revision.md`. Do not re-edit notes to raise a numeric row; craft
+   and style rows are mirrors for the owner and judge. Never blocks packaging;
+   no report row is a gate.
 
 7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
    `import`/`record --out` appends), then
@@ -187,9 +171,9 @@ Every song lives in one folder. Run the steps in order.
 
 `{"fill":{"verse_1":[["1:3/4 2:3/4 b3:1/2","rest",null,"@verse_1.L1:1-3"],["2:3/4 1:3/4 5-:1/2","rest",null,"@verse_1.L1:4-6"]]}}`
 
-Each bar sums to 2 beats. The prosody card reports weights, metre/foot cuts,
-free fallback and heavy syllables; it is a report, never a gate; never add
-notes to raise a melisma number. `references/vocal_craft.md`.
+Each bar sums to 2 beats. Prosody reports weights, free fallback and
+heavy syllables; it is a report, never a gate; never add notes to raise a
+melisma number. `references/vocal_craft.md`.
 
 ## Gates
 
@@ -200,16 +184,16 @@ reports; `below` never blocks `--strict` or packaging. Gate list: `references/ga
 ## Full review
 
 Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
-`package_out.py`; it adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
+`package_out.py`; adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
 `record.json`/`record.md`, `read_back.json`/`read_back.md`, `craft.json`,
-`song.report.json`, runs `paper.py check`, and accepts `paper.py form-plan`,
-`plan`, `render`. Schemas: `references/inputs.md`, `references/paper.md`,
-`references/blueprint_schema.md`; measures: `references/metrics.md`.
+`song.report.json`, runs `paper.py check`, accepts `paper.py form-plan`,
+`plan`, `render`. Schemas/measures: `references/inputs.md`, `references/paper.md`,
+`references/blueprint_schema.md`, `references/metrics.md`.
 
 ## Ground rules
 
-- You write form/tempo, pitches, named rhythm cells, rests and second-voice
-  cells/map; tools count, expand, format and check. Missing fields stop named.
+- You write form/tempo, pitches, named rhythm cells, rests and the second-voice
+  map; tools count, expand, format and check. Missing fields stop named.
 - Brief owns parameters, form plan owns form; never edit `song.abc`.
 - `write_ins.py` expands `ins.json`; the second voice must play. Audit and
   similarity are reports, not gates.
@@ -218,7 +202,7 @@ Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
 - Stdlib only. `abc2midi` is optional: present gates notation; absent prints
   `NOTATION not checked (abc2midi missing)`.
 
-**References:** `references/package.md` (slots), `references/arrangement.md`
-(form, melody, second voice, audit), `references/inputs.md`, `references/paper.md`,
-`references/vocal_craft.md`, `references/metrics.md`,
-`references/blueprint_schema.md`, `references/maqam.md`, `references/corpus.md`.
+**References:** `references/package.md`, `references/arrangement.md`,
+`references/inputs.md`, `references/paper.md`, `references/vocal_craft.md`,
+`references/metrics.md`, `references/blueprint_schema.md`, `references/maqam.md`,
+`references/corpus.md`.

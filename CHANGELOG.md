@@ -31,7 +31,8 @@ gate, no threshold change, no report becoming a gate.
   breath, trying the slowest fitting tempo, keeping the hook head and varying
   the tail, and giving the second voice a developing motif and a composed
   feature. Docs, README, SKILL and composer prompt follow the new fields;
-  `VERSION` and `dist/` are unchanged.
+  `VERSION` stays `0.3.18` and the four `0.3.18` artifacts are rebuilt from the
+  final tree so the source archive matches it.
 
 ## 0.3.18
 

@@ -1795,8 +1795,9 @@ def melodic_review(v_bars: list[dict], line_map: list[dict] | None) -> dict:
             "leap_ratio": round(leaps / len(diffs), 3) if diffs else None,
         }
         rows.append(row)
-        for key in totals:
+        for key in ("moves", "repeats", "steps", "leaps", "big_leaps"):
             totals[key] += row[key]
+        totals["max_leap"] = max(totals["max_leap"], row["max_leap"])
     moves = totals["moves"]
     walk = [row["line"] for row in rows
             if row["notes"] >= 5 and row["moves"] >= 4

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -72,6 +73,8 @@ def test_check_prints_phrase_review_and_flags_without_failing():
         assert p.returncode == 0, p.stdout + p.stderr
         assert "[phrase review]" in p.stdout
         assert "within-line move(s)" in p.stdout
+        hit = re.search(r"max (\d+) st", p.stdout)
+        assert hit and 0 < int(hit.group(1)) <= 24, p.stdout.splitlines()[0]
         assert "step-walk verse_1.L3" in p.stdout
         assert "step-walk verse_1.L4" not in p.stdout
         assert "return intro.L1 -> verse_1.L1: similarity 1.00" in p.stdout

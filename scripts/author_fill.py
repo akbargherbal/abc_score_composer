@@ -551,8 +551,9 @@ def phrase_review(normalized: dict, order: list[str], skeleton: dict,
             "melisma_notes": len(midis) - len(entry.get("pitches") or []),
             **stats,
         })
-        for key in totals:
+        for key in ("moves", "repeats", "steps", "leaps", "big_leaps"):
             totals[key] += stats[key]
+        totals["max_leap"] = max(totals["max_leap"], stats["max_leap"])
     moves = totals["moves"]
     within = {
         "lines": len(rows),
