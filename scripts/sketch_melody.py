@@ -88,7 +88,7 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import craft_cards
         by_id = {c["id"]: c for c in craft_cards.load_cards()["cards"]}
-        for cid in ("breath_and_answer", "bar_rhythm", "changed_return",
+        for cid in ("bar_rhythm", "changed_return",
                     "short_syllabic_values", "pitch_motion"):
             if cid in by_id:
                 print(craft_cards.render(by_id[cid]))
@@ -157,6 +157,26 @@ def main():
         print("  %-14s %-5s %3d syllables  %d bar(s)  boxes: %s"
               % (lid, info.get("kind") or "-", n, len(counts),
                  " | ".join(str(x) for x in counts) if counts else "-"))
+        prosody = line.get("prosody") if isinstance(line.get("prosody"), dict) else {}
+        weights = str(prosody.get("weights") or "")
+        if len(weights) != n:
+            weights = ""
+            text_for_weights = str(line.get("text") or "")
+            if text_for_weights:
+                try:
+                    from prosody_weight import weights as syllable_weights
+                    toks, heavy = syllable_weights(text_for_weights)
+                    if len(toks) == n:
+                        weights = "".join("H" if x else "L" for x in heavy)
+                except Exception:
+                    weights = ""
+        if weights and counts and sum(int(x) for x in counts) == n:
+            chunks, pos = [], 0
+            for count in counts:
+                chunks.append(weights[pos:pos + int(count)])
+                pos += int(count)
+            print("      weights: %s  (memory only; not a target)"
+                  % " | ".join(chunks))
         item = plan_lines.get(lid) or {}
         breaths = item.get("inner_breaths") or []
         words = item.get("words") or []

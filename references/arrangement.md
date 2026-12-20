@@ -32,8 +32,16 @@ with `poem_sections`, real line floors, candidate sections, total bars
 including instrumental interludes, the tempo table, and shorter-line prices per
 line. It includes at least one no-trade option whenever one fits the hard
 ceiling, writes no `arrangement.json` and selects no default. Use `--form` as
-a filter (`all` is the default, `poem` or `poem_interludes`). The owner
-maximum is the one hard ceiling; the lyric window is informational only.
+a filter (`all` is the default, `poem`, `poem_interludes` or `poem_breath`).
+`poem_breath` keeps the poem's sections and adds one priced bar (`tail_bars:
+1`) after every verse/chorus section whose sung line bars sum to 8 or more;
+the extra bar is a full-bar vocal rest for the instrument to answer, and its
+cost is in `total_bars` and the tempo table. `breath_bars` in the option row
+names how many were added. `lead_bars`/`tail_bars` stay in `sections` and
+become `instrumental_before`/`instrumental_after` in `form_plan.json` and the
+skeleton after `apply`. The composer may use the breathing bar, write explicit
+`r:<beats>` rests in a cell (for example `r:2` in 2/4, or a whole-bar `rest`),
+or choose another form and write one reason; no tool forces a rest.
 `--engine` is the skill folder containing `scripts/` (use `.` only when the
 current folder is that skill folder); a wrong path stops with one named error.
 

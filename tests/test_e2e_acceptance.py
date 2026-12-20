@@ -175,7 +175,9 @@ def build_pipeline(tmp):
     p = run([os.path.join(SCRIPTS, "sketch_melody.py"),
              "--song-dir", song])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "CRAFT CARD breath_and_answer" in p.stdout
+    # 0.3.17: the breath card is shown before arrangement, not again here.
+    assert "CRAFT CARD breath_and_answer" not in p.stdout
+    assert "CRAFT CARD bar_rhythm" in p.stdout
     assert "CRAFT CARD second_voice_character" not in p.stdout
     decisions = {
         "answers": [

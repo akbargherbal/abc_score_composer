@@ -154,7 +154,7 @@ Both are real and do different jobs:
 
 The melisma rate is total vocal notes ÷ total syllables. The four style
 behavior keys (`melisma`, `chorus_lift`, `call_response`, `ins_under_vocal`)
-are observation-only in 0.3.16: there is no default number and the report
+are observation-only in 0.3.17: there is no default number and the report
 never marks them `below`. A declared number is measured and printed as an
 observation. Do not add notes to raise a number; see `references/style_targets.md`.
 
@@ -178,8 +178,10 @@ No tool gates a missing answer or a deviation. When the file exists,
 `package_out.py` checks only that it is valid JSON with list `answers` and
 list `deviations`; it never demands an answer or judges a reason. The
 read-only judge reads the record and reports what is answered, missing or
-deliberately departed. The cards and answers are expected craft standards, not
-gates or note templates.
+deliberately departed. `breath_and_answer` is shown before `arrangement.json` with the form cards;
+it is not repeated in `sketch_melody.py`, and `arrange.py options --form
+poem_breath` prices one full-bar vocal rest per long verse/chorus. The cards
+and answers are expected craft standards, not gates or note templates.
 
 ## 7. Merged verses
 

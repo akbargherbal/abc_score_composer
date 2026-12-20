@@ -314,8 +314,12 @@ def cmd_options(a):
     forms = [("poem", poem)]
     if a.form in ("all", "poem_interludes"):
         forms.append(("poem_interludes", _with_interludes(poem, 4)))
+    if a.form in ("all", "poem_breath"):
+        forms.append(("poem_breath", json.loads(json.dumps(poem))))
     if a.form == "poem_interludes":
         forms = [("poem_interludes", _with_interludes(poem, 4))]
+    if a.form == "poem_breath":
+        forms = [("poem_breath", json.loads(json.dumps(poem)))]
     options = []
     seen = set()
     for form_name, base_blocks in forms:
@@ -332,6 +336,16 @@ def cmd_options(a):
         for design, mode, desired in combos:
             sections = _blocks_with_line_bars(base_blocks, scan_lines,
                                               desired, mode)
+            breath_count = 0
+            if form_name == "poem_breath":
+                for sec in sections:
+                    if (sec.get("lines")
+                            and sec.get("kind") in ("verse", "chorus")):
+                        sung = sum(int(v) for v in
+                                   (sec.get("line_bars") or {}).values())
+                        if sung >= 8:
+                            sec["tail_bars"] = int(sec.get("tail_bars") or 0) + 1
+                            breath_count += 1
             if mode == "trade":
                 cut = any(
                     bars < int((sec.get("_floors") or {}).get(lid, bars))
@@ -406,6 +420,7 @@ def cmd_options(a):
                 "total_bars": bars,
                 "sung_bars": sung_bars,
                 "instrumental_bars": instrument_bars,
+                "breath_bars": breath_count,
                 "slowest_fit_bpm": int(slowest["tempo"]),
                 "tempo_max_bpm": int(a.tempo_max),
                 "seconds_at_slowest": round(float(slowest["seconds"]), 1),
@@ -449,10 +464,11 @@ def cmd_options(a):
           "choice; no-trade fit: %s)" % (n, len(options), out,
                                          "yes" if no_trade_fit else "no"))
     for opt in options:
-        print("  %-16s %-5s %-9s tempo>=%d bars=%d sung=%d inst=%d %.0fs trade=%s"
+        print("  %-16s %-5s %-9s tempo>=%d bars=%d sung=%d inst=%d breaths=%d %.0fs trade=%s"
               % (opt["form"], opt["design"], opt["mode"],
                  opt["slowest_fit_bpm"], opt["total_bars"], opt["sung_bars"],
-                 opt["instrumental_bars"], opt["seconds_at_slowest"],
+                 opt["instrumental_bars"], opt.get("breath_bars", 0),
+                 opt["seconds_at_slowest"],
                  "yes" if opt["requires_trade"] else "no"))
 
 
@@ -775,7 +791,8 @@ def main():
     s.add_argument("--max-seconds", type=int, default=None)
     s.add_argument("--meter", default=None)
     s.add_argument("--form", default="all",
-                   choices=("all", "poem", "poem_interludes"))
+                   choices=("all", "poem", "poem_interludes",
+                            "poem_breath"))
     s.add_argument("--margin", type=float, default=1.0,
                    help="share of the hard ceiling the options may use "
                         "(default 1.0, the owner maximum)")

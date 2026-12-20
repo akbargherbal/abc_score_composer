@@ -200,8 +200,8 @@ accepted away.
 
 The short pattern cards live in `assets/craft_cards.json` and print with
 `craft_cards.py show <id>` (sketch_melody prints the melody cards; SKILL.md
-points to the meter/tempo and chorus-lift cards before arrangement.json and to
-`second_voice_character` before ins.json). Cards are expected craft standards,
+points to the meter/tempo, chorus-lift and breath-and-answer cards before
+arrangement.json and to `second_voice_character` before ins.json). Cards are expected craft standards,
 not gates or note templates: each gives a 2-4 bar behavioral witness, what to
 notice, what not to copy (SheetSage2 caveat), and one decision question.
 

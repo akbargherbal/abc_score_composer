@@ -68,8 +68,11 @@ def test_sketch_prints_melody_cards_without_writing_melody():
         suggest_and_apply(song)
         p = run([os.path.join(SCRIPTS, "sketch_melody.py"), "--song-dir", song])
         assert p.returncode == 0, p.stdout + p.stderr
-        assert "CRAFT CARD breath_and_answer" in p.stdout
+        assert "CRAFT CARD breath_and_answer" not in p.stdout
         assert "CRAFT CARD bar_rhythm" in p.stdout
         assert "CRAFT CARD changed_return" in p.stdout
         assert not os.path.exists(os.path.join(song, "melody.json"))
         assert "a one-bar cell repeats across" not in p.stdout
+        with open(os.path.join(BASE, "SKILL.md"), encoding="utf-8") as f:
+            skill = f.read()
+        assert "craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer" in skill

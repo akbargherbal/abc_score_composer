@@ -47,19 +47,19 @@ Every song lives in one folder. Run the steps in order.
    Use the owner's numbers; 2/4 at 72 BPM, 60–150 BPM is only an example.
    `paper.py init <song-dir>` and `paper.py add brief --role <role> --text
    <line>` create/append optional paper files (`references/paper.md`).
-   `brief.json`: `parameters` (`key`, `maqam`,
-   `meter`, `tempo`), `duration` (`min_seconds`, `max_seconds`,
-   `ceiling_seconds`, `natural_seconds`, `bar_budget`), `spine`, `lines`
-   (`id`, `role`, `text`), `targets`, `style_terms` rows (`term`/`terms`,
-   `status` kept/adapted/scheduled/dropped, `target`, `where`, `why`,
-   `replaced_by`; four behavior keys are observation-only; every row needs
-   `where` or `why`), `assumed` + `assumptions` (`field`, `value`, `why`).
-   Choose meter/tempo from poem and style (2/4 normal, 4/4 valid; use `meter`,
-   never `metre`). `ceiling_seconds` is the one hard ceiling. A failed fit
-   prints one `TRADE` card: widen range, longer ceiling, or priced lines.
+   `brief.json`: `parameters` (`key`, `maqam`, `meter`, `tempo`), `duration`
+   (`min_seconds`, `max_seconds`, `ceiling_seconds`, `natural_seconds`,
+   `bar_budget`), `spine`, `lines` (`id`, `role`, `text`), `targets`,
+   `style_terms` rows (`term`/`terms`, `status` kept/adapted/scheduled/dropped,
+   `target`, `where`, `why`, `replaced_by`; four behavior keys are
+   observation-only; every row needs `where` or `why`), `assumed` +
+   `assumptions` (`field`, `value`, `why`). Choose meter/tempo from poem and
+   style (2/4 normal, 4/4 valid; use `meter`, never `metre`).
+   `ceiling_seconds` is the one hard ceiling. A failed fit prints one `TRADE`
+   card: widen range, longer ceiling, or priced lines.
 
 3. Get the computed form and tempo options, then choose. `arrange.py options`
-   prints and writes the fit table only; it picks no default form or tempo:
+   writes the fit table only; it picks no default form or tempo:
 
    ```bash
    python3 <skill>/scripts/arrange.py options --song-dir <song-dir> \
@@ -67,12 +67,14 @@ Every song lives in one folder. Run the steps in order.
      --max-seconds <owner-max-seconds>
    ```
 
-   Run `craft_cards.py init <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift`; answer in
+   Run `craft_cards.py init <song-dir>` and `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`; answer in
    `16_work/craft_decisions.json` before writing or give one departure reason.
-   Read `arrangement_options.json`, then write `arrangement.json`: `sections` (`id`,
-   `name`, `kind`, `cue`, `lines` as `[first,last]` + `line_bars` map keyed by
-   every line id, or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`,
-   `step`, `max_seconds`. A line below its floor needs `"trade": {"kind":
+   `arrangement_options.json` lists `poem`, `poem_interludes` and
+   `poem_breath` (one priced full-bar vocal rest after 8+ sung bars of each
+   verse/chorus). Write `arrangement.json`: `sections` (`id`, `name`, `kind`,
+   `cue`, `lines` as `[first,last]` + `line_bars` map keyed by every line id,
+   or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`, `step`,
+   `max_seconds`. A line below its floor needs `"trade": {"kind":
    "shorter_line", "reason": "...", "line_bars": {...}, "cost":
    {"beats_per_syllable": ...}}`; prefer no trade. Then run:
 
@@ -88,19 +90,20 @@ Every song lives in one folder. Run the steps in order.
    <song-dir>/blueprint_skeleton.json --default-form`.
 
 4. Write the melody and rhythm. `sketch_melody.py --song-dir <song-dir>`
-   prints an options card only: degrees, syllable/bar boxes, breath
-   opportunities, one `melody/2` cell with rests, returned-line advice; writes
-   no `melody.json`. Run `craft_cards.py show bar_rhythm changed_return
-   short_syllabic_values pitch_motion`; answer in the record before writing.
-   Write `melody.json` (`schema: "melody/2"`):
-   `rhythm_cells` map name -> cell string (one duration per sung pitch group,
-   `|` between bars, `r:<beats>` rest; every bar sums to meter); each bar
-   makes its own rhythm where words allow; a returned line changes something;
-   a cell covers the line's bars or a divisor of them; `lines` map line id ->
-   `{"rhythm": cell_name, "pitches": [...]}` with one pitch per scanned
-   syllable (nested list = melisma; its duration splits into equal
-   quarter-beat units, remainder to earlier pitches). No `A`/`B`/`C` labels or
-   default length, breath or ending. Dry-run counts without writing:
+   prints an options card only: degrees, syllable/bar boxes and prosody
+   weights (memory only, not a target), breath opportunities, one `melody/2`
+   cell with rests, returned-line advice; writes no `melody.json`. Run
+   `craft_cards.py show bar_rhythm changed_return short_syllabic_values
+   pitch_motion`; answer in the record before writing. Write `melody.json`
+   (`schema: "melody/2"`): `rhythm_cells` map name -> cell string (one
+   duration per sung pitch group, `|` between bars, `r:<beats>` rest; every
+   bar sums to meter); each bar makes its own rhythm where words allow; a
+   returned line changes something; a cell covers the line's bars or a divisor
+   of them; `lines` map line id -> `{"rhythm": cell_name, "pitches": [...]}`
+   with one pitch per scanned syllable (nested list = melisma; its duration
+   splits into equal quarter-beat units, remainder to earlier pitches). No
+   `A`/`B`/`C` labels or default length, breath or ending. Dry-run counts
+   without writing:
    `python3 <skill>/scripts/author_fill.py --skeleton <song-dir>/blueprint_skeleton.json --melody <song-dir>/melody.json --intake <song-dir>/intake.json --check`.
    Details: `references/arrangement.md` (Melody options).
 
@@ -117,9 +120,9 @@ Every song lives in one folder. Run the steps in order.
    and writes `@line:a-b`.
 
    Run `craft_cards.py show second_voice_character`; answer in
-   `16_work/craft_decisions.json` or write one departure reason. Write
-   `ins.json` (`schema: "ins/2"`): `cells` map of at least two named cells
-   and `sections` rules per skeleton section (`cell`, `on`: `all`,
+   `16_work/craft_decisions.json` before writing or give one departure reason.
+   Write `ins.json` (`schema: "ins/2"`): `cells` map of at least two named
+   cells and `sections` rules per skeleton section (`cell`, `on`: `all`,
    `instrumental`, `line_ends`, `line_heads`, `none`, `vocal_gaps`; `density`
    1–4; optional `rest_bars`). No built-ins or defaults. Field guide:
    `references/arrangement.md` (Second voice). Run:
@@ -138,24 +141,21 @@ Every song lives in one folder. Run the steps in order.
      --max-seconds 300 --maqam <maqam> --brief <song-dir>/brief.json
    ```
 
-   `write_ins.py` expands `ins.json`, checks maqam, bar sums and final outro
-   rest, and writes only `ins` cells; missing/invalid fields stop naming the
-   section/bar. `validate_and_inspect.py` writes compact `report.json` (leaps,
-   observations, `bars` and `file_bars`); `audit_score.py` prints HARD rows and
-   observation bands (fix HARD; bands are advice, not laws).
+   `write_ins.py` checks maqam, bar sums and final outro rest. 
+   `validate_and_inspect.py` writes compact `report.json` (leaps, observations,
+   `bars` and `file_bars`); `audit_score.py` prints HARD rows and observation
+   bands (fix HARD; bands are advice, not laws).
 
-6. Review before packaging. Read `report.json` and audit observations (leaps,
-   rests, repeated lines, second-voice cells/interludes, call-response, craft).
-   Write an optional plain `16_work/revision.md`: what you saw, changed, left
-   alone and why. Rerun affected tools within three passes. It never blocks
-   packaging and no report row is a gate.
+6. Review before packaging. Read `report.json` and audit observations. Write
+   an optional plain `16_work/revision.md`: what you saw, changed, left alone
+   and why. Rerun affected tools within three passes. It never blocks packaging
+   and no report row is a gate.
 
 7. Write `provenance.json` (`corpus_use.py init <song-dir>` writes `[]`;
    `import`/`record --out` appends), then
    `python3 <skill>/scripts/package_out.py --song-dir <song-dir> -o <song-dir>/out.zip`
    and report its absolute path. Slots: `references/package.md`. After
-   packaging (single-agent/claude.ai), follow `references/judge.md` and write
-   `judge.md` beside `out.zip`; read-only owner advice, never blocks delivery or done, never passed to composer. Passing mechanics is not acceptance.
+   packaging (single-agent/claude.ai), follow `references/judge.md` and write `judge.md` beside `out.zip`; read-only owner advice, never blocks delivery or done, never passed to composer. Passing mechanics is not acceptance.
 
 ## Worked half-line
 
