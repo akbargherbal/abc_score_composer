@@ -44,12 +44,14 @@ def test_skill_is_the_runtime_bundle():
     for name in (".opencode/agents/song.md",
                  ".opencode/agents/interpreter.md",
                  ".opencode/agents/composer.md",
-                 ".opencode/agents/judge.md",
                  ".opencode/skills/abc-score-writer/SKILL.md",
-                 ".opencode/skills/abc-score-writer/references/judge.md",
                  ".opencode/skills/abc-score-writer/scripts/paper.py",
                  ".opencode/skills/abc-score-writer/scripts/song_state.py"):
         assert name in got, name
+    for gone in (".opencode/agents/judge.md",
+                 ".opencode/skills/abc-score-writer/references/judge.md",
+                 ".opencode/skills/abc-score-writer/scripts/audit_score.py"):
+        assert gone not in got, gone
     assert not any("/tests/" in name for name in got)
     assert not any("/docs/" in name for name in got)
     assert "opencode.json" not in got
@@ -63,9 +65,8 @@ def test_skill_is_the_runtime_bundle():
 def test_zip_is_the_source_archive():
     got = names(SOURCE)
     for name in ("README.md", "tests/test_paper.py", "docs/CONTEXT.md",
-                 "agents/song.md", "agents/judge.md",
-                 "references/judge.md", "install.sh",
-                 "scaffolding/agents_usage.md"):
+                 "agents/song.md", "agents/composer.md",
+                 "install.sh", "scaffolding/agents_usage.md"):
         assert PREFIX + name in got, name
     assert not any(name.startswith(PREFIX + ".git/") for name in got)
     assert not any(name.startswith(PREFIX + ".opencode/") for name in got)

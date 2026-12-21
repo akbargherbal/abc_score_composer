@@ -98,7 +98,8 @@ def test_runtime_bundle_has_the_behavior_examples_it_names(bundles):
 
 
 def test_the_claude_upload_has_no_project_scaffold(bundles):
-    assert "references/judge.md" in bundles["claude"]
+    assert "references/judge.md" not in bundles["claude"]
+    assert "scripts/audit_score.py" not in bundles["claude"]
     assert "AGENTS.md" not in bundles["claude"]
     assert not any(name.startswith("scaffolding/") for name in bundles["claude"])
 

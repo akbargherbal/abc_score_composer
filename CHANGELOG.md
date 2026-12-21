@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.22
+
+**Lean default loop with frozen music quality.** No musical decision, gate
+threshold, target, melodic schema, bar-box rule, second-voice rule or required
+package slot changed. The installed runtime pack has 52 skill files plus three
+agent cards.
+
+- **Judge removed:** the Judge agent card, reference, state command/status/RUN
+  lines and post-delivery review page are gone. A legacy top-level review page
+  is still ignored by packaging.
+- **Validation owns the audit checks:** the two unique audit HARD rows (maqam
+  membership and ending on tonic) moved into `validate_and_inspect.py` and the
+  compact `report.json` at the same report-only thresholds. `audit_score.py`
+  is retired.
+- **Post-score ceremony removed:** no mandatory standalone mirror pass, no
+  `16_work/revision.md`, no `craft_cards.py init` and no `craft_decisions.json`
+  record; cards stay advisory and print once, and `sketch_melody.py` no longer
+  reprints them.
+- **One authoring pass:** `author_fill.py` validates, prints phrase and mirror
+  review and batches independent line errors on the real write; `--check` and
+  `write_ins.py --dry-run` are optional previews. Duplicate scan/budget and
+  manual pre-package gate calls are gone from the composer loop.
+- **Compact advisory start tools:** `arrange.py options` writes compact
+  `arrangement_options/2` by default with `--full` for the old complete dump;
+  `arrange.py apply` reuses or updates `budget.json` silently.
+- **Clean packages and docs:** `package_out.py` keeps `16_work/history/` local
+  unless `--include-history` is passed; docs tell one 3-role, 52-file story;
+  `docs/PLAN_0.3.21.md` is archived; the 0.3.22 artifacts and template are
+  rebuilt from the final tree.
+
 ## 0.3.21
 
 **Housekeeping: a runtime-only skill pack and one current story.** No music

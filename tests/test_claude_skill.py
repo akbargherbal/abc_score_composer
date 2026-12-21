@@ -75,10 +75,11 @@ class ClaudeSkillTest(unittest.TestCase):
         self.assertNotIn(f"{NAME}/references/brief_guide.md", self.names)
         self.assertIn("references/paper.md", self.skill)
 
-    def test_upload_carries_the_read_only_judge_reference(self):
-        self.assertIn(f"{NAME}/references/judge.md", self.names)
-        self.assertIn("references/judge.md", self.skill)
-        self.assertNotIn(f"{NAME}/scripts/judge_cards.py", self.names)
+    def test_upload_has_no_judge_or_audit_leftover(self):
+        self.assertNotIn(f"{NAME}/references/judge.md", self.names)
+        self.assertNotIn(f"{NAME}/scripts/audit_score.py", self.names)
+        self.assertNotIn("references/judge.md", self.skill)
+        self.assertNotIn("audit_score.py", self.skill)
 
 
 if __name__ == "__main__":

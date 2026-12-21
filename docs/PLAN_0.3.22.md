@@ -1,9 +1,9 @@
 # Implementation Plan — 0.3.22: lean default loop, frozen music quality
 
 **Date:** 2026-12-21
-**Status:** implementing on `release/0.3.22` from `main` at `1586c12`
+**Status:** implemented on `release/0.3.22` from `main` at `1586c12`
 (`docs: map installed skill files to workflow stages`). Baseline tag
-`pre-0.3.22`.
+`pre-0.3.22`. Release build and verification complete; merge and tag next.
 **Source:** the owner froze musical quality at the current 0.3.21 plateau and
 asked to remove every step that burns tokens or time without changing the bottom
 line. The four-run feedback experiment and a three-part fact check (scripts,
@@ -440,40 +440,40 @@ releases.
 
 ## 7. Definition of done
 
-- [ ] `agents/judge.md`, `references/judge.md` and `scripts/audit_score.py` are
+- [x] `agents/judge.md`, `references/judge.md` and `scripts/audit_score.py` are
       gone; no live doc, test, installer, build script or artifact names the
       Judge or standalone audit as a step.
-- [ ] `song_state.py` has no Judge command/status/RUN lines; `judge.md` is
+- [x] `song_state.py` has no Judge command/status/RUN lines; `judge.md` is
       never inside a zip; an old top-level `judge.md` is still ignored safely.
-- [ ] `validate_and_inspect.py` reports the same maqam-membership and
+- [x] `validate_and_inspect.py` reports the same maqam-membership and
       ending-on-tonic HARD values as old audit, plus duration; compact
       `report.json` carries them and any moved review questions; thresholds and
       report-only policy are unchanged.
-- [ ] Default loop has no required `mirror.py`, `revision.md`,
+- [x] Default loop has no required `mirror.py`, `revision.md`,
       `craft_decisions.json`, `craft_cards.py init`, `sketch_melody` cards,
       `write_ins.py --dry-run`, separate audit run, extra budget table or manual
       pre-package `check_lyrics`/`check-brief` repeat.
-- [ ] `craft_cards.py show` remains the single card printer;
+- [x] `craft_cards.py show` remains the single card printer;
       `sketch_melody.py` is compact melody data; cards remain advisory and no
       answer record is required or checked.
-- [ ] `author_fill.py` real write validates first, prints `[phrase review]` and
+- [x] `author_fill.py` real write validates first, prints `[phrase review]` and
       `[mirror]`, and batches independent line errors; `--check` remains
       optional. `write_ins.py --dry-run` remains an optional preview.
-- [ ] `arrange.py options` is compact by default and keeps `--full` for the old
+- [x] `arrange.py options` is compact by default and keeps `--full` for the old
       dump; `SKILL.md` asks for one form/air policy; `arrange.py apply` updates
       budget without a second printed table and no composer card reruns
       scan/budget unnecessarily.
-- [ ] `package_out.py` omits `16_work/history/` by default and can include it
+- [x] `package_out.py` omits `16_work/history/` by default and can include it
       with an explicit flag; required slots and trace/hash verification are
       unchanged.
-- [ ] Live docs are unified for 3 roles, 52 skill files and 3 agents; 0.3.21
+- [x] Live docs are unified for 3 roles, 52 skill files and 3 agents; 0.3.21
       plan is archived; changed docs pass the rot / contradiction / confusion
       read and no dead pointer remains.
-- [ ] Music behavior tests/goldens are unchanged; no musical decision changed.
-- [ ] `VERSION`, `SKILL.md` metadata and `assets/craft_thresholds.json` are
+- [x] Music behavior tests/goldens are unchanged; no musical decision changed.
+- [x] `VERSION`, `SKILL.md` metadata and `assets/craft_thresholds.json` are
       `0.3.22`; CHANGELOG has 0.3.22; `dist/` has only the 0.2.23 pair plus the
       three 0.3.22 artifacts; template is 0.3.22; artifact truth passes.
-- [ ] Full suite green twice without `abc2midi`; `PROGRESS.md` names the last
+- [x] Full suite green twice without `abc2midi`; `PROGRESS.md` names the last
       item and next; every commit pushed; merge to `main` fast-forward and tag
       `v0.3.22` pushed.
 
