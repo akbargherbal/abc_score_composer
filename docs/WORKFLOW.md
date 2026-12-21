@@ -55,3 +55,90 @@ works from the brief and the saved words. The tools choose nothing musical.
 
 Only mechanical faults block delivery. The judge and the advice rows describe
 quality; they never change or stop a finished song.
+
+## File map: where the 54 installed skill files are used
+
+The installed skill has 54 files: `SKILL.md`, 14 files in `assets/`, 12 in
+`references/` and 27 in `scripts/`. Four agent cards (`agents/song.md`,
+`interpreter.md`, `composer.md`, `judge.md`) sit beside the skill and are not
+counted. Everything else in the repo (tests, scaffolding, build scripts,
+datasets, docs) stays out of the installed pack.
+
+Stage numbers match the list above. "Full" means full review only.
+
+### Root
+
+| File | Stage | Job |
+|---|---|---|
+| `SKILL.md` | 3–7 | The default loop the composer follows. |
+
+### Assets
+
+| File | Stage | Job |
+|---|---|---|
+| `benchmark_profile.json` | 6 | Hard audit bands read by `audit_score.py`. The judge may print them. |
+| `corpus_fingerprints.bin` | 6 | Source-match fingerprints for `validate_and_inspect.py` and `novelty_check.py`. Report only. |
+| `corpus_profile.json` | 1, 6 | Corpus baseline stats read by intake and the inspector. |
+| `craft_cards.json` | 3, 4, 5 | Card text printed before form, melody and second voice. |
+| `craft_thresholds.json` | 6 | Advisory craft thresholds read by `validate_and_inspect.py` and `craft_checks.py`. |
+| `example_blueprint.json`, `example_craft_blueprint_skeleton.json`, `example_craft_fill.json`, `example_song.abc` | reference | Examples named by `vocal_craft.md`. No runtime script loads them, and they are not templates. |
+| `line_plan_profile.json` | 1, 4 | Ranges for `line_plan.py` advice. |
+| `phrase_bank.json` | 1, 4, 7 | Optional phrase material for scan cards, `sketch_melody.py --seeds` and `corpus_use.py`. |
+| `prosody_meters.json` | 1 | Small metre table read by `prosody.py`. |
+| `rhythm_vocab.json` | 4 | Bar-rhythm menu read by `rhythm_menu.py`; built from `phrase_bank.json`. |
+| `target_profile.json` | 1, 6 | Reference bands for intake and advisory craft checks. Not gates. |
+
+### References
+
+| File | Stage | Job |
+|---|---|---|
+| `arrangement.md` | 3–6 | Guide to form, melody options, second voice and audit. |
+| `blueprint_schema.md` | 5 | Blueprint and fill grammar, with error codes. |
+| `corpus.md` | reference | Explains the corpus source and asset limits. No tool reads it. |
+| `gates.md` | 6, 7 | Single home of gate policy. |
+| `inputs.md` | 3, 4, 5 | Accepted values for `melody.json`, `fill.json` and `plan.json`. |
+| `judge.md` | 7 | Judge stance, lenses and page shape. |
+| `maqam.md` | 4 | Maqam degree table for pitches. |
+| `metrics.md` | 6 | Definitions of every report and audit number. |
+| `package.md` | 7 | Zip slots, verification and the judge page outside the zip. |
+| `paper.md` | 2, full | Brief schema; full-review paper rules. |
+| `style_targets.md` | 2, 6 | Style word statuses and targets. The code table is `scripts/style_targets.py`. |
+| `vocal_craft.md` | 4, 6 | Word-setting craft, phrase review and examples. |
+
+### Scripts
+
+| File | Stage | Job |
+|---|---|---|
+| `abc_common.py` | 5, 6 | Shared ABC parser, pitch spelling and key/meter helpers. |
+| `arrange.py` | 3 | `options` prints the fit table; `apply` writes the form plan, budget, intake and skeleton. |
+| `audit_score.py` | 6 | Prints hard rows and observations. Report only. |
+| `author_fill.py` | 4, 5 | `--check` prints phrase review and mirror data; builds `fill.json` and checks counts and bar sums. |
+| `check_lyrics.py` | 1, 7 | Checks saved words against the working layout. Packaging requires it. |
+| `compile_abc.py` | 5 | Turns skeleton, fill and intake into `song.abc`, the full report and the validation copy. |
+| `corpus_use.py` | 7 | Starts `provenance.json` and records reused phrase material. |
+| `craft_cards.py` | 3, 4, 5 | Prints craft cards and starts the answer record. |
+| `craft_checks.py` | 5, 6 | Shared advisory craft measures. No gate. |
+| `intake_lyrics.py` | 1, 3 | Scans the words and style; `--default-form` is the skeleton fallback. |
+| `line_plan.py` | 1, 4 | Word-based line advice. Hint only. |
+| `lyric_duration.py` | 1, 3, 5 | Shared lyric count and duration helpers. |
+| `mirror.py` | 6 | Shows what the music does to each word; the composer answers in `revision.md`. |
+| `novelty_check.py` | 6 | Source-match helper called by the inspector. |
+| `package_out.py` | 7 | Checks required files and writes `out.zip` with slots and hashes. |
+| `paper.py` | 2, 7, full | Brief gate, packaging gate and full-review paper commands. |
+| `prosody.py` | 1, 4 | Offers metre and rhythm cards from syllable weights. |
+| `prosody_weight.py` | 1, 4 | Heavy/light syllable hint used by the line plan and room table. |
+| `rhythm_menu.py` | 4 | Optional bar-rhythm shapes from `rhythm_vocab.json`. |
+| `save_lyrics.py` | 1 | Saves the paste verbatim, splits style and lyrics, writes `source.json` and the working copy. |
+| `score_metrics.py` | 5, 6 | Shared measurement helpers for compile, inspection and audit. |
+| `sketch_melody.py` | 4 | Prints the melody options card. Writes no melody file. |
+| `song_budget.py` | 1, 3 | Builds the room table. Interpreter runs it; composer reruns it. |
+| `song_state.py` | all | Manager's state, stages, attempts, verify, judge and done. Writes `status.json` and `RUN.md`. |
+| `style_targets.py` | 2, 6 | One code table of style keys and targets. |
+| `validate_and_inspect.py` | 6, 7 | Mechanical checks and compact `report.json`; manager reruns it before delivery. |
+| `write_ins.py` | 5 | Expands the second voice into `fill.json` and checks maqam and bar sums. |
+
+When two files disagree, these are the named homes: default loop in
+`SKILL.md`; gates in `references/gates.md`; numbers in `references/metrics.md`;
+style keys in `scripts/style_targets.py`; zip slots in `references/package.md`.
+Examples and reference notes describe; they do not set rules. Update this map
+when a file enters or leaves the installed pack.
