@@ -27,6 +27,9 @@ import tempfile
 import zipfile
 from fractions import Fraction
 
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ASSETS = os.path.join(BASE, "assets")
+
 FIXED_SLOTS = [
     "00_lyrics.txt", "00_source.json", "01_lyrics_working.txt",
     "02_brief.json", "02_budget.json",
@@ -66,7 +69,7 @@ def syllable_count(syl) -> int:
 
 
 def example_plan(assets: str, tmp: str) -> str:
-    """A form plan with the shipped example skeleton's section lengths."""
+    """A form plan with the repository example skeleton's section lengths."""
     with open(os.path.join(assets, "example_blueprint_skeleton.json"),
               encoding="utf-8") as f:
         skel = json.load(f)
@@ -121,7 +124,6 @@ def main() -> int:
         return 1
 
     scripts = os.path.join(dest, "scripts")
-    assets = os.path.join(dest, "assets")
     tmp = tempfile.mkdtemp(prefix="abc_smoke_")
     try:
         song = os.path.join(tmp, "song")
@@ -133,7 +135,7 @@ def main() -> int:
         report = os.path.join(song, "song.report.json")
         validation = os.path.join(song, "song.validation.abc")
         out = os.path.join(tmp, "out.zip")
-        prompt = os.path.join(assets, "example_prompt.txt")
+        prompt = os.path.join(REPO_ASSETS, "example_prompt.txt")
         with open(prompt, encoding="utf-8") as f:
             lyrics = f.read()
         for name in ("lyrics.txt", "lyrics_working.txt"):
@@ -159,7 +161,7 @@ def main() -> int:
         run([os.path.join(scripts, "intake_lyrics.py"),
              "--in", prompt,
              "-o", intake, "--skeleton", skeleton_path,
-             "--form-plan", example_plan(assets, song)], dest)
+             "--form-plan", example_plan(REPO_ASSETS, song)], dest)
 
         with open(skeleton_path, encoding="utf-8") as f:
             skeleton = json.load(f)

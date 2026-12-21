@@ -122,8 +122,8 @@ every bar sum before writing, fills each bar exactly, writes the skeleton's
 old `melody/1` file fails with the line/bar named. `--legacy-lines` (alias
 `--lines`) accepts old `{"line": "1:1 2:1 | ..."}` degree strings for explicit
 overrides; `--derive-syl` rewrites ranges from written groups.
-`scaffold_fill.py` prints legal rest rows; `compile_abc.py --check-fill` checks
-bar sums and syllable counts without writing ABC.
+`compile_abc.py --check-fill` checks bar sums and syllable counts without
+writing ABC.
 
 ## Motifs and reuse
 

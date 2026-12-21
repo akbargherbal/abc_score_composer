@@ -33,8 +33,8 @@ originality tests or plagiarism verdicts.
 | `assets/phrase_bank.json` | 34,788 | `a0253b2a55c6ac9975546197718b6e29a289a217c2916ca4ae809e1d1b4a446d` |
 | `assets/corpus_fingerprints.bin` | 630,382 | `d2bfa38503e8ba6cdaebbfc09b502a4699ac97b038352fbbd0a63a6f1c6b4830` |
 | `assets/corpus_profile.dedup.candidate.json` | 20,371 | `69980610e4db09953fb8473e424ac637e5220103125f440ab3b50d90104df430` |
-| `scripts/novelty_check.py` | 14,736 | `c8e33b842bcd3ceae01977cc01ce0437c6c64c4a8580d7e4a1597d254f0d25c6` |
-| `scripts/corpus_use.py` | 0 | `0` |
+| `scripts/novelty_check.py` | 15,443 | `d153fdd4d6e24be0deaf504eb4a7a1792c17ed5a86033afc4ee55f160c49865f` |
+| `scripts/corpus_use.py` | 7,845 | `1eeadd5eb5faae3a2185c5c90898fa6c57d36f6710facf347009fea44ca5ef80` |
 | `tests/fixtures/suno-0100.abc` | 4,563 | `f819582caf1eca48225f87cccb55f7bf91db1afa0e16063c5e767c343597d2d7` |
 
 `tests/fixtures/suno-0100.abc` is an unmodified corpus song from
@@ -44,15 +44,23 @@ source material; copying and adapting it are allowed.
 
 ## What is shipped and what is not
 
-- `phrase_bank.json` — shipped, read by `scripts/intake_lyrics.py` only.
+- `phrase_bank.json` — shipped; read by the runtime tools that offer phrase
+  material (`intake_lyrics.py`, `sketch_melody.py`, `corpus_use.py`). The
+  `build_rhythm_vocab.py` builder is a source-checkout maintenance script and
+  is not installed.
 - `corpus_fingerprints.bin` — shipped (`bottom-256` sketch, stamped threshold
-  `0.08`), read by the reviewer-only source matcher.
-- `corpus_profile.dedup.candidate.json` — shipped for inspection only. **Not
-  adopted.** `assets/corpus_profile.json` is unchanged.
+  `0.08`), read by `novelty_check.py` and `validate_and_inspect.py`.
+- `corpus_profile.dedup.candidate.json` — **not shipped**; kept in the source
+  checkout for inspection only. `assets/corpus_profile.json` is unchanged.
 - `novelty_check.py` — the source matcher, shipped beside `abc_common.py`.
 - abcsim's `assets/alt/` fingerprint variants (`full`, `k512`, `k128`, `k64`)
   are **not** shipped. Phase 7 may swap one in later.
 - abcsim's own source, tests, and documentation are not copied.
+- The installed skill carries runtime files only. Test fixtures such as
+  `assets/example_prompt.txt`, `example_intake.json`, `example_fill.json`,
+  `example_blueprint_skeleton.json` and `example_craft_intake.json` stay in
+  the source checkout for tests and study; the four behavior examples named
+  by `references/vocal_craft.md` are installed.
 
 `novelty_check.py` (the source matcher) is MIT-licensed (Copyright (c) 2026
 akbargherbal), the same license as this repository.

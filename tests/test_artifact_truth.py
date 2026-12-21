@@ -81,10 +81,20 @@ def test_every_runtime_file_is_the_repo_file(bundles):
             assert bundles["claude"][rel] == expected, rel
 
 
-def test_scaffold_fill_is_in_both_bundles(bundles):
-    rel = "scripts/scaffold_fill.py"
-    assert os.path.isfile(os.path.join(bundles["opencode"], rel))
-    assert rel in bundles["claude"]
+def test_legacy_scaffold_is_not_in_either_bundle(bundles):
+    for rel in ("scripts/scaffold_fill.py", "scripts/build_rhythm_vocab.py",
+                "assets/example_prompt.txt",
+                "assets/example_blueprint_skeleton.json"):
+        assert not os.path.exists(os.path.join(bundles["opencode"], rel)), rel
+        assert rel not in bundles["claude"], rel
+
+
+def test_runtime_bundle_has_the_behavior_examples_it_names(bundles):
+    for rel in ("assets/example_blueprint.json", "assets/example_song.abc",
+                "assets/example_craft_blueprint_skeleton.json",
+                "assets/example_craft_fill.json"):
+        assert os.path.isfile(os.path.join(bundles["opencode"], rel)), rel
+        assert rel in bundles["claude"], rel
 
 
 def test_the_claude_upload_has_no_project_scaffold(bundles):

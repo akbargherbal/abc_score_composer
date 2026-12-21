@@ -26,8 +26,12 @@ FORBIDDEN = [
     "feedback.md", "VERSION", "investigation", "dist",
     "artifacts_for_v0213", ".git", "__pycache__",
     "assets/corpus_profile.dedup.candidate.json", "assets/PROVENANCE.md",
+    "assets/example_prompt.txt", "assets/example_intake.json",
+    "assets/example_blueprint_skeleton.json", "assets/example_fill.json",
+    "assets/example_craft_intake.json",
     "scripts/measure_footprint.py", "scripts/measure_targets.py",
-    "scripts/mine_corpus.py",
+    "scripts/mine_corpus.py", "scripts/build_rhythm_vocab.py",
+    "scripts/scaffold_fill.py",
 ]
 
 
@@ -108,15 +112,29 @@ class InstallTests(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("[project] not a directory", p.stderr)
 
-    def test_scaffold_fill_is_a_runtime_file(self):
+    def test_legacy_and_source_only_files_are_not_shipped(self):
         listed, _agents = listed_sets()
-        self.assertIn("scripts/scaffold_fill.py", listed)
+        for rel in ("scripts/scaffold_fill.py", "scripts/build_rhythm_vocab.py",
+                    "assets/example_prompt.txt", "assets/example_intake.json",
+                    "assets/example_blueprint_skeleton.json",
+                    "assets/example_fill.json",
+                    "assets/example_craft_intake.json"):
+            self.assertNotIn(rel, listed)
         with tempfile.TemporaryDirectory() as tmp:
             p = run_install("--project", tmp)
             self.assertEqual(p.returncode, 0, p.stderr)
-            path = os.path.join(tmp, ".opencode", "skills", SKILL_ID,
-                                "scripts", "scaffold_fill.py")
-            self.assertTrue(os.path.isfile(path))
+            dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
+            for rel in ("scripts/scaffold_fill.py",
+                        "scripts/build_rhythm_vocab.py",
+                        "assets/example_prompt.txt",
+                        "assets/example_blueprint_skeleton.json"):
+                self.assertFalse(os.path.exists(os.path.join(dest, rel)), rel)
+
+    def test_runtime_pack_has_54_skill_files_and_four_agents(self):
+        listed, agents = listed_sets()
+        self.assertEqual(len(listed), 54, listed)
+        self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md",
+                                  "judge.md"])
 
     def test_claude_install_uses_the_claude_folder(self):
         with tempfile.TemporaryDirectory() as tmp:

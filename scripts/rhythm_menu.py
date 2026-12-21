@@ -104,9 +104,8 @@ def build(skeleton: dict, vocab: dict) -> dict:
                 found = meter_block(vocab, meter)
                 if found is None:
                     raise SystemExit(
-                        f"[no_meter] the vocabulary has no {meter} shapes. "
-                        f"Try scripts/build_rhythm_vocab.py --meters {meter}, "
-                        "or write this bar without the menu.")
+                        f"[no_meter] the rhythm menu has no {meter} shapes; "
+                        "write this bar without the menu.")
                 blocks[meter] = found
             table = blocks[meter].get("shapes") or []
             exact = [row for row in table if row["syllables"] == wanted]
