@@ -17,7 +17,7 @@ EXAMPLE = os.path.join(BASE, "assets", "example_prompt.txt")
 REVIEW = os.path.join(BASE, "tests", "fixtures", "review_0_3_4")
 REVIEW_LYRICS = os.path.join(REVIEW, "lyrics.txt")
 REVIEW_SCAN = os.path.join(REVIEW, "lyrics_scan.json")
-BAGHDAD = os.path.join(BASE, "docs", "BUG_REPORTS", "evidence",
+BAGHDAD = os.path.join(BASE, "docs", "archive", "BUG_REPORTS", "evidence",
                        "baghdad_score_v0.3.7")
 BAGHDAD_LYRICS = os.path.join(BAGHDAD, "00_lyrics.txt")
 BAGHDAD_SCAN = os.path.join(BAGHDAD, "05_lyrics_scan.json")

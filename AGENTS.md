@@ -17,7 +17,7 @@ The test: the owner should never have to ask what a sentence means.
 ## When you write a plan
 
 - Every plan has a housekeeping section, in the same shape as
-  `docs/PLAN_0.3.2.md` §5. This applies to docs-only plans too.
+  `docs/archive/PLAN_0.3.2.md` §5. This applies to docs-only plans too.
 - It names the branch, the baseline tag, one checkpoint per workstream, and the
   release tag.
 - One commit per workstream item. Push after every commit. A step that is not

@@ -4,7 +4,7 @@
 This script prepares a real workspace from the shipped template and extracts
 the Antara lyrics-and-style input from the nested archives:
 
-    references/v0223_docs.zip -> docs/scores.zip ->
+    docs/archive/v0223_docs.zip -> docs/scores.zip ->
     scores/kurd_lyrics_style_antara.txt
 
 With ``--run`` it calls OpenCode with the ``song`` agent and the paste as the
@@ -34,7 +34,7 @@ with open(os.path.join(BASE, "VERSION"), encoding="utf-8") as f:
     VERSION = f.read().strip()
 TEMPLATE = os.path.join(BASE, "docs", "templates",
                         f"abc-song-template-{VERSION}.zip")
-ARCHIVE = os.path.join(BASE, "references", "v0223_docs.zip")
+ARCHIVE = os.path.join(BASE, "docs", "archive", "v0223_docs.zip")
 LYRIC_NAME = "kurd_lyrics_style_antara.txt"
 
 
