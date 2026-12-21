@@ -212,17 +212,16 @@ def test_sketch_melody_marks_only_word_boundaries(tmp_path):
 
 def test_skill_and_docs_call_the_mirror_report_only():
     skill = open(os.path.join(BASE, "SKILL.md"), encoding="utf-8").read()
-    assert "scripts/mirror.py" in skill
-    assert "no total and no target" in skill
-    assert "neither does\n`mirror.py`" in skill or "neither does `mirror.py`" in skill
+    assert "author_fill.py" in skill
+    assert "mirror" in skill.lower()
+    assert "no target" in skill.lower()
     gates = open(os.path.join(BASE, "references", "gates.md"),
                  encoding="utf-8").read()
-    assert "`mirror.py` output and `16_work/revision.md`" in gates
-    assert "never read\n  by `package_out.py`" in gates
-    judge = open(os.path.join(BASE, "references", "judge.md"),
-                 encoding="utf-8").read()
-    assert "`16_work/revision.md`" in judge
+    assert "mirror text" in gates.lower()
+    assert "16_work/revision.md" not in gates
+    assert not os.path.exists(os.path.join(BASE, "references", "judge.md"))
     composer = open(os.path.join(BASE, "agents", "composer.md"),
                     encoding="utf-8").read()
-    assert "mirror.py --song-dir" in composer
-    assert "no total and no target" in composer
+    assert "[mirror]" in composer
+    assert "mirror.py --song-dir" not in composer
+    assert "16_work/revision.md" not in composer

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.3.1 W4: install.sh puts the skill and the four agents in the project."""
+"""install.sh puts the skill and the three agents in the project."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import tempfile
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTALL = os.path.join(BASE, "install.sh")
 SKILL_ID = "abc-score-writer"
-AGENTS = ("song.md", "interpreter.md", "composer.md", "judge.md")
+AGENTS = ("song.md", "interpreter.md", "composer.md")
 
 
 def run_install(*args, env=None):
@@ -27,7 +27,7 @@ def read_source(name: str) -> bytes:
         return f.read()
 
 
-def test_project_installs_the_skill_and_four_agents():
+def test_project_installs_the_skill_and_three_agents():
     with tempfile.TemporaryDirectory() as tmp:
         p = run_install("--project", tmp)
         assert p.returncode == 0, p.stderr

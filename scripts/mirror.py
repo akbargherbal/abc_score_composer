@@ -5,8 +5,8 @@ Report only.  It always exits 0, changes no ``ok``, never fails ``--strict`` and
 never blocks packaging.  It prints no total, no pass/fail count and no target
 value, because a number the composer can see becomes a number the composer
 raises.  It prints what the fill does, where (section and bar, line and
-syllable), and one question the composer answers in ``16_work/revision.md`` by
-changing the music or by giving a musical reason to keep it.
+syllable), and one question the composer answers in the music or by leaving the
+item alone with a musical reason; it writes no file.
 
 It compares the fill with the fill's OWN words (weights, word ends, breaths)
 and with itself (repeated bars).  It uses no reference song and no corpus
@@ -303,8 +303,8 @@ def observe(fill: dict, intake: dict) -> list[dict]:
 def print_mirror(obs: list[dict], out=None) -> None:
     out = out or sys.stdout
     print("[mirror] report only: it blocks nothing and has no target. Answer "
-          "each item in 16_work/revision.md by changing the music or by "
-          "giving a musical reason.", file=out)
+          "each item in the music or leave it with a musical reason; no "
+          "revision file is required.", file=out)
     if not obs:
         print("  nothing to ask on the points it looks at; it does not hear the "
               "music, so listening stays with the owner", file=out)

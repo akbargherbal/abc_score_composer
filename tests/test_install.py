@@ -88,7 +88,7 @@ class InstallTests(unittest.TestCase):
             self.assertIn(dest, p.stdout)
             self.assertIn("skill ID: " + SKILL_ID, p.stdout)
             agents = os.path.join(tmp, ".opencode", "agents")
-            for name in ("song.md", "interpreter.md", "composer.md", "judge.md"):
+            for name in ("song.md", "interpreter.md", "composer.md"):
                 self.assertTrue(os.path.isfile(os.path.join(agents, name)), name)
 
     def test_missing_project_is_created(self):
@@ -130,11 +130,10 @@ class InstallTests(unittest.TestCase):
                         "assets/example_blueprint_skeleton.json"):
                 self.assertFalse(os.path.exists(os.path.join(dest, rel)), rel)
 
-    def test_runtime_pack_has_54_skill_files_and_four_agents(self):
+    def test_runtime_pack_has_52_skill_files_and_three_agents(self):
         listed, agents = listed_sets()
-        self.assertEqual(len(listed), 54, listed)
-        self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md",
-                                  "judge.md"])
+        self.assertEqual(len(listed), 52, listed)
+        self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md"])
 
     def test_claude_install_uses_the_claude_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -152,7 +151,7 @@ class InstallTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             listed, agents = listed_sets()
             self.assertGreater(len(listed), 20)
-            self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md", "judge.md"])
+            self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md"])
             dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
             p = run_install("--project", tmp)
             self.assertEqual(p.returncode, 0, p.stderr)
@@ -241,18 +240,21 @@ class InstallTests(unittest.TestCase):
                              shown.stdout + shown.stderr)
             self.assertIn("CRAFT CARD breath_and_answer", shown.stdout)
 
-    def test_judge_reference_is_a_runtime_file(self):
+    def test_judge_and_audit_are_not_runtime_files(self):
         listed, agents = listed_sets()
-        self.assertIn("references/judge.md", listed)
-        self.assertIn("judge.md", agents)
+        self.assertNotIn("references/judge.md", listed)
+        self.assertNotIn("scripts/audit_score.py", listed)
+        self.assertNotIn("judge.md", agents)
         with tempfile.TemporaryDirectory() as tmp:
             p = run_install("--project", tmp)
             self.assertEqual(p.returncode, 0, p.stderr)
             dest = os.path.join(tmp, ".opencode", "skills", SKILL_ID)
-            self.assertTrue(os.path.isfile(os.path.join(dest, "references",
-                                                        "judge.md")))
-            self.assertTrue(os.path.isfile(os.path.join(tmp, ".opencode",
-                                                        "agents", "judge.md")))
+            self.assertFalse(os.path.exists(os.path.join(dest, "references",
+                                                         "judge.md")))
+            self.assertFalse(os.path.exists(os.path.join(dest, "scripts",
+                                                         "audit_score.py")))
+            self.assertFalse(os.path.exists(os.path.join(tmp, ".opencode",
+                                                         "agents", "judge.md")))
 
     def test_deployed_smoke(self):
         if not shutil.which("abc2midi") and not os.environ.get("ABC2MIDI"):
