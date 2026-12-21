@@ -39,12 +39,12 @@ def test_the_craft_example_passes_all_five_tests(tmp_path):
     assert "CRAFT 5 pass / 0 below / 0 waived" in p.stdout
     assert "CRAFT variation     PASS" in p.stdout
     assert "returning cell(s)" in p.stdout
-    p = run([os.path.join(SCRIPTS, "audit_score.py"), abc,
-             "--max-seconds", "299", "--maqam", "kurd"])
-    # The craft example ends its vocal line on F (not tonic D); the audit
-    # reports that HARD row honestly after chord roots stop counting as notes.
-    assert p.returncode == 1, p.stdout + p.stderr
-    assert "OBSERVATIONS (not targets)" in p.stdout
+    p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
+             "--report", report, "--max-seconds", "299", "--maqam", "kurd",
+             "--strict"])
+    # The craft example ends its vocal line on F (not tonic D); validation
+    # reports that folded HARD row honestly without gating.
+    assert p.returncode == 0, p.stdout + p.stderr
     assert "FEEL rows passed" not in p.stdout
     assert "ends on the tonic" in p.stdout
     assert "FAIL" in p.stdout

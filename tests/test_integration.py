@@ -283,11 +283,12 @@ class AssetTests(unittest.TestCase):
         # "returning cell(s)" and "eligible section(s)".  0.3.17 removes the
         # threshold/target parentheticals from the composer card.  0.3.19 adds
         # the report-only REVIEW (questions, not gates) block after the card.
-        self.assertEqual(data["card_ok_words"], 150)
+        # 0.3.22 folds the report-only audit HARD rows into the card.
+        self.assertEqual(data["card_ok_words"], 211)
         if binary:
-            self.assertEqual(data["card_fail_words"], 194)
+            self.assertEqual(data["card_fail_words"], 255)
         else:
-            self.assertEqual(data["card_fail_words"], 174)
+            self.assertEqual(data["card_fail_words"], 235)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")

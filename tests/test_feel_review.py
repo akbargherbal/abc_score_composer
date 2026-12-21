@@ -10,7 +10,6 @@ import tempfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
-AUDIT = os.path.join(SCRIPTS, "audit_score.py")
 VALIDATE = os.path.join(SCRIPTS, "validate_and_inspect.py")
 PACKAGE = os.path.join(SCRIPTS, "package_out.py")
 CORPUS = os.path.join(SCRIPTS, "corpus_use.py")
@@ -104,7 +103,7 @@ def test_review_helpers_flag_the_expected_four_questions():
     assert review["ceiling"]["ceiling_use_pct"] == 33.3
 
 
-def test_compact_report_and_audit_carry_review_questions_without_gating():
+def test_compact_report_and_validation_carry_review_questions_without_gating():
     with tempfile.TemporaryDirectory() as tmp:
         song = make_song(tmp, ANTARA, max_seconds=600)
         p = run([ARRANGE, "options", "--song-dir", song,
@@ -154,16 +153,18 @@ def test_compact_report_and_audit_carry_review_questions_without_gating():
                  "-o", os.path.join(song, "out.zip")])
         assert p.returncode == 0, p.stdout + p.stderr
         assert os.path.isfile(os.path.join(song, "out.zip"))
-        # Audit prints the questions and adds them to JSON, without failing.
-        p = run([AUDIT, os.path.join(song, "song.abc"),
+        # Validation prints the questions and keeps them in JSON, without failing.
+        p = run([VALIDATE, os.path.join(song, "song.abc"),
+                 "--report", os.path.join(song, "song.report.json"),
+                 "--validation", os.path.join(song, "song.validation.abc"),
                  "--max-seconds", "600", "--maqam", "kurd",
-                 "--brief", os.path.join(song, "brief.json")])
+                 "--abc2midi", "none", "--strict"])
         assert p.returncode == 0, p.stdout + p.stderr
-        assert "REVIEW (questions, not gates):" in p.stdout
         assert "Ceiling use is" in p.stdout
-        p = run([AUDIT, os.path.join(song, "song.abc"),
+        p = run([VALIDATE, os.path.join(song, "song.abc"),
+                 "--report", os.path.join(song, "song.report.json"),
                  "--max-seconds", "600", "--maqam", "kurd", "--json"])
         assert p.returncode == 0, p.stdout + p.stderr
         data = json.loads(p.stdout)
-        assert data[0]["review_questions"]
-        assert any("Ceiling use is" in q for q in data[0]["review_questions"])
+        assert data["review_questions"]
+        assert any("Ceiling use is" in q for q in data["review_questions"])

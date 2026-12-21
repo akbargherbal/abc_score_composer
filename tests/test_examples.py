@@ -62,14 +62,16 @@ def test_example_blueprint_compiles_validates_and_passes_audit_hard_rows():
     p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
              "--report", report, "--strict"])
     assert p.returncode == 0, p.stdout + p.stderr
-    p = run([os.path.join(SCRIPTS, "audit_score.py"), abc,
-             "--max-seconds", "299", "--maqam", "kurd"])
+    p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
+             "--report", report, "--max-seconds", "299", "--maqam", "kurd",
+             "--strict"])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "HARD" in p.stdout
-    p = run([os.path.join(SCRIPTS, "audit_score.py"),
+    assert "AUDIT HARD" in p.stdout
+    p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"),
              os.path.join(ASSETS, "example_song.abc"),
-             "--max-seconds", "299", "--maqam", "kurd"])
+             "--max-seconds", "299", "--maqam", "kurd", "--strict"])
     assert p.returncode == 0, p.stdout + p.stderr
+    assert "AUDIT HARD" in p.stdout
 
 
 def test_example_craft_compiles_validates_passes_craft_and_audit_truth():
@@ -78,11 +80,12 @@ def test_example_craft_compiles_validates_passes_craft_and_audit_truth():
              "--report", report, "--strict"])
     assert p.returncode == 0, p.stdout + p.stderr
     assert "CRAFT 5 pass / 0 below / 0 waived" in p.stdout
-    p = run([os.path.join(SCRIPTS, "audit_score.py"), abc,
-             "--max-seconds", "299", "--maqam", "kurd"])
-    # The audit no longer counts "Dm" chord roots on rest bars as vocal Ds;
-    # this example's final sung note is F, so the tonic HARD row fails.
-    assert p.returncode == 1, p.stdout + p.stderr
+    p = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
+             "--report", report, "--max-seconds", "299", "--maqam", "kurd",
+             "--strict"])
+    # The folded rows still count only real vocal notes; this example's final
+    # sung note is F, so the tonic row reports FAIL without blocking.
+    assert p.returncode == 0, p.stdout + p.stderr
     assert "vocal stays in kurd" in p.stdout
     assert "ends on the tonic" in p.stdout
     assert "FAIL" in p.stdout

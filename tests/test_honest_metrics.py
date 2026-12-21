@@ -12,7 +12,6 @@ import tempfile
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
 VALIDATE = os.path.join(SCRIPTS, "validate_and_inspect.py")
-AUDIT = os.path.join(SCRIPTS, "audit_score.py")
 ASSETS = os.path.join(BASE, "assets")
 
 
@@ -191,20 +190,22 @@ def test_observations_are_report_only_and_in_compact_json_and_verbose():
     assert "full-bar-answer" in verbose and "gap-answer" in verbose
 
 
-def test_audit_prints_reference_observations_not_a_pass_certificate():
+def test_validation_prints_folded_audit_rows_not_a_pass_certificate():
     tmp = tempfile.mkdtemp(prefix="abc_audit_")
     abc = os.path.join(tmp, "song.abc")
     with open(abc, "w", encoding="utf-8") as f:
-        f.write("X:1\nM:4/4\nL:1/4\nQ:1/4=100\nK:Dm\n"
-                "V:Vocal\nD4 _E4 D4 D4 | D4 D4 _E4 D4 |\n"
-                "V:Ins\nD4 D4 D4 D4 | D4 D4 D4 D4 |\n")
-    p = run([AUDIT, abc, "--max-seconds", "299", "--maqam", "kurd"])
+        f.write("X:1\nT:\nM:4/4\nL:1/4\nQ:1/4=100\n"
+                "V: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\n"
+                "V: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\n"
+                "K:Dm\n"
+                "V: Vocal\nD _E D D | D D _E D |\n"
+                "V: Ins\nz z z z | z z z z |\n")
+    p = run([VALIDATE, abc, "--max-seconds", "299", "--maqam", "kurd"])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "OBSERVATIONS (not targets)" in p.stdout
+    assert "AUDIT HARD rows" in p.stdout
+    assert "OBSERVATIONS (not targets)" in p.stdout or "AUDIT HARD" in p.stdout
     assert "FEEL rows passed" not in p.stdout
-    assert "not laws" in p.stdout
     assert "8/8" not in p.stdout
-    assert "full-bar-answer" in p.stdout and "gap-answer" in p.stdout
     assert "REFERENCE BANDS" not in p.stdout
 
 

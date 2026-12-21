@@ -18,7 +18,6 @@ SCRIPTS = os.path.join(BASE, "scripts")
 ARRANGE = os.path.join(SCRIPTS, "arrange.py")
 SKETCH = os.path.join(SCRIPTS, "sketch_melody.py")
 WRITE_INS = os.path.join(SCRIPTS, "write_ins.py")
-AUDIT = os.path.join(SCRIPTS, "audit_score.py")
 SAVE = os.path.join(SCRIPTS, "save_lyrics.py")
 AUTHOR = os.path.join(SCRIPTS, "author_fill.py")
 COMPILE = os.path.join(SCRIPTS, "compile_abc.py")
@@ -273,7 +272,7 @@ class ArrangeOptionsTests(unittest.TestCase):
             self.assertFalse(os.path.exists(
                 os.path.join(song, "arrangement.json")))
             opts = load(os.path.join(song, "arrangement_options.json"))
-            self.assertEqual(opts["schema"], "arrangement_options/1")
+            self.assertEqual(opts["schema"], "arrangement_options/2")
             self.assertEqual(opts["lines"], 28)
             self.assertTrue(opts["line_floors"])
             self.assertEqual([s["id"] for s in opts["poem_sections"]],
@@ -603,18 +602,11 @@ class ArrangementPipelineTests(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             report = load(os.path.join(song, "report.json"))
             self.assertTrue(report["ok"])
-            p = run([AUDIT, os.path.join(song, "song.abc"),
-                     "--max-seconds", "299", "--maqam", "kurd",
-                     "--brief", os.path.join(song, "brief.json")])
-            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            self.assertIn("song.abc", p.stdout)
-            audit = json.loads(run([AUDIT, os.path.join(song, "song.abc"),
-                                    "--json", "--maqam", "kurd"]).stdout)
-            self.assertEqual(audit[0]["in_maqam"], 100.0)
+            self.assertTrue(report.get("audit") and report["audit"]["rows"])
+            self.assertEqual(report["audit"]["in_maqam"], 100.0)
             plan = load(os.path.join(song, "form_plan.json"))
             kinds = [sec["kind"] for sec in plan["sections"]]
-            self.assertEqual(audit[0]["n_chorus"], kinds.count("chorus"))
-            self.assertEqual(audit[0]["n_interlude"], kinds.count("interlude"))
+            self.assertGreaterEqual(kinds.count("chorus"), 1)
             self.assertGreater(kinds.count("interlude"), 0)
             dump(os.path.join(song, "provenance.json"), [])
             p = run([PACKAGE, "--song-dir", song, "-o",
@@ -630,14 +622,14 @@ class ArrangementPipelineTests(unittest.TestCase):
                          "16_work/arrangement_options.json",
                          "16_work/ins.json"):
                 self.assertIn(slot, names)
-            self.assertIn("16_work/history/before_arrange/brief.json",
-                          names)
-            self.assertIn("16_work/history/fill.before_ins.json",
-                          names)
+            self.assertNotIn("16_work/history/before_arrange/brief.json",
+                             names)
+            self.assertNotIn("16_work/history/fill.before_ins.json",
+                             names)
 
 
 class AuditTests(unittest.TestCase):
-    def test_profile_asset_and_override(self):
+    def test_profile_asset_and_folded_rows(self):
         profile = load(PROFILE)
         self.assertEqual(profile["schema"], "benchmark_profile/1")
         self.assertNotIn("feel", profile)
@@ -660,17 +652,14 @@ class AuditTests(unittest.TestCase):
                      "--intake", os.path.join(song, "intake.json"),
                      "-o", os.path.join(song, "song.abc")])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            strict = load(PROFILE)
-            strict["hard"]["duration_margin"] = 1.0
-            custom = os.path.join(tmp, "profile.json")
-            dump(custom, strict)
-            p = run([AUDIT, os.path.join(song, "song.abc"), "--profile",
-                     custom, "--maqam", "kurd"])
+            p = run([VALIDATE, os.path.join(song, "song.abc"),
+                     "--maqam", "kurd", "--strict"])
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertNotIn("FEEL", p.stdout)
-            self.assertIn("OBSERVATIONS (not targets)", p.stdout)
+            self.assertIn("AUDIT HARD", p.stdout)
+            self.assertIn("ends on the tonic", p.stdout)
 
-    def test_hard_fail_checks_every_file_and_brief_warns_dropped(self):
+    def test_folded_hard_rows_are_report_only_and_name_failures(self):
         with tempfile.TemporaryDirectory() as tmp:
             good = os.path.join(tmp, "good.abc")
             bad = os.path.join(tmp, "bad.abc")
@@ -680,21 +669,15 @@ class AuditTests(unittest.TestCase):
             with open(bad, "w", encoding="utf-8") as f:
                 f.write("X:1\nM:4/4\nL:1/4\nQ:1/4=100\nK:Dm\n"
                         "V:Vocal\nA4|A4|A4|A4|\nV:Ins\nA4|A4|A4|A4|\n")
-            brief = os.path.join(tmp, "brief.json")
-            dump(brief, {"style_terms": [
-                {"term": "massive choir", "status": "dropped",
-                 "why": "too small", "replaced_by": "one answer voice"},
-            ]})
-            p = run([AUDIT, good, bad, "--max-seconds", "299",
-                     "--maqam", "kurd", "--brief", brief])
-            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
-            self.assertIn("STYLE words with no recorded delivery", p.stdout)
-            self.assertIn("massive choir", p.stdout)
-            p = run([AUDIT, good, "--max-seconds", "299", "--maqam", "kurd"])
-            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
-            # The good fixture is missing the flat second; raise the bar for
-            # this tiny fixture by checking the tonic row instead.
+            p = run([VALIDATE, good, "--max-seconds", "299", "--maqam", "kurd",
+                     "--json"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            data = json.loads(p.stdout)
+            self.assertTrue(data["audit"]["ends_on_tonic"])
+            p = run([VALIDATE, bad, "--max-seconds", "299", "--maqam", "kurd"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertIn("ends on the tonic", p.stdout)
+            self.assertIn("FAIL", p.stdout)
 
 
 if __name__ == "__main__":

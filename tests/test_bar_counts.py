@@ -34,14 +34,11 @@ def test_compile_validate_audit_agree_on_musical_and_written_bars():
         v = run([os.path.join(SCRIPTS, "validate_and_inspect.py"), abc,
                  "--report", rep, "--abc2midi", "none", "--json"])
         vdata = json.loads(v.stdout)
-        a = run([os.path.join(SCRIPTS, "audit_score.py"), abc,
-                 "--maqam", "kurd", "--json"])
-        adata = json.loads(a.stdout)[0]
         assert (comp["bars"], comp["file_bars"]) == (132, 133)
         assert (vdata["bars"], vdata["file_bars"]) == (132, 133)
-        assert (adata["bars"], adata["file_bars"]) == (132, 133)
         assert vdata["native"]["stop_bar_trimmed"] is True
-        # Compact report carries the same two fields.
+        # The folded audit block lives in the same validation result.
+        assert vdata["audit"]["rows"]
         assert vdata["bars"] + 1 == vdata["file_bars"]
 
 

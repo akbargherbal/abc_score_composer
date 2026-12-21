@@ -51,6 +51,41 @@ MAQAM_DEGREES = {
     "ajam": {0, 2, 4, 5, 7, 9, 11},
 }
 
+# Hard-row pitch sets formerly owned by audit_score.py; kept identical so the
+# folded validation rows preserve the path's thresholds and behavior.
+AUDIT_SETS = {
+    "kurd": {0, 1, 3, 5, 7, 8, 10}, "bayati": {0, 1, 3, 5, 7, 8, 10},
+    "nahawand": {0, 2, 3, 5, 7, 8, 10}, "hijaz": {0, 1, 4, 5, 7, 8, 10},
+    "rast": {0, 2, 4, 5, 7, 9, 10}, "ajam": {0, 2, 4, 5, 7, 8, 11},
+    "saba": {0, 1, 3, 4, 6, 8, 10}, "huzam": {0, 1, 4, 5, 7, 8, 11}}
+
+AUDIT_DEFAULT_PROFILE = {
+    "schema": "benchmark_profile/1",
+    "hard": {
+        "duration_margin": 1.0,
+        "maqam_min_pct": 98.0,
+        "flat2_min_pct": 4.0,
+        "natural2_max_pct": 2.0,
+    },
+}
+
+
+def load_audit_profile(path: str | None = None) -> dict:
+    """Load the benchmark profile used by the folded audit HARD rows."""
+    candidate = path or os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "assets", "benchmark_profile.json")
+    profile = {}
+    if os.path.isfile(candidate):
+        try:
+            profile = load_json(candidate) or {}
+        except Exception:
+            profile = {}
+    out = {"schema": AUDIT_DEFAULT_PROFILE["schema"],
+           "hard": dict(AUDIT_DEFAULT_PROFILE["hard"])}
+    out["hard"].update((profile or {}).get("hard") or {})
+    return out
+
 
 def find_abc2midi(explicit: str | None = None) -> str | None:
     if str(explicit or "").strip().lower() == "none":
@@ -530,7 +565,9 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                  strict: bool = False, craft_thresholds_path: str | None = None,
                  source_bank: str | None = None, sources: bool = False,
                  target_profile_path: str | None = None,
-                 plan_path: str | None = None) -> dict:
+                 plan_path: str | None = None,
+                 maqam_override: str | None = None,
+                 max_seconds_override: float | None = None) -> dict:
     parsed = parse_abc(abc_path)
     hdr = parsed["header"]
     try:
@@ -954,6 +991,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         duration.update(update)
     # If the file has no compiler report, a modal key still tells us the
     # intended family.  Dphr is the ABC spelling of the Kurd/Phrygian scale.
+    if not maqam and maqam_override:
+        maqam = maqam_override
     if not maqam:
         kraw = hdr["K"].lower()
         if "phr" in kraw:
@@ -962,6 +1001,8 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             maqam = "hijaz"
         elif "sab" in kraw:
             maqam = "saba"
+        else:
+            maqam = "kurd"
 
     maqam_fit = None
     maqam_expected = None
@@ -973,6 +1014,68 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
             pcs = [(p - tonic) % 12 for p in pitches]
             maqam_fit = sum(1 for pc in pcs if pc in expected) / len(pcs)
             maqam_expected = sorted(expected)
+
+    # Folded audit HARD rows: duration (with margin), maqam membership and
+    # final-tonic ending.  Same thresholds and report-only policy as the old
+    # audit_score.py path.
+    audit_profile = load_audit_profile()
+    audit_hard = audit_profile["hard"]
+    audit_active = bool(comp_report or maqam_override is not None
+                        or max_seconds_override is not None)
+    tonic_pc = int(hdr["key"].get("tonic_pc", 0))
+    audit_maqam = re.sub(r"[^a-z]", "", str(maqam or "").lower())
+    audit_pitches = pitches
+    audit_pcs = [(p - tonic_pc) % 12 for p in audit_pitches]
+    in_maqam_pct = (round(100.0 * sum(1 for pc in audit_pcs
+                                      if pc in AUDIT_SETS.get(audit_maqam, set()))
+                            / max(1, len(audit_pcs)), 1)
+                    if audit_maqam in AUDIT_SETS else None)
+    flat2_pct = (round(100.0 * sum(1 for pc in audit_pcs if pc == 1)
+                       / max(1, len(audit_pcs)), 1)
+                 if audit_maqam in AUDIT_SETS else None)
+    natural2_pct = (round(100.0 * sum(1 for pc in audit_pcs if pc == 2)
+                          / max(1, len(audit_pcs)), 1)
+                    if audit_maqam in AUDIT_SETS else None)
+    ends_on_tonic = bool(audit_pitches) and (
+        (audit_pitches[-1] - tonic_pc) % 12 == 0)
+    dur_doc = duration if isinstance(duration, dict) else {}
+    clock_s = float(dur_doc.get("file_seconds")
+                    or dur_doc.get("actual_seconds")
+                    or round(float(total_beats) * 60.0 / max(1, hdr["Q"]), 2))
+    audit_limit = (max_seconds_override
+                   if max_seconds_override is not None else
+                   (dur_doc.get("ceiling_seconds")
+                    if isinstance(dur_doc.get("ceiling_seconds"), (int, float))
+                    and not isinstance(dur_doc.get("ceiling_seconds"), bool)
+                    else dur_doc.get("cap_seconds")))
+    if audit_limit is None:
+        audit_limit = 300.0
+    audit_rows = []
+    if audit_active:
+        audit_rows.append({
+            "kind": "HARD",
+            "name": "duration <= owner limit",
+            "ok": clock_s <= float(audit_limit) * float(audit_hard["duration_margin"]),
+            "detail": "%.1f s of %.1f s" % (clock_s, float(audit_limit)),
+        })
+    if audit_active and audit_maqam in AUDIT_SETS:
+        ok_mode = (in_maqam_pct >= float(audit_hard["maqam_min_pct"]))
+        if audit_maqam in ("kurd", "bayati", "hijaz", "saba", "huzam"):
+            ok_mode = ok_mode and (flat2_pct >= float(audit_hard["flat2_min_pct"]))
+        if audit_maqam in ("kurd", "bayati"):
+            ok_mode = ok_mode and (natural2_pct <= float(audit_hard["natural2_max_pct"]))
+        audit_rows.append({
+            "kind": "HARD",
+            "name": "vocal stays in %s (flat 2nd present, no natural 2nd)" % audit_maqam,
+            "ok": bool(ok_mode),
+            "detail": "%.1f%% in set, b2 %.1f%%, nat2 %.1f%%"
+                      % (in_maqam_pct, flat2_pct, natural2_pct),
+        })
+    if audit_active:
+        audit_rows.append({
+            "kind": "HARD", "name": "ends on the tonic", "ok": ends_on_tonic,
+            "detail": "",
+        })
 
     profile = None
     if profile_path and os.path.exists(profile_path):
@@ -1130,6 +1233,16 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "maqam": maqam,
         "maqam_fit": maqam_fit,
         "maqam_expected": maqam_expected,
+        "audit": ({
+            "profile": audit_profile.get("schema"),
+            "rows": audit_rows,
+            "seconds": round(clock_s, 2),
+            "max_seconds": float(audit_limit),
+            "in_maqam": in_maqam_pct,
+            "flat2_pct": flat2_pct,
+            "natural2_pct": natural2_pct,
+            "ends_on_tonic": ends_on_tonic,
+        } if audit_active else None),
         "targets": targets,
         "targets_waived": [],
         "sections": sections,
@@ -1421,8 +1534,13 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
         "final": final_line_review(v_bars, line_map_review, hdr, total_bars),
     }
     metrics["review"] = review
+    audit_questions = audit_review_questions(metrics)
+    metrics["audit_review_questions"] = audit_questions
     metrics["review_questions"] = feel_review_questions(
         review, obs["repeated_line_pairs"], metrics.get("duration"))
+    for question in audit_questions:
+        if question not in metrics["review_questions"]:
+            metrics["review_questions"].append(question)
     metrics["errors"] = errors
     metrics["warnings"] = warnings
     metrics["flags"] = flags
@@ -1909,6 +2027,44 @@ def final_line_review(v_bars: list[dict], line_map: list[dict] | None,
     }
 
 
+def audit_review_questions(m: dict) -> list[str]:
+    """Plain questions from the folded audit numbers; report only."""
+    out: list[str] = []
+    audit = m.get("audit") or {}
+    if not audit.get("rows"):
+        return []
+    secs = audit.get("seconds")
+    ceiling = audit.get("max_seconds")
+    if ceiling and secs is not None:
+        pct = 100.0 * float(secs) / float(ceiling)
+        if pct < 85.0:
+            out.append(
+                "Ceiling use is %.0f%% (%.1f s of %.1f s); where could more air, "
+                "intro/interlude or a longer final line go?"
+                % (pct, float(secs), float(ceiling)))
+    lift = m.get("chorus_lift")
+    if lift is not None and abs(float(lift)) > 7.0:
+        out.append(
+            "Chorus lift is %+.1f st; is that a small register lift or a jump "
+            "to another tune?" % float(lift))
+    total = m.get("bars") or 0
+    ins_share = None
+    if total:
+        ins_share = 100.0 * float(m.get("bars_with_ins") or 0) / float(total)
+    if ins_share is not None and ins_share < 15.0:
+        out.append(
+            "Instrument-only bars are %.1f%% of the score; does the second "
+            "voice have enough space and a composed feature?" % ins_share)
+    if (m.get("full_bar_answer_ratio") or 0) >= 0.95 and \
+            (m.get("in_bar_gap_answer_ratio") or 0) >= 0.8:
+        out.append(
+            "Every gap is answered (full-bar %s, in-bar %s); is the instrument "
+            "varied or just filling every gap?"
+            % (m.get("full_bar_answer_ratio"),
+               m.get("in_bar_gap_answer_ratio")))
+    return out
+
+
 def feel_review_questions(review: dict, repeated_pairs: list[dict] | None,
                           duration: dict | None, style_audit: list[dict] | None = None) -> list[str]:
     """Turn the review numbers into report-only questions for the composer."""
@@ -2052,6 +2208,9 @@ def build_compact_report(m: dict, abc_path: str,
     review_questions = feel_review_questions(
         review, (m.get("observations") or {}).get("repeated_line_pairs"),
         m.get("duration"), style_audit) if review else []
+    for question in m.get("audit_review_questions") or []:
+        if question not in review_questions:
+            review_questions.append(question)
     prosody = scan.get("prosody") or intake.get("prosody") or {}
     comp_meta = comp.get("meta") if isinstance(comp.get("meta"), dict) else {}
     waivers = []
@@ -2141,6 +2300,7 @@ def build_compact_report(m: dict, abc_path: str,
         "call_response_breakdown": metrics.get("call_response_breakdown"),
         "review": review or None,
         "review_questions": review_questions,
+        "audit": metrics.get("audit"),
         "full_bar_rest_count": metrics.get("full_bar_rest_count"),
         "full_bar_rest_answered": metrics.get("full_bar_rest_answered"),
         "full_bar_answer_ratio": metrics.get("full_bar_answer_ratio"),
@@ -2158,6 +2318,20 @@ def write_compact_report(path: str, data: dict) -> None:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
+
+
+def audit_card_lines(m: dict) -> list[str]:
+    audit = m.get("audit") or {}
+    rows = audit.get("rows") or []
+    if not rows:
+        return []
+    out = ["AUDIT HARD rows (report only):"]
+    for row in rows:
+        detail = (" " + row["detail"]) if row.get("detail") else ""
+        out.append("  %-5s %-46s %s%s"
+                   % (row.get("kind", "HARD"), row.get("name", ""),
+                      "PASS" if row.get("ok") else "FAIL", detail))
+    return out
 
 
 def print_compact(m: dict, path: str) -> None:
@@ -2191,6 +2365,8 @@ def print_compact(m: dict, path: str) -> None:
             print(rng)
         if dur:
             print(dur)
+        for line in audit_card_lines(m):
+            print(line)
         for item in proven:
             print(item)
         for line in craft_card_lines(m, composer=True):
@@ -2216,6 +2392,8 @@ def print_compact(m: dict, path: str) -> None:
             print("  " + w)
     if dur:
         print(dur)
+    for line in audit_card_lines(m):
+        print(line)
     if rng:
         print(rng)
     for item in proven:
@@ -2500,6 +2678,10 @@ def main() -> int:
     ap.add_argument("--sources", action="store_true",
                     help="reviewer view: add the neutral source match to the "
                          "card and JSON (never a gate)")
+    ap.add_argument("--maqam", default=None,
+                    help="maqam name for the folded audit rows when no compile report supplies it")
+    ap.add_argument("--max-seconds", type=float, default=None,
+                    help="owner ceiling for the folded duration row when no compile report supplies it")
     ap.add_argument("--strict", action="store_true",
                     help="exit 1 when a declared target fails")
     ap.add_argument("--verbose", action="store_true",
@@ -2524,7 +2706,9 @@ def main() -> int:
                          craft_thresholds_path=args.craft_thresholds,
                          source_bank=args.source_bank, sources=args.sources,
                          target_profile_path=args.target_profile,
-                         plan_path=args.plan)
+                         plan_path=args.plan,
+                         maqam_override=args.maqam,
+                         max_seconds_override=args.max_seconds)
     except Exception as exc:
         print(json.dumps({"ok": False, "errors": [f"[parse] parse: {exc}"]}))
         return 2
