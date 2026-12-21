@@ -27,7 +27,6 @@ Delivery slots::
     14_provenance.json
     15_trace.jsonl
     16_work/...              every other agent-written file
-    judge.md                 one-page owner review, beside out.zip, never in the zip
 
 Full review also requires the owner pages and paper artifacts::
 
@@ -112,7 +111,7 @@ PAPER_ONLY = {
 }
 
 TRACE = "trace.jsonl"
-JUDGE_PAGE = "judge.md"
+LEGACY_REVIEW_PAGE = "judge.md"  # stray old review page; never packed
 WORK_PREFIX = "16_work/"
 
 
@@ -196,7 +195,8 @@ def skill_version() -> str:
     return "unknown"
 
 
-def work_files(song_dir: str, out: str, mode: str = "delivery") -> list[str]:
+def work_files(song_dir: str, out: str, mode: str = "delivery",
+               include_history: bool = False) -> list[str]:
     """Agent-written files in the song folder, relative and sorted."""
     slots = slot_names(mode)
     skip_dirs = {".git", "__pycache__", ".pytest_cache"}
@@ -207,9 +207,15 @@ def work_files(song_dir: str, out: str, mode: str = "delivery") -> list[str]:
         for name in sorted(files):
             path = os.path.join(root, name)
             rel = os.path.relpath(path, song_dir)
-            if (rel in slots or rel in (TRACE, JUDGE_PAGE)
+            if (rel in slots or rel in (TRACE, LEGACY_REVIEW_PAGE)
                     or name.endswith(".tmp")
                     or name.lower().endswith(".zip")):
+                continue
+            norm_rel = rel.replace(os.sep, "/")
+            if (not include_history
+                    and (norm_rel.startswith("16_work/history/")
+                         or norm_rel == "16_work/history"
+                         or norm_rel.startswith("history/"))):
                 continue
             if mode != "full_review" and rel in PAPER_ONLY:
                 continue
@@ -237,7 +243,7 @@ def provenance_is_ledger(path: str) -> bool:
 
 
 def write_trace(song_dir: str, out: str, mode: str = "delivery",
-                gates: dict | None = None) -> str:
+                gates: dict | None = None, include_history: bool = False) -> str:
     """Write trace.jsonl: the run record the zip carries."""
     path = os.path.join(song_dir, TRACE)
     inputs = {}
@@ -262,7 +268,7 @@ def write_trace(song_dir: str, out: str, mode: str = "delivery",
             lines.append({"file": arc, "role": "slot",
                           "bytes": os.path.getsize(candidate),
                           "sha256": sha256(candidate)})
-    for rel in work_files(song_dir, out, mode):
+    for rel in work_files(song_dir, out, mode, include_history):
         candidate = os.path.join(song_dir, rel)
         arc = work_arc(rel)
         if any(row.get("file") == arc for row in lines):
@@ -319,31 +325,14 @@ def report_reason(song_dir: str) -> str | None:
 
 
 
-def craft_record_reason(song_dir: str) -> str | None:
-    """Parse a present craft_decisions.json; never gate answers or reasons."""
-    path = os.path.join(song_dir, "16_work", "craft_decisions.json")
-    if not os.path.isfile(path):
-        return None
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, json.JSONDecodeError) as exc:
-        return (f"[craft_record] package_out: bad "
-                f"16_work/craft_decisions.json: {exc}")
-    if (not isinstance(data, dict) or not isinstance(data.get("answers"), list)
-            or not isinstance(data.get("deviations"), list)):
-        return ("[craft_record] package_out: "
-                "16_work/craft_decisions.json must be an object with list "
-                "'answers' and list 'deviations'")
-    return None
-
 def craft_reason(song_dir: str, allow: str | None) -> str | None:
     """Craft rows are reports in 0.3.11; they never block a package."""
     return None
 
 
 def build(song_dir: str, out: str, allow_craft: str | None = None,
-          require_craft: bool = False, full_review: bool = False) -> list[str]:
+          require_craft: bool = False, full_review: bool = False,
+          include_history: bool = False) -> list[str]:
     """Write ``out`` and return the archive member names in order."""
     mode = mode_of(song_dir, full_review=full_review)
     missing = missing_files(song_dir, mode)
@@ -376,9 +365,6 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             raise SystemExit(reason)
     # --allow-craft and --require-craft are retained as accepted no-ops for
     # old callers.  Craft results are measured and reported, never gates.
-    reason = craft_record_reason(song_dir)
-    if reason:
-        raise SystemExit(reason)
 
     provenance = os.path.join(song_dir, "provenance.json")
     if not os.path.isfile(provenance):
@@ -392,7 +378,8 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             "run `python3 <skill>/scripts/corpus_use.py init <song-dir>` to "
             "write [] when nothing was reused, or add entries from corpus_use.py")
     gates = {"check_lyrics": True, "check_brief": True, "report": True}
-    trace = write_trace(song_dir, out, mode, gates=gates)
+    trace = write_trace(song_dir, out, mode, gates=gates,
+                        include_history=include_history)
 
     members = []
     tmp = out + ".tmp"
@@ -410,7 +397,7 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             members.append(arc)
         z.write(trace, "15_" + TRACE)
         members.append("15_" + TRACE)
-        for rel in work_files(song_dir, out, mode):
+        for rel in work_files(song_dir, out, mode, include_history):
             arc = work_arc(rel)
             if arc in members:
                 raise SystemExit(
@@ -433,6 +420,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="deprecated no-op; craft rows never block packaging")
     ap.add_argument("--allow-craft", default=None, metavar="REASON",
                     help="deprecated no-op; craft rows never block packaging")
+    ap.add_argument("--include-history", action="store_true",
+                    help="also pack 16_work/history/ (debug archive)")
     args = ap.parse_args(argv)
     if not os.path.isdir(args.song_dir):
         print(f"[missing_file] package_out: no such song folder: "
@@ -444,7 +433,8 @@ def main(argv: list[str] | None = None) -> int:
                   "craft tests are reports, not gates", file=sys.stderr)
         members = build(args.song_dir, args.out, allow_craft=args.allow_craft,
                         require_craft=args.require_craft,
-                        full_review=args.full_review)
+                        full_review=args.full_review,
+                        include_history=args.include_history)
     except SystemExit as exc:
         print(str(exc), file=sys.stderr)
         return 1

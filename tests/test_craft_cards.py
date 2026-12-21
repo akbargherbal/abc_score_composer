@@ -61,40 +61,27 @@ def test_tool_prints_named_card_and_rejects_unknown():
     assert "second_voice_character" in p.stdout
 
 
-def test_documented_craft_cards_init_uses_song_dir_flag():
+def test_docs_no_longer_ask_for_a_craft_record():
     files = [os.path.join(BASE, "SKILL.md"),
              os.path.join(BASE, "README.md")]
     for folder in ("references", "agents"):
         files += [os.path.join(BASE, folder, f)
                   for f in sorted(os.listdir(os.path.join(BASE, folder)))
                   if f.endswith(".md")]
-    bad = []
     for path in files:
         text = open(path, encoding="utf-8").read()
-        flat = " ".join(text.split())
-        for match in re.finditer(r"craft_cards\.py init\s+([^`]+)", flat):
-            rest = match.group(1).strip()
-            if not rest.startswith("--song-dir"):
-                bad.append(f"{os.path.relpath(path, BASE)}: {match.group(0)}")
-    assert not bad, bad
+        assert "craft_cards.py init" not in text, path
 
 
-def test_craft_cards_init_requires_flag_and_writes_eight_cards():
+def test_craft_cards_init_is_not_a_command():
     with tempfile.TemporaryDirectory() as tmp:
-        p = run([TOOL, "init", tmp])
-        assert p.returncode == 2
-        assert "--song-dir" in p.stderr
         p = run([TOOL, "init", "--song-dir", tmp])
-        assert p.returncode == 0, p.stderr
-        path = os.path.join(tmp, "16_work", "craft_decisions.json")
-        assert os.path.isfile(path)
-        with open(path, encoding="utf-8") as f:
-            record = json.load(f)
-        assert len(record["answers"]) == 8
-        assert record["deviations"] == []
+        assert p.returncode != 0
+        assert not os.path.exists(os.path.join(tmp, "16_work",
+                                               "craft_decisions.json"))
 
 
-def test_sketch_prints_melody_cards_without_writing_melody():
+def test_sketch_prints_melody_data_without_cards_or_melody():
     import tempfile
     sys.path.insert(0, os.path.join(BASE, "tests"))
     from test_arrangement import make_song, suggest_and_apply, ANTARA
@@ -103,9 +90,8 @@ def test_sketch_prints_melody_cards_without_writing_melody():
         suggest_and_apply(song)
         p = run([os.path.join(SCRIPTS, "sketch_melody.py"), "--song-dir", song])
         assert p.returncode == 0, p.stdout + p.stderr
-        assert "CRAFT CARD breath_and_answer" not in p.stdout
-        assert "CRAFT CARD bar_rhythm" in p.stdout
-        assert "CRAFT CARD changed_return" in p.stdout
+        assert "CRAFT CARD" not in p.stdout
+        assert "weights:" in p.stdout
         assert not os.path.exists(os.path.join(song, "melody.json"))
         assert "a one-bar cell repeats across" not in p.stdout
         with open(os.path.join(BASE, "SKILL.md"), encoding="utf-8") as f:

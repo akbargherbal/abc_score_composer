@@ -481,27 +481,70 @@ def cmd_options(a):
                  "raise the ceiling, or price shorter lines"
                  % (max_seconds, a.tempo_min, a.tempo_max))
     no_trade_fit = any(not o["requires_trade"] for o in options)
-    spec = {
-        "schema": "arrangement_options/1",
-        "meter": meter,
-        "tempo_min": int(a.tempo_min), "tempo_max": int(a.tempo_max),
-        "step": int(a.step), "max_seconds": int(max_seconds),
-        "margin": float(a.margin),
-        "lines": n,
-        "line_floors": floors,
-        "poem_sections": [
-            {"id": sec["id"], "name": sec["name"], "kind": sec["kind"],
-             "lines": sec["lines"]} for sec in poem],
-        "options": options,
-        "note": "Computed fit table only; no choice is made here. Sections "
-                "come from the poem's own tags and line map. Write "
-                "arrangement.json with per-line line_bars maps (and optional "
-                "answer_bars maps of full-bar instrumental answers after "
-                "chosen lines) inside each sung section, meter, tempo, "
-                "tempo_min, tempo_max, step and max_seconds. A line below its "
-                "scan floor needs a recorded shorter_line trade naming the "
-                "line and its cost.",
-    }
+    full = bool(getattr(a, "full", False))
+    if full:
+        spec = {
+            "schema": "arrangement_options/1",
+            "meter": meter,
+            "tempo_min": int(a.tempo_min), "tempo_max": int(a.tempo_max),
+            "step": int(a.step), "max_seconds": int(max_seconds),
+            "margin": float(a.margin),
+            "lines": n,
+            "line_floors": floors,
+            "poem_sections": [
+                {"id": sec["id"], "name": sec["name"], "kind": sec["kind"],
+                 "lines": sec["lines"]} for sec in poem],
+            "options": options,
+            "note": "Computed fit table only; no choice is made here. Sections "
+                    "come from the poem's own tags and line map. Write "
+                    "arrangement.json with per-line line_bars maps (and optional "
+                    "answer_bars maps of full-bar instrumental answers after "
+                    "chosen lines) inside each sung section, meter, tempo, "
+                    "tempo_min, tempo_max, step and max_seconds. A line below its "
+                    "scan floor needs a recorded shorter_line trade naming the "
+                    "line and its cost.",
+        }
+    else:
+        compact_options = []
+        for opt in options:
+            c = {k: v for k, v in opt.items() if k != "line_floors"}
+            sl = opt.get("shorter_line") or {}
+            if opt.get("requires_trade"):
+                trade = dict(sl.get("trade") or {})
+                trade.pop("line_costs", None)
+                c["shorter_line"] = {
+                    "required": True,
+                    "lines": sl.get("lines") or [],
+                    "sung_bars": sl.get("sung_bars"),
+                    "scan_floor_bars": sl.get("scan_floor_bars"),
+                    "cost": sl.get("cost"),
+                    "trade": trade,
+                }
+            else:
+                c["shorter_line"] = {
+                    "required": False,
+                    "priced_lines": len(sl.get("line_costs") or []),
+                }
+            compact_options.append(c)
+        spec = {
+            "schema": "arrangement_options/2",
+            "meter": meter,
+            "tempo_min": int(a.tempo_min), "tempo_max": int(a.tempo_max),
+            "step": int(a.step), "max_seconds": int(max_seconds),
+            "margin": float(a.margin),
+            "lines": n,
+            "line_floors": floors,
+            "poem_sections": [
+                {"id": sec["id"], "name": sec["name"], "kind": sec["kind"],
+                 "lines": sec["lines"]} for sec in poem],
+            "options": compact_options,
+            "note": "Computed fit table only; no choice is made here. Write "
+                    "arrangement.json with per-line line_bars maps (and "
+                    "optional answer_bars maps) from one option or your own "
+                    "valid section map. A line below its scan floor needs a "
+                    "recorded shorter_line trade. Use --full for the old "
+                    "complete option dump with every shorter-line price.",
+        }
     out = os.path.join(sd, "arrangement_options.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(spec, f, ensure_ascii=False, indent=1)
@@ -814,16 +857,25 @@ def cmd_apply(a):
     # interpreter step.  The floor may conflict; the recorded shorter_line
     # trade is the choice, so exit 2 from song_budget is expected.
     budget_out = os.path.join(sd, "budget.json")
-    bcmd = [sys.executable, f"{eng}/scripts/song_budget.py",
-            "--lyrics", f"{sd}/lyrics.txt", "--scan", f"{sd}/lyrics_scan.json",
-            "--tempo", str(tempo), "--meter", meter,
-            "--tempo-min", str(tempo_min),
-            "--tempo-max", str(tempo_max),
-            "--step", str(int(spec.get("step") or 1)),
-            "--max-seconds", str(limit), "--out", budget_out]
-    brc, bmsg = run(bcmd)
-    if brc not in (0, 2) or not os.path.isfile(budget_out):
-        sys.exit("[arrange] song_budget failed: " + bmsg.strip()[-500:])
+    existing_budget = load_json(budget_out, {})
+    reusable = (
+        isinstance(existing_budget, dict)
+        and existing_budget.get("tempo") == tempo
+        and existing_budget.get("meter") == meter
+        and existing_budget.get("max_seconds") == limit
+    )
+    brc = 0
+    if not reusable:
+        bcmd = [sys.executable, f"{eng}/scripts/song_budget.py",
+                "--lyrics", f"{sd}/lyrics.txt", "--scan", f"{sd}/lyrics_scan.json",
+                "--tempo", str(tempo), "--meter", meter,
+                "--tempo-min", str(tempo_min),
+                "--tempo-max", str(tempo_max),
+                "--step", str(int(spec.get("step") or 1)),
+                "--max-seconds", str(limit), "--out", budget_out]
+        brc, bmsg = run(bcmd)
+        if brc not in (0, 2) or not os.path.isfile(budget_out):
+            sys.exit("[arrange] song_budget failed: " + bmsg.strip()[-500:])
     budget = load_json(budget_out, {})
     if isinstance(budget, dict):
         budget["line_bars"] = line_bars
@@ -878,6 +930,8 @@ def main():
                    choices=("none", "couplet", "line"),
                    help="add one full-bar answer after every couplet or every "
                         "line in each sung section (default: none)")
+    s.add_argument("--full", action="store_true",
+                   help="write the complete arrangement_options/1 dump")
     s.add_argument("--margin", type=float, default=1.0,
                    help="share of the hard ceiling the options may use "
                         "(default 1.0, the owner maximum)")

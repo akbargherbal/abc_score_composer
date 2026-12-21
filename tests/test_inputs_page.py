@@ -49,13 +49,13 @@ def test_fill_envelope_and_rest_bar_are_documented():
         assert token in page, token
 
 
-def test_craft_card_decision_schema_lives_here():
-    page = text()
-    assert "## 6. Behavior observations, cards and the decision record" in page
-    for token in ("craft_decisions.json", '"answers"', '"deviations"',
-                  '"card"', '"question"', '"answer"', '"where"', '"reason"',
-                  "observation-only", "assets/craft_cards.json"):
+def test_craft_cards_section_is_advisory_only():
+    page = " ".join(text().split())
+    assert "## 6. Behavior observations and craft cards" in page
+    for token in ("assets/craft_cards.json", "craft_cards.py show",
+                  "observation-only", "there is no answer record"):
         assert token in page, token
+    assert "craft_cards.py init" not in page
 
 
 def test_no_stale_behavior_default_numbers_in_inputs():

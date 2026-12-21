@@ -1,4 +1,5 @@
-"""0.3.17 W2: cards before writing; record JSON syntax checked, never gated."""
+#!/usr/bin/env python3
+"""Craft cards stay advisory: show/list only, no init or decision record."""
 
 from __future__ import annotations
 
@@ -33,31 +34,17 @@ def test_every_card_label_has_one_before_and_no_duplicate():
     assert "before before" not in p.stdout
 
 
-def test_init_writes_all_eight_empty_cards_and_never_overwrites():
+def test_init_is_gone_and_no_record_is_required():
     with tempfile.TemporaryDirectory() as tmp:
         song = os.path.join(tmp, "song")
         os.makedirs(song)
         p = run([CARDS_TOOL, "init", "--song-dir", song])
-        assert p.returncode == 0, p.stderr
-        path = os.path.join(song, "16_work", "craft_decisions.json")
-        assert p.stdout.strip() == path
-        data = json.load(open(path, encoding="utf-8"))
-        expected = {c["id"] for c in json.load(
-            open(CARDS, encoding="utf-8"))["cards"]}
-        assert {a["card"] for a in data["answers"]} == expected
-        assert all(a["answer"] == "" and "question" in a for a in
-                   data["answers"])
-        assert data["deviations"] == []
-        data["answers"][0]["answer"] = "kept"
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f)
-        p = run([CARDS_TOOL, "init", "--song-dir", song])
-        assert p.returncode == 0
-        again = json.load(open(path, encoding="utf-8"))
-        assert again["answers"][0]["answer"] == "kept"
+        assert p.returncode != 0
+        assert not os.path.exists(os.path.join(song, "16_work",
+                                               "craft_decisions.json"))
 
 
-def test_package_accepts_missing_or_partial_record():
+def test_package_ignores_missing_or_malformed_record():
     with tempfile.TemporaryDirectory() as tmp:
         song = make_delivery_song(tmp)
         out = os.path.join(tmp, "out.zip")
@@ -67,26 +54,15 @@ def test_package_accepts_missing_or_partial_record():
         os.makedirs(work, exist_ok=True)
         with open(os.path.join(work, "craft_decisions.json"), "w",
                   encoding="utf-8") as f:
-            json.dump({"answers": [{"card": "bar_rhythm"}],
-                       "deviations": [{"card": "phrasing", "reason": "x"}]}, f)
+            f.write('{"answers": [], "deviations": [],}')
         p = run_pkg(song, out)
         assert p.returncode == 0, p.stderr
 
 
-def test_package_refuses_malformed_or_wrong_shape_record():
+def test_sketch_melody_does_not_print_cards():
     with tempfile.TemporaryDirectory() as tmp:
         song = make_delivery_song(tmp)
-        out = os.path.join(tmp, "out.zip")
-        work = os.path.join(song, "16_work")
-        os.makedirs(work, exist_ok=True)
-        path = os.path.join(work, "craft_decisions.json")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write('{"answers": [], "deviations": [],}')
-        p = run_pkg(song, out)
-        assert p.returncode != 0
-        assert "16_work/craft_decisions.json" in p.stderr
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump({"answers": {}}, f)
-        p = run_pkg(song, out)
-        assert p.returncode != 0
-        assert "list 'answers'" in p.stderr
+        p = run([os.path.join(SCRIPTS, "sketch_melody.py"),
+                 "--song-dir", song])
+        assert p.returncode == 0, p.stdout + p.stderr
+        assert "CRAFT CARD" not in p.stdout

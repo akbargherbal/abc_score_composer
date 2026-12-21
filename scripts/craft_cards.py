@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Print the short craft cards before the model writes melody/ins/arrangement.
 
-The card file is static behavior evidence. It never gates delivery and the
-run needs no reference file; cards are craft standards, not templates.
+The card file is static behavior evidence. It never gates delivery, needs no
+record file and has no reference file; cards are craft standards, not
+templates.
 """
 from __future__ import annotations
 
@@ -45,35 +46,13 @@ def main(argv=None) -> int:
     p_show = sub.add_parser("show", help="print named card(s)")
     p_show.add_argument("ids", nargs="+")
     p_list = sub.add_parser("list", help="list card ids and names")
-    p_init = sub.add_parser("init", help="create the empty decision record")
-    p_init.add_argument("--song-dir", required=True)
     a = ap.parse_args(argv)
     data = load_cards()
     by_id = {c["id"]: c for c in data["cards"]}
     if a.cmd == "list":
         for c in data["cards"]:
             print(f"{c['id']}: {c['name']} ({_when(c)})")
-        print("Craft cards are expected standards; write one reason if you depart.")
-        return 0
-    if a.cmd == "init":
-        work = os.path.join(a.song_dir, "16_work")
-        path = os.path.join(work, "craft_decisions.json")
-        if os.path.exists(path):
-            print(path)
-            return 0
-        os.makedirs(work, exist_ok=True)
-        record = {
-            "answers": [
-                {"card": c["id"], "question": c.get("question", ""),
-                 "answer": "", "where": ""}
-                for c in data["cards"]
-            ],
-            "deviations": [],
-        }
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(record, f, ensure_ascii=False, indent=2)
-            f.write("\n")
-        print(path)
+        print("Craft cards are expected standards, not gates or templates.")
         return 0
     for cid in a.ids:
         if cid not in by_id:
@@ -82,8 +61,7 @@ def main(argv=None) -> int:
             return 2
         print(render(by_id[cid]))
         print()
-    print("Craft cards are expected standards, not gates or note templates. "
-          "Write the answers or one departure reason in 16_work/craft_decisions.json.")
+    print("Craft cards are expected standards, not gates or note templates.")
     return 0
 
 

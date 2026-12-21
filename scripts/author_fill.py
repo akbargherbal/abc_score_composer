@@ -422,51 +422,68 @@ def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict
     if missing:
         raise FillError(f"no melody line for {', '.join(missing)}")
     normalized = {}
+    errors = []
     for lid in owners:
         entry = lines[lid]
         if not isinstance(entry, dict):
-            raise FillError(f"{lid}: melody line must be an object with pitches")
+            errors.append(f"{lid}: melody line must be an object with pitches")
+            continue
         extra = sorted(set(entry) - {"rhythm", "pitches"})
         if extra:
-            raise FillError(
+            errors.append(
                 f"{lid}: unknown key(s): {', '.join(extra)}; accepted: "
                 "rhythm, pitches")
+            continue
         rhythm = entry.get("rhythm")
         if not isinstance(rhythm, str) or not rhythm.strip():
-            raise FillError(
+            errors.append(
                 f"{lid}: missing 'rhythm' cell name; name a cell from "
                 "rhythm_cells")
+            continue
         rhythm = rhythm.strip()
         if rhythm not in cells:
-            raise FillError(
+            errors.append(
                 f"{lid}: rhythm cell {rhythm!r} is not in rhythm_cells; "
                 f"available: {', '.join(sorted(cells))}")
+            continue
         raw_pitches = entry.get("pitches")
         if not isinstance(raw_pitches, list) or not raw_pitches:
-            raise FillError(f"{lid}: pitches must be a non-empty list")
+            errors.append(f"{lid}: pitches must be a non-empty list")
+            continue
         pitches = []
+        bad = False
         for item in raw_pitches:
             if isinstance(item, list):
                 if not item or any(not isinstance(x, str) or not x.strip()
                                    for x in item):
-                    raise FillError(
+                    errors.append(
                         f"{lid}: a melisma needs a non-empty list of degrees")
+                    bad = True
+                    break
                 pitches.append([x.strip() for x in item])
             elif isinstance(item, str) and item.strip():
                 pitches.append([item.strip()])
             else:
-                raise FillError(
+                errors.append(
                     f"{lid}: each pitch is a degree string or a list of degrees")
+                bad = True
+                break
+        if bad:
+            continue
         intake_line = intake_lines.get(lid)
         if intake_line is None:
-            raise FillError(f"{lid}: not in --intake")
+            errors.append(f"{lid}: not in --intake")
+            continue
         expected = len(intake_line.get("syllables") or [])
         got = len(pitches)
         if got != expected:
-            raise FillError(
+            errors.append(
                 f"{lid}: expected {expected} pitches for {expected} syllables, "
                 f"got {got}")
+            continue
         normalized[lid] = {"rhythm": rhythm, "pitches": pitches}
+    if errors:
+        raise FillError("; ".join(errors))
     return normalized, cells, list(owners)
 
 
@@ -953,24 +970,37 @@ def main() -> int:
             normalized, rhythm_cells, order = normalize_melody(
                 data, owners, intake_lines)
             prepared = []
+            line_errors = []
             for line_id in order:
                 boxes = owners[line_id]
                 try:
                     cells = melody_cells(line_id, normalized[line_id],
                                          rhythm_cells, boxes)
                 except FillError as exc:
-                    print(f"[bad_fill] {exc}", file=sys.stderr)
-                    return 2
+                    line_errors.append(str(exc))
+                    continue
                 prepared.append((line_id, boxes, cells))
+            if line_errors:
+                raise FillError("; ".join(line_errors))
         except FillError as exc:
             print(f"[bad_fill] {exc}", file=sys.stderr)
             return 2
+        print_phrase_review(phrase_review(
+            normalized, order, skeleton, intake_lines))
+        try:  # report only: never changes the result
+            import mirror
+            dry = load_merge(None)
+            for line_id, boxes, cells in prepared:
+                for box, voc in zip(boxes, cells):
+                    put_row(dry, box["section"], box["bar"], voc,
+                            box["syl_ref"])
+            mirror.print_mirror(mirror.observe(dry, intake or {}))
+        except Exception as exc:
+            print(f"[mirror] skipped ({exc})")
         if args.check:
             total_syllables = 0
             total_bars = 0
             print("[check] melody/2 valid (no file written)")
-            print_phrase_review(phrase_review(
-                normalized, order, skeleton, intake_lines))
             for line_id, boxes, cells in prepared:
                 n_syl = len(normalized[line_id]["pitches"])
                 total_syllables += n_syl
@@ -988,16 +1018,6 @@ def main() -> int:
                           f"{voc}")
             print(f"[check] {len(prepared)} line(s), {total_syllables} "
                   f"syllable(s), {total_bars} bar box(es) OK")
-            try:  # report only: never changes the result of --check
-                import mirror
-                dry = load_merge(None)
-                for line_id, boxes, cells in prepared:
-                    for box, voc in zip(boxes, cells):
-                        put_row(dry, box["section"], box["bar"], voc,
-                                box["syl_ref"])
-                mirror.print_mirror(mirror.observe(dry, intake or {}))
-            except Exception as exc:
-                print(f"[mirror] skipped ({exc})")
             return 0
         fill = load_merge(args.merge)
         for line_id, boxes, cells in prepared:
