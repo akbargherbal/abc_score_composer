@@ -3,7 +3,7 @@
 **Date:** 2026-12-21
 **Status:** implemented on `release/0.3.22` from `main` at `1586c12`
 (`docs: map installed skill files to workflow stages`). Baseline tag
-`pre-0.3.22`. Release build and verification complete; merge and tag next.
+`pre-0.3.22`. Release build and verification complete; merged to `main` and tagged `v0.3.22`.
 **Source:** the owner froze musical quality at the current 0.3.21 plateau and
 asked to remove every step that burns tokens or time without changing the bottom
 line. The four-run feedback experiment and a three-part fact check (scripts,
