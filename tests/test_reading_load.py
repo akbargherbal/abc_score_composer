@@ -37,7 +37,7 @@ def test_no_reference_is_mandatory_before_the_first_note():
     assert "author_fill.py" in loop
     assert "arrange.py" in loop
     assert "write_ins.py" in loop
-    assert "audit_score.py" in loop
+    assert "validate_and_inspect.py" in loop
 
 
 def test_default_loop_has_one_sheet_and_links_after_use():

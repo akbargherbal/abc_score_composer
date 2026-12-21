@@ -1,36 +1,47 @@
-# Context: abc-score-writer 0.3.21
+# Context: abc-score-writer 0.3.22
 
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.21 is
+## What 0.3.22 is
 
-0.3.21 is a housekeeping release. It changes no music behavior, gate,
-threshold, schema, package slot or report-only policy.
+0.3.22 freezes the 0.3.21 musical plateau and removes steps that did not change
+the score. No music behavior, gate threshold, target, melodic schema, bar-box
+rule, second-voice rule or required package slot changed.
 
-- The installed runtime pack has 54 skill files plus the four agent cards. The
-  legacy `scaffold_fill.py`, the source-only `build_rhythm_vocab.py` and five
-  test-only example fixtures are not installed; runtime docs and scripts no
-  longer point at removed tools. The four behavior examples named by
-  `references/vocal_craft.md` stay in the pack.
-- `dist/` keeps only the last v0.2.x pair, `abc-score-writer-0.2.23.skill` and
-  `abc-score-writer-0.2.23.zip`, plus the current 0.3.21 `.skill`, `.zip` and
-  `-claude.skill`. `docs/templates/` keeps only the current template.
-- Old plans, reviews, bug reports, evidence, `v0223_docs.zip` and the
-  from-the-end session evidence live under `docs/archive/`. Private `.opencode/`
-  work files are untracked.
+- The Judge role is removed: its agent card and reference are gone, the state
+  tool has no Judge command or status field, and no post-delivery review page
+  is written.
+- The standalone audit pass is retired. Its two unique HARD checks,
+  maqam membership and ending on tonic, move into `validate_and_inspect.py` and
+  the compact `report.json` as report-only rows at the same thresholds.
+- The post-score ceremony is gone: no standalone `mirror.py` step (its block
+  is printed by `author_fill.py`), no required `16_work/revision.md`, no
+  `craft_cards.py init` or `16_work/craft_decisions.json` answer record, and
+  `sketch_melody.py` no longer reprints the cards.
+- One authoring pass: `author_fill.py` validates, prints phrase/mirror review,
+  batches independent line errors and writes on success; `--check` is an
+  optional draft preview. `write_ins.py --dry-run` is optional. The composer
+  does not rerun scan/budget, manual pre-package gates or extra dry runs.
+- `arrange.py options` writes compact `arrangement_options/2` by default and
+  keeps the complete `arrangement_options/1` dump behind `--full`.
+  `arrange.py apply` reuses/updates `budget.json` silently; the interpreter owns
+  the starting tempo and `apply` records any in-range change.
+- `package_out.py` keeps `16_work/history/` local and out of `out.zip` unless
+  `--include-history` is passed.
+- The installed pack has 52 skill files plus three agent cards: 14 assets, 11
+  references, 26 scripts.
 
-The design record is `docs/PLAN_0.3.21.md`. The current workflow still carries
-the accumulated 0.3.x behavior below; earlier design records are archived with
-their plans.
+The design record is `docs/PLAN_0.3.22.md`. The 0.3.21 plan is archived under
+`docs/archive/PLAN_0.3.21.md`.
 
-## The two failures this skill is fixing
+## The two failures this skill fixes
 
 The 0.3.2 run was 7:00 and sounded regular.
 
-1. **Length is arithmetic.** Time = bars × beats ÷ tempo. The interpreter sets
-   the tempo, runs `song_budget.py --max-seconds <owner max>`, and writes the
-   owner ceiling into the brief; the lyric window is informational only. A
+1. **Length is arithmetic.** Time = bars × beats ÷ tempo. The interpreter
+   starts the tempo from `song_budget.py --max-seconds <owner max>` and writes
+   the owner ceiling into the brief; the lyric window is informational only. A
    length conflict prints one `TRADE` card. Lines have their own bar counts
    (`line_bars` maps), instrumental bars count in the total, and the composer
    spends up to the accepted ceiling.
@@ -46,8 +57,7 @@ the metrics reference and the decision log.
 ## The unattended run
 
 The owner pastes lyrics and style into a session whose default agent is `song`,
-then leaves. The run ends with `out.zip`, `judge.md` beside it when the judge
-writes it, and the two return files.
+then leaves. The run ends with `out.zip` and the two return files.
 
 ```text
 owner pastes lyrics + style
@@ -56,49 +66,46 @@ owner pastes lyrics + style
   -> song gates the brief
   -> composer writes the score and out.zip
   -> song validates and verifies
-  -> judge reads the package read-only and writes judge.md beside out.zip
-  -> song records the judge outcome, writes status.json done and RUN.md
-  -> owner opens out.zip (and judge.md when present)
+  -> song writes status.json done and RUN.md
+  -> owner opens out.zip
 ```
 
-`song` is a primary agent. `interpreter`, `composer` and `judge` are
-subagents. The parent passes paths, not file contents. The composer never
-reads `input.txt`, `style.txt` or `judge.md`. A missing or failed judge page is
-recorded in `status.json`/`RUN.md` and never blocks delivery.
+`song` is a primary agent. `interpreter` and `composer` are subagents. The
+parent passes paths, not file contents. The composer never reads `input.txt` or
+`style.txt`.
 
 ## The default loop
 
 ```text
-save lyrics -> scan + budget -> arrange options + cards + model arrangement
--> apply -> melody cards + model melody.json -> fill -> second-voice card +
-model ins.json + write_ins -> compile -> report + audit -> optional revision.md
--> package -> read-only judge.md beside out.zip
+save lyrics -> scan + budget + brief -> arrange options + cards + arrangement
+-> apply -> sketch + melody cards + melody.json -> author_fill (validate +
+phrase/mirror review + write) -> second-voice card + ins.json + write_ins
+-> compile -> validate (mechanical + folded audit rows + review questions)
+-> package
 ```
 
 `save_lyrics.py` saves the source and working copy. The scan reports syllables,
 prosody weights, metre/foot cuts or free fallback and offered rhythm settings
-(advice only). `arrange.py options` writes the fit table with per-line maps;
-the model writes `arrangement.json`; `arrange.py apply` validates it and builds
-`form_plan.json`, `budget.json`, `intake.json` and `blueprint_skeleton.json`
-with the same map and history snapshots (with `--default-form` as the
-literal-tag fallback). `sketch_melody.py` prints melody cards pointing to
-`assets/craft_cards.json`, breath opportunities and prosody weights (memory
-only) and writes no file; the model writes `melody.json`
-(`melody/2`: pitches, named rhythm cells, explicit rests) and records card
-answers or departure reasons in `16_work/craft_decisions.json`. `author_fill.py --check`
-validates it without writing, then `author_fill.py` expands it; the model writes
-`ins.json` (`ins/2`: named cells, section rules, `vocal_gaps`);
-`write_ins.py --dry-run` previews placement, then `write_ins.py` expands and
-checks the second voice and saves the previous fill under `16_work/history/`; the compiler and
-inspector write `song.abc`, its validation copy and the compact `report.json`
-with leap locations, `behavior`, `style_audit` and observation rows; the audit
-prints HARD rows and `OBSERVATIONS (not targets)` plain numbers (the full-bar
-and in-bar answer ratios are separate). `package_out.py` runs the brief gate
-and delivers the default slots. Mechanical facts gate; craft cards, craft rows,
-behavior observations, leap observations, style targets, the optional review
-note and the read-only judge page are advice/reports, never gates. Missing
-creative fields exit with a named fix; no tool inserts a default pattern,
-rhythm, breath, form or tempo.
+(advice only). `arrange.py options` writes the compact fit table with per-line
+maps; the model writes `arrangement.json`; `arrange.py apply` validates it and
+builds `form_plan.json`, `intake.json` and `blueprint_skeleton.json`, updates
+`budget.json`, and keeps local history snapshots under `16_work/history/`
+(with `--default-form` as the literal-tag fallback). `sketch_melody.py` prints
+melody data, breath opportunities and prosody weights (memory only) and writes
+no file; cards print once through `craft_cards.py show` and need no record.
+The model writes `melody.json` (`melody/2`: pitches, named rhythm cells,
+explicit rests). `author_fill.py` validates and prints `[phrase review]` and
+`[mirror]` before writing `fill.json`; `--check` is optional. The model writes
+`ins.json` (`ins/2`: named cells, section rules, `vocal_gaps`); `write_ins.py`
+expands and checks the second voice. The compiler and inspector write
+`song.abc`, its validation copy and the compact `report.json` with leap
+locations, `behavior`, `style_audit`, observations, the folded `audit` HARD
+rows and review questions. `package_out.py` runs the brief and lyric gates and
+delivers the default slots; local history is omitted unless requested.
+Mechanical facts gate; craft cards, craft rows, behavior observations, style
+targets, review questions and the mirror block are advice/reports, never gates.
+Missing creative fields exit with a named fix; no tool inserts a default
+pattern, rhythm, breath, form or tempo.
 
 `brief.json` `mode: full_review` or `package_out.py --full-review` adds
 `shape.json`, `plan.json`, `record.json`, `read_back.json` and the owner pages,
@@ -134,25 +141,19 @@ One song, one folder, fixed names. Default delivery carries `lyrics.txt`,
 `blueprint_skeleton.json`, `melody.json`, `fill.json`, `song.abc`,
 `song.validation.abc`, `report.json`, `provenance.json`, `15_trace.jsonl` and
 `16_work/` (including `arrangement_options.json`, `arrangement.json`,
-`ins.json`, `craft_decisions.json`, history snapshots and optional
-`revision.md`). The judge writes `judge.md` beside `out.zip`, never inside the
-zip. Full review adds the paper slots. The run also writes `input.txt`,
-`style.txt`, `status.json` and `RUN.md`. Full lists: `references/package.md`,
-`docs/ROLES.md` and `README.md`.
+`ins.json` and local history snapshots). History is not packed in `out.zip` by
+default. Full review adds the paper slots. The run also writes `input.txt`,
+`style.txt`, `status.json` and `RUN.md`. Full lists:
+`references/package.md`, `docs/ROLES.md` and `README.md`.
 
 ## Roles
 
-Four roles are live:
+Three roles are live:
 
 - **Song** owns the run and the handoff. It never composes.
 - **Interpreter** reads the paste and writes the brief.
 - **Composer** reads the brief and writes the score and `out.zip`; in full
-  review it also writes the shape, plan, record and read-back. It may write one
-  optional plain review note before packaging; no report row is a gate.
-- **Judge** reads the finished package read-only after packaging and writes one
-  `judge.md` page beside `out.zip` for the owner. It has no numeric score,
-  grade, gate or target, never edits the score or feedback to the composer, and
-  never blocks delivery or `done`.
+  review it also writes the shape, plan, record and read-back.
 
 A **manager** (fans work out across song folders) is additive later and never
 changes the live contracts.
@@ -165,17 +166,15 @@ section, an empty score, the two voices covering the same bars, the native
 format, source words changed, an accepting trade for an over-ceiling length,
 the brief memory gate and delivery hashes/report status, and any abc2midi
 error or warning. The closed list is `references/gates.md`.
-Bands, p50s, craft rows, prosody and target comparisons are reports, never
-gates.
+Bands, p50s, craft rows, prosody, audit rows and target comparisons are reports,
+never gates.
 
 ## Reader split
 
 - Default card and `--verbose`: technical. Bar count, errors, the section
-  table, the shape evidence.
+  table, the shape evidence, folded audit rows.
 - `--reviewer`: corpus bands, p50s and the owner's target comparison.
 - `--json`: every measurement.
-- `audit_score.py`: HARD rows and `OBSERVATIONS (not targets)` plain numbers;
-  no pass certificate and no reference-band verdict.
 
 The composer does not read seeds, p50s or target bands while writing.
 
@@ -198,8 +197,8 @@ The composer does not read seeds, p50s or target bands while writing.
 ## Non-goals
 
 No candidate selection (E6), no manager, no separate fill context, no audio
-renderer, and no new musical gate, band or numeric threshold. The judge is a
-read-only owner page, not a gate or a ruler.
+renderer, and no new musical gate, band or numeric threshold. Musical quality
+is frozen at the 0.3.21 plateau for this lean release.
 
 ## Datasets
 
@@ -214,5 +213,5 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.21.md`; earlier plans, reviews, bug reports and evidence are
+`docs/PLAN_0.3.22.md`; earlier plans, reviews, bug reports and evidence are
 under `docs/archive/`. Live decisions are in `docs/DECISIONS.md`.

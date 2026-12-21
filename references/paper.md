@@ -96,7 +96,7 @@ marked together, not one row each.
   `ins_under_vocal`) are observation-only since 0.3.17, so a supplied number is
   measured and reported as an observation, never a pass/below verdict or a
   default. Example: `melismatic` is kept as `melisma`; the craft card and the
-  score's actual motion are what the judge reads.
+  score's actual motion are what the owner review reads.
 - `adapted` carries a `why`; it may also name a target. Example: `massive
   choir` becomes a two-voice answer line. Without a target, the reason must say
   what is delivered instead, because the score cannot measure the original

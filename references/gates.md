@@ -39,17 +39,15 @@ with the saved source. Tags, punctuation, line breaks and whitespace are free.
 The word sequence is not. A moved, added, dropped or changed word exits 1.
 A tashkeel-only difference names the word but exits 0.
 
-## Craft standards, judge advice and definition of done
+## Craft standards, advice and definition of done
 
 Mechanical gates block delivery. Craft cards (`assets/craft_cards.json`) are
-expected standards: the composer reads and answers the cards before writing,
-then records an answer or one departure reason in
-`16_work/craft_decisions.json`. `package_out.py` checks only JSON syntax and
-list shape of an existing record, never a missing answer or a reason.
-The judge page `judge.md` is read-only owner advice written after packaging,
-beside `out.zip` and outside the sealed zip; it offers no numeric score, grade
-or target, is never passed to the composer, and never blocks `package_out.py`,
-`verify` or `done`. Passing mechanics is not acceptance.
+expected standards: `SKILL.md` and the agent cards call `craft_cards.py show`
+once before the file they shape. They are writing advice, not templates or
+gates; no decision-record file is required or checked.
+`validate_and_inspect.py` prints the folded `audit` HARD rows (duration, maqam
+membership, final tonic) and `review_questions` as report-only checks. The
+report never blocks packaging or changes `ok`; a report row never blocks `package_out.py`, `verify` or `done`. Passing mechanics is not acceptance.
 
 ## Reports, not gates
 
@@ -59,23 +57,21 @@ and never block a package:
 - the five craft tests: `phrasing`, `tessitura`, `variation`, `counterpoint`,
   `climax`;
 - every declared style target and its `met` / `below` status;
-- reference bands, audit `OBSERVATIONS (not targets)` rows, p50s, corpus
-  comparison, variety, pace and target edits;
+- reference bands, audit observations, p50s, corpus comparison, variety, pace
+  and target edits;
 - leap locations, suspected octave markers, rest/rhythm/repeated-line
   observations, full-bar rest answers and in-bar gap answers;
-- the compact report's `review` block and `review_questions` and the audit's
-  `REVIEW (questions, not gates)` list: ceiling use, line-gap air,
+- the compact report's `audit` HARD rows, `review` block and
+  `review_questions`: duration, maqam, final tonic, ceiling use, line-gap air,
   returning-line similarity, step-walk lines, instrument repetition,
   final-line peak and dropped style rows;
-- `mirror.py` output and `16_work/revision.md`: observations about rhythm reuse,
-  weights, word ends, breaths and register by section, each with a place and
-  one question. No total, no target, always exit 0, never in `ok`, never read
-  by `package_out.py`;
+- the mirror text printed inside `author_fill.py` (`[mirror]`): observations
+  about rhythm reuse, weights, word ends, breaths and register by section,
+  each with a place and one question. No total, no target, always report-only,
+  never in `ok`, never read by `package_out.py`; no revision file is required;
 - prosody weights, metre match and rhythm settings;
 - waivers. A recorded waiver is shown as a note; a missing waiver is never a
-  failure;
-- the judge page and card answers/deviations. They are owner-facing advice and
-  never change the package, `verify` or `done`.
+  failure.
 
 Craft rows use `pass` / `below` and keep their measured value and detail. A
 `below` row prints a number and a reason, never a repair order. The numbers
@@ -96,26 +92,21 @@ no zip and prints one line. The trace run line records `gates` (`check_lyrics`,
 `check_brief`, `report`). `song_state.py verify` re-hashes every zip member
 against `15_trace.jsonl`, compares the packed score and report with the folder
 copies, and refuses a report with `ok: false` or errors. History copies live
-under `16_work/history/`; host logs and `status.json`/`RUN.md` stay outside the
-zip. The slot lists live in `references/package.md`.
+under `16_work/history/` locally and do not travel in `out.zip` unless
+`--include-history` is passed; host logs and `status.json`/`RUN.md` stay outside
+the zip. The slot lists live in `references/package.md`.
 
-## One optional review pass
+## Review questions, no separate file
 
-After compile, validate and audit, the composer should read the compact
-report's `review` block / `review_questions` and the audit's
-`REVIEW (questions, not gates)` list and answer them in plain words. If a
-question points to a real musical problem (no air, lost hook, repeated
-instrument bar, non-final peak), reopen the station that owns it; otherwise
-write a short plain note in `16_work/revision.md` (what it saw, what it
-changed, what it left alone and why). Rerun affected tools only for hard
-mechanical errors after the change; do not re-edit notes to raise a numeric
-row. Run `mirror.py` too and answer every item in `16_work/revision.md`
-(change the music or give a musical reason); the mirror is report-only and
-never blocks packaging. The questions are optional reports and the note never
-blocks packaging; no report row is a repair order.
+After compile and `validate_and_inspect.py`, the composer reads the compact
+report's `audit`, `review` and `review_questions` blocks. If a question points
+to a real musical problem (duration, maqam, tonic, no air, lost hook, repeated
+instrument bar, non-final peak), reopen the step that owns it; otherwise leave
+it. Do not re-edit notes to raise a numeric row. No separate revision file, answer record, mirror pass or audit run is required.
 
 `--allow-craft` and `--require-craft` are accepted as no-ops for old callers
-and print one deprecation line. They do not change the result.
+and print one deprecation line. They do not change the result. The report never
+blocks packaging.
 
 ## Full review
 

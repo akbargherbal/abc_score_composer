@@ -29,7 +29,7 @@ not mark a word `kept` just to satisfy the coverage gate. Minimal honest rows:
 After the score, `report.json` carries `style_audit`: each row beside the
 measured `melisma_rate`, `chorus_lift`, `call_response` ratios and
 `ins_under_vocal`, with `claim_note: "kept_non_notatable"` for a kept word the
-score cannot represent. It is a mirror for the judge and owner, not a gate. A `kept` row may name a
+score cannot represent. It is a mirror for the owner and validation report, not a gate. A `kept` row may name a
 behavior key without a number in `targets`; if a number is supplied it is still
 measured and reported as an observation. The model is never asked to add notes
 to raise a target. `check-brief` rejects an unknown key, a value outside the

@@ -109,13 +109,13 @@ def test_authoring_pages_name_the_delivery_contract():
     for name in ("save_lyrics.py", "melody.json", "--default-form",
                  "report.json", "full_review", "recommended_tempo",
                  "arrange.py", "sketch_melody.py", "write_ins.py",
-                 "audit_score.py"):
+                 "validate_and_inspect.py"):
         assert name in text, name
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     package = (ROOT / "references" / "package.md").read_text(encoding="utf-8")
     for phrase in ("save_lyrics.py", "melody.json", "--default-form",
                    "arrange.py", "sketch_melody.py", "author_fill.py",
-                   "write_ins.py", "audit_score.py", "package_out.py"):
+                   "write_ins.py", "validate_and_inspect.py", "package_out.py"):
         assert phrase in skill, phrase
     for phrase in ("Default delivery slots", "Full review slots",
                    "report.json"):
@@ -123,6 +123,8 @@ def test_authoring_pages_name_the_delivery_contract():
     low = skill.lower()
     assert "never a gate" in low or "not a gate" in low
     assert "proof of forethought" not in text.lower()
+    for gone in ("audit_score.py", "references/judge.md", "agents/judge.md"):
+        assert gone not in text, gone
 
 
 def test_gate_policy_lives_on_one_page():
@@ -133,52 +135,33 @@ def test_gate_policy_lives_on_one_page():
     assert "Reports, not gates" in gates
 
 
-def test_review_pass_is_documented_as_optional_everywhere():
+def test_review_uses_compact_report_questions_not_a_revision_file():
     gates = (ROOT / "references" / "gates.md").read_text(encoding="utf-8")
-    assert "One optional review pass" in gates
-    assert "16_work/revision.md" in gates
+    assert "16_work/revision.md" not in gates
+    assert "review_questions" in gates
     assert "never blocks packaging" in gates.lower()
-    assert "no report row is a repair order" in gates.lower()
     composer = (ROOT / "agents" / "composer.md").read_text(encoding="utf-8")
-    assert composer.count("16_work/revision.md") >= 1
+    assert "review_questions" in composer
+    assert "16_work/revision.md" not in composer
     assert "never blocks packaging" in composer.lower()
 
 
-def test_0316_docs_remove_stale_defaults_and_name_the_new_tools():
-    pages = [ROOT / "README.md", ROOT / "SKILL.md",
-             ROOT / "docs" / "CONTEXT.md", ROOT / "docs" / "ROLES.md",
-             *sorted((ROOT / "agents").glob("*.md")),
-             *sorted((ROOT / "references").glob("*.md"))]
-    text = "\n".join(path.read_text(encoding="utf-8") for path in pages)
-    banned = [
-        '"targets": {"melisma": 1.4',
-        '"chorus_lift": 3',
-        '"ins_under_vocal": 0.5',
-        "call_response >= 0.5",
-        "chorus_lift >= 3",
-        "melisma >= 1.4",
-        "FEEL rows passed",
-        "REFERENCE BANDS",
-        "epic_arc",
-        '"meter": "4/4", "tempo"',
-    ]
-    problems = []
-    for phrase in banned:
-        if phrase in text:
-            problems.append(phrase)
-    assert not problems, "stale 0.3.15 docs/defaults: " + repr(problems)
+def test_0322_docs_describe_the_lean_unified_loop():
     gates = (ROOT / "references" / "gates.md").read_text(encoding="utf-8")
-    for phrase in ("Craft standards, judge advice and definition of done",
+    for phrase in ("Craft standards, advice and definition of done",
                    "Passing mechanics is not acceptance",
-                   "never blocks `package_out.py`", "judge.md",
-                   "16_work/craft_decisions.json"):
+                   "never blocks `package_out.py`", "folded `audit` HARD"):
         assert phrase in gates, phrase
+    for gone in ("judge.md", "16_work/craft_decisions.json", "audit_score.py"):
+        assert gone not in gates, gone
     package = (ROOT / "references" / "package.md").read_text(encoding="utf-8")
-    assert "Judge page (outside the zip)" in package
-    assert "16_work/craft_decisions.json" in package
+    assert "0.3.22" in package
+    assert "--include-history" in package
+    assert "16_work/history/" in package
+    assert "Judge page" not in package
     inputs = (ROOT / "references" / "inputs.md").read_text(encoding="utf-8")
-    for phrase in ("craft_decisions.json", '"answers"', '"deviations"',
-                   '"card"', '"reason"', "observation-only"):
+    for phrase in ("craft cards", "observation-only",
+                   "assets/craft_cards.json"):
         assert phrase in inputs, phrase
     metrics = (ROOT / "references" / "metrics.md").read_text(encoding="utf-8")
     for phrase in ("full_bar_answer_ratio", "in_bar_gap_answer_ratio",
@@ -187,22 +170,37 @@ def test_0316_docs_remove_stale_defaults_and_name_the_new_tools():
     vocal = (ROOT / "references" / "vocal_craft.md").read_text(encoding="utf-8")
     assert "references/inputs.md" in vocal
     context = (ROOT / "docs" / "CONTEXT.md").read_text(encoding="utf-8")
-    for phrase in ("What 0.3.21 is", "craft cards", "judge.md", "judge",
-                   "one hard clock ceiling", "OBSERVATIONS (not targets)",
-                   "docs/PLAN_0.3.21.md"):
+    for phrase in ("What 0.3.22 is", "craft cards", "one hard clock ceiling",
+                   "docs/PLAN_0.3.22.md", "52 skill files"):
         assert phrase in context, phrase
-    assert "What 0.3.18 is" not in context
-    assert "docs/PLAN_0.3.18.md" not in context
+    assert "docs/archive/PLAN_0.3.21.md" in context
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for phrase in ("craft cards", "judge.md", "references/judge.md",
-                   "OBSERVATIONS (not targets)", "four agents",
-                   "Passing mechanics is not acceptance"):
+    for phrase in ("craft cards", "folded `audit`", "three agents",
+                   "Passing mechanics is not acceptance", "0.3.22"):
         assert phrase in readme, phrase
+    assert "references/judge.md" not in readme
     roles = " ".join((ROOT / "docs" / "ROLES.md").read_text(
         encoding="utf-8").split())
-    for phrase in ("Judge (subagent)", "judge.md", "never blocks delivery"):
+    for phrase in ("Interpreter (subagent)", "Composer (subagent)"):
         assert phrase in roles, phrase
+    assert "judge" not in roles.lower()
     composer = (ROOT / "agents" / "composer.md").read_text(encoding="utf-8")
-    for phrase in ("16_work/craft_decisions.json", "corpus_use.py init",
-                   "Never read `judge.md`", "Passing mechanics is not acceptance"):
+    for phrase in ("review_questions", "corpus_use.py init",
+                   "Passing mechanics is not acceptance"):
         assert phrase in composer, phrase
+    for gone in ("16_work/craft_decisions.json", "Never read `judge.md`",
+                 "audit_score.py"):
+        assert gone not in composer, gone
+
+
+def test_workflow_map_matches_installed_pack_counts():
+    workflow = (ROOT / "docs" / "WORKFLOW.md").read_text(encoding="utf-8")
+    install = (ROOT / "install.sh").read_text(encoding="utf-8")
+    import re
+    allow = install.split("ALLOWLIST=(", 1)[1].split("\n)", 1)[0]
+    skill_files = re.findall(r"^  ([A-Za-z0-9_./-]+\.(?:md|py|json|bin|abc))$",
+                             allow, re.M)
+    assert len(skill_files) == 52, len(skill_files)
+    assert "52 installed skill files" in workflow
+    assert "11 in" in workflow and "26 in" in workflow
+    assert "Three agent cards" in workflow

@@ -7,17 +7,17 @@ The model writes the music. Deterministic Python tools handle notation maths,
 bar sums, syllable alignment, maqam spelling and abc2midi validation. The tools
 measure; they do not compose. A report is a question, not an order.
 
-Current release: 0.3.21.
+Current release: 0.3.22.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.21.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.22.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
 3. Leave. The run does not ask questions.
-4. Return and open `songs/<run>/out.zip` (and `judge.md` beside it when the
-   independent judge wrote one). `status.json` and `RUN.md` say what happened.
+4. Return and open `songs/<run>/out.zip`. `status.json` and `RUN.md` say what
+   happened.
 
 The output is the ABC score. `abc2midi` and the owner's synth are the next step;
 this release does not render audio.
@@ -36,15 +36,13 @@ owner pastes lyrics + style
   -> song runs check-brief --require-parameters --require-duration --require-style
   -> composer builds the short score and out.zip
   -> song validates and verifies
-  -> judge reads the package read-only and writes judge.md beside out.zip
-  -> song records the judge outcome, writes status.json done and RUN.md
-  -> owner opens out.zip (and judge.md when present)
+  -> song writes status.json done and RUN.md
+  -> owner opens out.zip
 ```
 
-`song` is a primary agent. `interpreter`, `composer` and `judge` are subagents.
-The parent passes paths, not file contents. The composer never reads
-`input.txt`, `style.txt` or `judge.md`. A judge failure is recorded and never
-blocks delivery.
+`song` is a primary agent. `interpreter` and `composer` are subagents. The
+parent passes paths, not file contents. The composer never reads `input.txt` or
+`style.txt`.
 
 In an unattended run the interpreter never asks. It chooses the most defensible
 value, marks it `assumed`, and records the reason in `assumptions`.
@@ -52,7 +50,9 @@ value, marks it `assumed`, and records the reason in `assumptions`.
 ## The default loop
 
 ```text
-save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fill + mirror + second voice + compile -> report + audit + mirror review -> package -> judge.md
+save words -> scan + budget + brief -> arrange + cards -> sketch + melody.json
+-> author_fill (validate + phrase/mirror review + write) -> second voice + write_ins
+-> compile -> validate -> package
 ```
 
 1. **Words.** `save_lyrics.py` saves the owner's words verbatim, writes
@@ -65,81 +65,72 @@ save words -> scan + budget -> arrange + cards -> sketch/edit melody.json -> fil
    `budget.json` and prints the tempo room table against that one hard ceiling;
    the lyric window is informational. A length conflict prints one `TRADE`
    card: widen the range, accept a longer ceiling, or accept explicitly shorter
-   lines with their cost.
-3. **Arrange.** `arrange.py options` writes the computed fit table
-   (`arrangement_options.json`) and selects no default form or tempo. The model
-   writes `arrangement.json` with its chosen sections, bars, cues and tempo
-   (and an explicit shorter-line trade if needed). `arrange.py apply` validates
-   that choice, re-tags only the working words, checks them, writes
-   `form_plan.json`, `budget.json`, `intake.json` and `blueprint_skeleton.json`,
-   and records the tempo and any shorter-line trade. `intake_lyrics.py
+   lines with their cost. The interpreter owns this first table and the brief;
+   the composer does not rerun scan or budget.
+3. **Arrange.** `arrange.py options` writes the compact fit table
+   (`arrangement_options.json`, schema 2) and selects no default form or tempo;
+   `--full` writes the complete old dump for debugging. Pass `--meter 2/4` or
+   `4/4` if the brief has no meter. The model writes `arrangement.json` with its
+   chosen sections, bars, cues and tempo (and an explicit shorter-line trade if
+   needed). `arrange.py apply` validates that choice, re-tags only the working
+   words, checks them, writes `form_plan.json`, updates `budget.json`, and
+   writes `intake.json` and `blueprint_skeleton.json`; local history copies stay
+   under `16_work/history/` and out of the zip by default. `intake_lyrics.py
    --default-form` stays as the literal-tag fallback. Meter is required; 2/4 is
-   a normal choice as well as 4/4. Run `craft_cards.py init --song-dir <song-dir>`, then
+   a normal choice as well as 4/4. Show the form cards once with
    `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`
-   and answer before writing. `arrangement_options.json` also offers
+   (advisory; no answer record). `arrangement_options.json` also offers
    `poem_breath` (one priced full-bar vocal rest per long verse/chorus).
    `arrange.py options --air-policy couplet` or `line` prices full-bar
    `answer_bars` after every couplet or every line with `ceiling_use_pct` on
    each tempo row; a sung section may carry
    `"answer_bars": {"line_id": 1, ...}` for full-bar answers after chosen
-   lines. Those bars are empty in the skeleton and are filled by
-   `on: "instrumental"` rules.
-4. **Melody and rhythm.** `sketch_melody.py` prints an options card with the
-   melody craft cards, breath opportunities, bar boxes and prosody weights (memory
-   only, never a target) and writes no melody file. Optional raw material:
-   `rhythm_menu.py --skeleton <song-dir>/blueprint_skeleton.json` and
+   lines.
+4. **Melody and rhythm.** `sketch_melody.py` prints a compact options card
+   with breath opportunities, bar boxes and prosody weights (memory only,
+   never a target) and writes no melody file; it prints no cards. Show the
+   melody cards once with `craft_cards.py show bar_rhythm changed_return
+   short_syllabic_values pitch_motion`. Optional raw material: `rhythm_menu.py
+   --skeleton <song-dir>/blueprint_skeleton.json` and
    `sketch_melody.py --song-dir <song-dir> --seeds` (two labeled seeds; adapt
    or ignore). The model writes `melody.json` (`schema: "melody/2"`):
    one pitch per scanned syllable (optional melisma lists), named
    `rhythm_cells` with explicit note lengths and rests/breaths, and a cell name
-   per line. Old `melody/1` `A`/`B`/`C` labels are refused; no breath or note
-   length is inserted by the tool. Run `author_fill.py --check` before writing
-   `fill.json`; it prints a report-only `[phrase review]` block (within-line
-   repeat/step/leap shares, `step-walk` lines, and pitch similarity of
-   returning lyric lines). Write a short hook first; when a line returns, keep
+   per line. A melisma needs at least one quarter-beat unit per pitch. Old
+   `melody/1` `A`/`B`/`C` labels are refused; no breath or note length is
+   inserted by the tool. Run `author_fill.py ... --out fill.json`; it validates
+   counts, bar sums and cells before writing and prints report-only `[phrase
+   review]` and `[mirror]` blocks before writing `fill.json`. `--check` is an
+   optional draft preview. Write a short hook first; when a line returns, keep
    its head recognizable and vary its tail, ornament or cadence.
-5. **Fill, second voice, compile and report.** `author_fill.py` expands the
-   named cells and checks counts and bar sums. Before `ins.json`, run
-   `craft_cards.py show second_voice_character` and record its answer. The
-   model writes `ins.json`
+5. **Second voice, compile and report.** Before `ins.json`, show
+   `craft_cards.py show second_voice_character` once. The model writes `ins.json`
    (`schema: "ins/2"`: a `cells` map of at least two named cells, each one to
    eight bars, and section rules, including `vocal_gaps` answers inside real
    singing rests with optional `gap_min`/`gap_max` beats);
-   `write_ins.py --dry-run` previews rule placement and the instrument
-   repetition summary (active bars, distinct bar strings, most repeated share)
-   without writing; then `write_ins.py` expands the second voice, checks maqam,
-   bar sums or gap fit, the final outro rest and saves the previous fill in
-   `16_work/history/`.
-   There are no built-in patterns. `compile_abc.py --strict` writes `song.abc`
-   and its validation copy; `validate_and_inspect.py` writes the compact
-   `report.json` with mechanical status, totals, real words, craft rows,
-   observation style rows, `style_audit` beside measured behavior, prosody,
-   leap locations, `behavior` and observation rows (full-bar and in-bar answer
-   ratios are separate), plus `bars` and `file_bars`. `audit_score.py` prints
-   HARD rows and `OBSERVATIONS (not targets)` plain numbers (no pass
-   certificate; no reference-band verdict). Craft cards, craft rows, targets,
-   leaps, rests and observations are reports/advice, never gates.
-6. **Review, then package.** Fix only hard mechanical errors. Read the compact
-   report's `review` block and `review_questions` and the audit's
-   `REVIEW (questions, not gates)` list: ceiling use, line-gap air, returning-line
-   similarity, step-walk lines, instrument repetition, final-line peak and
-   dropped style words. They are questions, not gates: reopen the station that
-   owns a real musical problem, or say in an optional plain
-   `16_work/revision.md` why you left it alone. Do not re-edit notes to raise a
-   numeric row; the composer card shows counts without threshold numbers, and
-   craft/style rows are mirrors for the owner and judge. It never blocks
-   packaging. `package_out.py` runs the brief gate, wraps the default slots and
-   one `report.json`. No owner pages or formal plan are generated by default.
-7. **Judge after packaging.** On a single-agent or claude.ai host, follow
-   `references/judge.md` and write `judge.md` beside `out.zip` with
-   `**Review mode:** self-review (same agent)`; in the unattended flow the
-   `song` agent spawns the read-only `judge` subagent, which writes
-   `**Review mode:** independent` and records `--mode independent`. The page
-   has separate Compliance, Craft / generic tells and Ear / render sections,
-   cites bars/lines with `score fact` / `likely ear` / `needs ear` tags, offers
-   at most three listening checks, and has no numeric score, grade, gate or
-   target. `judge.md` stays outside the zip and never blocks delivery, `verify`
-   or `done`. Passing mechanics is not acceptance.
+   `write_ins.py` expands the second voice, checks maqam, bar sums or gap fit,
+   the final outro rest and saves the previous fill locally in
+   `16_work/history/`. `--dry-run` is an optional placement preview. There are
+   no built-in patterns. `compile_abc.py --strict` writes `song.abc` and its
+   validation copy; `validate_and_inspect.py` writes the compact `report.json`
+   with mechanical status, totals, real words, craft rows, observation style
+   rows, `style_audit` beside measured behavior, prosody, leap locations,
+   `behavior` and observation rows (full-bar and in-bar answer ratios are
+   separate), plus `bars` and `file_bars`. It also prints and records the
+   folded `audit` HARD rows for duration, maqam membership and final tonic
+   (same thresholds as the old audit, report-only) and `review_questions`.
+6. **Inspect, then package.** Fix only hard mechanical errors. Read the compact
+   report's `audit`, `review` and `review_questions` blocks: ceiling use,
+   line-gap air, returning-line similarity, step-walk lines, instrument
+   repetition, final-line peak and dropped style words. They are questions,
+   not gates: reopen the step that owns a real musical problem, or leave it.
+   Do not re-edit notes to raise a numeric row; craft/style rows are mirrors
+   for the owner and report reader. No separate mirror pass, audit pass or
+   revision file is required, and craft cards need no answer record.
+   `package_out.py` runs the brief and lyric gates, wraps the default slots
+   and one `report.json`, and leaves local history out of the zip unless
+   `--include-history` is passed. No owner pages or formal plan are generated
+   by default.
 
 Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
 `package_out.py` for the optional review: `brief.md`, `shape.json`/`shape.md`,
@@ -162,7 +153,7 @@ source.json             source sha256 and byte count
 lyrics_working.txt      the layout copy
 brief.json              compact parameters, duration and style ledger
 budget.json             the room table
-arrangement_options.json the computed fit table (work file)
+arrangement_options.json the compact fit table (work file; --full for old dump)
 arrangement.json        the model's chosen arrangement (work file)
 lyrics_scan.json        words, syllables and prosody card
 form_plan.json          the line bar counts
@@ -173,11 +164,10 @@ ins.json                the model's second-voice cells and section map (work fil
 fill.json               exact bar cells (both voices)
 song.abc                the compiled score
 song.validation.abc     the validation copy with w: words
-report.json             the one compact delivery report
+report.json             the one compact delivery report (with audit rows)
 song.report.json        compiler report (optional in delivery)
 provenance.json         source material that was reused (required slot; content is a receipt)
-16_work/craft_decisions.json  card answers and departure reasons (work file)
-judge.md                one-page read-only owner review (beside out.zip, never in zip)
+16_work/history/        local recovery copies (not in out.zip by default)
 ```
 
 Full review adds `brief.md`, `shape.json`/`shape.md`, `plan.json`,
@@ -201,16 +191,15 @@ python3 scripts/song_state.py start song
 python3 scripts/arrange.py options --song-dir song \
   --tempo-min 90 --tempo-max 110 --max-seconds 299
 # write song/arrangement.json from the options table, then:
-python3 scripts/craft_cards.py init --song-dir song
+python3 scripts/craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer
 python3 scripts/arrange.py apply --song-dir song --engine .
-python3 scripts/sketch_melody.py --song-dir song   # options card only
+python3 scripts/sketch_melody.py --song-dir song   # compact options card only
+python3 scripts/craft_cards.py show bar_rhythm changed_return short_syllabic_values pitch_motion
 # write song/melody.json (melody/2), then:
-python3 scripts/author_fill.py --skeleton song/blueprint_skeleton.json \
-  --melody song/melody.json --intake song/intake.json --check
 python3 scripts/author_fill.py --skeleton song/blueprint_skeleton.json \
   --melody song/melody.json --intake song/intake.json --out song/fill.json
 # write song/ins.json (ins/2), then:
-python3 scripts/write_ins.py --song-dir song --dry-run
+python3 scripts/craft_cards.py show second_voice_character
 python3 scripts/write_ins.py --song-dir song
 python3 scripts/compile_abc.py --skeleton song/blueprint_skeleton.json \
   --fill song/fill.json -o song/song.abc --intake song/intake.json \
@@ -218,8 +207,6 @@ python3 scripts/compile_abc.py --skeleton song/blueprint_skeleton.json \
 python3 scripts/validate_and_inspect.py song/song.abc \
   --report song/song.report.json --validation song/song.validation.abc \
   --compact-out song/report.json --strict
-python3 scripts/audit_score.py song/song.abc --max-seconds 299 \
-  --maqam kurd --brief song/brief.json
 
 # Literal lyric-tag form (fallback)
 python3 scripts/intake_lyrics.py --in song/lyrics_working.txt \
@@ -237,19 +224,18 @@ Full review adds the paper commands (`paper.py form-plan`, `paper.py plan`,
 `references/paper.md` and `references/package.md`.
 
 `validate_and_inspect.py` prints a technical card by default: bar count, errors,
-the section table and the shape evidence. `--reviewer` adds corpus bands, p50s
-and the target comparison for the owner. Bands never gate a score.
+the section table, folded audit HARD rows and the shape evidence. `--reviewer`
+adds corpus bands, p50s and the target comparison for the owner. Bands never
+gate a score.
 
 ## Hard gates
 
 Mechanical gates block delivery. The single closed list is
-`references/gates.md`; one home for the policy. Craft cards (an answer or
-written reason in `16_work/craft_decisions.json`), craft rows, style
-observations, behavior rows, reference bands, leap observations, the optional
-review note and the judge page are advice/reports and never block a package.
-`audit_score.py` prints HARD rows for duration, maqam fit and tonic and exits 1
-when one fails; it is a report tool, not a package gate. Passing mechanics is
-not acceptance.
+`references/gates.md`; one home for the policy. Craft cards, craft rows, style
+observations, behavior rows, reference bands, leap observations, folded audit
+rows and review questions are advice/reports and never block a package. The
+validation report is the single inspection pass; there is no separate audit
+tool. Passing mechanics is not acceptance.
 
 ## Corpus and reuse
 
@@ -275,7 +261,7 @@ script reads it, and its aggregates are not an agent target or gate.
 ```
 
 `--project DIR` creates `DIR` when it does not exist. It writes
-`DIR/.opencode/skills/abc-score-writer`, the four agents in
+`DIR/.opencode/skills/abc-score-writer`, the three agents in
 `DIR/.opencode/agents/`, and a short `DIR/AGENTS.md`. The `AGENTS.md` block says
 this is a song workspace: use the skill, run its scripts, and do not write ABC
 by hand. It sits between markers, so a reinstall updates only its own text.
@@ -296,8 +282,8 @@ flag.
 
 `--force` replaces an existing skill install; `--smoke` runs the deployed
 end-to-end check and validates the agent files. The repository root is the
-skill folder. The runtime pack has 54 skill files plus the four agent cards
-(58 entries in the `.skill` bundle). Tests, docs, development scripts,
+skill folder. The runtime pack has 52 skill files plus the three agent cards
+(55 entries in the `.skill` bundle). Tests, docs, development scripts,
 test-only example fixtures and provenance files stay in the checkout and are
 not copied.
 
@@ -332,20 +318,19 @@ local-host choice.
 Three artifacts, three jobs:
 
 - `dist/abc-score-writer-<version>.skill` — the **runtime bundle**: the installed
-  skill and the four agents. No tests, no docs, no project config.
+  skill and the three agents. No tests, no docs, no project config.
 - `dist/abc-score-writer-<version>.zip` — the **source archive**: the full
   repository, including tests and docs.
 - `dist/abc-score-writer-<version>-claude.skill` — the **claude.ai upload**: the
-  top folder is `abc-score-writer`, one workflow, `$SKILL` paths, the judge
-  reference, no subagents.
+  top folder is `abc-score-writer`, one workflow, `$SKILL` paths, no subagents.
 
 They are different files with different jobs. One runs in OpenCode; one is
 uploaded to claude.ai; one is the record.
 
 `dist/` keeps only five files: the last v0.2.x pair,
 `abc-score-writer-0.2.23.skill` and `abc-score-writer-0.2.23.zip`, plus the
-current 0.3.21 artifacts, `abc-score-writer-0.3.21.skill`,
-`abc-score-writer-0.3.21.zip` and `abc-score-writer-0.3.21-claude.skill`.
+current 0.3.22 artifacts, `abc-score-writer-0.3.22.skill`,
+`abc-score-writer-0.3.22.zip` and `abc-score-writer-0.3.22-claude.skill`.
 Older 0.3.x artifacts leave the working tree; git history keeps them.
 `docs/templates/` likewise keeps only the current template.
 
@@ -363,11 +348,11 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
 ## Where to read next
 
 - `docs/CONTEXT.md` — the one page a fresh session reads after `PROGRESS.md`.
-- `docs/ROLES.md` — the song, interpreter, composer and judge roles, the modes,
-  the handoff and the unattended rule.
+- `docs/ROLES.md` — the song, interpreter and composer roles, the modes, the
+  handoff and the unattended rule.
 - `docs/DECISIONS.md` — the live decisions.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
 - `datasets/` — the 177-row enriched ABC + lyrics dataset; see
   `datasets/README.md`.
-- `docs/PLAN_0.3.21.md` — the design record for 0.3.21. Earlier plans, reviews,
-  bug reports and evidence are under `docs/archive/`.
+- `docs/PLAN_0.3.22.md` — the design record for 0.3.22. Earlier plans,
+  reviews, bug reports and evidence are under `docs/archive/`.

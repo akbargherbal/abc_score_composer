@@ -51,7 +51,7 @@ class SkillMdContractTests(unittest.TestCase):
             "arrangement.json", "arrange.py apply", "--default-form",
             "sketch_melody.py", "melody.json", "author_fill.py",
             "ins.json", "write_ins.py", "compile_abc.py",
-            "validate_and_inspect.py", "audit_score.py", "package_out.py",
+            "validate_and_inspect.py", "package_out.py",
         )
         positions = [self.text.find(step) for step in steps]
         for step, at in zip(steps, positions):
@@ -86,15 +86,15 @@ class SkillMdContractTests(unittest.TestCase):
         self.assertIn("arrangement_options.json", self.text)
         self.assertNotIn("shape.json", self.text.split("## Full review")[0])
 
-    def test_review_note_sits_before_package_and_is_optional(self):
+    def test_review_questions_replace_the_revision_file(self):
         text = self.text
-        review = text.find("16_work/revision.md")
-        package = text.find("package_out.py --song-dir")
-        self.assertGreaterEqual(review, 0)
-        self.assertGreater(package, review)
         low = text.lower()
-        for phrase in ("optional", "never blocks", "no report row is a gate"):
-            self.assertIn(phrase, low)
+        self.assertIn("review_questions", text)
+        self.assertIn("no report row blocks packaging", low)
+        self.assertNotIn("16_work/revision.md", text)
+        self.assertNotIn("craft_decisions.json", text)
+        self.assertNotIn("audit_score.py", text)
+        self.assertNotIn("references/judge.md", text)
         for bad in ("required repair", "must raise"):
             self.assertNotIn(bad, low)
 
@@ -150,15 +150,17 @@ class SkillMdContractTests(unittest.TestCase):
 
     def test_role_line_and_craft_cards_are_named(self):
         for phrase in ("Roles:", "the model chooses", "counts, budgets",
-                       "independent judge", "Craft cards", "craft_decisions.json",
+                       "Craft cards",
                        "craft_cards.py show meter_tempo_choice",
                        "craft_cards.py show second_voice_character"):
             self.assertIn(phrase, self.text, phrase)
+        for gone in ("independent judge", "craft_decisions.json",
+                     "references/judge.md", "audit_score.py"):
+            self.assertNotIn(gone, self.text, gone)
 
-    def test_judge_pointer_and_definition_of_done(self):
-        for phrase in ("references/judge.md", "judge.md",
-                       "Passing mechanics is not acceptance",
-                       "never blocks delivery or done"):
+    def test_definition_of_done_is_current(self):
+        for phrase in ("Passing mechanics is not acceptance",
+                       "no report row blocks packaging"):
             self.assertIn(phrase, self.text, phrase)
 
     def test_frontmatter_matches_VERSION(self):

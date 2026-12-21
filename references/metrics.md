@@ -19,9 +19,9 @@ Two files supply the numbers:
   comparison.
 - `assets/craft_thresholds.json` — the structural thresholds used by the
   advisory craft checks (line/bayt shape, breath, long notes, variety).
-- `assets/benchmark_profile.json` — the audit's HARD-row defaults (duration
-  margin and maqam fit). It is loaded by `audit_score.py`; it is not a gate or
-  a target list.
+- `assets/benchmark_profile.json` — the validation report's folded HARD-row
+  defaults (duration margin, maqam membership and final tonic). It is loaded
+  by `validate_and_inspect.py`; it is not a gate or a target list.
 
 Every reference comes from one transcriber (SheetSage2), so the distributions
 may be narrower than actual practice. `assets/corpus_profile.json` is context
@@ -125,10 +125,10 @@ packaging):
 | `final` | last sung line id, bars/seconds, bars after it, the global vocal peak bar/midi and whether that peak is in the last line. |
 | `review_questions` | plain questions for ceiling use, line-gap air, returning-line similarity below `0.35`, step-walk lines, instrument repetition at `40%` or more, a vocal peak outside the last line, and dropped style rows (compact report only). |
 
-`audit_score.py` also appends a short `REVIEW (questions, not gates)` list
-(ceiling use, chorus lift above `7 st`, instrument-only bar share below `15%`,
-and answering every gap) to text output and `review_questions` to `--json`;
-its HARD rows and exit code do not change.
+`validate_and_inspect.py` also includes the folded audit questions (ceiling
+use, chorus lift above `7 st`, instrument-only bar share below `15%`, and
+answering every gap) in `review_questions`; its `audit` HARD rows and report
+status do not change.
 
 ### Leap report and observation rows (report only)
 
@@ -146,9 +146,10 @@ The compact report also carries observation rows, all report-only: inner rest
 beats/share, full-bar vocal rest count, distinct bar rhythms, repeated
 lyric-line pitch-pair similarity, second-voice cells used, distinct interlude
 blocks and under-vocal share, plus a compact `behavior` object with the same
-tone and breath measures. The audit prints HARD rows and an `OBSERVATIONS (not
-targets)` block; it prints no pass certificate and no reference-band score.
-Craft `below`, style observations, leaps, rests, full-bar answers and
+tone and breath measures. Validation prints the folded `audit` HARD rows and
+report-only observations; there is no separate audit pass and no pass
+certificate or reference-band score. Craft `below`, style observations, leaps,
+rests, full-bar answers and
 in-bar gap answers are observations: they never change `ok`, `--strict`,
 `verify` or packaging.
 
@@ -216,10 +217,10 @@ default card shows none of them.
 
 ## Structural thresholds
 
-These thresholds are **owner/judge reference mirrors**, not composer writing
+These thresholds are **owner/reference mirrors**, not composer writing
 goals. The default composer card prints plain measured counts and words without
 the threshold numbers; the JSON report keeps the detailed rows for the owner
-and judge. Do not re-edit notes to raise a measured row.
+and report reader. Do not re-edit notes to raise a measured row.
 
 | Threshold | What it measures | Formula | Band | Source | Note |
 |---|---|---|---|---|---|

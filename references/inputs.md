@@ -146,7 +146,7 @@ to eight bars, and section rules; see `references/arrangement.md`. `line_ends`
 means the whole last sung bar; `vocal_gaps` answers inside a real explicit rest
 span and never over a sung syllable, with optional `gap_min`/`gap_max` beats
 to select spans by length. `write_ins.py` ends with an instrument repetition
-summary on both a real run and `--dry-run`.
+summary on a real run; `--dry-run` is an optional placement preview.
 
 ## 4. Key, octave and range
 
@@ -167,7 +167,7 @@ Both are real and do different jobs:
 - `compile_abc.py ... --check` compiles the score in memory and reports every
   error. Use it before the full build.
 
-## 6. Behavior observations, cards and the decision record
+## 6. Behavior observations and craft cards
 
 The melisma rate is total vocal notes ÷ total syllables. The four style
 behavior keys (`melisma`, `chorus_lift`, `call_response`, `ins_under_vocal`)
@@ -182,29 +182,14 @@ After the score, `report.json` `style_audit` places each row beside measured
 behavior; see `references/style_targets.md`.
 
 Craft cards are short behavior standards: eight cards in
-`assets/craft_cards.json` print with `craft_cards.py show <id>` (melody cards
-also print in `sketch_melody.py`). Each has a 2-4 bar witness, what to notice,
-what not to copy (SheetSage2 caveat) and one question. `craft_cards.py init
---song-dir <dir>` creates the record with all eight empty answer slots;
-read and answer the cards before writing the file they shape. Answer the
-question or write one departure reason in `16_work/craft_decisions.json`, the
-expected work file:
-
-```json
-{"answers": [{"card": "breath_and_answer", "question": "...",
-              "answer": "...", "where": "verse_1 bar 4; melody.json"}],
- "deviations": [{"card": "bar_rhythm",
-                 "reason": "the poem is a litany and repeats its cell on purpose"}]}
-```
-
-No tool gates a missing answer or a deviation. When the file exists,
-`package_out.py` checks only that it is valid JSON with list `answers` and
-list `deviations`; it never demands an answer or judges a reason. The
-read-only judge reads the record and reports what is answered, missing or
-deliberately departed. `breath_and_answer` is shown before `arrangement.json` with the form cards;
-it is not repeated in `sketch_melody.py`, and `arrange.py options --form
-poem_breath` prices one full-bar vocal rest per long verse/chorus. The cards
-and answers are expected craft standards, not gates or note templates.
+`assets/craft_cards.json` print with `craft_cards.py show <id>`. Each has a
+2-4 bar witness, what to notice, what not to copy (SheetSage2 caveat) and one
+question. `SKILL.md` calls `craft_cards.py show` once for the cards that shape
+each file before writing it; `sketch_melody.py` does not repeat cards. Cards
+are expected craft standards, not gates or note templates; there is no answer
+record and no tool checks one. `breath_and_answer` is shown before
+`arrangement.json` with the form cards, and `arrange.py options --form
+poem_breath` prices one full-bar vocal rest per long verse/chorus.
 
 ## 7. Merged verses
 

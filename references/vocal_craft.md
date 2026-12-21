@@ -79,7 +79,7 @@ only the printed menu unless `-o` is given. Both are optional.
 
 ### Phrase review: hook first, then vary the tail
 
-The melody mirror is `author_fill.py --check`. It prints `[phrase review]`
+The melody mirror is printed by `author_fill.py` (and by optional `--check`). It prints `[phrase review]`
 after validating the cells (report only, exit 0):
 
 - within-line moves: repeated note, step and leap shares, plus big leaps;
@@ -143,8 +143,8 @@ craft model.
 The craft model is `assets/example_craft_blueprint_skeleton.json` with
 `assets/example_craft_fill.json`: it passes all five craft rows, carries a
 returning cell with a changed tail, has one full-bar answer bar per sung
-section, rises to a prepared climax, and passes the audit HARD maqam/tonic and
-duration rows. Use it when a bar needs an example of a score that passes the
+section, rises to a prepared climax, and passes the validation HARD maqam/tonic
+and duration rows. Use it when a bar needs an example of a score that passes the
 card; the reference bands remain observations, not promises.
 
 The `ins` line here demonstrates bar-filling grammar, not the reference
@@ -224,12 +224,11 @@ JSON and under `--verbose`, and `references/metrics.md` is the single source for
 its definition. `--reviewer` adds corpus bands, p50s and the target comparison
 for the owner. A measurement is a question, not a repair order. Fix a hard gate;
 treat `TARGET edited`, `DURATION` and the rest as reports for the review.
-After compile, validate and audit, the composer may read the compact report and
-these observations and write an optional plain `16_work/revision.md`: what it
-saw, what it changed in `melody.json` or `ins.json`, and what it left alone and
-why. It reruns affected tools only for hard mechanical errors, never to raise
-a numeric row; the note never blocks packaging and no report row is a required
-repair.
+After compile and validate, the composer reads the compact report's `audit`,
+`review` and `review_questions` blocks. If a question points to a real musical
+problem, reopen the step that owns it; otherwise leave it. No revision file is
+required. Rerun affected tools only for real changes or hard mechanical errors,
+never to raise a numeric row; no report row is a required repair.
 
 ## Sanctioned overrides
 
@@ -247,20 +246,15 @@ Everything else is a normal fill or skeleton edit. A hard error is never
 accepted away.
 
 
-## Craft cards and the decision record
+## Craft cards
 
 The short pattern cards live in `assets/craft_cards.json` and print with
-`craft_cards.py show <id>` (sketch_melody prints the melody cards; SKILL.md
-points to the meter/tempo, chorus-lift and breath-and-answer cards before
-arrangement.json and to `second_voice_character` before ins.json). Cards are expected craft standards,
-not gates or note templates: each gives a 2-4 bar behavioral witness, what to
-notice, what not to copy (SheetSage2 caveat), and one decision question.
-
-`craft_cards.py init --song-dir <dir>` creates the record with all eight
-cards; read and answer each card before writing the file it shapes. Write
-answers and departure reasons in `16_work/craft_decisions.json`; the record
-shape is in `references/inputs.md` §6. No tool gates a missing card answer or
-a deviation; `package_out.py` checks JSON syntax and top-level list shape when
-the record exists. The independent judge reads this record and reports what is
-answered, missing or deliberately departed. Dataset witnesses are behavior
-only, never proof of maqam, key, meter or exact pitch.
+`craft_cards.py show <id>`. `SKILL.md` points to the meter/tempo, chorus-lift
+and breath-and-answer cards before `arrangement.json`, the melody cards before
+`melody.json`, and `second_voice_character` before `ins.json`. Cards are
+expected craft standards, not gates or note templates: each gives a 2-4 bar
+behavioral witness, what to notice, what not to copy (SheetSage2 caveat), and
+one decision question. `sketch_melody.py` prints no cards. There is no answer
+record and no required departure reason; no tool checks one. The observation
+and card section lives in `references/inputs.md` §6. Dataset witnesses are
+behavior only, never proof of maqam, key, meter or exact pitch.

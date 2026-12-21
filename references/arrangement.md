@@ -1,4 +1,4 @@
-# Arrangement: form, melody options, second voice and audit
+# Arrangement: form, melody options, second voice and inspection
 
 The default loop keeps arithmetic and checking in code and the small creative
 choices in the model. The lyric tags are where the words were, not the shape
@@ -6,15 +6,14 @@ the song must take.
 
 | Tool | Input | Output |
 |---|---|---|
-| `arrange.py options` | `lyrics.txt`, `brief.json`, time limit | `arrangement_options.json`: fit table and options; no choice is made |
+| `arrange.py options` | `lyrics.txt`, `brief.json` or `--meter`, time limit | compact `arrangement_options.json` fit table and options; no choice is made; `--full` keeps the complete dump |
 | model writes `arrangement.json` | options table, brief, lyric lines | chosen form, tempo, per-line `line_bars` map per section, optional `answer_bars` map and cues, optional shorter-line trade |
-| `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, `budget.json`, updated `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` (same per-line maps in each; previous files copied under `16_work/history/before_arrange/`) |
-| `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | printed options card only; writes no `melody.json` |
+| `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, updated `budget.json`, `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` (same per-line maps in each; previous files copied locally under `16_work/history/before_arrange/`, not packed in the zip by default) |
+| `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | compact printed options card only; writes no `melody.json` and prints no craft cards |
 | model writes `melody.json` | card, blank boxes | `melody/2`: pitches, named rhythm cells, explicit rests |
-| `author_fill.py` | skeleton, `melody.json`, intake (optional `--check` dry run) | exact vocal bar cells in `fill.json`; `--check` writes nothing |
+| `author_fill.py` | skeleton, `melody.json`, intake (optional `--check` draft preview) | validates, prints phrase/mirror review and writes exact vocal bar cells in `fill.json`; `--check` writes nothing |
 | model writes `ins.json` | skeleton, brief | `ins/2`: named `cells`, rules per section, optional `vocal_gaps` |
-| `write_ins.py` | `ins.json`, skeleton, `fill.json`, brief | the `ins` cells of `fill.json`; previous fill copied to `16_work/history/fill.before_ins.json` |
-| `audit_score.py` | one or more `.abc` files and optional `--brief`/`--profile` | HARD rows and `OBSERVATIONS (not targets)` plain numbers; optional `--json` |
+| `write_ins.py` | `ins.json`, skeleton, `fill.json`, brief | the `ins` cells of `fill.json`; previous fill copied locally to `16_work/history/fill.before_ins.json`; `--dry-run` is an optional placement preview |
 
 ## Arrange: options then model choice
 
@@ -30,8 +29,13 @@ line map (not a fixed preset or chorus recipe), with per-line `line_bars` maps
 and the actual seconds at each tempo. It writes `arrangement_options.json`
 with `poem_sections`, real line floors, candidate sections, total bars
 including instrumental interludes and answer bars, the tempo table, and
-shorter-line prices per line. It includes at least one no-trade option whenever
-one fits the hard ceiling, writes no `arrangement.json` and selects no default.
+shorter-line prices for the options. The default file is compact
+(`arrangement_options/2`): shared sections/floors appear once, and the
+repeated full per-line price list is omitted; `--full` writes the complete
+`arrangement_options/1` dump for debugging. It includes at least one no-trade
+option whenever one fits the hard ceiling, writes no `arrangement.json` and
+selects no default. `--meter 2/4` or `4/4` lets it run before a finished brief.
+Pick the one form and air policy the song needs, not every comparison run.
 Use `--form` as a filter (`all` is the default, `poem`, `poem_interludes` or
 `poem_breath`). `poem_breath` keeps the poem's sections and adds one priced bar
 (`tail_bars: 1`) after every verse/chorus section whose sung line bars sum to 8
@@ -118,8 +122,10 @@ literal-tag fallback.
   tail_bars`; `vocal_bars` is still only `sum(line_bars)`. The maps are copied
   into `form_plan.json` (section and top level), scan, budget and skeleton.
 - `lead_bars` / `tail_bars` add instrumental bars to a sung section; `bars`
-  sizes an instrumental section. The section `id` must match the scan's section
-  key (for example `chorus_1.L1`), or `apply` names the mismatch.
+  sizes an instrumental section. The section `id` must match the scan's
+  section key derived from the section `name` (for example `chorus_1.L1`), or
+  `apply` names the mismatch; after `apply`, scheduled `style_terms.where`
+  values must name the arranged section ids.
 - `apply` re-tags only `lyrics_working.txt`; `lyrics.txt` and `source.json`
   are never touched, and `check_lyrics.py` must pass.
 
@@ -140,9 +146,14 @@ shorter-line trade with the exact line bars, per-line costs and
 trade cost).
 
 Before overwriting generated files, `apply` copies the previous versions that
-exist into `16_work/history/before_arrange/`. History files travel under
-`16_work/`; no new required package slot is added. Host session/token logs and
-`status.json`/`RUN.md` stay outside the zip.
+exist into `16_work/history/before_arrange/`. History files stay in the song
+folder for recovery and are not packed in `out.zip` by default (use
+`--include-history` for a debug archive). No new required package slot is
+added. Host session/token logs and `status.json`/`RUN.md` stay outside the zip.
+The interpreter sets the starting tempo from the first budget table; `apply`
+may fit it inside the owner's range and records the assumption. `apply` reuses
+an existing `budget.json` when tempo, meter and ceiling match, so it does not
+need a second visible room-table run.
 
 After `apply`, update `brief.json` style rows so `scheduled` and `adapted`
 rows name the real arranged sections and the declared targets match what the
@@ -151,8 +162,8 @@ text against the ledger it wrote (required parameters, non-empty style rows,
 every comma-separated source style phrase, scheduled sections, anchored line
 ids, ledger `where`/`why`, and assumptions), compares the brief ceiling with
 `budget.json`, and validates the trade. It is a mechanical memory check, never
-a style judgement. `audit_score.py --brief` prints a `STYLE` warning for a
-dropped word or a row with no recorded delivery.
+a style judgement. The validation report's `style_audit` places dropped or
+adapted rows beside measured behavior without gating.
 
 ## Melody options, pitches and rhythm cells
 
@@ -164,7 +175,7 @@ The card prints the maqam degrees, each line's syllable count and bar boxes,
 the line-plan inner-breath opportunities (word boundary, bar and beats that
 fit), one current `melody/2` cell example with explicit `r:<beats>`, returned
 line advice, and register/cadence choices to use or ignore. It writes no
-`melody.json` and picks no contour. Rests are model-written: `author_fill.py`
+`melody.json`, prints no cards and picks no contour. Rests are model-written: `author_fill.py`
 inserts none. The model writes `melody.json`:
 
 ```json
@@ -180,21 +191,21 @@ inserts none. The model writes `melody.json`:
 - A cell is a bar-separated list of durations. Each duration is one sung pitch
   group, including a melisma group; `r:<beats>` is an explicit rest or breath.
 - Each bar makes its own rhythm where the words allow; a returned phrase
-  changes something so the listener recognizes it without hearing a copy (a
-  deliberate repeat needs a written reason in `16_work/craft_decisions.json`);
+  changes something so the listener recognizes it without hearing a copy;
   a multi-bar cell needs the same number of bars or a divisor of the line's bars.
 - `author_fill.py` checks the pitch count against the intake syllables, the
   duration count against each bar's sung groups, and every bar sum. It inserts
   no rest, breath, ending or note length. A melisma's duration is split into
   equal quarter-beat units (remainder units go to earlier pitches; more pitches
   than grid units fails). A cell may cover the line's bars or a divisor of
-  them. `author_fill.py --check` runs the same checks and prints one line per
-  line/bar without writing `fill.json`, after a report-only `[phrase review]`
-  block (within-line repeat/step/leap shares, step-walk lines, and pitch
-  similarity for returning lyric lines); run it before the real write. A rest
-  with no room fails naming the line and bar and leaves `fill.json` untouched.
-  A mismatch names the line, bar and required count; fix your cell or line map
-  and rerun. `--breath` and line-plan application are legacy for
+  them. `author_fill.py` validates before writing and prints the report-only
+  `[phrase review]` block (within-line repeat/step/leap shares, step-walk lines,
+  and pitch similarity for returning lyric lines) and `[mirror]` block on the
+  real write too; batch independent line errors in one report. `--check` stays
+  an optional draft preview that prints one line per line/bar and writes
+  nothing. A rest with no room fails naming the line and bar and leaves
+  `fill.json` untouched. A mismatch names the line, bar and required count;
+  fix your cell or line map and rerun. `--breath` and line-plan application are legacy for
   `--legacy-lines` only.
 - Old `melody/1` files with `A`/`B`/`C` labels are refused; there is no silent
   conversion. The scan prosody card and `line_plan` remain advice, not hidden
@@ -260,36 +271,24 @@ Write `ins.json` (`schema: "ins/2"`) after `author_fill.py`:
   rest bar, then copies the previous fill to
   `16_work/history/fill.before_ins.json` and writes only the `ins` cells of
   `fill.json`. It prints an instrument summary at the end (active bars,
-  distinct bar strings, most repeated share, longest active run); `--dry-run`
-  prints the same summary after the placement lines, without writing. It has
-  no built-in pattern library and picks no default. A missing
+  distinct bar strings, most repeated share, longest active run); optional
+  `--dry-run` prints the same summary after the placement lines, without
+  writing. It has no built-in pattern library and picks no default. A missing
   file/section, unknown cell/key/mode, bad degree, bad sum, too-long gap cell,
   non-rest final outro bar exits non-zero naming the section/bar and writes
   nothing. It is idempotent.
 
-## Audit
+## Validation and folded audit rows
 
-```bash
-python3 scripts/audit_score.py song/song.abc --max-seconds 300 \
-  --maqam kurd --brief song/brief.json
-```
-
-`audit_score.py` prints one column per score so a new score can sit beside a
-reference. It reads `assets/benchmark_profile.json` for its HARD-row defaults
-(duration margin and maqam fit); those are report thresholds, not gates or
-targets. The old benchmark bands came from a different song and are removed;
-the asset keeps only a `legacy_note` saying they are not a verdict or target.
-`--profile` may override the HARD thresholds; `--json` prints the measurements.
-
-HARD rows describe the brief's core promises: duration within the owner limit
-(the 1.0 s margin is named), vocal maqam fit (flat second present, natural
-second absent for Kurd/Bayati), and ending on the tonic. An `OBSERVATIONS (not
-targets)` block prints the duration, bars, average notes/beat, instrumental
-share, under-vocal share, full-bar answer ratio, in-bar gap answer ratio and
-chorus lift as plain numbers, with the warning that they are observations, not
-laws or a quality verdict. There is no pass certificate, no matched/unmatched
-band score, and no reference band blocks a score.
-
-The audit is a report tool. `package_out.py` does not read it; delivery still
-follows the mechanical gates in `references/gates.md`. Exit code 1 means any
-input failed a HARD row. No similarity or taste row is added as a gate.
+`validate_and_inspect.py` is the single validation and inspection pass. It
+checks mechanics (bar sums, syllables, grid, range, native format, abc2midi when
+present, duration ceiling) and writes the compact `report.json`. It also prints
+and records the folded `audit` HARD rows from `assets/benchmark_profile.json`:
+duration within the owner limit with its 1.0 s margin, vocal maqam membership
+(flat second present and natural second absent for Kurd/Bayati where required),
+and ending on the tonic. Those rows keep the old report-only policy: they never
+change `ok`, `--strict` or packaging, and `package_out.py` does not read them.
+The remaining observation numbers (bars, notes/beat, instrumental share,
+under-vocal share, full-bar answer ratio, in-bar gap answer ratio, chorus lift)
+and review questions are in the same compact report. There is no separate
+separate audit tool.

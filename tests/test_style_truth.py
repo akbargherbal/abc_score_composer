@@ -126,8 +126,8 @@ def test_docs_call_numbers_mirrors_not_composer_goals():
     assert "do not re-edit notes to raise a numeric row" in skill
     metrics = " ".join(open(os.path.join(BASE, "references", "metrics.md"),
                             encoding="utf-8").read().split())
-    assert "owner/judge reference mirrors" in metrics
+    assert "owner/reference mirrors" in metrics
     assert "not composer writing goals" in metrics
-    judge = open(os.path.join(BASE, "references", "judge.md"),
-                 encoding="utf-8").read()
-    assert "style_audit" in judge and "kept_non_notatable" in judge
+    package = open(os.path.join(BASE, "references", "package.md"),
+                   encoding="utf-8").read()
+    assert "style_audit" in package and "kept_non_notatable" in package
