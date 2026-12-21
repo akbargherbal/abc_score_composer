@@ -11,7 +11,7 @@ Current release: 0.3.21.
 
 ## Quickstart
 
-1. Unzip the current song template in `docs/templates/` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.21.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -342,7 +342,7 @@ Three artifacts, three jobs:
 They are different files with different jobs. One runs in OpenCode; one is
 uploaded to claude.ai; one is the record.
 
-After 0.3.21, `dist/` keeps only five files: the last v0.2.x pair,
+`dist/` keeps only five files: the last v0.2.x pair,
 `abc-score-writer-0.2.23.skill` and `abc-score-writer-0.2.23.zip`, plus the
 current 0.3.21 artifacts, `abc-score-writer-0.3.21.skill`,
 `abc-score-writer-0.3.21.zip` and `abc-score-writer-0.3.21-claude.skill`.

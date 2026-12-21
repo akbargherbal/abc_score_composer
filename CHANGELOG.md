@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.21
+
+**Housekeeping: a runtime-only skill pack and one current story.** No music
+behavior, gate, threshold, target, schema or package slot changed. `VERSION`,
+`SKILL.md` metadata and `assets/craft_thresholds.json` are `0.3.21`; the
+runtime bundle, claude.ai upload, source archive and template workspace are
+built from the final tree, and the full suite is green twice without `abc2midi`.
+
+- **Runtime pack:** the installed skill has 54 skill files plus the four agent
+  cards. The legacy `scaffold_fill.py` and its test are deleted; the
+  source-only `build_rhythm_vocab.py` and five test-only example fixtures
+  (`example_prompt.txt`, `example_intake.json`,
+  `example_blueprint_skeleton.json`, `example_fill.json`,
+  `example_craft_intake.json`) stay in the checkout and are not installed. The
+  four behavior examples named by `references/vocal_craft.md` stay in the
+  pack. `rhythm_menu.py` and `references/blueprint_schema.md` no longer point
+  at removed tools.
+- **Docs and history:** `README.md`, `docs/CONTEXT.md`, `docs/DECISIONS.md`
+  and `references/package.md` describe 0.3.21. Old plans, reviews, bug reports,
+  evidence, `v0223_docs.zip` and the from-the-end session evidence live under
+  `docs/archive/`; private `.opencode/` files stay untracked.
+- **Artifacts:** `dist/` keeps only the last v0.2.x pair (0.2.23 `.skill` and
+  `.zip`) and the 0.3.21 runtime bundle, source archive and claude.ai upload;
+  older 0.3.x artifacts leave the tree. `docs/templates/` keeps only the
+  current template. `assets/PROVENANCE.md` carries current hashes.
+
 ## 0.3.20
 
 **The word mirror before packaging.** A report-only check that shows the

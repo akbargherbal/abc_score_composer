@@ -21,7 +21,7 @@ threshold, schema, package slot or report-only policy.
   work files are untracked.
 
 The design record is `docs/PLAN_0.3.21.md`. The current workflow still carries
-the accumulated 0.3.x behavior below; earlier version notes are archived with
+the accumulated 0.3.x behavior below; earlier design records are archived with
 their plans.
 
 ## The two failures this skill is fixing
