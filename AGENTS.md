@@ -34,6 +34,21 @@ The test: the owner should never have to ask what a sentence means.
 - If context runs low: finish the commit, run the suite, push, and write the
   next item into `PROGRESS.md`.
 
+## Shell commands and background jobs
+
+- Wrap network commands in a timeout shorter than the tool timeout. For
+  example: `GIT_TERMINAL_PROMPT=0 timeout 90s git push origin <branch>`.
+- A command that passes OpenCode's foreground timeout moves to the background.
+  A background shell has no timeout.
+- Never start `git push` or `git fetch` in the background.
+- Use background mode only for a server or another process that is meant to
+  keep running.
+- If a command moves to the background, check it. Kill it if it is stuck; do
+  not leave a shell running when the turn ends.
+- Set Git to abort a stalled HTTPS transfer:
+  `git config --global http.lowSpeedLimit 1` and
+  `git config --global http.lowSpeedTime 60`.
+
 ## Before you push to GitHub
 
 - You check the docs you changed in this session. Not every `.md` file — only the
