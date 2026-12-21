@@ -7,9 +7,11 @@ The model writes the music. Deterministic Python tools handle notation maths,
 bar sums, syllable alignment, maqam spelling and abc2midi validation. The tools
 measure; they do not compose. A report is a question, not an order.
 
+Current release: 0.3.21.
+
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.20.zip` and open the
+1. Unzip the current song template in `docs/templates/` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -294,7 +296,10 @@ flag.
 
 `--force` replaces an existing skill install; `--smoke` runs the deployed
 end-to-end check and validates the agent files. The repository root is the
-skill folder. Tests, docs and development scripts are not copied.
+skill folder. The runtime pack has 54 skill files plus the four agent cards
+(58 entries in the `.skill` bundle). Tests, docs, development scripts,
+test-only example fixtures and provenance files stay in the checkout and are
+not copied.
 
 ### Starting a song
 
@@ -337,12 +342,19 @@ Three artifacts, three jobs:
 They are different files with different jobs. One runs in OpenCode; one is
 uploaded to claude.ai; one is the record.
 
+After 0.3.21, `dist/` keeps only five files: the last v0.2.x pair,
+`abc-score-writer-0.2.23.skill` and `abc-score-writer-0.2.23.zip`, plus the
+current 0.3.21 artifacts, `abc-score-writer-0.3.21.skill`,
+`abc-score-writer-0.3.21.zip` and `abc-score-writer-0.3.21-claude.skill`.
+Older 0.3.x artifacts leave the working tree; git history keeps them.
+`docs/templates/` likewise keeps only the current template.
+
 ## Tests
 
 ```bash
 python3 -m pytest -q
 python3 tests/smoke_deployed.py <installed skill dir>
-python3 tests/e2e_unattended.py --template docs/templates/abc-song-template-0.3.20.zip
+python3 tests/e2e_unattended.py
 ```
 
 The suite needs `abc2midi` for the validation tests; without it they skip. The
@@ -357,4 +369,5 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
 - `references/` — schemas, craft, metrics, maqam, corpus and the hard gates.
 - `datasets/` — the 177-row enriched ABC + lyrics dataset; see
   `datasets/README.md`.
-- `docs/PLAN_0.3.20.md` — the design record for 0.3.20; `docs/PLAN_0.3.19_FEEL.md` records 0.3.19, `docs/PLAN_0.3.18.md` records 0.3.18, `docs/PLAN_0.3.17.md` records 0.3.17, `docs/PLAN_0.3.16.md` records 0.3.16 and `docs/PLAN_0.3.14.md` records 0.3.14/0.3.15.
+- `docs/PLAN_0.3.21.md` — the design record for 0.3.21. Earlier plans, reviews,
+  bug reports and evidence are under `docs/archive/`.

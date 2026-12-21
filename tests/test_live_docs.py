@@ -187,10 +187,12 @@ def test_0316_docs_remove_stale_defaults_and_name_the_new_tools():
     vocal = (ROOT / "references" / "vocal_craft.md").read_text(encoding="utf-8")
     assert "references/inputs.md" in vocal
     context = (ROOT / "docs" / "CONTEXT.md").read_text(encoding="utf-8")
-    for phrase in ("What 0.3.18 is", "craft cards", "judge.md", "judge",
+    for phrase in ("What 0.3.21 is", "craft cards", "judge.md", "judge",
                    "one hard clock ceiling", "OBSERVATIONS (not targets)",
-                   "docs/PLAN_0.3.18.md"):
+                   "docs/PLAN_0.3.21.md"):
         assert phrase in context, phrase
+    assert "What 0.3.18 is" not in context
+    assert "docs/PLAN_0.3.18.md" not in context
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for phrase in ("craft cards", "judge.md", "references/judge.md",
                    "OBSERVATIONS (not targets)", "four agents",

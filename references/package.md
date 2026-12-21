@@ -141,13 +141,12 @@ refuses malformed JSON; missing answers or cards are left to the judge.
 every `16_work/` file. `16_work/` holds every other agent-written file that is
 not a slot, including history snapshots under `16_work/history/`.
 
-## 0.3.20
+## 0.3.21
 
-- Added `scripts/mirror.py` (report only) and its `[mirror]` section in
-  `author_fill.py --check`. The composer answers it in `16_work/revision.md`;
-  `package_out.py` carries that file like any other `16_work/` file and never
-  reads it for a gate.
-- `sketch_melody.py` prints the syllables after which a word ends.
-- SKILL.md steps 2, 4 and 6 say that a box counts syllables and is not a
-  rhythm, that a rest may sit at a word end, and that a key/maqam needs a
-  musical reason.
+- Housekeeping release only: no package slot, gate, target or music behavior
+  changed.
+- The installed runtime pack carries runtime files only (54 skill files plus
+  four agent cards); the legacy scaffold, vocabulary builder, test fixtures and
+  provenance notes stay in the source checkout.
+- The default and full-review slots, the judge page outside the zip and the
+  report-only craft/style policy are unchanged.
