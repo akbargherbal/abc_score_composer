@@ -72,10 +72,10 @@ def test_composer_can_run_the_scripts_but_not_edit_them():
     assert ("skill", "abc-score-writer", "allow") in got
 
 
-def test_steps_leave_room_for_a_song():
+def test_steps_match_the_bounded_run_caps():
     song = agent("song.md")[0]
     interpreter = agent("interpreter.md")[0]
     composer = agent("composer.md")[0]
-    assert song.get("steps", 0) >= 50
-    assert composer.get("steps", 0) >= 200
-    assert interpreter.get("steps", 0) <= 50
+    assert song.get("steps", 0) == 60
+    assert composer.get("steps", 0) == 120
+    assert interpreter.get("steps", 0) == 20

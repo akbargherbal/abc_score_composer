@@ -55,7 +55,9 @@ from fractions import Fraction
 from itertools import combinations
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from abc_common import bounded_cli, degree_to_midi, parse_key  # noqa: E402
+from abc_common import (  # noqa: E402
+    bounded_cli, degree_to_midi, error_block, error_details, parse_key,
+)
 from compile_abc import bar_beats, parse_meter  # noqa: E402
 
 LINE_RE = re.compile(r"@([^:\s]+):")
@@ -64,6 +66,20 @@ RANGE_RE = re.compile(r"@([^:\s]+):(\d+)-(\d+)")
 
 class FillError(Exception):
     pass
+
+
+def emit_fill_error(msg: str, file: str, rerun: str, where: str | None = None,
+                    tag: str = "bad_fill",
+                    expected: str = "valid melody/2 cells, pitch counts and "
+                                    "bar sums") -> int:
+    """Print one compact mechanical-error block and return exit code 2."""
+    text = " ".join(str(msg).split())
+    if where is None:
+        match = re.match(r"([A-Za-z0-9_.-]+):", text)
+        where = match.group(1) if match else os.path.basename(file or "melody.json")
+    exp, _act = error_details(text, expected)
+    print(error_block(tag, file, where, exp, text, rerun), file=sys.stderr)
+    return 2
 
 
 def load_json(path: str) -> dict:
@@ -931,29 +947,42 @@ def main() -> int:
     ap.add_argument("--intake", default=None,
                     help="intake.json, required with --melody or --derive-syl")
     args = ap.parse_args()
+    if args.melody:
+        rerun = (f"python3 <skill>/scripts/author_fill.py --skeleton "
+                 f"{args.skeleton} --melody {args.melody} --intake "
+                 f"{args.intake or 'intake.json'} --out "
+                 f"{args.out or 'fill.json'}")
+        source_file = args.melody
+    else:
+        rerun = (f"python3 <skill>/scripts/author_fill.py --skeleton "
+                 f"{args.skeleton} --legacy-lines "
+                 f"{args.legacy_lines or 'lines.json'} --out "
+                 f"{args.out or 'fill.json'}")
+        source_file = args.legacy_lines or "lines.json"
     if args.check and not args.melody:
-        print("[bad_fill] --check is for the melody/2 path; pass --melody and "
-              "--intake", file=sys.stderr)
-        return 2
+        return emit_fill_error(
+            "--check is for the melody/2 path; pass --melody and --intake",
+            "arguments", rerun, where="CLI arguments")
     if args.melody and args.legacy_lines:
-        print("[bad_fill] pass either --melody or --legacy-lines, not both",
-              file=sys.stderr)
-        return 2
+        return emit_fill_error(
+            "pass either --melody or --legacy-lines, not both",
+            "arguments", rerun, where="CLI arguments")
     if not args.melody and not args.legacy_lines:
-        print("[bad_fill] pass --melody melody.json (or legacy "
-              "--legacy-lines lines.json)", file=sys.stderr)
-        return 2
+        return emit_fill_error(
+            "pass --melody melody.json (or legacy --legacy-lines lines.json)",
+            "arguments", rerun, where="CLI arguments")
     if not args.check and not args.out:
-        print("[bad_fill] --out is required unless --check is used",
-              file=sys.stderr)
-        return 2
+        return emit_fill_error(
+            "--out is required unless --check is used",
+            "arguments", rerun, where="CLI arguments")
     if args.melody and args.breath:
-        print("[bad_fill] --breath is legacy for --legacy-lines only; write "
-              "explicit r:<beats> in the melody/2 cell", file=sys.stderr)
-        return 2
+        return emit_fill_error(
+            "--breath is legacy for --legacy-lines only; write explicit "
+            "r:<beats> in the melody/2 cell", args.melody, rerun,
+            where="melody.json")
     if args.melody and not args.intake:
-        print("[bad_fill] --melody needs --intake", file=sys.stderr)
-        return 2
+        return emit_fill_error("--melody needs --intake", args.melody, rerun,
+                               where="CLI arguments")
     if args.derive_syl and not args.intake:
         ap.error("--derive-syl needs --intake")
 
@@ -983,8 +1012,7 @@ def main() -> int:
             if line_errors:
                 raise FillError("; ".join(line_errors))
         except FillError as exc:
-            print(f"[bad_fill] {exc}", file=sys.stderr)
-            return 2
+            return emit_fill_error(str(exc), source_file, rerun)
         print_phrase_review(phrase_review(
             normalized, order, skeleton, intake_lines))
         try:  # report only: never changes the result
@@ -1016,7 +1044,8 @@ def main() -> int:
                           f"{len(box['indices'])}; beats "
                           f"{fmt_beats(beats)} / {fmt_beats(box['beats'])}; "
                           f"{voc}")
-            print(f"[check] {len(prepared)} line(s), {total_syllables} "
+            print(f"[check] melody/2 valid (no file written); "
+                  f"{len(prepared)} line(s), {total_syllables} "
                   f"syllable(s), {total_bars} bar box(es) OK")
             return 0
         fill = load_merge(args.merge)
@@ -1041,22 +1070,21 @@ def main() -> int:
 
     lines = load_json(args.legacy_lines)
     if not isinstance(lines, dict):
-        print("[bad_fill] lines JSON must be an object "
-              "{line id: degree string}", file=sys.stderr)
-        return 2
+        return emit_fill_error(
+            "lines JSON must be an object {line id: degree string}",
+            source_file, rerun, where="lines.json")
     owners_legacy = line_bars(skeleton)
     unknown = sorted(set(lines) - set(owners_legacy))
     if unknown:
-        print(f"[bad_fill] unknown line id(s): {', '.join(unknown)}",
-              file=sys.stderr)
-        return 2
+        return emit_fill_error(
+            f"unknown line id(s): {', '.join(unknown)}",
+            source_file, rerun, where=", ".join(unknown))
     fill = load_merge(args.merge)
     missing = sorted(set(owners_legacy) - set(lines))
     if missing and not args.merge:
-        print(f"[bad_fill] no voc line for {', '.join(missing)}; pass "
-              f"--merge or add the line", file=sys.stderr)
-        return 2
-
+        return emit_fill_error(
+            f"no voc line for {', '.join(missing)}; pass --merge or add the "
+            "line", source_file, rerun, where=", ".join(missing))
     for line_id, text in lines.items():
         bars = owners_legacy[line_id]
         try:
@@ -1065,20 +1093,21 @@ def main() -> int:
             if plan:
                 cells = apply_line_plan(line_id, cells, bars, plan)
         except FillError as exc:
-            print(f"[bad_fill] {line_id}: {exc}", file=sys.stderr)
-            return 2
+            return emit_fill_error(f"{line_id}: {exc}", source_file, rerun,
+                                   where=line_id)
         syl_ranges = None
         if args.derive_syl:
             intake_line = intake_lines.get(line_id)
             if intake_line is None:
-                print(f"[bad_fill] {line_id}: not in --intake", file=sys.stderr)
-                return 2
+                return emit_fill_error(
+                    f"{line_id}: not in --intake", source_file, rerun,
+                    where=line_id)
             try:
                 syl_ranges = derive_line_syl(
                     line_id, cells, len(intake_line.get("syllables") or []))
             except FillError as exc:
-                print(f"[bad_fill] {line_id}: {exc}", file=sys.stderr)
-                return 2
+                return emit_fill_error(f"{line_id}: {exc}", source_file,
+                                       rerun, where=line_id)
         for index, ((sec_id, bi, _beats), voc) in enumerate(zip(bars, cells)):
             put_row(fill, sec_id, bi, voc,
                     syl_ranges[index] if syl_ranges is not None else None)

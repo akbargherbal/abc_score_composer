@@ -96,13 +96,28 @@ under `16_work/history/` locally and do not travel in `out.zip` unless
 `--include-history` is passed; host logs and `status.json`/`RUN.md` stay outside
 the zip. The slot lists live in `references/package.md`.
 
+## Errors, repair and stop
+
+Mechanical failures print one compact error block: file, JSON path or
+cell/line, expected, actual and the rerun command. The composer fixes the named
+data file (`melody.json`, `ins.json` or `brief.json`), never a generated script
+or `song.abc`. A failed validator writes no output file and reports at most
+five errors. The same error may be retried at most twice; after that the
+composer returns one failure line to `song`, which retries the composer once
+and marks the run `failed` with that line. No question is asked.
+
+`validate_and_inspect.py` prints one explicit next line: `next: package` on a
+clean pass, or `next: fix <file> ...` on a mechanical failure. When compile,
+validation and `song_state.py verify` pass, the composer packages and stops. A
+hard pass is the stop signal.
+
 ## Review questions, no separate file
 
-After compile and `validate_and_inspect.py`, the composer reads the compact
-report's `audit`, `review` and `review_questions` blocks. If a question points
-to a real musical problem (duration, maqam, tonic, no air, lost hook, repeated
-instrument bar, non-final peak), reopen the step that owns it; otherwise leave
-it. Do not re-edit notes to raise a numeric row. No separate revision file, answer record, mirror pass or audit run is required.
+After compile and `validate_and_inspect.py`, the composer may read the compact
+report's `audit`, `review` and `review_questions` blocks. They are report-only:
+never gates, never block packaging, and never reopen a step. Do not re-edit
+notes to raise a numeric row. No separate revision file, answer record, mirror
+pass or audit run is required.
 
 `--allow-craft` and `--require-craft` are accepted as no-ops for old callers
 and print one deprecation line. They do not change the result. The report never

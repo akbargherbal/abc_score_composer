@@ -60,7 +60,9 @@ from datetime import datetime, timezone
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPTS)
-from abc_common import bounded_cli  # noqa: E402
+from abc_common import (  # noqa: E402
+    bounded_cli, error_block, error_details,
+)
 
 # (slot, folder name, archive name, legacy_required).  The fourth column is
 # kept for old callers; required files are selected per mode below.
@@ -380,33 +382,52 @@ def build(song_dir: str, out: str, allow_craft: str | None = None,
             "run `python3 <skill>/scripts/corpus_use.py init <song-dir>` to "
             "write [] when nothing was reused, or add entries from corpus_use.py")
     gates = {"check_lyrics": True, "check_brief": True, "report": True}
+    # Preflight every source before writing the trace or a temp archive, so a
+    # failed package leaves no partial output.
+    slot_rows = []
+    arcs = set()
+    for prefix, name, _arc, _required in slots_for(mode):
+        path = os.path.join(song_dir, name)
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
+            if name in required_for(mode):
+                raise SystemExit(
+                    "[missing_file] package_out: cannot build out.zip; "
+                    f"missing {name}")
+            continue
+        arc = archive_name(prefix, name)
+        slot_rows.append((path, arc))
+        arcs.add(arc)
+    work_rows = []
+    trace_arc = "15_" + TRACE
+    for rel in work_files(song_dir, out, mode, include_history):
+        arc = work_arc(rel)
+        if arc in arcs or arc == trace_arc:
+            raise SystemExit(
+                f"[collision] package_out: two files map to {arc}")
+        work_rows.append((os.path.join(song_dir, rel), arc))
+        arcs.add(arc)
     trace = write_trace(song_dir, out, mode, gates=gates,
                         include_history=include_history)
 
     members = []
     tmp = out + ".tmp"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for prefix, name, _arc, _required in slots_for(mode):
-            path = os.path.join(song_dir, name)
-            if not os.path.isfile(path) or os.path.getsize(path) == 0:
-                if name in required_for(mode):
-                    raise SystemExit(
-                        "[missing_file] package_out: cannot build out.zip; "
-                        f"missing {name}")
-                continue
-            arc = archive_name(prefix, name)
-            z.write(path, arc)
-            members.append(arc)
-        z.write(trace, "15_" + TRACE)
-        members.append("15_" + TRACE)
-        for rel in work_files(song_dir, out, mode, include_history):
-            arc = work_arc(rel)
-            if arc in members:
-                raise SystemExit(
-                    f"[collision] package_out: two files map to {arc}")
-            z.write(os.path.join(song_dir, rel), arc)
-            members.append(arc)
-    os.replace(tmp, out)
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            for path, arc in slot_rows:
+                z.write(path, arc)
+                members.append(arc)
+            z.write(trace, trace_arc)
+            members.append(trace_arc)
+            for path, arc in work_rows:
+                z.write(path, arc)
+                members.append(arc)
+        os.replace(tmp, out)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
     return members
 
 
@@ -425,10 +446,40 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--include-history", action="store_true",
                     help="also pack 16_work/history/ (debug archive)")
     args = ap.parse_args(argv)
-    if not os.path.isdir(args.song_dir):
-        print(f"[missing_file] package_out: no such song folder: "
-              f"{args.song_dir}", file=sys.stderr)
+    rerun = (f"python3 <skill>/scripts/package_out.py --song-dir "
+             f"{args.song_dir} -o {args.out}")
+    if args.full_review:
+        rerun += " --full-review"
+
+    def package_error(message: str) -> int:
+        text = str(message).strip()
+        match = re.match(r"^\[([a-z_]+)\]\s*(.*)$", text, re.S)
+        tag = match.group(1) if match else "package"
+        detail = match.group(2) if match else text
+        expected, actual = error_details(
+            detail, "complete delivery package with report.json ok")
+        if "missing " in detail:
+            expected = "required slot present and non-empty"
+        where = "song folder / package slots"
+        if "word" in detail.lower() or "lyric" in detail.lower():
+            where = "lyrics_working.txt / source words"
+        elif "brief" in detail.lower():
+            where = "brief.json"
+        elif "report" in detail.lower():
+            where = "report.json"
+        elif "provenance" in detail.lower():
+            where = "provenance.json"
+        # Package failures stay one line (existing contract) while carrying
+        # the same named fields as the other mechanical error blocks.
+        print(f"{text} | file: {args.song_dir} | where: {where} | "
+              f"expected: {expected} | actual: {actual} | rerun: {rerun}",
+              file=sys.stderr)
         return 1
+
+    if not os.path.isdir(args.song_dir):
+        return package_error(
+            f"[missing_file] package_out: no such song folder: "
+            f"{args.song_dir}")
     try:
         if args.allow_craft is not None or args.require_craft:
             print("[deprecated] --allow-craft/--require-craft are no-ops; "
@@ -438,8 +489,7 @@ def main(argv: list[str] | None = None) -> int:
                         full_review=args.full_review,
                         include_history=args.include_history)
     except SystemExit as exc:
-        print(str(exc), file=sys.stderr)
-        return 1
+        return package_error(str(exc))
     print(f"{args.out}: " + ", ".join(members))
     return 0
 

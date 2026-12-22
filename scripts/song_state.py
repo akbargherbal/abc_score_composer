@@ -146,6 +146,12 @@ def cmd_attempt(args) -> int:
     attempts[args.role] = int(attempts.get(args.role) or 0) + 1
     save_status(d, data)
     print(f"[run] attempts.{args.role}: {attempts[args.role]}")
+    if attempts[args.role] > 1:
+        print("next: retry already used; run song_state.py fail with one line",
+              file=sys.stderr)
+    else:
+        print(f"next: retry {args.role} once; if it fails again run "
+              f"song_state.py fail", file=sys.stderr)
     return 0
 
 
@@ -274,10 +280,14 @@ def cmd_verify(args) -> int:
     d = song_dir(args.song_dir)
     problems = delivery_problems(d, args.out_zip)
     if problems:
-        return fail("delivery incomplete: " + "; ".join(problems))
+        fail("delivery incomplete: " + "; ".join(problems))
+        print("next: fix the named delivery file, rerun package_out.py, then "
+              "rerun song_state.py verify", file=sys.stderr)
+        return 1
     out = os.path.abspath(args.out_zip) if args.out_zip else os.path.join(
         d, "out.zip")
     print(f"[run] verified {out}")
+    print("next: done")
     return 0
 
 

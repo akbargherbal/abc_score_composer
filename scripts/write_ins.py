@@ -70,7 +70,9 @@ import sys
 from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(__file__))
-from abc_common import bounded_cli, native_meter  # noqa: E402
+from abc_common import (  # noqa: E402
+    bounded_cli, error_block, error_details, native_meter,
+)
 from sketch_melody import MAQAM  # noqa: E402
 
 TOKEN_LINE = re.compile(r"@([^:\s]+):")
@@ -584,6 +586,31 @@ def validate_spec(spec, sk, maqam, meter_beats, fill=None):
     return resolved
 
 
+def _ins_error(message: str, song_dir: str, where: str = "ins.json",
+               tag: str = "ins",
+               expected: str = "valid ins/2 cells and section rules") -> int:
+    """Print one compact error block naming ins.json and the rerun."""
+    text = " ".join(str(message).split())
+    match = re.match(r"section ('[^']+'|\"[^\"]+\")", text)
+    if match:
+        where = "sections." + match.group(1).strip("'\"")
+    elif text.startswith("cell "):
+        match = re.match(r"cell ('[^']+'|\"[^\"]+\")", text)
+        if match:
+            where = "cells." + match.group(1).strip("'\"")
+    if "[missing_maqam]" in text:
+        tag = "missing_maqam"
+        where = "brief.json parameters.maqam"
+        expected = "maqam name in brief.json parameters"
+        actual = text.replace("[missing_maqam]", "").strip()
+    else:
+        expected, actual = error_details(text, expected)
+    rerun = f"python3 <skill>/scripts/write_ins.py --song-dir {song_dir}"
+    print(error_block(tag, os.path.join(song_dir, "ins.json"), where,
+                      expected, actual, rerun), file=sys.stderr)
+    return 2
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -598,8 +625,11 @@ def main():
     brief_path = os.path.join(sd, "brief.json")
     ins_path = os.path.join(sd, "ins.json")
     if not os.path.isfile(ins_path):
-        sys.exit("[ins] missing %s; write the model's named cells and "
-                 "section map there (schema ins/2), then rerun" % ins_path)
+        return _ins_error(
+            "missing ins.json; write the named cells and section map there "
+            "(schema ins/2), then rerun", sd, where="ins.json",
+            tag="missing_file",
+            expected="ins.json with schema ins/2")
     try:
         sk = json.load(open(sk_path, encoding="utf-8"))
         fill = json.load(open(fill_path, encoding="utf-8"))
@@ -615,8 +645,13 @@ def main():
         meter = str(brief["parameters"].get("meter") or "4/4")
         resolved = validate_spec(spec, sk, m, bar_beats(parse_meter(meter)),
                                  fill=fill)
-    except (OSError, json.JSONDecodeError, KeyError, InsError) as exc:
-        sys.exit("[ins] %s" % exc)
+    except InsError as exc:
+        return _ins_error(str(exc), sd)
+    except (OSError, json.JSONDecodeError, KeyError) as exc:
+        return _ins_error(str(exc), sd, where="song folder",
+                          tag="missing_file",
+                          expected="song folder inputs with brief.json "
+                                   "parameters")
 
     if a.dry_run:
         meter_beats = bar_beats(parse_meter(meter))
@@ -675,8 +710,10 @@ def main():
         if rows is None:
             continue
         if len(rows) != len(sec.get("bars") or []):
-            sys.exit("[ins] section %r fill has %d rows but skeleton has %d "
-                     "bars" % (sid, len(rows), len(sec.get("bars") or [])))
+            return _ins_error(
+                "section %r fill has %d rows but skeleton has %d bars"
+                % (sid, len(rows), len(sec.get("bars") or [])), sd,
+                where="fill.json")
         ins = resolved[sid]
         for i, row in enumerate(rows):
             row[1] = ins[i]
@@ -699,4 +736,4 @@ main = bounded_cli(main, "fill.json")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

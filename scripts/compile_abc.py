@@ -26,8 +26,9 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
-    LETTERS, bounded_cli, NATIVE_CHORD_QUALITIES, degree_to_midi, dump_json, load_json,
-    native_meter, parse_key, spell_midi, split_duration, split_units_native,
+    LETTERS, bounded_cli, error_block, error_details, NATIVE_CHORD_QUALITIES,
+    degree_to_midi, dump_json, load_json, native_meter, parse_key, spell_midi,
+    split_duration, split_units_native,
 )
 from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, load_thresholds,
@@ -2059,20 +2060,47 @@ def check_result(result: dict) -> dict:
     }
 
 
+def emit_compile_error(errors, file: str, rerun: str,
+                       where: str | None = None) -> None:
+    """Print one compact mechanical-error block naming the data edit."""
+    first = errors[0] if errors else {}
+    if isinstance(first, dict):
+        code = str(first.get("code") or "bad_fill")
+        msg = str(first.get("msg") or "")
+        if not msg.startswith(f"[{code}]"):
+            msg = f"[{code}] {msg}"
+        if where is None:
+            parts = []
+            if first.get("section"):
+                parts.append(str(first["section"]))
+            if first.get("bar") is not None:
+                parts.append(f"bar {int(first['bar']) + 1}")
+            where = " ".join(parts) or "fill.json"
+    else:
+        code = "bad_fill"
+        msg = str(first)
+    expected, actual = error_details(msg, "valid input for compile_abc.py")
+    print(error_block(code, file, where, expected, actual, rerun),
+          file=sys.stderr)
+
+
 def print_check(result: dict, verbose: bool = False) -> None:
     if not result["ok"]:
+        shown = result["errors"][:5]
         print(f"CHECK FAILED  {len(result['errors'])} error(s)")
-        for err in result["errors"][:20]:
+        for err in shown:
             where = ""
             if err.get("section"):
                 where = f" in {err['section']}"
                 if err.get("bar") is not None:
                     where += f" bar {int(err['bar']) + 1}"
             print(f"  [{err['code']}]{where}: {err['msg']}")
-        if len(result["errors"]) > 20:
-            print(f"  ... {len(result['errors']) - 20} more errors")
+        if len(result["errors"]) > 5:
+            print(f"  ... {len(result['errors']) - 5} more errors")
         for warn in result.get("warnings", [])[:8]:
             print(f"  warn {warn.get('code')}: {warn.get('msg')}")
+        print("next: fix fill.json or its source melody.json/ins.json and "
+              "rerun compile_abc.py")
         return
     report = result["report"]
     meta = report["meta"]
@@ -2152,6 +2180,26 @@ def main() -> int:
     ap.add_argument("--verbose", action="store_true",
                     help="also print the authoring-cost line (fill bytes vs ABC bytes)")
     args = ap.parse_args()
+    if args.skeleton:
+        source_file = args.fill or args.skeleton
+        rerun = (f"python3 <skill>/scripts/compile_abc.py --skeleton "
+                 f"{args.skeleton} --fill {args.fill or 'fill.json'}")
+        if args.intake:
+            rerun += f" --intake {args.intake}"
+    else:
+        source_file = args.blueprint or "blueprint.json"
+        rerun = (f"python3 <skill>/scripts/compile_abc.py "
+                 f"{args.blueprint or 'blueprint.json'}")
+        if args.intake:
+            rerun += f" --intake {args.intake}"
+    if args.out:
+        rerun += f" -o {args.out}"
+    if args.report:
+        rerun += f" --report {args.report}"
+    if args.validation_out:
+        rerun += f" --validation-out {args.validation_out}"
+    if args.strict:
+        rerun += " --strict"
 
     try:
         if bool(args.skeleton) != bool(args.fill):
@@ -2178,6 +2226,8 @@ def main() -> int:
                 print(json.dumps(result, indent=2))
                 if summary:
                     print(f"[check-fill] {summary}", file=sys.stderr)
+                if errors:
+                    emit_compile_error(errors, source_file, rerun)
                 return 1 if errors else 0
         else:
             bp = load_json(args.blueprint)
@@ -2185,18 +2235,21 @@ def main() -> int:
         result = compile_blueprint(bp, intake=intake, strict=args.strict,
                                    allow_literal_syl=args.allow_literal_syl)
     except CompileError as exc:
-        err = {"ok": False, "errors": [tagged_error(
-            {"code": exc.code, "section": exc.section,
-             "bar": exc.bar, "msg": exc.msg})]}
-        print(dump_json(err, args.report, pretty=True))
+        raw = {"code": exc.code, "section": exc.section,
+               "bar": exc.bar, "msg": exc.msg}
+        err = {"ok": False, "errors": [tagged_error(raw)]}
+        print(dump_json(err, None, pretty=True))
+        emit_compile_error([raw], source_file, rerun)
         return 1
     except FileNotFoundError as exc:
-        print(json.dumps({"ok": False, "errors": [
-            {"code": "missing_file", "msg": f"[missing_file] {exc}"}]}))
+        raw = {"code": "missing_file", "msg": f"[missing_file] {exc}"}
+        print(json.dumps({"ok": False, "errors": [raw]}))
+        emit_compile_error([raw], source_file, rerun)
         return 2
     except Exception as exc:
-        print(json.dumps({"ok": False, "errors": [
-            {"code": "internal", "msg": f"[internal] {exc}"}]}))
+        raw = {"code": "internal", "msg": f"[internal] {exc}"}
+        print(json.dumps({"ok": False, "errors": [raw]}))
+        emit_compile_error([raw], source_file, rerun)
         return 2
 
     if args.check:
@@ -2205,6 +2258,8 @@ def main() -> int:
             print(dump_json(tagged_result(checked), None, pretty=args.pretty))
         else:
             print_check(checked, verbose=args.verbose)
+        if not checked["ok"]:
+            emit_compile_error(checked.get("errors") or [], source_file, rerun)
         return 0 if checked["ok"] else 1
 
     if not result["ok"]:
@@ -2212,7 +2267,9 @@ def main() -> int:
                "errors": [tagged_error(err)
                           for err in result.get("errors", [])],
                "warnings": result.get("warnings", [])}
-        print(dump_json(rep, args.report, pretty=True))
+        # No partial report/ABC output on failure.
+        print(dump_json(rep, None, pretty=True))
+        emit_compile_error(result.get("errors") or [], source_file, rerun)
         return 1
 
     with open(args.out, "w", encoding="utf-8") as f:

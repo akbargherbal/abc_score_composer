@@ -142,12 +142,16 @@ Run:
   python3 <skill>/scripts/validate_and_inspect.py D/song.abc
     --report D/song.report.json --validation D/song.validation.abc --strict
 The inspector writes compact report.json (ok, errors, bars, file_bars, leaps,
-observations, style_audit, audit HARD rows, review_questions). Fix every HARD
-mechanical error named in references/gates.md. report-only rows are questions,
-not gates: craft, style, prosody, mirror, observations, review_questions and
-folded audit rows never block packaging; do not re-edit notes to raise a
-numeric row. Errors come as one compact block naming file, path/cell, expected,
-actual and the rerun command; a failed validator writes no output file.
+observations, style_audit, audit HARD rows, review_questions). Fix every
+mechanical error named by the compact error block (file, where, expected,
+actual, rerun): edit only the named data file and rerun the named command.
+Never edit a generated script or song.abc. Same error at most twice, then
+return one failure line. report-only rows are questions, not gates: craft,
+style, prosody, mirror, observations, review_questions and folded audit HARD
+rows never block packaging and never reopen a step; do not re-edit notes to
+raise a numeric row. Errors come as one compact block; a failed validator
+writes no output file and prints at most five errors. A hard pass is the stop
+signal: when compile, validation and verify pass, package and stop.
 ERRORS: bar sum; syllable count; pitch spelling/maqam; unresolved @line; bad
 meter; native format; missing voice; overlapping voices; abc2midi warning.
 NEXT: the last line says `next: package` or `next: fix <file> ...`.

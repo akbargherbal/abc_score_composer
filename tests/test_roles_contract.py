@@ -71,7 +71,7 @@ def test_interpreter_names_delivery_and_full_review_modes():
     text = read(INTERPRETER)
     scripts = set(re.findall(r"[a-z_]+\.py", text))
     assert scripts == {"save_lyrics.py", "intake_lyrics.py", "song_budget.py",
-                       "arrange.py"}, scripts
+                       "arrange.py", "step_card.py"}, scripts
     for name in ("paper.py", "compile_abc", "package_out"):
         assert name not in text, name
     assert "full_review" in text

@@ -2401,6 +2401,7 @@ def print_compact(m: dict, path: str) -> None:
             print(line)
         for line in review_card_lines(m):
             print(line)
+        print("next: package")
         return
     print(f"FILE {path}")
     if am.get("available") and (am.get("errors") or am.get("warnings")):
@@ -2408,12 +2409,21 @@ def print_compact(m: dict, path: str) -> None:
               f"{len(am.get('warnings', []))} warnings")
     if errors:
         print("ERRORS")
-        for e in errors[:10]:
+        for e in errors[:5]:
             print("  " + e)
+        if len(errors) > 5:
+            print(f"  ... {len(errors) - 5} more errors")
     if warnings:
         print("WARNINGS")
         for w in warnings[:8]:
             print("  " + w)
+    folder = os.path.dirname(os.path.abspath(path))
+    print(f"RERUN python3 <skill>/scripts/compile_abc.py --skeleton "
+          f"{os.path.join(folder, 'blueprint_skeleton.json')} --fill "
+          f"{os.path.join(folder, 'fill.json')} --intake "
+          f"{os.path.join(folder, 'intake.json')} -o {path} --report "
+          f"{os.path.join(folder, 'song.report.json')} --validation-out "
+          f"{os.path.join(folder, 'song.validation.abc')} --strict")
     if dur:
         print(dur)
     for line in audit_card_lines(m):
@@ -2430,6 +2440,7 @@ def print_compact(m: dict, path: str) -> None:
         print(line)
     for line in review_card_lines(m):
         print(line)
+    print("next: fix melody.json or ins.json and rerun compile_abc.py")
 
 
 def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
@@ -2596,8 +2607,10 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
         print("DIAGS " + "; ".join(m["diagnostics"][:8]))
     if m["errors"]:
         print("ERRORS")
-        for e in m["errors"][:10]:
+        for e in m["errors"][:5]:
             print("  " + e)
+        if len(m["errors"]) > 5:
+            print(f"  ... {len(m['errors']) - 5} more errors")
     if m["warnings"]:
         print("WARNINGS")
         for w in m["warnings"][:8]:
@@ -2609,6 +2622,10 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
     sm = m.get("source_match") or {}
     if sm.get("line"):
         print(sm["line"])
+    if m.get("ok"):
+        print("next: package")
+    else:
+        print("next: fix melody.json or ins.json and rerun compile_abc.py")
 
 
 def _section_blocks(abc_path: str, report_path: str | None = None):
@@ -2758,17 +2775,18 @@ def main() -> int:
         print(json.dumps({"ok": False, "errors": [f"[parse] parse: {exc}"]}))
         return 2
 
-    if args.craft_out:
-        write_craft(args.craft_out, r)
-    compact_path = args.compact_out
-    if compact_path is None and args.report:
-        folder = os.path.dirname(os.path.abspath(args.report))
-        if (os.path.isfile(os.path.join(folder, "brief.json"))
-                and os.path.isfile(os.path.join(folder, "intake.json"))):
-            compact_path = os.path.join(folder, "report.json")
-    if compact_path:
-        write_compact_report(
-            compact_path, build_compact_report(r, args.abc, args.report))
+    if r.get("ok"):
+        if args.craft_out:
+            write_craft(args.craft_out, r)
+        compact_path = args.compact_out
+        if compact_path is None and args.report:
+            folder = os.path.dirname(os.path.abspath(args.report))
+            if (os.path.isfile(os.path.join(folder, "brief.json"))
+                    and os.path.isfile(os.path.join(folder, "intake.json"))):
+                compact_path = os.path.join(folder, "report.json")
+        if compact_path:
+            write_compact_report(
+                compact_path, build_compact_report(r, args.abc, args.report))
     if args.json:
         print(dump_json(r, None, pretty=args.pretty))
     elif args.verbose or args.reviewer:

@@ -1,7 +1,7 @@
 ---
 description: Turns a pasted lyrics-and-style brief into a finished score by running the interpreter, then the composer. Default agent for a song session.
 mode: primary
-steps: 200
+steps: 60
 permissions:
   - action: subagent
     resource: "*"
@@ -75,7 +75,8 @@ make a song folder.
    and stop.
 5. Run `python3 <skill>/scripts/song_state.py stage <song-dir> composer`.
    Spawn the `composer` subagent with the absolute song folder and this
-   sentence: "The brief is final. Build, inspect and package the song." End
+   sentence: "The brief is final. Build, inspect and package the song. On a
+   failed mechanical edit, return one failure line instead of asking." End
    your turn and wait for the background result. Do not poll.
 6. When the composer returns, check the delivery outside the composer:
 
@@ -95,9 +96,10 @@ make a song folder.
    `paper.py check <song-dir>` and check the absolute `out.zip` path. You may
    also run `unzip -l <song-dir>/out.zip`. If a check fails, record the attempt
    with `python3 <skill>/scripts/song_state.py attempt <song-dir> composer` and
-   retry the composer once. If it fails again, run
+   retry the composer once with the one-line error in the prompt. If it fails
+   again, run
    `python3 <skill>/scripts/song_state.py fail <song-dir> --stage composer --error "<one line>"`
-   and stop.
+   and stop. Never retry the composer a second time and never ask a question.
 7. Run `python3 <skill>/scripts/song_state.py done <song-dir> --out-zip <song-dir>/out.zip`.
    This writes `status.json` with `state: done`, `stage: done` and the
    absolute output path, then writes `RUN.md`.
@@ -110,6 +112,10 @@ make a song folder.
   poll.
 - Never answer a child's question. A child that asks goes idle; the missing
   artifact is a failure after the wait, and `status.json` says `failed`.
+- The composer repairs the same error at most twice, then returns one failure
+  line to you. You retry the composer once, then mark the run failed with that
+  one line in `status.json` and `RUN.md`. Report-only rows never reopen a step.
+  No human approval, summary, agent switch or session switch.
 - Pass only the folder path to a child. Never paste the raw lyrics or the raw
   style into a child prompt.
 - Never pass `input.txt` or `style.txt` to the composer. Never edit

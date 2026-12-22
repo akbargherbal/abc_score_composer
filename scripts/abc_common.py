@@ -12,12 +12,52 @@ import functools
 import io
 import json
 import math
+import os
 import re
 import sys
 from fractions import Fraction
 from statistics import median
 
 OUTPUT_LIMIT = 4000
+
+
+def error_block(tag: str, file: str, where: str, expected: str,
+                actual: str, rerun: str, title: str | None = None) -> str:
+    """One compact mechanical-error block naming the edit and rerun.
+
+    The first line keeps the bracketed tag used by older callers.  Every
+    block carries the same five fields so a model can fix the named data file
+    without reading script source.
+    """
+    name = str(tag or "error").strip("[]")
+    target = os.path.basename(str(file)) if file else "input"
+    lines = [
+        f"[{name}] {title or ('fix ' + target)}",
+        f"  file: {file or target}",
+        f"  where: {where or target}",
+        f"  expected: {expected}",
+        f"  actual: {actual}",
+        f"  rerun: {rerun}",
+    ]
+    return "\n".join(lines)
+
+
+def error_details(msg: str, expected_default: str = "valid input") -> tuple[str, str]:
+    """Split a common mechanical message into (expected, actual)."""
+    text = " ".join(str(msg or "").split())
+    match = re.search(r"expected ([^,;]+), got (.+)$", text)
+    if match:
+        return match.group(1), "got " + match.group(2)
+    match = re.search(r"sums to ([^,;]+), (?:meter )?needs (.+)$", text)
+    if match:
+        return f"meter needs {match.group(2)}", f"sums to {match.group(1)}"
+    match = re.search(r"is short by (.+)$", text)
+    if match:
+        return "bar fills the meter", f"short by {match.group(1)}"
+    match = re.search(r"must be (.+?), got (.+)$", text)
+    if match:
+        return match.group(1), "got " + match.group(2)
+    return expected_default, text
 
 
 def bounded_cli(func, full_hint):

@@ -1,7 +1,7 @@
 ---
 description: Writes the score from a finished brief, using the short default loop or full review. Used by the song orchestrator. Never reads the raw owner message.
 mode: subagent
-steps: 300
+steps: 120
 permissions:
   - action: subagent
     resource: "*"
@@ -139,19 +139,27 @@ reviewer view.
    song.report.json --validation song.validation.abc --strict` to write the
    compact `report.json` (including leap locations, observation rows,
    `bars`/`file_bars`, `style_audit`, the `review` block, folded `audit` HARD
-   rows and `review_questions`). Fix any HARD row (duration, maqam, tonic); the
+   rows and `review_questions`). Fix every mechanical error named by the
+   validator's compact error block: edit only the named data file
+   (`melody.json`, `ins.json` or `brief.json`) and rerun the named command.
+   Never edit a generated script or hand-write `song.abc`. The same error may
+   be retried at most twice; if it persists, return one failure line to `song`
+   and stop. The `audit` HARD rows (duration, maqam, final tonic),
    `OBSERVATIONS (not targets)` and `REVIEW (questions, not gates)` rows are
-   observations and questions, not targets or repair orders. Fix every
-   mechanical error named by the validator; craft, behavior and style rows
-   are reports. Do not re-edit notes to raise a numeric row. Recompile the
-   smallest named bar or phrase for hard errors only. No separate audit run
-   or revision file is required.
+   report-only: they never block and never reopen a step. Craft, behavior and
+   style rows are reports. Do not re-edit notes to raise a numeric row.
+   Recompile the smallest named bar or phrase for hard errors only. No
+   separate audit run or revision file is required. When compile and
+   validation pass, go straight to packaging; report-only rows never reopen a
+   step.
 6. **Package.** Run `step_card.py package` for the delivery card. Run
    `corpus_use.py init <song-dir>` to write
    `provenance.json` (`[]` when nothing was reused; `import`/`record --out`
    appends receipts). Then run
-   `package_out.py --song-dir <song-dir> -o out.zip`. Report the absolute
-   `out.zip` path and the compact summary in one short paragraph.
+   `package_out.py --song-dir <song-dir> -o out.zip` and run
+   `song_state.py verify <song-dir>`. When compile, validation and verify
+   pass, stop: report the absolute `out.zip` path and the compact summary in
+   one short paragraph. Do not run an extra audit or repair pass.
 
 ## Full review
 
@@ -176,11 +184,14 @@ packager writes `out.zip`. In full review `paper.py` owns `brief.md`,
 `shape.md`, `record.md` and `read_back.md`. The brief is the source of
 parameters; the form plan owns form. The model composes; the tools measure.
 
-## Hard gates
+## Hard gates and stop rule
 
-Fix every gate named by the `validate` step card and the tool errors. A report
-is a question, not an order. Do not invent a target. Do not hand-write ABC.
-Mechanical gates block;
-craft cards are expected standards, not gates and need no answer record.
-Passing mechanics is not acceptance. Craft rows, observations and validation
-reports are reports, never gates; no report row is a gate and it never blocks packaging.
+Fix every mechanical gate named by the `validate` step card and the compact
+error block. The block names the file, path or cell, expected value, actual
+value and rerun command. Do not invent a target. Do not hand-write ABC or edit
+scripts. Mechanical gates block; craft cards are expected standards, not gates
+and need no answer record. Passing mechanics is not acceptance. Craft rows,
+observations, style, prosody, mirror, review questions and validation reports
+are report-only: no report row is a gate, it never blocks packaging, and it
+never reopens a step. When compile, validation and `song_state.py verify`
+pass, package and stop. A hard pass is the stop signal.
