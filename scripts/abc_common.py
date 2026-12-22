@@ -724,6 +724,7 @@ def parse_abc(path_or_text: str, is_text: bool = False) -> dict:
     warnings: list[str] = []
     current_voice = None
     current_section = None
+    current_key = key_info
     meter = initial_meter
 
     for lineno, raw_line in enumerate(body.split("\n"), 1):
@@ -749,6 +750,12 @@ def parse_abc(path_or_text: str, is_text: bool = False) -> dict:
             meter = (int(mm2.group(1)), int(mm2.group(2)))
             continue
         if line.startswith("K:"):
+            raw_key = line[2:].strip()
+            if raw_key:
+                try:
+                    current_key = parse_key(raw_key.split()[0])
+                except ValueError:
+                    pass
             continue
         if current_voice is None:
             continue
@@ -778,7 +785,7 @@ def parse_abc(path_or_text: str, is_text: bool = False) -> dict:
             im_bar = re.match(r"^\[?M:(\d+)/(\d+)\]?", bar_text)
             if im_bar:
                 meter = (int(im_bar.group(1)), int(im_bar.group(2)))
-            parsed = _parse_bar(bar_text, key_info, meter, unit_beats, current_section)
+            parsed = _parse_bar(bar_text, current_key, meter, unit_beats, current_section)
             if parsed is None:
                 # A standalone meter change inside the bar stream.
                 mm3 = re.match(r"^\[?M:(\d+)/(\d+)\]?$", bar_text)

@@ -18,7 +18,7 @@ sys.path.insert(0, SCRIPTS)
 
 import compile_abc  # noqa: E402
 import validate_and_inspect  # noqa: E402
-from abc_common import native_format_errors  # noqa: E402
+from abc_common import native_format_errors, parse_abc  # noqa: E402
 
 
 def load(path):
@@ -201,6 +201,21 @@ class NativeFormatTests(unittest.TestCase):
             with self.assertRaises(compile_abc.CompileError) as ctx:
                 compile_bp(bp)
             self.assertEqual(ctx.exception.code, code, meta)
+
+    def test_parser_applies_mid_score_key_change(self):
+        text = (
+            "X:1\nT:\nM:2/4\nL:1/16\nQ:1/4=60\n"
+            'V: Vocal clef=treble name="Vocal Melody" snm="Vocal"\n'
+            'V: Ins clef=treble name="Ins Melody" snm="Inst."\n'
+            "K:Fm\n% verse\nV: Vocal\nC8|\nV: Ins\nC8|\n"
+            "% chorus\nV: Vocal\nK:Bbm\nG8|\nV: Ins\nK:Bbm\nZ|\n"
+        )
+        self.assertEqual(native_format_errors(text), [])
+        parsed = parse_abc(text, is_text=True)
+        verse = parsed["voices"]["Vocal"][0]["events"][0]
+        chorus = parsed["voices"]["Vocal"][1]["events"][0]
+        self.assertEqual(verse["midi"], 60)
+        self.assertEqual(chorus["midi"], 66)  # G is Gb under K:Bbm
 
     def test_final_chord_rest_bar_gets_a_separate_stop_bar(self):
         bp = {
