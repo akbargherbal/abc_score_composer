@@ -445,7 +445,8 @@ class IntakePlanTests(unittest.TestCase):
         self.assertEqual(set(plan_line["rhythm"]), {"A", "B", "C"})
 
     def test_line_table_has_every_line_in_order(self):
-        stdout, data, _skeleton = self._intake("--line-plan", "plan")
+        stdout, data, _skeleton = self._intake("--line-plan", "plan",
+                                               "--verbose")
         rows = [ln for ln in stdout.splitlines()
                 if re.match(r"^\s+\d+\s+\S+\.\S+", ln)]
         records = data["lines"]

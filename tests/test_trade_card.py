@@ -76,7 +76,7 @@ def test_review_conflict_writes_budget_and_prints_one_trade_card(tmp_path):
     p = run([BUDGET, "--lyrics", LYRICS, "--scan", SCAN,
              "--tempo", "104", "--meter", "4/4", "--max-seconds", "265",
              "--tempo-min", "90", "--tempo-max", "110", "--step", "1",
-             "--out", str(out)])
+             "--verbose", "--out", str(out)])
     assert p.returncode == 2, p.stdout + p.stderr
     assert out.exists()
     data = load(out)

@@ -96,7 +96,7 @@ class BudgetTests(unittest.TestCase):
             p = run(["--lyrics", REVIEW_LYRICS, "--scan", REVIEW_SCAN,
                      "--tempo", "109", "--meter", "4/4", "--max-seconds", "265",
                      "--tempo-min", "104", "--tempo-max", "115",
-                     "--step", "1", "--out", out])
+                     "--step", "1", "--verbose", "--out", out])
             self.assertEqual(p.returncode, 0, p.stderr)
             data = read(out)
             rows = {row["tempo"]: row for row in data["tempo_table"]}

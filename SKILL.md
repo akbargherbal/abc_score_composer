@@ -39,7 +39,8 @@ Every song lives in one folder. Run in order.
    `python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt`.
    Never retype `lyrics.txt`.
 
-2. Scan the working words, check the room table, write `brief.json`:
+2. Scan the working words, read the scan/budget summaries (a `TRADE`
+   card means adjust before writing), write `brief.json`:
 
    ```bash
    python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics_working.txt \
@@ -125,9 +126,9 @@ Every song lives in one folder. Run in order.
 
    `author_fill.py` validates counts, bar sums and cells before writing,
    expands cells, adds no rest, writes `@line:a-b`, and prints report-only
-   `[phrase review]` and `[mirror]`. Read them; keep the hook, vary the tail.
-   Revise `melody.json` and rerun if a real problem appears. `--check`
-   previews a draft.
+   `[phrase review]` and `[mirror]` before saving. Read them; keep the hook,
+   vary the tail. Revise `melody.json` and rerun if a real problem appears.
+   `--check` is only a no-write preview for debugging, not an extra step.
 
 5. Write the second voice, compile and inspect. Show the second-voice card:
    `python3 <skill>/scripts/craft_cards.py show second_voice_character`.

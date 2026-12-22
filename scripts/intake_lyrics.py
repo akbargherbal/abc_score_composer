@@ -27,7 +27,7 @@ import sys
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from abc_common import load_json  # noqa: E402
+from abc_common import bounded_cli, load_json  # noqa: E402
 from lyric_duration import (  # noqa: E402
     BARS_PER_PHRASE, MIN_INTRO_BARS, MIN_OUTRO_BARS, PLACEHOLDER_TEMPO,
     SHORT_LINE_BARS, SHORT_LINE_SYLLABLES, WIDE_LINE_BARS,
@@ -1266,8 +1266,23 @@ def scan_mode(args) -> int:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
     print(f"[scan] {len(lines_out)} lines -> {args.out}")
-    for card_row in prosody_card_lines(lines_out):
-        print(card_row)
+    summary = data["prosody"]
+    print(f"PROSODY summary: scanned {summary['scanned']}/{len(lines_out)}, "
+          f"free {summary['free']}, flagged {len(summary['flagged_lines'])}, "
+          f"meter guess {summary.get('meter_guess') or '-'}")
+    flagged = set(summary["flagged_lines"])
+    flagged_rows = [row for row in lines_out if row["id"] in flagged]
+    if flagged_rows:
+        for card_row in prosody_card_lines(flagged_rows):
+            print(card_row)
+    else:
+        print("PROSODY flagged: none")
+    if getattr(args, "verbose", False):
+        for card_row in prosody_card_lines(lines_out):
+            print(card_row)
+    else:
+        print(f"[scan] full per-line prosody: {args.out} "
+              "(--verbose prints the table)")
     return 0
 
 
@@ -1400,6 +1415,8 @@ def main() -> int:
                     help="off (default): no line card; plan: optional "
                          "LINE PLAN card and line_plan JSON; legacy: alias "
                          "for off")
+    ap.add_argument("--verbose", action="store_true",
+                    help="print the full per-line PROSODY table")
     ap.add_argument("--json", action="store_true", help="print full JSON to stdout")
     ap.add_argument("--pretty", action="store_true")
     args = ap.parse_args()
@@ -1837,6 +1854,9 @@ def main() -> int:
                                              args.seeds):
                     print(line)
     return 1 if density.get("errors") else 0
+
+
+main = bounded_cli(main, "lyrics_scan.json / intake.json")
 
 
 if __name__ == "__main__":

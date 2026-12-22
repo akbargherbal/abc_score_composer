@@ -224,8 +224,9 @@ reviewer view.
 
    `author_fill.py` validates counts, bar sums and cells before writing,
    expands cells, adds no rest, writes `@line:a-b`, and prints report-only
-   `[phrase review]` and `[mirror]` blocks. Read them; keep the hook, vary the
-   tail. Revise `melody.json` and rerun if a real error appears. Write
+   `[phrase review]` and `[mirror]` blocks before saving. Read them; keep the
+   hook, vary the tail. Revise `melody.json` and rerun if a real error appears.
+   Do not run `--check` as an extra step; it is only a no-write preview. Write
    `ins.json` (`schema: "ins/2"`) for the second voice: a `cells` map of at
    least two named cells (one to eight bar strings; every token is
    `degree:beats` like `1:1` or `b3:.5`, or `r:beats`; never ABC letters), and

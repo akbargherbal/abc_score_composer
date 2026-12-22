@@ -40,7 +40,7 @@ from lyric_duration import (  # noqa: E402
     WINDOW_LETTERS, arabic_letters, bars_for_seconds, beats_per_bar,
     cap_seconds, window, window_status,
 )
-from abc_common import native_meter  # noqa: E402
+from abc_common import bounded_cli, native_meter  # noqa: E402
 from prosody_weight import weights  # noqa: E402
 
 SCHEMA = "budget/1"
@@ -193,7 +193,7 @@ def build(text: str, tempo: float, meter: str,
     return budget
 
 
-def print_card(budget: dict, out: str | None) -> None:
+def print_card(budget: dict, out: str | None, verbose: bool = False) -> None:
     ref = budget.get("reference_window") or {}
     ref_txt = ""
     if ref.get("max_seconds") is not None:
@@ -216,19 +216,23 @@ def print_card(budget: dict, out: str | None) -> None:
         print(f"[budget] note: {line}")
     table = budget.get("tempo_table") or []
     if table:
-        print(f"[budget] room table for {budget['bars_needed']} bars "
-              "(the scan's bar need)")
-        print("tempo  bars  seconds  fits  syl/bar  beats/syl")
-        for row in table:
-            fits = "yes" if row["fits"] else "no"
-            if row.get("recommended"):
-                fits += " *"
-            syl = (f"{row['syllables_per_bar']:.2f}"
-                   if row.get("syllables_per_bar") is not None else "n/a")
-            per = (f"{row['beats_per_syllable']:.2f}"
-                   if row.get("beats_per_syllable") is not None else "n/a")
-            print(f"{row['tempo']:5} {row['bars']:5} {row['seconds']:7} "
-                  f"{fits:>5} {syl:>7} {per:>10}")
+        if verbose:
+            print(f"[budget] room table for {budget['bars_needed']} bars "
+                  "(the scan's bar need)")
+            print("tempo  bars  seconds  fits  syl/bar  beats/syl")
+            for row in table:
+                fits = "yes" if row["fits"] else "no"
+                if row.get("recommended"):
+                    fits += " *"
+                syl = (f"{row['syllables_per_bar']:.2f}"
+                       if row.get("syllables_per_bar") is not None else "n/a")
+                per = (f"{row['beats_per_syllable']:.2f}"
+                       if row.get("beats_per_syllable") is not None else "n/a")
+                print(f"{row['tempo']:5} {row['bars']:5} {row['seconds']:7} "
+                      f"{fits:>5} {syl:>7} {per:>10}")
+        else:
+            print(f"[budget] full room table: {out or 'budget.json'} "
+                  "(--verbose prints it)")
         rec = budget.get("recommended_tempo")
         lo, hi = budget.get("tempo_range") or ("?", "?")
         if rec is not None:
@@ -342,6 +346,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="p95 envelope by default")
     ap.add_argument("-o", "--out", default="budget.json",
                     help="write a budget/1 JSON here (default: budget.json)")
+    ap.add_argument("--verbose", action="store_true",
+                    help="print the full room table")
     args = ap.parse_args(argv)
 
     if not os.path.isfile(args.lyrics):
@@ -391,7 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     # exit.  A failed check must still leave its evidence on disk.
     if args.out:
         write_budget(budget, args.out, args.lyrics)
-    print_card(budget, args.out)
+    print_card(budget, args.out, verbose=args.verbose)
 
     if scan is not None and not budget.get("chosen_tempo_fits"):
         print(trade_card(budget, scan))
@@ -411,6 +417,9 @@ def main(argv: list[str] | None = None) -> int:
                   "Choose one of the three TRADE choices.", file=sys.stderr)
         return 2
     return 0
+
+
+main = bounded_cli(main, "budget.json")
 
 
 if __name__ == "__main__":

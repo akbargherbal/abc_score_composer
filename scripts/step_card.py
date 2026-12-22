@@ -133,7 +133,9 @@ FIELDS: schema=melody/2; rhythm_cells name -> cell string with bars split by
 pitches (one pitch per scanned syllable). Write rests explicitly. No A/B/C
 labels, default length, breath or ending.
 Then run author_fill.py --skeleton D/blueprint_skeleton.json --melody
-D/melody.json --intake D/intake.json --out D/fill.json.
+D/melody.json --intake D/intake.json --out D/fill.json. The real write prints
+[phrase review] and [mirror] before saving; --check is only a no-write preview,
+not an extra step.
 ERRORS: [bad_fill] duration mismatch (line, bar, expected vs actual); unknown
 line id; bar sum wrong; pitch count mismatch; syllable group count mismatch;
 melisma too long.

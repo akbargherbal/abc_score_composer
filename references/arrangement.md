@@ -11,7 +11,7 @@ the song must take.
 | `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, updated `budget.json`, `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` (same per-line maps in each; previous files copied locally under `16_work/history/before_arrange/`, not packed in the zip by default) |
 | `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | compact printed options card only; writes no `melody.json` and prints no craft cards |
 | model writes `melody.json` | card, blank boxes | `melody/2`: pitches, named rhythm cells, explicit rests |
-| `author_fill.py` | skeleton, `melody.json`, intake (optional `--check` draft preview) | validates, prints phrase/mirror review and writes exact vocal bar cells in `fill.json`; `--check` writes nothing |
+| `author_fill.py` | skeleton, `melody.json`, intake (optional `--check` no-write preview) | validates, prints phrase/mirror review before saving, and writes exact vocal bar cells in `fill.json`; `--check` writes nothing and is not an extra step |
 | model writes `ins.json` | skeleton, brief | `ins/2`: named `cells`, rules per section, optional `vocal_gaps` |
 | `write_ins.py` | `ins.json`, skeleton, `fill.json`, brief | the `ins` cells of `fill.json`; previous fill copied locally to `16_work/history/fill.before_ins.json`; `--dry-run` is an optional placement preview |
 
@@ -202,8 +202,8 @@ inserts none. The model writes `melody.json`:
   `[phrase review]` block (within-line repeat/step/leap shares, step-walk lines,
   and pitch similarity for returning lyric lines) and `[mirror]` block on the
   real write too; batch independent line errors in one report. `--check` stays
-  an optional draft preview that prints one line per line/bar and writes
-  nothing. A rest with no room fails naming the line and bar and leaves
+  an optional no-write preview that prints one line per line/bar for debugging;
+  the default loop runs the real write once. A rest with no room fails naming the line and bar and leaves
   `fill.json` untouched. A mismatch names the line, bar and required count;
   fix your cell or line map and rerun. `--breath` and line-plan application are legacy for
   `--legacy-lines` only.

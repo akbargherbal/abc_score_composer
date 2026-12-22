@@ -111,14 +111,13 @@ or breath:
 ```
 
 Run `author_fill.py --skeleton blueprint_skeleton.json --melody melody.json
---intake intake.json --out fill.json`. With `--check`, the same command first
-prints a `[phrase review]` block (report only): within-line repeated-note,
+--intake intake.json --out fill.json`. The real write prints a `[phrase review]`
+block (report only) before saving; `--check` is only a no-write preview: within-line repeated-note,
 step and leap shares, up to ten lines flagged as `step-walk` (at least five
 notes, no repeated note and no leap of five semitones or more), and the pitch
 similarity of every pair of lines whose lyric text repeats. A returning pair
 below `0.35` is flagged as `return changed too far; keep the hook, vary the
-tail`. These flags never change the exit code; `--check` still succeeds when
-the cell counts and bar sums are valid. It checks the pitch count against the
+tail`. These flags never change the exit code and print on the real write too. It checks the pitch count against the
 intake syllables, the duration count against each bar's sung groups, and every
 bar sum before writing; it fills the skeleton's per-line bars with exact
 `degree:beats` cells and writes `@line:a-b` ranges for every bar. It inserts no
