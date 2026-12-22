@@ -14,12 +14,12 @@ score can accept a gate away.
 | `syl_mismatch` / `no_syl` | every syllable reference resolves, and every bar with words has one | fix the `syl` reference or the line split |
 | `grid` | durations fit the `L:1/16` grid (or the declared finer grid) | use a legal duration |
 | `range` | the vocal line stays inside a declared `meta.vocal_range` | move the line or remove the declaration |
-| `bad_chord` | a `ch` value, when present, is a legal chord | write a legal chord or remove `ch` |
+| `bad_chord` | a `ch` value, when present, is one of the 15 native YuE2 chord qualities (`m(maj7)` included; no `9`/`m9`/`maj9`/`5`) | write a legal chord or remove `ch` |
 | `bad_motif` / `bad_repeat` / `bad_group` / `bad_tie` | a motif, repeat, group or tie resolves | fix the name or the syntax |
-| `bad_meter` / `bad_section` / `bad_fill` / `bad_meta` / `bad_syl` / `bad_duration` | the field has the shape the compiler expects | fix the field |
+| `bad_meter` / `bad_section` / `bad_fill` / `bad_meta` / `bad_syl` / `bad_duration` | the field has the shape the compiler expects (meter `N/D` with a power-of-two denominator <= 1024; standard key; positive integer tempo; known native section kind) | fix the field |
 | `empty_section` / `empty_song` | the score has music | write the missing bars |
 | `voice` / `bar_count` | both voices cover the same bars | align the voices |
-| `native_format` | the file uses the compiler's two-voice layout | recompile; never hand-edit `song.abc` |
+| `native_format` | the file follows the closed YuE2 native rules: exact header, canonical section labels, native chords, allowed durations, rest/tie rules, key/meter timelines and the pure-rest stop bar (`references/score_standards.md`) | recompile; never hand-edit `song.abc` |
 | `abc2midi` | when the binary is present, abc2midi reports no error or warning; when absent the card says `NOTATION not checked (abc2midi missing)` | fix the notation |
 | `DURATION unrepresentable` | a duration cannot be written on the grid | change the duration |
 | `duration_over` | the finished file is longer than the brief's `duration.ceiling_seconds` (the owner maximum copied from `budget.json`) | record the chosen trade in `duration.trade` and `duration.allow_long`; never cut a line silently below its scan floor |

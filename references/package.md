@@ -134,6 +134,15 @@ audit rows and style targets are reports; a `below` row never blocks a package.
 (`check_lyrics`, `check_brief`, `report`), every slot's size and sha256, and
 every packed `16_work/` file.
 
+## 0.3.23
+
+- `references/score_standards.md` is the installed YuE2 native ABC reference.
+- `song.abc` uses canonical section labels, the native chord vocabulary and
+  explicit accidentals; a final chord-plus-rest bar gets a `Z|` stop bar.
+- `validate_and_inspect.py` runs the closed native-format check. External bare
+  ABC notes stay informational.
+- The installed skill carries 53 skill files plus three agent cards.
+
 ## 0.3.22
 
 - Lean default loop: no Judge role, no standalone audit, no revision or craft

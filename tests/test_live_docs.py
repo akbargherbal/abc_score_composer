@@ -146,7 +146,7 @@ def test_review_uses_compact_report_questions_not_a_revision_file():
     assert "never blocks packaging" in composer.lower()
 
 
-def test_0322_docs_describe_the_lean_unified_loop():
+def test_0323_docs_describe_the_native_score_story():
     gates = (ROOT / "references" / "gates.md").read_text(encoding="utf-8")
     for phrase in ("Craft standards, advice and definition of done",
                    "Passing mechanics is not acceptance",
@@ -155,7 +155,7 @@ def test_0322_docs_describe_the_lean_unified_loop():
     for gone in ("judge.md", "16_work/craft_decisions.json", "audit_score.py"):
         assert gone not in gates, gone
     package = (ROOT / "references" / "package.md").read_text(encoding="utf-8")
-    assert "0.3.22" in package
+    assert "0.3.23" in package
     assert "--include-history" in package
     assert "16_work/history/" in package
     assert "Judge page" not in package
@@ -170,13 +170,13 @@ def test_0322_docs_describe_the_lean_unified_loop():
     vocal = (ROOT / "references" / "vocal_craft.md").read_text(encoding="utf-8")
     assert "references/inputs.md" in vocal
     context = (ROOT / "docs" / "CONTEXT.md").read_text(encoding="utf-8")
-    for phrase in ("What 0.3.22 is", "craft cards", "one hard clock ceiling",
-                   "docs/PLAN_0.3.22.md", "53 skill files"):
+    for phrase in ("What 0.3.23 is", "craft cards", "one hard clock ceiling",
+                   "docs/PLAN_0.3.23.md", "53 skill files"):
         assert phrase in context, phrase
-    assert "docs/archive/PLAN_0.3.21.md" in context
+    assert "docs/archive/PLAN_0.3.22.md" in context
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for phrase in ("craft cards", "folded `audit`", "three agents",
-                   "Passing mechanics is not acceptance", "0.3.22"):
+                   "Passing mechanics is not acceptance", "0.3.23"):
         assert phrase in readme, phrase
     assert "references/judge.md" not in readme
     roles = " ".join((ROOT / "docs" / "ROLES.md").read_text(

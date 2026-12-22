@@ -13,9 +13,9 @@ description: >-
 
 Compose one sung bayt at a time, not a scale walked up and down. You choose;
 Python counts, expands and packages. Never hand-write ABC or edit `song.abc`.
+Dialect: `references/score_standards.md`.
 
-Roles: the model chooses and explains; Python counts, budgets, formats and
-checks. Craft cards are expected standards, not gates or templates.
+Roles: the model chooses; Python counts, budgets, formats, checks. Craft cards are advice, not gates or templates.
 The word mirror prints before writing; no target; blocks nothing. Python
 cannot hear.
 

@@ -1,39 +1,32 @@
-# Context: abc-score-writer 0.3.22
+# Context: abc-score-writer 0.3.23
 
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.22 is
+## What 0.3.23 is
 
-0.3.22 freezes the 0.3.21 musical plateau and removes steps that did not change
-the score. No music behavior, gate threshold, target, melodic schema, bar-box
-rule, second-voice rule or required package slot changed.
+0.3.23 aligns the delivered score with the YuE2 native dialect and ships the
+corrected standards document inside the skill. No music behavior, gate
+threshold, target, melodic schema, bar-box rule, second-voice rule or required
+package slot changed.
 
-- The Judge role is removed: its agent card and reference are gone, the state
-  tool has no Judge command or status field, and no post-delivery review page
-  is written.
-- The standalone audit pass is retired. Its two unique HARD checks,
-  maqam membership and ending on tonic, move into `validate_and_inspect.py` and
-  the compact `report.json` as report-only rows at the same thresholds.
-- The post-score ceremony is gone: no standalone `mirror.py` step (its block
-  is printed by `author_fill.py`), no required `16_work/revision.md`, no
-  `craft_cards.py init` or `16_work/craft_decisions.json` answer record, and
-  `sketch_melody.py` no longer reprints the cards.
-- One authoring pass: `author_fill.py` validates, prints phrase/mirror review,
-  batches independent line errors and writes on success; `--check` is an
-  optional draft preview. `write_ins.py --dry-run` is optional. The composer
-  does not rerun scan/budget, manual pre-package gates or extra dry runs.
-- `arrange.py options` writes compact `arrangement_options/2` by default and
-  keeps the complete `arrangement_options/1` dump behind `--full`.
-  `arrange.py apply` reuses/updates `budget.json` silently; the interpreter owns
-  the starting tempo and `apply` records any in-range change.
-- `package_out.py` keeps `16_work/history/` local and out of `out.zip` unless
-  `--include-history` is passed.
+- `references/score_standards.md` is the installed source of truth for the
+  header, body, section labels, chords, rests, ties and stop bar.
+- `song.abc` section comments use only the seven native labels; exact section
+  ids stay in `song.report.json` and the validation work copy.
+- The compiler accepts the 15 native chord qualities (including `m(maj7)` and
+  double-accidental roots/basses) and rejects `9`/`m9`/`maj9`/`5`.
+- Accidentals are spelled explicitly wherever native letter-wide propagation
+  would differ; the shared parser uses the same letter-wide state.
+- Meters must be `N/D` with a power-of-two denominator up to 1024; output keys
+  are standard major/minor spellings; tempo is a positive integer.
+- `native_format_errors` checks the closed native rules, and a final chord-plus-
+  rest bar gets a separate `Z|` stop bar in both voices.
 - The installed pack has 53 skill files plus three agent cards: 14 assets, 12
   references, 26 scripts.
 
-The design record is `docs/PLAN_0.3.22.md`. The 0.3.21 plan is archived under
-`docs/archive/PLAN_0.3.21.md`.
+The design record is `docs/PLAN_0.3.23.md`. The 0.3.22 plan is archived under
+`docs/archive/PLAN_0.3.22.md`.
 
 ## The two failures this skill fixes
 
@@ -198,7 +191,7 @@ The composer does not read seeds, p50s or target bands while writing.
 
 No candidate selection (E6), no manager, no separate fill context, no audio
 renderer, and no new musical gate, band or numeric threshold. Musical quality
-is frozen at the 0.3.21 plateau for this lean release.
+stays frozen at the 0.3.21 plateau; 0.3.23 is a format-correctness release.
 
 ## Datasets
 
@@ -213,5 +206,5 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.22.md`; earlier plans, reviews, bug reports and evidence are
+`docs/PLAN_0.3.23.md`; earlier plans, reviews, bug reports and evidence are
 under `docs/archive/`. Live decisions are in `docs/DECISIONS.md`.

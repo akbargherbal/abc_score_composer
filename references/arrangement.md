@@ -281,7 +281,8 @@ Write `ins.json` (`schema: "ins/2"`) after `author_fill.py`:
 ## Validation and folded audit rows
 
 `validate_and_inspect.py` is the single validation and inspection pass. It
-checks mechanics (bar sums, syllables, grid, range, native format, abc2midi when
+checks mechanics (bar sums, syllables, grid, range, closed native format from
+`references/score_standards.md`, abc2midi when
 present, duration ceiling) and writes the compact `report.json`. It also prints
 and records the folded `audit` HARD rows from `assets/benchmark_profile.json`:
 duration within the owner limit with its 1.0 s margin, vocal maqam membership

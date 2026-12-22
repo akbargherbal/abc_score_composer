@@ -56,13 +56,19 @@ Targets (cap = stay at or under; goal = reach or exceed). Bands: `references/met
 ```
 
 - Section `id` is unique; `kind` is `intro`, `verse`, `chorus`, `interlude`,
-  `bridge`, `pre-chorus`, `outro`, `silence` (writes `% <kind>`). Section
-  `meter` emits `M:` at the boundary.
+  `bridge`, `pre-chorus`, `outro`, `silence`. `song.abc` comments use only the
+  native YuE2 labels `intro`, `verse`, `pre-chorus`, `chorus`, `bridge`,
+  `interlude`, `outro` (`silence` maps to `outro`; `instrumental` maps to
+  `interlude`); exact section ids stay in `song.report.json` and the validation
+  work copy. Unknown kinds fail `bad_section`. Section `meter` emits `M:` at
+  the boundary. See `references/score_standards.md`.
 - Bar `ch` is optional and unused by default. When written, it is a chord symbol
   **or a list** of `{"beat":0,"symbol":"Dm"}` / `[beat, symbol]` pairs for
-  mid-bar changes. Symbols are validated; each chord is emitted before the
-  event at its beat. A string is byte-identical to the old output. Intake
-  writes no `ch`.
+  mid-bar changes. Symbols use the 15 native YuE2 qualities: major (no suffix),
+  `m`, `dim`, `aug`, `7`, `maj7`, `m7`, `dim7`, `m7b5`, `sus4`, `sus2`, `6`,
+  `m6`, `7sus4`, `m(maj7)`; roots and slash basses may use `#`, `b`, `##` or
+  `bb`. `9`, `m9`, `maj9` and `5` are rejected. Each chord is emitted before
+  the event at its beat. Intake writes no `ch`.
 - `voc` / `ins`: note line or `rest` (whole-bar rest). `syl`: one token per sung
   group, required by `--strict` on vocal bars. `meter`: per-bar override, e.g.
   `"1/4"` in a 2/4 bridge; emits `[M:...]` there and back.
@@ -248,14 +254,14 @@ never shortens a note for a breath.
 | `bar_sum` | voice does not fill the bar | add/remove note or `r:<beats>` |
 | `syl_mismatch` | syllable count ≠ sung groups | split `@` range or change notes |
 | `no_syl` | `--strict` and a vocal bar lacks `syl` | add `syl` |
-| `bad_chord` | chord outside the grammar | use an accepted quality |
+| `bad_chord` | chord outside the native YuE2 grammar | use one of the 15 accepted qualities |
 | `range` | pitch outside vocal/instrument range | move octave or widen range |
 | `grid` | duration finer than 1/32 or off-grid | use ≥0.25 beats or `allow_1_32` |
 | `bad_motif` | unknown/cyclic motif or wrong field | fix the reference |
 | `bad_repeat` | bad `take` index or non-single-bar copy | fix indexes |
 | `bad_group`, `bad_tie` | malformed melisma / unresolved tie | fix parentheses / pitch |
-| `bad_meter` | malformed meter | use `N/D` |
-| `bad_section` | missing/duplicate/unknown id or cycle | fix ids |
+| `bad_meter` | malformed meter or denominator not a power of two <= 1024 | use `N/D`, for example `2/4` or `4/4` |
+| `bad_section` | missing/duplicate/unknown id, cycle or unknown kind | fix ids or use a native kind |
 | `literal_syl` | literal syllable with `--intake` | use `@line:a-b` or `--allow-literal-syl` |
 | `lyrics_unused`, `lyrics_partial`, `lyrics_extra`, `lyrics_total` | intake coverage fails | reference all lines once; match scan total |
 

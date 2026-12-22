@@ -34,8 +34,14 @@ Read `min`/`max` as the inclusive range; `value` as the exact threshold.
 ## Native stop bar (0.2.22)
 
 The compiler writes `song.abc` in the YuE2 native layout and appends a final
-full-bar rest (`Z|`) to both voices when the last bar is not already a rest.
-That bar is a **technical stop signal**, not music.
+pure full-bar rest (`Z|`) to both voices when the last musical bar is not
+already a pure full-bar rest. A last bar that is a rest carrying a chord (for
+example `"Dm"z32|` in `Vocal`) is not pure, so a separate `Z|` group is added.
+That bar is a **technical stop signal**, not music. Section comments use only
+the canonical labels listed in `references/score_standards.md`; exact section
+ids stay in `song.report.json` and the validation copy. `native_format_errors`
+checks the closed header, label, chord, duration, rest, tie and timeline rules
+of that reference.
 
 The inspector trims one trailing full-bar rest in both voices before measuring:
 it is excluded from `bars`, `rest_ratio`, `rest_ratio_sung`, `bars_with_vocal`,
