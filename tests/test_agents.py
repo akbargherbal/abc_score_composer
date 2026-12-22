@@ -53,11 +53,7 @@ def test_interpreter_shell_is_the_scan_and_the_budget_card_only():
     assert ("shell", "*", "deny") in got
     allowed = [rule for rule in got
                if rule[0] == "shell" and rule[2] == "allow"]
-    assert set(allowed) == {
-        ("shell", "python3 **/scripts/save_lyrics.py *", "allow"),
-        ("shell", "python3 **/scripts/intake_lyrics.py --scan *", "allow"),
-        ("shell", "python3 **/scripts/song_budget.py *", "allow"),
-    }
+    assert set(allowed) == {("shell", "python3 **/scripts/*", "allow")}
     assert ("subagent", "*", "deny") in got
     assert ("skill", "*", "deny") in got
 

@@ -476,14 +476,24 @@ def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict
                         f"{lid}: a melisma needs a non-empty list of degrees")
                     bad = True
                     break
-                pitches.append([x.strip() for x in item])
+                group = [x.strip() for x in item]
             elif isinstance(item, str) and item.strip():
-                pitches.append([item.strip()])
+                group = [item.strip()]
             else:
                 errors.append(
                     f"{lid}: each pitch is a degree string or a list of degrees")
                 bad = True
                 break
+            for degree in group:
+                if not re.match(r"^[#b]*[1-7][+\-]*$", degree):
+                    errors.append(
+                        f"{lid}: bad degree {degree!r}; use a degree such as "
+                        "1, b3, 5- or 5+ (the octave sign follows the number)")
+                    bad = True
+                    break
+            if bad:
+                break
+            pitches.append(group)
         if bad:
             continue
         intake_line = intake_lines.get(lid)

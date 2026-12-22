@@ -97,3 +97,10 @@ def test_sketch_prints_melody_data_without_cards_or_melody():
         with open(os.path.join(BASE, "SKILL.md"), encoding="utf-8") as f:
             skill = f.read()
         assert "craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer" in skill
+
+
+def test_second_voice_card_does_not_show_abc_cells():
+    p = run([TOOL, "show", "second_voice_character"])
+    assert p.returncode == 0, p.stderr
+    assert "degree:beats" in p.stdout
+    assert "c2cde2cdedc2D2E2" not in p.stdout

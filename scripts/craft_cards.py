@@ -31,9 +31,17 @@ def _when(card: dict) -> str:
 
 def render(card: dict) -> str:
     out = [f"CRAFT CARD {card['id']} — {card['name']} ({_when(card)})"]
-    for row in card.get("witness") or []:
-        label = f" [{row['label']}]" if row.get("label") else ""
-        out.append(f"  bar {row.get('bar', '?')}{label}: vocal {row.get('vocal', '-')} | ins {row.get('ins', '-')}")
+    if card.get("id") == "second_voice_character":
+        out.append(
+            "  witness: bars 36-39 are a four-bar instrumental interlude "
+            "while the vocal rests; the instrument phrase varies and "
+            "answers. Raw ABC evidence is omitted here because ins.json "
+            "cells use degree:beats tokens (for example 1:1 b3:.5) or "
+            "r:beats, never ABC note letters.")
+    else:
+        for row in card.get("witness") or []:
+            label = f" [{row['label']}]" if row.get("label") else ""
+            out.append(f"  bar {row.get('bar', '?')}{label}: vocal {row.get('vocal', '-')} | ins {row.get('ins', '-')}")
     out.append(f"  Notice: {card.get('notice', '')}")
     out.append(f"  What not to copy: {card.get('not_copy', '')}")
     out.append(f"  Question: {card.get('question', '')}")

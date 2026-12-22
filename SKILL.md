@@ -131,11 +131,12 @@ Every song lives in one folder. Run in order.
 
 5. Write the second voice, compile and inspect. Show the second-voice card:
    `python3 <skill>/scripts/craft_cards.py show second_voice_character`.
-   Write `ins.json` (`schema: "ins/2"`): `cells` (at least two, 1-8 bars) and
-   `sections` rules (`cell`, `on`: `all`, `instrumental`, `line_ends`,
-   `line_heads`, `none`, `vocal_gaps`; `density` 1–4; optional `rest_bars`;
-   `gap_min`/`gap_max` for `vocal_gaps`). `write_ins.py` checks maqam, bar
-   sums and outro rest; `--dry-run` previews placement. Run:
+   Write `ins.json` (`schema: "ins/2"`): `cells` (at least two, 1-8 bars
+   each) maps names to `degree:beats` strings (`1:1 b3:.5`) or `r:beats`
+   rests, never ABC letters; `sections` maps every skeleton section id to a
+   rule (`cell`, `on`: `all`, `instrumental`, `line_ends`, `line_heads`,
+   `none`, `vocal_gaps`; `density` 1–4; optional `rest_bars`, `gap_min`,
+   `gap_max`). `write_ins.py` checks maqam, bar sums and outro rest. Run:
 
    ```bash
    python3 <skill>/scripts/write_ins.py --song-dir <song-dir>
@@ -151,9 +152,8 @@ Every song lives in one folder. Run in order.
 
    `validate_and_inspect.py` writes compact `report.json` (leaps, observations,
    `bars`, `file_bars`, `style_audit`, `audit` HARD rows, `review_questions`).
-   Fix every mechanical error in the compact block: edit only the named data
-   file (`melody.json`, `ins.json` or `brief.json`) and rerun the named
-   command. Same error at most twice, then return one failure line to `song`
+   Fix each mechanical error: edit that data file and rerun that command.
+   Same error at most twice, then return a failure line to `song`
    and stop. `audit` HARD rows (duration, maqam, final tonic),
    `review_questions`, craft and style rows are report-only: never gates,
    never reopen a step. Do not re-edit notes to raise a numeric row. No report

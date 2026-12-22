@@ -3,9 +3,9 @@
 Branch: `release/0.3.25`
 Plan: `docs/PLAN_0.3.25.md`
 Base: `main` at `e234264`; baseline tag `pre-0.3.25`
-Last updated: 2026-12-22   Tests: targeted W3 160 passed, 16 subtests passed
-Last: W3 structured errors, bounded repair and hard stop
-Next: W4 live model acceptance (NVIDIA provider)
+Last updated: 2026-12-22   Tests: targeted W4 174 passed, 12 subtests passed
+Last: W4 runtime hardening committed; live acceptance still pending
+Next: W4 live acceptance decision (DeepSeek flash low: all bounds pass except reasoning-share)
 
 ## 0.3.25
 

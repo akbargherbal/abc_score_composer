@@ -682,3 +682,22 @@ class AuditTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def test_sections_writes_the_chosen_arrangement_draft():
+    with tempfile.TemporaryDirectory() as tmp:
+        song = make_song(tmp, ANTARA)
+        p = options_for(song)
+        assert p.returncode == 0, p.stdout + p.stderr
+        opts = load(os.path.join(song, "arrangement_options.json"))
+        chosen = next(o for o in opts["options"] if not o["requires_trade"])
+        p = run([ARRANGE, "sections", "--song-dir", song,
+                 "--form", chosen["form"], "--design", chosen["design"]])
+        assert p.returncode == 0, p.stdout + p.stderr
+        spec = load(os.path.join(song, "arrangement.json"))
+        assert [s["id"] for s in spec["sections"]] == [
+            s["id"] for s in chosen["sections"]]
+        assert spec["tempo"] == chosen["slowest_fit_bpm"]
+        assert spec["meter"] == opts["meter"]
+        p = run([ARRANGE, "apply", "--song-dir", song, "--engine", BASE])
+        assert p.returncode == 0, p.stdout + p.stderr

@@ -255,7 +255,8 @@ def _blocks_with_line_bars(blocks, scan_lines, desired_by_kind, mode):
                 lid = row["id"]
                 floor = floors.get(lid, 0)
                 line_bars[lid] = (max(desired, floor)
-                                  if mode == "no_trade" else desired)
+                                  if mode == "no_trade"
+                                  else min(desired, floor) if floor else desired)
             item["line_bars"] = line_bars
             item["_syllables"] = {
                 row["id"]: len(row.get("syllables") or [])
@@ -429,6 +430,7 @@ def cmd_options(a):
                         lid: int(bars2)
                         for sec in sections if sec.get("lines")
                         for lid, bars2 in (sec.get("line_bars") or {}).items()
+                        if int(bars2) < int(floors.get(lid, bars2))
                     },
                     "cost": {"beats_per_syllable": trade_cost},
                     "line_costs": cut_lines,
@@ -570,6 +572,49 @@ def cmd_options(a):
                  opt.get("breath_bars", 0), opt["seconds_at_slowest"],
                  opt.get("ceiling_use_pct", "?"),
                  "yes" if opt["requires_trade"] else "no"))
+
+
+def cmd_sections(a):
+    """Print the compact arrangement draft for one chosen option."""
+    sd = a.song_dir
+    path = os.path.join(sd, "arrangement_options.json")
+    spec = load_json(path)
+    if not isinstance(spec, dict) or not isinstance(spec.get("options"), list):
+        sys.exit("[arrange] cannot read options from %s; rerun arrange.py "
+                 "options first" % path)
+    matches = [o for o in spec["options"]
+               if o.get("form") == a.form and o.get("design") == a.design
+               and (not a.mode or o.get("mode") == a.mode)]
+    if not matches:
+        choices = ", ".join("%s/%s" % (o.get("form"), o.get("design"))
+                            for o in spec["options"])
+        sys.exit("[arrange] no option %s/%s; choose one of: %s"
+                 % (a.form, a.design, choices))
+    opt = matches[0]
+    out = {
+        "meter": spec.get("meter"),
+        "tempo": opt.get("slowest_fit_bpm"),
+        "tempo_min": spec.get("tempo_min"),
+        "tempo_max": spec.get("tempo_max"),
+        "step": spec.get("step"),
+        "max_seconds": spec.get("max_seconds"),
+        "sections": opt.get("sections") or [],
+    }
+    if opt.get("requires_trade"):
+        sl = opt.get("shorter_line") or {}
+        trade = dict(sl.get("trade") or {})
+        out["trade"] = {
+            "kind": "shorter_line",
+            "reason": "Shorter lines chosen from the fit table to fit the owner ceiling.",
+            "line_bars": trade.get("line_bars") or {},
+            "cost": trade.get("cost") or {},
+        }
+    target = a.write or os.path.join(sd, "arrangement.json")
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print("[arrange] wrote %s: %s/%s, tempo %s, %d section(s)"
+          % (target, a.form, a.design, out["tempo"], len(out["sections"])))
 
 
 def _record_tempo(brief, tempo, tempo_min, tempo_max, limit):
@@ -950,6 +995,15 @@ def main():
                    help="share of the hard ceiling the options may use "
                         "(default 1.0, the owner maximum)")
     s.set_defaults(fn=cmd_options)
+    sec = sub.add_parser("sections")
+    sec.add_argument("--song-dir", required=True)
+    sec.add_argument("--form", required=True)
+    sec.add_argument("--design", required=True)
+    sec.add_argument("--mode", default=None,
+                     choices=("no_trade", "trade"))
+    sec.add_argument("--write", default=None,
+                     help="write the chosen arrangement draft to this path")
+    sec.set_defaults(fn=cmd_sections)
     p = sub.add_parser("apply")
     p.add_argument("--song-dir", required=True)
     p.add_argument("--engine", required=True)

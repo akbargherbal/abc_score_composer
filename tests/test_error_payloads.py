@@ -122,3 +122,40 @@ def test_package_failure_writes_no_zip_or_tmp_and_prints_block(tmp_path):
     assert not os.path.exists(out + ".tmp")
     block_has_fields(p.stderr)
     assert "package_out.py" in p.stderr.splitlines()[-1]
+
+
+def test_write_ins_reports_multiple_cell_errors_in_one_block(tmp_path):
+    got = build_pipeline(str(tmp_path))
+    root = got["song"]
+    spec = load(os.path.join(root, "ins.json"))
+    names = list(spec["cells"])
+    spec["cells"][names[0]] = ["z1"]
+    spec["cells"][names[1]] = ["z2"]
+    with open(os.path.join(root, "ins.json"), "w", encoding="utf-8") as f:
+        json.dump(spec, f)
+    p = run([os.path.join(SCRIPTS, "write_ins.py"), "--song-dir", root])
+    assert p.returncode != 0
+    block_has_fields(p.stderr)
+    assert names[0] in p.stderr and names[1] in p.stderr
+    assert p.stderr.count("needs degree:beats") >= 2
+
+
+def test_author_fill_rejects_octave_prefix_before_writing(tmp_path):
+    got = build_pipeline(str(tmp_path))
+    root = got["song"]
+    melody = load(os.path.join(root, "melody.json"))
+    first = next(iter(melody["lines"]))
+    melody["lines"][first]["pitches"][0] = "+1"
+    bad = os.path.join(root, "bad_melody.json")
+    with open(bad, "w", encoding="utf-8") as f:
+        json.dump(melody, f)
+    out = os.path.join(root, "bad_fill.json")
+    p = run([os.path.join(SCRIPTS, "author_fill.py"),
+             "--skeleton", os.path.join(root, "blueprint_skeleton.json"),
+             "--melody", bad,
+             "--intake", os.path.join(root, "intake.json"),
+             "--out", out])
+    assert p.returncode != 0
+    assert not os.path.exists(out)
+    assert "bad degree '+1'" in p.stderr
+    block_has_fields(p.stderr)

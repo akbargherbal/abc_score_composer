@@ -586,6 +586,113 @@ def validate_spec(spec, sk, maqam, meter_beats, fill=None):
     return resolved
 
 
+def collect_spec_errors(spec, sk, maqam, meter_beats):
+    """Collect up to five independent ins.json errors for one repair pass."""
+    errors: list[str] = []
+
+    def add(msg: str) -> None:
+        if len(errors) < 5:
+            errors.append(msg)
+
+    if not isinstance(spec, dict):
+        return ["ins.json must be a JSON object"]
+    schema = spec.get("schema")
+    if schema == "ins/1":
+        add("ins/1 is no longer accepted; migrate to schema 'ins/2': put "
+            "each named cell in a 'cells' map (at least two cells) and use "
+            "that cell name in every section rule")
+    elif schema != "ins/2":
+        add("ins.json schema must be 'ins/2', got %r" % schema)
+    unknown_top = sorted(set(spec) - {"schema", "cells", "sections"})
+    if unknown_top:
+        add("ins.json has unknown top-level key(s): %s; accepted: schema, "
+            "cells, sections" % ", ".join(unknown_top))
+    raw_cells = spec.get("cells")
+    if not isinstance(raw_cells, dict) or len(raw_cells) < 2:
+        add("ins/2 needs a 'cells' object with at least two named cells")
+    else:
+        for name, value in raw_cells.items():
+            if not isinstance(name, str) or not name.strip():
+                add("cell names must be non-empty strings")
+                continue
+            try:
+                parse_cell(value, name, maqam, meter_beats)
+            except InsError as exc:
+                add(str(exc))
+            if len(errors) >= 5:
+                break
+    smap = spec.get("sections")
+    if not isinstance(smap, dict):
+        add("ins.json needs a 'sections' object with one entry per "
+            "skeleton section")
+    else:
+        known = [s.get("id") for s in sk.get("sections") or []]
+        for sid in known:
+            if sid not in smap:
+                add("ins.json is missing a choice for section %r; add its "
+                    "cell, on and density" % sid)
+        extra = sorted(set(smap) - set(known))
+        if extra:
+            add("ins.json names unknown section(s): %s; skeleton sections "
+                "are %s" % (", ".join(extra),
+                            ", ".join(str(x) for x in known)))
+        cell_names = (sorted(raw_cells) if isinstance(raw_cells, dict)
+                      else [])
+        for sid in known:
+            if sid not in smap or len(errors) >= 5:
+                continue
+            try:
+                rules = section_rules(smap[sid], sid)
+            except InsError as exc:
+                add(str(exc))
+                continue
+            for rule in rules:
+                if len(errors) >= 5:
+                    break
+                unknown = sorted(set(rule) - {
+                    "cell", "on", "density", "rest_bars", "gap_min", "gap_max"})
+                if unknown:
+                    add("section %r rule has unknown key(s): %s; accepted "
+                        "keys: cell, on, density, rest_bars, gap_min, gap_max"
+                        % (sid, ", ".join(unknown)))
+                if "cell" not in rule:
+                    add("section %r rule is missing 'cell'" % sid)
+                elif rule["cell"] not in cell_names:
+                    add("section %r cell %r is unknown; named cells: %s"
+                        % (sid, rule["cell"], ", ".join(cell_names)))
+                allowed_on = ("all", "instrumental", "line_ends",
+                              "line_heads", "none", "vocal_gaps")
+                if "on" not in rule:
+                    add("section %r rule is missing 'on'; accepted: %s"
+                        % (sid, ", ".join(allowed_on)))
+                elif rule["on"] not in allowed_on:
+                    add("section %r: unknown 'on' %r; accepted: %s"
+                        % (sid, rule["on"], ", ".join(allowed_on)))
+                if "density" not in rule:
+                    add("section %r rule is missing 'density'" % sid)
+                else:
+                    density = rule["density"]
+                    if (isinstance(density, bool)
+                            or not isinstance(density, int)
+                            or not 1 <= density <= 4):
+                        add("section %r density must be an integer 1-4" % sid)
+                if (rule.get("gap_min") is not None
+                        or rule.get("gap_max") is not None):
+                    if rule.get("on") != "vocal_gaps":
+                        add("section %r gap_min/gap_max are only accepted "
+                            "with on 'vocal_gaps'" % sid)
+                    else:
+                        for key in ("gap_min", "gap_max"):
+                            try:
+                                _gap_bound(rule, key, sid)
+                            except InsError as exc:
+                                add(str(exc))
+                rest_bars = rule.get("rest_bars")
+                if rest_bars is not None and not isinstance(rest_bars, list):
+                    add("section %r rest_bars must be a list" % sid)
+    return errors[:5]
+
+
 def _ins_error(message: str, song_dir: str, where: str = "ins.json",
                tag: str = "ins",
                expected: str = "valid ins/2 cells and section rules") -> int:
@@ -643,8 +750,11 @@ def main():
         if m not in MAQAM:
             raise InsError("unknown maqam %s" % m)
         meter = str(brief["parameters"].get("meter") or "4/4")
-        resolved = validate_spec(spec, sk, m, bar_beats(parse_meter(meter)),
-                                 fill=fill)
+        meter_beats = bar_beats(parse_meter(meter))
+        early = collect_spec_errors(spec, sk, m, meter_beats)
+        if early:
+            return _ins_error("; ".join(early), sd)
+        resolved = validate_spec(spec, sk, m, meter_beats, fill=fill)
     except InsError as exc:
         return _ins_error(str(exc), sd)
     except (OSError, json.JSONDecodeError, KeyError) as exc:

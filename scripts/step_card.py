@@ -26,8 +26,9 @@ MAX_CHARS = 3500
 
 CARDS = {
     "brief": """BRIEF CARD (interpreter writes brief.json)
-First run save_lyrics.py, intake_lyrics.py --scan, song_budget.py. Copy the
-budget's ceiling_seconds, natural_seconds and bar_budget. Write brief.json:
+Read <song-dir>/input.txt once. Run save_lyrics.py, intake_lyrics.py --scan,
+song_budget.py. Copy the budget's ceiling_seconds, natural_seconds and
+bar_budget. Write brief.json:
 {
   "schema": "brief/1",
   "mode": "delivery",
@@ -35,7 +36,10 @@ budget's ceiling_seconds, natural_seconds and bar_budget. Write brief.json:
   "duration": {"ceiling_seconds": 300, "natural_seconds": 240, "bar_budget": 90},
   "assumed": ["maqam"],
   "assumptions": [{"field": "maqam", "value": "kurd", "why": "style names Kurd"}],
-  "lines": [{"id": "B1", "role": "spine", "text": "first line"}],
+  "lines": [
+    {"id": "B1", "role": "spine", "text": "first lyric line"},
+    {"id": "B2", "role": "example", "text": "one key line"}
+  ],
   "spine": "one sentence the song cannot spend",
   "style_terms": [{"term": "tender", "status": "adapted", "target": "ins_under_vocal", "why": "oud answers voice"}],
   "targets": {},
@@ -44,13 +48,30 @@ budget's ceiling_seconds, natural_seconds and bar_budget. Write brief.json:
 }
 REQUIRED: schema=brief/1; mode delivery|full_review; parameters has exactly
 key, maqam, meter, tempo (never metre); duration has ceiling_seconds,
-natural_seconds, bar_budget; lines non-empty with ids B1..Bn in order, roles
-spine|exclusion|example, at least one spine; spine non-empty; style_terms names
-every style phrase with term (or terms), status kept|adapted|scheduled|dropped,
-target, where, why, replaced_by; assumed fields all appear in assumptions with
-field, value, why; max_seconds <= ceiling_seconds.
-ERRORS: [brief] line N: id must be B1; missing style term; assumed has no reason;
-duration ceiling does not match budget.json.
+natural_seconds, bar_budget (optional min_seconds/max_seconds); lines is a
+SHORT list of key lyric anchors in order (usually B1 spine plus 1-4
+exclusion/example lines, NOT every lyric line), with ids exactly B1..Bn
+(never intro.L1 or scan ids), roles spine|exclusion|example, at least one
+spine; spine non-empty; style_terms names every style phrase with term (or
+terms),
+status kept|adapted|scheduled|dropped, target, where, why, replaced_by.
+target, when present, MUST be one of: melisma, chorus_lift, call_response,
+ins_under_vocal. Leave targets as {} in normal delivery; never invent numbers
+for the four observation-only keys. If you add one, it must be ONE number in
+range: melisma 1.0-6.0, chorus_lift 0.0-12.0, call_response 0.0-1.0,
+ins_under_vocal 0.0-1.0 (never a min/max object). Split style.txt on commas and
+include every phrase exactly as written (never omit or rewrite one). Group
+the phrases into AT MOST 8 style_terms rows using "terms" lists of exact
+phrases (for example
+{"terms":["Mood: heroic","stoic pride","fierce resolve"],"status":"adapted",
+"why":"..."}); never write one row per phrase. kept needs target; adapted needs why;
+scheduled needs where
+and why; dropped needs why and replaced_by; every row needs where or why.
+assumed fields all appear in assumptions with field, value, why; max_seconds
+<= ceiling_seconds.
+ERRORS: [brief] line N: id must be B1; missing style term; target is not a
+target key; targets.X must be a number; assumed has no reason; duration
+ceiling does not match budget.json.
 NEXT: python3 <skill>/scripts/paper.py check-brief <song-dir>
   --require-parameters --require-duration --require-style
 """,
@@ -58,7 +79,9 @@ NEXT: python3 <skill>/scripts/paper.py check-brief <song-dir>
 Run arrange.py options --song-dir D --tempo-min MIN --tempo-max MAX
 --max-seconds MAX (add --meter 2/4 or 4/4 if the brief lacks one). It writes
 arrangement_options.json and picks nothing. Choose from the fit table, then
-write arrangement.json:
+run `arrange.py sections --song-dir D --form FORM --design DESIGN`; it writes
+`D/arrangement.json` for that option (optional `--write PATH` overrides the
+path). Edit only tempo or a trade reason. The required shape is:
 {
   "meter": "2/4",
   "tempo": 80,
@@ -85,53 +108,70 @@ NEXT: python3 <skill>/scripts/arrange.py apply --song-dir D --engine <skill>
 """,
     "melody": """MELODY CARD (composer writes melody.json)
 Run sketch_melody.py --song-dir D for the compact options card; show the
-melody craft cards once. Write melody.json (schema melody/2):
+melody craft cards once. Each line has bar boxes (syllables per bar). Every
+bar in a rhythm cell needs one duration per sung pitch group in that bar;
+its non-rest durations MUST equal that line's box, and sum to the meter beats
+(2/4 = 2 beats; 4/4 = 4). Reuse one cell for lines with the same box; you do
+not need a unique cell per line. Write melody.json (schema melody/2):
 {
   "schema": "melody/2",
   "rhythm_cells": {
-    "half_line": "3/4 3/4 1/2 | 3/4 3/4 1/2",
-    "breath_line": "1 1/2 1/2 1 | 1/2 1/2 r:1"
+    "line_9": "1 1 | 1/2 1/2 1 | 1 1 | 1 1",
+    "line_10": "1 1 | 1/2 1/2 1 | 1/2 1/2 1 | 1 1"
   },
   "lines": {
-    "verse_1.L1": {"rhythm": "half_line", "pitches": ["1", "2", "b3", "2", "1", "5-"]},
-    "verse_1.L2": {"rhythm": "breath_line", "pitches": ["5-", "4", ["3", "2"], "1"]}
+    "verse_1.L1": {"rhythm": "line_9",
+      "pitches": ["1","2","3","2","1","7-","1","2","3"]},
+    "verse_1.L2": {"rhythm": "line_10",
+      "pitches": ["5","4",["3","2"],"3","2","1","2","3","4","5"]}
   }
 }
-FIELDS: schema=melody/2; rhythm_cells name -> string with one duration per sung
-pitch group, bars split by |, rests as r:<beats>; each bar sums to the meter;
-lines maps every line id to rhythm (cell name) and pitches (one pitch per
-scanned syllable; nested list is a melisma; more melisma pitches than
-quarter-beat units fails). Degrees come from the maqam table; no A/B/C labels,
-no default note length, breath or ending. Write rests explicitly.
+(replace degrees with your maqam; a nested list is one melisma; octave marks
+go after the number: 5- down, 5+ up, never -5 or +5)
+FIELDS: schema=melody/2; rhythm_cells name -> cell string with bars split by
+| and rests as r:<beats>; lines maps every line id to rhythm (cell name) and
+pitches (one pitch per scanned syllable). Write rests explicitly. No A/B/C
+labels, default length, breath or ending.
 Then run author_fill.py --skeleton D/blueprint_skeleton.json --melody
 D/melody.json --intake D/intake.json --out D/fill.json.
 ERRORS: [bad_fill] duration mismatch (line, bar, expected vs actual); unknown
-line id; bar sum wrong; pitch count mismatch; melisma too long.
+line id; bar sum wrong; pitch count mismatch; syllable group count mismatch;
+melisma too long.
 NEXT: fix melody.json and rerun author_fill.py.
 """,
     "second_voice": """SECOND VOICE CARD (composer writes ins.json)
-Show the second-voice craft card once. Write ins.json (schema ins/2):
+Show the second-voice craft card once. Write ins.json (schema ins/2). Every
+cell token is degree:beats (for example 1:1 or 5:.5) or r:beats for a rest;
+every bar sums to the meter (2/4 = 2 beats; 4/4 = 4):
 {
   "schema": "ins/2",
   "cells": {
-    "answer": "5- 4 | 3 2",
-    "turn": "1 2 | b3 2"
+    "answer": "5:1 1:1 | 5:1 1:1",
+    "turn": "1:1 5:1 | 1:1 5:1"
   },
   "sections": {
     "verse_1": {"cell": "answer", "on": "line_ends", "density": 2, "rest_bars": 1},
     "interlude_1": {"cell": "turn", "on": "all", "density": 3},
-    "chorus_1": {"cell": "answer", "on": "vocal_gaps", "density": 2, "gap_min": 1, "gap_max": 3}
+    "chorus_1": {"cell": "answer", "on": "line_ends", "density": 2},
+    "outro": {"cell": "turn", "on": "none"}
   }
 }
-FIELDS: schema=ins/2; cells map name -> bar string, at least two cells, each 1
-to 8 bars; sections map skeleton section id -> rule (or list of rules), each
-with cell, on all|instrumental|line_ends|line_heads|none|vocal_gaps, density
-1-4, optional rest_bars, optional gap_min/gap_max beats for vocal_gaps; on
-vocal_gaps answers only inside an explicit vocal rest span and never over a
-sung syllable; each rule names a cell; bar sums match the meter; pitch spelling
-follows the maqam; the outro leaves its final rest.
+FIELDS: schema=ins/2; cells map name -> 1 to 8 bar strings separated by |,
+at least two cells; each cell token is <degree>:<beats> or r:<beats>
+('rest' is not a cell token; never write ABC note letters such as cDEFG or
+copy the ABC snippets shown in the craft card); bars sum to the meter.
+sections maps EVERY
+skeleton section id -> rule or list of rules, each with cell (a named cell),
+on all|instrumental|line_ends|line_heads|none|vocal_gaps, density 1-4,
+optional rest_bars (1-based bars), optional gap_min/gap_max beats for
+vocal_gaps. Use on "vocal_gaps" ONLY when the melody has explicit r:<beats>
+rest spans; otherwise use line_ends or line_heads. A vocal_gaps cell is one
+bar no longer than the gap and never covers a sung syllable. Degrees must be
+in the maqam. The outro's last bar must be a rest: put its final bar in
+rest_bars (for example "rest_bars": [<last>]) or use "on": "none".
 Run write_ins.py --song-dir D.
-ERRORS: unknown cell; unknown section; bad on; bar sum; maqam; outro rest.
+ERRORS: unknown cell; unknown section; missing section; bad on; bar sum;
+token needs degree:beats; maqam; outro rest.
 NEXT: fix ins.json and rerun write_ins.py --song-dir D.
 """,
     "validate": """VALIDATE CARD (compile, inspect and repair)

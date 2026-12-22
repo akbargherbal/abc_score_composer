@@ -11,13 +11,15 @@ not pre-fill ``melody.json``, prints no craft cards and chooses no contour.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import re
 import sys
+from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from abc_common import bounded_cli  # noqa: E402
+from abc_common import OUTPUT_LIMIT  # noqa: E402
 
 MAQAM = {
     "kurd": ["1", "b2", "b3", "4", "5", "b6", "b7"],
@@ -58,7 +60,7 @@ def line_boxes(skeleton):
     return boxes
 
 
-def main():
+def _full_main():
     ap = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -66,6 +68,8 @@ def main():
     ap.add_argument("--maqam", default=None)
     ap.add_argument("--seeds", action="store_true",
                     help="print up to two labeled major-like phrase seeds")
+    ap.add_argument("--part", type=int, choices=(1, 2), default=None,
+                    help="print only half the song lines (1 or 2)")
     a = ap.parse_args()
     sd = a.song_dir
     paths = {name: os.path.join(sd, name) for name in (
@@ -87,6 +91,21 @@ def main():
         sys.exit("[melody] unknown maqam %s; options: %s"
                  % (maqam, ", ".join(sorted(MAQAM))))
     boxes = line_boxes(skeleton)
+    all_lines = list(scan.get("lines") or [])
+    if a.part is None:
+        lines_view = all_lines
+        part_label = ""
+    else:
+        half = (len(all_lines) + 1) // 2
+        lines_view = (all_lines[:half] if a.part == 1
+                      else all_lines[half:])
+        part_label = " PART %d/2 (%d line(s): %s..%s)" % (
+            a.part, len(lines_view),
+            lines_view[0].get("id") if lines_view else "-",
+            lines_view[-1].get("id") if lines_view else "-")
+    if a.part is not None:
+        print("[melody] part %d of 2: write ONLY these line ids this pass; "
+              "do not invent the other half." % a.part)
     print("[melody] options only: no melody.json written. Write schema "
           "melody/2 yourself.")
     print("maqam %s: degrees %s (use + or - for higher/lower octave)"
@@ -137,10 +156,20 @@ def main():
             plan_lines = built.get("lines") or {}
         except Exception:
             plan_lines = {}
+    print("all line boxes (syllables per bar; reuse cells across equal boxes):%s"
+          % part_label)
+    for line in lines_view:
+        lid = line.get("id")
+        info = boxes.get(lid) or {}
+        counts = info.get("bars") or []
+        n = len(line.get("syllables") or [])
+        print("  %-14s %2d syl  %d bar(s)  %s"
+              % (lid, n, len(counts),
+                 " | ".join(str(x) for x in counts) if counts else "-"))
     print("line boxes and breath opportunities (advice only; write rests "
           "explicitly with r:<beats> where the words need them):")
     seen_text = {}
-    for line in scan.get("lines") or []:
+    for line in lines_view:
         lid = line.get("id")
         info = boxes.get(lid) or {"section": line.get("section"),
                                   "kind": None, "bars": []}
@@ -242,8 +271,37 @@ def main():
           "fix.")
 
 
-main = bounded_cli(main, "blueprint_skeleton.json / rerun without --seeds for the compact card")
+def main():
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = _full_main()
+    text = buf.getvalue()
+    if len(text) <= OUTPUT_LIMIT:
+        sys.stdout.write(text)
+        return rc
+    marker = "line boxes and breath opportunities"
+    at = text.find(marker)
+    prefix = text[:at].rstrip() if at > 0 else text[:OUTPUT_LIMIT // 2]
+    seeds = [line for line in text.splitlines()
+             if line.startswith("[seeds]") or line.startswith("  seed ")]
+    compact = prefix + "\n"
+    compact += ("weights: H/L by syllable (memory only; not a target); word "
+                "ends and breath advice: use the boxes above\n")
+    compact += ("all line boxes above are complete; do not read "
+                "blueprint_skeleton.json\n")
+    if seeds:
+        compact += "\n".join(seeds) + "\n"
+    compact += ("Write melody.json with one pitch per syllable and one named "
+                "rhythm cell per line; missing choices stop author_fill.py "
+                "with a named fix.\n")
+    if len(compact) <= OUTPUT_LIMIT:
+        sys.stdout.write(compact)
+    else:
+        marker_text = ("\n[truncated; full: blueprint_skeleton.json]\n")
+        keep = OUTPUT_LIMIT - len(marker_text) - 8
+        sys.stdout.write(compact[:keep] + marker_text)
+    return rc
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

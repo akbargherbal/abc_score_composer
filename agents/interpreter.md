@@ -13,19 +13,52 @@ permissions:
     resource: ".opencode/**"
     effect: deny
   - action: edit
+    resource: "**/.opencode/**"
+    effect: deny
+  - action: edit
     resource: ".opencode/skills/**"
+    effect: deny
+  - action: edit
+    resource: "**/input.txt"
+    effect: deny
+  - action: edit
+    resource: "**/lyrics.txt"
+    effect: deny
+  - action: edit
+    resource: "**/lyrics_working.txt"
+    effect: deny
+  - action: edit
+    resource: "**/source.json"
+    effect: deny
+  - action: edit
+    resource: "**/lyrics_scan.json"
+    effect: deny
+  - action: edit
+    resource: "**/budget.json"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: ".opencode/**"
+    effect: deny
+  - action: read
+    resource: "**/.opencode/**"
+    effect: deny
+  - action: read
+    resource: "**/lyrics_scan.json"
+    effect: deny
+  - action: read
+    resource: "**/intake.json"
+    effect: deny
+  - action: read
+    resource: "**/lyrics_working.txt"
     effect: deny
   - action: shell
     resource: "*"
     effect: deny
   - action: shell
-    resource: "python3 **/scripts/save_lyrics.py *"
-    effect: allow
-  - action: shell
-    resource: "python3 **/scripts/intake_lyrics.py --scan *"
-    effect: allow
-  - action: shell
-    resource: "python3 **/scripts/song_budget.py *"
+    resource: "python3 **/scripts/*"
     effect: allow
   - action: skill
     resource: "*"
@@ -44,15 +77,36 @@ usually is.
 
 ## What you read and write
 
-Read `<song-dir>/input.txt`, the owner's paste, verbatim. Run
-`save_lyrics.py` before anything else; it saves the lyric bytes, tags and
-performance cues into `lyrics.txt`, writes `source.json` with the sha256, and
-makes the working copy. Never type, retype or edit `lyrics.txt`; the composer
-edits only `lyrics_working.txt`.
+The song prompt gives `Song folder:` and `Skill folder:`. Use those paths
+directly; do not search the workspace and do not read `references/` or
+`scripts/`. If the skill path is not in the prompt, it is
+`<song-dir>/../../.opencode/skills/abc-score-writer`. Read
+`<song-dir>/input.txt` and run `python3 <skill>/scripts/step_card.py brief`
+together in your first turn; that card is the schema contract for
+`brief.json`. The only shell commands you may run are `save_lyrics.py`,
+`intake_lyrics.py --scan`, `song_budget.py` and `step_card.py`; chain the
+three source commands into ONE shell call so you do not loop on the budget:
 
 ```bash
-python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt
+python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt && \
+python3 <skill>/scripts/intake_lyrics.py --scan <song-dir>/lyrics.txt -o <song-dir>/lyrics_scan.json && \
+python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt --scan <song-dir>/lyrics_scan.json --tempo <owner-min> --meter 2/4 --max-seconds <owner-max> --tempo-min <owner-min> --tempo-max <owner-max> --step 1 --out <song-dir>/budget.json
 ```
+
+Choose 2/4 unless the owner explicitly names 4/4; do not try other meters.
+Run the budget command once. If it exits 2 and names a slower fitting tempo,
+rerun it once at that named tempo, then stop changing the tempo. Do not run
+`ls`, `cat`, `json.tool` or one-liners. Reads of `lyrics_scan.json` and
+`intake.json` are blocked; the scan and budget summaries are already on
+stdout, and the words are in `lyrics.txt`. Do not run the brief gate
+yourself; song runs it after you return. `save_lyrics.py` saves the lyric
+bytes, tags and performance cues into `lyrics.txt`, writes `source.json` with
+the sha256, and makes the working copy. It writes a draft `style.txt` that may
+include the owner's request lines; replace `style.txt` with ONLY the style
+words (drop `@...` mentions, request lines and BPM/ceiling lines) before
+writing `brief.json`, then copy the recommended tempo and ceiling into the
+brief. Never type, retype or edit `lyrics.txt`; the composer edits only
+`lyrics_working.txt`.
 
 The paste puts a style block before a `---` line and the lyrics after it. If
 the separator is missing or unclear, `save_lyrics.py` stops and names
@@ -62,9 +116,9 @@ not guess and never paraphrase.
 Write these files in the same folder:
 
 - `lyrics.txt` and `source.json`: written only by `save_lyrics.py`.
-- `style.txt`: the style part, split out from the paste. It is an audit copy
-  only; the composer never reads it.
-- `budget.json`: the length card's record.
+- `style.txt`: replace the draft with only the style words (no @mention or
+  request lines). It is an audit copy only; the composer never reads it.
+- `budget.json`: the length card's record (written by `song_budget.py`).
 - `brief.json`: the brief, in the exact schema below.
 
 ## The unattended rule
@@ -169,16 +223,30 @@ Rules:
 - `ceiling_seconds` is the card's owner ceiling, `natural_seconds` its natural
   length, `bar_budget` its bars. The lyric reference window is informational.
   `arrange.py options`/`apply` accept the same owner maximum and the model
-  records any shorter-line trade explicitly with `line_bars` and cost (see
-  `references/arrangement.md`).
+  records any shorter-line trade explicitly with `line_bars` and cost.
 - `max_seconds` must not exceed `ceiling_seconds`; `min_seconds` is smaller
   than `max_seconds`. If an exceptional longer ceiling is unavoidable, record
   why in `duration.allow_long` and put the price in `style_decisions`.
-- `lines` is non-empty. Ids are `B1..Bn` in order. Roles are `spine`,
-  `exclusion` or `example`. At least one line is `spine`. `text` is not empty.
-  Any anchored line id in `lines` or `spine` must exist in `lyrics_scan.json`.
-- `style_terms` is the ledger. Every style word ends `kept`, `adapted`,
-  `scheduled` or `dropped`, and every row has a non-empty `where` or `why`.
+- `lines` is a short non-empty list of key lyric anchors in order, not every
+  lyric line: usually `B1` for the spine and 1-4 more `exclusion` or `example`
+  lines (2-5 entries total). Ids MUST be exactly `B1`, `B2`, ..., `Bn` (never
+  scan ids like `intro.L1`). Roles are `spine`, `exclusion` or `example`. At
+  least one line is `spine`. `text` is a short quote or gloss of that lyric
+  anchor and is not empty. Any anchored line id in `lines` or `spine` must
+  exist in `lyrics_scan.json`.
+- `style_terms` is the ledger. Split `style.txt` on commas and include every
+  phrase exactly as written, trimming only surrounding spaces. Group the
+  phrases into AT MOST 8 rows using `terms` lists of exact phrases (for
+  example
+  `{"terms": ["Mood: heroic", "stoic pride", "fierce resolve"], "status": "adapted", "why": "..."}`),
+  never one row per phrase; never omit or rewrite a phrase (keep
+  `Mood: heroic`, never shorten it to `heroic` or `Mood`).
+  Every style word ends `kept`, `adapted`, `scheduled` or `dropped`, and every
+  row has a non-empty `where` or `why`. A `target`, when present, MUST be
+  exactly one of `melisma`, `chorus_lift`, `call_response` or
+  `ins_under_vocal` (never a made-up key like `form`). `kept` needs a target;
+  `adapted` needs a reason; `scheduled` needs where and why; `dropped` needs
+  why and `replaced_by`.
   `kept` names a target key; for the four observation-only behavior keys a
   number in `targets` is optional. `adapted` names a reason and may name a
   target (without one, the reason says what is delivered instead); `scheduled`
@@ -190,14 +258,16 @@ Rules:
   electric oud in the ledger as `kept` targets or `scheduled` rows: the
   composer reads this ledger when choosing the arrangement sections from
   `arrangement_options.json` (for example scheduling the band in a named
-  section). The four behavior keys in `style_targets.md` are observation-only:
-  a `kept` row may name one without a number, and no target is required.
+  section). The four behavior keys above are observation-only: a `kept` row
+  may name one without a number, and no target is required.
 - `spine` is one sentence: the thing the negotiation cannot spend. Everything
   else in the style is currency.
-- `targets` may be empty; it uses the keys and ranges in
-  `references/style_targets.md`. The four behavior keys are observation-only:
-  a supplied number is measured and printed as an observation, never a
-  pass/below verdict or a default.
+- Leave `targets` as `{}` in a normal delivery brief; do not invent numbers
+  for the four observation-only keys. If you add one, it maps a target key to
+  ONE number, never a `min`/`max` object, within its table range: `melisma`
+  1.0-6.0, `chorus_lift` 0.0-12.0, `call_response` 0.0-1.0,
+  `ins_under_vocal` 0.0-1.0. A supplied number is measured and printed as an
+  observation, never a pass/below verdict or a default.
 - `waivers` is an optional note for full review, naming a craft test or target
   the words cannot carry and the reason. Craft rows and targets are reports;
   no waiver is needed to package. A target waiver must name a target in

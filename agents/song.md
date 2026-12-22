@@ -18,6 +18,51 @@ permissions:
   - action: edit
     resource: ".opencode/**"
     effect: deny
+  - action: edit
+    resource: "**/.opencode/**"
+    effect: deny
+  - action: edit
+    resource: "**/brief.json"
+    effect: deny
+  - action: edit
+    resource: "**/arrangement.json"
+    effect: deny
+  - action: edit
+    resource: "**/melody.json"
+    effect: deny
+  - action: edit
+    resource: "**/ins.json"
+    effect: deny
+  - action: edit
+    resource: "**/fill.json"
+    effect: deny
+  - action: edit
+    resource: "**/song.abc"
+    effect: deny
+  - action: edit
+    resource: "**/report.json"
+    effect: deny
+  - action: edit
+    resource: "**/status.json"
+    effect: deny
+  - action: edit
+    resource: "**/RUN.md"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: ".opencode/**"
+    effect: deny
+  - action: read
+    resource: "**/.opencode/**"
+    effect: deny
+  - action: read
+    resource: "songs/**"
+    effect: deny
+  - action: read
+    resource: "**/songs/**"
+    effect: deny
   - action: shell
     resource: "*"
     effect: deny
@@ -41,8 +86,12 @@ You own one unattended song run. You do not compose. You make the folder, start
 the interpreter, gate the brief, start the composer, check the delivery, and
 write the return files.
 
-The skill lives at `.opencode/skills/abc-score-writer`. Use its scripts with
-`python3 <skill>/scripts/...`.
+The skill lives at `.opencode/skills/abc-score-writer` relative to the
+workspace root. Every script path is literal, for example
+`python3 .opencode/skills/abc-score-writer/scripts/song_state.py start <song-dir>`.
+Never search for, list or read the skill folder; never use `ls`, `find`,
+`glob`, or another session. Use only the allowed shell commands and the write
+tool.
 
 ## Start only for a paste
 
@@ -52,13 +101,17 @@ make a song folder.
 
 ## The run protocol
 
-1. Make `songs/<slug>-<timestamp>/` from the first lyric line or the style.
-   Write the owner's paste to `input.txt`, verbatim. Do not edit the words.
+1. Make `songs/<slug>-<timestamp>/` from the first lyric line or the style;
+   choose the slug and timestamp yourself. Write the owner's paste to
+   `input.txt`, verbatim with the write tool (the folder is created for you).
+   Do not call shell `mkdir`, `date`, `ls` or `find`; do not edit the words.
 2. Run `python3 <skill>/scripts/song_state.py start <song-dir>`. This writes
    `status.json` with `state: running` and `stage: interpreter`.
-3. Spawn the `interpreter` subagent with the absolute song folder and this
-   sentence: "The owner is away. Read `input.txt` and write the brief. Do not
-   ask." End your turn and wait for the background result. Do not poll.
+3. Spawn the `interpreter` subagent once with the exact prompt
+   `Song folder: <absolute song-dir>. The owner is away. Read input.txt and
+   write the brief. Do not ask.` Include the song folder path; never omit it.
+   End your turn and wait for the background result. Do not poll. Reply with
+   the single line "Waiting for the background result." and no tool call.
 4. When the interpreter returns, run:
 
    ```bash
@@ -67,17 +120,22 @@ make a song folder.
    ```
 
    In full review only (`brief.json` `mode: full_review`), also run
-   `paper.py render-brief <song-dir>`. If either fails, record the attempt with
+   `paper.py render-brief <song-dir>`. When check-brief passes, do not grep or
+   read `brief.json`; go straight to the stage step. If either fails, record
+   the attempt with
    `python3 <skill>/scripts/song_state.py attempt <song-dir> interpreter` and
    retry the interpreter once with the same folder and the one-line error in the
-   prompt. If it fails again, run
+   prompt. Never edit `brief.json` or any other song data file yourself and
+   never read script source to debug a failed gate. If it fails again, run
    `python3 <skill>/scripts/song_state.py fail <song-dir> --stage interpreter --error "<one line>"`
    and stop.
 5. Run `python3 <skill>/scripts/song_state.py stage <song-dir> composer`.
-   Spawn the `composer` subagent with the absolute song folder and this
-   sentence: "The brief is final. Build, inspect and package the song. On a
-   failed mechanical edit, return one failure line instead of asking." End
-   your turn and wait for the background result. Do not poll.
+   Spawn the `composer` subagent once with the exact prompt
+   `Song folder: <absolute song-dir>. The brief is final. Build, inspect and
+   package the song. On a failed mechanical edit, return one failure line
+   instead of asking.` End your turn and wait for the background result. Do
+   not poll. Reply with the single line "Waiting for the background result."
+   and no tool call.
 6. When the composer returns, check the delivery outside the composer:
 
    ```bash
@@ -109,7 +167,10 @@ make a song folder.
 ## Hard rules
 
 - Spawn each child once. End the turn and wait for the background result. Never
-  poll.
+  poll. A subagent call that returns "working in the background" means STOP:
+  reply only "Waiting for the background result." with no tool call. Never
+  call subagent with a sessionID to check progress while it is running. Do not
+  call any tool until the `<background-result>` message arrives.
 - Never answer a child's question. A child that asks goes idle; the missing
   artifact is a failure after the wait, and `status.json` says `failed`.
 - The composer repairs the same error at most twice, then returns one failure
@@ -117,12 +178,16 @@ make a song folder.
   one line in `status.json` and `RUN.md`. Report-only rows never reopen a step.
   No human approval, summary, agent switch or session switch.
 - Pass only the folder path to a child. Never paste the raw lyrics or the raw
-  style into a child prompt.
+  style into a child prompt. Never create or switch sessions, and do not use
+  the execute/code tool.
 - Never pass `input.txt` or `style.txt` to the composer. Never edit
   `input.txt`; it is the owner's verbatim paste. History copies travel under
   `16_work/history/`; host session/token logs and `status.json`/`RUN.md` stay
   outside `out.zip`.
 - Do not write the brief, the shape, the score, the record or the read-back.
+  Never edit arrangement, melody, second voice, fill or report either. Never
+  fix a failed gate by editing a child's data file; retry the named child once
+  or fail the run.
 - `status.json` and `RUN.md` are the return contract. The chat is not. The owner
   may close the session and read the files later.
 - If the owner returns early, `status.json` still says `running` with the stage.
