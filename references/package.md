@@ -135,6 +135,16 @@ audit rows and style targets are reports; a `below` row never blocks a package.
 every packed `16_work/` file. Model-facing stdout is capped at 4,000
 characters; the full member list stays in `15_trace.jsonl` inside the zip.
 
+## 0.3.25
+
+- Stage cards, bounded 4,000-character default output and compact error blocks
+  with named rerun commands.
+- Validation caps five errors and prints an explicit `next:` line; failed
+  validators write no output; composer/song repair caps are unchanged by music
+  gates.
+- Installed pack is 54 skill files plus three agent cards (14 assets, 12
+  references, 27 scripts).
+
 ## 0.3.24
 
 - The shared ABC parser applies group-boundary `K:` changes to later bars, so

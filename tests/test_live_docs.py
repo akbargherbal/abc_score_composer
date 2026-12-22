@@ -155,7 +155,7 @@ def test_0323_docs_describe_the_native_score_story():
     for gone in ("judge.md", "16_work/craft_decisions.json", "audit_score.py"):
         assert gone not in gates, gone
     package = (ROOT / "references" / "package.md").read_text(encoding="utf-8")
-    assert "0.3.24" in package
+    assert "0.3.25" in package
     assert "--include-history" in package
     assert "16_work/history/" in package
     assert "Judge page" not in package
@@ -170,13 +170,13 @@ def test_0323_docs_describe_the_native_score_story():
     vocal = (ROOT / "references" / "vocal_craft.md").read_text(encoding="utf-8")
     assert "references/inputs.md" in vocal
     context = (ROOT / "docs" / "CONTEXT.md").read_text(encoding="utf-8")
-    for phrase in ("What 0.3.24 is", "craft cards", "one hard clock ceiling",
-                   "docs/PLAN_0.3.24.md", "53 skill files"):
+    for phrase in ("What 0.3.25 is", "craft cards", "one hard clock ceiling",
+                   "docs/PLAN_0.3.25.md", "54 skill files"):
         assert phrase in context, phrase
     assert "docs/archive/PLAN_0.3.23.md" in context
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for phrase in ("craft cards", "folded `audit`", "three agents",
-                   "Passing mechanics is not acceptance", "0.3.24"):
+                   "Passing mechanics is not acceptance", "0.3.25"):
         assert phrase in readme, phrase
     assert "references/judge.md" not in readme
     roles = " ".join((ROOT / "docs" / "ROLES.md").read_text(

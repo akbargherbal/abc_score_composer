@@ -3,9 +3,9 @@
 Branch: `release/0.3.25`
 Plan: `docs/PLAN_0.3.25.md`
 Base: `main` at `e234264`; baseline tag `pre-0.3.25`
-Last updated: 2026-12-22   Tests: targeted W4 174 passed, 12 subtests passed
-Last: W4 runtime hardening committed; live acceptance still pending
-Next: W4 live acceptance decision (DeepSeek flash low: all bounds pass except reasoning-share)
+Last updated: 2026-12-22   Tests: full suite 818 passed, 7 skipped, 37 subtests passed
+Last: 0.3.25 version, docs, four artifacts and template built on release branch
+Next: live acceptance decision, then merge main and tag v0.3.25
 
 ## 0.3.25
 

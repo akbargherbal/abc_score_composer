@@ -1,16 +1,24 @@
-# Context: abc-score-writer 0.3.24
+# Context: abc-score-writer 0.3.25
 
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.24 is
+## What 0.3.25 is
 
-0.3.24 is a one-bug patch on 0.3.23. The shared parser now applies a
-group-boundary `K:` key change to the bars after it, so validation reads the
-same pitches as the strict YuE2 helper on scores that change key mid-song. All
-177 dataset scores match the helper's sounding note events. No music behavior,
-gate threshold, target, melodic schema, bar-box rule, second-voice rule or
-required package slot changed.
+0.3.25 is a lean unattended-runtime release on 0.3.24. Runtime agents read
+`SKILL.md`, the song folder and the six short stage cards from
+`scripts/step_card.py`, not reference pages or script source. Default
+model-facing stdout is capped at 4,000 characters; full detail stays in the
+named file. Mechanical failures print one compact error block naming the file,
+where, expected, actual and rerun command; a failing validator writes no output
+and reports at most five errors; `validate_and_inspect.py` ends with an explicit
+`next:` line. Composer repair is capped at two tries of the same error, then
+song retries the composer once and marks the run failed with one line. The
+installed pack has 54 skill files plus three agent cards: 14 assets, 12
+references, 27 scripts.
+
+No music behavior, gate, threshold, target, schema, melodic rule, bar-box rule,
+second-voice rule or required package slot changed in 0.3.25.
 
 The 0.3.23 native alignment remains current:
 
@@ -26,10 +34,11 @@ The 0.3.23 native alignment remains current:
   are standard major/minor spellings; tempo is a positive integer.
 - `native_format_errors` checks the closed native rules, and a final chord-plus-
   rest bar gets a separate `Z|` stop bar in both voices.
-- The installed pack has 53 skill files plus three agent cards: 14 assets, 12
-  references, 26 scripts.
+- The installed pack has 54 skill files plus three agent cards: 14 assets, 12
+  references, 27 scripts.
 
-The design record is `docs/PLAN_0.3.24.md`. The 0.3.23 plan is archived under
+The design record is `docs/PLAN_0.3.25.md`. The 0.3.24 plan is archived under
+`docs/archive/PLAN_0.3.24.md`; the 0.3.23 plan is under
 `docs/archive/PLAN_0.3.23.md`.
 
 ## The two failures this skill fixes
@@ -196,7 +205,7 @@ The composer does not read seeds, p50s or target bands while writing.
 No candidate selection (E6), no manager, no separate fill context, no audio
 renderer, and no new musical gate, band or numeric threshold. Musical quality
 stays frozen at the 0.3.21 plateau; 0.3.23 and 0.3.24 are format-correctness
-releases.
+releases; 0.3.25 is a lean unattended-runtime release.
 
 ## Datasets
 
@@ -211,5 +220,5 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.24.md`; earlier plans, reviews, bug reports and evidence are
+`docs/PLAN_0.3.25.md`; earlier plans, reviews, bug reports and evidence are
 under `docs/archive/`. Live decisions are in `docs/DECISIONS.md`.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.25
+
+**Lean unattended runtime.** Step cards carry the stage contracts; default
+model-facing output is capped at 4,000 characters; mechanical errors print one
+compact block with a named file and rerun command; validation prints at most
+five errors and an explicit `next:` line. Runtime agents no longer read
+reference pages or script source for fields, and composer repair and song retry
+are capped. No music rule, gate, threshold, target, schema or package slot changed; the
+pack has 54 skill files plus three agent cards. Full suite green twice without
+`abc2midi`.
+
 ## 0.3.24
 
 **Parser honors mid-score key changes.** A sanity check of all 177 enriched

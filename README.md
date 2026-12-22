@@ -7,11 +7,11 @@ The model writes the music. Deterministic Python tools handle notation maths,
 bar sums, syllable alignment, maqam spelling and abc2midi validation. The tools
 measure; they do not compose. A report is a question, not an order.
 
-Current release: 0.3.24.
+Current release: 0.3.25.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.24.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.25.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -330,8 +330,8 @@ uploaded to claude.ai; one is the record.
 
 `dist/` keeps only five files: the last v0.2.x pair,
 `abc-score-writer-0.2.23.skill` and `abc-score-writer-0.2.23.zip`, plus the
-current 0.3.24 artifacts, `abc-score-writer-0.3.24.skill`,
-`abc-score-writer-0.3.24.zip` and `abc-score-writer-0.3.24-claude.skill`.
+current 0.3.25 artifacts, `abc-score-writer-0.3.25.skill`,
+`abc-score-writer-0.3.25.zip` and `abc-score-writer-0.3.25-claude.skill`.
 Older 0.3.x artifacts leave the working tree; git history keeps them.
 `docs/templates/` likewise keeps only the current template.
 
@@ -356,5 +356,5 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   score standards and the hard gates.
 - `datasets/` — the 177-row enriched ABC + lyrics dataset; see
   `datasets/README.md`.
-- `docs/PLAN_0.3.24.md` — the design record for 0.3.24. Earlier plans,
+- `docs/PLAN_0.3.25.md` — the design record for 0.3.25. Earlier plans,
   reviews, bug reports and evidence are under `docs/archive/`.
