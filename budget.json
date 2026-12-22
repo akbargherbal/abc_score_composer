@@ -1,5 +1,5 @@
 {
-  "lyrics": "/home/akbar/Jupyter_Notebooks/OpenCode/abc_score_composer/assets/example_prompt.txt",
+  "lyrics": "/content/abc_score_composer/assets/example_prompt.txt",
   "schema": "budget/1",
   "letters": 125,
   "tempo": 80,
