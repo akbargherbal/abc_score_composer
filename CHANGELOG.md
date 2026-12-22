@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.3.23
+
+**YuE2 native score standards alignment.** The delivered `song.abc` now follows
+the closed dialect documented in the new installed reference. No musical
+decision, form rule, bar box, rhythm/pitch choice, second-voice rule, craft
+threshold, style target or package slot changed.
+
+- **Standards reference:** `references/score_standards.md` is the corrected
+  YuE2 native guide; it is added to the runtime allowlist. The installed pack
+  has 53 skill files plus three agent cards (14 assets, 12 references, 26
+  scripts).
+- **Canonical section labels:** `song.abc` comments use only `intro`, `verse`,
+  `pre-chorus`, `chorus`, `bridge`, `interlude` and `outro`; exact section ids
+  stay in `song.report.json` and the validation copy. `pre-chorus` keeps its
+  own label, `silence` maps to `outro`, and unknown kinds fail.
+- **Native chords:** the compiler accepts exactly the 15 YuE2 qualities
+  (including `m(maj7)`) with double-accidental roots and basses; `9`, `m9`,
+  `maj9` and `5` are rejected.
+- **Explicit accidentals:** the renderer and shared parser use native
+  letter-wide per-bar accidental state, so every sounding pitch stays
+  unambiguous across octaves and barlines.
+- **Strict headers and validation:** meters accept a power-of-two denominator
+  up to 1024; output keys are the 15 standard major/minor spellings; tempo is
+  a positive integer. `native_format_errors` now checks the closed header,
+  label, chord, duration, rest, tie and timeline rules of the strict helper.
+- **Stop bar:** a final rest that carries a chord gets a separate `Z|` stop
+  group in both voices.
+- **Docs and artifacts:** live docs describe 0.3.23, `docs/PLAN_0.3.22.md` is
+  archived, decision rows are updated, and the four artifacts and template are
+  rebuilt from the final tree. Full suite green twice without `abc2midi`.
+
 ## 0.3.22
 
 **Lean default loop with frozen music quality.** No musical decision, gate

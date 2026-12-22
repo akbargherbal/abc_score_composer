@@ -11,7 +11,7 @@ Current release: 0.3.23.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.22.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.23.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.

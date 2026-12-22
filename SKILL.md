@@ -1,7 +1,7 @@
 ---
 name: abc-score-writer
 metadata:
-  version: "0.3.22"
+  version: "0.3.23"
 description: >-
   Compose a two-voice Arabic song from lyrics and deliver the ABC score,
   validation report and zip package. Use when asked to write or package a

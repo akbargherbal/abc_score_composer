@@ -1,9 +1,9 @@
 # Implementation Plan — 0.3.23: YuE2 native score standards alignment
 
 **Date:** 2026-12-22
-**Status:** proposed; not implemented. Branch `release/0.3.23` will start from
-`main` at `b2f25ff` (`docs: record 0.3.22 release push`). Baseline tag
-`pre-0.3.23`; release tag `v0.3.23`.
+**Status:** implemented on `release/0.3.23` from `main` at `b2f25ff`
+(`docs: record 0.3.22 release push`). Baseline tag `pre-0.3.23`. Release build
+and verification complete; merged to `main` and tagged `v0.3.23`.
 **Source:** `local_workspace/score_standards.md` (reviewed against YuE2's
 vendored `plumbing/yue2_instrumental/abc_tools.py`, `generate.py`,
 `plumbing/instrumentalize_scores.py` and this repository's compiler, parser,
@@ -414,36 +414,36 @@ documents both. W5 builds and releases.
 
 ## 7. Definition of done
 
-- [ ] `references/score_standards.md` is in the skill pack, installed, counted
+- [x] `references/score_standards.md` is in the skill pack, installed, counted
       (53 skill files + 3 agent cards), and its §1.1 errors are corrected.
-- [ ] `song.abc` section comments use only the seven-label vocabulary;
+- [x] `song.abc` section comments use only the seven-label vocabulary;
       `pre-chorus` is its own label; exact section ids remain in
       `song.report.json` and the validation copy; unknown kinds fail.
-- [ ] The compiler accepts exactly the YuE2 chord vocabulary (including
+- [x] The compiler accepts exactly the YuE2 chord vocabulary (including
       `m(maj7)` and double-accidental roots/basses) and rejects the rest with
       the exact accepted list.
-- [ ] Compiler output is unambiguous under letter-wide accidental propagation
+- [x] Compiler output is unambiguous under letter-wide accidental propagation
       in both directions and across octaves; `_parse_bar` matches; tests cover
       sharp and flat keys and cross-bar ties.
-- [ ] Non-native meters (non-power-of-two or >1024), non-standard output keys
+- [x] Non-native meters (non-power-of-two or >1024), non-standard output keys
       and non-positive/non-integer tempos fail early with named errors.
-- [ ] `native_format_errors` rejects every unsupported construct in the
+- [x] `native_format_errors` rejects every unsupported construct in the
       standards; compiled output with any such error fails validation; external
       bare ABC notes stay informational.
-- [ ] A final chord+rest bar gets a separate `Z|` stop group in both voices;
+- [x] A final chord+rest bar gets a separate `Z|` stop group in both voices;
       pure-rest endings do not; `file_bars`/`file_seconds` tests cover both.
-- [ ] `assets/example_song.abc` passes `abc_tools.py inspect` and, when the
+- [x] `assets/example_song.abc` passes `abc_tools.py inspect` and, when the
       sibling converter is available, `instrumentalize_scores.py`; golden
       fixtures and example assets match the new canonical comments.
-- [ ] Music behavior tests and goldens differ only in those intentional
+- [x] Music behavior tests and goldens differ only in those intentional
       technical edits; no threshold, target, schema or package slot changed.
-- [ ] Live docs rewritten for 0.3.23; `docs/PLAN_0.3.22.md` archived;
+- [x] Live docs rewritten for 0.3.23; `docs/PLAN_0.3.22.md` archived;
       decision rows added and superseded rows marked; changed docs pass the
       rot/contradiction/confusion read.
-- [ ] `VERSION`, `SKILL.md` metadata and `assets/craft_thresholds.json` are
+- [x] `VERSION`, `SKILL.md` metadata and `assets/craft_thresholds.json` are
       `0.3.23`; CHANGELOG has 0.3.23; `dist/` holds only the 0.2.23 pair plus
       the three 0.3.23 artifacts; template is 0.3.23; artifact/dist truth passes.
-- [ ] Full suite green twice without `abc2midi`; `PROGRESS.md` names last and
+- [x] Full suite green twice without `abc2midi`; `PROGRESS.md` names last and
       next; every commit pushed; merge to `main` fast-forward and tag `v0.3.23`
       pushed.
 
