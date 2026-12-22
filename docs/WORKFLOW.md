@@ -58,10 +58,10 @@ works from the brief and the saved words. The tools choose nothing musical.
 Only mechanical faults block delivery. The advice rows describe quality; they
 never change or stop a finished song.
 
-## File map: where the 53 installed skill files are used
+## File map: where the 54 installed skill files are used
 
-The installed skill has 53 files: `SKILL.md`, 14 files in `assets/`, 12 in
-`references/` and 26 in `scripts/`. Three agent cards (`agents/song.md`,
+The installed skill has 54 files: `SKILL.md`, 14 files in `assets/`, 12 in
+`references/` and 27 in `scripts/`. Three agent cards (`agents/song.md`,
 `interpreter.md`, `composer.md`) sit beside the skill and are not counted.
 Everything else in the repo (tests, scaffolding, build scripts, datasets, docs)
 stays out of the installed pack.
@@ -134,6 +134,7 @@ Stage numbers match the list above. "Full" means full review only.
 | `sketch_melody.py` | 4 | Prints the compact melody options card. Writes no melody file and prints no cards. |
 | `song_budget.py` | 1, 3 | Builds the room table. Interpreter runs it; `arrange.py apply` reuses or updates it silently. |
 | `song_state.py` | all | Manager's state, stages, attempts, verify and done. Writes `status.json` and `RUN.md`. |
+| `step_card.py` | all | Prints one compact runtime contract card per stage; the runtime read surface. |
 | `style_targets.py` | 2, 6 | One code table of style keys and targets. |
 | `validate_and_inspect.py` | 6, 7 | Mechanical checks, folded audit rows, observations and compact `report.json`; manager reruns it before delivery. |
 | `write_ins.py` | 5 | Expands the second voice into `fill.json` and checks maqam and bar sums; `--dry-run` is an optional preview. |

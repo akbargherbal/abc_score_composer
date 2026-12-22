@@ -69,6 +69,7 @@ ALLOWLIST=(
   scripts/score_metrics.py
   scripts/song_budget.py
   scripts/song_state.py
+  scripts/step_card.py
   scripts/style_targets.py
   scripts/validate_and_inspect.py
 )

@@ -42,11 +42,12 @@ the brief. The brief is final. Do not read the raw owner message.
 
 ## What you read
 
-Read only the song folder and the installed skill. `brief.json` gives key,
-maqam, meter, tempo and the duration range; its `lines` say what the words must
-carry. Read `SKILL.md` for the default loop and `references/arrangement.md`
-when arranging or sketching. Never read `input.txt`, `style.txt`, `SEED`
-lines, p50s, target bands or the reviewer view.
+Read only `SKILL.md`, the song folder and the step cards from
+`python3 <skill>/scripts/step_card.py <name>`. `brief.json` gives key, maqam,
+meter, tempo and the duration range; its `lines` say what the words must
+carry. Do not read `references/` or `scripts/` for fields or thresholds.
+Never read `input.txt`, `style.txt`, `SEED` lines, p50s, target bands or the
+reviewer view.
 
 ## The default loop
 
@@ -66,7 +67,9 @@ lines, p50s, target bands or the reviewer view.
    scan floor add `"trade": {"kind": "shorter_line", "reason": "...",
    "line_bars": {...}, "cost": {"beats_per_syllable": ...}}` naming each cut
    line and its cost. Never raise the tempo or cut a line's bars here; a
-   budget `TRADE` card goes back to the interpreter. Show the form cards once:
+   budget `TRADE` card goes back to the interpreter. Run
+   `python3 <skill>/scripts/step_card.py arrange` for the schema card. Show the
+   form cards once:
    `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`.
    `arrangement_options.json` also offers `poem_breath` (one priced full-bar
    vocal rest per long verse/chorus); `--air-policy couplet` or `--air-policy
@@ -81,10 +84,11 @@ lines, p50s, target bands or the reviewer view.
    shorter-line trade, and keeps the words checked. After it runs, update
    `brief.json` `style_terms` (`where`/`why`) and `targets` so scheduled and
    adapted rows name the arranged section ids. Use `intake_lyrics.py
-   --default-form` only when the lyric tags must be the form. Details:
-   `references/arrangement.md`.
+   --default-form` only when the lyric tags must be the form. No reference
+   page is needed at runtime.
 3. **Write the melody.** `lyrics.txt` is saved; edit only `lyrics_working.txt`
-   if layout changes. Run `sketch_melody.py --song-dir <song-dir>` for the
+   if layout changes. Run `step_card.py melody` for the schema card. Run
+   `sketch_melody.py --song-dir <song-dir>` for the
    compact options card; it writes no `melody.json` and prints no cards. The
    card shows breath opportunities by default (word boundary, bar and beats
    that fit), prosody H/L weights and word ends by bar box (memory only, not a
@@ -107,7 +111,8 @@ lines, p50s, target bands or the reviewer view.
    pitch then leap where the words need weight. When a lyric line returns, keep
    its head/hook recognizable and vary the tail, ornament, cadence or
    second-voice answer.
-4. **Fill, write the second voice and compile.** Run `author_fill.py
+4. **Fill, write the second voice and compile.** Run `step_card.py
+   second_voice` before writing `ins.json`. Run `author_fill.py
    --skeleton ... --melody ... --intake ... --out fill.json`. It validates
    counts, bar sums and cells before writing, prints the report-only `[phrase
    review]` block (repeat/step/leap shares, step-walk lines and returning-line
@@ -128,18 +133,20 @@ lines, p50s, target bands or the reviewer view.
    `write_ins.py --song-dir <song-dir>`; it expands and checks the instrument
    cells and saves the previous fill under `16_work/history/` (`--dry-run` is
    an optional placement preview). Then run `compile_abc.py ... --strict`.
-5. **Inspect and revise.** Run `validate_and_inspect.py song.abc --report
+5. **Inspect and revise.** Run `step_card.py validate` for the gate card. Run
+   `validate_and_inspect.py song.abc --report
    song.report.json --validation song.validation.abc --strict` to write the
    compact `report.json` (including leap locations, observation rows,
    `bars`/`file_bars`, `style_audit`, the `review` block, folded `audit` HARD
    rows and `review_questions`). Fix any HARD row (duration, maqam, tonic); the
    `OBSERVATIONS (not targets)` and `REVIEW (questions, not gates)` rows are
    observations and questions, not targets or repair orders. Fix every
-   mechanical error in `references/gates.md`; craft, behavior and style rows
+   mechanical error named by the validator; craft, behavior and style rows
    are reports. Do not re-edit notes to raise a numeric row. Recompile the
    smallest named bar or phrase for hard errors only. No separate audit run
    or revision file is required.
-6. **Package.** Run `corpus_use.py init <song-dir>` to write
+6. **Package.** Run `step_card.py package` for the delivery card. Run
+   `corpus_use.py init <song-dir>` to write
    `provenance.json` (`[]` when nothing was reused; `import`/`record --out`
    appends receipts). Then run
    `package_out.py --song-dir <song-dir> -o out.zip`. Report the absolute
@@ -170,8 +177,9 @@ parameters; the form plan owns form. The model composes; the tools measure.
 
 ## Hard gates
 
-Fix every gate named in `references/gates.md`. A report is a question, not an
-order. Do not invent a target. Do not hand-write ABC. Mechanical gates block;
+Fix every gate named by the `validate` step card and the tool errors. A report
+is a question, not an order. Do not invent a target. Do not hand-write ABC.
+Mechanical gates block;
 craft cards are expected standards, not gates and need no answer record.
 Passing mechanics is not acceptance. Craft rows, observations and validation
 reports are reports, never gates; no report row is a gate and it never blocks packaging.

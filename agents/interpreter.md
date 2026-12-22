@@ -123,8 +123,9 @@ reason in `assumptions`.
 
 ## The schema
 
-Read `<skill>/references/paper.md` §The brief for the full schema. Write this
-shape, with all four parameters and a duration block present:
+Run `python3 <skill>/scripts/step_card.py brief` for the schema card. Do not read
+`references/` or `scripts/` for fields. Write this shape, with all four
+parameters and a duration block present:
 
 ```json
 {

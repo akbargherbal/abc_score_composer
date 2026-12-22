@@ -200,7 +200,7 @@ def test_workflow_map_matches_installed_pack_counts():
     allow = install.split("ALLOWLIST=(", 1)[1].split("\n)", 1)[0]
     skill_files = re.findall(r"^  ([A-Za-z0-9_./-]+\.(?:md|py|json|bin|abc))$",
                              allow, re.M)
-    assert len(skill_files) == 53, len(skill_files)
-    assert "53 installed skill files" in workflow
-    assert "12 in" in workflow and "26 in" in workflow
+    assert len(skill_files) == 54, len(skill_files)
+    assert "54 installed skill files" in workflow
+    assert "12 in" in workflow and "27 in" in workflow
     assert "Three agent cards" in workflow
