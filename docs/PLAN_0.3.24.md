@@ -1,7 +1,7 @@
 # Implementation Plan — 0.3.24: honor mid-score key changes in the shared parser
 
 **Date:** 2026-12-22
-**Status:** proposed; branch `release/0.3.24` from `main` at `cb144d6`.
+**Status:** implemented on `release/0.3.24` from `main` at `cb144d6`.
 Baseline tag `pre-0.3.24`; release tag `v0.3.24`.
 **Source:** the 0.3.23 sanity check on `datasets/177_abc_lyrics_dataset_enriched.pkl`.
 **One sentence:** make `abc_common.parse_abc` apply group-boundary `K:` changes so
@@ -146,9 +146,9 @@ the suite, push, and write the next item into `PROGRESS.md`.
 
 ## 5. Definition of done
 
-- [ ] `parse_abc` applies body `K:` changes to subsequent bars.
-- [ ] Regression test reads Gb in Bbm after a body `K:Bbm`.
-- [ ] All 177 dataset scores match the strict helper's sounding note events.
-- [ ] Version, docs, four artifacts and template are 0.3.24; old 0.3.23
+- [x] `parse_abc` applies body `K:` changes to subsequent bars.
+- [x] Regression test reads Gb in Bbm after a body `K:Bbm`.
+- [x] All 177 dataset scores match the strict helper's sounding note events.
+- [x] Version, docs, four artifacts and template are 0.3.24; old 0.3.23
       artifacts/template are gone; full suite green twice without `abc2midi`.
-- [ ] Merge to `main` fast-forward; `v0.3.24` tag pushed; every commit pushed.
+- [x] Merge to `main` fast-forward; `v0.3.24` tag pushed; every commit pushed.

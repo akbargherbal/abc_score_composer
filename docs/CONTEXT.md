@@ -1,14 +1,18 @@
-# Context: abc-score-writer 0.3.23
+# Context: abc-score-writer 0.3.24
 
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.23 is
+## What 0.3.24 is
 
-0.3.23 aligns the delivered score with the YuE2 native dialect and ships the
-corrected standards document inside the skill. No music behavior, gate
-threshold, target, melodic schema, bar-box rule, second-voice rule or required
-package slot changed.
+0.3.24 is a one-bug patch on 0.3.23. The shared parser now applies a
+group-boundary `K:` key change to the bars after it, so validation reads the
+same pitches as the strict YuE2 helper on scores that change key mid-song. All
+177 dataset scores match the helper's sounding note events. No music behavior,
+gate threshold, target, melodic schema, bar-box rule, second-voice rule or
+required package slot changed.
+
+The 0.3.23 native alignment remains current:
 
 - `references/score_standards.md` is the installed source of truth for the
   header, body, section labels, chords, rests, ties and stop bar.
@@ -25,8 +29,8 @@ package slot changed.
 - The installed pack has 53 skill files plus three agent cards: 14 assets, 12
   references, 26 scripts.
 
-The design record is `docs/PLAN_0.3.23.md`. The 0.3.22 plan is archived under
-`docs/archive/PLAN_0.3.22.md`.
+The design record is `docs/PLAN_0.3.24.md`. The 0.3.23 plan is archived under
+`docs/archive/PLAN_0.3.23.md`.
 
 ## The two failures this skill fixes
 
@@ -191,7 +195,8 @@ The composer does not read seeds, p50s or target bands while writing.
 
 No candidate selection (E6), no manager, no separate fill context, no audio
 renderer, and no new musical gate, band or numeric threshold. Musical quality
-stays frozen at the 0.3.21 plateau; 0.3.23 is a format-correctness release.
+stays frozen at the 0.3.21 plateau; 0.3.23 and 0.3.24 are format-correctness
+releases.
 
 ## Datasets
 
@@ -206,5 +211,5 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.23.md`; earlier plans, reviews, bug reports and evidence are
+`docs/PLAN_0.3.24.md`; earlier plans, reviews, bug reports and evidence are
 under `docs/archive/`. Live decisions are in `docs/DECISIONS.md`.

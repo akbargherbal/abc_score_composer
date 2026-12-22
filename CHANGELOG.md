@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.24
+
+**Parser honors mid-score key changes.** A sanity check of all 177 enriched
+dataset scores against the strict YuE2 helper found one score with a group
+boundary `K:Bbm` change that our shared parser ignored, so one G was read
+natural instead of flat. The parser now updates its key signature on body `K:`
+lines. All 177 dataset scores match the helper's sounding note events. No
+music behavior, gate, threshold, target, schema or package slot changed; the
+pack remains 53 skill files plus three agent cards. Full suite green twice
+without `abc2midi`.
+
 ## 0.3.23
 
 **YuE2 native score standards alignment.** The delivered `song.abc` now follows
