@@ -225,8 +225,9 @@ its definition. `--reviewer` adds corpus bands, p50s and the target comparison
 for the owner. A measurement is a question, not a repair order. Fix a hard gate;
 treat `TARGET edited`, `DURATION` and the rest as reports for the review.
 After compile and validate, the composer reads the compact report's `audit`,
-`review` and `review_questions` blocks. If a question points to a real musical
-problem, reopen the step that owns it; otherwise leave it. No revision file is
+`review` and `review_questions` blocks. Those rows are reports: after a hard
+pass they never reopen a step; package and stop. Revise `melody.json` before
+compile if the phrase/mirror report shows a real problem. No revision file is
 required. Rerun affected tools only for real changes or hard mechanical errors,
 never to raise a numeric row; no report row is a required repair.
 

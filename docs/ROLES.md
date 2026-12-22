@@ -53,7 +53,7 @@ source.json                source sha256 and byte count          save_lyrics.py
 lyrics_working.txt         the layout copy                       save_lyrics.py
 brief.json                 the compact interpreter page          interpreter writes
 budget.json                the room table                        interpreter / arrange
-arrangement.json           the model's chosen arrangement         composer
+arrangement.json           chosen arrangement (sections route)  composer
 lyrics_scan.json           words, syllables and prosody          scan
 form_plan.json             line bar counts                       arrange apply / default-form
 intake.json                lines, prosody and line plan          arrange apply / default-form
@@ -91,10 +91,11 @@ does not choose a form, a melody or a bar. Card: `agents/interpreter.md`.
 
 ## Composer (subagent)
 
-Reads the brief and writes the music: `arrangement.json` from
-`arrange.py options`, `melody.json` (`melody/2`) from `sketch_melody.py` and the
-cards, `ins.json` (`ins/2`) for `write_ins.py`, `fill.json`, the score,
-`report.json` and `out.zip`. In full review it also writes the shape, plan,
+Reads the brief and writes the music: `arrangement.json` via
+`arrange.py sections` from the options table (editing only tempo or a trade
+reason), `melody.json` (`melody/2`) from `sketch_melody.py` and the cards,
+`ins.json` (`ins/2`) for `write_ins.py`, `fill.json`, the score, `report.json`
+and `out.zip`. In full review it also writes the shape, plan,
 record and read-back. It never reads `input.txt` or `style.txt`. Card:
 `agents/composer.md`.
 

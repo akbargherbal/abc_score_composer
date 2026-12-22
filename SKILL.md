@@ -1,7 +1,7 @@
 ---
 name: abc-score-writer
 metadata:
-  version: "0.3.25"
+  version: "0.3.26"
 description: >-
   Compose a two-voice Arabic song from lyrics and deliver the ABC score,
   validation report and zip package. Use when asked to write or package a
@@ -29,8 +29,8 @@ The `song` agent owns the unattended run; this is the composer’s loop at
 
 Runtime reading: `SKILL.md`, the song folder, and
 `python3 <skill>/scripts/step_card.py <brief|arrange|melody|second_voice|validate|package>`.
-Cards are the stage contract; references and source are for maintainers.
-Output capped at 4,000 chars; full detail in the named report. Omit
+Cards are the stage contract; references and source for maintainers.
+Output capped at 4,000 chars; detail in the named file. Omit
 `--verbose` and `--json` in normal runs. Every song lives in one folder.
 
 1. Save the words verbatim. Copy the owner's paste to `<song-dir>/input.txt`
@@ -89,7 +89,7 @@ Output capped at 4,000 chars; full detail in the named report. Omit
    `sections` writes scan section ids (a second chorus is `chorus_2`). Edit
    only tempo or a trade reason. It has `meter`, `tempo`,
    `tempo_min`, `tempo_max`, `step`, `max_seconds`, `sections`; sung sections
-   have `lines` (`[first,last]`) and `line_bars` keyed by every line id
+   have `lines` (`[first,last]`) and `line_bars` per line id
    (instrumental `bars`). A line below floor needs top-level `trade`:
    `kind: shorter_line`, `reason`, `line_bars`, `cost.beats_per_syllable`;
    prefer none. Then:
@@ -160,7 +160,7 @@ Output capped at 4,000 chars; full detail in the named report. Omit
    error in that data file and rerun that command. Same
    error at most twice, then return a failure line to `song` and stop. `audit`
    HARD rows, `review_questions`, craft and style rows are report-only: never
-   gates; after a hard pass they never reopen a step. Never edit notes to
+   gates; after a hard pass they never reopen a step. Do not re-edit notes to
    raise a numeric row. No report row blocks packaging. A hard pass stops: when
    compile, validation and verify pass, package and stop.
 
@@ -202,8 +202,8 @@ Set `"mode": "full_review"` in `brief.json` or pass `--full-review` to
 - Brief owns parameters, form plan owns form; never edit `song.abc`.
 - `write_ins.py` expands `ins.json`; the second voice must play. Validation,
   craft and similarity rows are reports, not gates.
-- `source.json` owns saved words; `provenance.json` records reuse; source
-  may be copied, adapted, recorded.
+- `source.json` owns saved words; `provenance.json` records reuse;
+  source material may be copied, adapted, recorded.
 - Stdlib only. `abc2midi` is optional: present gates notation; absent prints
   `NOTATION not checked (abc2midi missing)`.
 

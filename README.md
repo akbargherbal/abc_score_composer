@@ -7,11 +7,11 @@ The model writes the music. Deterministic Python tools handle notation maths,
 bar sums, syllable alignment, maqam spelling and abc2midi validation. The tools
 measure; they do not compose. A report is a question, not an order.
 
-Current release: 0.3.25.
+Current release: 0.3.26.
 
 ## Quickstart
 
-1. Unzip `docs/templates/abc-song-template-0.3.25.zip` and open the
+1. Unzip `docs/templates/abc-song-template-0.3.26.zip` and open the
    `song-workspace/` folder.
 2. Paste the lyrics and the style. The session opens with `song` as the default
    agent.
@@ -51,32 +51,41 @@ value, marks it `assumed`, and records the reason in `assumptions`.
 ## The default loop
 
 ```text
-save words -> scan + budget + brief -> arrange + cards -> sketch + melody.json
--> author_fill (validate + phrase/mirror review + write) -> second voice + write_ins
--> compile -> validate -> package
+save words -> scan + budget + brief -> check-brief -> arrange options + sections
++ cards -> sketch + melody.json -> author_fill (validate + phrase/mirror review
++ write) -> second voice + write_ins -> compile -> validate -> package
 ```
 
 1. **Words.** `save_lyrics.py` saves the owner's words verbatim, writes
    `source.json` with the sha256 and makes `lyrics_working.txt`. Edit only the
    working copy: tags, layout and punctuation are free, the word sequence is
    not.
-2. **Scan and budget.** `intake_lyrics.py --scan` reports line ids, syllables,
-   prosody weights, any metre/foot cuts or the free fallback, and rhythm
-   settings A/B/C. `song_budget.py --max-seconds <owner max>` always writes
-   `budget.json` and prints the tempo room table against that one hard ceiling;
-   the lyric window is informational. A length conflict prints one `TRADE`
-   card: widen the range, accept a longer ceiling, or accept explicitly shorter
-   lines with their cost. The interpreter owns this first table and the brief;
-   the composer does not rerun scan or budget.
+2. **Scan and budget.** `intake_lyrics.py --scan` prints the line-id summary
+   and flagged lines; the full prosody/meter/rhythm table prints with
+   `--verbose` and stays in `lyrics_scan.json`. `song_budget.py --max-seconds
+   <owner max>` always writes `budget.json` and prints the summary, warnings,
+   recommended tempo and any `TRADE` card against that one hard ceiling; the
+   full tempo room table prints with `--verbose`. The lyric window is
+   informational. A length conflict prints one `TRADE` card: widen the range,
+   accept a longer ceiling, or accept explicitly shorter lines with their cost.
+   The interpreter owns this first table and writes `brief.json`; the composer
+   does not rerun scan or budget. After `brief.json`, run `paper.py check-brief
+   <song-dir> --require-parameters --require-duration --require-style`; it is
+   required before arranging, and packaging reruns it.
 3. **Arrange.** `arrange.py options` writes the compact fit table
    (`arrangement_options.json`, schema 2) and selects no default form or tempo;
    `--full` writes the complete old dump for debugging. Pass `--meter 2/4` or
-   `4/4` if the brief has no meter. The model writes `arrangement.json` with its
-   chosen sections, bars, cues and tempo (and an explicit shorter-line trade if
-   needed). `arrange.py apply` validates that choice, re-tags only the working
-   words, checks them, writes `form_plan.json`, updates `budget.json`, and
-   writes `intake.json` and `blueprint_skeleton.json`; local history copies stay
-   under `16_work/history/` and out of the zip by default. `intake_lyrics.py
+   `4/4` if the brief has no meter. Fit rows count one reserved stop bar
+   (`file_seconds`), the same clock as `apply` and compile. The model chooses
+   one fit row, then `arrange.py sections --song-dir <song-dir> --form <form>
+   --design <design>` writes `arrangement.json` with its sections, bars, cues,
+   tempo, scan section ids (`chorus_2` for a second chorus) and a top-level
+   shorter-line `trade` if needed; edit only tempo or a trade reason.
+   `arrange.py apply` validates that choice, checks the file clock against the
+   owner ceiling, re-tags only the working words, checks them, writes
+   `form_plan.json`, updates `budget.json`, and writes `intake.json` and
+   `blueprint_skeleton.json`; local history copies stay under
+   `16_work/history/` and out of the zip by default. `intake_lyrics.py
    --default-form` stays as the literal-tag fallback. Meter is required; 2/4 is
    a normal choice as well as 4/4. Show the form cards once with
    `craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`
@@ -95,7 +104,8 @@ save words -> scan + budget + brief -> arrange + cards -> sketch + melody.json
    --skeleton <song-dir>/blueprint_skeleton.json` and
    `sketch_melody.py --song-dir <song-dir> --seeds` (two labeled seeds; adapt
    or ignore). The model writes `melody.json` (`schema: "melody/2"`):
-   one pitch per scanned syllable (optional melisma lists), named
+   one pitch per scanned syllable (quoted JSON strings such as `"1"`; optional
+   melisma lists), named
    `rhythm_cells` with explicit note lengths and rests/breaths, and a cell name
    per line. A melisma needs at least one quarter-beat unit per pitch. Old
    `melody/1` `A`/`B`/`C` labels are refused; no breath or note length is
@@ -124,10 +134,12 @@ save words -> scan + budget + brief -> arrange + cards -> sketch + melody.json
    report's `audit`, `review` and `review_questions` blocks: ceiling use,
    line-gap air, returning-line similarity, step-walk lines, instrument
    repetition, final-line peak and dropped style words. They are questions,
-   not gates: reopen the step that owns a real musical problem, or leave it.
-   Do not re-edit notes to raise a numeric row; craft/style rows are mirrors
-   for the owner and report reader. No separate mirror pass, audit pass or
-   revision file is required, and craft cards need no answer record.
+   not gates: after compile and validation pass, no report row reopens a step;
+   a hard pass stops and packages. Revise `melody.json` before compile if the
+   phrase/mirror report shows a real problem. Do not re-edit notes to raise a
+   numeric row; craft/style rows are mirrors for the owner and report reader.
+   No separate mirror pass, audit pass or revision file is required, and
+   craft cards need no answer record.
    `package_out.py` runs the brief and lyric gates, wraps the default slots
    and one `report.json`, and leaves local history out of the zip unless
    `--include-history` is passed. No owner pages or formal plan are generated
@@ -155,7 +167,7 @@ lyrics_working.txt      the layout copy
 brief.json              compact parameters, duration and style ledger
 budget.json             the room table
 arrangement_options.json the compact fit table (work file; --full for old dump)
-arrangement.json        the model's chosen arrangement (work file)
+arrangement.json        chosen arrangement from arrange.py sections (work file)
 lyrics_scan.json        words, syllables and prosody card
 form_plan.json          the line bar counts
 intake.json             lines, prosody and line plan
@@ -191,7 +203,8 @@ python3 scripts/song_state.py start song
 # Default build
 python3 scripts/arrange.py options --song-dir song \
   --tempo-min 90 --tempo-max 110 --max-seconds 299
-# write song/arrangement.json from the options table, then:
+# choose one fit row; sections writes song/arrangement.json (edit tempo or a trade reason):
+python3 scripts/arrange.py sections --song-dir song --form FORM --design DESIGN
 python3 scripts/craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer
 python3 scripts/arrange.py apply --song-dir song --engine .
 python3 scripts/sketch_melody.py --song-dir song   # compact options card only
@@ -283,8 +296,8 @@ flag.
 
 `--force` replaces an existing skill install; `--smoke` runs the deployed
 end-to-end check and validates the agent files. The repository root is the
-skill folder. The runtime pack has 53 skill files plus the three agent cards
-(56 entries in the `.skill` bundle). Tests, docs, development scripts,
+skill folder. The runtime pack has 54 skill files plus the three agent cards
+(57 entries in the `.skill` bundle). Tests, docs, development scripts,
 test-only example fixtures and provenance files stay in the checkout and are
 not copied.
 
@@ -330,8 +343,8 @@ uploaded to claude.ai; one is the record.
 
 `dist/` keeps only five files: the last v0.2.x pair,
 `abc-score-writer-0.2.23.skill` and `abc-score-writer-0.2.23.zip`, plus the
-current 0.3.25 artifacts, `abc-score-writer-0.3.25.skill`,
-`abc-score-writer-0.3.25.zip` and `abc-score-writer-0.3.25-claude.skill`.
+current 0.3.26 artifacts, `abc-score-writer-0.3.26.skill`,
+`abc-score-writer-0.3.26.zip` and `abc-score-writer-0.3.26-claude.skill`.
 Older 0.3.x artifacts leave the working tree; git history keeps them.
 `docs/templates/` likewise keeps only the current template.
 
@@ -356,5 +369,6 @@ must-pass set is the 16 liked fixture scores in `tests/fixtures/good/`.
   score standards and the hard gates.
 - `datasets/` — the 177-row enriched ABC + lyrics dataset; see
   `datasets/README.md`.
-- `docs/PLAN_0.3.25.md` — the design record for 0.3.25. Earlier plans,
-  reviews, bug reports and evidence are under `docs/archive/`.
+- `docs/PLAN_0.3.26.md` — the design record for 0.3.26. Earlier plans
+  (including `docs/archive/PLAN_0.3.25.md`), reviews, bug reports and evidence
+  are under `docs/archive/`.

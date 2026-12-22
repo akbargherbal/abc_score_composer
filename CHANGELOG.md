@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.3.26
+
+**Quieter stages, one arrange route, one clock.** A small patch on 0.3.25; no
+music rule, gate, threshold, target, schema, bar box, second-voice rule or
+package slot changed. The installed pack has 54 skill files plus three agent
+cards (14 assets, 12 references, 27 scripts).
+
+- **Quiet default output:** `intake_lyrics.py --scan` and `song_budget.py`
+  print their summaries, warnings, recommended tempo and flagged/`TRADE` lines
+  by default; full tables print with `--verbose` and stay in the JSON. Both use
+  the shared 4,000-character cap. `author_fill.py` keeps `[phrase review]` and
+  `[mirror]` on the real write; `--check` is only a no-write preview.
+- **One arrange route:** `arrange.py sections --form FORM --design DESIGN`
+  writes `arrangement.json` with section ids from the scan (`chorus_2` for a
+  second chorus) and a top-level `trade` when needed. SKILL, the arrange card
+  and the reference teach that route; hand-writing stays legal but not taught.
+- **Brief check in the loop:** `paper.py check-brief <song-dir>
+  --require-parameters --require-duration --require-style` runs after
+  `brief.json`, before arranging; packaging still reruns it.
+- **One duration clock:** `lyric_duration.duration_clock` supplies musical,
+  stop-bar and file seconds to both compile and arrange. Compile keeps its real
+  stop-bar rule; arrange's fit table and `apply` ceiling check reserve one stop
+  bar (`file_seconds`), and both print musical and file time. `seconds` stays
+  musical; `file_seconds` is added. A 180-bar 4/4 plan at 144 BPM is rejected
+  at arrange time (300 s musical, 301.7 s file), not after authoring.
+- **Wording gaps closed:** "never reopen a step" applies after a hard pass;
+  owner-only-ceiling assumptions are recorded; pitch errors ask for quoted JSON
+  strings and show `"1"`; `input.txt` is copied verbatim; validate writes
+  compact `report.json` beside `song.report.json`; the package card points to
+  `out.zip`, and `song_state.py done` belongs to a started run or the `song`
+  agent.
+- **Release:** version, docs, four artifacts and template are 0.3.26;
+  `docs/PLAN_0.3.25.md` is archived; full suite green twice without `abc2midi`.
+
 ## 0.3.25
 
 **Lean unattended runtime.** Step cards carry the stage contracts; default

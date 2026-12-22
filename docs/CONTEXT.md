@@ -1,24 +1,36 @@
-# Context: abc-score-writer 0.3.25
+# Context: abc-score-writer 0.3.26
 
 One page for a fresh session after `PROGRESS.md`. The long design record is in
 `docs/archive/DELIBERATION_paradigm_shift.md`; this page is the working summary.
 
-## What 0.3.25 is
+## What 0.3.26 is
 
-0.3.25 is a lean unattended-runtime release on 0.3.24. Runtime agents read
-`SKILL.md`, the song folder and the six short stage cards from
-`scripts/step_card.py`, not reference pages or script source. Default
-model-facing stdout is capped at 4,000 characters; full detail stays in the
-named file. Mechanical failures print one compact error block naming the file,
+0.3.26 is a small patch on 0.3.25. `intake_lyrics.py --scan` and
+`song_budget.py` print summaries, warnings and flagged/`TRADE` lines by
+default; their full tables need `--verbose` and stay in the JSON, and both use
+the shared 4,000-character cap. The model chooses one fit row and
+`arrange.py sections` writes `arrangement.json` with scan section ids and a
+top-level trade when needed. `paper.py check-brief` runs after `brief.json` and
+before arranging, and packaging still reruns it. Compile and arrange share one
+duration clock including the stop bar: arrange reserves one stop bar in its fit
+table (`file_seconds`) and `apply` ceiling check, so arrange cannot offer a
+plan compile later rejects. The wording gaps (reopen scope after a hard pass,
+owner-only ceiling assumptions, quoted pitch strings, verbatim `input.txt`,
+compact `report.json` beside `song.report.json`, and the package next line) are
+closed.
+
+No music behavior, gate, threshold, target, schema, melodic rule, bar-box rule,
+second-voice rule or required package slot changed in 0.3.26. 0.3.25 was the
+lean unattended-runtime release: runtime agents read `SKILL.md`, the song
+folder and the six short stage cards from `scripts/step_card.py`, not reference
+pages or script source; default model-facing stdout is capped at 4,000
+characters; mechanical failures print one compact error block naming the file,
 where, expected, actual and rerun command; a failing validator writes no output
 and reports at most five errors; `validate_and_inspect.py` ends with an explicit
-`next:` line. Composer repair is capped at two tries of the same error, then
+`next:` line; composer repair is capped at two tries of the same error, then
 song retries the composer once and marks the run failed with one line. The
 installed pack has 54 skill files plus three agent cards: 14 assets, 12
 references, 27 scripts.
-
-No music behavior, gate, threshold, target, schema, melodic rule, bar-box rule,
-second-voice rule or required package slot changed in 0.3.25.
 
 The 0.3.23 native alignment remains current:
 
@@ -34,10 +46,9 @@ The 0.3.23 native alignment remains current:
   are standard major/minor spellings; tempo is a positive integer.
 - `native_format_errors` checks the closed native rules, and a final chord-plus-
   rest bar gets a separate `Z|` stop bar in both voices.
-- The installed pack has 54 skill files plus three agent cards: 14 assets, 12
-  references, 27 scripts.
 
-The design record is `docs/PLAN_0.3.25.md`. The 0.3.24 plan is archived under
+The design record is `docs/PLAN_0.3.26.md`. The 0.3.25 plan is archived under
+`docs/archive/PLAN_0.3.25.md`; the 0.3.24 plan is under
 `docs/archive/PLAN_0.3.24.md`; the 0.3.23 plan is under
 `docs/archive/PLAN_0.3.23.md`.
 
@@ -69,7 +80,7 @@ then leaves. The run ends with `out.zip` and the two return files.
 owner pastes lyrics + style
   -> song writes input.txt and status.json
   -> interpreter saves source lyrics, scans, runs the budget card and writes brief.json
-  -> song gates the brief
+  -> song runs check-brief after brief.json (required before arranging)
   -> composer writes the score and out.zip
   -> song validates and verifies
   -> song writes status.json done and RUN.md
@@ -83,22 +94,25 @@ parent passes paths, not file contents. The composer never reads `input.txt` or
 ## The default loop
 
 ```text
-save lyrics -> scan + budget + brief -> arrange options + cards + arrangement
--> apply -> sketch + melody cards + melody.json -> author_fill (validate +
-phrase/mirror review + write) -> second-voice card + ins.json + write_ins
--> compile -> validate (mechanical + folded audit rows + review questions)
--> package
+save lyrics -> scan + budget + brief -> check-brief -> arrange options + cards
++ sections -> apply -> sketch + melody cards + melody.json -> author_fill
+(validate + phrase/mirror review + write) -> second-voice card + ins.json +
+write_ins -> compile -> validate (mechanical + folded audit rows + review
+questions) -> package
 ```
 
 `save_lyrics.py` saves the source and working copy. The scan reports syllables,
 prosody weights, metre/foot cuts or free fallback and offered rhythm settings
 (advice only). `arrange.py options` writes the compact fit table with per-line
-maps; the model writes `arrangement.json`; `arrange.py apply` validates it and
-builds `form_plan.json`, `intake.json` and `blueprint_skeleton.json`, updates
-`budget.json`, and keeps local history snapshots under `16_work/history/`
-(with `--default-form` as the literal-tag fallback). `sketch_melody.py` prints
-melody data, breath opportunities and prosody weights (memory only) and writes
-no file; cards print once through `craft_cards.py show` and need no record.
+maps. The model chooses one fit row; `arrange.py sections` writes
+`arrangement.json` with scan section ids and a top-level trade when needed, and
+the model edits only tempo or a trade reason (hand-writing stays legal but is
+not taught). `arrange.py apply` validates it and builds `form_plan.json`,
+`intake.json` and `blueprint_skeleton.json`, updates `budget.json`, and keeps
+local history snapshots under `16_work/history/` (with `--default-form` as the
+literal-tag fallback). `sketch_melody.py` prints melody data, breath
+opportunities and prosody weights (memory only) and writes no file; cards print
+once through `craft_cards.py show` and need no record.
 The model writes `melody.json` (`melody/2`: pitches, named rhythm cells,
 explicit rests). `author_fill.py` validates and prints `[phrase review]` and
 `[mirror]` before writing `fill.json`; `--check` is optional. The model writes
@@ -106,8 +120,9 @@ explicit rests). `author_fill.py` validates and prints `[phrase review]` and
 expands and checks the second voice. The compiler and inspector write
 `song.abc`, its validation copy and the compact `report.json` with leap
 locations, `behavior`, `style_audit`, observations, the folded `audit` HARD
-rows and review questions. `package_out.py` runs the brief and lyric gates and
-delivers the default slots; local history is omitted unless requested.
+rows and review questions; compile's `song.report.json` stays beside it.
+`package_out.py` runs the brief and lyric gates and delivers the default slots;
+local history is omitted unless requested.
 Mechanical facts gate; craft cards, craft rows, behavior observations, style
 targets, review questions and the mirror block are advice/reports, never gates.
 Missing creative fields exit with a named fix; no tool inserts a default
@@ -205,7 +220,8 @@ The composer does not read seeds, p50s or target bands while writing.
 No candidate selection (E6), no manager, no separate fill context, no audio
 renderer, and no new musical gate, band or numeric threshold. Musical quality
 stays frozen at the 0.3.21 plateau; 0.3.23 and 0.3.24 are format-correctness
-releases; 0.3.25 is a lean unattended-runtime release.
+releases; 0.3.25 is a lean unattended-runtime release and 0.3.26 is a small
+quiet-stage, arrange-route and clock patch on 0.3.25.
 
 ## Datasets
 
@@ -220,5 +236,6 @@ gate, and no runtime script reads it.
 The design record and migration notes are archived:
 `docs/archive/DELIBERATION_paradigm_shift.md` and
 `docs/archive/MIGRATION_NOTES.md`. The current release plan is
-`docs/PLAN_0.3.25.md`; earlier plans, reviews, bug reports and evidence are
-under `docs/archive/`. Live decisions are in `docs/DECISIONS.md`.
+`docs/PLAN_0.3.26.md`; earlier plans, reviews, bug reports and evidence are
+under `docs/archive/` (`docs/archive/PLAN_0.3.25.md` is the previous plan).
+Live decisions are in `docs/DECISIONS.md`.

@@ -30,8 +30,10 @@ works from the brief and the saved words. The tools choose nothing musical.
 3. **Plan the shape.** The composer picks sections (intro, verses, chorus,
    outro), bars per line and resting space. It must stay inside the owner's
    time and tempo range. Making a line shorter needs a recorded reason.
-   Options come from a compact table; the table picks no default. Short craft
-   cards print once as writing advice, with no answer record.
+   Options come from a compact table; the table picks no default.
+   `arrange.py sections` writes the chosen `arrangement.json`; the model edits
+   only tempo or a trade reason. Short craft cards print once as writing
+   advice, with no answer record.
 
 4. **Write the melody.** The composer writes rhythm cells and pitches for each
    line. A syllable can carry one note or a small group of notes (a melisma).
@@ -112,16 +114,16 @@ Stage numbers match the list above. "Full" means full review only.
 | File | Stage | Job |
 |---|---|---|
 | `abc_common.py` | 5, 6 | Shared ABC parser, pitch spelling and key/meter helpers. |
-| `arrange.py` | 3 | `options` prints the compact fit table; `apply` writes the form plan, updates the budget, and builds intake and skeleton. |
+| `arrange.py` | 3 | `options` prints the compact fit table, `sections` writes `arrangement.json`, and `apply` writes the form plan, updates the budget, and builds intake and skeleton. |
 | `author_fill.py` | 4, 5 | Validates, prints phrase review and mirror data, and builds `fill.json` with counts and bar sums. |
 | `check_lyrics.py` | 1, 7 | Checks saved words against the working layout. Packaging requires it. |
 | `compile_abc.py` | 5 | Turns skeleton, fill and intake into `song.abc`, the full report and the validation copy. |
 | `corpus_use.py` | 7 | Starts `provenance.json` and records reused phrase material. |
 | `craft_cards.py` | 3, 4, 5 | Prints advisory craft cards (`show`/`list`); no record file. |
 | `craft_checks.py` | 5, 6 | Shared advisory craft measures. No gate. |
-| `intake_lyrics.py` | 1, 3 | Scans the words and style; `--default-form` is the skeleton fallback. |
+| `intake_lyrics.py` | 1, 3 | Scans the words and style (`--verbose` full table); `--default-form` is the skeleton fallback. |
 | `line_plan.py` | 1, 4 | Word-based line advice. Hint only. |
-| `lyric_duration.py` | 1, 3, 5 | Shared lyric count and duration helpers. |
+| `lyric_duration.py` | 1, 3, 5 | Shared lyric count, duration helpers and the arrange/compile stop-bar clock. |
 | `mirror.py` | 4, 6 | Shared word-mirror module used by `author_fill.py`; optional CLI. Blocks nothing; no revision file required. |
 | `novelty_check.py` | 6 | Source-match helper called by the inspector. |
 | `package_out.py` | 7 | Checks required files and writes `out.zip` with slots and hashes; history is local unless requested. |
@@ -132,7 +134,7 @@ Stage numbers match the list above. "Full" means full review only.
 | `save_lyrics.py` | 1 | Saves the paste verbatim, splits style and lyrics, writes `source.json` and the working copy. |
 | `score_metrics.py` | 5, 6 | Shared measurement helpers for compile and inspection. |
 | `sketch_melody.py` | 4 | Prints the compact melody options card. Writes no melody file and prints no cards. |
-| `song_budget.py` | 1, 3 | Builds the room table. Interpreter runs it; `arrange.py apply` reuses or updates it silently. |
+| `song_budget.py` | 1, 3 | Builds the room table (`--verbose` full table). Interpreter runs it; `arrange.py apply` reuses or updates it silently. |
 | `song_state.py` | all | Manager's state, stages, attempts, verify and done. Writes `status.json` and `RUN.md`. |
 | `step_card.py` | all | Prints one compact runtime contract card per stage; the runtime read surface. |
 | `style_targets.py` | 2, 6 | One code table of style keys and targets. |

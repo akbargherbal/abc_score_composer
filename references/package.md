@@ -135,6 +135,20 @@ audit rows and style targets are reports; a `below` row never blocks a package.
 every packed `16_work/` file. Model-facing stdout is capped at 4,000
 characters; the full member list stays in `15_trace.jsonl` inside the zip.
 
+## 0.3.26
+
+- `intake_lyrics.py --scan` and `song_budget.py` print summaries, warnings and
+  flagged/`TRADE` lines by default; full tables require `--verbose`; both stay
+  under the shared 4,000-character cap.
+- `arrange.py sections` writes `arrangement.json` with scan section ids and a
+  top-level `trade`; `paper.py check-brief` is required in the default loop;
+  arrange and compile share one duration clock including the stop bar.
+- Wording gaps closed for reopen scope, owner-only ceiling assumptions, quoted
+  pitch strings, verbatim `input.txt`, compact `report.json` beside
+  `song.report.json`, and the package next line.
+- Installed pack is 54 skill files plus three agent cards (14 assets, 12
+  references, 27 scripts).
+
 ## 0.3.25
 
 - Stage cards, bounded 4,000-character default output and compact error blocks
