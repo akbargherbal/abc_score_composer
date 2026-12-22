@@ -26,8 +26,8 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
-    LETTERS, degree_to_midi, dump_json, load_json, native_meter, parse_key,
-    spell_midi, split_duration, split_units_native,
+    LETTERS, NATIVE_CHORD_QUALITIES, degree_to_midi, dump_json, load_json,
+    native_meter, parse_key, spell_midi, split_duration, split_units_native,
 )
 from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, load_thresholds,
@@ -35,10 +35,7 @@ from craft_checks import (  # noqa: E402
 from lyric_duration import bars_for_seconds  # noqa: E402
 from score_metrics import leap_report  # noqa: E402
 
-CHORD_QUALITIES = [
-    "", "m", "dim", "aug", "7", "maj7", "m7", "dim7", "m7b5", "sus4",
-    "sus2", "6", "m6", "7sus4", "m(maj7)",
-]
+CHORD_QUALITIES = list(NATIVE_CHORD_QUALITIES)
 CHORD_RE = re.compile(
     r"^([A-G](?:bb|##|b|#)?)("
     + "|".join(re.escape(q) for q in sorted(CHORD_QUALITIES, key=len, reverse=True))

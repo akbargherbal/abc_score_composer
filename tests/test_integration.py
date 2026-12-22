@@ -284,9 +284,10 @@ class AssetTests(unittest.TestCase):
         # threshold/target parentheticals from the composer card.  0.3.19 adds
         # the report-only REVIEW (questions, not gates) block after the card.
         # 0.3.22 folds the report-only audit HARD rows into the card.
+        # 0.3.23's closed native check adds the meter/time-grid note.
         self.assertEqual(data["card_ok_words"], 211)
         if binary:
-            self.assertEqual(data["card_fail_words"], 255)
+            self.assertEqual(data["card_fail_words"], 260)
         else:
             self.assertEqual(data["card_fail_words"], 235)
 

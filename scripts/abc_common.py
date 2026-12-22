@@ -39,6 +39,17 @@ NATIVE_MAJOR_KEYS = ("Cb", "Gb", "Db", "Ab", "Eb", "Bb", "F", "C",
 NATIVE_MINOR_KEYS = ("Abm", "Ebm", "Bbm", "Fm", "Cm", "Gm", "Dm", "Am",
                      "Em", "Bm", "F#m", "C#m", "G#m", "D#m", "A#m")
 NATIVE_KEYS = frozenset(NATIVE_MAJOR_KEYS + NATIVE_MINOR_KEYS)
+NATIVE_CHORD_QUALITIES = ("", "m", "dim", "aug", "7", "maj7", "m7", "dim7",
+                          "m7b5", "sus4", "sus2", "6", "m6", "7sus4",
+                          "m(maj7)")
+_NATIVE_PITCH = r"[A-G](?:bb|##|b|#)?"
+NATIVE_CHORD_RE = re.compile(
+    _NATIVE_PITCH + "(?:"
+    + "|".join(re.escape(q) for q in sorted(NATIVE_CHORD_QUALITIES,
+                                             key=len, reverse=True))
+    + r")(?:/" + _NATIVE_PITCH + ")?")
+NATIVE_SECTION_COMMENTS = ("intro", "verse", "pre-chorus", "chorus",
+                           "bridge", "interlude", "outro")
 
 
 def native_meter(text) -> tuple[int, int]:
@@ -799,18 +810,35 @@ VOCAL_DEF = 'V: Vocal clef=treble name="Vocal Melody" snm="Vocal"'
 INS_DEF = 'V: Ins clef=treble name="Ins Melody" snm="Inst."'
 
 
+_NATIVE_TOKEN_RE = re.compile(
+    r'(?:"(?P<chord>[^"\n]*)"|\[K:(?P<key>[^\]\n]+)\]|'
+    r"(?P<acc>\^\^|__|\^|_|=)?(?P<note>[A-Ga-gz])"
+    r"(?P<oct>[,']*)(?P<duration>[0-9]*)(?P<tie>-?))")
+
+
+def _native_key_sig(key: str) -> dict | None:
+    if key not in NATIVE_KEYS:
+        return None
+    try:
+        return parse_key(key)["signature"]
+    except ValueError:
+        return None
+
+
 def native_format_errors(text: str) -> list[str]:
     """Check the closed YuE2 native two-voice layout.
 
-    This is a *format* check, not a musical check: it does not judge bars,
-    notes, melody, or the final rest.  The compiler owns this shape; a bare
+    This is a *format* check, not a musical check: it does not judge melody,
+    style, harmony or the final rest.  The compiler owns this shape; a bare
     external ABC may legitimately differ, so callers decide whether a failure
     is an error (compiler output) or an informational note (external file).
     """
-    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").splitlines()
     errors: list[str] = []
+    if any(line == "" for line in lines):
+        errors.append("[native_format] blank lines are not native")
     if len(lines) < 8:
-        return ["[native_format] fewer than 8 header lines"]
+        return errors + ["[native_format] fewer than 8 header lines"]
     head = lines[:8]
     expect = (
         ("X:1", r"^X:1$"),
@@ -822,66 +850,213 @@ def native_format_errors(text: str) -> list[str]:
     for idx, (label, pattern) in enumerate(expect):
         if not re.fullmatch(pattern, head[idx]):
             errors.append(f"[native_format] header line {idx + 1}: expected {label}")
+    if errors and any("M:n/d" in e for e in errors):
+        pass
+    if re.fullmatch(r"M:[1-9]\d*/[1-9]\d*", head[2]):
+        try:
+            native_meter(head[2][2:])
+        except ValueError as exc:
+            errors.append(f"[native_format] header M: {exc}")
     if head[5] != VOCAL_DEF:
         errors.append("[native_format] header line 6: expected the Vocal definition")
     if head[6] != INS_DEF:
         errors.append("[native_format] header line 7: expected the Ins definition")
-    if not re.match(r"^K:\S", head[7]):
+    if not head[7].startswith("K:"):
         errors.append("[native_format] header line 8: expected K:<key>")
+    else:
+        key0 = head[7][2:]
+        if key0 not in NATIVE_KEYS:
+            errors.append(f"[native_format] header line 8: unsupported key {key0!r}")
 
-    def music_bars(line: str) -> list[str]:
-        return [bar.strip() for bar in line[:-1].split("|") if bar.strip()]
+    unit_m = re.fullmatch(r"L:1/(\d+)", head[3])
+    try:
+        unit = Fraction(1, int(unit_m.group(1))) if unit_m else Fraction(1, 32)
+    except (ValueError, ZeroDivisionError):
+        unit = Fraction(1, 32)
+    header_meter = (4, 4)
+    try:
+        header_meter = native_meter(head[2][2:]) if head[2].startswith("M:") else (4, 4)
+    except ValueError:
+        pass
+    header_key = head[7][2:] if head[7].startswith("K:") else "C"
 
+    state = {v: {"meter": header_meter, "key": header_key,
+                 "time": Fraction(0), "meters": [], "keys": [(Fraction(0), header_key)],
+                 "pending": None, "dangling": False, "count": 0}
+             for v in ("Vocal", "Ins")}
     cursor = 8
     group = 0
-    while True:
-        while cursor < len(lines) and (not lines[cursor].strip()
-                                       or lines[cursor].lstrip().startswith("%")):
+    while cursor < len(lines):
+        pending_comment = False
+        while cursor < len(lines) and lines[cursor].startswith("%"):
+            line = lines[cursor]
+            if not line.startswith("% "):
+                errors.append(f"[native_format] line {cursor + 1}: comments must start with '% '")
+            else:
+                label = line[2:]
+                if label not in NATIVE_SECTION_COMMENTS:
+                    errors.append(
+                        f"[native_format] line {cursor + 1}: section label "
+                        f"{label!r} is not in the native vocabulary")
+            pending_comment = True
             cursor += 1
         if cursor >= len(lines):
+            if pending_comment:
+                errors.append("[native_format] dangling section comment without music")
             break
         group += 1
-        counts = {}
+        counts = []
         for voice in ("Vocal", "Ins"):
-            if cursor >= len(lines) or lines[cursor].strip() != f"V: {voice}":
+            context = f"group {group}, {voice}"
+            if cursor >= len(lines) or lines[cursor] != f"V: {voice}":
                 errors.append(f"[native_format] group {group}: expected V: {voice}")
                 return errors
             cursor += 1
             fields = set()
-            while cursor < len(lines) and re.match(r"^[MK]:", lines[cursor].strip()):
-                field = lines[cursor].strip()[0]
+            st = state[voice]
+            while cursor < len(lines) and lines[cursor].startswith(("M:", "K:")):
+                field = lines[cursor][0]
                 if field in fields:
-                    errors.append(f"[native_format] group {group}, {voice}: "
-                                  f"duplicate {field}: field")
+                    errors.append(f"[native_format] {context}: duplicate {field}: field")
                 fields.add(field)
+                value = lines[cursor][2:]
+                if field == "M":
+                    try:
+                        st["meter"] = native_meter(value)
+                    except ValueError as exc:
+                        errors.append(f"[native_format] {context}: {exc}")
+                else:
+                    if value not in NATIVE_KEYS:
+                        errors.append(f"[native_format] {context}: unsupported key {value!r}")
+                    else:
+                        st["key"] = value
+                        st["keys"].append((st["time"], value))
                 cursor += 1
             if cursor >= len(lines):
-                errors.append(f"[native_format] group {group}, {voice}: missing music line")
+                errors.append(f"[native_format] {context}: missing music line")
                 return errors
-            line = lines[cursor].strip()
+            line = lines[cursor]
             if not line.endswith("|"):
-                errors.append(f"[native_format] group {group}, {voice}: "
-                              f"music line must end with a plain |")
+                errors.append(f"[native_format] {context}: music line must end with a plain |")
             if "[M:" in line:
-                errors.append(f"[native_format] group {group}, {voice}: "
-                              f"inline [M:...] is not native; use an M: field")
-            bars = music_bars(line)
-            if not 1 <= len(bars) <= 4:
-                errors.append(f"[native_format] group {group}, {voice}: "
-                              f"expected 1-4 measures, got {len(bars)}")
-            for bar in bars:
-                body = re.sub(r'"[^"]*"', "", bar)
-                for dur in re.finditer(r"(?:[A-Ga-gZz][,']*)(\d*)(?:/\d+)?", body):
-                    units = int(dur.group(1) or 1)
+                errors.append(f"[native_format] {context}: inline [M:...] is not native; use an M: field")
+            bars = []
+            for raw_bar in line[:-1].split("|"):
+                bar = raw_bar.strip()
+                if not bar:
+                    errors.append(f"[native_format] {context}: empty measure")
+                    continue
+                rest = re.fullmatch(r"Z([2-4])?", bar)
+                if rest:
+                    if st["pending"] is not None:
+                        errors.append(f"[native_format] {context}: tie enters a full-measure rest")
+                    nbars = int(rest.group(1) or "1")
+                    for _ in range(nbars):
+                        bars.append(("Z", st["meter"], st["key"]))
+                        st["meters"].append(st["meter"])
+                        st["time"] += Fraction(st["meter"][0] * 4, st["meter"][1])
+                    continue
+                bars.append(("bar", st["meter"], st["key"]))
+                start_time = st["time"]
+                meter = st["meter"]
+                length = Fraction(meter[0] * 4, meter[1])
+                offset = Fraction(0)
+                local: dict[str, int] = {}
+                key_now = st["key"]
+                sig = _native_key_sig(key_now) or {}
+                pos = 0
+                while pos < len(bar):
+                    if bar[pos].isspace():
+                        pos += 1
+                        continue
+                    m = _NATIVE_TOKEN_RE.match(bar, pos)
+                    if not m:
+                        errors.append(
+                            f"[native_format] {context}: unsupported token at "
+                            f"{bar[pos:pos + 24]!r}")
+                        break
+                    pos = m.end()
+                    chord, inline_key = m.group("chord", "key")
+                    if offset >= length:
+                        errors.append(f"[native_format] {context}: event after the measure end")
+                    if chord is not None:
+                        if voice == "Ins":
+                            errors.append(f"[native_format] {context}: chords belong in Vocal only")
+                        if not NATIVE_CHORD_RE.fullmatch(chord):
+                            errors.append(f"[native_format] {context}: unsupported chord {chord!r}")
+                        continue
+                    if inline_key is not None:
+                        if inline_key not in NATIVE_KEYS:
+                            errors.append(f"[native_format] {context}: unsupported key {inline_key!r}")
+                        else:
+                            key_now = inline_key
+                            st["key"] = inline_key
+                            st["keys"].append((start_time + offset, inline_key))
+                            local = {}
+                            sig = _native_key_sig(key_now) or {}
+                        continue
+                    note, acc, omark, tie = m.group("note", "acc", "oct", "tie")
+                    try:
+                        units = int(m.group("duration") or "1")
+                    except ValueError:
+                        units = 0
                     if units not in NATIVE_UNITS:
                         errors.append(
-                            f"[native_format] group {group}, {voice}: "
-                            f"unsupported native duration {units} in {bar!r}")
-            counts[voice] = len(bars)
+                            f"[native_format] {context}: unsupported duration "
+                            f"{m.group('duration')!r}; split it into allowed lengths")
+                        continue
+                    duration = units * unit * 4
+                    if offset + duration > length:
+                        errors.append(f"[native_format] {context}: note/rest exceeds meter duration")
+                    if "," in omark and "'" in omark:
+                        errors.append(f"[native_format] {context}: mixed octave marks")
+                    if note == "z":
+                        if acc or omark or tie:
+                            errors.append(f"[native_format] {context}: a rest cannot have accidentals, octave marks or ties")
+                        if st["pending"] is not None:
+                            errors.append(f"[native_format] {context}: tie enters a rest")
+                    else:
+                        letter = note.upper()
+                        key_acc = sig.get(letter, 0)
+                        alteration = local.get(letter, key_acc)
+                        if acc:
+                            alteration = {"=": 0, "_": -1, "__": -2, "^": 1, "^^": 2}[acc]
+                            local[letter] = alteration
+                        written = 60 + BASE[letter] + (12 if note.islower() else 0)
+                        written += 12 * (omark.count("'") - omark.count(","))
+                        pitch = written + alteration
+                        if st["pending"] is not None:
+                            old_pitch, old_written = st["pending"]
+                            if not acc and written == old_written:
+                                pitch = old_pitch
+                            if pitch != old_pitch:
+                                errors.append(f"[native_format] {context}: tie changes pitch")
+                        elif not 0 <= pitch <= 127:
+                            errors.append(f"[native_format] {context}: pitch {pitch} is outside MIDI range")
+                        st["pending"] = (pitch, written) if tie else None
+                    offset += duration
+                if offset != length:
+                    errors.append(
+                        f"[native_format] {context}: duration {offset} quarter notes "
+                        f"!= meter duration {length}")
+                st["meters"].append(meter)
+                st["time"] += length
+            if not 1 <= len(bars) <= 4:
+                errors.append(f"[native_format] {context}: expected 1-4 measures, got {len(bars)}")
+            st["count"] += len(bars)
+            counts.append(len(bars))
             cursor += 1
-        if counts.get("Vocal") != counts.get("Ins"):
+        if len(counts) == 2 and counts[0] != counts[1]:
             errors.append(f"[native_format] group {group}: voices have different "
-                          f"measure counts ({counts.get('Vocal')} vs {counts.get('Ins')})")
+                          f"measure counts ({counts[0]} vs {counts[1]})")
+    if state["Vocal"]["pending"] is not None:
+        errors.append("[native_format] Vocal: unresolved tie at end of score")
+    if state["Ins"]["pending"] is not None:
+        errors.append("[native_format] Ins: unresolved tie at end of score")
+    if state["Vocal"]["meters"] != state["Ins"]["meters"]:
+        errors.append("[native_format] voice meter/time grids differ")
+    if state["Vocal"]["keys"] != state["Ins"]["keys"]:
+        errors.append("[native_format] voice key-change timelines differ")
     return errors
 
 
