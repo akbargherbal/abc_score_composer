@@ -70,7 +70,7 @@ import sys
 from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(__file__))
-from abc_common import native_meter  # noqa: E402
+from abc_common import bounded_cli, native_meter  # noqa: E402
 from sketch_melody import MAQAM  # noqa: E402
 
 TOKEN_LINE = re.compile(r"@([^:\s]+):")
@@ -693,6 +693,9 @@ def main():
     print("[ins] wrote instrument bars: " + ", ".join(
         "%s %d/%d" % (k, v, len(fill["fill"][k])) for k, v in stats.items()))
     print_instrument_summary(instrument_summary(resolved))
+
+
+main = bounded_cli(main, "fill.json")
 
 
 if __name__ == "__main__":

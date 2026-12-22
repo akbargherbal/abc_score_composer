@@ -26,7 +26,7 @@ from statistics import mean, median
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
-    bar_has_notes, bar_rest_beats, bar_total_beats, dump_json, load_json,
+    bar_has_notes, bounded_cli, bar_rest_beats, bar_total_beats, dump_json, load_json,
     degree_to_midi, midi_to_name, native_format_errors, pace_fix, parse_abc,
     scan_unrepresentable, targets_edited, waivers_edited,
 )
@@ -2780,6 +2780,9 @@ def main() -> int:
     if args.matrix:
         print_matrix(args.abc, args.report)
     return 0 if r.get("ok") else 1
+
+
+main = bounded_cli(main, "report.json / song.report.json")
 
 
 if __name__ == "__main__":

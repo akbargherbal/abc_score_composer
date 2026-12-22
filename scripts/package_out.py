@@ -59,6 +59,8 @@ import zipfile
 from datetime import datetime, timezone
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SCRIPTS)
+from abc_common import bounded_cli  # noqa: E402
 
 # (slot, folder name, archive name, legacy_required).  The fourth column is
 # kept for old callers; required files are selected per mode below.
@@ -440,6 +442,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(f"{args.out}: " + ", ".join(members))
     return 0
+
+
+main = bounded_cli(main, "out.zip / 16_work/15_trace.jsonl")
 
 
 if __name__ == "__main__":

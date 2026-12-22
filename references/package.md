@@ -132,14 +132,15 @@ audit rows and style targets are reports; a `below` row never blocks a package.
 
 `15_trace.jsonl` records the mode, skill version, input hashes, gate results
 (`check_lyrics`, `check_brief`, `report`), every slot's size and sha256, and
-every packed `16_work/` file.
+every packed `16_work/` file. Model-facing stdout is capped at 4,000
+characters; the full member list stays in `15_trace.jsonl` inside the zip.
 
 ## 0.3.24
 
 - The shared ABC parser applies group-boundary `K:` changes to later bars, so
   validation matches the strict YuE2 helper on mid-song key changes.
 - Version, docs, artifacts and template are 0.3.24; the installed pack is
-  unchanged at 53 skill files plus three agent cards.
+  53 skill files plus three agent cards.
 
 ## 0.3.23
 

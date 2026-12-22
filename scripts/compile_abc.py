@@ -26,7 +26,7 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
-    LETTERS, NATIVE_CHORD_QUALITIES, degree_to_midi, dump_json, load_json,
+    LETTERS, bounded_cli, NATIVE_CHORD_QUALITIES, degree_to_midi, dump_json, load_json,
     native_meter, parse_key, spell_midi, split_duration, split_units_native,
 )
 from craft_checks import (  # noqa: E402
@@ -2253,6 +2253,9 @@ def main() -> int:
             print(f"cost fill {r['fill_bytes']} B -> abc {r['abc_bytes']} B "
                   f"(ratio {r['fill_to_abc_ratio']})")
     return 0
+
+
+main = bounded_cli(main, "song.report.json / song.validation.abc")
 
 
 if __name__ == "__main__":

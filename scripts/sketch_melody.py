@@ -16,6 +16,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abc_common import bounded_cli  # noqa: E402
+
 MAQAM = {
     "kurd": ["1", "b2", "b3", "4", "5", "b6", "b7"],
     "bayati": ["1", "b2", "b3", "4", "5", "b6", "b7"],
@@ -237,6 +240,9 @@ def main():
     print("Write melody.json with one pitch per syllable and one named rhythm "
           "cell per line; missing choices stop author_fill.py with a named "
           "fix.")
+
+
+main = bounded_cli(main, "blueprint_skeleton.json / rerun without --seeds for the compact card")
 
 
 if __name__ == "__main__":

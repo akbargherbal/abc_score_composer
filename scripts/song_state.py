@@ -29,6 +29,9 @@ import sys
 import zipfile
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abc_common import bounded_cli  # noqa: E402
+
 STATUS = "status.json"
 RUN_MD = "RUN.md"
 STAGES = ("interpreter", "composer")
@@ -426,6 +429,9 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     result = args.func(args)
     return result if isinstance(result, int) else 0
+
+
+main = bounded_cli(main, "status.json / RUN.md")
 
 
 if __name__ == "__main__":

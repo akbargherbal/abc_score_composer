@@ -55,7 +55,7 @@ from fractions import Fraction
 from itertools import combinations
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from abc_common import degree_to_midi, parse_key  # noqa: E402
+from abc_common import bounded_cli, degree_to_midi, parse_key  # noqa: E402
 from compile_abc import bar_beats, parse_meter  # noqa: E402
 
 LINE_RE = re.compile(r"@([^:\s]+):")
@@ -1098,6 +1098,9 @@ def main() -> int:
         json.dump(fill, f, ensure_ascii=False, indent=1)
         f.write("\n")
     return 0
+
+
+main = bounded_cli(main, "fill.json and the phrase/mirror report files")
 
 
 if __name__ == "__main__":

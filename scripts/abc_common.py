@@ -8,11 +8,51 @@ the composer is the model, this is the measuring stick.
 
 from __future__ import annotations
 
+import functools
+import io
 import json
 import math
 import re
+import sys
 from fractions import Fraction
 from statistics import median
+
+OUTPUT_LIMIT = 4000
+
+
+def bounded_cli(func, full_hint):
+    """Keep model-facing stdout small; full detail belongs in a named file."""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        real = sys.stdout
+        buf = io.StringIO()
+        sys.stdout = buf
+        result = 0
+        try:
+            result = func(*args, **kwargs)
+        except SystemExit as exc:
+            result = exc
+        finally:
+            sys.stdout = real
+        text = buf.getvalue()
+        flags = set(sys.argv[1:])
+        for value in list(args) + list(kwargs.values()):
+            if isinstance(value, (list, tuple)):
+                flags.update(str(x) for x in value)
+        if flags & {"--json", "--verbose", "--reviewer", "--full"}:
+            real.write(text)
+        elif len(text) <= OUTPUT_LIMIT:
+            real.write(text)
+        else:
+            marker = f"\n[truncated; full: {full_hint}]\n"
+            tail_len = 500
+            head_len = max(0, OUTPUT_LIMIT - len(marker) - tail_len - 20)
+            tail = text[-tail_len:].lstrip()
+            real.write(text[:head_len].rstrip() + "\n[...]\n" + tail + marker)
+        if isinstance(result, SystemExit):
+            raise result
+        return result
+    return wrapper
 
 # ---------------------------------------------------------------------------
 # Pitch and key helpers

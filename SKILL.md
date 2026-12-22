@@ -30,7 +30,9 @@ The `song` agent owns the unattended run; this is the composer’s loop at
 Runtime reading is small: `SKILL.md`, the song folder, and
 `python3 <skill>/scripts/step_card.py <brief|arrange|melody|second_voice|validate|package>`.
 Each card is the contract for that stage. Do not read `references/` or
-`scripts/` during a normal run; reference pages are for maintainers.
+`scripts/` during a normal run; reference pages are for maintainers. Command
+output is capped at 4,000 characters; full detail stays in the named report
+file. Do not pass `--verbose` or `--json` in a normal run.
 
 Every song lives in one folder. Run in order.
 

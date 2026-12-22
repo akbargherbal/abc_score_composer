@@ -34,7 +34,7 @@ import tempfile
 from statistics import median
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from abc_common import native_meter  # noqa: E402
+from abc_common import bounded_cli, native_meter  # noqa: E402
 
 CUES = {
     "intro": "single clean oud | close-mic'd, plate reverb, short decay",
@@ -956,6 +956,9 @@ def main():
     p.set_defaults(fn=cmd_apply)
     a = ap.parse_args()
     a.fn(a)
+
+
+main = bounded_cli(main, "arrangement_options.json or form_plan.json")
 
 
 if __name__ == "__main__":

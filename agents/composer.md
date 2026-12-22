@@ -43,7 +43,8 @@ the brief. The brief is final. Do not read the raw owner message.
 ## What you read
 
 Read only `SKILL.md`, the song folder and the step cards from
-`python3 <skill>/scripts/step_card.py <name>`. `brief.json` gives key, maqam,
+`python3 <skill>/scripts/step_card.py <name>`. Command output is capped at
+4,000 characters; full detail is in the named report file. `brief.json` gives key, maqam,
 meter, tempo and the duration range; its `lines` say what the words must
 carry. Do not read `references/` or `scripts/` for fields or thresholds.
 Never read `input.txt`, `style.txt`, `SEED` lines, p50s, target bands or the
