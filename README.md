@@ -282,7 +282,7 @@ flag.
 
 `--force` replaces an existing skill install; `--smoke` runs the deployed
 end-to-end check and validates the agent files. The repository root is the
-skill folder. The runtime pack has 52 skill files plus the three agent cards
+skill folder. The runtime pack has 53 skill files plus the three agent cards
 (55 entries in the `.skill` bundle). Tests, docs, development scripts,
 test-only example fixtures and provenance files stay in the checkout and are
 not copied.

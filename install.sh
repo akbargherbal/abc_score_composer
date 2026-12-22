@@ -30,6 +30,7 @@ ALLOWLIST=(
   references/gates.md
   references/style_targets.md
   references/arrangement.md
+  references/score_standards.md
   assets/benchmark_profile.json
   assets/craft_cards.json
   assets/craft_thresholds.json

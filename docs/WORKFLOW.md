@@ -58,9 +58,9 @@ works from the brief and the saved words. The tools choose nothing musical.
 Only mechanical faults block delivery. The advice rows describe quality; they
 never change or stop a finished song.
 
-## File map: where the 52 installed skill files are used
+## File map: where the 53 installed skill files are used
 
-The installed skill has 52 files: `SKILL.md`, 14 files in `assets/`, 11 in
+The installed skill has 53 files: `SKILL.md`, 14 files in `assets/`, 12 in
 `references/` and 26 in `scripts/`. Three agent cards (`agents/song.md`,
 `interpreter.md`, `composer.md`) sit beside the skill and are not counted.
 Everything else in the repo (tests, scaffolding, build scripts, datasets, docs)
@@ -103,6 +103,7 @@ Stage numbers match the list above. "Full" means full review only.
 | `metrics.md` | 6 | Definitions of every report and validation number. |
 | `package.md` | 7 | Zip slots, validation report, work files and history policy. |
 | `paper.md` | 2, full | Brief schema; full-review paper rules. |
+| `score_standards.md` | 5, 6 | The YuE2 native ABC dialect: header, body, chords, rests, ties, stop bar and validation. |
 | `style_targets.md` | 2, 6 | Style word statuses and targets. The code table is `scripts/style_targets.py`. |
 | `vocal_craft.md` | 4, 6 | Word-setting craft, phrase review and examples. |
 

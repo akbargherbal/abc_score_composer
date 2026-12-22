@@ -130,9 +130,9 @@ class InstallTests(unittest.TestCase):
                         "assets/example_blueprint_skeleton.json"):
                 self.assertFalse(os.path.exists(os.path.join(dest, rel)), rel)
 
-    def test_runtime_pack_has_52_skill_files_and_three_agents(self):
+    def test_runtime_pack_has_53_skill_files_and_three_agents(self):
         listed, agents = listed_sets()
-        self.assertEqual(len(listed), 52, listed)
+        self.assertEqual(len(listed), 53, listed)
         self.assertEqual(agents, ["song.md", "interpreter.md", "composer.md"])
 
     def test_claude_install_uses_the_claude_folder(self):

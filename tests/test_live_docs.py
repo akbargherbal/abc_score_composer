@@ -171,7 +171,7 @@ def test_0322_docs_describe_the_lean_unified_loop():
     assert "references/inputs.md" in vocal
     context = (ROOT / "docs" / "CONTEXT.md").read_text(encoding="utf-8")
     for phrase in ("What 0.3.22 is", "craft cards", "one hard clock ceiling",
-                   "docs/PLAN_0.3.22.md", "52 skill files"):
+                   "docs/PLAN_0.3.22.md", "53 skill files"):
         assert phrase in context, phrase
     assert "docs/archive/PLAN_0.3.21.md" in context
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -200,7 +200,7 @@ def test_workflow_map_matches_installed_pack_counts():
     allow = install.split("ALLOWLIST=(", 1)[1].split("\n)", 1)[0]
     skill_files = re.findall(r"^  ([A-Za-z0-9_./-]+\.(?:md|py|json|bin|abc))$",
                              allow, re.M)
-    assert len(skill_files) == 52, len(skill_files)
-    assert "52 installed skill files" in workflow
-    assert "11 in" in workflow and "26 in" in workflow
+    assert len(skill_files) == 53, len(skill_files)
+    assert "53 installed skill files" in workflow
+    assert "12 in" in workflow and "26 in" in workflow
     assert "Three agent cards" in workflow

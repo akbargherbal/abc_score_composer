@@ -29,7 +29,7 @@ rule, second-voice rule or required package slot changed.
   the starting tempo and `apply` records any in-range change.
 - `package_out.py` keeps `16_work/history/` local and out of `out.zip` unless
   `--include-history` is passed.
-- The installed pack has 52 skill files plus three agent cards: 14 assets, 11
+- The installed pack has 53 skill files plus three agent cards: 14 assets, 12
   references, 26 scripts.
 
 The design record is `docs/PLAN_0.3.22.md`. The 0.3.21 plan is archived under
