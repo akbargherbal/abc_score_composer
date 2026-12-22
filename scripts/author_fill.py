@@ -481,7 +481,8 @@ def normalize_melody(data: dict, owners: dict, intake_lines: dict) -> tuple[dict
                 group = [item.strip()]
             else:
                 errors.append(
-                    f"{lid}: each pitch is a degree string or a list of degrees")
+                    f"{lid}: each pitch must be a quoted JSON string like "
+                    f"\"1\" (or a list of degree strings for a melisma)")
                 bad = True
                 break
             for degree in group:

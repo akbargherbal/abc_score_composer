@@ -7,7 +7,7 @@ the song must take.
 | Tool | Input | Output |
 |---|---|---|
 | `arrange.py options` | `lyrics.txt`, `brief.json` or `--meter`, time limit | compact `arrangement_options.json` fit table and options; no choice is made; `--full` keeps the complete dump |
-| model writes `arrangement.json` | options table, brief, lyric lines | chosen form, tempo, per-line `line_bars` map per section, optional `answer_bars` map and cues, optional shorter-line trade |
+| `arrange.py sections` (preferred) | options table, chosen form/design | writes `arrangement.json` with section ids from the scan, per-line `line_bars`, optional `answer_bars` and a top-level shorter-line trade when needed; the model edits only tempo or a trade reason (hand-writing a valid file stays legal) |
 | `arrange.py apply` | `arrangement.json`, `lyrics.txt`, `brief.json` | re-tagged `lyrics_working.txt`, `lyrics_scan.json`, updated `budget.json`, `brief.json`, `form_plan.json`, `intake.json`, `blueprint_skeleton.json` (same per-line maps in each; previous files copied locally under `16_work/history/before_arrange/`, not packed in the zip by default) |
 | `sketch_melody.py` | `lyrics_scan.json`, `blueprint_skeleton.json`, `brief.json` | compact printed options card only; writes no `melody.json` and prints no craft cards |
 | model writes `melody.json` | card, blank boxes | `melody/2`: pitches, named rhythm cells, explicit rests |
@@ -20,7 +20,9 @@ the song must take.
 ```bash
 python3 scripts/arrange.py options --song-dir song \
   --tempo-min 90 --tempo-max 110 --max-seconds 300
-# read song/arrangement_options.json; write song/arrangement.json yourself
+# pick one fit row, then let sections write arrangement.json
+python3 scripts/arrange.py sections --song-dir song \
+  --form FORM --design DESIGN
 python3 scripts/arrange.py apply --song-dir song --engine <skill-folder>
 ```
 
@@ -60,15 +62,20 @@ answer bars. `--engine` is the skill folder containing `scripts/` (use `.` only
 when the current folder is that skill folder); a wrong path stops with one
 named error.
 
-The model writes `arrangement.json`. It may pick one option or write another
-valid section map and tempo inside the shown range. Every sung section needs
+The default route runs `arrange.py sections --song-dir D --form FORM --design
+DESIGN`, which writes `arrangement.json` for that option with the scan's own
+section ids (a second chorus is `chorus_2`) and a top-level `trade` when the
+option needs one. The model may edit tempo or a trade reason, or hand-write
+another valid section map and tempo inside the shown range (hand-writing is
+not the taught route). Every sung section needs
 `id`, `name`, `kind`, `cue`, `lines` and a `line_bars` object mapping every
 line id in that section to its own bar count; an instrumental section needs
 `bars`. The top level needs `meter`, `tempo`, `tempo_min`, `tempo_max`,
 `max_seconds` and `step`. A section-wide integer `line_bars` is refused;
 missing lines, unknown line ids and overlap each fail naming the field or
 line. If any line in a `line_bars` map is below `line_floors`, include the
-explicit trade naming every cut line and its exact beats-per-syllable cost:
+explicit top-level `trade` (never inside a section) naming every cut line and
+its exact beats-per-syllable cost:
 
 ```json
 "trade": {"kind": "shorter_line", "reason": "the model chose shorter chorus lines for this poem",

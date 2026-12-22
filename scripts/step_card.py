@@ -26,9 +26,10 @@ MAX_CHARS = 3500
 
 CARDS = {
     "brief": """BRIEF CARD (interpreter writes brief.json)
-Read <song-dir>/input.txt once. Run save_lyrics.py, intake_lyrics.py --scan,
-song_budget.py. Copy the budget's ceiling_seconds, natural_seconds and
-bar_budget. Write brief.json:
+Read <song-dir>/input.txt once. If input.txt is absent, copy the owner's
+paste verbatim; never retype or reconstruct it. Run save_lyrics.py,
+intake_lyrics.py --scan, song_budget.py. Copy the budget's ceiling_seconds,
+natural_seconds and bar_budget. Write brief.json:
 {
   "schema": "brief/1",
   "mode": "delivery",
@@ -68,7 +69,9 @@ phrases (for example
 scheduled needs where
 and why; dropped needs why and replaced_by; every row needs where or why.
 assumed fields all appear in assumptions with field, value, why; max_seconds
-<= ceiling_seconds.
+<= ceiling_seconds. If the owner gives only a ceiling, choose meter, tempo and
+range and list each in assumed/assumptions. check-brief is REQUIRED before
+arrange; packaging reruns it.
 ERRORS: [brief] line N: id must be B1; missing style term; target is not a
 target key; targets.X must be a number; assumed has no reason; duration
 ceiling does not match budget.json.
@@ -78,10 +81,11 @@ NEXT: python3 <skill>/scripts/paper.py check-brief <song-dir>
     "arrange": """ARRANGE CARD (composer writes arrangement.json)
 Run arrange.py options --song-dir D --tempo-min MIN --tempo-max MAX
 --max-seconds MAX (add --meter 2/4 or 4/4 if the brief lacks one). It writes
-arrangement_options.json and picks nothing. Choose from the fit table, then
-run `arrange.py sections --song-dir D --form FORM --design DESIGN`; it writes
-`D/arrangement.json` for that option (optional `--write PATH` overrides the
-path). Edit only tempo or a trade reason. The required shape is:
+arrangement_options.json and picks nothing. Choose one fit row, then run:
+  python3 <skill>/scripts/arrange.py sections --song-dir D --form FORM --design DESIGN
+It writes D/arrangement.json for that option, with section ids taken from the
+scan (a second Chorus is chorus_2; copy ids from lyrics_scan.json or let
+sections write them). Edit only tempo or a trade reason. Required shape:
 {
   "meter": "2/4",
   "tempo": 80,
@@ -93,15 +97,16 @@ path). Edit only tempo or a trade reason. The required shape is:
     {"id": "verse_1", "name": "Verse 1", "kind": "verse", "cue": "baritone",
      "lines": [1, 2], "line_bars": {"verse_1.L1": 4, "verse_1.L2": 4},
      "answer_bars": {"verse_1.L1": 1}}
-  ]
+  ],
+  "trade": {"kind": "shorter_line", "reason": "shorter lines chosen from fit table", "line_bars": {"verse_1.L1": 3},
+            "cost": {"beats_per_syllable": 1.02}}
 }
 REQUIRED: meter N/D; tempo inside range; sections each have id, name, kind,
 cue; sung sections have lines [first,last] and line_bars keyed by every line id
-(a single integer line_bars is refused); instrumental sections have bars; id
-matches the scan section key; optional answer_bars map line id -> full bars;
-if a line is below its floor add trade {"kind":"shorter_line","reason":"...",
-"line_bars":{...},"cost":{"beats_per_syllable":...}}. Prefer no trade.
-Then run arrange.py apply --song-dir D --engine <skill-folder>.
+(a single integer line_bars is refused); instrumental sections have bars.
+Optional answer_bars map line id -> full bars. trade is TOP-LEVEL, never inside
+a section, and only when a line is below its floor; prefer no trade. Then run
+arrange.py apply --song-dir D --engine <skill-folder>.
 ERRORS: line_bars must be a map; section id does not match scan; line below
 floor without trade; missing cue/kind; tempo outside range.
 NEXT: python3 <skill>/scripts/arrange.py apply --song-dir D --engine <skill>
@@ -130,8 +135,9 @@ not need a unique cell per line. Write melody.json (schema melody/2):
 go after the number: 5- down, 5+ up, never -5 or +5)
 FIELDS: schema=melody/2; rhythm_cells name -> cell string with bars split by
 | and rests as r:<beats>; lines maps every line id to rhythm (cell name) and
-pitches (one pitch per scanned syllable). Write rests explicitly. No A/B/C
-labels, default length, breath or ending.
+pitches as quoted JSON strings like "1" or "b2" (one pitch per scanned
+syllable; nested list = melisma). Write rests explicitly. No A/B/C labels,
+default length, breath or ending.
 Then run author_fill.py --skeleton D/blueprint_skeleton.json --melody
 D/melody.json --intake D/intake.json --out D/fill.json. The real write prints
 [phrase review] and [mirror] before saving; --check is only a no-write preview,
@@ -183,8 +189,9 @@ Run:
     --report D/song.report.json --validation D/song.validation.abc --strict
   python3 <skill>/scripts/validate_and_inspect.py D/song.abc
     --report D/song.report.json --validation D/song.validation.abc --strict
-The inspector writes compact report.json (ok, errors, bars, file_bars, leaps,
-observations, style_audit, audit HARD rows, review_questions). Fix every
+Compile writes song.report.json; the inspector writes compact report.json
+beside it (ok, errors, bars, file_bars, leaps, observations, style_audit,
+audit HARD rows, review_questions); both stay. Fix every
 mechanical error named by the compact error block (file, where, expected,
 actual, rerun): edit only the named data file and rerun the named command.
 Never edit a generated script or song.abc. Same error at most twice, then
@@ -215,7 +222,9 @@ trace manifest. Report-only craft/style rows never block packaging. Passing
 mechanics is not acceptance.
 ERRORS: missing slot; brief gate; lyric gate; report not ok; hash mismatch;
 zip differs from folder.
-NEXT: python3 <skill>/scripts/song_state.py done D --out-zip D/out.zip
+NEXT: report the absolute out.zip path. If this run was started with
+song_state.py start, close it with: python3 <skill>/scripts/song_state.py done
+D --out-zip D/out.zip; otherwise the song agent closes the run.
 """,
 }
 

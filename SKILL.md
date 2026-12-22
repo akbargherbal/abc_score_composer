@@ -35,9 +35,11 @@ named report. Omit `--verbose` and `--json` in a normal run.
 
 Every song lives in one folder. Run in order.
 
-1. Save the source words verbatim:
+1. Save the source words verbatim. Copy the owner's paste into
+   `<song-dir>/input.txt` once (or use the supplied file), then
    `python3 <skill>/scripts/save_lyrics.py <song-dir> --from <song-dir>/input.txt`.
-   Never retype `lyrics.txt`.
+   Never retype, rebuild or paraphrase the words, in `input.txt` or
+   `lyrics.txt`.
 
 2. Scan the working words, read the scan/budget summaries (a `TRADE`
    card means adjust before writing), write `brief.json`:
@@ -62,8 +64,12 @@ Every song lives in one folder. Run in order.
    `assumed` (field names) and `assumptions` (`field`, `value`,
    `why`; give `maqam`/`key` a musical reason from poem and style).
    Choose meter/tempo from poem and style (2/4 normal, 4/4 valid; `meter`,
-   never `metre`). `ceiling_seconds` is the one hard ceiling; a failed fit
-   prints one `TRADE` card: widen range, longer ceiling, or priced lines.
+   never `metre`). If the owner gives only a ceiling, choose meter, tempo and
+   range and record each in `assumed`/`assumptions`. `ceiling_seconds` is the
+   one hard ceiling; a failed fit prints one `TRADE` card: widen range, longer
+   ceiling, or priced lines. After writing `brief.json`, run
+   `python3 <skill>/scripts/paper.py check-brief <song-dir> --require-parameters --require-duration --require-style`;
+   it is required before arranging and packaging reruns it.
 
 3. `arrange.py options` writes the fit table; it picks no default:
 
@@ -79,13 +85,16 @@ Every song lives in one folder. Run in order.
    pick one policy/form. Default is compact; `--full` dumps all.
    Show the form cards once:
    `python3 <skill>/scripts/craft_cards.py show meter_tempo_choice small_chorus_lift breath_and_answer`.
-   Write `arrangement.json`: `sections` (`id`, `name`, `kind`, `cue`, `lines`
-   as `[first,last]` + `line_bars` map keyed by every line id, optional
-   `answer_bars` map, or `bars`), `meter`, `tempo`, `tempo_min`, `tempo_max`,
-   `step`, `max_seconds`. A line below its floor needs `"trade": {"kind":
-   "shorter_line", "reason": "...", "line_bars": {...}, "cost":
-   {"beats_per_syllable": ...}}`; prefer no trade. The section `id` must match
-   the scan key derived from the section name. Then:
+   Pick one fit row, then write `arrangement.json` with:
+
+   ```bash
+   python3 <skill>/scripts/arrange.py sections --song-dir <song-dir> \
+     --form <form> --design <design>
+   ```
+
+   `sections` writes the file with section ids from the scan (a second chorus
+   is `chorus_2`). Edit only tempo or a trade reason. `trade` is top-level,
+   never inside a section; prefer no trade. Then:
 
    ```bash
    python3 <skill>/scripts/arrange.py apply --song-dir <song-dir> --engine <skill-folder>
@@ -127,8 +136,9 @@ Every song lives in one folder. Run in order.
    `author_fill.py` validates counts, bar sums and cells before writing,
    expands cells, adds no rest, writes `@line:a-b`, and prints report-only
    `[phrase review]` and `[mirror]` before saving. Read them; keep the hook,
-   vary the tail. Revise `melody.json` and rerun if a real problem appears.
-   `--check` is only a no-write preview for debugging, not an extra step.
+   vary the tail. Revise `melody.json` and rerun if a real problem appears;
+   this happens before compile, so it is allowed. `--check` is only a
+   no-write preview for debugging, not an extra step.
 
 5. Write the second voice, compile and inspect. Show the second-voice card:
    `python3 <skill>/scripts/craft_cards.py show second_voice_character`.
@@ -151,8 +161,9 @@ Every song lives in one folder. Run in order.
      --validation <song-dir>/song.validation.abc --strict
    ```
 
-   `validate_and_inspect.py` writes compact `report.json` (leaps, observations,
-   `bars`, `file_bars`, `style_audit`, `audit` HARD rows, `review_questions`).
+   `compile_abc.py` writes `song.report.json`; `validate_and_inspect.py` writes
+   compact `report.json` beside it (leaps, observations, `bars`, `file_bars`,
+   `style_audit`, `audit` HARD rows, `review_questions`); both stay.
    Fix each mechanical error: edit that data file and rerun that command.
    Same error at most twice, then return a failure line to `song`
    and stop. `audit` HARD rows (duration, maqam, final tonic),

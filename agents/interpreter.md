@@ -146,12 +146,13 @@ python3 <skill>/scripts/song_budget.py --lyrics <song-dir>/lyrics.txt \
   --out <song-dir>/budget.json
 ```
 
-The scan counts lines and syllables; it writes no notes. The table always
-holds the scan's `bars_needed` and adds one row per tempo: bars, seconds,
-whether it fits the ceiling, syllables per bar and beats per syllable. The last
-number is the room a syllable has; it is the honest answer to "is there room
-for melisma?" The slowest fitting tempo in the range is marked and named as
-the recommended tempo.
+The scan counts lines and syllables; it writes no notes. `budget.json` holds
+the room table for the scan's `bars_needed` with one row per tempo: bars,
+seconds, whether it fits the ceiling, syllables per bar and beats per
+syllable. The default output prints the summary and the recommended tempo;
+`--verbose` prints the full table. The last number is the room a syllable has;
+it is the honest answer to "is there room for melisma?" The slowest fitting
+tempo in the range is named as the recommended tempo.
 
 Choose that recommended tempo, or a faster fitting one and record why in
 `assumptions`. If the chosen tempo does not fit, the script exits 2 and names

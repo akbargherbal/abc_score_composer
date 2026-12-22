@@ -163,12 +163,12 @@ reviewer view.
      --engine <skill-folder>
    ```
 
-   `sections` writes `<song-dir>/arrangement.json` for that option; `apply`
-   validates and applies it. Do not read or hand-write `arrangement.json`. A
-   sung section uses `lines` plus per-line `line_bars` keyed by every line id
-   in that section; an instrument section uses `bars`. If a line is below its
-   scan floor, add the `trade` with `kind: shorter_line`, a reason, `line_bars`
-   and `cost`; `sections` writes that for a trade option.
+   `sections` writes `<song-dir>/arrangement.json` for that option with
+   section ids from the scan; `apply` validates and applies it. Do not read or
+   hand-write `arrangement.json`; edit only tempo or a trade reason. A sung
+   section has `line_bars` keyed by every line id; an instrumental section has
+   `bars`. `trade` is top-level, never inside a section, and `sections` writes
+   it for a trade option; prefer no trade.
    Never raise the tempo or cut a line's bars here; a budget `TRADE` card goes
    back to the interpreter. Use `intake_lyrics.py --default-form` only when the lyric tags
    must be the form. If `apply` reports that a scheduled style term names a
@@ -263,7 +263,7 @@ reviewer view.
    gates)` rows are report-only: they never block and never reopen a step.
    Craft, behavior and style rows are reports. Do not re-edit notes to raise a
    numeric row. When compile and validation pass, go straight to packaging;
-   report-only rows never reopen a step.
+   report-only rows never reopen a step after a hard pass.
 
 6. **Package.** Run one shell call:
 

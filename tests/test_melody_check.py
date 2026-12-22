@@ -81,3 +81,16 @@ def test_check_without_melody_is_refused():
             capture_output=True, text=True, cwd=BASE)
         assert p.returncode == 2
         assert "--check" in p.stderr
+
+
+def test_integer_pitch_error_names_a_quoted_json_string():
+    with tempfile.TemporaryDirectory() as tmp:
+        song = make_song(tmp)
+        write(os.path.join(song, "melody.json"), {
+            "schema": "melody/2",
+            "rhythm_cells": {"c": "1/2 1/2 1/2 1/2 | 1/2 1/2 1/2 1/2"},
+            "lines": {"v.L1": {"rhythm": "c", "pitches": [1] * 8}}})
+        p = run(song, "--check")
+        assert p.returncode == 2
+        assert 'quoted JSON string' in p.stderr
+        assert '"1"' in p.stderr
