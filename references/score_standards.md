@@ -255,8 +255,8 @@ the reference parser:
 python3 plumbing/yue2_instrumental/abc_tools.py inspect score.abc
 ```
 
-(In the upstream YuE2 skill this is `python scripts/abc_tools.py inspect
-score.abc`.) Neither of those paths is shipped in this skill pack.
+(In the upstream YuE2 skill checkout the same helper is invoked from its
+scripts folder.) Neither path is shipped in this skill pack.
 
 A successful strict parse means the score has valid native structure and exact
 events. It does **not** validate section labels, does **not** guarantee

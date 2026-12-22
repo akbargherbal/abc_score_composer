@@ -664,15 +664,39 @@ def build_report(abc_path: str, validation: str | None, report_path: str | None,
                       if bar_has_notes(bv) and bar_has_notes(bi))
     under_ratio = under_vocal / bars_with_vocal if bars_with_vocal else None
 
-    # Sections by contiguous label.
+    # Sections by the compiler's exact span when its report is present;
+    # otherwise by contiguous comment label.  The native comments carry only
+    # canonical kind labels, so adjacent same-kind sections need the report.
+    comp_report = None
+    if report_path and os.path.exists(report_path):
+        try:
+            comp_report = load_json(report_path)
+        except Exception:
+            comp_report = None
     sec_bars = []
-    last = object()
-    for i, b in enumerate(v_bars):
-        label = b.get("section") or "unlabelled"
-        if label != last:
-            sec_bars.append({"label": label, "start": i, "bars": []})
-            last = label
-        sec_bars[-1]["bars"].append(b)
+    if comp_report and comp_report.get("sections"):
+        for rs in comp_report["sections"]:
+            try:
+                start = int(rs.get("start_bar")) - 1
+                count = int(rs.get("bars"))
+            except (TypeError, ValueError):
+                continue
+            if start < 0 or count <= 0 or start + count > len(v_bars):
+                continue
+            sec_bars.append({
+                "label": rs.get("id") or rs.get("kind") or "unlabelled",
+                "start": start,
+                "bars": v_bars[start:start + count],
+            })
+    if not sec_bars or sum(len(sb["bars"]) for sb in sec_bars) != len(v_bars):
+        sec_bars = []
+        last = object()
+        for i, b in enumerate(v_bars):
+            label = b.get("section") or "unlabelled"
+            if label != last:
+                sec_bars.append({"label": label, "start": i, "bars": []})
+                last = label
+            sec_bars[-1]["bars"].append(b)
     sections = []
     for sb in sec_bars:
         notes = [ev for b in sb["bars"] for ev in b["events"] if ev["type"] == "note"]
@@ -2587,10 +2611,30 @@ def print_verbose(m: dict, path: str, reviewer: bool = False) -> None:
         print(sm["line"])
 
 
-def _section_blocks(abc_path: str):
+def _section_blocks(abc_path: str, report_path: str | None = None):
     parsed = parse_abc(abc_path)
     v_bars = parsed["voices"].get("Vocal") or []
+    comp_report = None
+    if report_path and os.path.exists(report_path):
+        try:
+            comp_report = load_json(report_path)
+        except Exception:
+            comp_report = None
     blocks = []
+    if comp_report and comp_report.get("sections"):
+        for rs in comp_report["sections"]:
+            try:
+                start = int(rs.get("start_bar")) - 1
+                count = int(rs.get("bars"))
+            except (TypeError, ValueError):
+                continue
+            if start < 0 or count <= 0 or start + count > len(v_bars):
+                continue
+            blocks.append((rs.get("id") or rs.get("kind") or "unlabelled",
+                           v_bars[start:start + count]))
+        if blocks and sum(len(b) for _, b in blocks) == len(v_bars):
+            return v_bars, blocks
+        blocks = []
     for bar in v_bars:
         label = bar.get("section") or "unlabelled"
         if not blocks or blocks[-1][0] != label:
@@ -2599,9 +2643,9 @@ def _section_blocks(abc_path: str):
     return v_bars, blocks
 
 
-def print_contour(abc_path: str) -> None:
+def print_contour(abc_path: str, report_path: str | None = None) -> None:
     """One line per section: one L/M/H character per bar."""
-    v_bars, blocks = _section_blocks(abc_path)
+    v_bars, blocks = _section_blocks(abc_path, report_path)
     pitches = [ev["midi"] for bar in v_bars for ev in bar.get("events") or []
                if ev.get("type") == "note"]
     if not pitches:
@@ -2634,9 +2678,10 @@ def _matrix_signature(bar: dict) -> tuple:
     return durations, contour
 
 
-def print_matrix(abc_path: str, cap: int = 16) -> None:
+def print_matrix(abc_path: str, report_path: str | None = None,
+                 cap: int = 16) -> None:
     """A compact self-similarity block per section (reviewer only)."""
-    _v_bars, blocks = _section_blocks(abc_path)
+    _v_bars, blocks = _section_blocks(abc_path, report_path)
     for label, bars in blocks:
         shown = bars[:cap]
         sigs = [_matrix_signature(bar) for bar in shown]
@@ -2731,9 +2776,9 @@ def main() -> int:
     else:
         print_compact(r, args.abc)
     if args.contour:
-        print_contour(args.abc)
+        print_contour(args.abc, args.report)
     if args.matrix:
-        print_matrix(args.abc)
+        print_matrix(args.abc, args.report)
     return 0 if r.get("ok") else 1
 
 

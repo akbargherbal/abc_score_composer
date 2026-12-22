@@ -286,10 +286,7 @@ class AssetTests(unittest.TestCase):
         # 0.3.22 folds the report-only audit HARD rows into the card.
         # 0.3.23's closed native check adds the meter/time-grid note.
         self.assertEqual(data["card_ok_words"], 211)
-        if binary:
-            self.assertEqual(data["card_fail_words"], 260)
-        else:
-            self.assertEqual(data["card_fail_words"], 235)
+        self.assertEqual(data["card_fail_words"], 260)
 
     def test_footprint_rows(self):
         binary = os.environ.get("ABC2MIDI") or measure_footprint.shutil.which("abc2midi")
