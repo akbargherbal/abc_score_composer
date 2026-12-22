@@ -24,8 +24,8 @@ from intake_lyrics import (  # noqa: E402
 )
 from lyric_duration import (  # noqa: E402
     CAP_COEFFS, PLACEHOLDER_TEMPO, arabic_letters, bars_for_seconds,
-    beats_per_bar, cap_seconds, duration_budget, p95_seconds, window,
-    window_status,
+    beats_per_bar, cap_seconds, duration_budget, duration_clock, p95_seconds,
+    window, window_status,
 )
 from test_intake_kinds import make_fill  # noqa: E402
 from support.plan_from_headers import write_plan_from_path  # noqa: E402
@@ -81,6 +81,16 @@ class DurationHelpersTests(unittest.TestCase):
         self.assertEqual(beats_per_bar(""), 4)
         self.assertEqual(bars_for_seconds(211.84, 74, "2/4"), 132)
         self.assertEqual(bars_for_seconds(240, 120, "4/4"), 120)
+
+    def test_shared_clock_counts_the_stop_bar(self):
+        clock = duration_clock(180 * 4, 144, stop_beats=4)
+        self.assertAlmostEqual(clock["musical_seconds"], 300.0)
+        self.assertAlmostEqual(clock["stop_seconds"], 1.6666667, places=5)
+        self.assertEqual(clock["file_seconds"], 301.7)
+        no_stop = duration_clock(180 * 4, 144, stop_beats=0)
+        self.assertEqual(no_stop["file_seconds"], 300.0)
+        faster = duration_clock(180 * 4, 145, stop_beats=4)
+        self.assertEqual(faster["file_seconds"], 299.6)
 
     def test_budget_fixture_is_still_the_legacy_cap(self):
         b = duration_budget(571, 74, "2/4")

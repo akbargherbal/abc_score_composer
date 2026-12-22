@@ -58,9 +58,12 @@ The owner maximum is the one hard clock ceiling. `song_budget.py
 `ceiling_seconds` and `max_seconds`; the brief copies the same numbers and
 `paper.py check-brief` compares with `budget.json` and refuses a higher number.
 `compile_abc.py` fails `duration_over` when the finished file is longer than
-the brief ceiling; the inspector reads the same number. The lyric-derived
-natural window (`reference_window` in `budget.json` and intake) is stamped
-`informational_reference` and is never a second ceiling or a warning band.
+the brief ceiling; the inspector reads the same number. `arrange.py` uses the
+same shared clock and reserves one stop bar in its fit table (`file_seconds`)
+and `apply` ceiling check, so arrange cannot offer a plan compile later
+rejects. The lyric-derived natural window (`reference_window` in `budget.json`
+and intake) is stamped `informational_reference` and is never a second ceiling
+or a warning band.
 
 The tempo table fits against the hard ceiling. The way past a conflict is a
 recorded trade: widen the tempo range, accept an explicitly longer ceiling

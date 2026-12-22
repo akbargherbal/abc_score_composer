@@ -359,7 +359,9 @@ class ArrangeOptionsTests(unittest.TestCase):
             row = opts["options"][0]
             tempo = row["tempo_table"][0]
             expected = row["total_bars"] * 2 * 60.0 / tempo["tempo"]
+            expected_file = round(expected + 2 * 60.0 / tempo["tempo"], 1)
             self.assertAlmostEqual(tempo["seconds"], round(expected, 1), places=1)
+            self.assertEqual(tempo["file_seconds"], expected_file)
         with tempfile.TemporaryDirectory() as tmp:
             song = make_song(tmp, ANTARA)
             brief = load(os.path.join(song, "brief.json"))
@@ -701,3 +703,34 @@ def test_sections_writes_the_chosen_arrangement_draft():
         assert spec["meter"] == opts["meter"]
         p = run([ARRANGE, "apply", "--song-dir", song, "--engine", BASE])
         assert p.returncode == 0, p.stdout + p.stderr
+
+
+def test_apply_counts_the_stop_bar_against_the_owner_ceiling(tmp_path):
+    """A 180-bar 4/4 plan is 300 s musical but 301.7 s in the file at 144 BPM."""
+    song = make_song(str(tmp_path), ANTARA)
+    p = options_for(song)
+    assert p.returncode == 0, p.stdout + p.stderr
+    write_arrangement_choice(song)
+    spec = load(os.path.join(song, "arrangement.json"))
+    # Raise one line well above its floor so the whole plan is 180 bars.
+    sung = next(sec for sec in spec["sections"] if sec.get("lines"))
+    lid = next(iter(sung["line_bars"]))
+    extra = 180 - sum(
+        sum(int(v) for v in (sec.get("line_bars") or {}).values())
+        + sum(int(v) for v in (sec.get("answer_bars") or {}).values())
+        + int(sec.get("lead_bars") or 0) + int(sec.get("tail_bars") or 0)
+        + (int(sec["bars"]) if not sec.get("lines") else 0)
+        for sec in spec["sections"])
+    assert extra == 44
+    sung["line_bars"][lid] = int(sung["line_bars"][lid]) + extra
+    spec.update({"tempo": 144, "tempo_min": 140, "tempo_max": 150,
+                 "max_seconds": 300})
+    dump(os.path.join(song, "arrangement.json"), spec)
+    p = run([ARRANGE, "apply", "--song-dir", song, "--engine", BASE])
+    assert p.returncode != 0
+    assert "301.7 s file" in p.stderr and "300 s limit" in p.stderr
+    spec["tempo"] = 145
+    dump(os.path.join(song, "arrangement.json"), spec)
+    p = run([ARRANGE, "apply", "--song-dir", song, "--engine", BASE])
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "299.6 s file" in p.stdout

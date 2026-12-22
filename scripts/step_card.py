@@ -81,7 +81,9 @@ NEXT: python3 <skill>/scripts/paper.py check-brief <song-dir>
     "arrange": """ARRANGE CARD (composer writes arrangement.json)
 Run arrange.py options --song-dir D --tempo-min MIN --tempo-max MAX
 --max-seconds MAX (add --meter 2/4 or 4/4 if the brief lacks one). It writes
-arrangement_options.json and picks nothing. Choose one fit row, then run:
+arrangement_options.json and picks nothing. The fit table counts one reserved
+silent stop bar (file seconds), the same clock as apply and compile. Choose one
+fit row, then run:
   python3 <skill>/scripts/arrange.py sections --song-dir D --form FORM --design DESIGN
 It writes D/arrangement.json for that option, with section ids taken from the
 scan (a second Chorus is chorus_2; copy ids from lyrics_scan.json or let

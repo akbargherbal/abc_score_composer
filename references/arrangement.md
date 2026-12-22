@@ -28,7 +28,12 @@ python3 scripts/arrange.py apply --song-dir song --engine <skill-folder>
 
 `options` builds every fitting combination from the poem's own section tags and
 line map (not a fixed preset or chorus recipe), with per-line `line_bars` maps
-and the actual seconds at each tempo. It writes `arrangement_options.json`
+and the musical and file seconds at each tempo. Arrange has no notes yet, so
+each tempo row reserves one silent stop bar in `file_seconds` (its `seconds`
+stays the musical length); `fits`, `slowest_fit_bpm` and `ceiling_use_pct` use
+that file clock. Compile uses the same shared clock, with its real stop-bar
+rule (a final full-bar rest needs no extra stop bar). It writes
+`arrangement_options.json`
 with `poem_sections`, real line floors, candidate sections, total bars
 including instrumental interludes and answer bars, the tempo table, and
 shorter-line prices for the options. The default file is compact
@@ -84,11 +89,12 @@ its exact beats-per-syllable cost:
 ```
 
 `apply` refuses a missing choice, a tempo outside the stated range, a gap or
-reorder of lyric lines, a missing section field, or a shorter line without that
-trade. It writes the form plan, budget, intake and skeleton, re-tags only the
-working copy, checks the words, and records any tempo assumption and the exact
-`shorter_line` bars and cost. `intake_lyrics.py --default-form` stays as the
-literal-tag fallback.
+reorder of lyric lines, a missing section field, a shorter line without that
+trade, or a plan whose file seconds (musical bars plus one reserved stop bar)
+exceed the owner ceiling. It writes the form plan, budget, intake and skeleton,
+re-tags only the working copy, checks the words, and records any tempo
+assumption and the exact `shorter_line` bars and cost. `intake_lyrics.py
+--default-form` stays as the literal-tag fallback.
 
 ### `arrangement.json`
 

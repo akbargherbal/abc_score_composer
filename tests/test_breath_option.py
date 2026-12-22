@@ -46,6 +46,8 @@ def test_poem_breath_option_prices_a_tail_bar_per_long_sung_section():
             for tempo in row["tempo_table"]:
                 expected = row["total_bars"] * 4 * 60.0 / tempo["tempo"]
                 assert abs(tempo["seconds"] - round(expected, 1)) <= 0.1
+                assert tempo["file_seconds"] == round(
+                    expected + 4 * 60.0 / tempo["tempo"], 1)
 
 
 def test_breath_bar_reaches_skeleton_and_compiles_to_a_full_bar_vocal_rest():

@@ -140,6 +140,27 @@ def beats_per_bar(meter: str) -> float:
     return num * 4.0 / den if den else 4.0
 
 
+def duration_clock(total_beats: float, tempo: float,
+                   stop_beats: float = 0.0) -> dict:
+    """One clock for arrange and compile: musical, stop and file seconds.
+
+    ``total_beats`` is the sum of every musical bar's beat count.  ``stop_beats``
+    is the beat count of the extra stop bar when one is written; compile knows
+    whether the last bar is already a full rest, while arrange has no notes yet
+    and uses one stop bar as the safe case.  ``file_seconds`` is rounded the
+    same way compile writes it, so a fit table and the final gate agree.
+    """
+    rate = 60.0 / max(1.0, float(tempo))
+    musical_seconds = float(total_beats) * rate
+    stop_seconds = float(stop_beats) * rate
+    file_seconds = round(musical_seconds + stop_seconds, 1)
+    return {
+        "musical_seconds": musical_seconds,
+        "stop_seconds": stop_seconds,
+        "file_seconds": file_seconds,
+    }
+
+
 def bars_for_seconds(seconds: float, tempo: float, meter: str,
                      round_to: int = BARS_PER_PHRASE) -> int:
     """Convert a duration to bars at a tempo/meter, rounded to a phrase."""

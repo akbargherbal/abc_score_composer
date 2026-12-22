@@ -11,7 +11,8 @@ everything the engine needs.
   arrange.py options --song-dir D --tempo-min 90 --tempo-max 110 --max-seconds 299
         -> D/arrangement_options.json   (computed fit table and option list;
                                          this script chooses no default)
-  # the model writes D/arrangement.json from the table or edits a section map
+  arrange.py sections --song-dir D --form FORM --design DESIGN
+        -> D/arrangement.json   (writes one chosen option with scan section ids)
   arrange.py apply   --song-dir D --engine ENGINE_DIR
         -> D/lyrics_working.txt (re-tagged, words untouched), lyrics_scan.json,
            budget.json, brief.json trade, form_plan.json, intake.json,
@@ -35,6 +36,7 @@ from statistics import median
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import bounded_cli, native_meter  # noqa: E402
+from lyric_duration import duration_clock  # noqa: E402
 
 CUES = {
     "intro": "single clean oud | close-mic'd, plate reverb, short decay",
@@ -282,12 +284,17 @@ def _tempo_rows(total, beats, tempo_min, tempo_max, step, max_seconds,
                 margin=1.0):
     rows = []
     for tempo in range(int(tempo_min), int(tempo_max) + 1, int(step)):
-        seconds = total * beats * 60.0 / tempo
+        # Arrange has no notes yet, so reserve one stop bar.  This is the safe
+        # side of compile's rule (a final full-bar rest suppresses the stop).
+        clock = duration_clock(total * beats, tempo, stop_beats=beats)
+        file_seconds = clock["file_seconds"]
         rows.append({
             "tempo": tempo,
-            "seconds": round(seconds, 1),
-            "fits": seconds <= float(max_seconds) * margin + 1e-9,
-            "ceiling_use_pct": round(100.0 * seconds / max(1e-9, float(max_seconds)), 1),
+            "seconds": round(clock["musical_seconds"], 1),
+            "file_seconds": file_seconds,
+            "fits": file_seconds <= float(max_seconds) * margin + 1e-9,
+            "ceiling_use_pct": round(
+                100.0 * file_seconds / max(1e-9, float(max_seconds)), 1),
         })
     return rows
 
@@ -478,6 +485,8 @@ def cmd_options(a):
                 "slowest_fit_bpm": int(slowest["tempo"]),
                 "tempo_max_bpm": int(a.tempo_max),
                 "seconds_at_slowest": round(float(slowest["seconds"]), 1),
+                "file_seconds_at_slowest": round(
+                    float(slowest["file_seconds"]), 1),
                 "ceiling_use_pct": slowest.get("ceiling_use_pct"),
                 "tempo_table": tempo_rows,
                 "sections": _strip_internal(sections),
@@ -565,11 +574,12 @@ def cmd_options(a):
                                          "yes" if no_trade_fit else "no"))
     for opt in options:
         print("  %-22s %-5s %-9s tempo>=%d bars=%d sung=%d ans=%d inst=%d "
-              "breaths=%d %.0fs use=%s%% trade=%s"
+              "breaths=%d music=%.1fs file=%.1fs use=%s%% trade=%s"
               % (opt["form"], opt["design"], opt["mode"],
                  opt["slowest_fit_bpm"], opt["total_bars"], opt["sung_bars"],
                  opt.get("answer_bars", 0), opt["instrumental_bars"],
                  opt.get("breath_bars", 0), opt["seconds_at_slowest"],
+                 opt.get("file_seconds_at_slowest", opt["seconds_at_slowest"]),
                  opt.get("ceiling_use_pct", "?"),
                  "yes" if opt["requires_trade"] else "no"))
 
@@ -816,10 +826,14 @@ def cmd_apply(a):
     if k != len(ids):
         sys.exit("[arrange] %d scan lines but sections use %d" % (len(ids), k))
     bars = sum(s["bars"] for s in sections)
-    secs = bars * beats * 60 / tempo
-    if secs > limit + 1e-9:
-        sys.exit("[arrange] %d bars = %.0f s at %d BPM, over the %s s limit"
-                 % (bars, secs, tempo, limit))
+    clock = duration_clock(bars * beats, tempo, stop_beats=beats)
+    secs = clock["musical_seconds"]
+    file_secs = clock["file_seconds"]
+    if file_secs > limit + 1e-9:
+        sys.exit("[arrange] %d bars = %.1f s musical + %.1f s stop = %.1f s "
+                 "file at %d BPM, over the %s s limit"
+                 % (bars, secs, clock["stop_seconds"], file_secs, tempo,
+                    limit))
     cut = {i: v for i, v in line_bars.items()
            if v < int(bylines[i]["est_bars"])}
     trade_spec = spec.get("trade")
@@ -966,9 +980,11 @@ def cmd_apply(a):
             json.dump(skel, f, ensure_ascii=False, separators=(",", ":"))
             f.write("\n")
     other_inst = bars - sung_bars - answer_bar_total
-    print("[arrange] %d bars, %.0f s at %d BPM; %d sung bars, %d answer bars, "
+    print("[arrange] %d bars, %.1f s musical + %.1f s stop = %.1f s file "
+          "at %d BPM; %d sung bars, %d answer bars, "
           "%d other instrumental bars (%.0f%% instrumental total)"
-          % (bars, secs, tempo, sung_bars, answer_bar_total, other_inst,
+          % (bars, secs, clock["stop_seconds"], file_secs,
+             tempo, sung_bars, answer_bar_total, other_inst,
              100 * (bars - sung_bars) / max(1, bars)))
 
 def main():

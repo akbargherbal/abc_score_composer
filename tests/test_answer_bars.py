@@ -10,7 +10,9 @@ import tempfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(BASE, "scripts")
+sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.join(BASE, "tests"))
+from lyric_duration import duration_clock  # noqa: E402
 from test_arrangement import (  # noqa: E402
     ANTARA, ARRANGE, AUTHOR, COMPILE, WRITE_INS, make_song, options_for,
     write_arrangement_choice, write_ins_fixture, write_melody_fixture,
@@ -72,11 +74,14 @@ def test_air_policy_options_price_answer_bars_and_ceiling_use():
                                 if t["tempo"] == row["slowest_fit_bpm"])
                 assert row["ceiling_use_pct"] == slow_row["ceiling_use_pct"]
                 for t in row["tempo_table"]:
-                    exact = row["total_bars"] * 4 * 60.0 / t["tempo"]
-                    assert abs(t["ceiling_use_pct"]
-                               - round(100.0 * exact / opts["max_seconds"], 1)) <= 0.11
-                    assert abs(t["seconds"] - round(exact, 1)) <= 0.11
-                    assert t["fits"] == (exact <= opts["max_seconds"] + 1e-9)
+                    clock = duration_clock(row["total_bars"] * 4, t["tempo"],
+                                           stop_beats=4)
+                    assert t["seconds"] == round(clock["musical_seconds"], 1)
+                    assert t["file_seconds"] == clock["file_seconds"]
+                    assert t["ceiling_use_pct"] == round(
+                        100.0 * clock["file_seconds"] / opts["max_seconds"], 1)
+                    assert t["fits"] == (
+                        clock["file_seconds"] <= opts["max_seconds"] + 1e-9)
             # a slower tempo uses more of the ceiling than a faster one
             row = opts["options"][0]
             pct = [t["ceiling_use_pct"] for t in row["tempo_table"]]

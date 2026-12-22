@@ -33,7 +33,7 @@ from abc_common import (  # noqa: E402
 from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, load_thresholds,
 )
-from lyric_duration import bars_for_seconds  # noqa: E402
+from lyric_duration import bars_for_seconds, duration_clock  # noqa: E402
 from score_metrics import leap_report  # noqa: E402
 
 CHORD_QUALITIES = list(NATIVE_CHORD_QUALITIES)
@@ -1370,15 +1370,15 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
 
     # Exact serialized length, including per-bar meter changes and the stop
     # bar.  ``predicted_seconds`` below stays the musical length.
-    musical_seconds = 0.0
+    musical_beats = 0.0
     for sec in compiled_sections:
         for b in sec["bars"]:
             bm = parse_meter(b.get("meter") or f"{sec['meter'][0]}/{sec['meter'][1]}")
-            musical_seconds += float(bar_beats(bm))
-    musical_seconds = musical_seconds * 60.0 / max(1, tempo)
-    stop_seconds = (float(bar_beats(native_prev_meter)) * 60.0 / max(1, tempo)
-                    if native_stop_bars else 0.0)
-    file_seconds = round(musical_seconds + stop_seconds, 1)
+            musical_beats += float(bar_beats(bm))
+    stop_beats = (float(bar_beats(native_prev_meter))
+                  if native_stop_bars else 0.0)
+    clock = duration_clock(musical_beats, tempo, stop_beats)
+    file_seconds = clock["file_seconds"]
 
     # Coverage and metrics.
     vocal_notes = [e for s in compiled_sections for b in s["bars"] for e in b["voc"] if e["type"] == "note"]
