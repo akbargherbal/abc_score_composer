@@ -15,6 +15,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abc_common import native_meter  # noqa: E402
 from lyric_duration import (  # noqa: E402
     TRADE_ACCEPTED_BY, TRADE_KINDS, beats_per_bar, scan_bars_needed,
     trade_total_bars, validate_shorter_trade,
@@ -464,11 +465,10 @@ def _check_parameter(key, value):
     if key == "meter":
         if not isinstance(value, str):
             raise BriefError("parameter meter must look like N/D")
-        match = METER_RE.match(value.strip())
-        if not match:
-            raise BriefError("parameter meter must look like N/D")
-        if int(match.group(1)) <= 0 or int(match.group(2)) <= 0:
-            raise BriefError("parameter meter must look like N/D")
+        try:
+            native_meter(value)
+        except ValueError as exc:
+            raise BriefError(f"parameter meter: {exc}")
         return
     if key == "tempo":
         if not isinstance(value, int) or isinstance(value, bool):

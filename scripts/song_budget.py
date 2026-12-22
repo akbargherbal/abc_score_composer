@@ -40,6 +40,7 @@ from lyric_duration import (  # noqa: E402
     WINDOW_LETTERS, arabic_letters, bars_for_seconds, beats_per_bar,
     cap_seconds, window, window_status,
 )
+from abc_common import native_meter  # noqa: E402
 from prosody_weight import weights  # noqa: E402
 
 SCHEMA = "budget/1"
@@ -349,8 +350,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.tempo <= 0:
         print(f"[bad_tempo] {args.tempo:g} BPM is not a tempo", file=sys.stderr)
         return 2
-    if beats_per_bar(args.meter) <= 0:
-        print(f"[bad_meter] {args.meter} is not a meter", file=sys.stderr)
+    try:
+        native_meter(args.meter)
+    except ValueError as exc:
+        print(f"[bad_meter] {args.meter} is not a meter: {exc}", file=sys.stderr)
         return 2
     if args.step <= 0:
         print(f"[bad_step] {args.step:g} is not a step", file=sys.stderr)

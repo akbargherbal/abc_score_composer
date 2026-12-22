@@ -27,7 +27,7 @@ V: Vocal
 "Dm"z8|
 V: Ins
 Z|
-% verse_1
+% verse
 V: Vocal
 "Dm"D4D2D2|"Dm"D2D2D2D2|"Gm"D2D2D2D2|"Gm"D2DDz4|
 V: Ins
@@ -110,7 +110,7 @@ M:2/4
 V: Ins
 M:2/4
 z8|Z|Z|Z|
-% chorus_2
+% chorus
 V: Vocal
 "Dm"D4D4|"Dm"D4D4|"Gm"D4D4|"Gm"D4D4|
 V: Ins

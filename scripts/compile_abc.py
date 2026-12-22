@@ -26,8 +26,8 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abc_common import (  # noqa: E402
-    LETTERS, degree_to_midi, dump_json, load_json, parse_key, spell_midi,
-    split_duration, split_units_native,
+    LETTERS, degree_to_midi, dump_json, load_json, native_meter, parse_key,
+    spell_midi, split_duration, split_units_native,
 )
 from craft_checks import (  # noqa: E402
     analyse_craft, analyse_variety, load_thresholds,
@@ -36,12 +36,45 @@ from lyric_duration import bars_for_seconds  # noqa: E402
 from score_metrics import leap_report  # noqa: E402
 
 CHORD_QUALITIES = [
-    "", "m", "maj7", "m7", "7", "6", "m6", "m7b5", "dim", "aug", "sus2",
-    "sus4", "7sus4", "9", "m9", "dim7", "maj9", "5",
+    "", "m", "dim", "aug", "7", "maj7", "m7", "dim7", "m7b5", "sus4",
+    "sus2", "6", "m6", "7sus4", "m(maj7)",
 ]
 CHORD_RE = re.compile(
-    r"^([A-G][#b]?)(" + "|".join(re.escape(q) for q in sorted(CHORD_QUALITIES, key=len, reverse=True)) + r")?(?:/([A-G][#b]?))?$"
+    r"^([A-G](?:bb|##|b|#)?)("
+    + "|".join(re.escape(q) for q in sorted(CHORD_QUALITIES, key=len, reverse=True))
+    + r")?(?:/([A-G](?:bb|##|b|#)?))?$"
 )
+
+# Section comments in song.abc use only the exact YuE2 converter vocabulary.
+# Exact section ids stay in the report and the validation work file.
+NATIVE_SECTION_LABELS = ("intro", "verse", "pre-chorus", "chorus",
+                         "bridge", "interlude", "outro")
+SECTION_KIND_ALIASES = {
+    "intro": "intro", "introduction": "intro", "opening": "intro",
+    "verse": "verse", "v": "verse",
+    "chorus": "chorus", "refrain": "chorus", "hook": "chorus",
+    "bridge": "bridge", "break": "bridge",
+    "interlude": "interlude", "instrumental": "interlude",
+    "pre-chorus": "pre-chorus", "prechorus": "pre-chorus",
+    "pre chorus": "pre-chorus",
+    "outro": "outro", "ending": "outro", "coda": "outro",
+    "end": "outro", "finale": "outro", "silence": "outro",
+}
+
+
+def native_section_label(kind: str) -> str:
+    text = re.sub(r"[-_]+", " ", str(kind or "").strip().lower())
+    text = re.sub(r"\s+", " ", text).strip()
+    if text in ("pre chorus", "prechorus"):
+        return "pre-chorus"
+    if text in NATIVE_SECTION_LABELS:
+        return text
+    if text in SECTION_KIND_ALIASES:
+        return SECTION_KIND_ALIASES[text]
+    raise CompileError(
+        "bad_section",
+        f"section kind {kind!r} is not in the native YuE2 vocabulary: "
+        + ", ".join(NATIVE_SECTION_LABELS))
 
 class CompileError(Exception):
     def __init__(self, code: str, msg: str, section: str | None = None,
@@ -105,17 +138,10 @@ def parse_duration_token(token: str) -> tuple[Fraction, bool]:
 
 
 def parse_meter(text) -> tuple[int, int]:
-    if isinstance(text, (tuple, list)) and len(text) == 2:
-        num, den = int(text[0]), int(text[1])
-        if num > 0 and den > 0:
-            return num, den
-    m = re.match(r"^(\d+)/(\d+)$", str(text).strip())
-    if not m:
-        raise CompileError("bad_meter", f"bad meter {text!r}")
-    num, den = int(m.group(1)), int(m.group(2))
-    if num <= 0 or den <= 0:
-        raise CompileError("bad_meter", f"bad meter {text!r}")
-    return num, den
+    try:
+        return native_meter(text)
+    except ValueError as exc:
+        raise CompileError("bad_meter", str(exc))
 
 
 def bar_beats(meter: tuple[int, int]) -> Fraction:
@@ -132,8 +158,9 @@ def validate_chord(ch: str) -> str:
         raise CompileError(
             "bad_chord",
             f"unsupported chord symbol {ch!r}; accepted roots A-G with "
-            "optional #/b; qualities: '', m, maj7, m7, 7, 6, m6, m7b5, dim, "
-            "aug, sus2, sus4, 7sus4, 9, m9, dim7, maj9, 5; optional /bass")
+            "optional #/b/##/bb; YuE2 qualities: major (no suffix), m, dim, "
+            "aug, 7, maj7, m7, dim7, m7b5, sus4, sus2, 6, m6, 7sus4, "
+            "m(maj7); optional /bass")
     return ch
 
 
@@ -709,10 +736,24 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
     meta = bp.get("meta") or {}
     if "key" not in meta:
         raise CompileError("bad_meta", "meta.key is required")
-    key_info = parse_key(meta["key"])
-    key_out = key_info["tonic_letter"] + key_info["tonic_acc"] + ("m" if key_info["minor"] else "")
+    try:
+        key_info = parse_key(meta["key"])
+    except ValueError as exc:
+        raise CompileError("bad_meta", str(exc))
+    key_out = key_info["key"]
     meter = parse_meter(meta.get("meter", "4/4"))
-    tempo = int(meta.get("tempo", 90))
+    raw_tempo = meta.get("tempo", 90)
+    try:
+        if isinstance(raw_tempo, bool):
+            raise ValueError
+        tempo_f = float(raw_tempo)
+        if tempo_f <= 0 or tempo_f != int(tempo_f):
+            raise ValueError
+        tempo = int(tempo_f)
+    except (TypeError, ValueError, OverflowError):
+        raise CompileError(
+            "bad_meta",
+            f"tempo must be a positive integer BPM, got {raw_tempo!r}")
     vocals_oct = int(meta.get("vocal_octave", 0) or 0)
     inst_oct = int(meta.get("instrument_octave", 0) or 0)
     vrange = meta.get("vocal_range")
@@ -1093,6 +1134,29 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         out = []
         ci = 0
         position = Fraction(0)
+        altered: set[str] = set()
+
+        def explicit_pitch(midi, letter):
+            """Spell one note so native letter-wide propagation stays exact.
+
+            A bare letter is safe only before any accidental on that letter in
+            this bar.  After an accidental (even in another octave), restore the
+            key-signature default with an explicit accidental too.
+            """
+            token = spell_midi(midi, letter, key_info)
+            m = re.fullmatch(r"(\^\^|__|\^|_|=)?([A-Ga-g])([,']*)", token)
+            if not m:
+                return token
+            acc, note, oct_mark = m.groups()
+            name = note.upper()
+            if acc:
+                altered.add(name)
+                return token
+            if name in altered:
+                sig = int(key_info["signature"].get(name, 0))
+                restore = {0: "=", 1: "^", -1: "_", 2: "^^", -2: "__"}[sig]
+                return restore + note + oct_mark
+            return token
 
         def place(at):
             nonlocal ci
@@ -1111,7 +1175,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
                 had_event = True
             else:
                 parts = unit_parts(ev["dur"], units_per_beat, "note", native)
-                pitch = spell_midi(ev["midi"], ev["letter"], key_info)
+                pitch = explicit_pitch(ev["midi"], ev["letter"])
                 for i, pu in enumerate(parts):
                     txt = pitch + ("" if pu == 1 else str(pu))
                     if i < len(parts) - 1 or ev.get("tie"):
@@ -1191,7 +1255,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         return out
 
     def full_bar_rest(txt):
-        body = re.sub(r'"[^"]*"', "", txt).strip()
+        body = txt.strip()
         return bool(re.fullmatch(r"Z[2-4]?|(?:z\d*)+", body))
 
     native_prev_meter = meter
@@ -1199,7 +1263,7 @@ def compile_blueprint(bp: dict, intake: dict | None = None, strict: bool = False
         sec_meter = sec["meter"]
         sec_beats = bar_beats(sec_meter)
         marker = f"% {sec['id']}"
-        body_lines.append(marker)
+        body_lines.append(f"% {native_section_label(sec['kind'])}")
         validation_lines.append(marker)
         change = sec_meter != current_meter
         current_meter = sec_meter

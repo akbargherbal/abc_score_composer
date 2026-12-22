@@ -70,6 +70,7 @@ import sys
 from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(__file__))
+from abc_common import native_meter  # noqa: E402
 from sketch_melody import MAQAM  # noqa: E402
 
 TOKEN_LINE = re.compile(r"@([^:\s]+):")
@@ -81,10 +82,11 @@ class InsError(Exception):
 
 
 def parse_meter(text):
-    m = re.match(r"^(\d+)/(\d+)$", str(text or "").strip())
-    if not m or int(m.group(1)) <= 0 or int(m.group(2)) <= 0:
-        raise InsError("bad meter %r; accepted: N/D, for example 4/4" % text)
-    return int(m.group(1)) * 4 / int(m.group(2))
+    try:
+        num, den = native_meter(text)
+    except ValueError as exc:
+        raise InsError(str(exc))
+    return num * 4 / den
 
 
 def bar_beats(meter):

@@ -34,6 +34,31 @@ MINOR_TO_MAJOR = {
     "Abm": "Cb",
 }
 
+NATIVE_MAJOR_KEYS = ("Cb", "Gb", "Db", "Ab", "Eb", "Bb", "F", "C",
+                     "G", "D", "A", "E", "B", "F#", "C#")
+NATIVE_MINOR_KEYS = ("Abm", "Ebm", "Bbm", "Fm", "Cm", "Gm", "Dm", "Am",
+                     "Em", "Bm", "F#m", "C#m", "G#m", "D#m", "A#m")
+NATIVE_KEYS = frozenset(NATIVE_MAJOR_KEYS + NATIVE_MINOR_KEYS)
+
+
+def native_meter(text) -> tuple[int, int]:
+    """Parse the closed YuE2 meter form: N/D, positive power of two <= 1024."""
+    if isinstance(text, (tuple, list)) and len(text) == 2:
+        try:
+            num, den = int(text[0]), int(text[1])
+        except (TypeError, ValueError):
+            raise ValueError(f"bad meter {text!r}; use N/D")
+    else:
+        m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", str(text or ""))
+        if not m:
+            raise ValueError(f"bad meter {text!r}; use N/D, for example 4/4")
+        num, den = int(m.group(1)), int(m.group(2))
+    if num <= 0 or den <= 0 or den > 1024 or (den & (den - 1)):
+        raise ValueError(
+            f"bad meter {text!r}; numerator must be positive and denominator "
+            "a power of two up to 1024")
+    return num, den
+
 # Pitch class -> a readable name, used only in human reports.
 PC_NAMES_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 PC_NAMES_FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
@@ -71,12 +96,13 @@ def parse_key(key: str) -> dict:
     tonic_pc = (BASE[letter] + (1 if acc == "#" else -1 if acc == "b" else 0)) % 12
     tonic_name = f"{letter}{acc}"
 
+    key_out = f"{tonic_name}{'m' if minor else ''}"
+    if key_out not in NATIVE_KEYS:
+        raise ValueError(
+            f"unsupported key {key!r} -> {key_out!r}; use one of the 15 "
+            "standard major or 15 standard minor keys (Cb..C#, Abm..A#m)")
     if minor:
-        rel = MINOR_TO_MAJOR.get(f"{tonic_name}m")
-        if rel is None:
-            # Choose the spelling that keeps the signature simple.
-            rel_pc = (tonic_pc + 3) % 12
-            rel = pc_to_name(rel_pc, prefer_flats=(acc == "b"))
+        rel = MINOR_TO_MAJOR[key_out]
     else:
         rel = tonic_name
 
@@ -94,6 +120,7 @@ def parse_key(key: str) -> dict:
     tonic_midi = 12 * (4 + 1) + tonic_pc
     return {
         "raw": raw,
+        "key": key_out,
         "tonic_letter": letter,
         "tonic_acc": acc,
         "tonic_pc": tonic_pc,
@@ -537,7 +564,9 @@ def _parse_bar(bar: str, key_info: dict, meter: tuple[int, int], unit_beats: Fra
     chords = []
     unknown = []
     total = Fraction(0)
-    bar_acc: dict[tuple[str, int], int] = {}
+    # Native YuE2 propagates an accidental by letter across all octaves in a
+    # bar; keep the parser state in the same shape.
+    bar_acc: dict[str, int] = {}
 
     for m in _TOKEN_RE.finditer(bar_music):
         if m.group("chord"):
@@ -572,7 +601,7 @@ def _parse_bar(bar: str, key_info: dict, meter: tuple[int, int], unit_beats: Fra
             midi = 12 * (octave + 1) + BASE[letter]
             acc_s = m.group("acc")
             if acc_s is None:
-                acc_s = bar_acc.get((letter, octave))
+                acc_s = bar_acc.get(letter)
                 if acc_s is None:
                     acc_s = key_info["signature"].get(letter, 0)
                 midi += acc_s
@@ -590,7 +619,7 @@ def _parse_bar(bar: str, key_info: dict, meter: tuple[int, int], unit_beats: Fra
                 else:
                     acc_val = 0
                 midi += acc_val
-                bar_acc[(letter, octave)] = acc_val
+                bar_acc[letter] = acc_val
             dur = _parse_duration(m.group("num"), m.group("den"), unit_beats)
             events.append({
                 "type": "note",

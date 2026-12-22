@@ -112,14 +112,108 @@ class NativeFormatTests(unittest.TestCase):
         errors = native_format_errors(text)
         self.assertTrue(any("expected V: Ins" in e for e in errors), errors)
 
-    def test_runtime_abc_keeps_every_exact_section_id(self):
+    def test_runtime_abc_uses_native_section_labels_and_report_keeps_ids(self):
         bp = load(os.path.join(ASSETS, "example_blueprint_skeleton.json"))
         fill = load(os.path.join(ASSETS, "example_fill.json"))
         intake = load(os.path.join(ASSETS, "example_intake.json"))
         res = compile_bp(compile_abc.merge_fill(bp, fill), intake=intake)
+        self.assertIn("% verse\n", res["abc"])
+        self.assertNotIn("% verse_1", res["abc"])
         for sec in bp["sections"]:
-            self.assertIn(f"% {sec['id']}", res["abc"])
-        self.assertIn("% verse_1", res["abc"])
+            self.assertIn(f"% {sec['id']}", res["validation_abc"])
+            self.assertIn(sec["kind"], res["abc"])
+        self.assertEqual([s["id"] for s in res["report"]["sections"]],
+                         [s["id"] for s in bp["sections"]])
+
+    def test_pre_chorus_is_its_own_native_label(self):
+        bp = {
+            "meta": {"key": "Dm", "meter": "2/4", "tempo": 80},
+            "sections": [{"id": "prechorus_1", "kind": "pre-chorus", "bars": [
+                {"voc": "1:2", "ins": "rest", "syl": "a"}]}],
+        }
+        res = compile_bp(bp)
+        self.assertIn("% pre-chorus\nV: Vocal", res["abc"])
+        self.assertEqual(native_format_errors(res["abc"]), [])
+
+    def test_silence_kind_maps_to_outro_label(self):
+        bp = {
+            "meta": {"key": "Dm", "meter": "2/4", "tempo": 80},
+            "sections": [{"id": "silence", "kind": "silence", "bars": [
+                {"voc": "rest", "ins": "rest"}]}],
+        }
+        res = compile_bp(bp)
+        self.assertIn("% outro\nV: Vocal", res["abc"])
+        self.assertNotIn("% silence", res["abc"])
+
+    def test_unknown_section_kind_is_rejected(self):
+        bp = {
+            "meta": {"key": "Dm", "meter": "2/4", "tempo": 80},
+            "sections": [{"id": "odd", "kind": "mystery", "bars": [
+                {"voc": "1:2", "ins": "rest", "syl": "a"}]}],
+        }
+        with self.assertRaises(compile_abc.CompileError) as ctx:
+            compile_bp(bp)
+        self.assertEqual(ctx.exception.code, "bad_section")
+
+    def test_chord_vocabulary_matches_yue2(self):
+        for ok in ("Dm", "Cmaj7", "Cm(maj7)", "Cbbm7b5/Bbb", "F#7sus4",
+                   "Gm6/Bb", "Dsus2"):
+            self.assertEqual(compile_abc.validate_chord(ok), ok)
+        for bad in ("Cmaj9", "Cm9", "C9", "C5", "C13", "C:maj"):
+            with self.assertRaises(compile_abc.CompileError) as ctx:
+                compile_abc.validate_chord(bad)
+            self.assertEqual(ctx.exception.code, "bad_chord")
+            self.assertIn("m(maj7)", ctx.exception.msg)
+            self.assertIn("m7b5", ctx.exception.msg)
+
+    def test_accidental_is_restored_explicitly_across_octaves(self):
+        # In C major, ^F4 then F5 natural must not rely on native letter-wide
+        # propagation; the second note needs an explicit natural mark.
+        bp = {
+            "meta": {"key": "C", "meter": "4/4", "tempo": 80},
+            "sections": [{"id": "v", "kind": "verse", "bars": [
+                {"voc": "1:1 #4:1 4:2", "ins": "rest", "syl": "a b c"}]}],
+        }
+        res = compile_bp(bp)
+        self.assertIn("^F", res["abc"])
+        self.assertIn("=F", res["abc"])
+        # In G major, =f followed by F# must restore the sharp with ^f.
+        bp2 = {
+            "meta": {"key": "G", "meter": "4/4", "tempo": 80},
+            "sections": [{"id": "v", "kind": "verse", "bars": [
+                {"voc": "b7:1 7:1 7:2", "ins": "rest", "syl": "a b c"}]}],
+        }
+        res2 = compile_bp(bp2)
+        self.assertIn("=f", res2["abc"])
+        self.assertIn("^f", res2["abc"])
+
+    def test_non_native_meter_key_and_tempo_fail_cleanly(self):
+        for meta, code in (
+            ({"key": "Dm", "meter": "4/3", "tempo": 80}, "bad_meter"),
+            ({"key": "Dm", "meter": "2/2048", "tempo": 80}, "bad_meter"),
+            ({"key": "G#", "meter": "4/4", "tempo": 80}, "bad_meta"),
+            ({"key": "Fb", "meter": "4/4", "tempo": 80}, "bad_meta"),
+            ({"key": "Dm", "meter": "4/4", "tempo": 0}, "bad_meta"),
+            ({"key": "Dm", "meter": "4/4", "tempo": 80.5}, "bad_meta"),
+        ):
+            bp = {"meta": meta, "sections": [{"id": "v", "kind": "verse",
+                  "bars": [{"voc": "1:4", "ins": "rest", "syl": "a"}]}]}
+            with self.assertRaises(compile_abc.CompileError) as ctx:
+                compile_bp(bp)
+            self.assertEqual(ctx.exception.code, code, meta)
+
+    def test_final_chord_rest_bar_gets_a_separate_stop_bar(self):
+        bp = {
+            "meta": {"key": "Dm", "meter": "2/4", "tempo": 80},
+            "sections": [{"id": "outro", "kind": "outro", "bars": [
+                {"ch": "Dm", "voc": "1:2", "ins": "1:2", "syl": "a"},
+                {"ch": "Dm", "voc": "rest", "ins": "rest"},
+            ]}],
+        }
+        res = compile_bp(bp)
+        self.assertTrue(res["abc"].rstrip().endswith("V: Vocal\nZ|\nV: Ins\nZ|"))
+        self.assertEqual(res["report"]["native"]["stop_bars"], 1)
+        self.assertEqual(native_format_errors(res["abc"]), [])
 
     def test_inspector_trims_the_stop_bar(self):
         res = compile_bp(ending_blueprint())

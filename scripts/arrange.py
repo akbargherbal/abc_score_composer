@@ -33,6 +33,9 @@ import sys
 import tempfile
 from statistics import median
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from abc_common import native_meter  # noqa: E402
+
 CUES = {
     "intro": "single clean oud | close-mic'd, plate reverb, short decay",
     "verse": "deep baritone vocals | clean electric guitar",
@@ -78,8 +81,8 @@ def lyric_lines(path):
 
 
 def beats_per_bar(meter):
-    a, b = str(meter).split("/")
-    return int(a) * 4 / int(b)
+    a, b = native_meter(meter)
+    return a * 4 / b
 
 
 def wants_epic(song_dir):
@@ -150,10 +153,13 @@ def _with_answer_bars(blocks, policy):
 def _section_kind(sec_id: str, sec_name: str) -> str:
     """Map a lyric tag to a section kind without inventing a new poem shape."""
     low = f"{sec_id} {sec_name}".lower()
+    folded = re.sub(r"[-_\s]+", " ", low)
     if "intro" in low:
         return "intro"
     if "outro" in low or "coda" in low:
         return "outro"
+    if "pre chorus" in folded or "prechorus" in folded:
+        return "pre-chorus"
     if any(word in low for word in ("chorus", "refrain", "hook")):
         return "chorus"
     if "bridge" in low:
@@ -322,6 +328,10 @@ def cmd_options(a):
     if not meter:
         sys.exit("[arrange] brief.json parameters.meter is missing; choose a "
                  "meter (for example 2/4 or 4/4) before running options")
+    try:
+        native_meter(meter)
+    except ValueError as exc:
+        sys.exit("[arrange] [bad_meter] " + str(exc))
     max_seconds = a.max_seconds
     if max_seconds is None:
         max_seconds = (duration.get("ceiling_seconds")
@@ -709,6 +719,10 @@ def cmd_apply(a):
     ids = [l["id"] for l in scan["lines"]]
     bylines = {l["id"]: l for l in scan["lines"]}
     meter = str(spec["meter"])
+    try:
+        native_meter(meter)
+    except ValueError as exc:
+        sys.exit("[arrange] [bad_meter] " + str(exc))
     beats = beats_per_bar(meter)
     # 2. Per-line bars from the explicit maps; never clip silently.
     line_bars, answer_bars, k, sections, syl_total, sung_bars = {}, {}, 0, [], 0, 0
